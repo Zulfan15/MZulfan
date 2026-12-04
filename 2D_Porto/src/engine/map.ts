@@ -7,6 +7,7 @@
  */
 import { Tile, type Building, type Lamp, type Npc, type Prop, type Sign, type TownData, type TownMap } from './types';
 import { applyLivingWorldGeography } from './world/townGeography';
+import { applyPocketLandmarksCollision } from './world/townPocketLandmarks';
 
 export const MAP_W = 100;
 export const MAP_H = 100;
@@ -51,59 +52,261 @@ export function createTownMap(_data: TownData): TownMap {
     }
   };
 
-  // Stone foundation aprons & west promenade in Town Core (shifted by OX = +26)
-  rectGround(9 + OX, 1, 13, 17, Tile.PATH);
-  rectGround(23 + OX, 1, 11, 14, Tile.PATH);
-  rectGround(3 + OX, 27, 2, 16, Tile.PATH);
-  makeWalkable(3 + OX, 27, 2, 16);
+  // =========================================================================
+  // 3. REFERENCE-2 ORGANIC GARDEN & CLIFF-TERRACED TOWN CORE (X: 29..68, Y: 0..57)
+  //    Replaces the giant grey concrete slab with winding limestone streets,
+  //    elevated northern cliff acropolis, twin Dev-Center lotus moats & lush trees!
+  // =========================================================================
+  const carveCobbleCurve = (pts: ReadonlyArray<[number, number]>, rad: number) => {
+    for (let s = 0; s < pts.length - 1; s++) {
+      const [x0, y0] = pts[s];
+      const [x1, y1] = pts[s + 1];
+      const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2.5));
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        const cx = x0 + (x1 - x0) * t;
+        const cy = y0 + (y1 - y0) * t;
+        const rc = Math.ceil(rad);
+        for (let dy = -rc; dy <= rc; dy++) {
+          for (let dx = -rc; dx <= rc; dx++) {
+            if (Math.hypot(dx, dy) <= rad) {
+              const tx = Math.round(cx + dx);
+              const ty = Math.round(cy + dy);
+              if (tx >= 0 && tx < w && ty >= 0 && ty < h) {
+                ground[idx(tx, ty)] = Tile.PATH;
+                collision[idx(tx, ty)] = 0;
+              }
+            }
+          }
+        }
+      }
+    }
+  };
 
-  // Extended Central Grand Boulevard (X: 46..49, Y: 18..96 all the way to South Digi-Gate!)
-  makeWalkable(20 + OX, 18, 4, 79);
+  // A. Upper Northern Acropolis Courtyard, Lab Walk & Garden Terrace (Y: 1..17)
+  makeWalkable(37, 11, 10, 7); // Dev Center Ceremonial Courtyard (37..46, 11..17)
+  makeWalkable(50, 6, 7, 4);   // Research Lab Forecourt (50..56, 6..9)
+  carveCobbleCurve([[53, 8.5], [52.5, 13], [53, 17]], 1.25);   // Scenic Lab -> South Stairs Walk
+  carveCobbleCurve([[53, 16.5], [58, 16.5]], 1.15);            // Upper Acropolis -> Poké Center Stairs
+  makeWalkable(57, 7, 10, 3);  // Observatory & Tech Tower Walk (57..66, 7..9)
+  makeWalkable(59, 16, 8, 2);  // Poké Center Walk (59..66, 16..17)
+  carveCobbleCurve([[60, 8.5], [60, 17], [60.5, 22], [62, 25.5]], 1.25); // East Campus Garden Walk
 
-  // 3. Preserved Town Core Streets & Plazas (shifted cleanly by +OX)
-  makeWalkable(9 + OX, 13, 13, 5);
-  makeWalkable(15 + OX, 11, 2, 2);
-  makeWalkable(19 + OX, 16, 4, 2);
-  makeWalkable(10 + OX, 18, 12, 2);
+  // Reference 2's Signature Curved Lotus Reflection Moats flanking Dev Center!
+  for (let yy = 5; yy <= 16; yy++) {
+    for (let xx = 32; xx <= 36; xx++) {
+      if (xx === 36 && yy >= 11) continue;
+      if ((xx === 32 && (yy <= 6 || yy >= 15)) || (xx === 36 && yy <= 5)) continue;
+      const edge = xx === 32 || xx === 36 || yy === 5 || yy === 16;
+      ground[idx(xx, yy)] = edge ? Tile.SHALLOW_WATER : Tile.WATER;
+      collision[idx(xx, yy)] = 1;
+    }
+  }
+  for (let yy = 4; yy <= 15; yy++) {
+    for (let xx = 48; xx <= 49; xx++) {
+      if (yy === 4 && xx === 49) continue;
+      ground[idx(xx, yy)] = yy <= 5 || yy >= 14 ? Tile.SHALLOW_WATER : Tile.WATER;
+      collision[idx(xx, yy)] = 1;
+    }
+  }
 
-  makeWalkable(8 + OX, 20, 2, 7);
-  makeWalkable(8 + OX, 27, 13, 2);
-  makeWalkable(5 + OX, 27, 4, 1);
-  makeWalkable(8 + OX, 28, 2, 2);
-  makeWalkable(8 + OX, 35, 13, 2);
-  makeWalkable(5 + OX, 37, 4, 1);
-  makeWalkable(8 + OX, 38, 2, 2);
-  makeWalkable(8 + OX, 43, 13, 2);
-  makeWalkable(2 + OX, 43, 19, 13);
-  makeWalkable(14 + OX, 26, 3, 18);
+  // Sculpted 2-Tile Sinnoh Rock Cliff Terrace dividing Upper Acropolis (Y: 0..17) & Mid-Town (Y: 20..57)!
+  for (let xx = 31; xx <= 57; xx++) {
+    ground[idx(xx, 18)] = Tile.CLIFF;
+    collision[idx(xx, 18)] = 1;
+    ground[idx(xx, 19)] = Tile.CLIFF;
+    collision[idx(xx, 19)] = 1;
+  }
+  for (let yy = 4; yy <= 17; yy++) {
+    ground[idx(30, yy)] = Tile.CLIFF;
+    collision[idx(30, yy)] = 1;
+    ground[idx(31, yy)] = Tile.CLIFF;
+    collision[idx(31, yy)] = 1;
+  }
+  for (let yy = 10; yy <= 17; yy++) {
+    ground[idx(57, yy)] = Tile.CLIFF;
+    collision[idx(57, yy)] = 1;
+    ground[idx(58, yy)] = Tile.CLIFF;
+    collision[idx(58, yy)] = 1;
+  }
 
-  makeWalkable(23 + OX, 9, 11, 7);
-  makeWalkable(26 + OX, 8, 3, 2);
-  makeWalkable(31 + OX, 8, 3, 2);
+  // Grand Framed Stone Staircases piercing the Town Acropolis Cliff (Reference 2 style!)
+  const makeStairs = (sx: number, sy: number, sw: number, sh: number) => {
+    for (let j = sy; j < sy + sh; j++) {
+      for (let i = sx; i < sx + sw; i++) {
+        ground[idx(i, j)] = Tile.CLIFF_STAIRS;
+        collision[idx(i, j)] = 0;
+      }
+    }
+  };
+  makeStairs(40, 18, 4, 2); // Grand Manor Central Staircase (40..43, 18..19)
+  makeStairs(52, 18, 3, 2); // Arcade South Staircase (52..54, 18..19)
+  makeStairs(57, 7, 2, 3);  // Lab -> Observatory/Tower Stairs (57..58, 7..9)
+  makeStairs(57, 16, 2, 2); // Arcade -> Poké Center Stairs (57..58, 16..17)
 
-  makeWalkable(24 + OX, 16, 10, 9);
-  makeWalkable(24 + OX, 25, 10, 3);
-  makeWalkable(24 + OX, 28, 10, 8);
-  makeWalkable(24 + OX, 36, 10, 7);
-  makeWalkable(24 + OX, 43, 10, 4);
+  // B. Winding Limestone Cobblestone Streets Through Green Town Gardens (Y: 20..57)
+  makeWalkable(39, 20, 6, 4); // Manor Foot Plaza (39..44, 20..23)
+  makeWalkable(39, 24, 6, 4); // Grand Courtyard Promenade (39..44, 24..27) aligned with 4-tile stairs & spring!
+  makeWalkable(52, 28, 8, 5); // Castelia Espresso Café Sidewalk Terrace (52..59, 28..32)!
 
-  makeWalkable(34 + OX, 6, 2, 49);
+  // East Village Winding Street (Neighbour, Home, Café Bar, Poké Mart, Arena, Bistro)
+  carveCobbleCurve(
+    [
+      [43, 22],
+      [48, 25.5],
+      [54, 25.5],
+      [64, 25.5],
+    ],
+    1.35
+  );
+  carveCobbleCurve(
+    [
+      [47.5, 25.5],
+      [47.5, 33],
+      [47, 42],
+      [47.5, 50],
+      [47.5, 57],
+    ],
+    1.45
+  );
+  carveCobbleCurve(
+    [
+      [48, 33],
+      [55, 33],
+      [65, 33.2],
+    ],
+    1.3
+  );
+  carveCobbleCurve(
+    [
+      [48, 45],
+      [56, 45.2],
+      [64.5, 45],
+    ],
+    1.3
+  );
+  carveCobbleCurve(
+    [
+      [48, 55.5],
+      [55, 55.5],
+      [61, 55],
+    ],
+    1.25
+  );
+  makeWalkable(58, 45, 2, 11); // Connector along Bistro Patio
+  makeWalkable(60, 48, 9, 8);  // Outdoor Café Bistro Patio (60..68, 48..55)
 
-  makeWalkable(36 + OX, 2, 7, 6);
-  makeWalkable(36 + OX, 8, 7, 1);
-  makeWalkable(36 + OX, 9, 6, 6);
-  makeWalkable(36 + OX, 15, 6, 1);
-  makeWalkable(36 + OX, 16, 7, 1);
-  makeWalkable(36 + OX, 17, 7, 9);
-  makeWalkable(36 + OX, 26, 7, 2);
-  makeWalkable(36 + OX, 28, 7, 8);
-  makeWalkable(36 + OX, 36, 7, 2);
-  makeWalkable(36 + OX, 38, 7, 8);
-  makeWalkable(36 + OX, 46, 7, 2);
+  // West Seaside & Park Winding Lane (Off-Duty Gazebo, Campfire, Lookout, Bluff Stairs, Fountain)
+  carveCobbleCurve(
+    [
+      [40, 22],
+      [36.5, 26],
+      [35.5, 32],
+      [35.5, 39],
+      [35, 46],
+      [34, 53],
+      [32.5, 57],
+    ],
+    1.35
+  );
+  carveCobbleCurve([[35.5, 27], [28, 27]], 1.1);   // Link to NW Coastal Trail
+  carveCobbleCurve([[35.5, 36.5], [26, 36.5]], 1.15); // Link to West Bluff North Stairs
+  carveCobbleCurve([[35, 43], [30.5, 43]], 1.25);     // Grand East Promenade to Poseidon Trident Cascade (28, 43)
+  carveCobbleCurve([[34.5, 49.5], [26, 49.5]], 1.15); // Link to West Bluff South Stairs
+  carveCobbleCurve([[35, 47], [42, 46.5], [47.5, 46.5]], 1.2); // South Park Crosswalk
+  makeWalkable(29, 51, 7, 6); // Wishing-Bell Floral Fountain Rotunda (29..35, 51..56)
+  for (const [fx, fy] of [
+    [29, 51], [35, 51], [29, 56], [35, 56],
+  ]) {
+    ground[idx(fx, fy)] = Tile.FLOWER;
+    collision[idx(fx, fy)] = 0;
+  }
 
-  makeWalkable(24 + OX, 46, 10, 10);
-  makeWalkable(34 + OX, 48, 9, 8);
-  makeWalkable(5 + OX, 27, 4, 16);
+  // C. Multi-Cove Organic S-Curve Central Town Park Koi Lagoon, Headwater Spring & Crimson Bridge!
+  ground[idx(41, 28)] = Tile.SHALLOW_WATER;
+  collision[idx(41, 28)] = 1;
+  ground[idx(42, 28)] = Tile.SHALLOW_WATER;
+  collision[idx(42, 28)] = 1;
+  for (let yy = 29; yy <= 43; yy++) {
+    for (let xx = 36; xx <= 45; xx++) {
+      const dNorth = Math.hypot((xx - 42.0) / 3.3, (yy - 31.3) / 2.7);
+      const dWestCove = Math.hypot((xx - 38.6) / 2.2, (yy - 32.8) / 1.9);
+      const dChannel = Math.hypot((xx - 40.7) / 2.0, (yy - 35.2) / 2.3);
+      const dSouth = Math.hypot((xx - 39.4) / 3.2, (yy - 39.4) / 2.9);
+      const dEastCove = Math.hypot((xx - 42.9) / 2.1, (yy - 38.6) / 1.9);
+      const d = Math.min(dNorth, dWestCove, dChannel, dSouth, dEastCove);
+      if (d <= 0.70) {
+        ground[idx(xx, yy)] = Tile.WATER;
+        collision[idx(xx, yy)] = 1;
+      } else if (d <= 0.98) {
+        ground[idx(xx, yy)] = Tile.SHALLOW_WATER;
+        collision[idx(xx, yy)] = 1;
+      }
+    }
+  }
+  // Arched Timber Garden Footbridge crossing the Lagoon Waist (X: 39..42, Y: 35) + Stone Bridgeheads!
+  for (let bx = 39; bx <= 42; bx++) {
+    ground[idx(bx, 35)] = Tile.BRIDGE;
+    collision[idx(bx, 35)] = 0;
+  }
+  for (let px = 36; px <= 38; px++) {
+    ground[idx(px, 35)] = Tile.PATH;
+    collision[idx(px, 35)] = 0;
+  }
+  for (let px = 43; px <= 46; px++) {
+    ground[idx(px, 35)] = Tile.PATH;
+    collision[idx(px, 35)] = 0;
+  }
+  for (const [fx, fy] of [
+    [38, 25], [38, 26], [45, 25], [45, 26],
+    [37, 30], [37, 31], [45, 30], [45, 37], [44, 41], [37, 42], [38, 43],
+  ]) {
+    ground[idx(fx, fy)] = Tile.FLOWER;
+    collision[idx(fx, fy)] = 0;
+  }
+
+  // D. Lush Town Core Woodland Pockets & Wildflowers in Unpaved Garden Corners!
+  const townTreeClusters: ReadonlyArray<[number, number]> = [
+    [29, 2], [29, 4], [29, 6], [29, 8], [29, 10], [29, 12],
+    [34, 1], [34, 3], [48, 1], [48, 2],
+    [60, 1], [60, 3], [68, 8], [68, 10],
+    [55, 11], [55, 13], [52, 21], [55, 21],
+    [57, 20], [57, 22], [68, 26], [68, 34],
+  ];
+  for (const [tx, ty] of townTreeClusters) {
+    if (ground[idx(tx, ty)] === Tile.GRASS) {
+      ground[idx(tx, ty)] = Tile.TREE;
+      collision[idx(tx, ty)] = 1;
+    }
+  }
+  // Solgaleo Radiant Sunburst Marble Belvedere pad at (64..68, 20..23) + west boulevard approach (62..63, 21..22)
+  for (let sy = 20; sy <= 23; sy++) {
+    for (let sx = 64; sx <= 68; sx++) {
+      ground[idx(sx, sy)] = Tile.PLAZA;
+      collision[idx(sx, sy)] = 0;
+    }
+  }
+  for (let sy = 21; sy <= 22; sy++) {
+    for (let sx = 62; sx <= 63; sx++) {
+      ground[idx(sx, sy)] = Tile.PATH;
+      collision[idx(sx, sy)] = 0;
+    }
+  }
+  for (const [fx, fy] of [
+    [64, 19], [68, 19], [64, 24], [68, 24],
+  ]) {
+    if (ground[idx(fx, fy)] === Tile.GRASS) {
+      ground[idx(fx, fy)] = Tile.FLOWER;
+      collision[idx(fx, fy)] = 0;
+    }
+  }
+  for (let yy = 20; yy <= 56; yy++) {
+    for (let xx = 29; xx <= 68; xx++) {
+      if (ground[idx(xx, yy)] === Tile.GRASS && (xx * 7 + yy * 11) % 9 === 0) {
+        ground[idx(xx, yy)] = Tile.FLOWER;
+      }
+    }
+  }
 
   // Outer 100x100 Perimeter Forest & Northern Civic Fence
   rectGround(9, 0, w - 9, 2, Tile.TREE);          // North forest ridge (X: 9..99, Y: 0..1)
@@ -171,11 +374,11 @@ export function createTownMap(_data: TownData): TownMap {
       name: 'Home',
       badge: 'Home',
       route: '/about',
-      x: 33 + OX,
-      y: 18,
+      x: 87,
+      y: 74,
       w: 10,
       h: 7,
-      doors: [{ x: 37 + OX, y: 24 }],
+      doors: [{ x: 91, y: 80 }],
       roof: '#2b2d42',
       roofDark: '#1d1e2c',
       wall: '#f3eee3',
@@ -219,11 +422,11 @@ export function createTownMap(_data: TownData): TownMap {
       name: 'Arcade',
       badge: 'Arcade',
       route: '/arcade',
-      x: 24 + OX,
-      y: 10,
+      x: 23,
+      y: 89,
       w: 8,
       h: 7,
-      doors: [{ x: 27 + OX, y: 16 }, { x: 28 + OX, y: 16 }],
+      doors: [{ x: 26, y: 95 }, { x: 27, y: 95 }],
       roof: '#1e293b',
       roofDark: '#0f172a',
       wall: '#334155',
@@ -235,11 +438,11 @@ export function createTownMap(_data: TownData): TownMap {
       name: "Neighbour's House",
       badge: 'Neighbour',
       route: '/neighbour',
-      x: 25 + OX,
-      y: 20,
+      x: 83,
+      y: 89,
       w: 6,
       h: 5,
-      doors: [{ x: 27 + OX, y: 24 }, { x: 28 + OX, y: 24 }],
+      doors: [{ x: 85, y: 93 }, { x: 86, y: 93 }],
       roof: '#9a3412',
       roofDark: '#7c2d12',
       wall: '#fef3c7',
@@ -293,15 +496,15 @@ export function createTownMap(_data: TownData): TownMap {
     },
     {
       id: 'lookout',
-      name: 'Scenic Lookout',
-      badge: 'Lookout Point',
-      x: 3 + OX,
+      name: 'Poseidon Trident Aqueduct & Cascade',
+      badge: 'Trident Sanctuary',
+      x: 28,
       y: 43,
       type: 'statue',
       lines: [
-        'SCENIC LOOKOUT POINT',
-        'Overlooking the breathtaking coast and distant horizon of Sinnoh.',
-        'High elevation, crystal-clear panorama, zero inference latency!',
+        'POSEIDON TRIDENT AQUEDUCT & EMPOLEON CASCADE 🔱🌊🏛️',
+        'A marble aqueduct sanctuary crowned with sapphire domes and the Golden Trident, pouring spring water down the western cliffs into the coastal lagoon!',
+        'Guarded directly by Emperor Empoleon atop its Eastern Marble Throne.',
       ],
     },
     {
@@ -366,8 +569,8 @@ export function createTownMap(_data: TownData): TownMap {
       id: 'twin',
       name: 'Digital Twin',
       badge: 'Digital Twin',
-      x: 12 + OX,
-      y: 22,
+      x: 41,
+      y: 21,
       dir: 'down',
       palette: {
         skin: '#fedbb7',
@@ -387,9 +590,9 @@ export function createTownMap(_data: TownData): TownMap {
       id: 'charizard',
       name: 'Charizard',
       badge: 'Charizard',
-      x: 18 + OX,
-      y: 22,
-      dir: 'down',
+      x: 48,
+      y: 25,
+      dir: 'left',
       palette: {
         skin: '#f08030',
         hair: '#209888',
@@ -405,8 +608,8 @@ export function createTownMap(_data: TownData): TownMap {
       id: 'ranger',
       name: 'Tyranitar',
       badge: 'Armor Pokémon',
-      x: 12 + OX,
-      y: 46,
+      x: 74,
+      y: 23,
       dir: 'down',
       palette: {
         skin: '#84cc16',
@@ -418,16 +621,16 @@ export function createTownMap(_data: TownData): TownMap {
       },
       lines: [
         'TYRANITAR: "Gwoooaaargh!" 🪨',
-        'Tyranitar adalah Pokémon armor tipe Rock/Dark bertubuh zirah sekuat baja.',
-        "Dengan kemampuan Sand Stream dan pertahanan sekeras karang, Tyranitar menjaga perbatasan kota dan kestabilan alam di Zulfan's Town.",
+        'Tyranitar is a Rock/Dark Armor Pokémon clad in steel-hard plate.',
+        "With Sand Stream and rock-solid defense, Tyranitar guards the slopes of Mt. Coronet and keeps Zulfan's Town in balance.",
       ],
     },
     {
       id: 'ace',
       name: 'Mewtwo',
       badge: 'Battle Arena',
-      x: 18 + OX,
-      y: 46,
+      x: 63,
+      y: 44,
       dir: 'down',
       palette: {
         skin: '#f3e8ff',
@@ -438,9 +641,9 @@ export function createTownMap(_data: TownData): TownMap {
         cap: '#a855f7',
       },
       lines: [
-        'MEWTWO: "Saya tidak diciptakan untuk kalah. Pikiran manusia ini... menarik."',
-        'Mewtwo berdiri di arena pertempuran menantang siapapun yang berani menguji ketajaman logika dan wawasan teknologinya.',
-        'Selesaikan Tech Challenge Quiz untuk membuktikan kemampuanmu dan merebut Arena Frontier Badge!',
+        'MEWTWO: "I was not born to lose. This human intellect... intriguing."',
+        'Mewtwo stands in the battle arena challenging anyone brave enough to test their logic and engineering insight.',
+        'Clear the Tech Challenge Quiz to prove your skill and claim the Arena Frontier Badge!',
       ],
       action: { kind: 'event', name: 'arena-quiz' },
     },
@@ -448,7 +651,7 @@ export function createTownMap(_data: TownData): TownMap {
       id: 'arceus',
       name: 'Arceus',
       badge: 'Alpha Pokémon',
-      x: 15 + OX,
+      x: 41,
       y: 13,
       dir: 'down',
       palette: {
@@ -460,17 +663,17 @@ export function createTownMap(_data: TownData): TownMap {
       },
       lines: [
         'ARCEUS: "Dooo-oooonnn...!" ✨',
-        'Sang Alpha Pokémon berdiri anggun di pelataran Dev Center.',
-        'Konon dalam mitologi Sinnoh, Arceus lahir sebelum alam semesta terbentuk dan menciptakan ruang serta waktu dengan 1.000 lengannya.',
-        "Kehadirannya di Zulfan's Town membawa berkat kedamaian dan inspirasi kreativitas teknologi tanpa batas.",
+        'The Alpha Pokémon stands gracefully on the Dev Center plaza.',
+        'In Sinnoh myth, Arceus emerged before the universe began and shaped space and time with a thousand arms.',
+        "Its presence in Zulfan's Town blesses builders with peace and boundless technological creativity.",
       ],
     },
     {
       id: 'reshiram',
       name: 'Reshiram',
       badge: 'Vast White',
-      x: 18 + OX,
-      y: 31,
+      x: 50,
+      y: 8,
       dir: 'down',
       palette: {
         skin: '#ffffff',
@@ -481,8 +684,8 @@ export function createTownMap(_data: TownData): TownMap {
       },
       lines: [
         'RESHIRAM: "Vaaa-zhooom...!" 🤍🔥',
-        'Naga Legendaris Putih (Vast White Pokémon) berdiri megah di koridor legenda.',
-        "Ekor turbin Reshiram membara dengan api kebenaran murni (Fusion Flare), menghangatkan semilir angin laut Zulfan's Town.",
+        'The Vast White Pokémon watches over the Research Lab courtyard.',
+        "Reshiram's turbine tail blazes with the white flame of pure truth (Fusion Flare), warming the coastal breeze of Zulfan's Town.",
       ],
       action: { kind: 'event', name: 'reshiram' },
     },
@@ -490,8 +693,8 @@ export function createTownMap(_data: TownData): TownMap {
       id: 'zekrom',
       name: 'Zekrom',
       badge: 'Deep Black',
-      x: 12 + OX,
-      y: 31,
+      x: 60,
+      y: 8,
       dir: 'down',
       palette: {
         skin: '#1e293b',
@@ -502,8 +705,8 @@ export function createTownMap(_data: TownData): TownMap {
       },
       lines: [
         'ZEKROM: "Bzzzz-Vrrrooom...!" 🖤⚡',
-        'Naga Legendaris Hitam (Deep Black Pokémon) berdiri kokoh di koridor legenda.',
-        'Ekor generator listriknya berputar kencang memancarkan kilatan petir bertegangan raksasa (Fusion Bolt).',
+        'The Deep Black Pokémon stands steadfast beside Tech Tower.',
+        'Its generator tail spins fiercely, unleashing colossal arcs of high-voltage lightning (Fusion Bolt).',
       ],
       action: { kind: 'event', name: 'zekrom' },
     },
@@ -511,9 +714,9 @@ export function createTownMap(_data: TownData): TownMap {
       id: 'giratina',
       name: 'Giratina',
       badge: 'Renegade',
-      x: 18 + OX,
-      y: 25,
-      dir: 'down',
+      x: 44,
+      y: 91,
+      dir: 'right',
       palette: {
         skin: '#71717a',
         hair: '#dc2626',
@@ -523,7 +726,7 @@ export function createTownMap(_data: TownData): TownMap {
       },
       lines: [
         'GIRATINA: "Gyaaa-shhhooo...!" 👻🌌',
-        'Sang Naga Pemberontak (Renegade Pokémon) dari Dunia Distorsi mengawasi keseimbangan dimensi.',
+        'The Renegade Pokémon guards the ancient dimensional gate to the Digi-World.',
       ],
       action: { kind: 'event', name: 'giratina' },
     },
@@ -531,9 +734,9 @@ export function createTownMap(_data: TownData): TownMap {
       id: 'palkia',
       name: 'Palkia',
       badge: 'Spatial',
-      x: 18 + OX,
-      y: 28,
-      dir: 'down',
+      x: 89,
+      y: 13,
+      dir: 'left',
       palette: {
         skin: '#f5d0fe',
         hair: '#e879f9',
@@ -543,7 +746,7 @@ export function createTownMap(_data: TownData): TownMap {
       },
       lines: [
         'PALKIA: "Gyaaa-ooohhn...!" 🌌💧',
-        'Sang Naga Ruang (Spatial Pokémon) memancarkan gelombang distorsi ruang (Spacial Rend).',
+        'The Spatial Pokémon radiates space-warping waves (Spacial Rend) from the eastern summit altar.',
       ],
       action: { kind: 'event', name: 'palkia' },
     },
@@ -551,9 +754,9 @@ export function createTownMap(_data: TownData): TownMap {
       id: 'dialga',
       name: 'Dialga',
       badge: 'Temporal',
-      x: 12 + OX,
-      y: 28,
-      dir: 'down',
+      x: 84,
+      y: 13,
+      dir: 'right',
       palette: {
         skin: '#38bdf8',
         hair: '#0284c7',
@@ -563,7 +766,7 @@ export function createTownMap(_data: TownData): TownMap {
       },
       lines: [
         'DIALGA: "Gugyugubah...!" ⏳🔷',
-        'Sang Naga Waktu (Temporal Pokémon) mengendalikan detak aliran waktu di seluruh semesta.',
+        'The Temporal Pokémon governs the pulse of time from atop the Spear Pillar shrine.',
       ],
       action: { kind: 'event', name: 'dialga' },
     },
@@ -572,27 +775,15 @@ export function createTownMap(_data: TownData): TownMap {
   // 7. Social Signs at Café & Landmarks
   const signs: Sign[] = [
     {
-      id: 'lookout-sign',
-      name: 'Scenic Lookout',
-      x: 4 + OX,
-      y: 43,
-      style: 'post',
-      lines: [
-        'SCENIC LOOKOUT POINT',
-        'Overlooking the distant mountain ranges of Sinnoh.',
-        '"High altitude clarity for high-performance edge vision architectures!"',
-      ],
-    },
-    {
       id: 'ranger-sign',
       name: 'Ranger Notice',
-      x: 7 + OX,
-      y: 35,
+      x: 35,
+      y: 76,
       style: 'board',
       lines: [
-        'RANGER ADVENTURE LOG',
-        'Dex Tip: Tall grass at the southern edge of town contains 12 rare critters.',
-        'Approach quietly, throw a Poké Ball, and build your ultimate collection!',
+        'RANGER ADVENTURE LOG 🌲🔥',
+        'Dex Tip: Tall grass along the southern woodland routes contains 12 rare critters.',
+        'Rest by the campfire, stock Poké Balls, and build your ultimate collection!',
       ],
       action: { kind: 'open', target: 'dex' },
     },
@@ -691,9 +882,7 @@ export function createTownMap(_data: TownData): TownMap {
     { x: 10 + OX, y: 28, radius: 48 },
     { x: 11 + OX, y: 35, radius: 48 },
     { x: 9 + OX, y: 44, radius: 48 },
-    { x: 14 + OX, y: 44, radius: 48 },
     { x: 9 + OX, y: 52, radius: 48 },
-    { x: 15 + OX, y: 52, radius: 48 },
     { x: 25 + OX, y: 31, radius: 48 },
     { x: 32 + OX, y: 31, radius: 48 },
     { x: 28 + OX, y: 43, radius: 48 },
@@ -716,7 +905,6 @@ export function createTownMap(_data: TownData): TownMap {
     { x: 34 + OX, y: 44, radius: 48 },
     { x: 5 + OX, y: 28, radius: 48 },
     { x: 5 + OX, y: 35, radius: 48 },
-    { x: 5 + OX, y: 42, radius: 48 },
     ...worldFeatures.extraLamps,
   ];
 
@@ -729,14 +917,6 @@ export function createTownMap(_data: TownData): TownMap {
     }
   }
 
-  // Ensure East Promenade (X: 34+OX .. 35+OX, Y: 6..54) is clear
-  for (let y = 6; y <= 54; y++) {
-    collision[idx(34 + OX, y)] = 0;
-    collision[idx(35 + OX, y)] = 0;
-    ground[idx(34 + OX, y)] = Tile.PATH;
-    ground[idx(35 + OX, y)] = Tile.PATH;
-  }
-
   // Digital Warp Gate corridor & pad at south end of Central Boulevard (X: 47..49, Y: 94..96)
   for (let y = DIGI_GATE_PORTAL.yMin - 1; y <= DIGI_GATE_PORTAL.yMax; y++) {
     for (let x = DIGI_GATE_PORTAL.xMin; x <= DIGI_GATE_PORTAL.xMax; x++) {
@@ -747,6 +927,9 @@ export function createTownMap(_data: TownData): TownMap {
   for (let x = DIGI_GATE_PORTAL.xMin; x <= DIGI_GATE_PORTAL.xMax; x++) {
     doors.set(idx(x, DIGI_GATE_PORTAL.triggerY), DIGI_GATE_PORTAL.route);
   }
+
+  // Interactive Pocket Landmarks (Yatai Stall, Alolan Surf Hut, Sakura Tea Pavilion, Apricorn Workshop, Poké-Balloon Pad, Wishing Well)
+  applyPocketLandmarksCollision(collision, w, h);
 
   const defaultSpawn = { x: 22 + OX, y: 28, dir: 'down' as const };
 

@@ -25,18 +25,19 @@ const townData: TownData = {
 
 const dataPlaces = {
   town: { name: 'Town Square', href: '/' },
-  home: { name: 'Home', href: '/about' },
-  dev: { name: 'Dev Center', href: '/dev' },
-  lab: { name: 'Research Lab', href: '/lab' },
-  arcade: { name: 'Arcade', href: '/arcade' },
+  home: { name: 'Home & Studio', href: '/about' },
+  dev: { name: 'Cascade Dojo', href: '/dev' },
+  lab: { name: "Professor's Lab", href: '/lab' },
+  arcade: { name: 'Game Corner', href: '/arcade' },
   twin: { name: 'Digital Twin', href: '/twin' },
   reception: { name: 'Poké Center', href: '/reception' },
   mart: { name: 'Poké Mart', href: '/mart' },
-  tower: { name: 'Tech Tower', href: '/tower' },
-  cafe: { name: 'Poké-Café & Bar', href: '/cafe' },
-  arena: { name: 'Battle Arena', href: '/arena' },
+  tower: { name: 'Silph Spire', href: '/tower' },
+  cafe: { name: 'Pokémon Café', href: '/cafe' },
+  arena: { name: 'Battle Colosseum', href: '/arena' },
   garden: { name: 'Berry Garden', href: '/garden' },
-  neighbour: { name: "Neighbour's House", href: '/neighbour' },
+  contest: { name: 'Contest Hall', href: '/contest' },
+  neighbour: { name: 'Pokémon Day Care', href: '/neighbour' },
   digimon: { name: 'Digi-Sanctuary', href: '/digimon' },
   kingdom: { name: 'Royal Kingdom', href: '/kingdom' },
   harbour: { name: 'Harbour Town', href: '/harbour' },
@@ -386,8 +387,8 @@ const dataPlaceRooms = {
   data-places={JSON.stringify(dataPlaces)}
   data-links={JSON.stringify(dataLinks)}
   data-place-rooms={JSON.stringify(dataPlaceRooms)}
-  data-scene={currentPlace === 'about' ? 'home' : currentPlace === 'dev' ? 'dev' : currentPlace === 'lab' ? 'lab' : currentPlace === 'arcade' ? 'arcade' : currentPlace === 'reception' ? 'reception' : currentPlace === 'mart' ? 'mart' : currentPlace === 'tower' ? 'tower' : currentPlace === 'cafe' ? 'cafe' : currentPlace === 'arena' ? 'arena' : currentPlace === 'garden' ? 'garden' : currentPlace === 'neighbour' ? 'neighbour' : currentPlace === 'digimon' ? 'digimon' : currentPlace === 'kingdom' ? 'kingdom' : currentPlace === 'harbour' ? 'harbour' : currentPlace === 'sky-castle' ? 'sky-castle' : currentPlace === 'dark-castle' ? 'dark-castle' : currentPlace === 'dark-cathedral' ? 'dark-cathedral' : currentPlace === 'dark-forge' ? 'dark-forge' : currentPlace === 'dark-manor' ? 'dark-manor' : currentPlace === 'dark-vault' ? 'dark-vault' : currentPlace.startsWith('kingdom-') || currentPlace.startsWith('harbour-') || (currentPlace.startsWith('sky-') && currentPlace !== 'sky-castle') ? currentPlace : 'town'}
-  data-retro={currentPlace === 'about' || currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'arcade' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'neighbour' ? '' : undefined}
+  data-scene={currentPlace === 'about' ? 'home' : currentPlace === 'dev' ? 'dev' : currentPlace === 'lab' ? 'lab' : currentPlace === 'arcade' ? 'arcade' : currentPlace === 'reception' ? 'reception' : currentPlace === 'mart' ? 'mart' : currentPlace === 'tower' ? 'tower' : currentPlace === 'cafe' ? 'cafe' : currentPlace === 'arena' ? 'arena' : currentPlace === 'garden' ? 'garden' : currentPlace === 'contest' ? 'contest' : currentPlace === 'neighbour' ? 'neighbour' : currentPlace === 'digimon' ? 'digimon' : currentPlace === 'kingdom' ? 'kingdom' : currentPlace === 'harbour' ? 'harbour' : currentPlace === 'sky-castle' ? 'sky-castle' : currentPlace === 'dark-castle' ? 'dark-castle' : currentPlace === 'dark-cathedral' ? 'dark-cathedral' : currentPlace === 'dark-forge' ? 'dark-forge' : currentPlace === 'dark-manor' ? 'dark-manor' : currentPlace === 'dark-vault' ? 'dark-vault' : currentPlace.startsWith('kingdom-') || currentPlace.startsWith('harbour-') || (currentPlace.startsWith('sky-') && currentPlace !== 'sky-castle') ? currentPlace : 'town'}
+  data-retro={currentPlace === 'about' || currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'arcade' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' ? '' : undefined}
 >
   <h2 id="town-title" class="visually-hidden">Interactive Town Map</h2>
   <p id="town-help" class="visually-hidden">
@@ -396,63 +397,6 @@ const dataPlaceRooms = {
 
   <!-- Top Studio HUD Bar -->
   <header class="town-hud-bar" aria-label="Town controls and status">
-    <div
-      class="town-hud-pill town-hud-pill--scene"
-      id="btn-scene-pill"
-      role="button"
-      tabindex="0"
-      aria-label="Menu Opsi Kota"
-      title="Buka Menu Kota (Atau tekan H untuk minimize)"
-    >
-      <span class="town-hud-pulse" aria-hidden="true"></span>
-      <span class="town-hud-title">
-        {currentPlace === 'about'
-          ? '🏠 Home & Studio'
-          : currentPlace === 'dev'
-          ? '💻 Dev Center'
-          : currentPlace === 'lab'
-          ? '🔬 Research Lab'
-          : currentPlace === 'arcade'
-          ? '🕹️ Retro Arcade'
-          : currentPlace === 'reception'
-          ? '🏥 Poké Center'
-          : currentPlace === 'mart'
-          ? '🏪 Poké Mart'
-          : currentPlace === 'tower'
-          ? '🏢 Tech Tower'
-          : currentPlace === 'cafe'
-          ? '☕ Poké-Café & Bar'
-          : currentPlace === 'arena'
-          ? '⚔️ Gladiator Arena'
-          : currentPlace === 'garden'
-          ? '🌸 Berry Garden'
-          : currentPlace === 'neighbour'
-          ? "🏡 Neighbour's House"
-          : currentPlace === 'digimon'
-          ? '👾 Digi-Sanctuary'
-          : currentPlace === 'kingdom'
-          ? '🏰 Royal Kingdom'
-          : currentPlace === 'harbour'
-          ? '⚓ Harbour Town'
-          : currentPlace === 'sky-castle'
-          ? '☁️ Sky Castle'
-          : currentPlace === 'dark-castle'
-          ? '🌑 Dark Castle'
-          : currentPlace === 'dark-cathedral'
-          ? '⛪ Shadow Cathedral'
-          : currentPlace === 'dark-forge'
-          ? '🔥 Crimson Reactor Forge'
-          : currentPlace === 'dark-manor'
-          ? '🏰 Demon Keep & Blood Manor'
-          : currentPlace === 'dark-vault'
-          ? '⏳ Chained Chrono Vault'
-          : activeKingdomInteriorMeta
-          ? activeKingdomInteriorMeta.hudTitle
-          : '📍 Town Square'}
-      </span>
-      <span class="town-hud-badge">LIVE 2D</span>
-    </div>
-
     <div class="town-hud-right-actions flex items-center gap-1.5 sm:gap-2">
       <!-- Burger Menu Button & Dropdown -->
       <div class="town-hud-burger-wrap">
@@ -460,10 +404,10 @@ const dataPlaceRooms = {
         type="button"
         class="town-hud-btn town-hud-burger-btn"
         id="btn-town-burger"
-        aria-label="Buka Menu Navigasi"
+        aria-label="Open Navigation Menu"
         aria-expanded="false"
         aria-controls="town-burger-dropdown"
-        title="Menu Navigasi Kota"
+        title="Town Navigation Menu"
       >
         <span class="town-hud-burger-bars" aria-hidden="true">
           <span></span>
@@ -478,7 +422,7 @@ const dataPlaceRooms = {
         class="town-burger-dropdown hidden"
         style="display: none;"
         role="menu"
-        aria-label="Menu Opsi Kota"
+        aria-label="Town Options Menu"
       >
         <div class="town-burger-dropdown__header">
           <div class="town-burger-dropdown__title-wrap">
@@ -487,32 +431,41 @@ const dataPlaceRooms = {
               {currentPlace === 'about'
                 ? '🏠 Home & Studio'
                 : currentPlace === 'dev'
-                ? '💻 Dev Center'
+                ? '🥋 Cascade Dojo'
                 : currentPlace === 'lab'
-                ? '🔬 Research Lab'
+                ? "🔬 Professor's Lab"
                 : currentPlace === 'arcade'
-                ? '🕹️ Retro Arcade'
+                ? '🕹️ Game Corner'
                 : currentPlace === 'reception'
                 ? '🏥 Poké Center'
                 : currentPlace === 'mart'
                 ? '🏪 Poké Mart'
                 : currentPlace === 'tower'
-                ? '🏢 Tech Tower'
+                ? '🗼 Silph Spire'
                 : currentPlace === 'cafe'
-                ? '☕ Poké-Café & Bar'
+                ? '☕ Pokémon Café'
                 : currentPlace === 'arena'
-                ? '⚔️ Gladiator Arena'
+                ? '⚔️ Battle Colosseum'
                 : currentPlace === 'garden'
                 ? '🌸 Berry Garden'
+                : currentPlace === 'contest'
+                ? '🎪 Contest Hall'
                 : currentPlace === 'neighbour'
-                ? "🏡 Neighbour's House"
+                ? '🥚 Pokémon Day Care'
                 : currentPlace === 'digimon'
                 ? '👾 Digi-Sanctuary'
+                : currentPlace === 'kingdom' || currentPlace.startsWith('kingdom-')
+                ? '🏰 Royal Kingdom'
+                : currentPlace === 'harbour' || currentPlace.startsWith('harbour-')
+                ? '⚓ Harbour Town'
+                : currentPlace === 'sky-castle' || currentPlace.startsWith('sky-')
+                ? '☁️ Sky Castle'
+                : currentPlace === 'dark-castle' || currentPlace.startsWith('dark-')
+                ? '🌑 Dark Castle'
                 : '📍 Town Square'}
             </span>
           </div>
-          <span class="town-hud-badge">LIVE 2D</span>
-          <button type="button" id="btn-burger-close" class="town-burger-dropdown__close" title="Tutup Menu">✕</button>
+          <button type="button" id="btn-burger-close" class="town-burger-dropdown__close" title="Close Menu">✕</button>
         </div>
 
         <div class="town-burger-dropdown__list">
@@ -520,7 +473,7 @@ const dataPlaceRooms = {
             <span class="town-burger-dropdown__item-icon">🔍</span>
             <div class="town-burger-dropdown__item-info">
               <span class="town-burger-dropdown__item-title">Pokénav Search</span>
-              <span class="town-burger-dropdown__item-sub">Cari skill, proyek & aksi cepat</span>
+              <span class="town-burger-dropdown__item-sub">Find skills, projects &amp; quick actions</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">Ctrl+K</kbd>
           </button>
@@ -529,15 +482,15 @@ const dataPlaceRooms = {
             <span class="town-burger-dropdown__item-icon">🎯</span>
             <div class="town-burger-dropdown__item-info">
               <span class="town-burger-dropdown__item-title">AI Job-Fit Analyzer</span>
-              <span class="town-burger-dropdown__item-sub">Cek kecocokan role / JD (HR Mode)</span>
+              <span class="town-burger-dropdown__item-sub">Check role / JD fit (Recruiter Mode)</span>
             </div>
           </button>
 
           <button type="button" class="town-burger-dropdown__item" id="burger-item-tour" role="menuitem">
             <span class="town-burger-dropdown__item-icon">🎬</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Guided Auto-Tour (60d)</span>
-              <span class="town-burger-dropdown__item-sub">Tur otomatis 5 landmark utama kota</span>
+              <span class="town-burger-dropdown__item-title">Guided Auto-Tour (60s)</span>
+              <span class="town-burger-dropdown__item-sub">Auto-tour 5 key town landmarks</span>
             </div>
           </button>
 
@@ -545,15 +498,7 @@ const dataPlaceRooms = {
             <span class="town-burger-dropdown__item-icon">📖</span>
             <div class="town-burger-dropdown__item-info">
               <span class="town-burger-dropdown__item-title">Trainer Guestbook</span>
-              <span class="town-burger-dropdown__item-sub">Papan pesan kota &amp; buku tamu</span>
-            </div>
-          </button>
-
-          <button type="button" class="town-burger-dropdown__item is-active" id="burger-item-ghosts" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">👻</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title" id="burger-ghosts-title">Ghost Trainers: ON</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-ghosts-sub">Pengunjung terbaru di Fountain Plaza</span>
+              <span class="town-burger-dropdown__item-sub">Town message board &amp; visitor log</span>
             </div>
           </button>
 
@@ -561,7 +506,7 @@ const dataPlaceRooms = {
             <span class="town-burger-dropdown__item-icon">📸</span>
             <div class="town-burger-dropdown__item-info">
               <span class="town-burger-dropdown__item-title">PokéSnap Studio</span>
-              <span class="town-burger-dropdown__item-sub">Mode foto retro &amp; export PNG</span>
+              <span class="town-burger-dropdown__item-sub">Retro camera mode &amp; PNG export</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">O</kbd>
           </button>
@@ -570,7 +515,7 @@ const dataPlaceRooms = {
             <span class="town-burger-dropdown__item-icon">🚲</span>
             <div class="town-burger-dropdown__item-info">
               <span class="town-burger-dropdown__item-title">Mach Bike</span>
-              <span class="town-burger-dropdown__item-sub">Kecepatan 2.2× & bel sepeda</span>
+              <span class="town-burger-dropdown__item-sub">2.2× speed &amp; bike bell</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">B</kbd>
           </button>
@@ -578,8 +523,8 @@ const dataPlaceRooms = {
           <button type="button" class="town-burger-dropdown__item" id="burger-item-minimap" role="menuitem">
             <span class="town-burger-dropdown__item-icon">🧭</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Radar Kota</span>
-              <span class="town-burger-dropdown__item-sub">Peta navigasi & klik teleport</span>
+              <span class="town-burger-dropdown__item-title">Town Radar</span>
+              <span class="town-burger-dropdown__item-sub">Minimap &amp; click-to-teleport</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">M</kbd>
           </button>
@@ -588,7 +533,7 @@ const dataPlaceRooms = {
             <span class="town-burger-dropdown__item-icon" id="burger-partner-icon">🐾</span>
             <div class="town-burger-dropdown__item-info">
               <span class="town-burger-dropdown__item-title">Poké-Partner Hub</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-partner-sub">Pilih pendamping & skill (22 Pokémon)</span>
+              <span class="town-burger-dropdown__item-sub" id="burger-partner-sub">Pick companion &amp; skill (35 Pokémon)</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">P</kbd>
           </button>
@@ -597,7 +542,7 @@ const dataPlaceRooms = {
             <span class="town-burger-dropdown__item-icon">🎫</span>
             <div class="town-burger-dropdown__item-info">
               <span class="town-burger-dropdown__item-title">Trainer Passport</span>
-              <span class="town-burger-dropdown__item-sub">Misi stempel tur kota & Trainer Card VIP</span>
+              <span class="town-burger-dropdown__item-sub">Town stamp quest &amp; VIP Trainer Card</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">U</kbd>
           </button>
@@ -605,8 +550,8 @@ const dataPlaceRooms = {
           <button type="button" class="town-burger-dropdown__item" id="burger-item-skill" role="menuitem">
             <span class="town-burger-dropdown__item-icon" id="burger-skill-icon">⚡</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Skill Pendamping</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-skill-sub">Visual Burst Pokémon aktif</span>
+              <span class="town-burger-dropdown__item-title">Companion Skill</span>
+              <span class="town-burger-dropdown__item-sub" id="burger-skill-sub">Active Pokémon visual burst</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">X</kbd>
           </button>
@@ -615,7 +560,7 @@ const dataPlaceRooms = {
             <span class="town-burger-dropdown__item-icon" id="burger-pokeride-icon">🏇</span>
             <div class="town-burger-dropdown__item-info">
               <span class="town-burger-dropdown__item-title">Poké Ride</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-pokeride-sub">Tunggangi Pokémon partner</span>
+              <span class="town-burger-dropdown__item-sub" id="burger-pokeride-sub">Ride partner Pokémon</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">R</kbd>
           </button>
@@ -623,15 +568,15 @@ const dataPlaceRooms = {
           <button type="button" class="town-burger-dropdown__item" id="burger-item-time" role="menuitem">
             <span class="town-burger-dropdown__item-icon" id="burger-time-icon">☀️</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title" id="burger-time-title">Waktu Kota</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-time-sub">Siang (☀️)</span>
+              <span class="town-burger-dropdown__item-title" id="burger-time-title">Town Time</span>
+              <span class="town-burger-dropdown__item-sub" id="burger-time-sub">Daylight (☀️)</span>
             </div>
           </button>
 
           <button type="button" class="town-burger-dropdown__item" id="burger-item-weather" role="menuitem">
             <span class="town-burger-dropdown__item-icon" id="burger-weather-icon">🌸</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title" id="burger-weather-title">Cuaca Dinamis</span>
+              <span class="town-burger-dropdown__item-title" id="burger-weather-title">Weather FX</span>
               <span class="town-burger-dropdown__item-sub" id="burger-weather-sub">Sakura (🌸)</span>
             </div>
           </button>
@@ -639,8 +584,8 @@ const dataPlaceRooms = {
           <button type="button" class="town-burger-dropdown__item" id="burger-item-bgm" role="menuitem">
             <span class="town-burger-dropdown__item-icon" id="burger-bgm-icon">🎵</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Musik Latar 8-Bit</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-bgm-sub">Lo-Fi Nostalgik</span>
+              <span class="town-burger-dropdown__item-title">8-Bit Background Music</span>
+              <span class="town-burger-dropdown__item-sub" id="burger-bgm-sub">Nostalgic Lo-Fi</span>
             </div>
           </button>
 
@@ -648,15 +593,15 @@ const dataPlaceRooms = {
             <span class="town-burger-dropdown__item-icon">🎹</span>
             <div class="town-burger-dropdown__item-info">
               <span class="town-burger-dropdown__item-title">Chiptune Jukebox</span>
-              <span class="town-burger-dropdown__item-sub">6 Track + 16-Bar Visualizer</span>
+              <span class="town-burger-dropdown__item-sub">6 Tracks + 16-Bar Visualizer</span>
             </div>
           </button>
 
           <button type="button" class="town-burger-dropdown__item" id="burger-item-labels" role="menuitem">
             <span class="town-burger-dropdown__item-icon" id="burger-labels-icon">🏷️</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Label & Badges</span>
-              <span class="town-burger-dropdown__item-sub">Tampilkan nama lokasi</span>
+              <span class="town-burger-dropdown__item-title">Labels &amp; Badges</span>
+              <span class="town-burger-dropdown__item-sub">Show location names</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">L</kbd>
           </button>
@@ -664,8 +609,8 @@ const dataPlaceRooms = {
           <button type="button" class="town-burger-dropdown__item" id="burger-item-recenter" role="menuitem">
             <span class="town-burger-dropdown__item-icon">🎯</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Recenter Kamera</span>
-              <span class="town-burger-dropdown__item-sub">Fokus ke posisi karakter</span>
+              <span class="town-burger-dropdown__item-title">Recenter Camera</span>
+              <span class="town-burger-dropdown__item-sub">Snap camera to player</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">C</kbd>
           </button>
@@ -673,8 +618,8 @@ const dataPlaceRooms = {
           <button type="button" class="town-burger-dropdown__item" id="burger-item-guide" role="menuitem">
             <span class="town-burger-dropdown__item-icon">ℹ️</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Panduan Ruangan</span>
-              <span class="town-burger-dropdown__item-sub">Informasi panduan lokasi</span>
+              <span class="town-burger-dropdown__item-title">Room Guide</span>
+              <span class="town-burger-dropdown__item-sub">Area guide &amp; hints</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">I</kbd>
           </button>
@@ -682,40 +627,40 @@ const dataPlaceRooms = {
           <button type="button" class="town-burger-dropdown__item" id="burger-item-fullscreen" role="menuitem">
             <span class="town-burger-dropdown__item-icon">⛶</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Layar Penuh</span>
-              <span class="town-burger-dropdown__item-sub">Mode kanvas fullscreen</span>
+              <span class="town-burger-dropdown__item-title">Fullscreen</span>
+              <span class="town-burger-dropdown__item-sub">Toggle fullscreen canvas</span>
             </div>
-            <kbd class="town-burger-dropdown__kbd">F</kbd>
+            <kbd class="town-burger-dropdown__kbd">Alt+F</kbd>
           </button>
 
           <button type="button" class="town-burger-dropdown__item" id="burger-item-toggle-hud" role="menuitem">
             <span class="town-burger-dropdown__item-icon" id="burger-hud-icon">▲</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title" id="burger-hud-title">Minimalkan Bar Atas</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-hud-sub">Sembunyikan bar tombol atas</span>
+              <span class="town-burger-dropdown__item-title" id="burger-hud-title">Minimize Top Bar</span>
+              <span class="town-burger-dropdown__item-sub" id="burger-hud-sub">Hide top HUD controls</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">H</kbd>
           </button>
 
           <!-- Separator for Developer Tools in Burger Menu -->
           <div class="px-3 py-1.5 text-[9px] font-mono text-emerald-400/80 uppercase tracking-wider border-t border-slate-700/60 mt-1">
-            Alat Pengembang & Editor
+            Developer &amp; Editor Tools
           </div>
 
           <button type="button" class="town-burger-dropdown__item" id="burger-item-xray" role="menuitem">
             <span class="town-burger-dropdown__item-icon" id="burger-xray-icon">🔬</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Mode X-Ray</span>
-              <span class="town-burger-dropdown__item-sub">Lihat tabrakan & hapus rintangan</span>
+              <span class="town-burger-dropdown__item-title">X-Ray Mode</span>
+              <span class="town-burger-dropdown__item-sub">Inspect colliders &amp; remove blockers</span>
             </div>
-            <kbd class="town-burger-dropdown__kbd">X</kbd>
+            <kbd class="town-burger-dropdown__kbd">Shift+X</kbd>
           </button>
 
           <button type="button" class="town-burger-dropdown__item town-burger-dropdown__item--editor" id="burger-item-editor" role="menuitem">
             <span class="town-burger-dropdown__item-icon">🛠️</span>
             <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Town Editor 5.0</span>
-              <span class="town-burger-dropdown__item-sub">Kustomisasi tata letak kota</span>
+              <span class="town-burger-dropdown__item-title">Town Editor 6.0</span>
+              <span class="town-burger-dropdown__item-sub">Customize town layout</span>
             </div>
             <kbd class="town-burger-dropdown__kbd">E</kbd>
           </button>
@@ -730,36 +675,47 @@ const dataPlaceRooms = {
     type="button"
     id="town-hud-restore-btn"
     class="town-hud-restore-pill hidden"
-    aria-label="Tampilkan Bar Atas (Tekan H)"
-    title="Klik untuk mengembalikan bar atas atau buka menu (Tekan H)"
+    aria-label="Show Top Bar (Press H)"
+    title="Click to restore top bar or open menu (Press H)"
   >
     <span class="town-hud-pulse" aria-hidden="true"></span>
     <span class="town-hud-restore-title">
       {currentPlace === 'about'
         ? '🏠 Home'
         : currentPlace === 'dev'
-        ? '💻 Dev'
+        ? '🥋 Dojo'
         : currentPlace === 'lab'
         ? '🔬 Lab'
         : currentPlace === 'arcade'
-        ? '🕹️ Arcade'
+        ? '🕹️ Game Corner'
         : currentPlace === 'reception'
         ? '🏥 Center'
         : currentPlace === 'mart'
         ? '🏪 Poké Mart'
         : currentPlace === 'tower'
-        ? '🏢 Tech Tower'
+        ? '🗼 Silph Spire'
         : currentPlace === 'cafe'
         ? '☕ Café & Bar'
         : currentPlace === 'arena'
-        ? '⚔️ Arena'
+        ? '⚔️ Colosseum'
         : currentPlace === 'garden'
         ? '🌸 Garden'
+        : currentPlace === 'contest'
+        ? '🎪 Contest'
+        : currentPlace === 'neighbour'
+        ? '🥚 Day Care'
         : currentPlace === 'digimon'
-        ? '👾 Digi-World'
+        ? '👾 Digi-Sanctuary'
+        : currentPlace === 'kingdom' || currentPlace.startsWith('kingdom-')
+        ? '🏰 Royal Kingdom'
+        : currentPlace === 'harbour' || currentPlace.startsWith('harbour-')
+        ? '⚓ Harbour Town'
+        : currentPlace === 'sky-castle' || currentPlace.startsWith('sky-')
+        ? '☁️ Sky Castle'
+        : currentPlace === 'dark-castle' || currentPlace.startsWith('dark-')
+        ? '🌑 Dark Castle'
         : '📍 Town Square'}
     </span>
-    <span class="town-hud-badge">LIVE 2D</span>
     <span class="town-hud-restore-icon" aria-hidden="true">☰</span>
     <span class="town-hud-restore-arrow" aria-hidden="true">▼</span>
   </button>
@@ -798,6 +754,34 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🚪</span>
           <span class="town-label__text">The Closet</span>
         </button>
+        <button type="button" class="town-label" data-id="crates" aria-label="Dig through vinyl record crates">
+          <span class="town-label__icon" aria-hidden="true">💿</span>
+          <span class="town-label__text">Vinyl Crates</span>
+        </button>
+        <button type="button" class="town-label" data-id="lounge" aria-label="Relax at the Vinyl Listening Lounge">
+          <span class="town-label__icon" aria-hidden="true">🛋️</span>
+          <span class="town-label__text">Chill Lounge</span>
+        </button>
+        <button type="button" class="town-label" data-id="decks" aria-label="Spin tracks at the DJ Booth">
+          <span class="town-label__icon" aria-hidden="true">🎛️</span>
+          <span class="town-label__text">DJ Booth</span>
+        </button>
+        <button type="button" class="town-label" data-id="sneaker-rack" aria-label="Browse sneakers and trainer caps">
+          <span class="town-label__icon" aria-hidden="true">👟</span>
+          <span class="town-label__text">Kicks &amp; Caps</span>
+        </button>
+        <button type="button" class="town-label" data-id="mirror" aria-label="Try on outfits in the mirror">
+          <span class="town-label__icon" aria-hidden="true">🪞</span>
+          <span class="town-label__text">Wardrobe</span>
+        </button>
+        <button type="button" class="town-label" data-id="counter" aria-label="Visit the Crate & Closet Counter">
+          <span class="town-label__icon" aria-hidden="true">🎁</span>
+          <span class="town-label__text">Counter</span>
+        </button>
+        <button type="button" class="town-label" data-id="motorbike" aria-label="Rev the vintage Bandung scooter">
+          <span class="town-label__icon" aria-hidden="true">🛵</span>
+          <span class="town-label__text">Scooter</span>
+        </button>
         <button type="button" class="town-label" data-id="home2f-fridge" aria-label="Leave a note on the fridge" style="display:none;">
           <span class="town-label__icon" aria-hidden="true">🧊</span>
           <span class="town-label__text">Smart Fridge</span>
@@ -806,9 +790,25 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">📺</span>
           <span class="town-label__text">Retro TV</span>
         </button>
-        <button type="button" class="town-label" data-id="home2f-twin" aria-label="Talk to the Digital Twin" style="display:none;">
-          <span class="town-label__icon" aria-hidden="true">🤖</span>
-          <span class="town-label__text">Digital Twin</span>
+        <button type="button" class="town-label" data-id="home2f-bookshelf" aria-label="Inspect Dev & Trophy Shelf" style="display:none;">
+          <span class="town-label__icon" aria-hidden="true">📚</span>
+          <span class="town-label__text">Dev Shelf</span>
+        </button>
+        <button type="button" class="town-label" data-id="home2f-twin" aria-label="Talk to Lucario Digital Twin AI" style="display:none;">
+          <span class="town-label__icon" aria-hidden="true">🌀</span>
+          <span class="town-label__text">Lucario (Twin)</span>
+        </button>
+        <button type="button" class="town-label" data-id="home2f-coffee" aria-label="Sip 2F Iced Coffee for Speed Boost" style="display:none;">
+          <span class="town-label__icon" aria-hidden="true">☕</span>
+          <span class="town-label__text">Iced Coffee</span>
+        </button>
+        <button type="button" class="town-label" data-id="home2f-bed" aria-label="Rest in Trainer's Bed to heal Party" style="display:none;">
+          <span class="town-label__icon" aria-hidden="true">🛏️</span>
+          <span class="town-label__text">Trainer's Bed</span>
+        </button>
+        <button type="button" class="town-label" data-id="home2f-server" aria-label="Inspect Jetson Edge AI Rack" style="display:none;">
+          <span class="town-label__icon" aria-hidden="true">⚡</span>
+          <span class="town-label__text">Edge Rack</span>
         </button>
         <button type="button" class="town-label" data-id="home2f-computer" aria-label="Sit at the computer" style="display:none;">
           <span class="town-label__icon" aria-hidden="true">💻</span>
@@ -821,100 +821,184 @@ const dataPlaceRooms = {
       </>
     ) : currentPlace === 'dev' ? (
       <>
-        <button type="button" class="town-label" data-id="timeline" aria-label="Open the mission timeline">
-          <span class="town-label__icon" aria-hidden="true">🖥️</span>
-          <span class="town-label__text">Viewscreen</span>
+        <button type="button" class="town-label" data-id="timeline" aria-label="Open Cascade Gym Trial Board">
+          <span class="town-label__icon" aria-hidden="true">🏆</span>
+          <span class="town-label__text">Gym Trial</span>
         </button>
-        <button type="button" class="town-label" data-id="radar" aria-label="Scan the stack">
-          <span class="town-label__icon" aria-hidden="true">📡</span>
-          <span class="town-label__text">Stack Radar</span>
+        <button type="button" class="town-label" data-id="radar" aria-label="Open EV Stat Radar">
+          <span class="town-label__icon" aria-hidden="true">🥊</span>
+          <span class="town-label__text">EV Drills</span>
         </button>
-        <button type="button" class="town-label" data-id="telemetry" aria-label="Read the telemetry">
-          <span class="town-label__icon" aria-hidden="true">📊</span>
-          <span class="town-label__text">Telemetry</span>
+        <button type="button" class="town-label" data-id="telemetry" aria-label="Open Move Tutor Vault">
+          <span class="town-label__icon" aria-hidden="true">💿</span>
+          <span class="town-label__text">Move Tutor</span>
         </button>
-        <button type="button" class="town-label town-label--snorlax-nameplate" data-id="snorlax" aria-label="Snorlax Desk Nameplate">
-          SNORLAX
+        <button type="button" class="town-label" data-id="console-wasm" aria-label="Iron Guard HP Drill">
+          <span class="town-label__icon" aria-hidden="true">🛡️</span>
+          <span class="town-label__text">+HP Drill</span>
         </button>
-        <button type="button" class="town-label town-label--coffee" data-id="coffee" aria-label="Drink Robusta Coffee">
+        <button type="button" class="town-label" data-id="console-edge" aria-label="Power Punch ATK Drill">
+          <span class="town-label__icon" aria-hidden="true">🥊</span>
+          <span class="town-label__text">+ATK Drill</span>
+        </button>
+        <button type="button" class="town-label" data-id="console-static" aria-label="Agility Dash CRIT Drill">
+          <span class="town-label__icon" aria-hidden="true">⚡</span>
+          <span class="town-label__text">+CRIT Drill</span>
+        </button>
+        <button type="button" class="town-label town-label--snorlax-nameplate" data-id="snorlax" aria-label="Challenge Master Snorlax">
+          MASTER SNORLAX
+        </button>
+        <button type="button" class="town-label town-label--coffee" data-id="coffee" aria-label="Drink Robusta Samovar Coffee">
           <span class="town-label__icon" aria-hidden="true">☕</span>
-          <span class="town-label__text">Coffee</span>
+          <span class="town-label__text">Samovar</span>
         </button>
-        <button type="button" class="town-label town-label--rack" data-id="rack" aria-label="Check Server Rack">
-          <span class="town-label__icon" aria-hidden="true">🗄️</span>
-          <span class="town-label__text">Server Rack</span>
+        <button type="button" class="town-label town-label--rack" data-id="rack" aria-label="Open TM Matrix Forge">
+          <span class="town-label__icon" aria-hidden="true">⚡</span>
+          <span class="town-label__text">TM Forge</span>
+        </button>
+        <button type="button" class="town-label" data-id="eternatus" aria-label="Talk to Eternatus Core">
+          <span class="town-label__icon" aria-hidden="true">🌌</span>
+          <span class="town-label__text">Eternatus</span>
         </button>
       </>
     ) : currentPlace === 'lab' ? (
       <>
-        <button type="button" class="town-label" data-id="lab-posters" aria-label="Read the poster wall">
-          <span class="town-label__icon" aria-hidden="true">📋</span>
-          <span class="town-label__text">Poster Wall</span>
+        <button type="button" class="town-label" data-id="lab-posters" aria-label="Open Pokédex Evaluation Board">
+          <span class="town-label__icon" aria-hidden="true">📖</span>
+          <span class="town-label__text">Dex Board</span>
         </button>
-        <button type="button" class="town-label" data-id="lab-whiteboard" aria-label="Read the whiteboard">
-          <span class="town-label__icon" aria-hidden="true">🧠</span>
-          <span class="town-label__text">Whiteboard</span>
+        <button type="button" class="town-label" data-id="lab-whiteboard" aria-label="Open Evolution Chart">
+          <span class="town-label__icon" aria-hidden="true">✨</span>
+          <span class="town-label__text">Evo Chart</span>
         </button>
-        <button type="button" class="town-label" data-id="lab-bench" aria-label="Look over the lab bench">
-          <span class="town-label__icon" aria-hidden="true">🔬</span>
-          <span class="town-label__text">Lab Bench</span>
+        <button type="button" class="town-label" data-id="starter-tray" aria-label="Open 3-Poké Ball Starter Briefcase">
+          <span class="town-label__icon" aria-hidden="true">🔴</span>
+          <span class="town-label__text">Starter Pod</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="prof-zulfan" aria-label="Talk to Professor Zulfan">
+          <span class="town-label__icon" aria-hidden="true">🧪</span>
+          <span class="town-label__text">Prof. Zulfan</span>
         </button>
         <button type="button" class="town-label town-label--npc" data-id="pheromosa" aria-label="Talk to Pheromosa">
-          <span class="town-label__icon" aria-hidden="true">✨</span>
+          <span class="town-label__icon" aria-hidden="true">🧬</span>
           <span class="town-label__text">Pheromosa</span>
+        </button>
+        <button type="button" class="town-label" data-id="jetson-rig" aria-label="Use Fossil DNA Scanner">
+          <span class="town-label__icon" aria-hidden="true">📡</span>
+          <span class="town-label__text">DNA Scanner</span>
+        </button>
+        <button type="button" class="town-label" data-id="lab-bench" aria-label="Open Fossil Reviver Machine">
+          <span class="town-label__icon" aria-hidden="true">🦴</span>
+          <span class="town-label__text">Fossil Lab</span>
+        </button>
+        <button type="button" class="town-label" data-id="book-spam" aria-label="Read Lab Encyclopedia">
+          <span class="town-label__icon" aria-hidden="true">📚</span>
+          <span class="town-label__text">Lab Books</span>
+        </button>
+        <button type="button" class="town-label" data-id="vivarium" aria-label="Inspect Bio-Vivarium Habitat">
+          <span class="town-label__icon" aria-hidden="true">🌿</span>
+          <span class="town-label__text">Vivarium</span>
         </button>
       </>
     ) : currentPlace === 'arcade' ? (
       <>
-        <button type="button" class="town-label town-label--deoxys" data-id="robot" aria-label="Talk to Deoxys">
+        <button type="button" class="town-label town-label--deoxys" data-id="robot" aria-label="Challenge Deoxys to Mancala">
           <span class="town-label__icon" aria-hidden="true">🌌</span>
           <span class="town-label__text">Deoxys</span>
+        </button>
+        <button type="button" class="town-label" data-id="voltorb-flip" aria-label="Play Voltorb Flip Cabinet">
+          <span class="town-label__icon" aria-hidden="true">⚡</span>
+          <span class="town-label__text">Voltorb Flip</span>
+        </button>
+        <button type="button" class="town-label" data-id="prize-kiosk" aria-label="Open Prize Exchange Kiosk">
+          <span class="town-label__icon" aria-hidden="true">🎁</span>
+          <span class="town-label__text">Prize Kiosk</span>
+        </button>
+        <button type="button" class="town-label" data-id="claw" aria-label="Play Plush Claw Machine">
+          <span class="town-label__icon" aria-hidden="true">🧸</span>
+          <span class="town-label__text">Claw Machine</span>
+        </button>
+        <button type="button" class="town-label" data-id="vending" aria-label="Use Vending & Coin Dispenser">
+          <span class="town-label__icon" aria-hidden="true">🥤</span>
+          <span class="town-label__text">Vending</span>
+        </button>
+        <button type="button" class="town-label" data-id="scoreboard" aria-label="Inspect Game Corner Scoreboard">
+          <span class="town-label__icon" aria-hidden="true">🏆</span>
+          <span class="town-label__text">Scoreboard</span>
         </button>
       </>
     ) : currentPlace === 'reception' ? (
       <>
-        <button type="button" class="town-label town-label--npc" data-id="mira" aria-label="Talk to Nurse Mira">
+        <button type="button" class="town-label town-label--npc" data-id="mira" aria-label="Talk to Nurse Mira and Chansey">
           <span class="town-label__icon" aria-hidden="true">👩‍⚕️</span>
           <span class="town-label__text">Nurse Mira</span>
         </button>
         <button type="button" class="town-label" data-id="healing-machine" aria-label="Pokéball Healing Station">
           <span class="town-label__icon" aria-hidden="true">💖</span>
-          <span class="town-label__text">Healing Station</span>
+          <span class="town-label__text">Heal Station</span>
         </button>
-        <button type="button" class="town-label" data-id="pc-terminal" aria-label="Network PC Terminal">
-          <span class="town-label__icon" aria-hidden="true">💻</span>
-          <span class="town-label__text">PC Terminal</span>
+        <button type="button" class="town-label" data-id="pc-terminal" aria-label="Bill's PC Storage Box">
+          <span class="town-label__icon" aria-hidden="true">🖥️</span>
+          <span class="town-label__text">Bill's PC</span>
         </button>
-        <button type="button" class="town-label" data-id="directory-board" aria-label="Town Directory">
+        <button type="button" class="town-label" data-id="directory-board" aria-label="Town Guide Board">
           <span class="town-label__icon" aria-hidden="true">🗺️</span>
-          <span class="town-label__text">Directory</span>
+          <span class="town-label__text">Town Board</span>
         </button>
-        <button type="button" class="town-label" data-id="waiting-couch" aria-label="Visitor Lounge">
+        <button type="button" class="town-label" data-id="partner-pod" aria-label="Partner & Move Relearner Pod">
+          <span class="town-label__icon" aria-hidden="true">🐾</span>
+          <span class="town-label__text">Move &amp; Pod</span>
+        </button>
+        <button type="button" class="town-label" data-id="warp-globe" aria-label="Holo Fast-Travel Globe">
+          <span class="town-label__icon" aria-hidden="true">🌐</span>
+          <span class="town-label__text">Holo Globe</span>
+        </button>
+        <button type="button" class="town-label" data-id="triage-scanner" aria-label="Party Vitality Scanner">
+          <span class="town-label__icon" aria-hidden="true">🩺</span>
+          <span class="town-label__text">Party Scan</span>
+        </button>
+        <button type="button" class="town-label" data-id="waiting-couch" aria-label="Trainer Lounge">
           <span class="town-label__icon" aria-hidden="true">🛋️</span>
-          <span class="town-label__text">Visitor Lounge</span>
+          <span class="town-label__text">Lounge</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="latias-medic" aria-label="Greet Latias Recovery Guardian">
+          <span class="town-label__icon" aria-hidden="true">💖</span>
+          <span class="town-label__text">Latias</span>
         </button>
       </>
     ) : currentPlace === 'mart' ? (
       <>
         <button type="button" class="town-label town-label--npc" data-id="clerk" aria-label="Talk to Clerk Kevin">
-          <span class="town-label__icon" aria-hidden="true">👨‍💼</span>
+          <span class="town-label__icon" aria-hidden="true">🏪</span>
           <span class="town-label__text">Clerk Kevin</span>
         </button>
-        <button type="button" class="town-label" data-id="services-shelf" aria-label="Inspect Dev Services">
-          <span class="town-label__icon" aria-hidden="true">🎒</span>
-          <span class="town-label__text">Dev Services</span>
+        <button type="button" class="town-label town-label--npc" data-id="meowth" aria-label="Greet Meowth Pay Day">
+          <span class="town-label__icon" aria-hidden="true">🪙</span>
+          <span class="town-label__text">Meowth</span>
         </button>
-        <button type="button" class="town-label" data-id="tech-tms" aria-label="Browse Technical TMs">
+        <button type="button" class="town-label" data-id="services-shelf" aria-label="Open Poké Balls Shelf">
+          <span class="town-label__icon" aria-hidden="true">🔴</span>
+          <span class="town-label__text">Poké Balls</span>
+        </button>
+        <button type="button" class="town-label" data-id="tech-tms" aria-label="Open TM Counter">
           <span class="town-label__icon" aria-hidden="true">💿</span>
-          <span class="town-label__text">Tech TMs</span>
+          <span class="town-label__text">TM Counter</span>
         </button>
-        <button type="button" class="town-label" data-id="potions-shelf" aria-label="View Developer Potions">
+        <button type="button" class="town-label" data-id="potions-shelf" aria-label="Open Medicine Shelf">
           <span class="town-label__icon" aria-hidden="true">🧪</span>
-          <span class="town-label__text">Dev Potions</span>
+          <span class="town-label__text">Medicine</span>
         </button>
-        <button type="button" class="town-label" data-id="key-showcase" aria-label="Key Items & CV Showcase">
-          <span class="town-label__icon" aria-hidden="true">🔑</span>
-          <span class="town-label__text">Key Items & CV</span>
+        <button type="button" class="town-label" data-id="drink-cooler" aria-label="Buy Fresh Drinks">
+          <span class="town-label__icon" aria-hidden="true">🥤</span>
+          <span class="town-label__text">Fresh Drinks</span>
+        </button>
+        <button type="button" class="town-label" data-id="starter-packs" aria-label="10+1 Poké Ball Promo">
+          <span class="town-label__icon" aria-hidden="true">🎁</span>
+          <span class="town-label__text">Promo 10+1</span>
+        </button>
+        <button type="button" class="town-label" data-id="key-showcase" aria-label="Stones & Key Gear Showcase">
+          <span class="town-label__icon" aria-hidden="true">💎</span>
+          <span class="town-label__text">Stones &amp; Gear</span>
         </button>
       </>
     ) : currentPlace === 'tower' ? (
@@ -923,25 +1007,53 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">⚡</span>
           <span class="town-label__text">Xurkitree AI</span>
         </button>
-        <button type="button" class="town-label" data-id="robotics-bay" aria-label="Inspect Robotics & IoT Bay">
+        <button type="button" class="town-label" data-id="robotics-bay" aria-label="Inspect 2F Rotom Relay Bay">
           <span class="town-label__icon" aria-hidden="true">🤖</span>
-          <span class="town-label__text">Robotics Bay</span>
+          <span class="town-label__text">Rotom Bay</span>
         </button>
-        <button type="button" class="town-label" data-id="server-rack" aria-label="Inspect Cloud & Network NOC">
-          <span class="town-label__icon" aria-hidden="true">🔒</span>
-          <span class="town-label__text">Cloud & NOC</span>
+        <button type="button" class="town-label" data-id="server-rack" aria-label="Tune Silph Radio Swarm Array">
+          <span class="town-label__icon" aria-hidden="true">📡</span>
+          <span class="town-label__text">Radio Array</span>
         </button>
-        <button type="button" class="town-label" data-id="career-terminal" aria-label="Open Experience Terminal">
-          <span class="town-label__icon" aria-hidden="true">💼</span>
-          <span class="town-label__text">Career Terminal</span>
+        <button type="button" class="town-label" data-id="career-terminal" aria-label="Open Silph Key Vault Terminal">
+          <span class="town-label__icon" aria-hidden="true">🔑</span>
+          <span class="town-label__text">Vault Terminal</span>
         </button>
-        <button type="button" class="town-label" data-id="elevator" aria-label="Use Executive Elevator">
+        <button type="button" class="town-label" data-id="enterprise-hub" aria-label="Broadcast Mass Outbreaks on Radar">
+          <span class="town-label__icon" aria-hidden="true">🛰️</span>
+          <span class="town-label__text">Outbreak Radar</span>
+        </button>
+        <button type="button" class="town-label" data-id="holo-architecture" aria-label="Inspect Apex Summit Holotable">
+          <span class="town-label__icon" aria-hidden="true">🏆</span>
+          <span class="town-label__text">Apex Holo</span>
+        </button>
+        <button type="button" class="town-label town-label--coffee" data-id="lounge" aria-label="Ride Glass Sky Lift to 6F Sky Lounge">
           <span class="town-label__icon" aria-hidden="true">🛗</span>
-          <span class="town-label__text">Elevator</span>
+          <span class="town-label__text">Sky Lounge 6F</span>
         </button>
-        <button type="button" class="town-label town-label--coffee" data-id="lounge" aria-label="Visit Executive Lounge">
+        <button type="button" class="town-label town-label--coffee" data-id="lounge-bar" aria-label="Order drinks from Barista Vera">
           <span class="town-label__icon" aria-hidden="true">☕</span>
-          <span class="town-label__text">Lounge</span>
+          <span class="town-label__text">Barista Vera</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="lounge-latios" aria-label="Talk to Latios Eon Guardian">
+          <span class="town-label__icon" aria-hidden="true">✨</span>
+          <span class="town-label__text">Latios (Eon)</span>
+        </button>
+        <button type="button" class="town-label" data-id="lounge-sofa" aria-label="Rest on VIP Cloud Velvet Sofas">
+          <span class="town-label__icon" aria-hidden="true">🛋️</span>
+          <span class="town-label__text">VIP Cloud Sofa</span>
+        </button>
+        <button type="button" class="town-label" data-id="lounge-telescope" aria-label="Look through Stratosphere Sky Telescope">
+          <span class="town-label__icon" aria-hidden="true">🔭</span>
+          <span class="town-label__text">Sky Telescope</span>
+        </button>
+        <button type="button" class="town-label" data-id="lounge-jukebox" aria-label="Play Penthouse Hi-Fi Vinyl Deck">
+          <span class="town-label__icon" aria-hidden="true">♫</span>
+          <span class="town-label__text">Hi-Fi Vinyl</span>
+        </button>
+        <button type="button" class="town-label" data-id="lounge-exit" aria-label="Return to Silph Spire Lobby">
+          <span class="town-label__icon" aria-hidden="true">🔽</span>
+          <span class="town-label__text">Spire Lobby</span>
         </button>
       </>
     ) : currentPlace === 'cafe' ? (
@@ -962,17 +1074,21 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🍦</span>
           <span class="town-label__text">Pastry Case</span>
         </button>
-        <button type="button" class="town-label" data-id="roast-board" aria-label="Inspect Specialty Dev Roasts">
+        <button type="button" class="town-label" data-id="roast-board" aria-label="Open XP & Shiny Buffs Bar">
           <span class="town-label__icon" aria-hidden="true">🫘</span>
-          <span class="town-label__text">Roast Lab</span>
+          <span class="town-label__text">Buff Brews</span>
         </button>
-        <button type="button" class="town-label" data-id="vip-booth" aria-label="Sit at VIP Coffee Chat Booth">
-          <span class="town-label__icon" aria-hidden="true">💬</span>
-          <span class="town-label__text">VIP Booth</span>
+        <button type="button" class="town-label" data-id="vip-booth" aria-label="Open VIP Partner Lounge">
+          <span class="town-label__icon" aria-hidden="true">🛋️</span>
+          <span class="town-label__text">VIP Lounge</span>
         </button>
         <button type="button" class="town-label town-label--coffee" data-id="craft-tap" aria-label="Pour Nitro Cold Brew & Elixirs">
           <span class="town-label__icon" aria-hidden="true">🍹</span>
           <span class="town-label__text">Craft Tap</span>
+        </button>
+        <button type="button" class="town-label" data-id="chalkboard-menu" aria-label="Read A-Frame Specials & Bistro Table">
+          <span class="town-label__icon" aria-hidden="true">📋</span>
+          <span class="town-label__text">Daily Menu</span>
         </button>
       </>
     ) : currentPlace === 'arena' ? (
@@ -981,27 +1097,27 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">👑</span>
           <span class="town-label__text">Champion Mewtwo</span>
         </button>
-        <button type="button" class="town-label town-label--npc" data-id="lucario-coach" aria-label="Talk to Lanista Lucario">
+        <button type="button" class="town-label town-label--npc" data-id="lucario-coach" aria-label="Heal Party and talk to Lanista Lucario">
           <span class="town-label__icon" aria-hidden="true">🥊</span>
           <span class="town-label__text">Lucario</span>
         </button>
-        <button type="button" class="town-label town-label--npc" data-id="referee-dan" aria-label="Talk to Legatus Arbiter">
+        <button type="button" class="town-label town-label--npc" data-id="referee-dan" aria-label="Talk to Colosseum Arbiter">
           <span class="town-label__icon" aria-hidden="true">📯</span>
           <span class="town-label__text">Arbiter</span>
         </button>
-        <button type="button" class="town-label" data-id="battle-terminal" aria-label="Inspect Gladiator Armory & Duel Pit">
+        <button type="button" class="town-label" data-id="battle-terminal" aria-label="Enter League Gauntlet at Armory">
           <span class="town-label__icon" aria-hidden="true">⚔️</span>
           <span class="town-label__text">Armory</span>
         </button>
-        <button type="button" class="town-label" data-id="algorithm-dojo" aria-label="Enter the Six Trials Gate">
+        <button type="button" class="town-label" data-id="algorithm-dojo" aria-label="Enter Battle Tower and Boss Raids">
           <span class="town-label__icon" aria-hidden="true">🦁</span>
-          <span class="town-label__text">Trial Gate</span>
+          <span class="town-label__text">Tower Gate</span>
         </button>
-        <button type="button" class="town-label" data-id="trophy-vault" aria-label="Inspect Hall of Victors Pedestals">
+        <button type="button" class="town-label" data-id="trophy-vault" aria-label="Open Hall of Victors and Hall of Fame">
           <span class="town-label__icon" aria-hidden="true">🏆</span>
           <span class="town-label__text">Victors</span>
         </button>
-        <button type="button" class="town-label" data-id="stat-radar" aria-label="Inspect Obelisk Combat Runes">
+        <button type="button" class="town-label" data-id="stat-radar" aria-label="Inspect Party Obelisk Combat Runes">
           <span class="town-label__icon" aria-hidden="true">🛡️</span>
           <span class="town-label__text">Runes</span>
         </button>
@@ -1032,40 +1148,79 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🍒</span>
           <span class="town-label__text">Cheri Plot</span>
         </button>
+        <button type="button" class="town-label" data-id="botanical-desk" aria-label="Open Poffin Tasting Table">
+          <span class="town-label__icon" aria-hidden="true">🧁</span>
+          <span class="town-label__text">Poffin Table</span>
+        </button>
         <button type="button" class="town-label" data-id="berry-blender" aria-label="Open Copper Berry Blender & Apiary">
           <span class="town-label__icon" aria-hidden="true">🍯</span>
           <span class="town-label__text">Berry Blender</span>
         </button>
       </>
+    ) : currentPlace === 'contest' ? (
+      <>
+        <button type="button" class="town-label town-label--npc" data-id="latios" aria-label="Talk to Latios Stage Coordinator">
+          <span class="town-label__icon" aria-hidden="true">💙</span>
+          <span class="town-label__text">Latios</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="latias" aria-label="Talk to Latias Eon Beauty Ace">
+          <span class="town-label__icon" aria-hidden="true">💖</span>
+          <span class="town-label__text">Latias</span>
+        </button>
+        <button type="button" class="town-label" data-id="stage-podium" aria-label="Step to Center Gold Star Podium">
+          <span class="town-label__icon" aria-hidden="true">🎤</span>
+          <span class="town-label__text">Star Podium</span>
+        </button>
+        <button type="button" class="town-label" data-id="judges-booth" aria-label="Inspect 3-Judge Contest Panel">
+          <span class="town-label__icon" aria-hidden="true">📋</span>
+          <span class="town-label__text">Judge Desk</span>
+        </button>
+        <button type="button" class="town-label" data-id="dressup-mirror" aria-label="Control DMX Lighting & Vanity Rig">
+          <span class="town-label__icon" aria-hidden="true">💡</span>
+          <span class="town-label__text">Lighting Rig</span>
+        </button>
+        <button type="button" class="town-label" data-id="ribbon-case" aria-label="Inspect Master Ribbon Display Case">
+          <span class="town-label__icon" aria-hidden="true">🏆</span>
+          <span class="town-label__text">Ribbon Case</span>
+        </button>
+        <button type="button" class="town-label" data-id="sound-booth" aria-label="Open Stage Audio & Synth Console">
+          <span class="town-label__icon" aria-hidden="true">🎛️</span>
+          <span class="town-label__text">Audio Booth</span>
+        </button>
+      </>
     ) : currentPlace === 'neighbour' ? (
       <>
-        <button type="button" class="town-label town-label--npc" data-id="neighbour-maya" aria-label="Talk to Neighbour Maya">
+        <button type="button" class="town-label town-label--npc" data-id="neighbour-maya" aria-label="Talk to Rival Maya">
           <span class="town-label__icon" aria-hidden="true">👋</span>
-          <span class="town-label__text">Neighbour Maya</span>
+          <span class="town-label__text">Rival Maya</span>
         </button>
-        <button type="button" class="town-label town-label--npc" data-id="eevee-companion" aria-label="Greet Eevee Cottage Mascot">
+        <button type="button" class="town-label town-label--npc" data-id="eevee-companion" aria-label="Greet Eevee and boost Friendship">
           <span class="town-label__icon" aria-hidden="true">🦊</span>
           <span class="town-label__text">Eevee</span>
         </button>
-        <button type="button" class="town-label" data-id="guestbook-board" aria-label="Inspect Neighbour Guestbook & Corkboard">
-          <span class="town-label__icon" aria-hidden="true">📌</span>
-          <span class="town-label__text">Guestbook</span>
+        <button type="button" class="town-label" data-id="guestbook-board" aria-label="Open Mystery Egg Incubator Board">
+          <span class="town-label__icon" aria-hidden="true">🥚</span>
+          <span class="town-label__text">Egg Incubator</span>
         </button>
-        <button type="button" class="town-label" data-id="coop-table" aria-label="Inspect Co-Op Pair-Programming Desk">
-          <span class="town-label__icon" aria-hidden="true">🤝</span>
-          <span class="town-label__text">Co-Op Desk</span>
+        <button type="button" class="town-label" data-id="coop-table" aria-label="Open Poké-Link Trade Machine">
+          <span class="town-label__icon" aria-hidden="true">✨</span>
+          <span class="town-label__text">Link-Trade</span>
         </button>
-        <button type="button" class="town-label town-label--coffee" data-id="fireplace-hearth" aria-label="Enjoy Fireside Oolong Tea">
+        <button type="button" class="town-label town-label--coffee" data-id="fireplace-hearth" aria-label="Heal Party at Fireside Oolong Tea">
           <span class="town-label__icon" aria-hidden="true">🍵</span>
           <span class="town-label__text">Fireside Tea</span>
         </button>
-        <button type="button" class="town-label" data-id="retro-console" aria-label="Play PR Ping-Pong Mini-Game">
-          <span class="town-label__icon" aria-hidden="true">🎮</span>
-          <span class="town-label__text">PR Ping-Pong</span>
+        <button type="button" class="town-label town-label--npc" data-id="daycare-gardevoir" aria-label="Greet Gardevoir Day Care Guardian">
+          <span class="town-label__icon" aria-hidden="true">🧚</span>
+          <span class="town-label__text">Gardevoir</span>
         </button>
-        <button type="button" class="town-label" data-id="mentorship-shelf" aria-label="Inspect 6x Lab Mentorship & Guild Library">
+        <button type="button" class="town-label" data-id="retro-console" aria-label="Challenge Rival Maya on Sparring TV">
+          <span class="town-label__icon" aria-hidden="true">🎮</span>
+          <span class="town-label__text">Sparring TV</span>
+        </button>
+        <button type="button" class="town-label" data-id="mentorship-shelf" aria-label="Open Name Rater and Friendship Books">
           <span class="town-label__icon" aria-hidden="true">📚</span>
-          <span class="town-label__text">Guild Shelf</span>
+          <span class="town-label__text">Rater Shelf</span>
         </button>
       </>
     ) : currentPlace === 'digimon' ? (
@@ -1395,29 +1550,29 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🏠</span>
           <span class="town-label__text">Home</span>
         </button>
-        <button type="button" class="town-label town-label--building" data-id="villa" aria-label="Walk to Neighbour's House">
-          <span class="town-label__icon" aria-hidden="true">🏡</span>
-          <span class="town-label__text">Neighbour</span>
+        <button type="button" class="town-label town-label--building" data-id="villa" aria-label="Walk to Pokémon Day Care">
+          <span class="town-label__icon" aria-hidden="true">🥚</span>
+          <span class="town-label__text">Day Care</span>
         </button>
-        <button type="button" class="town-label town-label--building" data-id="dev" aria-label="Walk to Dev Center">
-          <span class="town-label__icon" aria-hidden="true">💻</span>
-          <span class="town-label__text">Dev Center</span>
+        <button type="button" class="town-label town-label--building" data-id="dev" aria-label="Walk to Cascade Dojo">
+          <span class="town-label__icon" aria-hidden="true">🥋</span>
+          <span class="town-label__text">Cascade Dojo</span>
         </button>
-        <button type="button" class="town-label town-label--building" data-id="lab" aria-label="Walk to Research Lab">
+        <button type="button" class="town-label town-label--building" data-id="lab" aria-label="Walk to Professor's Research Lab">
           <span class="town-label__icon" aria-hidden="true">🔬</span>
           <span class="town-label__text">Research Lab</span>
         </button>
-        <button type="button" class="town-label town-label--building" data-id="arcade" aria-label="Walk to Retro Arcade">
+        <button type="button" class="town-label town-label--building" data-id="arcade" aria-label="Walk to Neon Game Corner">
           <span class="town-label__icon" aria-hidden="true">🕹️</span>
-          <span class="town-label__text">Arcade</span>
+          <span class="town-label__text">Game Corner</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="reception" aria-label="Walk to Poké Center">
           <span class="town-label__icon" aria-hidden="true">🏥</span>
           <span class="town-label__text">Poké Center</span>
         </button>
-        <button type="button" class="town-label town-label--building" data-id="office" aria-label="Walk to Tech Tower">
-          <span class="town-label__icon" aria-hidden="true">🏢</span>
-          <span class="town-label__text">Tech Tower</span>
+        <button type="button" class="town-label town-label--building" data-id="office" aria-label="Walk to Silph Spire HQ">
+          <span class="town-label__icon" aria-hidden="true">🗼</span>
+          <span class="town-label__text">Silph Spire</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="shop" aria-label="Visit Poké Mart">
           <span class="town-label__icon" aria-hidden="true">🏪</span>
@@ -1431,9 +1586,9 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🤖</span>
           <span class="town-label__text">Digital Twin</span>
         </button>
-        <button type="button" class="town-label town-label--board" data-id="kiosk" aria-label="Visit Poké-Café Bar">
+        <button type="button" class="town-label town-label--board" data-id="kiosk" aria-label="Visit Pokémon Café">
           <span class="town-label__icon" aria-hidden="true">☕</span>
-          <span class="town-label__text">Café Bar</span>
+          <span class="town-label__text">Poké Café</span>
         </button>
         <button type="button" class="town-label town-label--board" data-id="linkedin" aria-label="Walk to the LinkedIn sign">
           <span class="town-label__icon" aria-hidden="true">💼</span>
@@ -1451,21 +1606,25 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">📄</span>
           <span class="town-label__text">Résumé</span>
         </button>
-        <button type="button" class="town-label town-label--statue" data-id="lookout" aria-label="Visit Scenic Lookout">
-          <span class="town-label__icon" aria-hidden="true">🔭</span>
-          <span class="town-label__text">Lookout</span>
+        <button type="button" class="town-label town-label--board" data-id="social-plaza" aria-label="Walk to the Contact & Social Patio" style="display:none;">
+          <span class="town-label__icon" aria-hidden="true">📬</span>
+          <span class="town-label__text">Contact Patio</span>
         </button>
-        <button type="button" class="town-label town-label--statue" data-id="arena" aria-label="Visit Battle Arena">
+        <button type="button" class="town-label town-label--statue" data-id="lookout" aria-label="Visit Poseidon Trident Cascade">
+          <span class="town-label__icon" aria-hidden="true">🔱</span>
+          <span class="town-label__text">Trident Cascade</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="arena" aria-label="Visit Battle Colosseum">
           <span class="town-label__icon" aria-hidden="true">⚔️</span>
-          <span class="town-label__text">Arena</span>
+          <span class="town-label__text">Colosseum</span>
         </button>
         <button type="button" class="town-label town-label--statue" data-id="berry" aria-label="Visit Berry Garden">
           <span class="town-label__icon" aria-hidden="true">🌸</span>
           <span class="town-label__text">Berry Garden</span>
         </button>
-        <button type="button" class="town-label town-label--statue" data-id="contest" aria-label="Visit Contest Stage">
+        <button type="button" class="town-label town-label--statue" data-id="contest" aria-label="Visit Grand Contest Hall">
           <span class="town-label__icon" aria-hidden="true">🎪</span>
-          <span class="town-label__text">Contest</span>
+          <span class="town-label__text">Contest Hall</span>
         </button>
         <button type="button" class="town-label town-label--board" data-id="hobby" aria-label="Visit Off-Duty Pergola">
           <span class="town-label__icon" aria-hidden="true">🚴</span>
@@ -1473,7 +1632,7 @@ const dataPlaceRooms = {
         </button>
         <button type="button" class="town-label town-label--portal" data-id="digi-gate" aria-label="Enter Digi-Sanctuary World">
           <span class="town-label__icon" aria-hidden="true">👾</span>
-          <span class="town-label__text">Digi-World</span>
+          <span class="town-label__text">Digi-Sanctuary</span>
         </button>
       </>
     )}
@@ -1481,17 +1640,37 @@ const dataPlaceRooms = {
 
   <!-- Desktop Keyboard Controls Legend -->
   <div class="town-desktop-legend hidden md:flex" aria-hidden="true">
-    <span class="town-legend-item"><kbd class="town-kbd">WASD</kbd> / <kbd class="town-kbd">Klik</kbd> Jalan</span>
+    <span class="town-legend-item"><kbd class="town-kbd">WASD</kbd>/<kbd class="town-kbd">Click</kbd> Move</span>
     <span class="town-legend-sep">•</span>
-    <span class="town-legend-item"><kbd class="town-kbd">Shift</kbd> Lari</span>
+    <span class="town-legend-item"><kbd class="town-kbd">Shift</kbd> Run</span>
     <span class="town-legend-sep">•</span>
-    <span class="town-legend-item"><kbd class="town-kbd">B</kbd> Sepeda</span>
+    <span class="town-legend-item"><kbd class="town-kbd">B</kbd> Bike</span>
+    <span class="town-legend-sep">•</span>
+    <span class="town-legend-item"><kbd class="town-kbd">F</kbd> Fish</span>
+    <span class="town-legend-sep">•</span>
+    <span class="town-legend-item"><kbd class="town-kbd">G</kbd> Radar</span>
     <span class="town-legend-sep">•</span>
     <span class="town-legend-item"><kbd class="town-kbd">P</kbd> Partner</span>
     <span class="town-legend-sep">•</span>
-    <span class="town-legend-item"><kbd class="town-kbd">X</kbd> Skill</span>
-    <span class="town-legend-sep">•</span>
-    <span class="town-legend-item"><kbd class="town-kbd">Enter</kbd> Interaksi</span>
+    <span class="town-legend-item"><kbd class="town-kbd">Enter</kbd> Interact</span>
+  </div>
+
+  <!-- Pokémon Gen 4/5 Sliding Zone Area Banner -->
+  <div id="town-area-banner" class="town-area-banner" aria-live="polite" aria-hidden="true">
+    <span id="town-area-banner-accent" class="town-area-banner__accent"></span>
+    <span id="town-area-banner-icon" class="town-area-banner__icon">🏡</span>
+    <div class="town-area-banner__copy">
+      <strong id="town-area-banner-name" class="town-area-banner__name">Zulfan's Town Square</strong>
+      <span id="town-area-banner-sub" class="town-area-banner__sub">Central Plaza &amp; Civic Landmarks</span>
+    </div>
+  </div>
+
+  <!-- Classic Pokémon Venetian-Blind Battle Transition Wipe -->
+  <div id="battle-wipe-overlay" class="battle-wipe-overlay" aria-hidden="true">
+    <div class="battle-wipe-flash"></div>
+    <div class="battle-wipe-bars">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
   </div>
 
   <PokeSnapAndTourOverlay />
@@ -1508,17 +1687,17 @@ const dataPlaceRooms = {
       <div class="town-xray-bar__status">
         <span class="town-xray-pulse" aria-hidden="true"></span>
         <span class="town-xray-badge">🔬 X-RAY ON</span>
-        <span class="town-xray-text">Klik rintangan atau kotak merah untuk <strong>menghapus / membuka jalan</strong>!</span>
+        <span class="town-xray-text">Click obstacles or red hitboxes to <strong>remove / clear a path</strong>!</span>
       </div>
       <div class="town-xray-bar__actions">
-        <button type="button" id="btn-xray-purge-hidden" class="town-xray-action-btn town-xray-action-btn--purge" title="Hapus permanen semua objek hidden yang tersisa di peta">
-          👻 Bersihkan Hidden
+        <button type="button" id="btn-xray-purge-hidden" class="town-xray-action-btn town-xray-action-btn--purge" title="Permanently purge all remaining hidden objects on the map">
+          👻 Purge Hidden
         </button>
-        <button type="button" id="btn-xray-save" class="town-xray-action-btn town-xray-action-btn--save" title="Simpan ke file konfigurasi kota">
-          💾 Simpan
+        <button type="button" id="btn-xray-save" class="town-xray-action-btn town-xray-action-btn--save" title="Save to town configuration file">
+          💾 Save
         </button>
-        <button type="button" id="btn-xray-close" class="town-xray-action-btn town-xray-action-btn--close" title="Tutup mode X-Ray (Tekan X)">
-          ✕ Tutup
+        <button type="button" id="btn-xray-close" class="town-xray-action-btn town-xray-action-btn--close" title="Close X-Ray mode (Press Shift+X)">
+          ✕ Close
         </button>
       </div>
     </div>
@@ -1532,7 +1711,7 @@ const dataPlaceRooms = {
     <button
       class="town-guide__toggle"
       type="button"
-      aria-expanded={currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'neighbour' || currentPlace === 'digimon' || currentPlace === 'kingdom' || currentPlace === 'harbour' || currentPlace === 'sky-castle' || currentPlace === 'dark-castle' ? 'true' : 'false'}
+      aria-expanded={currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' || currentPlace === 'digimon' || currentPlace === 'kingdom' || currentPlace === 'harbour' || currentPlace === 'sky-castle' || currentPlace === 'dark-castle' ? 'true' : 'false'}
       aria-controls="town-guide-card"
       data-town-guide-toggle=""
     >
@@ -1544,12 +1723,12 @@ const dataPlaceRooms = {
       id="town-guide-card"
       role="region"
       aria-labelledby="town-guide-title"
-      hidden={currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'neighbour' || currentPlace === 'digimon' || currentPlace === 'kingdom' || currentPlace === 'harbour' || currentPlace === 'sky-castle' || currentPlace === 'dark-castle' ? undefined : ''}
+      hidden={currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'arcade' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' || currentPlace === 'digimon' || currentPlace === 'kingdom' || currentPlace === 'harbour' || currentPlace === 'sky-castle' || currentPlace === 'dark-castle' ? undefined : ''}
       data-town-guide-card=""
     >
       <div class="town-guide__body">
         <strong id="town-guide-title" data-town-guide-title="">
-          {currentPlace === 'about' ? 'CRATE & CLOSET' : currentPlace === 'dev' ? 'DEV CENTER' : currentPlace === 'lab' ? 'RESEARCH LAB' : currentPlace === 'arcade' ? 'Arcade' : currentPlace === 'reception' ? 'POKÉ CENTER · FRONT DESK' : currentPlace === 'mart' ? 'POKÉ MART · SERVICES & INVENTORY' : currentPlace === 'tower' ? 'TECH TOWER · INNOVATION & ENTERPRISE HQ' : currentPlace === 'cafe' ? 'POKÉ-CAFÉ & DEVELOPER ROASTERY BAR' : currentPlace === 'arena' ? 'COLOSSEUM GLADIATORIA · ARENA GLADIATOR' : currentPlace === 'garden' ? 'BOTANICAL BERRY PLANTATION & SAKURA CONSERVATORY' : currentPlace === 'neighbour' ? "NEIGHBOUR'S COTTAGE · FELLOW DEV GUILD" : currentPlace === 'digimon' ? 'DIGI-SANCTUARY ISLAND · DIGITAL WORLD' : currentPlace === 'kingdom' ? 'ROYAL KINGDOM OF AVALON · MEDIEVAL CITADEL' : activeKingdomInteriorMeta ? activeKingdomInteriorMeta.guideTitle : currentPlace === 'harbour' ? 'HARBOUR TOWN · ROYAL PORT' : currentPlace === 'sky-castle' ? 'SKY CASTLE · FLOATING CLOUD CITADEL' : currentPlace === 'dark-castle' ? 'DARK CASTLE · ABYSSAL CITADEL' : 'Town Square'}
+          {currentPlace === 'about' ? 'CRATE & CLOSET' : currentPlace === 'dev' ? 'CASCADE DOJO · EV & GYM TRIAL' : currentPlace === 'lab' ? "PROFESSOR'S LAB · FOSSIL & EVO" : currentPlace === 'arcade' ? 'NEON GAME CORNER · VOLTORB & MANCALA' : currentPlace === 'reception' ? 'POKÉ CENTER · FRONT DESK' : currentPlace === 'mart' ? 'POKÉ MART · CERULEAN SUPPLY' : currentPlace === 'tower' ? 'SILPH SPIRE · 5F ELEVATOR & RADIO TOWER' : currentPlace === 'cafe' ? 'POKÉMON CAFÉ · TREATS & JUKEBOX' : currentPlace === 'arena' ? 'BATTLE COLOSSEUM · FRONTIER TOWER' : currentPlace === 'garden' ? 'BERRY GARDEN · FARM & POFFIN' : currentPlace === 'contest' ? 'GRAND CONTEST HALL · SUPER CONTEST' : currentPlace === 'neighbour' ? "POKÉMON DAY CARE · RIVAL MAYA & EGGS" : currentPlace === 'digimon' ? 'DIGI-SANCTUARY ISLAND · DIGITAL WORLD' : currentPlace === 'kingdom' ? 'ROYAL KINGDOM OF AVALON · MEDIEVAL CITADEL' : activeKingdomInteriorMeta ? activeKingdomInteriorMeta.guideTitle : currentPlace === 'harbour' ? 'HARBOUR TOWN · ROYAL PORT' : currentPlace === 'sky-castle' ? 'SKY CASTLE · FLOATING CLOUD CITADEL' : currentPlace === 'dark-castle' ? 'DARK CASTLE · ABYSSAL CITADEL' : 'Town Square'}
         </strong>
         <p data-town-guide-text="">
           {activeKingdomInteriorMeta
@@ -1557,25 +1736,27 @@ const dataPlaceRooms = {
             : currentPlace === 'about'
             ? "Pick a song on the jukebox, dig the crates for a Crate Match, call in a request at the DJ booth and browse the closet. The stairs at the back go up to Zulfan's place. Step on the mat to leave."
             : currentPlace === 'dev'
-            ? "Mission control. Snorlax at the front desk is sleeping peacefully while guarding the logs. The viewscreen runs his projects, roles, school and honors; check the stack radar and the telemetry wall too. Step on the mat to leave."
+            ? "Cascade Technical Dojo! Train permanent +HP, +ATK, & +CRIT EVs at the 3 Drill Consoles, teach Ultimate Moves at the Move Tutor Vault, soothe Party HP with Master Snorlax's Poké Flute, or defeat his 3-Pokémon Gym Trial for the Cascade Badge! Step on the south mat to exit."
             : currentPlace === 'lab'
-            ? "Where Zulfan's research lives. The poster wall has a poster per project, the whiteboard has what he wants to study next, and the bench lays out his methods. His papers are on the shelf. Step on the mat to leave."
+            ? "Professor Zulfan's Pokémon Research Lab! Click the Starter Pod to pick your partner, the Fossil Lab to revive ancient fossils, Evo Chart to evolve teammates, Dex Board to claim Exp. Share & Master Ball, or talk to Pheromosa for daily fossil scans!"
             : currentPlace === 'arcade'
-            ? "Walk up to Deoxys and press Enter (or tap it) to challenge the Mythical Pokémon to Mancala. Step on the mat to leave."
+            ? "Welcome to the Neon Game Corner! Challenge Deoxys to Mancala (+150 Coins), flip tiles on the Voltorb Flip cabinet, pull the Plush Claw Machine (20 Coins), buy Fresh Water & Coins at the Vending Machine, or trade Coins at the Prize Kiosk! Step on the south mat to exit."
             : currentPlace === 'reception'
-            ? "Welcome to the Pokémon Center Front Desk! Nurse Mira is here to help you navigate Zulfan's portfolio, heal your team, and refill your Poké Balls. Use the PC terminal to access the network. Step on the door mat to exit."
+            ? "Poké Center Medical Atrium! Click Nurse Mira, Chansey, or the Heal Station to restore 100% Party HP for free; open Bill's PC for 60-slot storage; use Move & Pod for Move Relearner & TMs; check Party Scan, Holo Globe, or rest in the Lounge. Step on the south glass mat to exit."
             : currentPlace === 'mart'
-            ? "Welcome to Zulfan's Poké Mart! Browse software engineering services, inspect tech stack TMs, grab developer potions, or pick up Zulfan's official CV. Talk to Clerk Kevin to discuss a project. Step on the door mat to exit."
+            ? "Cerulean Poké Mart! Click Poké Balls (buy 10× & get 1 Premier Ball free!), TM Counter, Medicine, Fresh Drinks cooler, or the Evolution Stones & Gear showcase. Talk to Clerk Kevin to shop, or Meowth for daily Pay Day & selling loot!"
             : currentPlace === 'tower'
-            ? "Welcome to Tech Tower HQ! Explore 4 floors of robotics, distributed cloud architecture, and industrial R&D. Talk to Xurkitree AI Host at the reception, inspect the ESP32 Robotics workshop, explore the NOC server racks, or take the executive elevator to switch floors. Step on the door mat to exit."
+            ? "Silph Spire & Radio Tower HQ! Talk to Xurkitree AI Host behind the reception counter, climb 1F–5F via Rotom Bay & Vault Terminal to unlock the Exp. Share (3F), Old Amber (4F), and Cloud Stratos Badge (5F), broadcast Overworld Swarms at the Radio Array & Outbreak Radar, or ride the Glass Sky Lift to the 6F Executive Sky Lounge!"
             : currentPlace === 'cafe'
-            ? "Welcome to Poké-Café & Developer Roastery Bar! Order a custom Dev Blend from Master Barista Rio, greet Alcremie for a Castelia Cone boost, spin lo-fi vinyl records on the Jukebox, or book a 1-on-1 Coffee Chat at the VIP Booth. Step on the door mat to exit."
+            ? "Pokémon Café & Vinyl Lounge! Order Castelia Cones, Moomoo Milk Lattes (+35% XP for 10m), or Starlight Espresso (2× Shiny Luck) from Barista Rio, claim Alcremie's daily treat, relax in the VIP Lounge, or spin Vinyl records on the Jukebox!"
             : currentPlace === 'arena'
-            ? "Ave, Challenger! Welcome to the Gladiator Colosseum. Choose your Gladiator from the Armory to duel Champion Mewtwo in the Sand Pit, conquer the Six Trials of Rome, or inspect the Hall of Victors. Step on the south gate mat to exit."
+            ? "Welcome to the Battle Colosseum! Challenge Champion Mewtwo or visit the Armory for the 3-round League Gauntlet (Tactical Badge + ₽1,500), enter the Tower Gate for Battle Tower Streaks & Boss Raids (+BP), redeem Rare Candy & Master Ball in BP Exchange, or heal with Lanista Lucario. Step on the south gate mat to exit."
             : currentPlace === 'garden'
-            ? "Welcome to the Botanical Berry Plantation & Sakura Conservatory! Greet Gardevoir and Celebi, irrigate the soil beds from the Sprayduck Well, plant and harvest 6 heirloom berry strains, or spin the Copper Berry Blender. Step on the south garden gate to exit."
+            ? "Berry Garden & Sakura Poffin House! Greet Gardevoir & Celebi under the cherry blossoms, plant & harvest 6 Berry plots, water all beds at Sprayduck Well, blend Poffins in the Copper Berry Blender, and feed them at the Poffin Table to boost Contest stats!"
+            : currentPlace === 'contest'
+            ? "Welcome to the Grand Contest Hall! Step onto the Star Podium with Latios & Latias for 3-Round Super Contests across 5 categories (Cool, Beauty, Cute, Smart, Tough), control DMX Spotlights at the Lighting Rig, or view your Master Ribbon showcase!"
             : currentPlace === 'neighbour'
-            ? "Welcome to Neighbour Maya's Cozy Dev Cottage! Greet Maya and Eevee, sip hot Oolong tea by the crackling fireplace, play PR Review Ping-Pong on the retro CRT, or pin a sticky note on the Neighbour Guestbook. Step on the south mat to exit."
+            ? "Welcome to Maya's Pokémon Day Care Cottage! Adopt up to 3 Mystery Eggs at the Egg Incubator Board, spar against Rival Maya's scaling Espeon & Gardevoir on the Sparring TV, trade for Shiny Eevee 'Vee' at the Trade Desk, check Nicknames & Bond at the Rater Shelf, or heal with hot Oolong tea!"
             : currentPlace === 'digimon'
             ? "Welcome to Digi-Sanctuary Island (40×45)! Explore Central Digi-Plaza, inspect the DigiDex Master Console, or visit the 4 Elemental Habitat Zones. Head West to (5, 22) for the Dark Castle Void Gate, South to (20, 40) for the Royal Kingdom, or North Return Gate to Town."
             : currentPlace === 'kingdom'
@@ -1601,7 +1782,7 @@ const dataPlaceRooms = {
     </div>
   </div>
 
-  <div class="visually-hidden" aria-live="polite" data-town-live="">{currentPlace === 'arcade' ? 'Arcade: Walk up to Deoxys and press Enter (or tap it) to play Mancala. Step on the mat to leave.' : ''}</div>
+  <div class="visually-hidden" aria-live="polite" data-town-live="">{currentPlace === 'arcade' ? 'Neon Game Corner: Challenge Deoxys to Mancala, play Voltorb Flip, Claw Machine, Vending Machine, or visit Prize Kiosk. Step on the mat to leave.' : ''}</div>
 
   <!-- Collapsible Handheld Touch Controller (Active on Touch / pointer: coarse) -->
   <div id="town-mobile-controls" class="town-mobile-controls" aria-label="Virtual Gamepad">
@@ -1619,7 +1800,7 @@ const dataPlaceRooms = {
         id="btn-touchpad-minimize"
         class="town-touchpad-toggle"
         aria-expanded="true"
-        title="Minimize D-Pad (Gunakan Tap-to-Move)"
+        title="Minimize D-Pad (Use Tap-to-Move)"
       >
         ▾ Tap-to-Move
       </button>
@@ -1651,77 +1832,84 @@ const dataPlaceRooms = {
   <!-- Toast Notification -->
   <div id="town-editor-toast" class="town-editor-toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Floating Poké Ride Active Control Pill -->
+  <!-- Compact Top-Left Draggable Poké Ride HUD (Cream-Paper Pixel Theme, Auto-Yields to Dialogues) -->
   <div
     id="town-pokeride-hud"
-    class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-30 items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/90 border border-amber-400/50 shadow-[0_6px_24px_rgba(245,158,11,0.28)] backdrop-blur-md text-xs font-mono text-white select-none transition-all duration-200"
+    class="town-pokeride-hud hidden"
     style="display: none;"
     role="region"
-    aria-label="Kontrol Poké Ride Aktif"
+    aria-label="Active Poké Ride Controls"
   >
+    <button
+      type="button"
+      id="pokeride-drag-handle"
+      class="pokeride-drag-handle"
+      title="Drag to move anywhere in map · Double-click to reset beside Menu"
+      aria-label="Drag to reposition Poké Ride controls"
+    >
+      ⋮⋮
+    </button>
     <div id="pokeride-hud-header" class="flex items-center gap-1.5 shrink-0">
-      <span id="pokeride-hud-icon" class="text-sm">🏇</span>
-      <span id="pokeride-hud-name" class="font-bold text-amber-300 text-[11px] whitespace-nowrap">Poké Ride</span>
+      <span id="pokeride-hud-icon" class="text-sm leading-none">🏇</span>
+      <span id="pokeride-hud-name" class="pokeride-hud-name">Poké Ride</span>
     </div>
-    <div id="pokeride-hud-details" class="flex flex-col leading-tight pr-1">
+    <div id="pokeride-hud-details" class="flex items-center shrink-0">
       <span
         id="pokeride-hud-badge"
-        class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-400/40 w-fit whitespace-nowrap"
+        class="pokeride-hud-badge pokeride-hud-badge--charge"
+        title="High-Speed Mount Active"
       >
         ⚡ Terra Charge
       </span>
-      <span id="pokeride-hud-sub" class="text-[9px] text-slate-300 hidden sm:inline whitespace-nowrap">
-        Kecepatan Tinggi Aktif
-      </span>
     </div>
-    <div id="pokeride-hud-actions" class="flex items-center gap-2 shrink-0">
+    <div id="pokeride-hud-actions" class="flex items-center gap-1.5 shrink-0">
       <button
         type="button"
         id="btn-pokeride-skill"
-        class="px-2 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/40 text-[10px] font-bold transition cursor-pointer whitespace-nowrap"
-        title="Gunakan Skill Visual Burst (Tekan X)"
+        class="pokeride-hud-btn pokeride-hud-btn--skill"
+        title="Trigger Visual Burst Skill (Press X)"
       >
-        ⚡ Skill (X)
+        ⚡ <span class="pokeride-btn-word">Skill</span> (X)
       </button>
       <button
         type="button"
         id="btn-pokeride-dismount"
-        class="px-2.5 py-1 rounded-full bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-400/40 text-[10px] font-bold transition cursor-pointer whitespace-nowrap"
-        title="Turun dari Pokémon / Digimon (Tekan R)"
+        class="pokeride-hud-btn pokeride-hud-btn--dismount"
+        title="Dismount Pokémon / Digimon (Press R)"
       >
-        👟 Turun (R)
+        👟 <span class="pokeride-btn-word">Dismount</span> (R)
       </button>
     </div>
     <button
       type="button"
       id="btn-pokeride-toggle"
-      class="w-5 h-5 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 active:scale-90 text-[10px] text-slate-300 hover:text-white transition cursor-pointer border border-white/10 shrink-0"
-      title="Minimalkan Kontrol (Minimize)"
-      aria-label="Minimalkan atau maksimalkan kontrol Poké Ride"
+      class="pokeride-hud-toggle"
+      title="Minimize Controls"
+      aria-label="Minimize or expand Poké Ride controls"
     >
-      🔽
+      ▾
     </button>
   </div>
 
   <!-- Floating Mini-Map Radar Widget with Integrated Zoom Controls -->
-  <div id="town-editor-minimap" class="town-editor-minimap hidden" style="display: none;" role="region" aria-label="Radar Kota 2D">
+  <div id="town-editor-minimap" class="town-editor-minimap hidden" style="display: none;" role="region" aria-label="2D Town Radar">
     <div class="town-editor-minimap__header">
-      <span class="town-editor-minimap__title" id="town-minimap-title">🧭 RADAR KOTA</span>
+      <span class="town-editor-minimap__title" id="town-minimap-title">🧭 TOWN RADAR</span>
       <div class="flex items-center gap-1">
-        <button type="button" id="btn-minimap-toggle" class="town-editor-minimap__toggle" title="Minimalkan / Munculkan Radar">🔽</button>
-        <button type="button" id="btn-minimap-close" class="town-editor-minimap__toggle hover:text-rose-400" title="Tutup Radar">✕</button>
+        <button type="button" id="btn-minimap-toggle" class="town-editor-minimap__toggle" title="Minimize / Expand Radar">🔽</button>
+        <button type="button" id="btn-minimap-close" class="town-editor-minimap__toggle hover:text-rose-400" title="Close Radar">✕</button>
       </div>
     </div>
     <div id="town-minimap-body" class="town-editor-minimap__body flex-col gap-1.5">
-      <canvas id="town-minimap-canvas" width="90" height="128" class="town-minimap-canvas cursor-pointer" title="Klik untuk jalan • Shift+Klik untuk terbang"></canvas>
+      <canvas id="town-minimap-canvas" width="90" height="128" class="town-minimap-canvas cursor-pointer" title="Click to walk • Shift+Click to fly"></canvas>
       <div class="flex items-center justify-between w-full gap-1 pt-0.5 border-t border-slate-700/70">
-        <button type="button" id="btn-minimap-zoom-out" class="town-minimap-zoom-btn" title="Perkecil Zoom (-)">−</button>
+        <button type="button" id="btn-minimap-zoom-out" class="town-minimap-zoom-btn" title="Zoom Out (-)">−</button>
         <button type="button" id="btn-minimap-zoom-reset" class="town-minimap-zoom-label" title="Reset Zoom 100%">100%</button>
-        <button type="button" id="btn-minimap-zoom-in" class="town-minimap-zoom-btn" title="Perbesar Zoom (+)">+</button>
+        <button type="button" id="btn-minimap-zoom-in" class="town-minimap-zoom-btn" title="Zoom In (+)">+</button>
       </div>
     </div>
     <div id="town-minimap-hint" class="px-2 pb-1.5 text-[9px] font-mono text-cyan-200/70 text-center tracking-tight">
-      Klik: Jalan • Shift: Terbang
+      Click: Walk • Shift: Fly
     </div>
   </div>
 
@@ -1744,12 +1932,6 @@ const dataPlaceRooms = {
   import { getStoredActiveFollower } from '../game/storage';
   import { navigateWithMapTransition } from '../lib/mapTransition';
   import { initPokeSnapAndTourUi } from '../engine/ui/pokesnapAndTour';
-  import {
-    fetchGuestbookEntries,
-    getLocalGuestbookEntries,
-    GHOST_ENABLED_STORAGE_KEY,
-    type GuestbookEntry,
-  } from '../lib/socialClient';
 
   let engine: TownEngine | null = null;
 
@@ -1777,7 +1959,49 @@ const dataPlaceRooms = {
     }
 
     const bubble = document.querySelector('[data-town-bubble]') as HTMLDivElement | null;
-    let bubbleActionLink: HTMLAnchorElement | HTMLButtonElement | null = null;
+    let bubbleActionButtons: Array<HTMLAnchorElement | HTMLButtonElement> = [];
+    let bubbleSelectedIdx = 0;
+    let bubbleTypeTimer: number | null = null;
+    let bubbleFullText = '';
+    let bubbleTextEl: HTMLSpanElement | null = null;
+    let bubbleArrowEl: HTMLSpanElement | null = null;
+    let bubbleTyping = false;
+
+    const areaBanner = document.getElementById('town-area-banner');
+    const areaBannerAccent = document.getElementById('town-area-banner-accent');
+    const areaBannerIcon = document.getElementById('town-area-banner-icon');
+    const areaBannerName = document.getElementById('town-area-banner-name');
+    const areaBannerSub = document.getElementById('town-area-banner-sub');
+    let areaBannerTimer: number | null = null;
+
+    window.addEventListener('town:zone-changed', ((e: CustomEvent<{ name?: string; subtitle?: string; icon?: string; accent?: string }>) => {
+      const z = e?.detail;
+      if (!areaBanner || !z?.name) return;
+      if (areaBannerIcon) areaBannerIcon.textContent = z.icon || '🌿';
+      if (areaBannerName) areaBannerName.textContent = z.name;
+      if (areaBannerSub) areaBannerSub.textContent = z.subtitle || '';
+      if (areaBannerAccent) areaBannerAccent.style.background = z.accent || '#10b981';
+      areaBanner.classList.remove('is-visible');
+      void areaBanner.offsetWidth;
+      areaBanner.classList.add('is-visible');
+      if (areaBannerTimer) window.clearTimeout(areaBannerTimer);
+      areaBannerTimer = window.setTimeout(() => {
+        areaBanner.classList.remove('is-visible');
+      }, 3200);
+    }) as EventListener);
+
+    const battleWipe = document.getElementById('battle-wipe-overlay');
+    let battleWipeTimer: number | null = null;
+    window.addEventListener('town:battle-wipe', () => {
+      if (!battleWipe) return;
+      battleWipe.classList.remove('is-active');
+      void battleWipe.offsetWidth;
+      battleWipe.classList.add('is-active');
+      if (battleWipeTimer) window.clearTimeout(battleWipeTimer);
+      battleWipeTimer = window.setTimeout(() => {
+        battleWipe.classList.remove('is-active');
+      }, 650);
+    });
 
     const editorToast = document.getElementById('town-editor-toast');
     const showToast = (msg: string) => {
@@ -1795,6 +2019,22 @@ const dataPlaceRooms = {
       if (e?.detail) showToast(e.detail);
     }) as EventListener);
 
+    const finishBubbleTyping = () => {
+      if (bubbleTypeTimer !== null) {
+        window.clearInterval(bubbleTypeTimer);
+        bubbleTypeTimer = null;
+      }
+      bubbleTyping = false;
+      if (bubbleTextEl) bubbleTextEl.textContent = bubbleFullText;
+      if (bubbleArrowEl) bubbleArrowEl.classList.add('is-ready');
+    };
+
+    const updateBubbleChoiceHighlight = () => {
+      bubbleActionButtons.forEach((btn, idx) => {
+        btn.classList.toggle('is-selected', idx === bubbleSelectedIdx);
+      });
+    };
+
     const showBubble = (
       title: string,
       text: string,
@@ -1803,43 +2043,72 @@ const dataPlaceRooms = {
         | { label: string; href?: string; onClick?: () => void }[]
     ) => {
       if (!bubble) return;
+      if (bubbleTypeTimer !== null) {
+        window.clearInterval(bubbleTypeTimer);
+        bubbleTypeTimer = null;
+      }
       bubble.innerHTML = '';
-      bubbleActionLink = null;
+      bubbleActionButtons = [];
+      bubbleSelectedIdx = 0;
+      bubbleFullText = text;
+      bubbleTyping = true;
 
-      const strong = document.createElement('strong');
-      strong.textContent = title;
-      bubble.appendChild(strong);
+      const speakerTag = document.createElement('strong');
+      speakerTag.className = 'town-bubble__speaker';
+      speakerTag.textContent = title;
+      bubble.appendChild(speakerTag);
 
+      const textWrap = document.createElement('div');
+      textWrap.className = 'town-bubble__body';
       const span = document.createElement('span');
-      span.textContent = text;
-      bubble.appendChild(span);
+      span.className = 'town-bubble__text';
+      span.textContent = '';
+      bubbleTextEl = span;
+      textWrap.appendChild(span);
+
+      const arrow = document.createElement('span');
+      arrow.className = 'town-bubble__next';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '▼';
+      bubbleArrowEl = arrow;
+      textWrap.appendChild(arrow);
+      bubble.appendChild(textWrap);
 
       const actionsList = Array.isArray(action) ? action : action ? [action] : [];
       if (actionsList.length > 0) {
         const actionWrap = document.createElement('div');
-        actionWrap.className = 'town-bubble__actions flex flex-wrap items-center gap-1.5 mt-2';
+        actionWrap.className = 'town-bubble__actions';
         for (let idx = 0; idx < actionsList.length; idx++) {
           const act = actionsList[idx];
           if (act.href) {
             const a = document.createElement('a');
-            a.className = 'town-bubble__action';
+            a.className = 'town-bubble__action' + (idx === 0 ? ' is-selected' : '');
             a.href = act.href;
             a.target = act.href.startsWith('http') ? '_blank' : '_self';
             if (a.target === '_blank') a.rel = 'noopener noreferrer';
-            a.textContent = `${act.label} ➜`;
+            a.innerHTML = `<span class="town-bubble__cursor" aria-hidden="true">▶</span><span>${act.label}</span>`;
+            a.onmouseenter = () => {
+              bubbleSelectedIdx = idx;
+              updateBubbleChoiceHighlight();
+            };
             actionWrap.appendChild(a);
-            if (idx === 0) bubbleActionLink = a;
+            bubbleActionButtons.push(a);
           } else if (act.onClick) {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'town-bubble__action';
-            btn.textContent = `${act.label} ➜`;
-            btn.onclick = () => {
+            btn.className = 'town-bubble__action' + (idx === 0 ? ' is-selected' : '');
+            btn.innerHTML = `<span class="town-bubble__cursor" aria-hidden="true">▶</span><span>${act.label}</span>`;
+            btn.onmouseenter = () => {
+              bubbleSelectedIdx = idx;
+              updateBubbleChoiceHighlight();
+            };
+            btn.onclick = (ev) => {
+              ev.stopPropagation();
               hideBubble();
               act.onClick?.();
             };
             actionWrap.appendChild(btn);
-            if (idx === 0) bubbleActionLink = btn;
+            bubbleActionButtons.push(btn);
           }
         }
         bubble.appendChild(actionWrap);
@@ -1847,7 +2116,12 @@ const dataPlaceRooms = {
 
       const hint = document.createElement('span');
       hint.className = 'town-bubble__hint';
-      hint.innerHTML = 'Press <kbd>Enter</kbd> to open';
+      hint.innerHTML =
+        actionsList.length > 1
+          ? '<kbd>◀▶</kbd> Select · <kbd>Enter</kbd> OK · <kbd>Esc</kbd> Close'
+          : actionsList.length === 1
+            ? '<kbd>Enter</kbd> Continue · <kbd>Esc</kbd> Close'
+            : '<kbd>Enter</kbd> / <kbd>Space</kbd> Close';
       bubble.appendChild(hint);
 
       const closeBtn = document.createElement('button');
@@ -1855,19 +2129,56 @@ const dataPlaceRooms = {
       closeBtn.className = 'town-bubble__close';
       closeBtn.setAttribute('aria-label', 'Close message');
       closeBtn.textContent = '×';
-      closeBtn.onclick = hideBubble;
+      closeBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        hideBubble();
+      };
       bubble.appendChild(closeBtn);
 
+      bubble.onclick = () => {
+        if (bubbleTyping) {
+          finishBubbleTyping();
+        } else if (bubbleActionButtons.length === 0) {
+          hideBubble();
+        }
+      };
+
       bubble.removeAttribute('hidden');
+      document.querySelector('[data-town]')?.setAttribute('data-bubble-open', 'true');
       sfx.select();
+
+      // Classic Pokémon RPG typewriter reveal
+      let charIdx = 0;
+      const chars = Array.from(text);
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion || chars.length <= 2) {
+        finishBubbleTyping();
+      } else {
+        bubbleTypeTimer = window.setInterval(() => {
+          charIdx += 2;
+          if (charIdx >= chars.length) {
+            finishBubbleTyping();
+            return;
+          }
+          if (bubbleTextEl) bubbleTextEl.textContent = chars.slice(0, charIdx).join('');
+          if (charIdx % 6 === 0) sfx.blip();
+        }, 16);
+      }
     };
 
     const hideBubble = () => {
+      if (bubbleTypeTimer !== null) {
+        window.clearInterval(bubbleTypeTimer);
+        bubbleTypeTimer = null;
+      }
+      bubbleTyping = false;
       if (bubble) bubble.setAttribute('hidden', '');
-      bubbleActionLink = null;
+      document.querySelector('[data-town]')?.removeAttribute('data-bubble-open');
+      bubbleActionButtons = [];
+      bubbleSelectedIdx = 0;
     };
 
-    // Keyboard handlers for bubble
+    // Keyboard handlers for Pokémon RPG dialogue box
     window.addEventListener(
       'keydown',
       (e) => {
@@ -1877,10 +2188,40 @@ const dataPlaceRooms = {
           e.preventDefault();
           hideBubble();
           canvas.focus();
-        } else if (e.key === 'Enter' && bubbleActionLink) {
+          return;
+        }
+
+        if (bubbleActionButtons.length > 1) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'd' || e.key === 'D') {
+            e.preventDefault();
+            bubbleSelectedIdx = (bubbleSelectedIdx + 1) % bubbleActionButtons.length;
+            updateBubbleChoiceHighlight();
+            sfx.blip();
+            return;
+          }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'a' || e.key === 'A') {
+            e.preventDefault();
+            bubbleSelectedIdx = (bubbleSelectedIdx - 1 + bubbleActionButtons.length) % bubbleActionButtons.length;
+            updateBubbleChoiceHighlight();
+            sfx.blip();
+            return;
+          }
+        }
+
+        if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          bubbleActionLink.click();
-          hideBubble();
+          if (bubbleTyping) {
+            finishBubbleTyping();
+            return;
+          }
+          const activeBtn = bubbleActionButtons[bubbleSelectedIdx];
+          if (activeBtn) {
+            activeBtn.click();
+            hideBubble();
+          } else {
+            hideBubble();
+            canvas.focus();
+          }
         }
       },
       { capture: true }
@@ -1926,7 +2267,8 @@ const dataPlaceRooms = {
     const labelButtons = document.querySelectorAll<HTMLButtonElement>('.town-label');
     labelButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-id');
+        const rawId = btn.getAttribute('data-id');
+        const id = rawId === 'social-plaza' ? 'linkedin' : rawId;
         if (id && engine) {
           hideBubble();
           engine.walkToObject(id);
@@ -1936,6 +2278,8 @@ const dataPlaceRooms = {
             engine.interactFacing('arena');
           } else if (id === 'berry' || id === 'garden') {
             engine.interactFacing('berry');
+          } else if (id === 'contest' || id === 'podium') {
+            engine.interactFacing('contest');
           } else if (id === 'villa' || id === 'neighbour') {
             engine.interactFacing('neighbour');
           }
@@ -1944,16 +2288,22 @@ const dataPlaceRooms = {
       });
     });
 
-    // Floor Chip Click Listener (toggle 1F <-> 2F)
+    // Floor Chip Click Listener (toggle Home 1F <-> 2F or Tower 1F HQ <-> 6F Sky Lounge)
     const floorChip = document.querySelector('[data-floor-chip]') as HTMLElement | null;
     if (floorChip) {
       floorChip.style.cursor = 'pointer';
-      floorChip.title = 'Click to switch floor (1F / 2F)';
+      floorChip.title = 'Click to switch floor';
       floorChip.addEventListener('click', () => {
         if (engine) {
           hideBubble();
-          const next = engine.getHomeFloor() === '1F' ? '2F' : '1F';
-          engine.switchHomeFloor(next);
+          if (engine.currentScene === 'tower') {
+            sfx.door();
+            const nextRoom = engine.getTowerRoom() === 'lounge' ? 'lobby' : 'lounge';
+            engine.switchTowerRoom(nextRoom);
+          } else {
+            const next = engine.getHomeFloor() === '1F' ? '2F' : '1F';
+            engine.switchHomeFloor(next);
+          }
         }
       });
     }
@@ -2043,8 +2393,8 @@ const dataPlaceRooms = {
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
           detail: count > 0
-            ? `🗑️ Berhasil menghapus permanen ${count} objek tersembunyi!`
-            : 'ℹ️ Tidak ada objek tersembunyi yang tersisa di peta.',
+            ? `🗑️ Permanently removed ${count} hidden object(s)!`
+            : 'ℹ️ No hidden objects remaining on this map.',
         })
       );
       engine?.wake();
@@ -2063,14 +2413,14 @@ const dataPlaceRooms = {
         sfx.confirm();
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: res?.success ? '💾 Perubahan peta berhasil disimpan ke disk!' : '💾 Disimpan ke memori browser (localStorage)!',
+            detail: res?.success ? '💾 Map changes saved to disk!' : '💾 Saved to browser storage (localStorage)!',
           })
         );
       } catch {
         sfx.confirm();
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: '💾 Perubahan peta berhasil disimpan ke browser!',
+            detail: '💾 Map changes saved to browser storage!',
           })
         );
       }
@@ -2092,7 +2442,7 @@ const dataPlaceRooms = {
         burgerItemLabels.classList.toggle('is-active', !isHidden);
       }
       sfx.select();
-      showToast(isHidden ? '🏷️ Label landmark disembunyikan (Tekan L)' : '🏷️ Label landmark ditampilkan (Tekan L)');
+      showToast(isHidden ? '🏷️ Landmark labels hidden (Press L)' : '🏷️ Landmark labels shown (Press L)');
     };
 
     toggleLabelsBtn?.addEventListener('click', toggleLabels);
@@ -2100,7 +2450,7 @@ const dataPlaceRooms = {
     const recenterCamera = () => {
       engine?.recenterCamera();
       sfx.select();
-      showToast('🎯 Kamera difokuskan ke karakter.');
+      showToast('🎯 Camera recentered on player.');
     };
 
     const recenterBtn = document.getElementById('btn-recenter');
@@ -2157,9 +2507,9 @@ const dataPlaceRooms = {
       if (btnEditorFullscreen) {
         btnEditorFullscreen.classList.toggle('is-active', isFs);
         btnEditorFullscreen.innerHTML = isFs
-          ? '<span>🗗 Keluar Penuh</span><kbd class="town-dev-kbd">F</kbd>'
-          : '<span>⛶ Layar Penuh</span><kbd class="town-dev-kbd">F</kbd>';
-        btnEditorFullscreen.setAttribute('title', isFs ? 'Exit Fullscreen (Press F)' : 'Mode Layar Penuh / Fullscreen (F)');
+          ? '<span>🗗 Exit FS</span><kbd class="town-dev-kbd">F</kbd>'
+          : '<span>⛶ Fullscreen</span><kbd class="town-dev-kbd">F</kbd>';
+        btnEditorFullscreen.setAttribute('title', isFs ? 'Exit Fullscreen (Press F)' : 'Fullscreen Mode (F)');
       }
       window.setTimeout(() => {
         engine?.handleResize();
@@ -2172,11 +2522,29 @@ const dataPlaceRooms = {
     document.addEventListener('fullscreenchange', updateFullscreenUI);
     document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
 
-    // Town Editor Controls
+    // Town Editor Controls (Lazy-loaded on demand — 0 KB overhead until opened!)
     const burgerItemEditor = document.getElementById('burger-item-editor');
     const canAccessEditor = true;
+    let editorUiInitPromise: Promise<void> | null = null;
 
-    const toggleTownEditor = () => {
+    const ensureTownEditorReady = async () => {
+      if (!engine) return null;
+      const editor = await engine.ensureEditor();
+      if (!editorUiInitPromise) {
+        const activeEngine = engine;
+        editorUiInitPromise = import('../engine/ui/townEditorUi').then(({ initTownEditorUi }) => {
+          initTownEditorUi({
+            engine: activeEngine,
+            showToast,
+            isVisitorRadarOpen: () => isVisitorRadarOpen,
+          });
+        });
+      }
+      await editorUiInitPromise;
+      return editor;
+    };
+
+    const toggleTownEditor = async () => {
       if (!engine) return;
       if (
         engine.getScene() !== 'town' &&
@@ -2186,7 +2554,7 @@ const dataPlaceRooms = {
         engine.getScene() !== 'sky-castle' &&
         engine.getScene() !== 'dark-castle'
       ) {
-        showToast('🛠️ Town Editor aktif di Peta Kota, Digi-Sanctuary, Royal Kingdom, Harbour, Sky Castle & Dark Castle. Mengalihkan ke Kota...');
+        showToast('🛠️ Town Editor is available in Town Square, Digi-Sanctuary, Royal Kingdom, Harbour, Sky Castle & Dark Castle. Returning to Town...');
         sfx.select();
         setTimeout(() => {
           sessionStorage.setItem('town:respawn', townConfig.getExitRespawnForPlace(spawnPlace));
@@ -2195,7 +2563,7 @@ const dataPlaceRooms = {
         }, 350);
         return;
       }
-      const editor = engine.getEditor();
+      const editor = await ensureTownEditorReady();
       if (!editor) return;
       if (editor.isPlaytesting()) {
         editor.togglePlaytest();
@@ -2314,7 +2682,6 @@ const dataPlaceRooms = {
     const HUD_BURGER_MODE_KEY = 'town:hud-burger-mode';
 
     const townHudBar = document.querySelector('.town-hud-bar');
-    const btnScenePill = document.getElementById('btn-scene-pill');
     const btnMinimizeHud = document.getElementById('btn-minimize-hud');
     const townHudRestoreBtn = document.getElementById('town-hud-restore-btn');
     const burgerItemToggleHud = document.getElementById('burger-item-toggle-hud');
@@ -2335,21 +2702,21 @@ const dataPlaceRooms = {
 
       if (burgerHudTitle && burgerHudIcon) {
         if (isHudMinimized) {
-          burgerHudTitle.textContent = 'Tampilkan Bar Atas';
+          burgerHudTitle.textContent = 'Show Top Bar';
           burgerHudIcon.textContent = '▼';
         } else {
-          burgerHudTitle.textContent = 'Minimalkan Bar Atas';
+          burgerHudTitle.textContent = 'Minimize Top Bar';
           burgerHudIcon.textContent = '▲';
         }
       }
 
       if (burgerModeTitle && burgerModeSub) {
         if (isHudBurgerMode) {
-          burgerModeTitle.textContent = 'Mode Bar Lengkap';
-          burgerModeSub.textContent = 'Tampilkan semua tombol di bar atas';
+          burgerModeTitle.textContent = 'Full Top Bar Mode';
+          burgerModeSub.textContent = 'Show all buttons on the top bar';
         } else {
-          burgerModeTitle.textContent = 'Mode Menu Burger';
-          burgerModeSub.textContent = 'Sembunyikan tombol ke menu ringkas';
+          burgerModeTitle.textContent = 'Compact Burger Mode';
+          burgerModeSub.textContent = 'Collapse buttons into compact menu';
         }
       }
     };
@@ -2362,8 +2729,8 @@ const dataPlaceRooms = {
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
           detail: isHudMinimized
-            ? '👁️ Bar atas diminimalkan. Klik pill atau tekan H untuk mengembalikan.'
-            : '👁️ Bar atas ditampilkan kembali.',
+            ? '👁️ Top bar minimized. Click the pill or press H to restore.'
+            : '👁️ Top bar restored.',
         })
       );
     };
@@ -2376,21 +2743,14 @@ const dataPlaceRooms = {
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
           detail: isHudBurgerMode
-            ? '☰ Mode Menu Burger aktif (Tombol diringkas).'
-            : '🖥️ Mode Bar Lengkap aktif (Semua tombol ditampilkan).',
+            ? '☰ Compact Burger Menu active (Buttons grouped).'
+            : '🖥️ Full Top Bar mode active (All buttons shown).',
         })
       );
     };
 
     btnMinimizeHud?.addEventListener('click', toggleMinimizeHud);
     townHudRestoreBtn?.addEventListener('click', toggleMinimizeHud);
-    btnScenePill?.addEventListener('click', () => {
-      if (isHudMinimized) {
-        toggleMinimizeHud();
-      } else {
-        btnTownBurger?.click();
-      }
-    });
 
     burgerItemToggleHud?.addEventListener('click', () => {
       closeBurgerMenu();
@@ -2434,8 +2794,8 @@ const dataPlaceRooms = {
       if (btnToggleBike) {
         btnToggleBike.classList.toggle('is-active', active);
         btnToggleBike.title = active
-          ? 'Mach Bike AKTIF (Kecepatan 2.2× / Tekan B untuk jalan kaki)'
-          : 'Mach Bike (Kecepatan 2.2× / Tekan B)';
+          ? 'Mach Bike ON (2.2× Speed / Press B to walk)'
+          : 'Mach Bike (2.2× Speed / Press B)';
       }
       if (burgerItemBike) {
         burgerItemBike.classList.toggle('is-active', active);
@@ -2448,8 +2808,8 @@ const dataPlaceRooms = {
         updateBikeUI(active);
         showToast(
           active
-            ? '🚲 Mach Bike aktif! Kecepatan 2.2× (Tekan B untuk jalan kaki)'
-            : '👟 Berjalan kaki normal (Tahan Shift untuk lari)'
+            ? '🚲 Mach Bike equipped! 2.2× Speed (Press B to walk)'
+            : '👟 Walking normally (Hold Shift to sprint)'
         );
       }
     });
@@ -2460,8 +2820,8 @@ const dataPlaceRooms = {
         updateBikeUI(active);
         showToast(
           active
-            ? '🚲 Mach Bike aktif! Kecepatan 2.2×'
-            : '👟 Berjalan kaki normal'
+            ? '🚲 Mach Bike equipped! 2.2× Speed'
+            : '👟 Walking normally'
         );
         toggleBurger(false);
       }
@@ -2470,6 +2830,18 @@ const dataPlaceRooms = {
     window.addEventListener('town:bike-changed', (e: Event) => {
       const active = (e as CustomEvent).detail?.active ?? false;
       updateBikeUI(active);
+    });
+
+    window.addEventListener('town:toggle-bike-request', () => {
+      if (engine) {
+        const active = engine.toggleBike();
+        updateBikeUI(active);
+        showToast(
+          active
+            ? '🚲 Mach Bike equipped! 2.2× Speed (Press B to walk)'
+            : '👟 Walking normally (Hold Shift to sprint)'
+        );
+      }
     });
 
     // ─── 🧭 Radar Mini-Map Visitor Controls ───
@@ -2499,8 +2871,8 @@ const dataPlaceRooms = {
       sfx.select();
       showToast(
         isVisitorRadarOpen
-          ? '🧭 Radar Kota dibuka! Klik kanvas mini untuk navigasi atau Shift+Klik untuk terbang.'
-          : '🧭 Radar Kota ditutup.'
+          ? '🧭 Town Radar opened! Click minimap to walk or Shift+Click to fly.'
+          : '🧭 Town Radar closed.'
       );
     });
 
@@ -2563,10 +2935,10 @@ const dataPlaceRooms = {
 
       if (e.shiftKey) {
         engine.flyTo(tileX, tileY, 'Radar Mini-Map');
-        showToast(`🦅 Terbang ke (${tileX}, ${tileY}) lewat radar!`);
+        showToast(`🦅 Flew to (${tileX}, ${tileY}) via radar!`);
       } else {
         engine.walkTo(tileX, tileY);
-        showToast(`📍 Berjalan menuju (${tileX}, ${tileY})...`);
+        showToast(`📍 Walking to (${tileX}, ${tileY})...`);
       }
     });
 
@@ -2582,7 +2954,7 @@ const dataPlaceRooms = {
       const detail = (e as CustomEvent).detail;
       if (engine && detail) {
         engine.flyTo(detail.x, detail.y, detail.name);
-        showToast(`🦅 Mendarat di ${detail.name}! (${detail.x}, ${detail.y})`);
+        showToast(`🦅 Landed at ${detail.name}! (${detail.x}, ${detail.y})`);
       }
     });
 
@@ -2604,20 +2976,20 @@ const dataPlaceRooms = {
       if (companion) {
         if (hudPartnerIcon) hudPartnerIcon.textContent = companion.icon;
         if (hudPartnerLabel) hudPartnerLabel.textContent = companion.name;
-        if (burgerPartnerSub) burgerPartnerSub.textContent = `Pendamping: ${companion.name} (${companion.icon})`;
-        if (burgerSkillSub) burgerSkillSub.textContent = `${companion.skillName} (Tekan X)`;
+        if (burgerPartnerSub) burgerPartnerSub.textContent = `Partner: ${companion.name} (${companion.icon})`;
+        if (burgerSkillSub) burgerSkillSub.textContent = `${companion.skillName} (Press X)`;
         if (btnCastPartnerSkill) {
           btnCastPartnerSkill.style.display = 'inline-flex';
-          btnCastPartnerSkill.title = `Gunakan ${companion.skillName} (${companion.name} / Tekan X)`;
+          btnCastPartnerSkill.title = `Use ${companion.skillName} (${companion.name} / Press X)`;
         }
       } else {
         if (hudPartnerIcon) hudPartnerIcon.textContent = '🐾';
         if (hudPartnerLabel) hudPartnerLabel.textContent = 'Partner';
-        if (burgerPartnerSub) burgerPartnerSub.textContent = 'Pilih pendamping & skill (22 Pokémon)';
-        if (burgerSkillSub) burgerSkillSub.textContent = 'Pilih Pokémon terlebih dahulu';
+        if (burgerPartnerSub) burgerPartnerSub.textContent = 'Pick partner & skill (35 Pokémon)';
+        if (burgerSkillSub) burgerSkillSub.textContent = 'Pick a Pokémon partner first';
         if (btnCastPartnerSkill) {
           btnCastPartnerSkill.style.display = 'none';
-          btnCastPartnerSkill.title = 'Pilih Pokémon pendamping terlebih dahulu (Tekan P)';
+          btnCastPartnerSkill.title = 'Pick a Pokémon partner first (Press P)';
         }
       }
     };
@@ -2643,10 +3015,10 @@ const dataPlaceRooms = {
         sfx.confirm();
         window.dispatchEvent(new CustomEvent('town:trigger-move', { detail: { pokemonId: cur } }));
         const companion = COMPANIONS_MAP[cur];
-        showToast(`⚡ ${companion ? companion.name : 'Pokémon'} melancarkan ${companion ? companion.skillName : 'Skill Visual Burst'}!`);
+        showToast(`⚡ ${companion ? companion.name : 'Pokémon'} unleashed ${companion ? companion.skillName : 'Visual Burst Skill'}!`);
       } else {
         sfx.select();
-        showToast('🐾 Kamu sedang berjalan solo. Buka Poké-Partner Hub (P) untuk mengajak teman!');
+        showToast('🐾 Walking solo! Open the Poké-Partner Hub (P) to bring a companion!');
         openPartnerHub();
       }
       toggleBurger(false);
@@ -2671,18 +3043,64 @@ const dataPlaceRooms = {
       updatePartnerUI(fid);
     });
 
-    // ─── 🏇 Poké Ride Visitor Controls ───
+    // ─── 🏇 Poké Ride Compact Draggable Controls ───
+    const townStageRoot = document.querySelector('[data-town]') as HTMLElement | null;
     const burgerItemPokeRide = document.getElementById('burger-item-pokeride');
     const burgerPokeRideSub = document.getElementById('burger-pokeride-sub');
     const burgerPokeRideIcon = document.getElementById('burger-pokeride-icon');
     const pokeRideHud = document.getElementById('town-pokeride-hud');
+    const pokeRideDragHandle = document.getElementById('pokeride-drag-handle');
     const pokeRideHudIcon = document.getElementById('pokeride-hud-icon');
     const pokeRideHudName = document.getElementById('pokeride-hud-name');
     const pokeRideHudBadge = document.getElementById('pokeride-hud-badge');
-    const pokeRideHudSub = document.getElementById('pokeride-hud-sub');
     const btnPokeRideSkill = document.getElementById('btn-pokeride-skill');
     const btnPokeRideDismount = document.getElementById('btn-pokeride-dismount');
     const btnPokeRideToggle = document.getElementById('btn-pokeride-toggle');
+
+    const POKERIDE_POS_KEY = 'town:pokeride-pos:v2';
+    let savedPokeRidePos: { xPct: number; yPct: number } | null = null;
+    try {
+      const rawPos = localStorage.getItem(POKERIDE_POS_KEY);
+      if (rawPos) {
+        const parsed = JSON.parse(rawPos);
+        if (typeof parsed?.xPct === 'number' && typeof parsed?.yPct === 'number') {
+          savedPokeRidePos = {
+            xPct: Math.max(0, Math.min(1, parsed.xPct)),
+            yPct: Math.max(0, Math.min(1, parsed.yPct)),
+          };
+        }
+      }
+    } catch {}
+
+    const applyPokeRidePosition = () => {
+      if (!pokeRideHud || !townStageRoot) return;
+      if (!savedPokeRidePos) {
+        pokeRideHud.style.left = '';
+        pokeRideHud.style.top = '';
+        pokeRideHud.style.right = '';
+        return;
+      }
+      const stageRect = townStageRoot.getBoundingClientRect();
+      const hudRect = pokeRideHud.getBoundingClientRect();
+      if (stageRect.width <= 0 || stageRect.height <= 0 || hudRect.width <= 0 || hudRect.height <= 0) return;
+      const pad = 8;
+      const maxX = Math.max(pad, stageRect.width - hudRect.width - pad);
+      const maxY = Math.max(pad, stageRect.height - hudRect.height - pad);
+      const x = Math.round(pad + savedPokeRidePos.xPct * Math.max(0, maxX - pad));
+      const y = Math.round(pad + savedPokeRidePos.yPct * Math.max(0, maxY - pad));
+      pokeRideHud.style.right = 'auto';
+      pokeRideHud.style.left = `${Math.max(pad, Math.min(maxX, x))}px`;
+      pokeRideHud.style.top = `${Math.max(pad, Math.min(maxY, y))}px`;
+    };
+
+    const resetPokeRidePosition = () => {
+      savedPokeRidePos = null;
+      try {
+        localStorage.removeItem(POKERIDE_POS_KEY);
+      } catch {}
+      applyPokeRidePosition();
+      try { sfx.blip(); } catch {}
+    };
 
     let isPokeRideMinimized = false;
     try {
@@ -2693,18 +3111,107 @@ const dataPlaceRooms = {
       if (!pokeRideHud) return;
       pokeRideHud.classList.toggle('is-minimized', isPokeRideMinimized);
       if (btnPokeRideToggle) {
-        btnPokeRideToggle.textContent = isPokeRideMinimized ? '🔼' : '🔽';
+        btnPokeRideToggle.textContent = isPokeRideMinimized ? '▸' : '▾';
         btnPokeRideToggle.title = isPokeRideMinimized
-          ? 'Maksimalkan Kontrol (Expand)'
-          : 'Minimalkan Kontrol (Minimize)';
+          ? 'Expand Controls'
+          : 'Minimize Controls';
         btnPokeRideToggle.setAttribute('aria-expanded', String(!isPokeRideMinimized));
       }
       if (isPokeRideMinimized) {
-        pokeRideHud.setAttribute('title', 'Klik untuk maksimalkan kontrol (R: Turun, X: Skill)');
+        pokeRideHud.setAttribute('title', 'Click to expand controls · Drag ⋮⋮ to move (R: Dismount, X: Skill)');
       } else {
         pokeRideHud.removeAttribute('title');
       }
+      requestAnimationFrame(applyPokeRidePosition);
     };
+
+    // Smooth Pointer Drag within .town bounds (never leaks clicks to canvas!)
+    let rideDragPointerId: number | null = null;
+    let rideDragStartX = 0;
+    let rideDragStartY = 0;
+    let rideDragOriginLeft = 0;
+    let rideDragOriginTop = 0;
+    let rideDidDrag = false;
+
+    const startRideDrag = (e: PointerEvent) => {
+      if (!pokeRideHud || !townStageRoot) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const target = e.target as HTMLElement | null;
+      // Allow dragging from grip handle or non-action header area
+      if (target?.closest('#btn-pokeride-skill, #btn-pokeride-dismount, #btn-pokeride-toggle')) return;
+      e.stopPropagation();
+
+      const stageRect = townStageRoot.getBoundingClientRect();
+      const hudRect = pokeRideHud.getBoundingClientRect();
+      rideDragPointerId = e.pointerId;
+      rideDragStartX = e.clientX;
+      rideDragStartY = e.clientY;
+      rideDragOriginLeft = hudRect.left - stageRect.left;
+      rideDragOriginTop = hudRect.top - stageRect.top;
+      rideDidDrag = false;
+      try {
+        pokeRideHud.setPointerCapture(e.pointerId);
+      } catch {}
+    };
+
+    const moveRideDrag = (e: PointerEvent) => {
+      if (rideDragPointerId !== e.pointerId || !pokeRideHud || !townStageRoot) return;
+      const dx = e.clientX - rideDragStartX;
+      const dy = e.clientY - rideDragStartY;
+      if (!rideDidDrag && Math.hypot(dx, dy) < 4) return;
+      rideDidDrag = true;
+      pokeRideHud.classList.add('is-dragging');
+
+      const stageRect = townStageRoot.getBoundingClientRect();
+      const hudRect = pokeRideHud.getBoundingClientRect();
+      const pad = 8;
+      const maxX = Math.max(pad, stageRect.width - hudRect.width - pad);
+      const maxY = Math.max(pad, stageRect.height - hudRect.height - pad);
+      const nextX = Math.max(pad, Math.min(maxX, rideDragOriginLeft + dx));
+      const nextY = Math.max(pad, Math.min(maxY, rideDragOriginTop + dy));
+      pokeRideHud.style.right = 'auto';
+      pokeRideHud.style.left = `${Math.round(nextX)}px`;
+      pokeRideHud.style.top = `${Math.round(nextY)}px`;
+
+      const spanX = Math.max(1, maxX - pad);
+      const spanY = Math.max(1, maxY - pad);
+      savedPokeRidePos = {
+        xPct: Math.max(0, Math.min(1, (nextX - pad) / spanX)),
+        yPct: Math.max(0, Math.min(1, (nextY - pad) / spanY)),
+      };
+    };
+
+    const endRideDrag = (e: PointerEvent) => {
+      if (rideDragPointerId !== e.pointerId || !pokeRideHud) return;
+      try {
+        pokeRideHud.releasePointerCapture(e.pointerId);
+      } catch {}
+      rideDragPointerId = null;
+      pokeRideHud.classList.remove('is-dragging');
+      if (rideDidDrag && savedPokeRidePos) {
+        try {
+          localStorage.setItem(POKERIDE_POS_KEY, JSON.stringify(savedPokeRidePos));
+        } catch {}
+      }
+    };
+
+    pokeRideHud?.addEventListener('pointerdown', startRideDrag);
+    pokeRideHud?.addEventListener('pointermove', moveRideDrag);
+    pokeRideHud?.addEventListener('pointerup', endRideDrag);
+    pokeRideHud?.addEventListener('pointercancel', endRideDrag);
+    pokeRideDragHandle?.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      resetPokeRidePosition();
+    });
+
+    if (townStageRoot && typeof ResizeObserver !== 'undefined') {
+      const rideStageResizeObs = new ResizeObserver(() => {
+        if (pokeRideHud && pokeRideHud.style.display !== 'none') {
+          applyPokeRidePosition();
+        }
+      });
+      rideStageResizeObs.observe(townStageRoot);
+    }
 
     btnPokeRideToggle?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2716,7 +3223,12 @@ const dataPlaceRooms = {
       try { sfx.select(); } catch {}
     });
 
-    pokeRideHud?.addEventListener('click', () => {
+    pokeRideHud?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (rideDidDrag) {
+        rideDidDrag = false;
+        return;
+      }
       if (isPokeRideMinimized) {
         isPokeRideMinimized = false;
         try {
@@ -2734,12 +3246,14 @@ const dataPlaceRooms = {
       }
     };
     burgerItemPokeRide?.addEventListener('click', togglePokeRide);
-    btnPokeRideDismount?.addEventListener('click', () => {
+    btnPokeRideDismount?.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (engine && engine.isRiding()) {
         engine.togglePokeRide();
       }
     });
-    btnPokeRideSkill?.addEventListener('click', () => {
+    btnPokeRideSkill?.addEventListener('click', (e) => {
+      e.stopPropagation();
       castPartnerSkill();
     });
 
@@ -2754,8 +3268,8 @@ const dataPlaceRooms = {
       }
       if (burgerPokeRideSub) {
         burgerPokeRideSub.textContent = active
-          ? `Sedang menunggangi ${follower?.name || 'Pokémon'} (Tekan R untuk turun)`
-          : 'Tunggangi Pokémon partner (Tekan R)';
+          ? `Riding ${follower?.name || 'Pokémon'} (Press R to dismount)`
+          : 'Ride partner Pokémon (Press R)';
       }
       if (burgerPokeRideIcon) {
         burgerPokeRideIcon.textContent = active ? '🏇' : '🐾';
@@ -2771,26 +3285,19 @@ const dataPlaceRooms = {
           if (pokeRideHudBadge) {
             if (rideClass === 'sky') {
               pokeRideHudBadge.textContent = '✈️ Sky Soar';
-              pokeRideHudBadge.className =
-                'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-indigo-500/25 text-indigo-200 border border-indigo-400/50';
+              pokeRideHudBadge.title = 'Sky Soar — Soar Across Water & Fences';
+              pokeRideHudBadge.className = 'pokeride-hud-badge pokeride-hud-badge--sky';
             } else if (rideClass === 'surf') {
               pokeRideHudBadge.textContent = '🌊 Aqua Surf';
-              pokeRideHudBadge.className =
-                'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-cyan-500/25 text-cyan-200 border border-cyan-400/50';
+              pokeRideHudBadge.title = 'Aqua Surf — Surf Across Water Tiles';
+              pokeRideHudBadge.className = 'pokeride-hud-badge pokeride-hud-badge--surf';
             } else {
               pokeRideHudBadge.textContent = '⚡ Terra Charge';
-              pokeRideHudBadge.className =
-                'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/25 text-amber-200 border border-amber-400/50';
+              pokeRideHudBadge.title = 'Terra Charge — High-Speed Ground Sprint';
+              pokeRideHudBadge.className = 'pokeride-hud-badge pokeride-hud-badge--charge';
             }
           }
-          if (pokeRideHudSub) {
-            pokeRideHudSub.textContent =
-              rideClass === 'sky'
-                ? 'Terbang Lintas Air & Pagar'
-                : rideClass === 'surf'
-                ? 'Selancar Lintas Perairan'
-                : 'Kecepatan Sprint Darat';
-          }
+          requestAnimationFrame(applyPokeRidePosition);
         } else {
           pokeRideHud.classList.add('hidden');
           pokeRideHud.style.display = 'none';
@@ -2819,31 +3326,31 @@ const dataPlaceRooms = {
 
     const updateTimeUI = (atmo: 'day' | 'sunset' | 'night') => {
       const icon = atmo === 'day' ? '☀️' : atmo === 'sunset' ? '🌅' : '🌙';
-      const label = atmo === 'day' ? 'Siang' : atmo === 'sunset' ? 'Senja' : 'Malam';
+      const label = atmo === 'day' ? 'Day' : atmo === 'sunset' ? 'Sunset' : 'Night';
       if (hudTimeIcon) hudTimeIcon.textContent = icon;
       if (hudTimeLabel) hudTimeLabel.textContent = label;
       if (burgerTimeIcon) burgerTimeIcon.textContent = icon;
       if (burgerTimeSub) burgerTimeSub.textContent = `${label} (${icon})`;
       if (btnToggleTime) {
-        btnToggleTime.title = `Waktu Kota: ${label} (Klik untuk berganti)`;
+        btnToggleTime.title = `Town Time: ${label} (Click to switch)`;
       }
     };
 
     const updateWeatherUI = (weather: 'petals' | 'rain' | 'stars') => {
       const icon = weather === 'petals' ? '🌸' : weather === 'rain' ? '🌧️' : '✨';
-      const label = weather === 'petals' ? 'Sakura' : weather === 'rain' ? 'Hujan' : 'Bintang';
+      const label = weather === 'petals' ? 'Sakura' : weather === 'rain' ? 'Rain' : 'Stars';
       if (hudWeatherIcon) hudWeatherIcon.textContent = icon;
       if (hudWeatherLabel) hudWeatherLabel.textContent = label;
       if (burgerWeatherIcon) burgerWeatherIcon.textContent = icon;
       if (burgerWeatherSub) burgerWeatherSub.textContent = `${label} (${icon})`;
       if (btnToggleWeather) {
-        btnToggleWeather.title = `Cuaca: ${label} (Klik untuk berganti)`;
+        btnToggleWeather.title = `Weather: ${label} (Click to switch)`;
       }
     };
 
     const updateBgmBurgerUI = (active: boolean) => {
       if (burgerBgmIcon) burgerBgmIcon.textContent = active ? '🎵' : '🔇';
-      if (burgerBgmSub) burgerBgmSub.textContent = active ? 'Aktif (Lo-Fi 8-Bit)' : 'Mute / Hening';
+      if (burgerBgmSub) burgerBgmSub.textContent = active ? 'Active (8-Bit Lo-Fi)' : 'Muted / Silent';
       if (burgerItemBgm) {
         burgerItemBgm.classList.toggle('is-active', active);
       }
@@ -2860,8 +3367,8 @@ const dataPlaceRooms = {
       if (engine) {
         const atmo = engine.cycleAtmosphere();
         updateTimeUI(atmo);
-        const name = atmo === 'day' ? 'Siang Cerah ☀️' : atmo === 'sunset' ? 'Senja Keemasan 🌅' : 'Malam Bintang 🌙';
-        showToast(`🌤️ Waktu berganti ke mode ${name}!`);
+        const name = atmo === 'day' ? 'Bright Daylight ☀️' : atmo === 'sunset' ? 'Golden Sunset 🌅' : 'Starry Night 🌙';
+        showToast(`🌤️ Town time switched to ${name}!`);
       }
     });
 
@@ -2869,8 +3376,8 @@ const dataPlaceRooms = {
       if (engine) {
         const atmo = engine.cycleAtmosphere();
         updateTimeUI(atmo);
-        const name = atmo === 'day' ? 'Siang Cerah ☀️' : atmo === 'sunset' ? 'Senja Keemasan 🌅' : 'Malam Bintang 🌙';
-        showToast(`🌤️ Waktu berganti ke mode ${name}!`);
+        const name = atmo === 'day' ? 'Bright Daylight ☀️' : atmo === 'sunset' ? 'Golden Sunset 🌅' : 'Starry Night 🌙';
+        showToast(`🌤️ Town time switched to ${name}!`);
         toggleBurger(false);
       }
     });
@@ -2879,8 +3386,8 @@ const dataPlaceRooms = {
       if (engine) {
         const w = engine.cycleWeather();
         updateWeatherUI(w);
-        const name = w === 'petals' ? 'Kelopak Sakura & Daun 🌸' : w === 'rain' ? 'Hujan Rintik Lo-Fi 🌧️' : 'Hujan Meteor & Bintang ✨';
-        showToast(`🌦️ Cuaca berganti: ${name}!`);
+        const name = w === 'petals' ? 'Sakura Petals & Leaves 🌸' : w === 'rain' ? 'Lo-Fi Drizzle 🌧️' : 'Meteor & Starlight ✨';
+        showToast(`🌦️ Weather changed: ${name}!`);
       }
     });
 
@@ -2888,8 +3395,8 @@ const dataPlaceRooms = {
       if (engine) {
         const w = engine.cycleWeather();
         updateWeatherUI(w);
-        const name = w === 'petals' ? 'Kelopak Sakura & Daun 🌸' : w === 'rain' ? 'Hujan Rintik Lo-Fi 🌧️' : 'Hujan Meteor & Bintang ✨';
-        showToast(`🌦️ Cuaca berganti: ${name}!`);
+        const name = w === 'petals' ? 'Sakura Petals & Leaves 🌸' : w === 'rain' ? 'Lo-Fi Drizzle 🌧️' : 'Meteor & Starlight ✨';
+        showToast(`🌦️ Weather changed: ${name}!`);
         toggleBurger(false);
       }
     });
@@ -2899,7 +3406,7 @@ const dataPlaceRooms = {
       updateBgmBurgerUI(on);
       if (on) sfx.select();
       window.dispatchEvent(new CustomEvent('town:bgm-toggled', { detail: { enabled: on } }));
-      showToast(on ? '🎵 Musik latar 8-Bit Lo-Fi diaktifkan!' : '🔇 Musik latar diheningkan.');
+      showToast(on ? '🎵 8-Bit Lo-Fi BGM enabled!' : '🔇 Background music muted.');
       toggleBurger(false);
     });
 
@@ -2918,14 +3425,11 @@ const dataPlaceRooms = {
     });
 
     if (engine && engine.isWorldScene()) {
-      const activeEngine = engine;
-      import('../engine/ui/townEditorUi').then(({ initTownEditorUi }) => {
-        initTownEditorUi({
-          engine: activeEngine,
-          showToast,
-          isVisitorRadarOpen: () => isVisitorRadarOpen,
-        });
-      });
+      try {
+        if (sessionStorage.getItem('town:open-editor') === 'true') {
+          void ensureTownEditorReady();
+        }
+      } catch {}
     }
 
     // Global Town Hotkeys
@@ -2967,7 +3471,8 @@ const dataPlaceRooms = {
         }
       }
 
-      if (e.key === 'f' || e.key === 'F') {
+      if (e.altKey && (e.key === 'f' || e.key === 'F')) {
+        e.preventDefault();
         toggleFullscreen();
       } else if ((e.key === 'e' || e.key === 'E') && canAccessEditor) {
         toggleTownEditor();
@@ -2998,7 +3503,7 @@ const dataPlaceRooms = {
       const q1 = () => {
         showBubble(
           'Mewtwo · Battle Arena 🔮',
-          "MEWTWO (Telepati): 'Uji coba ketajaman logika dimulai... Pertanyaan 1/3: Framework & kuantisasi apa yang digunakan Zulfan untuk pipeline edge AI real-time?'",
+          "MEWTWO (Telepathy): 'Logic trial engaged... Question 1/3: Which framework and quantization pipeline does Zulfan use for real-time edge AI?'",
           {
             label: '(A) YOLOv8 + TensorRT FP16/INT8',
             onClick: () => q2(),
@@ -3009,7 +3514,7 @@ const dataPlaceRooms = {
         sfx.select();
         showBubble(
           'Mewtwo · Battle Arena 🔮',
-          "MEWTWO: 'Resonansi pikiranmu tajam. Pertanyaan 2/3: Arsitektur modern apa yang mentenagai web portofolio Pokémon 2D ini?'",
+          "MEWTWO: 'Your psychic resonance is sharp. Question 2/3: Which modern architecture powers this 2D Pokémon portfolio town?'",
           {
             label: '(A) Astro + TypeScript Canvas 2D',
             onClick: () => q3(),
@@ -3020,7 +3525,7 @@ const dataPlaceRooms = {
         sfx.select();
         showBubble(
           'Mewtwo · Battle Arena 🔮',
-          "MEWTWO: 'Hampir selesai. Pertanyaan Penentu 3/3: Berapa target latensi inferensi yang dipatok Zulfan untuk sistem robot otonom?'",
+          "MEWTWO: 'Nearly complete. Final Question 3/3: What inference latency target did Zulfan engineer for autonomous robotics pipelines?'",
           {
             label: '(A) Under 15ms real-time throughput',
             onClick: () => win(),
@@ -3035,7 +3540,7 @@ const dataPlaceRooms = {
         sfx.heal();
         showBubble(
           'VICTORY! 🏆 Arena Frontier Badge',
-          'MEWTWO: "Pikiranmu terbukti tangguh. Aku mengakui kemampuan teknologi dan logikamu." Kamu berhasil merebut ARENA FRONTIER BADGE & Stempel Battle Arena!'
+          'MEWTWO: "Your mind is formidable. I acknowledge your mastery of technology and logic." You earned the ARENA FRONTIER BADGE & Battle Arena Stamp!'
         );
       };
       q1();
@@ -3049,11 +3554,11 @@ const dataPlaceRooms = {
       const m = detail.mission;
       const count = detail.totalStamps;
       if (count === 3) {
-        showToast('⭐ VIP RECRUITER UNLOCKED! Bingkai Emas terbuka di Trainer Card (Buka Passport / Dex)');
+        showToast('⭐ VIP RECRUITER UNLOCKED! Gold Border unlocked on Trainer Card (Open Passport / Dex)');
       } else if (count === 5) {
-        showToast('👑 GRAND CHAMPION! Semua 5 Stempel Wisata Zulfan Town berhasil diraih!');
+        showToast("👑 GRAND CHAMPION! All 5 Zulfan's Town Tour Stamps collected!");
       } else {
-        showToast(`🏆 Achievement Unlocked: ${m ? m.icon + ' ' + m.name : 'Stempel Baru'}! (${count}/5 Stempel)`);
+        showToast(`🏆 Achievement Unlocked: ${m ? m.icon + ' ' + m.name : 'New Stamp'}! (${count}/5 Stamps)`);
       }
     });
 
@@ -3133,7 +3638,7 @@ const dataPlaceRooms = {
         localStorage.setItem(TOUCHPAD_KEY, 'true');
       } catch {}
       sfx.select();
-      showToast('👆 Mode Tap-to-Move aktif. Sentuh kanvas untuk berjalan!');
+      showToast('👆 Tap-to-Move mode active. Tap the canvas to walk!');
     });
 
     btnTouchRestore?.addEventListener('click', () => {
@@ -3144,38 +3649,8 @@ const dataPlaceRooms = {
       sfx.select();
     });
 
-    // Pilar 5: Hydrate Ghost Trainers in Town Square & wire Guestbook / Ghost Toggle
+    // Pilar 5: Wire Trainer Guestbook & Jukebox quick menu triggers
     const burgerItemGuestbook = document.getElementById('burger-item-guestbook');
-    const burgerItemGhosts = document.getElementById('burger-item-ghosts');
-    const burgerGhostsTitle = document.getElementById('burger-ghosts-title');
-
-    let ghostsEnabled = true;
-    try {
-      const savedGhostPref = localStorage.getItem(GHOST_ENABLED_STORAGE_KEY);
-      if (savedGhostPref === 'false') ghostsEnabled = false;
-    } catch {}
-
-    const syncGhostUI = () => {
-      engine?.setGhostTrainersEnabled(ghostsEnabled);
-      burgerItemGhosts?.classList.toggle('is-active', ghostsEnabled);
-      if (burgerGhostsTitle) {
-        burgerGhostsTitle.textContent = ghostsEnabled ? 'Ghost Trainers: ON' : 'Ghost Trainers: OFF';
-      }
-    };
-
-    const toggleGhosts = () => {
-      ghostsEnabled = !ghostsEnabled;
-      try {
-        localStorage.setItem(GHOST_ENABLED_STORAGE_KEY, String(ghostsEnabled));
-      } catch {}
-      syncGhostUI();
-      sfx.select();
-      showToast(
-        ghostsEnabled
-          ? '👻 Ghost Trainers aktif di Fountain Plaza (Klik mereka untuk baca pesan)!'
-          : '👻 Ghost Trainers disembunyikan.'
-      );
-    };
 
     burgerItemGuestbook?.addEventListener('click', () => {
       toggleBurger(false);
@@ -3213,32 +3688,11 @@ const dataPlaceRooms = {
       sfx.catchSuccess();
       const count = detail.totalBadges ?? 0;
       if (count >= 8) {
-        showToast('🏆 ZULFAN LEAGUE MASTER! Seluruh 8 Tech Gym Badges telah dikumpulkan!');
+        showToast('🏆 ZULFAN LEAGUE MASTER! All 8 Tech Gym Badges collected!');
       } else {
-        showToast(`🏅 Gym Badge Earned: ${detail.badge?.icon || ''} ${detail.badge?.name || 'Badge Baru'} (${count}/8)!`);
+        showToast(`🏅 Gym Badge Earned: ${detail.badge?.icon || ''} ${detail.badge?.name || 'New Badge'} (${count}/8)!`);
       }
     });
-
-    burgerItemGhosts?.addEventListener('click', () => {
-      toggleBurger(false);
-      toggleGhosts();
-    });
-
-    window.addEventListener('town:toggle-ghosts', toggleGhosts);
-    window.addEventListener('town:guestbook-updated', (e: Event) => {
-      const detail = (e as CustomEvent<{ entries?: GuestbookEntry[] }>).detail;
-      if (detail?.entries && engine) {
-        engine.setGhostTrainers(detail.entries);
-      }
-    });
-
-    if (engine) {
-      syncGhostUI();
-      engine.setGhostTrainers(getLocalGuestbookEntries());
-      fetchGuestbookEntries().then(({ entries }) => {
-        engine?.setGhostTrainers(entries);
-      });
-    }
   }
 
   document.addEventListener('DOMContentLoaded', initTown);

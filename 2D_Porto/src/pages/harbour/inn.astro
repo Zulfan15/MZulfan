@@ -56,9 +56,9 @@ const chartNodes = [
             🏡 Harbourmaster Tudor Inn &amp; Crew Hall
           </h1>
           <p class="max-w-2xl text-sm leading-relaxed text-[#44403c]">
-            Penginapan hangat berdinding kayu ek dan batu kapur di tepi taman bunga — dijaga oleh
-            <strong class="text-[#334155]">Urshifu</strong> bersama <strong class="text-[#059669]">Gardevoir</strong> &amp; <strong class="text-[#0284c7]">Plesiomon</strong>.
-            Petakan <strong>4 Titik Rute Pelayaran</strong> dari Pelabuhan #1 hingga #4 untuk mengklaim <strong class="text-[#b91c1c]">Seal of the Navigator</strong>!
+            A cozy timber oak and limestone inn beside a flower garden — guarded by
+            <strong class="text-[#334155]">Urshifu</strong> with <strong class="text-[#059669]">Gardevoir</strong> &amp; <strong class="text-[#0284c7]">Plesiomon</strong>.
+            Chart all <strong>4 Sailing Waypoints</strong> from Harbor #1 to #4 to claim the <strong class="text-[#b91c1c]">Seal of the Navigator</strong>!
           </p>
         </div>
 
@@ -270,7 +270,7 @@ const chartNodes = [
       </div>
 
       <p class="mt-3 text-xs leading-relaxed text-[#475569]">
-        Klik 4 titik jalur aman sesuai urutan kronologis karier dari <strong class="text-[#1e3a8a]">Step 1 → 2 → 3 → 4</strong>. Hindari karang &amp; pusaran badai di peta!
+        Click the 4 safe channel nodes in chronological career order from <strong class="text-[#1e3a8a]">Step 1 → 2 → 3 → 4</strong>. Avoid shoal reefs &amp; maelstroms on the chart!
       </p>
 
       <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -309,7 +309,7 @@ const chartNodes = [
         id="inn-trial-banner"
         class="mt-4 rounded-xl border-2 border-[#cbd5e1] bg-[#f8fafc] px-4 py-3 text-xs font-medium text-[#334155]"
       >
-        🧭 Status Pelayaran: Mulai dengan mengklik <strong>STEP 1 — Database Lab Harbor</strong>.
+        🧭 Voyage Status: Start by clicking <strong>STEP 1 — Database Lab Harbor</strong>.
       </div>
     </section>
 
@@ -383,7 +383,7 @@ const chartNodes = [
           href="/harbour"
           class="rounded-lg border-2 border-[#0369a1] bg-[#e0f2fe] px-3 py-1 font-mono text-[11px] font-bold text-[#0c4a6e] hover:bg-[#bae6fd]"
         >
-          Lihat Armada &amp; Finale →
+          View Fleet &amp; Finale →
         </a>
       </div>
 
@@ -502,7 +502,7 @@ const chartNodes = [
           bannerEl.className =
             'mt-4 rounded-xl border-2 border-[#16a34a] bg-[#dcfce7] px-4 py-3 text-xs font-bold text-[#14532d]';
           bannerEl.textContent =
-            '🧭 SAFE PASSAGE CHARTED! Rute 4 titik melewati kepulauan selesai — Seal of the Navigator resmi tersemat!';
+            '🧭 SAFE PASSAGE CHARTED! 4-point archipelago route complete — Seal of the Navigator officially awarded!';
         }
         if (!getMaritimeSeals().navigator) {
           awardMaritimeSeal('navigator');
@@ -519,7 +519,7 @@ const chartNodes = [
         if (bannerEl) {
           bannerEl.className =
             'mt-4 rounded-xl border-2 border-[#cbd5e1] bg-[#f8fafc] px-4 py-3 text-xs font-medium text-[#334155]';
-          bannerEl.innerHTML = `🧭 Status Pelayaran: Hubungkan <strong>STEP ${nextStep}</strong> berikutnya sambil menghindari batu karang (${doneCount}/4 terhubung).`;
+          bannerEl.innerHTML = `🧭 Voyage Status: Connect <strong>STEP ${nextStep}</strong> next while steering clear of shoal reefs (${doneCount}/4 charted).`;
         }
       }
     }

@@ -1,0 +1,1562 @@
+---
+// StudioBoothModal.astro - 1F Crate & Closet Fullscreen Widescreen DJ Booth, Beat Pad & Fitting Room POV
+import { TRAINER_OUTFITS, VINYL_CRATE_RECORDS } from '../game/homeStudio';
+
+const STUDIO_GALLERY = [
+  {
+    id: 'poster-synth',
+    kind: 'POSTER',
+    icon: '🎸',
+    title: 'BANDUNG SYNTHWAVE LIVE',
+    year: '2024',
+    accent: '#ff6fae',
+    bg: '#3b0722',
+    note: 'Late-night chiptune & analog synth showcase. Inspiration behind Zulfan Town\'s zero-MP3 Web Audio BGM engine.',
+  },
+  {
+    id: 'poster-hackathon',
+    kind: 'POSTER',
+    icon: '🤖',
+    title: 'IDEA FEST & AI HACKATHON',
+    year: '2024',
+    accent: '#38bdf8',
+    bg: '#082f49',
+    note: 'ITENAS Bandung tech showcase featuring real-time YOLOv11 UAV detection and Kafka + Redis edge pipelines.',
+  },
+  {
+    id: 'poster-vinyl',
+    kind: 'POSTER',
+    icon: '💿',
+    title: 'CRATE DIGGERS LO-FI NIGHT',
+    year: '2025',
+    accent: '#f59e0b',
+    bg: '#451a03',
+    note: 'Warm Rhodes chords, 78 BPM study grooves, and dust-crackle vinyl aesthetics for 2AM Neovim sessions.',
+  },
+  {
+    id: 'polaroid-uav',
+    kind: 'POLAROID',
+    icon: '🛸',
+    title: 'UAV FIELD TEST · BANDUNG',
+    year: '2025',
+    accent: '#4ade80',
+    bg: '#14532d',
+    note: 'Snapshot from live aerial object-detection benchmark: Jetson Orin Nano hitting 1.8 ms/frame with TensorRT INT8.',
+  },
+  {
+    id: 'polaroid-campus',
+    kind: 'POLAROID',
+    icon: '🎓',
+    title: 'ITENAS INFORMATICS LAB',
+    year: '2024',
+    accent: '#a78bfa',
+    bg: '#2e1065',
+    note: 'Campus robotics & computer vision workshop memories with fellow builders, sensors, and ESP32 prototypes.',
+  },
+  {
+    id: 'polaroid-studio',
+    kind: 'POLAROID',
+    icon: '🛵',
+    title: 'MIDNIGHT SCOOTER RUN',
+    year: '2025',
+    accent: '#fb923c',
+    bg: '#7c2d12',
+    note: 'Cruising Bandung streets on the vintage red scooter for iced coffee refills between release sprints.',
+  },
+];
+---
+
+<dialog class="st-dialog" data-studio-modal="" aria-labelledby="studio-modal-title">
+  <div class="st-pov">
+    <canvas class="st-canvas" aria-hidden="true" data-studio-canvas=""></canvas>
+
+    <!-- Clickable Hotspots over the Widescreen 1F Crate & Closet Canvas -->
+    <button
+      type="button"
+      class="st-hotspot"
+      data-st-neon-hit=""
+      title="Toggle Neon Club / Warm Vinyl Lounge Lighting"
+      aria-label="Toggle studio club lighting"
+    ></button>
+    <button
+      type="button"
+      class="st-hotspot"
+      data-st-poster-hit=""
+      title="Inspect 1F Gig Posters & Polaroids Gallery"
+      aria-label="Open posters and polaroids gallery"
+    ></button>
+    <button
+      type="button"
+      class="st-hotspot"
+      data-st-mirror-hit=""
+      title="Open 1F Gold Mirror Outfit Fitting Room"
+      aria-label="Open outfit closet fitting room"
+    ></button>
+    <button
+      type="button"
+      class="st-hotspot"
+      data-st-deck-l-hit=""
+      title="Scratch Left Turntable Deck!"
+      aria-label="Scratch left vinyl turntable"
+    ></button>
+    <button
+      type="button"
+      class="st-hotspot"
+      data-st-deck-r-hit=""
+      title="Scratch Right Turntable Deck!"
+      aria-label="Scratch right vinyl turntable"
+    ></button>
+
+    <!-- Center Fullscreen Studio Console Overlay -->
+    <section class="st-screen" data-studio-screen="" aria-label="1F Crate & Closet DJ Console">
+      <header class="st-osbar">
+        <div class="st-osbar__left">
+          <span class="st-logo">CRATE &amp; CLOSET 1F</span>
+          <span class="st-live-pill" data-st-live-pill="">IDLE</span>
+        </div>
+        <nav class="st-tabs" role="tablist" aria-label="1F Studio apps">
+          <button type="button" role="tab" class="st-tab is-active" data-st-tab="vinyl" aria-selected="true">1:VINYL</button>
+          <button type="button" role="tab" class="st-tab" data-st-tab="beatpad" aria-selected="false">2:BEAT PAD</button>
+          <button type="button" role="tab" class="st-tab" data-st-tab="closet" aria-selected="false">3:CLOSET</button>
+          <button type="button" role="tab" class="st-tab" data-st-tab="gallery" aria-selected="false">4:GALLERY</button>
+        </nav>
+      </header>
+
+      <!-- TAB 1: LIVE DUAL-DECK VINYL MIXER & CRATE SELECTOR -->
+      <div class="st-pane" data-st-pane="vinyl">
+        <div class="st-mixer-top">
+          <div class="st-now-box">
+            <span class="st-now-label">NOW SPINNING:</span>
+            <strong class="st-now-title" data-st-now-title="">Midnight TensorRT Lo-Fi</strong>
+            <div class="st-controls">
+              <button type="button" class="st-chip st-chip--gold" data-st-play-toggle="">▶ Spin Deck</button>
+              <button type="button" class="st-chip st-chip--pink" data-st-scratch="">⚡ Scratch</button>
+              <span class="st-eq-group" role="group" aria-label="EQ filter preset">
+                <button type="button" class="st-chip is-eq" data-st-eq="lofi">Lo-Fi</button>
+                <button type="button" class="st-chip" data-st-eq="studio">Studio</button>
+                <button type="button" class="st-chip" data-st-eq="club">Club</button>
+              </span>
+            </div>
+          </div>
+          <canvas class="st-spectrum" width="224" height="52" data-st-spectrum="" aria-label="Live 16-bar chiptune spectrum"></canvas>
+        </div>
+
+        <div class="st-crate-grid" role="list" aria-label="6 Vinyl Records">
+          {VINYL_CRATE_RECORDS.map((rec) => (
+            <button
+              type="button"
+              class="st-vinyl-card"
+              data-st-record={rec.theme}
+              style={`--sl-bg:${rec.sleeveBg};--sl-acc:${rec.sleeveAccent};`}
+            >
+              <span class="st-vinyl-disc" aria-hidden="true"></span>
+              <span class="st-vinyl-meta">
+                <strong>{rec.title}</strong>
+                <span>{rec.artist} · {rec.bpm}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- TAB 2: 8-PAD SYNTH SAMPLER + PLAYABLE BEAT DROP MINI-GAME -->
+      <div class="st-pane" data-st-pane="beatpad" hidden>
+        <div class="st-beat-head">
+          <div>
+            <span class="st-accent">BEAT DROP · 8-PAD SYNTH</span>
+            <span class="st-dim"> · +10 Coins / Stage (40 cap) · Keys 1–8</span>
+          </div>
+          <div class="st-beat-stats">
+            <span>STAGE: <strong class="st-ok" data-bd-stage="">0</strong></span>
+            <span>BEST: <strong class="st-accent" data-bd-hi="">0</strong></span>
+            <button type="button" class="st-chip st-chip--gold" data-bd-start="">▶ START BEAT DROP</button>
+          </div>
+        </div>
+
+        <div class="st-pad-grid" role="group" aria-label="8 Chiptune Sampler Pads">
+          <button type="button" class="st-pad" data-pad-idx="0" data-pad-sound="kick" style="--pad-c:#f43f5e;">
+            <span class="st-pad__key">1</span><strong>KICK</strong><span>808 Sub</span>
+          </button>
+          <button type="button" class="st-pad" data-pad-idx="1" data-pad-sound="snare" style="--pad-c:#fb923c;">
+            <span class="st-pad__key">2</span><strong>SNARE</strong><span>Crisp Noise</span>
+          </button>
+          <button type="button" class="st-pad" data-pad-idx="2" data-pad-sound="hihat" style="--pad-c:#facc15;">
+            <span class="st-pad__key">3</span><strong>HI-HAT</strong><span>Closed Hat</span>
+          </button>
+          <button type="button" class="st-pad" data-pad-idx="3" data-pad-sound="clap" style="--pad-c:#4ade80;">
+            <span class="st-pad__key">4</span><strong>CLAP</strong><span>Club Snap</span>
+          </button>
+          <button type="button" class="st-pad" data-pad-idx="4" data-pad-sound="bass" style="--pad-c:#22d3ee;">
+            <span class="st-pad__key">5</span><strong>BASS C</strong><span>Tri Synth</span>
+          </button>
+          <button type="button" class="st-pad" data-pad-idx="5" data-pad-sound="lead" style="--pad-c:#60a5fa;">
+            <span class="st-pad__key">6</span><strong>LEAD E</strong><span>Square Chime</span>
+          </button>
+          <button type="button" class="st-pad" data-pad-idx="6" data-pad-sound="arp" style="--pad-c:#c084fc;">
+            <span class="st-pad__key">7</span><strong>ARP G</strong><span>16-Bit Arp</span>
+          </button>
+          <button type="button" class="st-pad" data-pad-idx="7" data-pad-sound="scratch" style="--pad-c:#f472b6;">
+            <span class="st-pad__key">8</span><strong>SCRATCH</strong><span>Vinyl Zip</span>
+          </button>
+        </div>
+
+        <p class="st-beat-msg" data-bd-msg="" role="status" aria-live="polite">
+          Freestyle on pads 1–8, or press START BEAT DROP to repeat DJ rhythm combos for Game Coins!
+        </p>
+      </div>
+
+      <!-- TAB 3: FULLSCREEN GOLD-MIRROR OUTFIT FITTING ROOM -->
+      <div class="st-pane" data-st-pane="closet" hidden>
+        <div class="st-closet-layout">
+          <div class="st-mirror-card">
+            <div class="st-mirror-frame">
+              <svg
+                width="64"
+                height="64"
+                viewBox="0 0 16 16"
+                shape-rendering="crispEdges"
+                role="img"
+                aria-label="Trainer Mirror Outfit Preview"
+              >
+                <rect data-st-av-bg="" width="16" height="16" fill="#1e3a8a"></rect>
+                <rect data-st-av-cap="" x="4" y="2" width="8" height="2" fill="#dc2626"></rect>
+                <rect x="4" y="4" width="8" height="2" fill="#1f1a24"></rect>
+                <rect x="5" y="6" width="6" height="4" fill="#efc19c"></rect>
+                <rect x="6" y="8" width="1" height="1" fill="#1f1a24"></rect>
+                <rect x="9" y="8" width="1" height="1" fill="#1f1a24"></rect>
+                <rect data-st-av-jacket="" x="4" y="11" width="8" height="5" fill="#2bb3a3"></rect>
+                <rect data-st-av-trim="" x="7" y="11" width="2" height="5" fill="#dc2626"></rect>
+              </svg>
+            </div>
+            <strong class="st-mirror-name" data-st-outfit-name="">Bandung Classic</strong>
+            <p class="st-mirror-desc" data-st-outfit-desc="">Signature teal studio jacket &amp; crimson trainer cap.</p>
+          </div>
+
+          <div class="st-outfit-list" role="list" aria-label="5 Trainer Outfits">
+            {TRAINER_OUTFITS.map((o) => (
+              <button
+                type="button"
+                class="st-outfit-btn"
+                data-st-outfit={o.id}
+              >
+                <span class="st-swatch" style={`background:${o.jacket};border-color:${o.accent};`}></span>
+                <span class="st-outfit-btn__info">
+                  <strong>{o.name}</strong>
+                  <span>{o.tag} · {o.desc}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: GIG POSTERS & BANDUNG CAMPUS POLAROIDS ARCHIVE -->
+      <div class="st-pane" data-st-pane="gallery" hidden>
+        <div class="st-gallery-grid">
+          {STUDIO_GALLERY.map((item, idx) => (
+            <button
+              type="button"
+              class={`st-gal-card${idx === 0 ? ' is-active' : ''}`}
+              data-st-gal-idx={idx}
+              data-st-gal-title={item.title}
+              data-st-gal-note={item.note}
+              style={`--g-bg:${item.bg};--g-acc:${item.accent};`}
+            >
+              <span class="st-gal-badge">{item.kind} · {item.year}</span>
+              <span class="st-gal-icon" aria-hidden="true">{item.icon}</span>
+              <strong class="st-gal-title">{item.title}</strong>
+            </button>
+          ))}
+        </div>
+        <div class="st-gal-caption" data-st-gal-caption="">
+          <strong class="st-accent">BANDUNG SYNTHWAVE LIVE:</strong> Late-night chiptune &amp; analog synth showcase. Inspiration behind Zulfan Town's zero-MP3 Web Audio BGM engine.
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Action Bar -->
+    <div class="st-bar">
+      <h2 id="studio-modal-title" class="st-bar__title">1F Crate &amp; Closet · Fullscreen DJ Studio (Vinyl · Beat Drop · Closet · Gallery)</h2>
+      <button class="st-bar__btn" type="button" data-st-club-btn="">🪩 Club Neon</button>
+      <button class="st-bar__btn" type="button" data-st-scooter-btn="">🛵 Scooter +60s</button>
+      <button class="st-bar__btn st-bar__btn--gold" type="button" data-st-close="">Step Back</button>
+    </div>
+
+    <p class="st-fine">
+      Fullscreen 1F Studio POV · Click the Neon Sign (Club Mode), Scratch either Vinyl Turntable, try Outfits in the Gold Mirror, or win Coins in BEAT DROP!
+    </p>
+  </div>
+</dialog>
+
+<style>
+  .st-dialog {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    font: 10px / 1.55 var(--font-retro, "Press Start 2P", monospace);
+    background: #1b0c12;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    position: fixed;
+    overflow: hidden;
+    z-index: 120;
+  }
+  .st-dialog::backdrop {
+    background: rgba(12, 6, 12, 0.9);
+  }
+  .st-pov {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #1b0c12;
+  }
+  .st-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    display: block;
+  }
+  .st-hotspot {
+    position: absolute;
+    z-index: 2;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    padding: 0;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+  .st-hotspot:hover,
+  .st-hotspot:focus-visible {
+    border-color: rgba(255, 111, 174, 0.9);
+    background: rgba(255, 111, 174, 0.14);
+    outline: none;
+  }
+
+  .st-screen {
+    --st-ink: #ffe4f2;
+    --st-dim: #cba6ba;
+    --st-accent: #fde047;
+    --st-pink: #ff6fae;
+    --st-cyan: #38bdf8;
+    --st-ok: #4ade80;
+    position: absolute;
+    z-index: 3;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    box-sizing: border-box;
+    padding: clamp(6px, calc(var(--px, 3px) * 1.9), 14px);
+    gap: clamp(5px, calc(var(--px, 3px) * 1.4), 10px);
+    background:
+      linear-gradient(rgba(255, 111, 174, 0.05) 50%, transparent 50%) 0 0 / 100% 3px,
+      radial-gradient(ellipse at 50% 0%, #2a132b 0%, #140917 75%, #0b050d 100%);
+    color: var(--st-ink);
+    font: clamp(9px, calc(var(--px, 3px) * 2.7), 13px) / 1.35 var(--font-mono, "JetBrains Mono", monospace);
+    border-radius: 3px;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 111, 174, 0.35);
+  }
+
+  .st-osbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed rgba(255, 111, 174, 0.35);
+  }
+  .st-osbar__left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .st-logo {
+    font-family: var(--font-retro, "Press Start 2P", monospace);
+    font-size: 0.72em;
+    color: var(--st-pink);
+    text-shadow: 0 0 6px rgba(255, 111, 174, 0.55);
+  }
+  .st-live-pill {
+    font-size: 0.72em;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: var(--st-dim);
+  }
+  .st-live-pill.is-live {
+    border-color: var(--st-ok);
+    color: var(--st-ok);
+    background: rgba(74, 222, 128, 0.14);
+  }
+  .st-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .st-tab {
+    font: inherit;
+    font-size: 0.78em;
+    font-weight: 700;
+    padding: 2px 6px;
+    border: 1px solid rgba(255, 111, 174, 0.45);
+    border-radius: 3px;
+    background: rgba(255, 111, 174, 0.08);
+    color: var(--st-ink);
+    cursor: pointer;
+  }
+  .st-tab:hover {
+    background: rgba(255, 111, 174, 0.22);
+  }
+  .st-tab.is-active {
+    background: var(--st-pink);
+    color: #1b0714;
+    border-color: #ffd6ea;
+  }
+
+  .st-pane {
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+  }
+  .st-pane[hidden] {
+    display: none;
+  }
+  .st-pane::-webkit-scrollbar {
+    width: 5px;
+  }
+  .st-pane::-webkit-scrollbar-thumb {
+    background: rgba(255, 111, 174, 0.5);
+    border-radius: 3px;
+  }
+
+  .st-accent { color: var(--st-accent); font-weight: 700; }
+  .st-ok { color: var(--st-ok); font-weight: 700; }
+  .st-dim { color: var(--st-dim); }
+
+  .st-chip {
+    font: inherit;
+    font-size: 0.8em;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--st-ink);
+    cursor: pointer;
+  }
+  .st-chip:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .st-chip--gold {
+    border-color: var(--st-accent);
+    background: rgba(253, 224, 71, 0.16);
+    color: var(--st-accent);
+  }
+  .st-chip--pink {
+    border-color: var(--st-pink);
+    background: rgba(255, 111, 174, 0.16);
+    color: #ffd6ea;
+  }
+  .st-chip.is-eq {
+    background: var(--st-cyan);
+    color: #082f49;
+    border-color: #bae6fd;
+  }
+
+  /* TAB 1: VINYL MIXER */
+  .st-mixer-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 8px;
+    background: rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(255, 111, 174, 0.3);
+    border-radius: 5px;
+  }
+  .st-now-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .st-now-label {
+    font-size: 0.72em;
+    color: var(--st-dim);
+  }
+  .st-now-title {
+    font-size: 0.96em;
+    color: var(--st-accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .st-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .st-eq-group {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .st-spectrum {
+    width: clamp(120px, 24vw, 224px);
+    height: 52px;
+    image-rendering: pixelated;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 4px;
+    background: #070b18;
+    display: block;
+  }
+  .st-crate-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .st-vinyl-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: linear-gradient(135deg, var(--sl-bg), rgba(15, 8, 22, 0.92));
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.12s ease;
+  }
+  .st-vinyl-card:hover {
+    border-color: var(--sl-acc);
+    transform: translateY(-1px);
+  }
+  .st-vinyl-card.is-active {
+    border-color: #fde047;
+    box-shadow: 0 0 0 1px #fde047, inset 0 0 12px rgba(253, 224, 71, 0.2);
+  }
+  .st-vinyl-disc {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: radial-gradient(circle, var(--sl-acc) 0 28%, #111 30% 100%);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+  }
+  .st-vinyl-card.is-active .st-vinyl-disc {
+    animation: stSpin 1.8s linear infinite;
+  }
+  @keyframes stSpin {
+    to { transform: rotate(360deg); }
+  }
+  .st-vinyl-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .st-vinyl-meta strong {
+    font-size: 0.88em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .st-vinyl-meta span {
+    font-size: 0.74em;
+    color: rgba(255, 255, 255, 0.74);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* TAB 2: BEAT PAD & BEAT DROP */
+  .st-beat-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .st-beat-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .st-pad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    flex: 1;
+  }
+  .st-pad {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 6px 4px;
+    border-radius: 6px;
+    border: 2px solid color-mix(in srgb, var(--pad-c) 65%, #111);
+    background: color-mix(in srgb, var(--pad-c) 18%, #120816);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.65);
+    transition: transform 0.06s ease, background-color 0.08s ease, box-shadow 0.08s ease;
+  }
+  .st-pad:hover {
+    background: color-mix(in srgb, var(--pad-c) 32%, #120816);
+  }
+  .st-pad.is-lit,
+  .st-pad:active {
+    transform: translateY(2px);
+    background: var(--pad-c);
+    color: #140812;
+    box-shadow: 0 0 14px var(--pad-c);
+  }
+  .st-pad__key {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    font-size: 0.7em;
+    opacity: 0.72;
+  }
+  .st-pad strong {
+    font-size: 0.9em;
+  }
+  .st-pad span:last-child {
+    font-size: 0.7em;
+    opacity: 0.82;
+  }
+  .st-beat-msg {
+    margin: 0;
+    font-size: 0.82em;
+    color: #bae6fd;
+    padding: 4px 6px;
+    background: rgba(0, 0, 0, 0.32);
+    border-radius: 4px;
+  }
+
+  /* TAB 3: CLOSET FITTING ROOM */
+  .st-closet-layout {
+    display: grid;
+    grid-template-columns: minmax(115px, 145px) 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .st-mirror-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+    padding: 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.42);
+    border: 2px solid #e0a526;
+  }
+  .st-mirror-frame {
+    padding: 6px;
+    border: 3px solid #e0a526;
+    background: linear-gradient(135deg, #d7eef4, #9dc9d6);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #1d1414;
+  }
+  .st-mirror-frame svg {
+    display: block;
+    border: 2px solid #1d1414;
+    border-radius: 3px;
+  }
+  .st-mirror-name {
+    font-size: 0.86em;
+    color: var(--st-accent);
+  }
+  .st-mirror-desc {
+    margin: 0;
+    font-size: 0.72em;
+    color: var(--st-dim);
+    line-height: 1.35;
+  }
+  .st-outfit-list {
+    display: grid;
+    gap: 5px;
+  }
+  .st-outfit-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    padding: 5px 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+  .st-outfit-btn:hover {
+    border-color: #fde047;
+    background: rgba(253, 224, 71, 0.12);
+  }
+  .st-outfit-btn.is-active {
+    border-color: #4ade80;
+    background: rgba(74, 222, 128, 0.16);
+  }
+  .st-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 3px solid #fff;
+    flex-shrink: 0;
+  }
+  .st-outfit-btn__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .st-outfit-btn__info strong {
+    font-size: 0.86em;
+  }
+  .st-outfit-btn__info span {
+    font-size: 0.72em;
+    color: var(--st-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* TAB 4: GALLERY */
+  .st-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .st-gal-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 7px 8px;
+    text-align: left;
+    border-radius: 5px;
+    border: 2px solid color-mix(in srgb, var(--g-acc) 55%, #111);
+    background: var(--g-bg);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+  .st-gal-card:hover,
+  .st-gal-card.is-active {
+    border-color: #fde047;
+    box-shadow: 0 0 10px rgba(253, 224, 71, 0.25);
+  }
+  .st-gal-badge {
+    font-size: 0.68em;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.45);
+    color: var(--g-acc);
+  }
+  .st-gal-icon {
+    font-size: 1.35em;
+    line-height: 1;
+  }
+  .st-gal-title {
+    font-size: 0.78em;
+    line-height: 1.25;
+  }
+  .st-gal-caption {
+    margin-top: auto;
+    padding: 6px 8px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.82em;
+    line-height: 1.4;
+  }
+
+  /* Bottom Bar & Fine Print */
+  .st-bar {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: #fff7e6;
+    color: #2b1d14;
+    border: 3px solid #2b1d14;
+    box-shadow: 4px 4px 0 #14080e;
+  }
+  .st-bar__title {
+    margin: 0;
+    margin-right: auto;
+    font: inherit;
+    font-size: clamp(8.5px, 1.1vw, 11px);
+  }
+  .st-bar__btn {
+    min-height: 34px;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 9px;
+    color: #2b1d14;
+    background: #ffffff;
+    border: 3px solid #2b1d14;
+    box-shadow: 2px 2px 0 #2b1d14;
+    cursor: pointer;
+  }
+  .st-bar__btn:hover {
+    background: #ffd6ea;
+  }
+  .st-bar__btn--gold {
+    background: #fde047;
+  }
+  .st-fine {
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    right: 14px;
+    z-index: 4;
+    margin: 0;
+    font-size: 8.5px;
+    color: #ffd6ea;
+    text-shadow: 1px 1px 0 #14080e;
+    pointer-events: none;
+  }
+
+  @media (max-width: 720px) {
+    .st-crate-grid,
+    .st-gallery-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .st-mixer-top {
+      grid-template-columns: 1fr;
+    }
+    .st-closet-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { gameStore } from '../game/store';
+  import { sfx, renderPixelSpectrum, type BgmTheme } from '../game/sfx';
+  import {
+    VINYL_CRATE_RECORDS,
+    equipTrainerOutfit,
+    getTrainerOutfitOption,
+    revVintageScooter,
+    spinVinylRecord,
+  } from '../game/homeStudio';
+
+  type StudioTabId = 'vinyl' | 'beatpad' | 'closet' | 'gallery';
+  type StudioPadId = 'kick' | 'snare' | 'hihat' | 'clap' | 'bass' | 'lead' | 'arp' | 'scratch';
+
+  const PAD_SOUNDS: StudioPadId[] = ['kick', 'snare', 'hihat', 'clap', 'bass', 'lead', 'arp', 'scratch'];
+  const BEATDROP_HI_KEY = 'zulfan_1f_beatdrop_hi';
+
+  const STUDIO_VIRTUAL = { w: 420, h: 210 };
+  const CONSOLE_SCREEN = { x: 102, y: 36, w: 216, h: 112 };
+  const NEON_RECT = { x: 148, y: 3, w: 124, h: 25 };
+  const POSTER_RECT = { x: 14, y: 34, w: 68, h: 82 };
+  const MIRROR_RECT = { x: 338, y: 24, w: 66, h: 112 };
+  const DECK_L_RECT = { x: 18, y: 152, w: 86, h: 48 };
+  const DECK_R_RECT = { x: 316, y: 152, w: 86, h: 48 };
+
+  let studioCleanup: (() => void) | null = null;
+  let globalStudioBound = false;
+
+  function drawStudioScene(
+    ctx: CanvasRenderingContext2D,
+    bounds: { l: number; r: number; t: number; b: number },
+    tick: number,
+    clubMode: boolean,
+    spinning: boolean,
+    scratchFlash: number,
+    outfit: { jacket: string; accent: string; bg: string }
+  ) {
+    const { l, r, t, b } = bounds;
+    const wallBottom = 146;
+
+    // 1. Back Wall Burgundy Wood Slats (or Midnight Club Violet)
+    ctx.fillStyle = clubMode ? '#1e1036' : '#6b2a2a';
+    ctx.fillRect(l, t, r - l, wallBottom - t);
+    ctx.fillStyle = clubMode ? '#160b29' : '#5b2222';
+    for (let x = Math.floor(l / 10) * 10; x < r; x += 10) {
+      ctx.fillRect(x, t, 3, wallBottom - t);
+    }
+
+    // Gold Trim Molding & Baseboard
+    ctx.fillStyle = clubMode ? '#f472b6' : '#e0a526';
+    ctx.fillRect(l, 137, r - l, 2);
+    ctx.fillStyle = clubMode ? '#120821' : '#4a1b1b';
+    ctx.fillRect(l, 139, r - l, 7);
+
+    // Subtle Club Spotlight Cones
+    if (clubMode) {
+      const pulse = 0.09 + 0.05 * Math.sin(tick * 0.08);
+      ctx.fillStyle = `rgba(255, 111, 174, ${pulse})`;
+      ctx.fillRect(10, t, 88, wallBottom - t);
+      ctx.fillStyle = `rgba(56, 189, 248, ${pulse})`;
+      ctx.fillRect(322, t, 88, wallBottom - t);
+    }
+
+    // 2. Hanging CRATE & CLOSET Neon Sign (x: 148, y: 3, w: 124, h: 25)
+    ctx.fillStyle = '#9a9aa8';
+    ctx.fillRect(162, t, 2, 5 - t);
+    ctx.fillRect(256, t, 2, 5 - t);
+    ctx.fillStyle = '#140c14';
+    ctx.fillRect(148, 3, 124, 25);
+    ctx.fillStyle = '#1f1024';
+    ctx.fillRect(150, 5, 120, 21);
+    const neonGlow = clubMode ? '#38bdf8' : '#ff6fae';
+    const neonBlink = Math.sin(tick * 0.1) > 0.9 ? '#ffffff' : neonGlow;
+    ctx.fillStyle = neonBlink;
+    // Pixel-block neon tube bars framing sign
+    ctx.fillRect(153, 7, 114, 2);
+    ctx.fillRect(153, 22, 114, 2);
+    ctx.fillStyle = '#fde047';
+    for (let i = 0; i < 12; i++) {
+      ctx.fillRect(161 + i * 8, 12, 5, 6);
+    }
+
+    // 3. Left Wall Vintage Gig Poster (x: 14, y: 34, w: 68, h: 82)
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(17, 37, 68, 82);
+    ctx.fillStyle = '#1d1414';
+    ctx.fillRect(14, 34, 68, 82);
+    ctx.fillStyle = '#f6e7c8';
+    ctx.fillRect(16, 36, 64, 78);
+    ctx.fillStyle = '#ff6fae';
+    ctx.fillRect(20, 42, 56, 34);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(32, 48, 32, 22);
+    ctx.fillStyle = '#312e81';
+    ctx.fillRect(38, 54, 20, 10);
+    ctx.fillStyle = '#1d1414';
+    ctx.fillRect(20, 82, 56, 5);
+    ctx.fillRect(26, 91, 44, 4);
+    ctx.fillStyle = '#3aa6a0';
+    ctx.fillRect(20, 100, 56, 8);
+
+    // 4. Right Wall Gold Fitting Mirror (x: 338, y: 24, w: 66, h: 112)
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(341, 27, 66, 112);
+    ctx.fillStyle = '#1d1414';
+    ctx.fillRect(338, 24, 66, 112);
+    ctx.fillStyle = '#e0a526';
+    ctx.fillRect(340, 26, 62, 108);
+    ctx.fillStyle = '#bcd8e0';
+    ctx.fillRect(344, 30, 54, 100);
+    // Live Outfit Silhouette Reflection inside Gold Mirror
+    ctx.fillStyle = outfit.bg;
+    ctx.fillRect(353, 48, 36, 62);
+    ctx.fillStyle = outfit.accent;
+    ctx.fillRect(361, 56, 20, 6);
+    ctx.fillStyle = '#efc19c';
+    ctx.fillRect(364, 63, 14, 12);
+    ctx.fillStyle = outfit.jacket;
+    ctx.fillRect(359, 77, 24, 28);
+    ctx.fillStyle = outfit.accent;
+    ctx.fillRect(368, 77, 6, 28);
+    // Animated diagonal mirror glint
+    const glintY = 32 + ((tick * 1.4) % 92);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillRect(346, Math.round(glintY), 50, 3);
+
+    // 5. Center DJ Console Bezel (around CONSOLE_SCREEN x:102, y:36, w:216, h:112)
+    ctx.fillStyle = '#140c10';
+    ctx.fillRect(94, 30, 232, 124);
+    ctx.fillStyle = '#2d2430';
+    ctx.fillRect(96, 32, 228, 120);
+    ctx.fillStyle = '#09040a';
+    ctx.fillRect(CONSOLE_SCREEN.x - 2, CONSOLE_SCREEN.y - 2, CONSOLE_SCREEN.w + 4, CONSOLE_SCREEN.h + 4);
+
+    // 6. Mahogany DJ Booth Countertop (y: 146..b)
+    ctx.fillStyle = '#3b1f14';
+    ctx.fillRect(l, wallBottom, r - l, b - wallBottom);
+    ctx.fillStyle = '#6e3b23';
+    ctx.fillRect(l, wallBottom + 2, r - l, 4);
+    ctx.fillStyle = '#542b19';
+    for (let y = wallBottom + 10; y < b; y += 9) {
+      ctx.fillRect(l, y, r - l, 2);
+    }
+
+    // 7. Left & Right Spinning Direct-Drive Vinyl Turntables
+    const drawDeck = (dx: number, dy: number, labelColor: string, reverse: boolean) => {
+      ctx.fillStyle = '#140f14';
+      ctx.fillRect(dx, dy, 86, 46);
+      ctx.fillStyle = '#3a3442';
+      ctx.fillRect(dx + 2, dy + 2, 82, 42);
+      // Platter circle
+      const cx = dx + 34;
+      const cy = dy + 23;
+      ctx.fillStyle = '#111015';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fill();
+      // Spinning Vinyl Groove Strobe Highlight
+      const ang = (spinning ? tick * (reverse ? -0.14 : 0.14) : 0.5) + scratchFlash * 0.9;
+      ctx.strokeStyle = scratchFlash > 0 ? '#fde047' : 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13, ang, ang + 0.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13, ang + Math.PI, ang + Math.PI + 0.9);
+      ctx.stroke();
+      // Center Label
+      ctx.fillStyle = labelColor;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#140f14';
+      ctx.fillRect(cx - 1, cy - 1, 2, 2);
+      // Tonearm & Pitch Fader
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(dx + 64, dy + 6, 4, 24);
+      ctx.fillRect(dx + 54, dy + 26, 12, 3);
+      ctx.fillStyle = spinning ? '#4ade80' : '#f43f5e';
+      ctx.fillRect(dx + 74, dy + 34, 5, 5);
+    };
+    drawDeck(18, 152, '#ff6fae', false);
+    drawDeck(316, 152, '#38bdf8', true);
+
+    // 8. Center Hardware Mixer Panel (x: 122, y: 158, w: 176, h: 36)
+    ctx.fillStyle = '#140f14';
+    ctx.fillRect(122, 158, 176, 36);
+    ctx.fillStyle = '#251e2c';
+    ctx.fillRect(124, 160, 172, 32);
+    // Live LED VU Bars
+    for (let i = 0; i < 10; i++) {
+      const h = spinning ? 4 + Math.floor(Math.abs(Math.sin(tick * 0.18 + i * 0.7)) * 16) : 3;
+      ctx.fillStyle = i % 2 === 0 ? '#ff6fae' : '#38bdf8';
+      ctx.fillRect(134 + i * 6, 184 - h, 4, h);
+    }
+    // Crossfader & Rotary Knobs
+    ctx.fillStyle = '#0f0a12';
+    ctx.fillRect(212, 176, 74, 5);
+    const faderX = 246 + (spinning ? Math.round(Math.sin(tick * 0.05) * 18) : 0);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(faderX, 172, 8, 13);
+    for (let k = 0; k < 4; k++) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(214 + k * 18, 163, 8, 6);
+    }
+  }
+
+  function initStudioBoothModal() {
+    studioCleanup?.();
+    studioCleanup = null;
+
+    const dialog = document.querySelector<HTMLDialogElement>('[data-studio-modal]');
+    if (!dialog || dialog.dataset.bound === '1') return;
+    dialog.dataset.bound = '1';
+
+    const canvas = dialog.querySelector<HTMLCanvasElement>('[data-studio-canvas]');
+    const screenEl = dialog.querySelector<HTMLElement>('[data-studio-screen]');
+    const titleEl = dialog.querySelector<HTMLElement>('#studio-modal-title');
+    const livePill = dialog.querySelector<HTMLElement>('[data-st-live-pill]');
+    const nowTitleEl = dialog.querySelector<HTMLElement>('[data-st-now-title]');
+    const playToggleBtn = dialog.querySelector<HTMLButtonElement>('[data-st-play-toggle]');
+    const scratchBtn = dialog.querySelector<HTMLButtonElement>('[data-st-scratch]');
+    const spectrumCanvas = dialog.querySelector<HTMLCanvasElement>('[data-st-spectrum]');
+    const tabBtns = dialog.querySelectorAll<HTMLButtonElement>('[data-st-tab]');
+    const panes = dialog.querySelectorAll<HTMLElement>('[data-st-pane]');
+    const recordBtns = dialog.querySelectorAll<HTMLButtonElement>('[data-st-record]');
+    const eqBtns = dialog.querySelectorAll<HTMLButtonElement>('[data-st-eq]');
+    const padBtns = dialog.querySelectorAll<HTMLButtonElement>('[data-pad-idx]');
+    const outfitBtns = dialog.querySelectorAll<HTMLButtonElement>('[data-st-outfit]');
+    const galBtns = dialog.querySelectorAll<HTMLButtonElement>('[data-st-gal-idx]');
+    const galCaptionEl = dialog.querySelector<HTMLElement>('[data-st-gal-caption]');
+
+    // Mirror SVG elements
+    const avBg = dialog.querySelector('[data-st-av-bg]');
+    const avCap = dialog.querySelector('[data-st-av-cap]');
+    const avJacket = dialog.querySelector('[data-st-av-jacket]');
+    const avTrim = dialog.querySelector('[data-st-av-trim]');
+    const outfitNameEl = dialog.querySelector<HTMLElement>('[data-st-outfit-name]');
+    const outfitDescEl = dialog.querySelector<HTMLElement>('[data-st-outfit-desc]');
+
+    // Beat Drop state
+    const bdStageEl = dialog.querySelector<HTMLElement>('[data-bd-stage]');
+    const bdHiEl = dialog.querySelector<HTMLElement>('[data-bd-hi]');
+    const bdStartBtn = dialog.querySelector<HTMLButtonElement>('[data-bd-start]');
+    const bdMsgEl = dialog.querySelector<HTMLElement>('[data-bd-msg]');
+
+    // Hotspots & Bottom Bar buttons
+    const neonHit = dialog.querySelector<HTMLElement>('[data-st-neon-hit]');
+    const posterHit = dialog.querySelector<HTMLElement>('[data-st-poster-hit]');
+    const mirrorHit = dialog.querySelector<HTMLElement>('[data-st-mirror-hit]');
+    const deckLHit = dialog.querySelector<HTMLElement>('[data-st-deck-l-hit]');
+    const deckRHit = dialog.querySelector<HTMLElement>('[data-st-deck-r-hit]');
+    const clubBtn = dialog.querySelector<HTMLButtonElement>('[data-st-club-btn]');
+    const scooterBtn = dialog.querySelector<HTMLButtonElement>('[data-st-scooter-btn]');
+    const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-st-close]');
+
+    if (!canvas || !screenEl) return;
+
+    let activeTab: StudioTabId = 'vinyl';
+    let clubMode = false;
+    let tick = 0;
+    let scratchFlash = 0;
+    let rafId: number | null = null;
+
+    // Beat Drop mini-game state
+    let bdActive = false;
+    let bdPlayback = false;
+    let bdSequence: number[] = [];
+    let bdStep = 0;
+    let bdStage = 0;
+    let bdCoinsRun = 0;
+    let bdTimers: number[] = [];
+    let bdHi = 0;
+    try {
+      bdHi = Number(localStorage.getItem(BEATDROP_HI_KEY) || '0') || 0;
+    } catch {
+      bdHi = 0;
+    }
+    if (bdHiEl) bdHiEl.textContent = String(bdHi);
+
+    const clearBdTimers = () => {
+      bdTimers.forEach((id) => window.clearTimeout(id));
+      bdTimers = [];
+    };
+
+    const flashPad = (idx: number, ms = 240) => {
+      const btn = dialog.querySelector<HTMLButtonElement>(`[data-pad-idx="${idx}"]`);
+      if (!btn) return;
+      btn.classList.add('is-lit');
+      const sound = PAD_SOUNDS[idx] || 'kick';
+      sfx.playStudioPad(sound);
+      const t = window.setTimeout(() => btn.classList.remove('is-lit'), ms);
+      bdTimers.push(t);
+    };
+
+    const playBdSequence = () => {
+      bdPlayback = true;
+      if (bdMsgEl) bdMsgEl.textContent = `Stage ${bdStage}: Watch & listen to the ${bdSequence.length}-beat pattern…`;
+      bdSequence.forEach((padIdx, i) => {
+        const t = window.setTimeout(() => {
+          flashPad(padIdx, 300);
+        }, 420 + i * 480);
+        bdTimers.push(t);
+      });
+      const doneT = window.setTimeout(() => {
+        bdPlayback = false;
+        bdStep = 0;
+        if (bdMsgEl) bdMsgEl.textContent = `YOUR TURN! Repeat all ${bdSequence.length} pads (keys 1–8 or click)!`;
+      }, 420 + bdSequence.length * 480 + 120);
+      bdTimers.push(doneT);
+    };
+
+    const startNextBdStage = () => {
+      bdStage += 1;
+      if (bdStageEl) bdStageEl.textContent = String(bdStage);
+      if (bdSequence.length === 0) {
+        bdSequence = [
+          Math.floor(Math.random() * 8),
+          Math.floor(Math.random() * 8),
+          Math.floor(Math.random() * 8),
+        ];
+      } else {
+        bdSequence.push(Math.floor(Math.random() * 8));
+      }
+      playBdSequence();
+    };
+
+    const startBeatDrop = () => {
+      clearBdTimers();
+      bdActive = true;
+      bdPlayback = false;
+      bdSequence = [];
+      bdStep = 0;
+      bdStage = 0;
+      bdCoinsRun = 0;
+      sfx.select();
+      startNextBdStage();
+    };
+
+    const handlePadInput = (idx: number) => {
+      if (bdActive && bdPlayback) return;
+      flashPad(idx, 180);
+      if (!bdActive) return;
+
+      if (idx === bdSequence[bdStep]) {
+        bdStep += 1;
+        if (bdStep >= bdSequence.length) {
+          // Cleared stage!
+          if (bdStage > bdHi) {
+            bdHi = bdStage;
+            if (bdHiEl) bdHiEl.textContent = String(bdHi);
+            try {
+              localStorage.setItem(BEATDROP_HI_KEY, String(bdHi));
+            } catch {
+              // ignore quota
+            }
+          }
+          let coinNote = '';
+          if (bdCoinsRun < 40) {
+            gameStore.addCoins(10);
+            bdCoinsRun += 10;
+            sfx.cashRegister();
+            coinNote = ` +10 Game Coins (${bdCoinsRun}/40 cap)!`;
+          } else {
+            sfx.confirm();
+          }
+          if (bdMsgEl) bdMsgEl.textContent = `Stage ${bdStage} CLEARED!${coinNote} Next rhythm incoming…`;
+          const t = window.setTimeout(startNextBdStage, 850);
+          bdTimers.push(t);
+        } else {
+          if (bdMsgEl) bdMsgEl.textContent = `Nice! ${bdStep}/${bdSequence.length} matched…`;
+        }
+      } else {
+        bdActive = false;
+        bdPlayback = false;
+        clearBdTimers();
+        sfx.bump();
+        if (bdMsgEl) bdMsgEl.textContent = `Missed the beat at Stage ${bdStage}! Best Stage: ${bdHi}. Press START BEAT DROP to retry!`;
+      }
+    };
+
+    padBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-pad-idx') || '0');
+        handlePadInput(idx);
+      });
+    });
+
+    bdStartBtn?.addEventListener('click', startBeatDrop);
+
+    const onPadKeyDown = (e: KeyboardEvent) => {
+      if (!dialog.open || activeTab !== 'beatpad') return;
+      if (e.key >= '1' && e.key <= '8') {
+        e.preventDefault();
+        handlePadInput(Number(e.key) - 1);
+      }
+    };
+    window.addEventListener('keydown', onPadKeyDown);
+
+    const syncVinylUI = () => {
+      const theme = sfx.getBgmTheme();
+      const playing = sfx.isBgmEnabled();
+      const rec = VINYL_CRATE_RECORDS.find((r) => r.theme === theme) || VINYL_CRATE_RECORDS[0];
+      if (nowTitleEl) nowTitleEl.textContent = `${rec.title} (${rec.bpm})`;
+      if (playToggleBtn) playToggleBtn.textContent = playing ? '⏸ Pause Deck' : '▶ Spin Deck';
+      if (livePill) {
+        livePill.textContent = playing ? 'ON AIR ♪' : 'IDLE';
+        livePill.classList.toggle('is-live', playing);
+      }
+      recordBtns.forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-st-record') === theme);
+      });
+    };
+
+    const syncClosetUI = () => {
+      const outfit = getTrainerOutfitOption(gameStore.getState().trainerOutfit);
+      if (avBg) avBg.setAttribute('fill', outfit.bg);
+      if (avCap) avCap.setAttribute('fill', outfit.accent);
+      if (avJacket) avJacket.setAttribute('fill', outfit.jacket);
+      if (avTrim) avTrim.setAttribute('fill', outfit.accent);
+      if (outfitNameEl) outfitNameEl.textContent = outfit.name;
+      if (outfitDescEl) outfitDescEl.textContent = outfit.desc;
+      outfitBtns.forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-st-outfit') === outfit.id);
+      });
+    };
+
+    const switchTab = (tab: StudioTabId) => {
+      if (activeTab === 'beatpad' && tab !== 'beatpad') {
+        bdActive = false;
+        bdPlayback = false;
+        clearBdTimers();
+      }
+      activeTab = tab;
+      tabBtns.forEach((b) => {
+        const on = b.getAttribute('data-st-tab') === tab;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panes.forEach((p) => {
+        p.hidden = p.getAttribute('data-st-pane') !== tab;
+      });
+      if (tab === 'vinyl') syncVinylUI();
+      if (tab === 'closet') syncClosetUI();
+    };
+
+    tabBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const tab = (b.getAttribute('data-st-tab') as StudioTabId) || 'vinyl';
+        sfx.blip();
+        switchTab(tab);
+      });
+    });
+
+    playToggleBtn?.addEventListener('click', () => {
+      const nextOn = sfx.toggleBgm();
+      window.dispatchEvent(new CustomEvent('home:sync-visual', { detail: { bgmPlaying: nextOn } }));
+      syncVinylUI();
+    });
+
+    const triggerScratch = (deckLabel: string) => {
+      scratchFlash = 14;
+      sfx.playStudioPad('scratch');
+      if (titleEl) titleEl.textContent = `1F DJ Booth · ${deckLabel} Vinyl Scratch! ⚡`;
+    };
+
+    scratchBtn?.addEventListener('click', () => triggerScratch('Dual-Deck'));
+    deckLHit?.addEventListener('click', () => triggerScratch('Left Turntable'));
+    deckRHit?.addEventListener('click', () => triggerScratch('Right Turntable'));
+
+    eqBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = (btn.getAttribute('data-st-eq') as 'lofi' | 'studio' | 'club') || 'studio';
+        sfx.setBgmFilterPreset(preset);
+        sfx.blip();
+        eqBtns.forEach((x) => x.classList.toggle('is-eq', x === btn));
+        if (titleEl) titleEl.textContent = `1F DJ Mixer · EQ Filter set to ${preset.toUpperCase()}!`;
+      });
+    });
+
+    recordBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.getAttribute('data-st-record') as BgmTheme | null;
+        if (!theme) return;
+        const res = spinVinylRecord(theme);
+        syncVinylUI();
+        if (titleEl) titleEl.textContent = `1F Turntables · Spinning "${res.record.title}" (${res.record.bpm})`;
+      });
+    });
+
+    outfitBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-st-outfit');
+        if (!id) return;
+        const res = equipTrainerOutfit(id);
+        syncClosetUI();
+        if (titleEl) titleEl.textContent = `1F Gold Mirror · Equipped ${res.outfit.name}!`;
+      });
+    });
+
+    galBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        galBtns.forEach((x) => x.classList.toggle('is-active', x === btn));
+        const t = btn.getAttribute('data-st-gal-title') || '';
+        const n = btn.getAttribute('data-st-gal-note') || '';
+        sfx.blip();
+        if (galCaptionEl) {
+          galCaptionEl.textContent = '';
+          const strong = document.createElement('strong');
+          strong.className = 'st-accent';
+          strong.textContent = `${t}: `;
+          galCaptionEl.append(strong, document.createTextNode(n));
+        }
+      });
+    });
+
+    const toggleClubMode = () => {
+      clubMode = !clubMode;
+      sfx.blip();
+      if (clubBtn) clubBtn.textContent = clubMode ? '🕯 Warm Lounge' : '🪩 Club Neon';
+      if (titleEl) titleEl.textContent = clubMode ? '1F Crate & Closet · Club Neon Spotlight ON!' : '1F Crate & Closet · Warm Vinyl Lounge Lighting';
+    };
+
+    clubBtn?.addEventListener('click', toggleClubMode);
+    neonHit?.addEventListener('click', toggleClubMode);
+    posterHit?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('gallery');
+    });
+    mirrorHit?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('closet');
+    });
+
+    scooterBtn?.addEventListener('click', () => {
+      const res = revVintageScooter();
+      if (titleEl) titleEl.textContent = `1F Bandung Scooter · ${res.message}`;
+    });
+
+    const placeHotspot = (
+      el: HTMLElement | null,
+      rect: { x: number; y: number; w: number; h: number },
+      ox: number,
+      oy: number,
+      cssScale: number
+    ) => {
+      if (!el) return;
+      Object.assign(el.style, {
+        left: `${(ox + rect.x) * cssScale}px`,
+        top: `${(oy + rect.y) * cssScale}px`,
+        width: `${rect.w * cssScale}px`,
+        height: `${rect.h * cssScale}px`,
+      });
+    };
+
+    const renderFrame = () => {
+      if (!dialog.open) {
+        rafId = null;
+        return;
+      }
+      tick += 1;
+      if (scratchFlash > 0) scratchFlash -= 1;
+
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      if (cw && ch) {
+        const dpr = window.devicePixelRatio || 1;
+        const pixelW = Math.round(cw * dpr);
+        const pixelH = Math.round(ch * dpr);
+        if (canvas.width !== pixelW || canvas.height !== pixelH) {
+          canvas.width = pixelW;
+          canvas.height = pixelH;
+        }
+        const s = Math.max(1, Math.floor(Math.min(pixelW / STUDIO_VIRTUAL.w, pixelH / STUDIO_VIRTUAL.h)));
+        const virtualW = Math.ceil(pixelW / s);
+        const virtualH = Math.ceil(pixelH / s);
+        const ox = Math.floor((virtualW - STUDIO_VIRTUAL.w) / 2);
+        const oy = Math.floor((virtualH - STUDIO_VIRTUAL.h) / 2);
+        const cssScale = s / dpr;
+
+        Object.assign(screenEl.style, {
+          left: `${(ox + CONSOLE_SCREEN.x) * cssScale}px`,
+          top: `${(oy + CONSOLE_SCREEN.y) * cssScale}px`,
+          width: `${CONSOLE_SCREEN.w * cssScale}px`,
+          height: `${CONSOLE_SCREEN.h * cssScale}px`,
+        });
+        screenEl.style.setProperty('--px', `${cssScale}px`);
+
+        placeHotspot(neonHit, NEON_RECT, ox, oy, cssScale);
+        placeHotspot(posterHit, POSTER_RECT, ox, oy, cssScale);
+        placeHotspot(mirrorHit, MIRROR_RECT, ox, oy, cssScale);
+        placeHotspot(deckLHit, DECK_L_RECT, ox, oy, cssScale);
+        placeHotspot(deckRHit, DECK_R_RECT, ox, oy, cssScale);
+
+        const ctx = canvas.getContext('2d', { alpha: false });
+        if (ctx) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.setTransform(s, 0, 0, s, ox * s, oy * s);
+          const outfit = getTrainerOutfitOption(gameStore.getState().trainerOutfit);
+          drawStudioScene(
+            ctx,
+            { l: -ox, r: virtualW - ox, t: -oy, b: virtualH - oy },
+            tick,
+            clubMode,
+            sfx.isBgmEnabled(),
+            scratchFlash,
+            outfit
+          );
+        }
+      }
+
+      if (activeTab === 'vinyl' && spectrumCanvas) {
+        renderPixelSpectrum(spectrumCanvas, { lowColor: '#ff6fae' });
+      }
+
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    const openStudio = (requestedTab?: StudioTabId) => {
+      if (dialog.open) {
+        if (requestedTab) switchTab(requestedTab);
+        return;
+      }
+      dialog.showModal();
+      syncVinylUI();
+      syncClosetUI();
+      if (requestedTab) switchTab(requestedTab);
+      if (rafId === null) rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    const closeStudio = () => {
+      bdActive = false;
+      bdPlayback = false;
+      clearBdTimers();
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (dialog.open) dialog.close();
+    };
+
+    closeBtn?.addEventListener('click', closeStudio);
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) closeStudio();
+    });
+    dialog.addEventListener('cancel', () => {
+      bdActive = false;
+      clearBdTimers();
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    });
+
+    const onTownStudio = (ev: Event) => {
+      const tab = (ev as CustomEvent<{ tab?: StudioTabId }>).detail?.tab;
+      openStudio(tab);
+    };
+    document.addEventListener('town:studio', onTownStudio);
+
+    const onDocTrigger = (e: Event) => {
+      const target = (e.target as HTMLElement | null)?.closest('[data-studio-trigger]');
+      if (!target) return;
+      e.preventDefault();
+      const raw = target.getAttribute('data-studio-trigger') || '';
+      const valid: StudioTabId[] = ['vinyl', 'beatpad', 'closet', 'gallery'];
+      openStudio(valid.includes(raw as StudioTabId) ? (raw as StudioTabId) : undefined);
+    };
+    document.addEventListener('click', onDocTrigger);
+
+    const onBgmSync = () => {
+      if (dialog.open) syncVinylUI();
+    };
+    window.addEventListener('town:bgm-theme-changed', onBgmSync);
+    window.addEventListener('town:bgm-toggled', onBgmSync);
+
+    const unsubStore = gameStore.subscribe(() => {
+      if (dialog.open) syncClosetUI();
+    });
+
+    studioCleanup = () => {
+      closeStudio();
+      window.removeEventListener('keydown', onPadKeyDown);
+      window.removeEventListener('town:bgm-theme-changed', onBgmSync);
+      window.removeEventListener('town:bgm-toggled', onBgmSync);
+      document.removeEventListener('town:studio', onTownStudio);
+      document.removeEventListener('click', onDocTrigger);
+      unsubStore();
+      delete dialog.dataset.bound;
+    };
+  }
+
+  if (!globalStudioBound) {
+    globalStudioBound = true;
+    document.addEventListener('DOMContentLoaded', initStudioBoothModal);
+    document.addEventListener('astro:page-load', initStudioBoothModal);
+    document.addEventListener('astro:before-swap', () => {
+      studioCleanup?.();
+      studioCleanup = null;
+    });
+  }
+  initStudioBoothModal();
+</script>

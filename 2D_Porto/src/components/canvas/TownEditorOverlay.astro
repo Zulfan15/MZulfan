@@ -12,10 +12,10 @@ const { currentPlace = 'town' } = Astro.props;
   <div id="town-playtest-bar" class="town-playtest-bar hidden" style="display: none;" role="status">
     <span class="town-playtest-pulse" aria-hidden="true"></span>
     <span class="town-playtest-text">
-      🎮 <strong>MODE PLAYTEST</strong> — Coba jalan & tabrakan (W A S D / Panah). Tekan <strong>P</strong> atau <strong>E</strong> untuk kembali ke Editor.
+      🎮 <strong>PLAYTEST MODE</strong> — Test walking &amp; collisions (W A S D / Arrows). Press <strong>P</strong> or <strong>E</strong> to return to the Editor.
     </span>
-    <button type="button" id="btn-exit-playtest" class="town-playtest-exit-btn" title="Keluar dari Playtest (Tekan P)">
-      Keluar (P)
+    <button type="button" id="btn-exit-playtest" class="town-playtest-exit-btn" title="Exit Playtest (Press P)">
+      Exit (P)
     </button>
   </div>
 
@@ -24,45 +24,46 @@ const { currentPlace = 'town' } = Astro.props;
     <div class="town-transform-bubble__content">
       <div class="town-transform-bubble__header">
         <span id="transform-bubble-icon" class="town-transform-bubble__icon">📦</span>
-        <span id="transform-bubble-title" class="town-transform-bubble__title">Objek Terpilih</span>
-        <span id="transform-bubble-orient-badge" class="town-transform-bubble__orient-badge">➡️ Kanan</span>
+        <span id="transform-bubble-title" class="town-transform-bubble__title">Selected Object</span>
+        <span id="transform-bubble-orient-badge" class="town-transform-bubble__orient-badge">➡️ Right</span>
       </div>
       <div class="town-transform-bubble__actions">
-        <button type="button" id="btn-transform-rot-left" class="town-transform-btn town-transform-btn--rot" title="Putar Kiri (Q)">↶</button>
-        <button type="button" id="btn-transform-rot-right" class="town-transform-btn town-transform-btn--rot" title="Putar Kanan (R)">↷</button>
-        <button type="button" id="btn-transform-behavior" class="town-transform-btn town-transform-btn--rot" style="display: none;" title="Ubah Perilaku Patroli NPC">
+        <button type="button" id="btn-transform-rot-left" class="town-transform-btn town-transform-btn--rot" title="Rotate Left (Q)">↶</button>
+        <button type="button" id="btn-transform-rot-right" class="town-transform-btn town-transform-btn--rot" title="Rotate Right (R)">↷</button>
+        <button type="button" id="btn-transform-behavior" class="town-transform-btn town-transform-btn--rot" style="display: none;" title="Change NPC Patrol Behavior">
           <span>🐾</span>
-          <span id="btn-transform-behavior-label">Diam</span>
+          <span id="btn-transform-behavior-label">Stationary</span>
         </button>
-        <button type="button" id="btn-transform-dup" class="town-transform-btn town-transform-btn--rot" title="Duplikat Objek (Ctrl+D)">📑</button>
-        <button type="button" id="btn-transform-lock" class="town-transform-btn town-transform-btn--rot" title="Kunci / Buka Kunci (K)">🔒</button>
-        <button type="button" id="btn-transform-inspect" class="town-transform-btn town-transform-btn--rot" title="Buka / Tutup Live Inspector">🎛️</button>
-        <button type="button" id="btn-transform-del" class="town-transform-btn town-transform-btn--cancel" title="Hapus Objek (Del)">🗑️</button>
-        <button type="button" id="btn-transform-apply" class="town-transform-btn town-transform-btn--apply" title="Selesai (Enter)">✓</button>
-        <button type="button" id="btn-transform-cancel" class="town-transform-btn town-transform-btn--cancel" title="Batalkan (ESC)">✕</button>
+        <button type="button" id="btn-transform-dup" class="town-transform-btn town-transform-btn--rot" title="Duplicate Object (Ctrl+D)">📑</button>
+        <button type="button" id="btn-transform-lock" class="town-transform-btn town-transform-btn--rot" title="Lock / Unlock (K)">🔒</button>
+        <button type="button" id="btn-transform-inspect" class="town-transform-btn town-transform-btn--rot" title="Open / Close Live Inspector">🎛️</button>
+        <button type="button" id="btn-transform-del" class="town-transform-btn town-transform-btn--cancel" title="Delete Object (Del)">🗑️</button>
+        <button type="button" id="btn-transform-apply" class="town-transform-btn town-transform-btn--apply" title="Done (Enter)">✓</button>
+        <button type="button" id="btn-transform-cancel" class="town-transform-btn town-transform-btn--cancel" title="Cancel (ESC)">✕</button>
       </div>
     </div>
   </div>
 
   <!-- On-Canvas Top-Left Cursor Telemetry & Quick Tools Pill (Active in Editor) -->
-  <div id="town-editor-telemetry-pill" class="town-editor-telemetry-pill hidden" style="display: none;" role="status" aria-label="Telemetry Kursor Editor">
+  <div id="town-editor-telemetry-pill" class="town-editor-telemetry-pill hidden" style="display: none;" role="status" aria-label="Editor Cursor Telemetry">
     <span class="town-telemetry-dot" aria-hidden="true"></span>
     <span id="town-telemetry-coords" class="town-telemetry-coords">X: --, Y: --</span>
     <span class="town-telemetry-sep">|</span>
-    <span id="town-telemetry-tool" class="town-telemetry-tool">🖐️ Pilih</span>
-    <button type="button" id="btn-telemetry-zen" class="town-telemetry-mini-btn" title="Mode Zen: Sembunyikan Panel (Tab)">👁️ Zen</button>
-    <button type="button" id="btn-telemetry-shortcuts" class="town-telemetry-mini-btn" title="Panduan Pintasan Keyboard & Mouse (?)">?</button>
+    <span id="town-telemetry-tool" class="town-telemetry-tool">🖐️ Select</span>
+    <button type="button" id="btn-telemetry-zen" class="town-telemetry-mini-btn" title="Zen Mode: Hide Panels (Tab)">👁️ Zen</button>
+    <button type="button" id="btn-telemetry-shortcuts" class="town-telemetry-mini-btn" title="Keyboard &amp; Mouse Shortcuts Guide (?)">?</button>
   </div>
 
   <!-- Zen Canvas Mode Floating Restore Capsule -->
-  <div id="town-editor-zen-pill" class="town-editor-zen-pill hidden" style="display: none;" role="region" aria-label="Kontrol Mode Zen">
-    <span class="text-sky-300 font-bold">👁️ MODE ZEN</span>
-    <button type="button" id="btn-zen-undo" class="town-telemetry-mini-btn" title="Undo (Ctrl+Z)">↩️</button>
-    <button type="button" id="btn-zen-save" class="town-telemetry-mini-btn text-emerald-300" title="Simpan (Ctrl+S)">💾</button>
-    <button type="button" id="btn-zen-exit" class="town-telemetry-mini-btn bg-sky-600/80 text-white border-sky-400" title="Tampilkan Studio Dock (Tab)">Keluar Zen (Tab)</button>
+  <div id="town-editor-zen-pill" class="town-editor-zen-pill hidden" style="display: none;" role="region" aria-label="Zen Mode Controls">
+    <span class="text-sky-300 font-bold">👁️ ZEN MODE</span>
+    <button type="button" id="btn-zen-undo" class="town-telemetry-mini-btn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+    <button type="button" id="btn-zen-redo" class="town-telemetry-mini-btn" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+    <button type="button" id="btn-zen-save" class="town-telemetry-mini-btn text-emerald-300" title="Save (Ctrl+S)">💾</button>
+    <button type="button" id="btn-zen-exit" class="town-telemetry-mini-btn bg-sky-600/80 text-white border-sky-400" title="Show Studio Dock (Tab)">Exit Zen (Tab)</button>
   </div>
 
-  <!-- Non-Blocking Live Right Side-Drawer Inspector (Town Editor 5.0) -->
+  <!-- Non-Blocking Live Right Side-Drawer Inspector (Town Editor 6.0) -->
   <aside id="town-editor-inspector-drawer" class="town-editor-inspector hidden" style="display: none;" aria-label="Live Object Inspector">
     <div class="town-editor-inspector__header">
       <div class="flex items-center gap-1.5 min-w-0">
@@ -70,8 +71,8 @@ const { currentPlace = 'town' } = Astro.props;
         <span id="inspector-header-title" class="truncate font-bold text-sky-300">Inspector</span>
       </div>
       <div class="flex items-center gap-1 shrink-0">
-        <button type="button" id="btn-inspector-focus" class="town-editor-mini-btn" title="Pusatkan Kamera ke Objek">🎯</button>
-        <button type="button" id="btn-inspector-close" class="town-editor-mini-btn town-editor-mini-btn--close" title="Tutup / Lepas Seleksi (ESC)">✕</button>
+        <button type="button" id="btn-inspector-focus" class="town-editor-mini-btn" title="Center Camera on Object">🎯</button>
+        <button type="button" id="btn-inspector-close" class="town-editor-mini-btn town-editor-mini-btn--close" title="Close / Deselect (ESC)">✕</button>
       </div>
     </div>
 
@@ -80,27 +81,27 @@ const { currentPlace = 'town' } = Astro.props;
       <div id="inspector-single-panel" class="space-y-2.5">
         <!-- Quick Action Strip -->
         <div class="grid grid-cols-5 gap-1">
-          <button type="button" id="btn-insp-lock" class="town-insp-icon-btn" title="Kunci / Buka Kunci (K)">🔒</button>
-          <button type="button" id="btn-insp-dup" class="town-insp-icon-btn" title="Duplikat (Ctrl+D)">📑</button>
-          <button type="button" id="btn-insp-layer-down" class="town-insp-icon-btn" title="Mundur Layer ([)">🥞-</button>
-          <button type="button" id="btn-insp-layer-up" class="town-insp-icon-btn" title="Maju Layer (])">🥞+</button>
-          <button type="button" id="btn-insp-delete" class="town-insp-icon-btn town-insp-icon-btn--danger" title="Hapus (Del)">🗑️</button>
+          <button type="button" id="btn-insp-lock" class="town-insp-icon-btn" title="Lock / Unlock (K)">🔒</button>
+          <button type="button" id="btn-insp-dup" class="town-insp-icon-btn" title="Duplicate (Ctrl+D)">📑</button>
+          <button type="button" id="btn-insp-layer-down" class="town-insp-icon-btn" title="Send Backward ([)">🥞-</button>
+          <button type="button" id="btn-insp-layer-up" class="town-insp-icon-btn" title="Bring Forward (])">🥞+</button>
+          <button type="button" id="btn-insp-delete" class="town-insp-icon-btn town-insp-icon-btn--danger" title="Delete (Del)">🗑️</button>
         </div>
 
         <!-- Name & Orientation -->
         <div class="space-y-1.5">
           <label class="block">
-            <span class="town-insp-label">Nama Tampilan</span>
-            <input id="town-inspector-name" type="text" class="town-insp-input" placeholder="Nama objek..." />
+            <span class="town-insp-label">Display Name</span>
+            <input id="town-inspector-name" type="text" class="town-insp-input" placeholder="Object name..." />
           </label>
 
           <div>
-            <span class="town-insp-label">Arah Hadap (<span id="inspector-orient-label" class="text-sky-300">N</span>)</span>
+            <span class="town-insp-label">Facing Direction (<span id="inspector-orient-label" class="text-sky-300">N</span>)</span>
             <div class="grid grid-cols-4 gap-1 mt-1">
-              <button type="button" class="town-insp-orient-btn" data-orient="N" title="Utara / Belakang">⬆️ N</button>
-              <button type="button" class="town-insp-orient-btn" data-orient="E" title="Timur / Kanan">➡️ E</button>
-              <button type="button" class="town-insp-orient-btn" data-orient="S" title="Selatan / Depan">⬇️ S</button>
-              <button type="button" class="town-insp-orient-btn" data-orient="W" title="Barat / Kiri">⬅️ W</button>
+              <button type="button" class="town-insp-orient-btn" data-orient="N" title="North / Back">⬆️ N</button>
+              <button type="button" class="town-insp-orient-btn" data-orient="E" title="East / Right">➡️ E</button>
+              <button type="button" class="town-insp-orient-btn" data-orient="S" title="South / Front">⬇️ S</button>
+              <button type="button" class="town-insp-orient-btn" data-orient="W" title="West / Left">⬅️ W</button>
             </div>
           </div>
         </div>
@@ -124,7 +125,7 @@ const { currentPlace = 'town' } = Astro.props;
 
           <label class="block">
             <div class="flex justify-between items-center mb-1">
-              <span class="town-insp-label">Skala Visual Live</span>
+              <span class="town-insp-label">Live Visual Scale</span>
               <strong id="town-inspector-scale-val" class="text-[10px] font-mono text-amber-300">1.00×</strong>
             </div>
             <input id="town-inspector-scale" type="range" min="0.7" max="1.5" step="0.05" value="1" class="w-full accent-amber-400 cursor-pointer" />
@@ -133,23 +134,28 @@ const { currentPlace = 'town' } = Astro.props;
 
         <!-- Behavior & Interactive Dialogue -->
         <div class="town-insp-card space-y-2">
+          <label id="town-inspector-npc-skin-wrap" class="block" style="display: none;">
+            <span class="town-insp-label">🧑 Character NPC Sprite Asset</span>
+            <select id="town-inspector-npc-skin" class="town-insp-input"></select>
+          </label>
+
           <label class="block">
-            <span class="town-insp-label">Perilaku NPC / Entitas</span>
+            <span class="town-insp-label">NPC / Entity Behavior</span>
             <select id="town-inspector-behavior" class="town-insp-input">
-              <option value="stationary">🧘 Diam (Stationary)</option>
-              <option value="look_around">👀 Menoleh Otomatis</option>
-              <option value="patrol_small">🐾 Patroli Mikro</option>
+              <option value="stationary">🧘 Stationary</option>
+              <option value="look_around">👀 Look Around</option>
+              <option value="patrol_small">🐾 Micro Patrol</option>
             </select>
           </label>
 
           <label class="block">
-            <span class="town-insp-label">Link Rute (opsional)</span>
-            <input id="town-inspector-link" type="text" placeholder="/dev atau https://..." class="town-insp-input" />
+            <span class="town-insp-label">Route Link (optional)</span>
+            <input id="town-inspector-link" type="text" placeholder="/dev or https://..." class="town-insp-input" />
           </label>
 
           <label class="block">
-            <span class="town-insp-label">Teks Dialog Interaktif</span>
-            <textarea id="town-dialogue-input" class="town-insp-input resize-y min-h-[58px]" rows="3" placeholder="Tuliskan dialog saat diklik..."></textarea>
+            <span class="town-insp-label">Interactive Dialogue</span>
+            <textarea id="town-dialogue-input" class="town-insp-input resize-y min-h-[58px]" rows="3" placeholder="Enter dialogue when clicked..."></textarea>
           </label>
 
           <button type="button" class="town-editor-btn w-full justify-center text-amber-200 border-amber-500/50 bg-amber-950/50 hover:bg-amber-900/70" id="btn-inspector-preview-move" style="display: none;">
@@ -158,123 +164,126 @@ const { currentPlace = 'town' } = Astro.props;
         </div>
 
         <div id="town-insp-subpins-info" class="text-[9px] font-mono text-slate-400 px-1 leading-relaxed">
-          💡 Seret pin 🟣 Label / 🟡 Pintu langsung di peta untuk fine-tuning jangkar.
+          💡 Drag the 🟣 Label or 🟡 Door pin directly on the map to fine-tune anchors.
         </div>
       </div>
 
       <!-- Multi-Select Alignment & Batch Section -->
       <div id="inspector-multi-panel" class="hidden space-y-2.5">
         <div class="p-2 rounded-lg bg-sky-950/60 border border-sky-500/40 text-[10px] font-mono text-sky-200">
-          ✨ <strong id="multi-sel-count">0</strong> objek terpilih. Gunakan alat perataan di bawah atau geser bersama di kanvas.
+          ✨ <strong id="multi-sel-count">0</strong> objects selected. Use alignment tools below or drag together on canvas.
         </div>
 
         <div class="town-insp-card space-y-2">
-          <span class="town-insp-label block">Perataan Horizontal &amp; Vertikal</span>
+          <span class="town-insp-label block">Horizontal &amp; Vertical Alignment</span>
           <div class="grid grid-cols-3 gap-1">
-            <button type="button" class="town-insp-icon-btn" data-align="left" title="Rata Kiri">⬅️ Kiri</button>
-            <button type="button" class="town-insp-icon-btn" data-align="centerX" title="Rata Tengah Horizontal">↔️ Tengah</button>
-            <button type="button" class="town-insp-icon-btn" data-align="right" title="Rata Kanan">➡️ Kanan</button>
-            <button type="button" class="town-insp-icon-btn" data-align="top" title="Rata Atas">⬆️ Atas</button>
-            <button type="button" class="town-insp-icon-btn" data-align="centerY" title="Rata Tengah Vertikal">↕️ Tengah</button>
-            <button type="button" class="town-insp-icon-btn" data-align="bottom" title="Rata Bawah">⬇️ Bawah</button>
+            <button type="button" class="town-insp-icon-btn" data-align="left" title="Align Left">⬅️ Left</button>
+            <button type="button" class="town-insp-icon-btn" data-align="centerX" title="Align Center Horizontal">↔️ Center</button>
+            <button type="button" class="town-insp-icon-btn" data-align="right" title="Align Right">➡️ Right</button>
+            <button type="button" class="town-insp-icon-btn" data-align="top" title="Align Top">⬆️ Top</button>
+            <button type="button" class="town-insp-icon-btn" data-align="centerY" title="Align Middle Vertical">↕️ Middle</button>
+            <button type="button" class="town-insp-icon-btn" data-align="bottom" title="Align Bottom">⬇️ Bottom</button>
           </div>
           <div class="grid grid-cols-2 gap-1 pt-1">
-            <button type="button" class="town-insp-icon-btn" data-align="distributeX" title="Rapikan Jarak Horizontal">📊 Sebar H</button>
-            <button type="button" class="town-insp-icon-btn" data-align="distributeY" title="Rapikan Jarak Vertikal">📊 Sebar V</button>
+            <button type="button" class="town-insp-icon-btn" data-align="distributeX" title="Distribute Horizontally">📊 Dist. H</button>
+            <button type="button" class="town-insp-icon-btn" data-align="distributeY" title="Distribute Vertically">📊 Dist. V</button>
           </div>
         </div>
 
         <div class="town-insp-card space-y-1.5">
-          <span class="town-insp-label block">Aksi Grup</span>
+          <span class="town-insp-label block">Group Actions</span>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" id="btn-multi-dup" class="town-insp-icon-btn">📑 Duplikat</button>
-            <button type="button" id="btn-multi-lock" class="town-insp-icon-btn">🔒 Kunci/Buka</button>
-            <button type="button" id="btn-multi-prefab" class="town-insp-icon-btn text-amber-200 border-amber-500/40">🧩 Jadi Prefab</button>
-            <button type="button" id="btn-multi-delete" class="town-insp-icon-btn town-insp-icon-btn--danger">🗑️ Hapus</button>
+            <button type="button" id="btn-multi-dup" class="town-insp-icon-btn">📑 Duplicate</button>
+            <button type="button" id="btn-multi-lock" class="town-insp-icon-btn">🔒 Lock/Unlock</button>
+            <button type="button" id="btn-multi-prefab" class="town-insp-icon-btn text-amber-200 border-amber-500/40">🧩 Make Prefab</button>
+            <button type="button" id="btn-multi-delete" class="town-insp-icon-btn town-insp-icon-btn--danger">🗑️ Delete</button>
           </div>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- Town Editor 5.0: Contextual Studio Dock (Compact 2-Row Workspace) -->
-  <div id="town-editor-toolbar" class="town-editor-toolbar town-studio-dock hidden" style="display: none;" role="toolbar" aria-label="Town Editor 5.0 Studio Dock">
-    <!-- Row 1: Contextual Strip (Adapts to active Mode: Objek / Lantai / Diagnostik) -->
+  <!-- Town Editor 6.0: Contextual Studio Dock (Compact 2-Row Workspace) -->
+  <div id="town-editor-toolbar" class="town-editor-toolbar town-studio-dock hidden" style="display: none;" role="toolbar" aria-label="Town Editor 6.0 Studio Dock">
+    <!-- Row 1: Contextual Strip (Adapts to active Mode: Object / Tile / Diagnostics) -->
     <div id="town-studio-context-row" class="town-studio-context-row">
-      <!-- Context Panel A: Mode Objek -->
+      <!-- Context Panel A: Object Mode -->
       <div id="ctx-panel-object" class="town-studio-context-panel">
-        <button type="button" class="town-editor-btn town-editor-btn--spawn shrink-0" id="tool-btn-spawn" title="Buka Katalog Lengkap Objek, Pokémon & Digimon">
-          ➕ <span class="editor-btn-text">Katalog</span>
+        <button type="button" class="town-editor-btn town-editor-btn--spawn shrink-0" id="tool-btn-spawn" title="Open Full Object, Pokémon &amp; Digimon Catalog">
+          ➕ <span class="editor-btn-text">Catalog</span>
         </button>
-        <button type="button" class="town-editor-btn is-active shrink-0" id="tool-btn-move" title="Pilih, Geser & Seleksi Kotak Marquee (V)">
-          🖐️ <span class="editor-btn-text">Pilih</span>
+        <button type="button" class="town-editor-btn is-active shrink-0" id="tool-btn-move" title="Select, Move &amp; Marquee Box Select (V)">
+          🖐️ <span class="editor-btn-text">Select</span>
         </button>
-        <button type="button" class="town-editor-btn town-editor-btn--danger shrink-0" id="tool-btn-delete-object" title="Alat Hapus Objek Klik (X)">
-          🗑️ <span class="editor-btn-text">Hapus (X)</span>
+        <button type="button" class="town-editor-btn town-editor-btn--danger shrink-0" id="tool-btn-delete-object" title="Click-to-Delete Object Tool (X)">
+          🗑️ <span class="editor-btn-text">Delete (X)</span>
         </button>
         <div class="town-editor-divider shrink-0"></div>
-        <span class="text-[9px] font-mono text-sky-300/80 uppercase tracking-wider shrink-0 hidden md:inline">Cap Cepat:</span>
-        <div id="town-quick-stamp-strip" class="town-quick-stamp-strip" aria-label="Quick Stamp Objek Favorit"></div>
+        <span class="text-[9px] font-mono text-sky-300/80 uppercase tracking-wider shrink-0 hidden md:inline">Quick Stamp:</span>
+        <div id="town-quick-stamp-strip" class="town-quick-stamp-strip" aria-label="Favorite Objects Quick Stamp"></div>
       </div>
 
-      <!-- Context Panel B: Mode Lantai (Tile Swatch Carousel, Zero Native Scrollbar!) -->
+      <!-- Context Panel B: Paint Tile Mode (Tile Swatch Carousel, Zero Native Scrollbar!) -->
       <div id="ctx-panel-paint" class="town-studio-context-panel hidden">
         <div class="flex items-center gap-1 shrink-0">
-          <button type="button" class="town-editor-btn" id="tool-btn-brush" title="Kuas Lantai">🖌️</button>
-          <button type="button" class="town-editor-btn" id="tool-btn-line" title="Garis Lurus (L)">📏</button>
-          <button type="button" class="town-editor-btn" id="tool-btn-rect" title="Area Kotak (R)">⬛</button>
-          <button type="button" class="town-editor-btn" id="tool-btn-bucket" title="Ember Flood Fill (B)">🪣</button>
-          <button type="button" class="town-editor-btn" id="tool-btn-eyedropper" title="Pipet Ubin/Objek (I)">💧</button>
-          <button type="button" class="town-editor-btn" id="tool-btn-erase" title="Hapus Lantai ke Rumput">🧹</button>
+          <button type="button" class="town-editor-btn" id="tool-btn-brush" title="Tile Brush">🖌️</button>
+          <button type="button" class="town-editor-btn" id="tool-btn-line" title="Straight Line (L)">📏</button>
+          <button type="button" class="town-editor-btn" id="tool-btn-rect" title="Rectangle Fill (R)">⬛</button>
+          <button type="button" class="town-editor-btn" id="tool-btn-bucket" title="Flood Fill Bucket (B)">🪣</button>
+          <button type="button" class="town-editor-btn" id="tool-btn-eyedropper" title="Tile/Object Eyedropper (I)">💧</button>
+          <button type="button" class="town-editor-btn" id="tool-btn-erase" title="Erase Tile to Grass">🧹</button>
         </div>
         <div class="town-editor-divider shrink-0"></div>
-        <div class="town-brush-size-group shrink-0" title="Ukuran Kuas (Tombol 1, 2, 3)">
+        <div class="town-brush-size-group shrink-0" title="Brush Size (Keys 1, 2, 3)">
           <button type="button" class="town-brush-size-btn is-active" id="btn-brush-1" data-size="1">1×1</button>
           <button type="button" class="town-brush-size-btn" id="btn-brush-2" data-size="2">2×2</button>
           <button type="button" class="town-brush-size-btn" id="btn-brush-3" data-size="3">3×3</button>
         </div>
         <div class="town-editor-divider shrink-0"></div>
         <div class="town-tile-carousel-wrap" id="town-editor-palette">
-          <button type="button" id="btn-tile-scroll-left" class="town-tile-carousel-arrow" aria-label="Geser Kiri">‹</button>
+          <button type="button" id="btn-tile-scroll-left" class="town-tile-carousel-arrow" aria-label="Scroll Left">‹</button>
           <div id="town-tile-carousel" class="town-tile-carousel">
-            <button type="button" class="town-tile-btn is-active" data-tile="cobble" title="Jalan Batu (Cobblestone)"><span class="tile-swatch swatch-cobble"></span>Jalan Batu</button>
-            <button type="button" class="town-tile-btn" data-tile="sand" title="Pasir Pantai & Tepi Danau"><span class="tile-swatch swatch-sand"></span>Pasir Pantai</button>
-            <button type="button" class="town-tile-btn" data-tile="shallow_water" title="Perairan Dangkal Karang (Surfable)"><span class="tile-swatch swatch-shallow"></span>Air Dangkal</button>
-            <button type="button" class="town-tile-btn" data-tile="cliff" title="Tebing Batu 2.5D Sinnoh (Solid)"><span class="tile-swatch swatch-cliff"></span>Tebing Batu</button>
-            <button type="button" class="town-tile-btn" data-tile="cliff_stairs" title="Tangga Batu Tebing (Walkable)"><span class="tile-swatch swatch-stairs"></span>Tangga Batu</button>
-            <button type="button" class="town-tile-btn" data-tile="bridge_wood" title="Jembatan Kayu & Dermaga (Walkable di atas Air)"><span class="tile-swatch swatch-bridge"></span>Jembatan Kayu</button>
-            <button type="button" class="town-tile-btn" data-tile="ledge" title="Gundukan Lompat Pokémon Satu Arah (Lompat ke Selatan ↓)"><span class="tile-swatch swatch-ledge"></span>Ledge ↓</button>
-            <button type="button" class="town-tile-btn" data-tile="lab_paver" title="Paving Modern Lab"><span class="tile-swatch swatch-lab"></span>Paving Lab</button>
-            <button type="button" class="town-tile-btn" data-tile="dev_paver" title="Lantai Megah Dev Center"><span class="tile-swatch swatch-dev"></span>Lantai Megah</button>
-            <button type="button" class="town-tile-btn" data-tile="grass" title="Rumput Hijau"><span class="tile-swatch swatch-grass"></span>Rumput</button>
-            <button type="button" class="town-tile-btn" data-tile="tall_grass" title="Rumput Liar Pokémon"><span class="tile-swatch swatch-tall"></span>Rumput Liar</button>
-            <button type="button" class="town-tile-btn" data-tile="cyber_grid" title="Lantai Cyber Grid Digital World"><span class="tile-swatch swatch-cyber"></span>Cyber Grid</button>
-            <button type="button" class="town-tile-btn" data-tile="lava_rock" title="Batu Vulkanik Flame Canyon"><span class="tile-swatch swatch-lava"></span>Batu Lava</button>
-            <button type="button" class="town-tile-btn" data-tile="cryo_ice" title="Lantai Kristal Es Cryo Bay"><span class="tile-swatch swatch-ice"></span>Lantai Es</button>
-            <button type="button" class="town-tile-btn" data-tile="holy_marble" title="Marmer Suci Holy Sanctuary"><span class="tile-swatch swatch-holy"></span>Marmer Suci</button>
-            <button type="button" class="town-tile-btn" data-tile="hedge" title="Semak Boxwood (Solid)"><span class="tile-swatch swatch-hedge"></span>Semak</button>
-            <button type="button" class="town-tile-btn" data-tile="fence" title="Pagar Besi (Solid)"><span class="tile-swatch swatch-fence"></span>Pagar</button>
-            <button type="button" class="town-tile-btn" data-tile="fence_water" title="Pagar Tepi Air"><span class="tile-swatch swatch-fence-water"></span>Pagar Air</button>
-            <button type="button" class="town-tile-btn" data-tile="water" title="Air / Laut"><span class="tile-swatch swatch-water"></span>Air</button>
-            <button type="button" class="town-tile-btn" data-tile="solid_override" title="Tembok Tabrakan Kustom (Solid)"><span class="tile-swatch swatch-solid"></span>🛑 Tembok</button>
-            <button type="button" class="town-tile-btn" data-tile="walkable_override" title="Lantai Bebas Tabrakan (Walkable)"><span class="tile-swatch swatch-walkable"></span>🟢 Bebas</button>
+            <button type="button" class="town-tile-btn is-active" data-tile="cobble" title="Cobblestone Road"><span class="tile-swatch swatch-cobble"></span>Cobblestone</button>
+            <button type="button" class="town-tile-btn" data-tile="sand" title="Beach &amp; Lakeside Sand"><span class="tile-swatch swatch-sand"></span>Beach Sand</button>
+            <button type="button" class="town-tile-btn" data-tile="shallow_water" title="Reef Shallows (Surfable)"><span class="tile-swatch swatch-shallow"></span>Shallows</button>
+            <button type="button" class="town-tile-btn" data-tile="cliff" title="2.5D Sinnoh Stone Cliff (Solid)"><span class="tile-swatch swatch-cliff"></span>Stone Cliff</button>
+            <button type="button" class="town-tile-btn" data-tile="cliff_stairs" title="Cliff Stone Stairs (Walkable) — Click again or press R to rotate direction (🔄/⬆️/➡️/⬇️/⬅️)"><span class="tile-swatch swatch-stairs"></span>Cliff Stairs <span id="stairs-dir-badge" class="ml-0.5 text-[10px]">🔄</span></button>
+            <button type="button" class="town-tile-btn" data-tile="bridge_wood" title="Wood Bridge &amp; Pier (Walkable over Water)"><span class="tile-swatch swatch-bridge"></span>Wood Bridge</button>
+            <button type="button" class="town-tile-btn" data-tile="ledge" title="One-Way Pokémon Jump Ledge (Jump South ↓)"><span class="tile-swatch swatch-ledge"></span>Ledge ↓</button>
+            <button type="button" class="town-tile-btn" data-tile="lab_paver" title="Modern Lab Paver"><span class="tile-swatch swatch-lab"></span>Lab Paver</button>
+            <button type="button" class="town-tile-btn" data-tile="dev_paver" title="Dev Center Grand Tile"><span class="tile-swatch swatch-dev"></span>Grand Floor</button>
+            <button type="button" class="town-tile-btn" data-tile="grass" title="Green Grass"><span class="tile-swatch swatch-grass"></span>Grass</button>
+            <button type="button" class="town-tile-btn" data-tile="tall_grass" title="Wild Pokémon Tall Grass"><span class="tile-swatch swatch-tall"></span>Tall Grass</button>
+            <button type="button" class="town-tile-btn" data-tile="cyber_grid" title="Digital World Cyber Grid Floor"><span class="tile-swatch swatch-cyber"></span>Cyber Grid</button>
+            <button type="button" class="town-tile-btn" data-tile="lava_rock" title="Flame Canyon Volcanic Rock"><span class="tile-swatch swatch-lava"></span>Lava Rock</button>
+            <button type="button" class="town-tile-btn" data-tile="cryo_ice" title="Cryo Bay Ice Crystal Floor"><span class="tile-swatch swatch-ice"></span>Ice Floor</button>
+            <button type="button" class="town-tile-btn" data-tile="holy_marble" title="Holy Sanctuary Sacred Marble"><span class="tile-swatch swatch-holy"></span>Holy Marble</button>
+            <button type="button" class="town-tile-btn" data-tile="hedge" title="Boxwood Hedge (Solid)"><span class="tile-swatch swatch-hedge"></span>Hedge</button>
+            <button type="button" class="town-tile-btn" data-tile="fence" title="Iron Fence (Solid)"><span class="tile-swatch swatch-fence"></span>Fence</button>
+            <button type="button" class="town-tile-btn" data-tile="fence_water" title="Waterside Fence"><span class="tile-swatch swatch-fence-water"></span>Water Fence</button>
+            <button type="button" class="town-tile-btn" data-tile="water" title="Water / Sea"><span class="tile-swatch swatch-water"></span>Water</button>
+            <button type="button" class="town-tile-btn" data-tile="solid_override" title="Custom Collision Barrier (Solid)"><span class="tile-swatch swatch-solid"></span>🛑 Barrier</button>
+            <button type="button" class="town-tile-btn" data-tile="walkable_override" title="Collision-Free Path (Walkable)"><span class="tile-swatch swatch-walkable"></span>🟢 Passable</button>
           </div>
-          <button type="button" id="btn-tile-scroll-right" class="town-tile-carousel-arrow" aria-label="Geser Kanan">›</button>
+          <button type="button" id="btn-tile-scroll-right" class="town-tile-carousel-arrow" aria-label="Scroll Right">›</button>
         </div>
       </div>
 
-      <!-- Context Panel C: Mode Diagnostik & Cek Jalur -->
+      <!-- Context Panel C: Diagnostics & Path Check Mode -->
       <div id="ctx-panel-check" class="town-studio-context-panel hidden">
-        <button type="button" class="town-editor-btn" id="tool-btn-collision" title="Overlay Hijau/Merah Tabrakan & Toggle Solid Petak (C)">
-          🛡️ <span class="editor-btn-text">Inspeksi Tabrakan (C)</span>
+        <button type="button" class="town-editor-btn" id="tool-btn-collision" title="Green/Red Collision Overlay &amp; Toggle Tile Solid (C)">
+          🛡️ <span class="editor-btn-text">Inspect Collisions (C)</span>
         </button>
-        <button type="button" class="town-editor-btn town-editor-btn--validate" id="btn-editor-validate" title="Cek Aksesibilitas Seluruh Pintu Gedung & NPC (BFS)">
-          🔍 <span class="editor-btn-text">Cek Jalur BFS</span>
+        <button type="button" class="town-editor-btn" id="tool-btn-diff-overlay" title="Highlight Changes vs Canonical JSON on Canvas (D)">
+          🗺️ <span class="editor-btn-text">Diff Map (D)</span>
         </button>
-        <button type="button" class="town-editor-btn" id="btn-diag-solid-brush" title="Cat Pembatas Solid Tak Terlihat (🛑)">🛑 Solid Override</button>
-        <button type="button" class="town-editor-btn" id="btn-diag-walk-brush" title="Cat Jalur Bebas Lewat (🟢)">🟢 Walkable Override</button>
+        <button type="button" class="town-editor-btn town-editor-btn--validate" id="btn-editor-validate" title="Check Accessibility of All Building Doors &amp; NPCs (BFS)">
+          🔍 <span class="editor-btn-text">BFS Path Check</span>
+        </button>
+        <button type="button" class="town-editor-btn" id="btn-diag-solid-brush" title="Paint Invisible Solid Blocker (🛑)">🛑 Solid Override</button>
+        <button type="button" class="town-editor-btn" id="btn-diag-walk-brush" title="Paint Free Walkable Path (🟢)">🟢 Walkable Override</button>
         <span class="text-[9px] font-mono text-slate-300 hidden md:inline truncate">
-          Hijau = Bisa Lewat • Merah = Terhalang • Kuning = Pintu • Biru = NPC
+          Green = Walkable • Red = Blocked • Yellow = Door • Blue = NPC
         </span>
       </div>
     </div>
@@ -282,101 +291,146 @@ const { currentPlace = 'town' } = Astro.props;
     <!-- Row 2: Main Studio Control Bar (Single Clean Row, Zero Clipping) -->
     <div class="town-studio-main-bar">
       <!-- Mode Tabs Switcher -->
-      <div class="town-studio-tabs" role="tablist" aria-label="Mode Kerja Editor">
-        <button type="button" class="town-studio-tab is-active" id="tab-mode-object" role="tab" aria-selected="true" title="Mode Tata Letak Objek & Bangunan (V)">
-          <span>🖐️</span><span class="hidden sm:inline">Objek</span>
+      <div class="town-studio-tabs" role="tablist" aria-label="Editor Work Mode">
+        <button type="button" class="town-studio-tab is-active" id="tab-mode-object" role="tab" aria-selected="true" title="Object &amp; Building Layout Mode (V)">
+          <span>🖐️</span><span class="hidden sm:inline">Objects</span>
         </button>
-        <button type="button" class="town-studio-tab" id="tab-mode-paint" role="tab" aria-selected="false" title="Mode Kuas Lantai & Lanskap">
-          <span>🖌️</span><span class="hidden sm:inline">Lantai</span>
+        <button type="button" class="town-studio-tab" id="tab-mode-paint" role="tab" aria-selected="false" title="Tile &amp; Terrain Brush Mode">
+          <span>🖌️</span><span class="hidden sm:inline">Tiles</span>
         </button>
-        <button type="button" class="town-studio-tab" id="tab-mode-check" role="tab" aria-selected="false" title="Mode Diagnostik Tabrakan & Jalur BFS (C)">
-          <span>🛡️</span><span class="hidden sm:inline">Cek</span>
+        <button type="button" class="town-studio-tab" id="tab-mode-check" role="tab" aria-selected="false" title="Collision &amp; BFS Path Diagnostics Mode (C)">
+          <span>🛡️</span><span class="hidden sm:inline">Check</span>
         </button>
-        <button type="button" class="town-studio-tab town-studio-tab--play" id="tool-btn-playtest" title="Coba Jalan-Jalan Langsung di Posisi Kursor (P)">
+        <button type="button" class="town-studio-tab town-studio-tab--play" id="tool-btn-playtest" title="Test Walking Live at Cursor Position (P)">
           <span>🎮</span><span class="hidden sm:inline">Play</span>
         </button>
       </div>
 
       <!-- Outliner Trigger + Status Pill -->
       <div class="town-studio-center relative flex items-center gap-1.5 min-w-0">
-        <button type="button" id="btn-open-outliner" class="town-outliner-trigger" title="Cari & Lompat ke Gedung, Pokémon, atau Prop">
+        <button type="button" id="btn-open-outliner" class="town-outliner-trigger" title="Find &amp; Jump to Any Building, Pokémon, or Prop">
           <span>🎯</span>
           <span id="outliner-trigger-label" class="truncate">Outliner</span>
           <span id="outliner-count-badge" class="town-outliner-count">0</span>
           <span class="text-[9px] opacity-75">▾</span>
         </button>
-        <span id="town-editor-diff-pill" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-[9px] text-emerald-300 hidden lg:inline-block shrink-0">
-          📊 Synced
-        </span>
-        <span id="town-editor-status" class="visually-hidden">Siap mengedit kota</span>
+        <button type="button" id="town-editor-diff-pill" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-[9px] text-emerald-300 hidden lg:inline-flex items-center gap-1 shrink-0 cursor-pointer hover:border-sky-400 transition-colors" title="Save status · Click to toggle Visual Diff Map (D)">
+          ✓ File Synced
+        </button>
+        <span id="town-editor-status" class="visually-hidden">Ready to edit town</span>
       </div>
 
       <!-- History, Save & Overflow Menu -->
-      <div class="town-studio-right flex items-center gap-1 shrink-0">
-        <button type="button" class="town-editor-btn town-editor-btn--undo" id="btn-editor-undo" title="Undo (Ctrl+Z)" disabled>↩️</button>
-        <button type="button" class="town-editor-btn town-editor-btn--redo" id="btn-editor-redo" title="Redo (Ctrl+Y)" disabled>↪️</button>
-        <button type="button" class="town-editor-btn town-editor-btn--save relative" id="btn-editor-save" title={currentPlace === 'digimon' ? 'Simpan ke src/data/digimonLayout.json (Ctrl+S)' : 'Simpan ke src/data/townLayout.json (Ctrl+S)'}>
-          💾 <span class="hidden sm:inline">Simpan</span>
+      <div class="town-studio-right flex items-center gap-1 shrink-0 relative">
+        <div class="town-history-group" role="group" aria-label="Undo and Redo History">
+          <button type="button" class="town-editor-btn town-editor-btn--undo" id="btn-editor-undo" title="Undo (Ctrl+Z)" disabled>
+            <span aria-hidden="true">↶</span>
+            <span class="editor-btn-text">Undo</span>
+            <span id="badge-undo-count" class="town-history-count hidden">0</span>
+          </button>
+          <button type="button" class="town-editor-btn town-editor-btn--redo" id="btn-editor-redo" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" disabled>
+            <span aria-hidden="true">↷</span>
+            <span class="editor-btn-text">Redo</span>
+            <span id="badge-redo-count" class="town-history-count hidden">0</span>
+          </button>
+          <button type="button" class="town-editor-btn town-editor-btn--history" id="btn-editor-history" aria-expanded="false" aria-controls="town-history-popover" title="Action History Panel (Jump Step)">
+            <span aria-hidden="true">🕒</span>
+            <span id="badge-history-total" class="town-history-count hidden">0</span>
+          </button>
+        </div>
+
+        <!-- History Timeline Popover -->
+        <div id="town-history-popover" class="town-history-popover hidden" style="display: none;" role="dialog" aria-label="Edit History Panel">
+          <div class="town-history-popover__header">
+            <span class="font-bold text-sky-300 truncate">🕒 Action History</span>
+            <span id="history-world-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300 shrink-0">Town</span>
+          </div>
+          <div id="town-history-list" class="town-history-list"></div>
+          <div class="town-history-popover__footer">
+            <span>Click any step to jump directly</span>
+            <span class="text-slate-400">Ctrl+Z / Ctrl+Y</span>
+          </div>
+        </div>
+
+        <button type="button" class="town-editor-btn town-editor-btn--save relative" id="btn-editor-save" title={currentPlace === 'digimon' ? 'Save to src/data/digimonLayout.json (Ctrl+S)' : 'Save to src/data/townLayout.json (Ctrl+S)'}>
+          💾 <span class="hidden sm:inline" id="btn-save-label">Save</span>
           <span id="btn-save-dirty-dot" class="hidden w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+        </button>
+        <button type="button" class="town-editor-btn hidden" id="btn-editor-download-quick" title="Download Layout as .json file (ideal in static/prod builds)">
+          ⬇️ <span class="hidden md:inline">.json</span>
         </button>
 
         <!-- Overflow Utilities Popover Trigger -->
         <div class="relative">
-          <button type="button" class="town-editor-btn" id="btn-editor-more" aria-expanded="false" aria-controls="town-editor-more-popover" title="Utilitas Lainnya (Prefab, Snapshot, Grid, Export, Reset)">
+          <button type="button" class="town-editor-btn" id="btn-editor-more" aria-expanded="false" aria-controls="town-editor-more-popover" title="More Utilities (Trash, Diff, Prefabs, Snapshots, Export, Reset)">
             ⚙️ <span class="hidden md:inline">⋯</span>
           </button>
           <div id="town-editor-more-popover" class="town-editor-popover hidden" style="display: none;" role="menu">
             <button type="button" class="town-editor-popover__item" id="tool-btn-grid">
-              <span>📐 Grid Petak (G)</span>
+              <span>📐 Tile Grid (G)</span>
               <span id="more-grid-state" class="text-[9px] font-bold text-emerald-300">ON</span>
             </button>
+            <button type="button" class="town-editor-popover__item" id="btn-more-diff-overlay">
+              <span>🗺️ Visual Diff Map</span>
+              <span class="flex items-center gap-1">
+                <span id="more-diff-state" class="text-[9px] font-bold text-slate-400">OFF</span>
+                <kbd class="town-dev-kbd">D</kbd>
+              </span>
+            </button>
             <button type="button" class="town-editor-popover__item" id="btn-more-zen">
-              <span>👁️ Mode Zen Kanvas</span>
+              <span>👁️ Canvas Zen Mode</span>
               <kbd class="town-dev-kbd">Tab</kbd>
             </button>
             <div class="my-1 border-t border-slate-700/80"></div>
+            <button type="button" class="town-editor-popover__item" id="btn-editor-trash">
+              <span>🗑️ Trash Bin</span>
+              <span id="more-trash-count" class="town-history-count hidden">0</span>
+            </button>
             <button type="button" class="town-editor-popover__item" id="btn-editor-prefabs">
               <span>🧩 Prefab Blueprints</span>
             </button>
             <button type="button" class="town-editor-popover__item" id="btn-editor-snapshots">
-              <span>🕒 Snapshot &amp; Diff (A–E)</span>
+              <span>🕒 Snapshots &amp; Diff (Auto, A–E)</span>
+            </button>
+            <button type="button" class="town-editor-popover__item" id="btn-more-download-json">
+              <span>⬇️ Download .json Layout</span>
             </button>
             <button type="button" class="town-editor-popover__item" id="btn-editor-export">
-              <span>📋 Salin Kode JSON</span>
+              <span>📋 Copy Layout Code</span>
             </button>
             <button type="button" class="town-editor-popover__item" id="btn-editor-fullscreen">
-              <span>⛶ Layar Penuh</span>
+              <span>⛶ Fullscreen</span>
               <kbd class="town-dev-kbd">F</kbd>
             </button>
             <button type="button" class="town-editor-popover__item" id="btn-more-shortcuts">
-              <span>⌨️ Daftar Pintasan</span>
+              <span>⌨️ Shortcuts List</span>
               <kbd class="town-dev-kbd">?</kbd>
             </button>
             <div class="my-1 border-t border-slate-700/80"></div>
             <button type="button" class="town-editor-popover__item text-rose-300 hover:bg-rose-950/60" id="btn-editor-reset">
-              <span>🔄 Reset Tata Letak Awal</span>
+              <span>🔄 Reset Default Layout</span>
             </button>
           </div>
         </div>
 
-        <button type="button" class="town-editor-mini-btn" id="btn-editor-minimize" title="Lipat / Rentangkan Sub-Toolbar">
+        <button type="button" class="town-editor-mini-btn" id="btn-editor-minimize" title="Collapse / Expand Sub-Toolbar">
           <span id="icon-editor-minimize">🔽</span>
         </button>
-        <button type="button" class="town-editor-btn town-editor-btn--close" id="btn-editor-close" title="Tutup Town Editor (E)">✖️</button>
+        <button type="button" class="town-editor-btn town-editor-btn--close" id="btn-editor-close" title="Close Town Editor (E)">✖️</button>
       </div>
     </div>
 
     <!-- Searchable Scene Outliner Popover -->
     <div id="town-outliner-popover" class="town-outliner-popover hidden" style="display: none;" role="dialog" aria-label="Scene Outliner">
       <div class="p-2 border-b border-slate-700/80 flex items-center gap-1.5">
-        <input type="text" id="town-outliner-search" class="town-insp-input flex-1" placeholder="🔍 Cari nama gedung, Pokémon, prop..." autocomplete="off" />
+        <input type="text" id="town-outliner-search" class="town-insp-input flex-1" placeholder="🔍 Search buildings, Pokémon, props..." autocomplete="off" />
         <button type="button" id="btn-close-outliner" class="town-editor-mini-btn">✕</button>
       </div>
       <div class="flex flex-wrap gap-1 px-2 pt-1.5 pb-1 border-b border-slate-800" id="town-outliner-tabs">
-        <button type="button" class="town-outliner-tab is-active" data-ocat="all">Semua</button>
-        <button type="button" class="town-outliner-tab" data-ocat="building">🏢 Gedung</button>
+        <button type="button" class="town-outliner-tab is-active" data-ocat="all">All</button>
+        <button type="button" class="town-outliner-tab" data-ocat="building">🏢 Buildings</button>
         <button type="button" class="town-outliner-tab" data-ocat="npc">⚡ Pokémon/NPC</button>
-        <button type="button" class="town-outliner-tab" data-ocat="nature">🌳 Alam &amp; Prop</button>
+        <button type="button" class="town-outliner-tab" data-ocat="nature">🌳 Nature &amp; Props</button>
       </div>
       <div id="town-outliner-list" class="town-outliner-list"></div>
     </div>
@@ -386,27 +440,10 @@ const { currentPlace = 'town' } = Astro.props;
   <dialog id="town-editor-shortcuts-modal" class="town-editor-modal">
     <div class="town-editor-modal__content space-y-3">
       <div class="town-editor-modal__header">
-        <h3 class="town-editor-modal__title">⌨️ Pintasan Studio Town Editor 5.0</h3>
+        <h3 class="town-editor-modal__title">⌨️ Town Editor 6.0 Studio Shortcuts</h3>
         <button type="button" class="town-editor-modal__close" id="btn-close-shortcuts-modal">×</button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px] font-mono">
-        <div class="p-2 rounded bg-slate-900/80 border border-slate-700 space-y-1">
-          <div class="text-sky-300 font-bold mb-1">🧭 Navigasi &amp; Workspace</div>
-          <div class="flex justify-between"><span>Geser Kamera (Hand Pan)</span><kbd class="town-dev-kbd">Space + Drag</kbd></div>
-          <div class="flex justify-between"><span>Mode Zen Bersih</span><kbd class="town-dev-kbd">Tab</kbd></div>
-          <div class="flex justify-between"><span>Mode Playtest di Kursor</span><kbd class="town-dev-kbd">P</kbd></div>
-          <div class="flex justify-between"><span>Toggle Grid 16px</span><kbd class="town-dev-kbd">G</kbd></div>
-          <div class="flex justify-between"><span>Simpan ke File JSON</span><kbd class="town-dev-kbd">Ctrl+S</kbd></div>
-        </div>
-        <div class="p-2 rounded bg-slate-900/80 border border-slate-700 space-y-1">
-          <div class="text-amber-300 font-bold mb-1">🖐️ Objek &amp; Lantai</div>
-          <div class="flex justify-between"><span>Multi-Pilih Kotak</span><kbd class="town-dev-kbd">Shift + Drag</kbd></div>
-          <div class="flex justify-between"><span>Klon Cepat Saat Tarik</span><kbd class="town-dev-kbd">Alt + Drag</kbd></div>
-          <div class="flex justify-between"><span>Pipet Cepat (Ubin/Objek)</span><kbd class="town-dev-kbd">Alt + Klik</kbd></div>
-          <div class="flex justify-between"><span>Garis / Kotak / Ember</span><kbd class="town-dev-kbd">L / R / B</kbd></div>
-          <div class="flex justify-between"><span>Kunci / Layer Up-Down</span><kbd class="town-dev-kbd">K / [ ]</kbd></div>
-        </div>
-      </div>
+      <div id="town-shortcuts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[10px] font-mono"></div>
     </div>
   </dialog>
 
@@ -414,16 +451,19 @@ const { currentPlace = 'town' } = Astro.props;
   <dialog id="town-editor-export-modal" class="town-editor-modal">
     <div class="town-editor-modal__content">
       <div class="town-editor-modal__header">
-        <h3 class="town-editor-modal__title">📋 Salin Data Tata Letak Kota</h3>
+        <h3 class="town-editor-modal__title">📋 Copy Town Layout Data</h3>
         <button type="button" class="town-editor-modal__close" id="btn-close-export-modal">×</button>
       </div>
       <p class="town-editor-modal__desc">
-        Data koordinat bangunan dan lantai hasil desain Anda telah dibuat. Anda bisa menyalinnya dan mengirimkannya ke chat agar saya terapkan secara permanen ke file proyek!
+        Your custom building and tile coordinates have been generated. Copy or download the JSON below to save them permanently into your project files!
       </p>
       <pre class="town-editor-modal__code"><code id="town-editor-code-output"></code></pre>
-      <div class="town-editor-modal__footer">
+      <div class="town-editor-modal__footer flex flex-wrap gap-2 justify-end">
+        <button type="button" class="town-editor-btn" id="btn-download-json-modal">
+          ⬇️ Download .json File
+        </button>
         <button type="button" class="town-editor-btn town-editor-btn--copy" id="btn-copy-code">
-          📋 Salin ke Clipboard
+          📋 Copy to Clipboard
         </button>
       </div>
     </div>
@@ -433,7 +473,7 @@ const { currentPlace = 'town' } = Astro.props;
   <dialog id="town-editor-spawn-modal" class="town-editor-modal town-editor-spawn-modal">
     <div class="town-editor-modal__content town-editor-spawn-modal__content">
       <div class="town-editor-modal__header">
-        <h3 class="town-editor-modal__title">➕ Tambah Objek ke Kota</h3>
+        <h3 class="town-editor-modal__title">➕ Add Object to Town</h3>
         <button type="button" class="town-editor-modal__close" id="btn-close-spawn-modal">×</button>
       </div>
 
@@ -443,23 +483,24 @@ const { currentPlace = 'town' } = Astro.props;
           type="text"
           id="town-spawn-search"
           class="town-spawn-search-input"
-          placeholder="🔍 Cari objek (misal: pikachu, snorlax, pohon, lampu, server, sakura)..."
+          placeholder="🔍 Search objects (e.g. pikachu, snorlax, tree, lamp, server, sakura)..."
           autocomplete="off"
         />
-        <button type="button" id="town-spawn-search-clear" class="town-spawn-search-clear" title="Bersihkan pencarian">×</button>
+        <button type="button" id="town-spawn-search-clear" class="town-spawn-search-clear" title="Clear search">×</button>
       </div>
 
       <!-- Category Filter Tabs -->
       <div class="town-spawn-tabs" id="town-spawn-tabs">
-        <button type="button" class="town-spawn-tab is-active" data-cat="all">🌟 Semua (<span id="cat-count-all">0</span>)</button>
-        <button type="button" class="town-spawn-tab" data-cat="favorites">⭐ Favorit (<span id="cat-count-fav">0</span>)</button>
-        <button type="button" class="town-spawn-tab" data-cat="bundles">🎁 Paket Tema (<span id="cat-count-bundles">0</span>)</button>
-        <button type="button" class="town-spawn-tab" data-cat="Foliage & Alam">🌳 Alam (<span id="cat-count-alam">0</span>)</button>
-        <button type="button" class="town-spawn-tab" data-cat="Perabot & Lampu">🪑 Perabot &amp; Lampu (<span id="cat-count-perabot">0</span>)</button>
-        <button type="button" class="town-spawn-tab" data-cat="Dunia Pokémon">⚡ Pokémon (<span id="cat-count-pokemon">0</span>)</button>
-        <button type="button" class="town-spawn-tab" data-cat="Dunia Digimon">👾 Digimon (<span id="cat-count-digimon">0</span>)</button>
+        <button type="button" class="town-spawn-tab is-active" data-cat="all">🌟 All (<span id="cat-count-all">0</span>)</button>
+        <button type="button" class="town-spawn-tab" data-cat="favorites">⭐ Favorites (<span id="cat-count-fav">0</span>)</button>
+        <button type="button" class="town-spawn-tab" data-cat="bundles">🎁 Theme Bundles (<span id="cat-count-bundles">0</span>)</button>
+        <button type="button" class="town-spawn-tab" data-cat="Foliage & Nature">🌳 Nature (<span id="cat-count-alam">0</span>)</button>
+        <button type="button" class="town-spawn-tab" data-cat="Furniture & Lights">🪑 Furniture &amp; Lights (<span id="cat-count-perabot">0</span>)</button>
+        <button type="button" class="town-spawn-tab" data-cat="Pokémon World">⚡ Pokémon (<span id="cat-count-pokemon">0</span>)</button>
+        <button type="button" class="town-spawn-tab" data-cat="Digimon World">👾 Digimon (<span id="cat-count-digimon">0</span>)</button>
+        <button type="button" class="town-spawn-tab" data-cat="Character NPCs">🧑 NPCs (<span id="cat-count-chars">0</span>)</button>
         <button type="button" class="town-spawn-tab" data-cat="Tech & AI">💻 Tech &amp; AI (<span id="cat-count-tech">0</span>)</button>
-        <button type="button" class="town-spawn-tab" data-cat="Fasilitas & Kota">⛲ Fasilitas &amp; Kota (<span id="cat-count-fasilitas">0</span>)</button>
+        <button type="button" class="town-spawn-tab" data-cat="Town & Facilities">⛲ Town &amp; Facilities (<span id="cat-count-fasilitas">0</span>)</button>
       </div>
 
       <!-- Biome, Size & Collision Filters -->
@@ -468,86 +509,86 @@ const { currentPlace = 'town' } = Astro.props;
           type="button"
           class="town-spawn-chip town-spawn-chip--biome"
           id="btn-spawn-biome-filter"
-          title="Tampilkan hanya objek yang direkomendasikan untuk dunia ini"
+          title="Show only objects recommended for this world"
         >
-          🌍 Cocok di <span id="spawn-biome-world-name">Kota</span> (<span id="spawn-biome-count">0</span>)
+          🌍 Fits in <span id="spawn-biome-world-name">Town</span> (<span id="spawn-biome-count">0</span>)
         </button>
 
-        <div class="town-spawn-filter-group" role="group" aria-label="Filter ukuran">
-          <span class="town-spawn-filter-label">Ukuran:</span>
-          <button type="button" class="town-spawn-chip is-active" data-size-filter="all">Semua</button>
+        <div class="town-spawn-filter-group" role="group" aria-label="Size filter">
+          <span class="town-spawn-filter-label">Size:</span>
+          <button type="button" class="town-spawn-chip is-active" data-size-filter="all">All</button>
           <button type="button" class="town-spawn-chip" data-size-filter="1x1">1×1</button>
           <button type="button" class="town-spawn-chip" data-size-filter="2x1">2×1</button>
           <button type="button" class="town-spawn-chip" data-size-filter="2x2">2×2</button>
           <button type="button" class="town-spawn-chip" data-size-filter="large">4×4+</button>
         </div>
 
-        <div class="town-spawn-filter-group" role="group" aria-label="Filter kolisi">
-          <span class="town-spawn-filter-label">Kolisi:</span>
-          <button type="button" class="town-spawn-chip is-active" data-col-filter="all">Semua</button>
-          <button type="button" class="town-spawn-chip" data-col-filter="canopy">🌳 Batang Saja</button>
-          <button type="button" class="town-spawn-chip" data-col-filter="solid">🧱 Padat</button>
+        <div class="town-spawn-filter-group" role="group" aria-label="Collision filter">
+          <span class="town-spawn-filter-label">Collision:</span>
+          <button type="button" class="town-spawn-chip is-active" data-col-filter="all">All</button>
+          <button type="button" class="town-spawn-chip" data-col-filter="canopy">🌳 Trunk Only</button>
+          <button type="button" class="town-spawn-chip" data-col-filter="solid">🧱 Solid</button>
         </div>
 
         <button
           type="button"
           class="town-spawn-chip town-spawn-chip--flip"
           id="btn-spawn-flip-toggle"
-          title="Balik arah horizontal (mirror) saat memasang atau mencap objek (tekan R saat mode Cap)"
+          title="Flip horizontally (mirror) when placing or stamping objects (press R in Stamp mode)"
         >
-          ⇄ Arah: <span id="spawn-flip-label">Normal</span>
+          ⇄ Facing: <span id="spawn-flip-label">Normal</span>
         </button>
 
         <button
           type="button"
           class="town-spawn-chip town-spawn-chip--sandbox"
           id="btn-spawn-sandbox-toggle"
-          title="Beralih antara Mode Progres (buka item eksklusif lewat eksplorasi) dan Mode Kreatif (buka semua item)"
+          title="Switch between Progress Mode (unlock exclusive items by exploring) and Creative Mode (unlock everything)"
         >
-          🏆 Progres <span id="spawn-unlock-progress">0/10</span> · <span id="spawn-sandbox-label">Progres Aktif</span>
+          🏆 Progress <span id="spawn-unlock-progress">0/10</span> · <span id="spawn-sandbox-label">Progress Active</span>
         </button>
 
-        <select id="town-spawn-sort" class="town-spawn-sort" aria-label="Urutkan katalog">
-          <option value="biome">Urut: Rekomendasi Bioma</option>
-          <option value="name">Urut: Nama A–Z</option>
-          <option value="size">Urut: Ukuran</option>
-          <option value="placed">Urut: Terbanyak di Peta</option>
+        <select id="town-spawn-sort" class="town-spawn-sort" aria-label="Sort catalog">
+          <option value="biome">Sort: Biome Match</option>
+          <option value="name">Sort: Name A–Z</option>
+          <option value="size">Sort: Footprint</option>
+          <option value="placed">Sort: Most Placed</option>
         </select>
       </div>
 
       <div id="town-spawn-scatter-tray" class="town-spawn-scatter-tray hidden">
-        <span>🎲 <strong>Kuas Acak:</strong></span>
+        <span>🎲 <strong>Scatter Brush:</strong></span>
         <div id="scatter-tray-items" class="town-spawn-scatter-items"></div>
-        <select id="scatter-radius-select" class="town-spawn-sort" title="Radius sebaran">
+        <select id="scatter-radius-select" class="town-spawn-sort" title="Scatter radius">
           <option value="2">Radius 2</option>
           <option value="3" selected>Radius 3</option>
           <option value="4">Radius 4</option>
         </select>
-        <select id="scatter-density-select" class="town-spawn-sort" title="Jumlah objek per klik">
-          <option value="2">2 / klik</option>
-          <option value="3" selected>3 / klik</option>
-          <option value="5">5 / klik</option>
+        <select id="scatter-density-select" class="town-spawn-sort" title="Objects per click">
+          <option value="2">2 / click</option>
+          <option value="3" selected>3 / click</option>
+          <option value="5">5 / click</option>
         </select>
         <button type="button" id="btn-start-scatter-brush" class="town-editor-btn town-spawn-card__btn town-spawn-card__btn--place" style="flex:0 0 auto;padding:4px 8px;">
-          🎲 Mulai Kuas Acak
+          🎲 Start Scatter Brush
         </button>
-        <button type="button" id="btn-clear-scatter-pool" class="town-spawn-chip" title="Kosongkan pilihan kuas acak">✕</button>
+        <button type="button" id="btn-clear-scatter-pool" class="town-spawn-chip" title="Clear scatter brush selection">✕</button>
       </div>
 
       <div class="town-spawn-stamp-tip">
-        <span>💡 <strong>Tip:</strong> Klik <strong>➕ Pasang</strong> / <strong>🎯 Cap</strong> / <strong>🎲 Acak</strong>, klik <strong>📍×N</strong> untuk melompat ke objek. ⌨️ <kbd>Ctrl+K</kbd>: Buka · <kbd>↑↓</kbd>: Pilih · <kbd>Enter</kbd>: Pasang · <kbd>Shift+Enter</kbd>: Cap · <kbd>R</kbd>: Balik Arah (saat Cap)</span>
+        <span>💡 <strong>Tip:</strong> Click <strong>➕ Place</strong> / <strong>🎯 Stamp</strong> / <strong>🎲 Scatter</strong>, or click <strong>📍×N</strong> to jump to placed items. ⌨️ <kbd>Ctrl+K</kbd>: Open · <kbd>↑↓</kbd>: Select · <kbd>Enter</kbd>: Place · <kbd>Shift+Enter</kbd>: Stamp · <kbd>R</kbd>: Flip (while Stamping)</span>
       </div>
 
       <div id="town-spawn-inspector" class="town-spawn-inspector" aria-live="polite">
         <div class="town-spawn-inspector__thumb" id="spawn-insp-thumb">✨</div>
         <div class="town-spawn-inspector__body">
           <div class="town-spawn-inspector__top">
-            <strong id="spawn-insp-name">Arahkan kursor atau tekan ↑↓ pada kartu objek</strong>
+            <strong id="spawn-insp-name">Hover or press ↑↓ on an object card</strong>
             <span class="town-spawn-inspector__pill" id="spawn-insp-size">—</span>
             <span class="town-spawn-inspector__pill town-spawn-inspector__pill--col" id="spawn-insp-col">—</span>
           </div>
           <div class="town-spawn-inspector__biomes" id="spawn-insp-biomes"></div>
-          <p class="town-spawn-inspector__dialogue" id="spawn-insp-dialogue">Pratinjau ukuran petak, aturan kolisi, kecocokan bioma, dan dialog interaktif akan muncul di sini.</p>
+          <p class="town-spawn-inspector__dialogue" id="spawn-insp-dialogue">Footprint preview, collision rule, biome match, and interactive dialogue will appear here.</p>
           <div class="town-spawn-inspector__unlock hidden" id="spawn-insp-unlock"></div>
         </div>
       </div>
@@ -564,12 +605,12 @@ const { currentPlace = 'town' } = Astro.props;
         <button type="button" class="town-editor-modal__close" id="btn-close-prefabs-modal">×</button>
       </div>
       <p class="town-editor-modal__desc">
-        Simpan grup objek terpilih (termasuk hasil Marquee Shift+Drag) menjadi blueprint siap pakai ulang.
+        Save your selected group of objects (including Shift+Drag Marquee selections) into a reusable blueprint.
       </p>
       <div class="flex gap-2 items-center">
-        <input id="town-prefab-name-input" type="text" placeholder="Nama Prefab (misal: Taman Lampu 2x2)..." class="flex-1 rounded border border-slate-600 bg-slate-900 px-2.5 py-1.5 text-xs text-white" />
+        <input id="town-prefab-name-input" type="text" placeholder="Prefab Name (e.g. Lamp Park 2x2)..." class="flex-1 rounded border border-slate-600 bg-slate-900 px-2.5 py-1.5 text-xs text-white" />
         <button type="button" id="btn-save-selection-prefab" class="town-editor-btn town-editor-btn--save">
-          💾 Simpan Seleksi (<span id="prefab-sel-count">0</span>)
+          💾 Save Selection (<span id="prefab-sel-count">0</span>)
         </button>
       </div>
       <div id="town-prefabs-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
@@ -584,7 +625,70 @@ const { currentPlace = 'town' } = Astro.props;
         <button type="button" class="town-editor-modal__close" id="btn-close-snapshots-modal">×</button>
       </div>
       <div id="town-diff-summary-box" class="p-2.5 rounded-lg border border-slate-700 bg-slate-900/90 font-mono text-xs text-slate-200"></div>
+      <div class="flex justify-end">
+        <button type="button" id="btn-snapshots-toggle-diff" class="town-editor-btn">
+          🗺️ Highlight Diff on Canvas
+        </button>
+      </div>
       <div id="town-snapshots-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
     </div>
   </dialog>
 
+  <!-- Trash Bin Modal (Soft-Deleted Objects) -->
+  <dialog id="town-editor-trash-modal" class="town-editor-modal">
+    <div class="town-editor-modal__content space-y-3">
+      <div class="town-editor-modal__header">
+        <h3 class="town-editor-modal__title">🗑️ Object Trash Bin (<span id="trash-modal-count">0</span>)</h3>
+        <button type="button" class="town-editor-modal__close" id="btn-close-trash-modal">×</button>
+      </div>
+      <p class="town-editor-modal__desc">
+        Deleted objects stay safely stored here so they can be restored anytime even after the Undo history fills up.
+      </p>
+      <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+        <span>Active world: <strong id="trash-modal-world" class="text-sky-300">Town</strong></span>
+        <button type="button" id="btn-trash-purge-all" class="town-editor-btn town-editor-btn--danger" disabled>
+          🧹 Empty Trash
+        </button>
+      </div>
+      <div id="town-trash-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+    </div>
+  </dialog>
+
+  <!-- Two-Step Reset Confirmation Modal -->
+  <dialog id="town-editor-reset-modal" class="town-editor-modal">
+    <div class="town-editor-modal__content space-y-3">
+      <div class="town-editor-modal__header">
+        <h3 class="town-editor-modal__title text-rose-300">🔄 Confirm Layout Reset</h3>
+        <button type="button" class="town-editor-modal__close" id="btn-close-reset-modal">×</button>
+      </div>
+      <div id="reset-modal-summary" class="p-2.5 rounded-lg border border-amber-500/40 bg-amber-950/30 font-mono text-xs text-amber-100 space-y-1"></div>
+      <p class="text-[11px] font-mono text-slate-300 leading-relaxed">
+        💡 Before resetting, your current layout is automatically backed up to the <strong class="text-sky-300">Auto Slot</strong> (in Snapshots) and can still be undone via <strong>Undo (Ctrl+Z)</strong>.
+      </p>
+      <div id="reset-step-1-box" class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btn-reset-cancel-1" class="town-editor-btn">Cancel</button>
+        <button type="button" id="btn-reset-next-step" class="town-editor-btn border-amber-400 text-amber-200 hover:bg-amber-900/50">
+          1. Continue to Final Confirmation →
+        </button>
+      </div>
+      <div id="reset-step-2-box" class="hidden p-2.5 rounded-lg border border-rose-500/60 bg-rose-950/40 space-y-2">
+        <div class="text-xs font-mono font-bold text-rose-200">
+          ⚠️ Final Confirmation: are you sure you want to restore this entire world to its default layout?
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btn-reset-back-step" class="town-editor-btn">← Back</button>
+          <button type="button" id="btn-reset-confirm-final" class="town-editor-btn town-editor-btn--danger">
+            🔄 2. Yes, Reset Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Canvas Right-Click Context Menu -->
+  <div
+    id="town-editor-context-menu"
+    class="town-editor-context-menu hidden"
+    role="menu"
+    aria-label="Town Editor Context Menu"
+  ></div>

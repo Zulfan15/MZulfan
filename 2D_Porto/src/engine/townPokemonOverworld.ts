@@ -1,5 +1,15 @@
 import type { CharacterPalette, TownMap } from './types';
 import { TILE_SIZE, drawCharacter, drawLucario, drawPikachu } from './sprites';
+import {
+  drawNpcCharacterOverworld,
+  isCharacterNpcId,
+  pickDefaultCharacterNpcId,
+} from './npcCharacterSprites';
+import {
+  isWanderingHumanNpc,
+  orientationToDir,
+  type NpcWanderController,
+} from './npcWanderController';
 import { townConfig } from './townConfig';
 import type { PokemonPMDAnimator } from './pokemonPMDAnimator';
 import {
@@ -25,6 +35,8 @@ export interface TownPokemonOverworldHost {
   tick: number;
   playerPalette: CharacterPalette;
   pmdAnimator: PokemonPMDAnimator;
+  npcWander?: NpcWanderController;
+  wake?: () => void;
   lugiaImg: HTMLImageElement | null;
   archaludonImg: HTMLImageElement | null;
   gougingfireImg: HTMLImageElement | null;
@@ -1282,7 +1294,9 @@ export function renderOverworldPokemonNPCs(
         0,
         drawX,
         drawY,
-        1
+        1,
+        false,
+        () => host.wake?.()
       );
     }
 
@@ -1346,13 +1360,25 @@ export function renderOverworldPokemonNPCs(
   for (const rawB of townConfig.getBuildings()) {
     if (rawB.kind === 'npc' && !host.map.npcs.some((n) => n.id === rawB.id)) {
       if (rawB.hidden) continue;
-      const behavior = rawB.behavior || 'stationary';
+      const isHumanCharNpc = isWanderingHumanNpc(rawB);
+      const behavior = rawB.behavior || (isHumanCharNpc ? 'patrol_small' : 'stationary');
       const phase = ((rawB.x * 31 + rawB.y * 17) & 255);
       let effectiveOrient = rawB.orientation || 'S';
       let patrolDx = 0;
       let patrolDy = 0;
+      const humanWanderPose = isHumanCharNpc
+        ? host.npcWander?.getRenderPose(
+            rawB.id,
+            rawB.x,
+            rawB.y,
+            orientationToDir(rawB.orientation)
+          )
+        : undefined;
 
-      if (behavior === 'look_around') {
+      if (humanWanderPose) {
+        patrolDx = humanWanderPose.pixelX - rawB.x * TILE_SIZE;
+        patrolDy = humanWanderPose.pixelY - rawB.y * TILE_SIZE;
+      } else if (behavior === 'look_around') {
         const dirs: ('S' | 'W' | 'N' | 'E')[] = ['S', 'W', 'N', 'E'];
         effectiveOrient = dirs[Math.floor((host.tick + phase * 3) / 150) % 4];
       } else if (behavior === 'patrol_small') {
@@ -2311,6 +2337,49 @@ export function renderOverworldPokemonNPCs(
         }
       } else if (b.subType === 'pikachu' || b.id === 'pikachu') {
         drawPikachu(ctx, b.x * TILE_SIZE, b.y * TILE_SIZE);
+      } else if (isCharacterNpcId(b.subType) || b.subType === 'npc') {
+        const dir = humanWanderPose
+          ? humanWanderPose.dir
+          : orientationToDir(b.orientation);
+        const npcAssetId = isCharacterNpcId(b.subType)
+          ? b.subType
+          : pickDefaultCharacterNpcId(b.id);
+        const walkStep = humanWanderPose
+          ? humanWanderPose.stepFrame
+          : behavior === 'patrol_small'
+            ? Math.floor(host.tick / 10) % 4
+            : 0;
+        const drawn = drawNpcCharacterOverworld(
+          ctx,
+          npcAssetId,
+          dir,
+          walkStep,
+          b.x * TILE_SIZE,
+          b.y * TILE_SIZE,
+          1,
+          false,
+          () => host.wake?.()
+        );
+        if (!drawn) {
+          drawCharacter(
+            ctx,
+            {
+              skin: '#f6cfa6',
+              hair: '#1e293b',
+              shirt: '#3b82f6',
+              pants: '#1e293b',
+              shoes: '#0f172a',
+              npcSpriteId: npcAssetId,
+            },
+            dir,
+            walkStep,
+            b.x * TILE_SIZE,
+            b.y * TILE_SIZE,
+            1,
+            false,
+            () => host.wake?.()
+          );
+        }
       } else {
         const dir =
           b.orientation === 'W'
@@ -2326,9 +2395,12 @@ export function renderOverworldPokemonNPCs(
         ctx.restore();
       }
 
-      // Draw speech bubble for custom placed Pokémon & NPCs
-      const bx = b.x * TILE_SIZE + ((b.w || 1) >= 2 ? 24 : 18);
-      const by = b.y * TILE_SIZE - 10 + Math.sin(host.tick * 0.08 + b.x * 0.5) * 1.5;
+      // Draw speech bubble for custom placed Pokémon & NPCs (lifted cleanly above taller DS human NPCs)
+      const bx = b.x * TILE_SIZE + ((b.w || 1) >= 2 ? 24 : 16);
+      const by =
+        b.y * TILE_SIZE -
+        (isHumanCharNpc ? 17 : 10) +
+        Math.sin(host.tick * 0.08 + b.x * 0.5) * 1.5;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.roundRect(bx, by, 13, 9, 3);

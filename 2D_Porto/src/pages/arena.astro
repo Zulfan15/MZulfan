@@ -1,1762 +1,1958 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
+import { MOVES_DB } from '../game/pokemonRpgData';
 ---
 
 <TownLayout
-  title="Gladiator Colosseum — Muhammad Zulfan"
-  description="Step into Muhammad Zulfan's Gladiator Colosseum: command your Champion in a 1v1 Arena Duel against Grand Champion Mewtwo, conquer the Six Trials of Rome, inspect the Hall of Victors, and read the Obelisk of Mars."
   place="arena"
+  title="Battle Colosseum · League Gauntlet, Boss Raids, Battle Tower & BP Exchange — Zulfan's Town"
+  description="Nintendo DS Gen 4/5 Battle Colosseum & Frontier Tower: fight tactical STAB & Type-Matchup bouts, conquer Champion Mewtwo & selectable Legendary Boss Raids, climb endless Battle Tower streaks, and redeem Frontier BP!"
 >
-  <div class="gladiator-colosseum space-y-8 pb-10">
-    <!-- ===================================================================== -->
-    <!-- 1. IMPERIAL COLOSSEUM MARQUEE BANNER (ROMAN TRAVERTINE & CRIMSON)     -->
-    <!-- ===================================================================== -->
-    <section
-      class="relative overflow-hidden rounded-2xl border-[3px] border-[#8c5a2b] bg-gradient-to-b from-[#5c1111] via-[#7f1d1d] to-[#450a0a] p-5 text-[#fef3c7] shadow-[0_10px_0_#3b1d0a,0_16px_32px_rgba(45,18,6,0.35)]"
-    >
-      <!-- Top & Bottom Roman Gold Fretwork Trim -->
-      <div
-        class="pointer-events-none absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(90deg,#fbbf24_0px,#fbbf24_12px,#92400e_12px,#92400e_24px)] opacity-90"
-      >
-      </div>
-      <div
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-[#92400e] via-[#fbbf24] to-[#92400e]"
-      >
-      </div>
-
-      <!-- Warm Torchlight Radial Glows -->
-      <div
-        class="pointer-events-none absolute -left-10 -top-10 h-44 w-44 rounded-full bg-amber-500/20 blur-2xl"
-      >
-      </div>
-      <div
-        class="pointer-events-none absolute -right-10 -bottom-10 h-44 w-44 rounded-full bg-orange-500/20 blur-2xl"
-      >
-      </div>
-
-      <div class="relative z-10 flex flex-wrap items-start justify-between gap-4 pt-1">
-        <div class="space-y-2">
-          <div class="inline-flex flex-wrap items-center gap-2">
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#fbbf24] bg-[#450a0a]/90 px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#fde68a] shadow-sm"
-            >
-              <span>🏛️</span> COLOSSEUM GLADIATORIA · AMPHITHEATRUM
-            </span>
-            <span
-              id="arena-frontier-badge"
-              class="hidden items-center gap-1 rounded-full border-2 border-[#fde047] bg-gradient-to-r from-[#d97706] to-[#b45309] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fffbeb] shadow"
-            >
-              👑 CORONA AUREA · GRAND VICTOR
-            </span>
-          </div>
-
-          <h1
-            class="font-['Press_Start_2P',monospace] text-base leading-snug text-[#fef3c7] drop-shadow-[0_2px_0_#450a0a] sm:text-lg"
-          >
-            ⚔️ THE GLADIATOR ARENA
-          </h1>
-
-          <p class="max-w-xl text-xs leading-relaxed text-[#fde68a]/90 sm:text-sm">
-            <em>"Ave, Challenger!"</em> Step onto the sunlit sand of the <strong class="text-white"
-              >Grand Colosseum</strong
-            >. Draw your blade in a <strong class="text-[#fde047]">1v1 Gladiator Duel</strong> against
-            Emperor's Champion <strong class="text-[#fde047]">Mewtwo</strong>, conquer the <strong
-              class="text-[#fde047]">Six Trials of Rome</strong
-            >, and claim your place in the <strong class="text-[#fde047]">Hall of Victors</strong>.
-          </p>
-        </div>
-
-        <!-- Imperial Fame & Crowd Favor Tablet -->
-        <div
-          class="flex shrink-0 flex-col items-end rounded-xl border-2 border-[#fbbf24]/80 bg-[#2e0909]/90 px-4 py-2.5 shadow-inner"
-        >
-          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-[#fcd34d]">
-            👑 GLADIATOR FAME (GLORIA)
-          </span>
-          <div class="mt-0.5 flex items-baseline gap-1.5">
-            <span
-              id="arena-elo-value"
-              class="font-['Press_Start_2P',monospace] text-lg text-[#fef08a] drop-shadow-[0_2px_0_#78350f]"
-              >1850</span
-            >
-            <span
-              id="arena-elo-tier"
-              class="rounded border border-[#f59e0b]/60 bg-[#78350f]/80 px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#fde68a]"
-              >PRIMUS PALUS</span
-            >
-          </div>
-          <span id="arena-record-label" class="mt-1 font-mono text-[10px] text-[#fde68a]/80">
-            Victories: 0W · Trials: 0/6
-          </span>
-        </div>
-      </div>
-
-      <!-- 4 Colosseum Gate Quick-Walk Buttons -->
-      <div class="relative z-10 mt-4 grid grid-cols-2 gap-2 pt-2 sm:grid-cols-4">
-        <button
-          type="button"
-          data-arena-nav="battle-terminal"
-          data-scroll-to="battle-sim-section"
-          class="group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0"
-        >
-          <span class="text-base">⚔️</span>
-          <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">1v1 Arena Pit</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]"> Walk to Armory [D]</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          data-arena-nav="algorithm-dojo"
-          data-scroll-to="algo-dojo-section"
-          class="group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0"
-        >
-          <span class="text-base">🦁</span>
-          <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">Six Trials Gate</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">Portcullis [G]</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          data-arena-nav="trophy-vault"
-          data-scroll-to="trophy-vault-section"
-          class="group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0"
-        >
-          <span class="text-base">🏆</span>
-          <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">Hall of Victors</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">Spoils & CV [T]</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          data-arena-nav="stat-radar"
-          data-scroll-to="stat-radar-section"
-          class="group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0"
-        >
-          <span class="text-base">🛡️</span>
-          <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">Combat Runes</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">565 Obelisk [S]</div>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 2. THE GLADIATOR PIT: 1V1 COLOSSEUM COMBAT SIMULATOR                  -->
-    <!-- ===================================================================== -->
-    <section
-      id="battle-sim-section"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#8c5a2b] bg-[#fbf3e4] shadow-[0_8px_0_#5c3a1b,0_12px_28px_rgba(59,36,18,0.18)]"
-    >
-      <!-- Carved Roman Stone Arch Header -->
-      <div
-        class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#8c5a2b] bg-gradient-to-r from-[#4a2c11] via-[#6b3e18] to-[#4a2c11] px-5 py-3.5 text-[#fef3c7]"
-      >
-        <div class="flex items-center gap-2.5">
-          <span
-            class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#fbbf24] bg-[#7f1d1d] text-base shadow"
-            >⚔️</span
-          >
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-mono text-xs font-black uppercase tracking-wider text-[#fef08a] sm:text-sm">
-                MUNERA GLADIATORUM · 1V1 SAND PIT DUEL
-              </h2>
-              <span
-                id="battle-turn-pill"
-                class="rounded-full border border-[#fbbf24]/60 bg-[#7f1d1d] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#fde68a]"
-                >BOUT I</span
-              >
-            </div>
-            <p class="text-[11px] text-[#fde68a]/80">
-              Select your Gladiator from the Armory and strike down Emperor's Champion Mewtwo!
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="btn-battle-reset"
-            class="rounded-lg border-2 border-[#fbbf24] bg-[#7f1d1d] px-3 py-1 font-mono text-[11px] font-extrabold text-[#fef3c7] shadow-[0_2px_0_#450a0a] transition hover:bg-[#991b1b] active:translate-y-0.5"
-          >
-            ↺ New Bout
-          </button>
-        </div>
-      </div>
-
-      <!-- Gladiator Roster Armory Selector Bar -->
-      <div class="border-b-2 border-[#c8a97e] bg-[#f2e2c4] px-4 py-3">
-        <div class="mb-2 flex items-center justify-between">
-          <span class="font-mono text-[10px] font-black uppercase tracking-wider text-[#5c3a1b]">
-            🗡️ ARMORY ROSTER — CHOOSE YOUR GLADIATOR CHAMPION:
-          </span>
-          <span class="font-mono text-[10px] font-bold text-[#78350f]">
-            Synced with 2D Colosseum Sand Pit
-          </span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" id="challenger-roster-tabs">
-          <button
-            type="button"
-            data-fighter-idx="0"
-            class="fighter-tab active flex items-center gap-2 rounded-xl border-2 border-[#991b1b] bg-gradient-to-b from-[#7f1d1d] to-[#450a0a] p-2 text-left text-[#fef3c7] shadow-[0_3px_0_#2e0909] transition"
-          >
-            <span class="text-xl">🔥</span>
-            <div class="min-w-0">
-              <div class="truncate font-mono text-[11px] font-black">Charizard</div>
-              <div class="truncate text-[9px] font-bold text-[#fca5a5]">Ignis Myrmillo</div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            data-fighter-idx="1"
-            class="fighter-tab flex items-center gap-2 rounded-xl border-2 border-[#b59264] bg-[#fdf8ed] p-2 text-left text-[#451a03] shadow-[0_2px_0_#8c5a2b] transition hover:border-[#78350f] hover:bg-[#fef3c7]"
-          >
-            <span class="text-xl">🥊</span>
-            <div class="min-w-0">
-              <div class="truncate font-mono text-[11px] font-black">Lucario</div>
-              <div class="truncate text-[9px] font-semibold text-[#78350f]">Aura Dimachaerus</div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            data-fighter-idx="2"
-            class="fighter-tab flex items-center gap-2 rounded-xl border-2 border-[#b59264] bg-[#fdf8ed] p-2 text-left text-[#451a03] shadow-[0_2px_0_#8c5a2b] transition hover:border-[#78350f] hover:bg-[#fef3c7]"
-          >
-            <span class="text-xl">🐉</span>
-            <div class="min-w-0">
-              <div class="truncate font-mono text-[11px] font-black">Garchomp</div>
-              <div class="truncate text-[9px] font-semibold text-[#78350f]">Draco Secutor</div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            data-fighter-idx="3"
-            class="fighter-tab flex items-center gap-2 rounded-xl border-2 border-[#b59264] bg-[#fdf8ed] p-2 text-left text-[#451a03] shadow-[0_2px_0_#8c5a2b] transition hover:border-[#78350f] hover:bg-[#fef3c7]"
-          >
-            <span class="text-xl">⏳</span>
-            <div class="min-w-0">
-              <div class="truncate font-mono text-[11px] font-black">Dialga</div>
-              <div class="truncate text-[9px] font-semibold text-[#78350f]">Chronos Titan</div>
-            </div>
-          </button>
-        </div>
-      </div>
-
-      <!-- =============================================================== -->
-      <!-- THE SANDY GLADIATOR BATTLEFIELD (ARENA FLOOR)                   -->
-      <!-- =============================================================== -->
-      <div
-        id="battle-stage-viewport"
-        class="relative overflow-hidden border-b-[3px] border-[#8c5a2b] bg-[radial-gradient(circle_at_center,#f3d9a4_0%,#e0b875_58%,#c4934b_100%)] p-4 sm:p-5"
-      >
-        <!-- Concentric Gladiator Combat Rings etched in the Sand -->
-        <div
-          class="pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-dashed border-[#991b1b]/25"
-        >
-        </div>
-        <div
-          class="pointer-events-none absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#78350f]/25"
-        >
-        </div>
-
-        <!-- Imperial Crowd Favor Bar (Pollice Verso: 👍 MITTE vs 👎 IUGULA) -->
-        <div
-          class="relative z-10 mb-4 flex items-center justify-between gap-3 rounded-xl border-2 border-[#78350f] bg-[#3b1d0a]/90 px-3 py-1.5 text-[#fef3c7] shadow"
-        >
-          <span class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#fde68a]">
-            👍 CROWD FAVOR (POLLICE VERSO)
-          </span>
-          <div class="h-2.5 flex-1 overflow-hidden rounded-full border border-[#fbbf24]/50 bg-[#1c0d06]">
-            <div
-              id="crowd-favor-bar"
-              class="h-full bg-gradient-to-r from-[#dc2626] via-[#f59e0b] to-[#16a34a] transition-all duration-500"
-              style="width: 55%"
-            >
-            </div>
-          </div>
-          <span id="crowd-favor-text" class="font-mono text-[10px] font-black text-[#fef08a]">
-            55% · ROARING! 🔥
-          </span>
-        </div>
-
-        <!-- Combatants Grid: Champion Mewtwo (Top Right) & Challenger Gladiator (Bottom Left) -->
-        <div class="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <!-- OPPONENT: GRAND CHAMPION MEWTWO -->
-          <div
-            class="order-1 rounded-2xl border-2 border-[#7f1d1d] bg-gradient-to-b from-[#fffbeb] to-[#f5e6c8] p-3.5 shadow-[0_5px_0_#5c1111] sm:order-2"
-          >
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span
-                    class="rounded border border-[#fbbf24] bg-[#7f1d1d] px-1.5 py-0.5 font-mono text-[9px] font-black uppercase text-[#fef08a]"
-                    >IMPERIAL CHAMPION</span
-                  >
-                  <span class="font-mono text-[10px] font-extrabold text-[#78350f]">LV.100</span>
-                </div>
-                <h3 class="mt-1 font-mono text-sm font-black text-[#3b1d0a]">
-                  👑 Mewtwo · Colosseum Rex
-                </h3>
-                <p id="boss-status-tag" class="font-mono text-[10px] font-bold text-[#991b1b]">
-                  🛡️ Imperial Aegis Active · Psychic/Gladiator
-                </p>
-              </div>
-              <div
-                id="boss-sprite-avatar"
-                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#fbbf24] bg-gradient-to-br from-[#7f1d1d] to-[#450a0a] text-2xl shadow-inner transition-transform duration-300"
-              >
-                🔮
-              </div>
-            </div>
-
-            <!-- Boss HP Bar -->
-            <div class="mt-3">
-              <div class="mb-1 flex justify-between font-mono text-[10px] font-black text-[#451a03]">
-                <span>VITALITAS (HP)</span>
-                <span id="boss-hp-text">500 / 500</span>
-              </div>
-              <div class="h-3.5 w-full overflow-hidden rounded-full border-2 border-[#5c3a1b] bg-[#291709] p-0.5">
-                <div
-                  id="boss-hp-bar"
-                  class="h-full rounded-full bg-gradient-to-r from-[#dc2626] via-[#ef4444] to-[#f59e0b] transition-all duration-300"
-                  style="width: 100%"
-                >
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- PLAYER: CHALLENGER GLADIATOR -->
-          <div
-            class="order-2 rounded-2xl border-2 border-[#8c5a2b] bg-gradient-to-b from-[#fffbeb] to-[#f5e6c8] p-3.5 shadow-[0_5px_0_#5c3a1b] sm:order-1"
-          >
-            <div class="flex items-start justify-between gap-2">
-              <div class=" flex items-center gap-2.5">
-                <div
-                  id="player-sprite-avatar"
-                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#d97706] bg-gradient-to-br from-[#fef3c7] to-[#fde68a] text-2xl shadow-inner transition-transform duration-300"
-                >
-                  🔥
-                </div>
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <span
-                      id="player-class-badge"
-                      class="rounded border border-[#d97706] bg-[#78350f] px-1.5 py-0.5 font-mono text-[9px] font-black uppercase text-[#fef08a]"
-                      >IGNIS MYRMILLO</span
-                    >
-                    <span class="font-mono text-[10px] font-extrabold text-[#78350f]">LV.95</span>
-                  </div>
-                  <h3 id="player-fighter-name" class="mt-1 font-mono text-sm font-black text-[#3b1d0a]">
-                    Charizard · Full-Stack Striker
-                  </h3>
-                  <p id="player-buff-tag" class="font-mono text-[10px] font-bold text-[#92400e]">
-                    ⚔️ Ready on the Colosseum Sand
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Player HP Bar -->
-            <div class="mt-3">
-              <div class="mb-1 flex justify-between font-mono text-[10px] font-black text-[#451a03]">
-                <span>VITALITAS (HP)</span>
-                <span id="player-hp-text">420 / 420</span>
-              </div>
-              <div class="h-3.5 w-full overflow-hidden rounded-full border-2 border-[#5c3a1b] bg-[#291709] p-0.5">
-                <div
-                  id="player-hp-bar"
-                  class="h-full rounded-full bg-gradient-to-r from-[#15803d] via-[#22c55e] to-[#86efac] transition-all duration-300"
-                  style="width: 100%"
-                >
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- =============================================================== -->
-      <!-- GLADIATOR WEAPON STRIKES & IMPERIAL BLESSINGS                   -->
-      <!-- =============================================================== -->
-      <div class="space-y-4 bg-[#f7ead2] p-4 sm:p-5">
+  <div class="pkm-ds pkm-ds--crimson pb-6" id="colosseum-root">
+    <!-- ═══════════════ 1. CRIMSON-GOLD COLOSSEUM DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--crimson">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="22" height="22" data-item-icon="arena_crest"></canvas>
+        </span>
         <div>
-          <div class="mb-2 flex items-center justify-between">
-            <span class="font-mono text-[11px] font-black uppercase tracking-wider text-[#5c1111]">
-              ⚔️ COMMAND YOUR GLADIATOR STRIKE (4 TECHNIQUES):
-            </span>
-            <span class="font-mono text-[10px] font-bold text-[#78350f]">
-              Click a weapon strike to clash in the pit
-            </span>
-          </div>
-
-          <div id="battle-moves-grid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <!-- Dynamically populated by arena script -->
-          </div>
-        </div>
-
-        <!-- 3 Imperial Arena Blessings (Items) -->
-        <div class="rounded-xl border-2 border-[#b59264] bg-[#fdf8ed] p-3">
-          <div class="mb-2 flex items-center justify-between">
-            <span class="font-mono text-[10px] font-black uppercase tracking-wider text-[#78350f]">
-              🏺 IMPERIAL TRIBUNE BLESSINGS (1 USE EACH PER BOUT):
-            </span>
-          </div>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <button
-              type="button"
-              id="item-potion-btn"
-              class="flex items-center justify-between rounded-lg border-2 border-[#15803d] bg-[#f0fdf4] px-3 py-2 text-left text-xs font-bold text-[#14532d] shadow-sm transition hover:bg-[#dcfce7] disabled:opacity-45"
-            >
-              <span>🏺 Ambrosia Nectar (+65% HP)</span>
-              <span id="item-potion-count" class="font-mono text-[10px] font-black">1×</span>
-            </button>
-
-            <button
-              type="button"
-              id="item-xspatk-btn"
-              class="flex items-center justify-between rounded-lg border-2 border-[#b45309] bg-[#fffbeb] px-3 py-2 text-left text-xs font-bold text-[#78350f] shadow-sm transition hover:bg-[#fef3c7] disabled:opacity-45"
-            >
-              <span>🔥 Vulcan Whetstone (+35% ATK)</span>
-              <span id="item-xspatk-count" class="font-mono text-[10px] font-black">1×</span>
-            </button>
-
-            <button
-              type="button"
-              id="item-guard-btn"
-              class="flex items-center justify-between rounded-lg border-2 border-[#1d4ed8] bg-[#eff6ff] px-3 py-2 text-left text-xs font-bold text-[#1e3a8a] shadow-sm transition hover:bg-[#dbeafe] disabled:opacity-45"
-            >
-              <span>🛡️ Roman Testudo (50% Shield)</span>
-              <span id="item-guard-count" class="font-mono text-[10px] font-black">1×</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Parchment Scroll Combat Chronicle (Battle Log) -->
-        <div
-          class="rounded-xl border-2 border-[#8c5a2b] bg-[#efe0c2] p-3.5 shadow-inner"
-        >
-          <div class="mb-1.5 flex items-center justify-between border-b border-[#b59264] pb-1">
-            <span class="font-mono text-[10px] font-black uppercase tracking-wider text-[#5c3a1b]">
-              📜 ACTA DIURNA · COLOSSEUM COMBAT CHRONICLE
-            </span>
-            <span class="font-mono text-[10px] font-bold text-[#991b1b]">LIVE SAND TELEMETRY</span>
-          </div>
-          <div
-            id="battle-combat-log"
-            class="max-h-32 space-y-1.5 overflow-y-auto font-mono text-xs leading-relaxed text-[#3b1d0a]"
-          >
-            <div>
-              📯 <strong>Legatus Arbiter:</strong> "Gladiators! Salute the Emperor and draw your weapons!"
-            </div>
-          </div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Battle Colosseum</h1>
+          <span class="pkm-header__sub">LEAGUE · BOSS RAIDS · BATTLE TOWER · BP EXCHANGE</span>
         </div>
       </div>
-    </section>
 
-    <!-- ===================================================================== -->
-    <!-- 3. THE SIX TRIALS OF ROME: PORTA BESTIARIORUM GAUNTLET                -->
-    <!-- ===================================================================== -->
-    <section
-      id="algo-dojo-section"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#8c5a2b] bg-[#fbf3e4] shadow-[0_8px_0_#5c3a1b,0_12px_28px_rgba(59,36,18,0.18)]"
-    >
-      <div
-        class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#8c5a2b] bg-gradient-to-r from-[#5c1111] via-[#7f1d1d] to-[#5c1111] px-5 py-3.5 text-[#fef3c7]"
-      >
-        <div class="flex items-center gap-2.5">
-          <span
-            class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#fbbf24] bg-[#450a0a] text-base shadow"
-            >🦁</span
-          >
-          <div>
-            <h2 class="font-mono text-xs font-black uppercase tracking-wider text-[#fef08a] sm:text-sm">
-              PORTA BESTIARIORUM · THE SIX LABORS OF THE COLOSSEUM
-            </h2>
-            <p class="text-[11px] text-[#fde68a]/85">
-              Conquer 6 Stone Tablet Engineering Trials to earn +25 Fame each and unlock the Golden Caesar Laurel!
-            </p>
-          </div>
-        </div>
-
-        <span
-          id="gauntlet-progress-pill"
-          class="rounded-full border-2 border-[#fbbf24] bg-[#450a0a] px-3 py-1 font-mono text-[11px] font-black text-[#fef08a]"
-        >
-          TRIAL I / VI · 0 SOLVED
+      <div class="pkm-header__stats">
+        <button type="button" class="pkm-stat-chip" id="arena-rank-chip" style="cursor: pointer;" title="Frontier Gladiator Rank — View Hall of Victors">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="arena-rank-pill">NOVICE</span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="arena-badge-chip" style="cursor: pointer;" title="Tactical Badge Status">
+          <span class="pkm-stat-chip__label">BADGE</span>
+          <span id="arena-badge-pill">LOCKED</span>
+        </button>
+        <span class="pkm-stat-chip" title="Best Endless Battle Tower Streak">
+          <span class="pkm-stat-chip__label">STREAK</span>
+          <span id="arena-streak-best">0 WIN</span>
+        </span>
+        <button type="button" class="pkm-stat-chip" id="arena-bp-chip" style="cursor: pointer;" title="Open Battle Frontier BP Exchange">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="arena-bp-val">0 BP</span>
+        </button>
+        <span class="pkm-stat-chip">
+          <span id="arena-wallet-val">₽650</span>
         </span>
       </div>
+    </header>
 
-      <div class="space-y-4 p-5">
-        <!-- Roman Numeral Trial Selector Pills -->
-        <div class="flex flex-wrap gap-2" id="gauntlet-stage-pills">
-          <!-- Populated by script -->
-        </div>
+    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Battle Colosseum Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-arena-tab="battle" aria-selected="true">
+          <span>⚔</span><span>Battle Pit</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-arena-tab="raids" aria-selected="false">
+          <span>👑</span><span>Boss Raids</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-arena-tab="shop" aria-selected="false">
+          <span>★</span><span>BP Exchange</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-arena-tab="victors" aria-selected="false">
+          <span>▣</span><span>Victors</span>
+        </button>
+      </nav>
 
-        <!-- Carved Travertine Stone Tablet Question Card -->
-        <div
-          class="rounded-2xl border-2 border-[#8c5a2b] bg-gradient-to-b from-[#fdf8ed] to-[#f2e2c4] p-4 shadow-[inset_0_2px_0_#ffffff,0_4px_0_#8c5a2b]"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#c8a97e] pb-2.5">
-            <span
-              id="gauntlet-domain-tag"
-              class="rounded-md border border-[#991b1b] bg-[#7f1d1d] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase text-[#fef08a]"
-            >
-              TRIAL I · EAGLE VISION (COMPUTER VISION & EDGE AI)
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: COLOSSEUM BATTLE PIT ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-arena-pane="battle" id="arena-battle-section">
+          <!-- Mode Selector Strip -->
+          <div class="pkm-mode-grid">
+            <button type="button" data-arena-mode="league" class="pkm-mode-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                <span style="font-size:0.74rem;font-weight:900;color:#7f1d1d;">LEAGUE GAUNTLET</span>
+                <span id="arena-league-tag" class="pkm-stock-pill" style="background:#fef3c7;border-color:#d97706;color:#92400e;">3 ROUNDS</span>
+              </div>
+              <p class="pkm-shop-row__desc" style="margin:0;">
+                Defeat Tyranitar, Garchomp &amp; Champion Mewtwo for the Tactical Badge, Hall of Fame, +₽1,500 &amp; +25 BP!
+              </p>
+            </button>
+
+            <button type="button" data-arena-mode="tower" class="pkm-mode-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                <span style="font-size:0.74rem;font-weight:900;color:#1c4e85;">BATTLE TOWER</span>
+                <span class="pkm-stock-pill" style="background:#dbeafe;border-color:#2563eb;color:#1e40af;">ENDLESS</span>
+              </div>
+              <p class="pkm-shop-row__desc" style="margin:0;">
+                Scaling challengers every win! +15 BP &amp; +₽350 per win, plus +10 Bonus BP &amp; Heart Scale every 3rd streak!
+              </p>
+            </button>
+
+            <button type="button" id="arena-jump-raids" class="pkm-mode-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                <span style="font-size:0.74rem;font-weight:900;color:#6d28d9;">BOSS RAIDS</span>
+                <span id="arena-boss-count-pill" class="pkm-stock-pill" style="background:#f3e8ff;border-color:#7c3aed;color:#5b21b6;">0/4 SLAIN</span>
+              </div>
+              <p class="pkm-shop-row__desc" style="margin:0;">
+                Pick Groudon, Darkrai, Rayquaza, or Mythic Apex Arceus directly in the Boss Raids tab for up to +55 BP!
+              </p>
+            </button>
+          </div>
+
+          <!-- Active Party Lead Selector -->
+          <div class="pkm-win space-y-2" style="background: #fff7f7;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.7rem;font-weight:900;color:#7f1d1d;">
+                ACTIVE PARTY (CLICK TO SWAP LEAD · COSTS 1 TURN DURING BATTLE)
+              </span>
+              <span id="arena-party-alive" class="pkm-stock-pill">READY: 0/0</span>
+            </div>
+            <div id="arena-party-strip" class="pkm-pk-strip"></div>
+          </div>
+
+          <!-- Live Colosseum Battle Window -->
+          <div id="arena-battle-box" class="pkm-win space-y-2.5" style="background:#fdf8f6;" hidden>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:2px solid #e6dec8;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span id="arena-mode-badge" class="pkm-stock-pill" style="background:#b91c1c;border-color:#222633;color:#ffffff;">
+                  LEAGUE GAUNTLET
+                </span>
+                <span id="arena-streak-live" class="pkm-stock-pill" style="background:#fef3c7;border-color:#d97706;color:#92400e;">
+                  Stage 1 / 3
+                </span>
+                <span id="arena-boss-phase-pill" class="pkm-stock-pill" style="background:#f3e8ff;border-color:#7c3aed;color:#5b21b6;" hidden>
+                  ★ ENRAGED AURA
+                </span>
+              </div>
+              <button type="button" id="arena-btn-hof" class="pkm-btn pkm-btn--sm pkm-btn--gold" hidden>
+                HALL OF FAME
+              </button>
+            </div>
+
+            <!-- Dual DS Combatant Cards -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">
+              <!-- Player Lead Card -->
+              <div id="arena-me-card" class="pkm-win space-y-1.5" style="background:#f0fdf4;transition:transform 0.12s ease;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
+                    <canvas id="arena-me-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                      <span id="arena-me-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">PARTNER</span>
+                      <span id="arena-me-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#15803d;">Lv.5</span>
+                    </div>
+                    <div class="pkm-hp-capsule" style="margin-top:4px;">
+                      <span class="pkm-hp-tag">HP</span>
+                      <div class="pkm-hp-track">
+                        <div id="arena-me-hpbar" class="pkm-hp-fill" style="width:100%;"></div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
+                      <span id="arena-me-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
+                      <span id="arena-me-type" class="pkm-type pkm-type--fighting">FIGHTING</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Challenger / Boss Card -->
+              <div id="arena-foe-card" class="pkm-win space-y-1.5" style="background:#fff1f2;transition:transform 0.12s ease;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
+                    <canvas id="arena-foe-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                      <span id="arena-foe-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">FOE</span>
+                      <span id="arena-foe-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#b91c1c;">Lv.17</span>
+                    </div>
+                    <div class="pkm-hp-capsule" style="margin-top:4px;">
+                      <span class="pkm-hp-tag">HP</span>
+                      <div class="pkm-hp-track">
+                        <div id="arena-foe-hpbar" class="pkm-hp-fill is-low" style="width:100%;"></div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
+                      <span id="arena-foe-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
+                      <span id="arena-foe-type" class="pkm-type pkm-type--psychic">PSYCHIC</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-Move Gen 4/5 Command Deck (Live STAB + Matchup Pills) -->
+            <div id="arena-move-grid" class="pkm-move-grid"></div>
+
+            <!-- Tactical Medicine Selector & Party Switch Controls -->
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:4px;">
+              <select
+                id="arena-med-select"
+                aria-label="Choose Bag Medicine"
+                style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;padding:4px 7px;border:2px solid #222633;border-radius:4px;background:#ffffff;color:#222633;max-width:210px;"
+              ></select>
+              <button type="button" id="arena-btn-potion" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                Use Item
+              </button>
+              <button type="button" id="arena-btn-switch" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                Switch Next
+              </button>
+              <button type="button" id="arena-btn-forfeit" class="pkm-btn pkm-btn--sm" style="margin-left:auto;">
+                Withdraw
+              </button>
+            </div>
+
+            <!-- Scrollable Battle Transcript -->
+            <div
+              id="arena-combat-log"
+              class="pkm-win"
+              style="background:#f8fafc;max-height:118px;overflow-y:auto;font-family:var(--font-mono,monospace);font-size:0.7rem;color:#222633;padding:7px 9px;"
+            ></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: SELECTABLE LEGENDARY BOSS RAIDS ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-arena-pane="raids" id="arena-raids-section" hidden>
+          <div class="pkm-win" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#f5f3ff;">
+            <div>
+              <div style="font-size:0.75rem;font-weight:900;color:#5b21b6;">
+                LEGENDARY BOSS RAID GATE · CHOOSE YOUR TITAN
+              </div>
+              <div style="font-family:var(--font-sans,sans-serif);font-size:0.71rem;color:#334155;">
+                Challenge any Legendary Boss head-on! Slay all 3 Guardians or earn the Tactical Badge to unlock Mythic Apex Arceus.
+              </div>
+            </div>
+            <span id="arena-raid-progress-pill" class="pkm-stock-pill" style="background:#ede9fe;border-color:#7c3aed;color:#5b21b6;">
+              0/4 SEALS
             </span>
-            <span id="gauntlet-reward-tag" class="font-mono text-[11px] font-extrabold text-[#92400e]">
-              🏅 Reward: +25 Gladiator Fame
+          </div>
+
+          <div id="arena-boss-list" class="pkm-shop-list" style="max-height:none;"></div>
+        </section>
+
+        <!-- ─────────── TAB 3: BATTLE FRONTIER BP PRIZE EXCHANGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-arena-pane="shop" id="arena-shop-section" hidden>
+          <div class="pkm-win" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fffbeb;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="pkm-item-icon-box" style="background:#fef3c7;">
+                <canvas width="26" height="26" data-item-icon="bp_medal"></canvas>
+              </div>
+              <div>
+                <div style="font-size:0.76rem;font-weight:900;color:#7f1d1d;">
+                  BATTLE FRONTIER BP EXCHANGE COUNTER
+                </div>
+                <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#334155;">
+                  Select a Party Partner for Rare Candy below, or stock up on Full Restores, Revives, Dawn Stones &amp; Master Balls.
+                </div>
+              </div>
+            </div>
+            <span id="arena-bp-shop-badge" class="pkm-stock-pill" style="background:#f5c52b;border-color:#222633;color:#222633;">
+              0 BP
             </span>
           </div>
 
-          <h3
-            id="gauntlet-question-title"
-            class="mt-3 font-mono text-sm font-black leading-snug text-[#2e1605] sm:text-base"
-          >
-            Loading Stone Tablet Trial...
-          </h3>
-
-          <div id="gauntlet-options-list" class="mt-4 grid grid-cols-1 gap-2.5">
-            <!-- Options injected by script -->
-          </div>
-
-          <!-- Senate Verdict Feedback Box -->
-          <div
-            id="gauntlet-feedback-box"
-            class="mt-4 hidden rounded-xl border-2 border-[#8c5a2b] bg-[#fffbeb] p-3.5 text-xs leading-relaxed text-[#451a03]"
-          >
-          </div>
-
-          <div class="mt-4 flex items-center justify-between border-t border-[#c8a97e] pt-3">
-            <button
-              type="button"
-              id="btn-gauntlet-prev"
-              class="rounded-lg border-2 border-[#8c5a2b] bg-[#fdf8ed] px-3 py-1.5 font-mono text-xs font-extrabold text-[#451a03] transition hover:bg-[#f2e2c4]"
-            >
-              ← Prev Tablet
-            </button>
-            <button
-              type="button"
-              id="btn-gauntlet-next"
-              class="rounded-lg border-2 border-[#991b1b] bg-[#7f1d1d] px-4 py-1.5 font-mono text-xs font-extrabold text-[#fef08a] shadow-[0_2px_0_#450a0a] transition hover:bg-[#991b1b]"
-            >
-              Next Tablet →
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 4. HALL OF VICTORS: MARBLE PEDESTALS & IMPERIAL SPOILS                -->
-    <!-- ===================================================================== -->
-    <section
-      id="trophy-vault-section"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#8c5a2b] bg-[#fbf3e4] shadow-[0_8px_0_#5c3a1b,0_12px_28px_rgba(59,36,18,0.18)]"
-    >
-      <div
-        class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#8c5a2b] bg-gradient-to-r from-[#4a2c11] via-[#78350f] to-[#4a2c11] px-5 py-3.5 text-[#fef3c7]"
-      >
-        <div class="flex items-center gap-2.5">
-          <span
-            class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#fbbf24] bg-[#7f1d1d] text-base shadow"
-            >🏆</span
-          >
-          <div>
-            <h2 class="font-mono text-xs font-black uppercase tracking-wider text-[#fef08a] sm:text-sm">
-              HALL OF VICTORS · IMPERIAL SPOILS & CREDENTIALS
-            </h2>
-            <p class="text-[11px] text-[#fde68a]/85">
-              Consecrated marble pedestals honoring Muhammad Zulfan's verified national awards, security seals, and academic laurels.
-            </p>
-          </div>
-        </div>
-
-        <a
-          href="/cv/CV_Zulfan.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#fbbf24] bg-[#7f1d1d] px-3 py-1.5 font-mono text-[11px] font-extrabold text-[#fef08a] shadow-[0_2px_0_#450a0a] transition hover:bg-[#991b1b]"
-        >
-          📜 Imperial Scroll (CV PDF) ↗
-        </a>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
-        <!-- Pedestal I: IDEA FEST 3 National Bronze Medal -->
-        <article
-          class=" flex flex-col justify-between rounded-2xl border-2 border-[#b45309] bg-gradient-to-b from-[#fffbeb] to-[#f5e6c8] p-4 shadow-[0_5px_0_#78350f]"
-        >
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <span
-                class="rounded-md border border-[#b45309] bg-[#fef3c7] px-2 py-0.5 font-mono text-[10px] font-black uppercase text-[#78350f]"
-              >
-                PEDESTAL I · NATIONAL MEDALLION
+          <!-- Party Partner Selector for Rare Candy Target -->
+          <div class="pkm-win space-y-1.5" style="background:#f0f9ff;padding:7px 9px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.65rem;font-weight:900;color:#1e40af;">
+                RARE CANDY TARGET PARTNER
               </span>
-              <span class="text-2xl">🥉</span>
+              <span id="bp-target-pill" class="pkm-stock-pill">TARGET: —</span>
             </div>
-            <h3 class="mt-2 font-mono text-sm font-black text-[#3b1d0a]">
-              Bronze Medal — IDEA FEST 3 National Essay Competition
-            </h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#5c3a1b]">
-              Awarded at the national academic innovation arena for pioneering applied AI & technology solutions addressing real-world Indonesian infrastructure challenges.
-            </p>
+            <div id="arena-bp-party-strip" class="pkm-pk-strip"></div>
           </div>
-          <div class="mt-4 flex items-center justify-between border-t border-[#d6be9c] pt-2.5">
-            <span class="font-mono text-[10px] font-bold text-[#92400e]">🏛️ National Arena Honor</span>
-            <button
-              type="button"
-              data-trophy-inspect="ideafest"
-              class="rounded-lg border border-[#78350f] bg-[#78350f] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] transition hover:bg-[#92400e]"
-            >
-              Inspect Decree →
-            </button>
-          </div>
-        </article>
 
-        <!-- Pedestal II: Huawei HCIA-Security V4.0 -->
-        <article
-          class="flex flex-col justify-between rounded-2xl border-2 border-[#991b1b] bg-gradient-to-b from-[#fffbeb] to-[#f5e6c8] p-4 shadow-[0_5px_0_#7f1d1d]"
-        >
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <span
-                class="rounded-md border border-[#991b1b] bg-[#fee2e2] px-2 py-0.5 font-mono text-[10px] font-black uppercase text-[#7f1d1d]"
-              >
-                PEDESTAL II · PRAETORIAN AEGIS SEAL
+          <div class="pkm-shop-list" style="max-height:none;">
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#e0f2fe;">
+                  <canvas width="26" height="26" data-item-icon="rare_candy"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Rare Candy</span>
+                    <span id="bp-stock-rare-candy" class="pkm-stock-pill">TARGET Lv.—</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Instantly levels up the selected Party Pokémon by +1 Level with Max HP &amp; Friendship boost!</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arena-bp-btn" data-bp-id="rare_candy" data-bp-cost="35">
+                  35 BP
+                </button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#fce7f3;">
+                  <canvas width="26" height="26" data-item-icon="hyper_potion"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Hyper Potion ×2</span>
+                    <span id="bp-stock-hyper-potion" class="pkm-stock-pill">BAG: 0</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Restores +150 HP mid-battle inside Colosseum gauntlets and streaks.</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arena-bp-btn" data-bp-id="hyper_potion" data-bp-cost="15">
+                  15 BP
+                </button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#dcfce7;">
+                  <canvas width="26" height="26" data-item-icon="full_restore"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Full Restore ×2</span>
+                    <span id="bp-stock-full-restore" class="pkm-stock-pill">BAG: 0</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Restores 100% of Max HP in a single turn during intense Boss Raids!</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arena-bp-btn" data-bp-id="full_restore" data-bp-cost="25">
+                  25 BP
+                </button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#fef9c3;">
+                  <canvas width="26" height="26" data-item-icon="revive"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Revive ×2</span>
+                    <span id="bp-stock-revive" class="pkm-stock-pill">BAG: 0</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Revives a fainted Party partner mid-battle with 50% Max HP!</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arena-bp-btn" data-bp-id="revive" data-bp-cost="20">
+                  20 BP
+                </button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#ffe4e6;">
+                  <canvas width="26" height="26" data-item-icon="heart_scale"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Heart Scale</span>
+                    <span id="bp-stock-heart-scale" class="pkm-stock-pill">BAG: 0</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Rare glowing scale redeemed at Poké Center Move Relearner for signature moves.</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arena-bp-btn" data-bp-id="heart_scale" data-bp-cost="18">
+                  18 BP
+                </button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#ecfeff;">
+                  <canvas width="26" height="26" data-item-icon="dawn_stone"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Dawn Stone</span>
+                    <span id="bp-stock-dawn-stone" class="pkm-stock-pill">BAG: 0</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Mystic evolution stone used for Apex Evolutions inside Professor's Lab.</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arena-bp-btn" data-bp-id="dawn_stone" data-bp-cost="40">
+                  40 BP
+                </button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#f3e8ff;">
+                  <canvas width="26" height="26" data-item-icon="masterball"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Master Ball</span>
+                    <span id="bp-stock-masterball" class="pkm-stock-pill">BAG: 0</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Ultimate Poké Ball that guarantees a 100% catch rate on any wild Pokémon!</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--violet arena-bp-btn" data-bp-id="masterball" data-bp-cost="120">
+                  120 BP
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: HALL OF VICTORS & OBELISK COMBAT RUNES ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-arena-pane="victors" id="arena-victors-section" hidden>
+          <!-- Hall of Victors Summary -->
+          <div class="pkm-win space-y-2" style="background:#fffbeb;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:0.76rem;font-weight:900;color:#7f1d1d;" id="arena-rec-title">
+                  HALL OF VICTORS · FRONTIER NOVICE
+                </div>
+                <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#334155;">
+                  Conquer the 3-Round League Gauntlet to auto-induct your team into the Hall of Fame.
+                </div>
+              </div>
+              <button type="button" id="arena-rec-open-hof" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                OPEN HALL OF FAME
+              </button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;">
+              <div class="pkm-win" style="padding:6px 8px;">
+                <span style="display:block;font-family:var(--font-mono,monospace);font-size:0.59rem;color:#64748b;">TACTICAL BADGE</span>
+                <strong id="arena-rec-badge" style="font-size:0.74rem;color:#7f1d1d;">LOCKED</strong>
+              </div>
+              <div class="pkm-win" style="padding:6px 8px;">
+                <span style="display:block;font-family:var(--font-mono,monospace);font-size:0.59rem;color:#64748b;">BEST STREAK</span>
+                <strong id="arena-rec-streak" style="font-size:0.74rem;color:#1c4e85;">0 Win</strong>
+              </div>
+              <div class="pkm-win" style="padding:6px 8px;">
+                <span style="display:block;font-family:var(--font-mono,monospace);font-size:0.59rem;color:#64748b;">TOTAL WINS</span>
+                <strong id="arena-rec-wins" style="font-size:0.74rem;color:#15803d;">0 Bouts</strong>
+              </div>
+              <div class="pkm-win" style="padding:6px 8px;">
+                <span style="display:block;font-family:var(--font-mono,monospace);font-size:0.59rem;color:#64748b;">BOSS SEALS</span>
+                <strong id="arena-rec-bosses" style="font-size:0.74rem;color:#6d28d9;">0 / 4</strong>
+              </div>
+              <div class="pkm-win" style="padding:6px 8px;">
+                <span style="display:block;font-family:var(--font-mono,monospace);font-size:0.59rem;color:#64748b;">HALL RUNS</span>
+                <strong id="arena-rec-hof" style="font-size:0.74rem;color:#b45309;">0 Runs</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Obelisk Combat Runes (Inspect Any Party Partner EVs & Multipliers) -->
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span id="arena-rune-lead" style="font-size:0.72rem;font-weight:900;color:#222633;">
+                OBELISK COMBAT RUNES · SELECT PARTNER
               </span>
-              <span class="text-2xl">🛡️</span>
+              <a href="/dev" class="pkm-btn pkm-btn--sm pkm-btn--blue">Train EVs at Dojo</a>
             </div>
-            <h3 class="mt-2 font-mono text-sm font-black text-[#3b1d0a]">
-              Huawei Certified ICT Associate — HCIA-Security V4.0
-            </h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#5c3a1b]">
-              Verified mastery of enterprise firewall architecture, intrusion prevention (IPS/IDS), cryptographic VPN tunnels, and zero-trust network defense.
-            </p>
-          </div>
-          <div class="mt-4 flex items-center justify-between border-t border-[#d6be9c] pt-2.5">
-            <span class="font-mono text-[10px] font-bold text-[#991b1b]">🛡️ Praetorian Defense</span>
-            <button
-              type="button"
-              data-trophy-inspect="hcia"
-              class="rounded-lg border border-[#991b1b] bg-[#7f1d1d] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] transition hover:bg-[#991b1b]"
-            >
-              Inspect Decree →
-            </button>
-          </div>
-        </article>
-
-        <!-- Pedestal III: ITENAS Informatics Engineering GPA 3.49/4.00 -->
-        <article
-          class="flex flex-col justify-between rounded-2xl border-2 border-[#b45309] bg-gradient-to-b from-[#fffbeb] to-[#f5e6c8] p-4 shadow-[0_5px_0_#78350f]"
-        >
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <span
-                class="rounded-md border border-[#b45309] bg-[#fef3c7] px-2 py-0.5 font-mono text-[10px] font-black uppercase text-[#78350f]"
-              >
-                PEDESTAL III · SENATE LAUREL WREATH
-              </span>
-              <span class="text-2xl">🎓</span>
+            <div id="arena-rune-party-strip" class="pkm-pk-strip"></div>
+            <div class="pkm-stat-row">
+              <span style="color:#15803d;">HP EV</span>
+              <div class="pkm-stat-bar-track">
+                <div id="arena-rune-hpbar" class="pkm-stat-bar-fill" style="width:0%;background:#22c55e;"></div>
+              </div>
+              <span id="arena-rune-hpval" style="text-align:right;">+0/60</span>
             </div>
-            <h3 class="mt-2 font-mono text-sm font-black text-[#3b1d0a]">
-              B.Comp.Sc. (S.Kom.) Informatics — GPA 3.49 / 4.00
-            </h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#5c3a1b]">
-              Graduated from Institut Teknologi Nasional (ITENAS) Bandung (2021–2025) specializing in Computer Vision (YOLOv8), Full-Stack Web Engineering, and IoT Systems.
-            </p>
-          </div>
-          <div class="mt-4 flex items-center justify-between border-t border-[#d6be9c] pt-2.5">
-            <span class="font-mono text-[10px] font-bold text-[#92400e]">📜 ITENAS Senate Scholar</span>
-            <button
-              type="button"
-              data-trophy-inspect="gpa"
-              class="rounded-lg border border-[#78350f] bg-[#78350f] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] transition hover:bg-[#92400e]"
-            >
-              Inspect Decree →
-            </button>
-          </div>
-        </article>
-
-        <!-- Pedestal IV: 6x University Laboratory Assistant -->
-        <article
-          class="flex flex-col justify-between rounded-2xl border-2 border-[#991b1b] bg-gradient-to-b from-[#fffbeb] to-[#f5e6c8] p-4 shadow-[0_5px_0_#7f1d1d]"
-        >
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <span
-                class="rounded-md border border-[#991b1b] bg-[#fee2e2] px-2 py-0.5 font-mono text-[10px] font-black uppercase text-[#7f1d1d]"
-              >
-                PEDESTAL IV · LANISTA OF SIX LEGIONS
-              </span>
-              <span class="text-2xl">👑</span>
+            <div class="pkm-stat-row">
+              <span style="color:#b91c1c;">ATK EV</span>
+              <div class="pkm-stat-bar-track">
+                <div id="arena-rune-atkbar" class="pkm-stat-bar-fill" style="width:0%;background:#ef4444;"></div>
+              </div>
+              <span id="arena-rune-atkval" style="text-align:right;">+0/30</span>
             </div>
-            <h3 class="mt-2 font-mono text-sm font-black text-[#3b1d0a]">
-              6× Informatics Laboratory Assistant & Mentor
-            </h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#5c3a1b]">
-              Trained hundreds of engineering students across Basic Programming, OOP, Database Systems, Multimedia, IoT & Microcontrollers, and Computer Networks.
-            </p>
+            <div class="pkm-stat-row">
+              <span style="color:#b45309;">CRIT EV</span>
+              <div class="pkm-stat-bar-track">
+                <div id="arena-rune-critbar" class="pkm-stat-bar-fill" style="width:0%;background:#f59e0b;"></div>
+              </div>
+              <span id="arena-rune-critval" style="text-align:right;">+0/25%</span>
+            </div>
+            <div id="arena-rune-effective" style="font-family:var(--font-mono,monospace);font-size:0.61rem;font-weight:800;color:#7f1d1d;padding:4px 7px;background:#fff7f7;border:1.5px solid #fecaca;border-radius:4px;">
+              EFFECTIVE POWER: MAX HP — · ATK ×1.00 · CRIT 8%
+            </div>
           </div>
-          <div class="mt-4 flex items-center justify-between border-t border-[#d6be9c] pt-2.5">
-            <span class="font-mono text-[10px] font-bold text-[#991b1b]">⚔️ 6 Semesters of Command</span>
-            <button
-              type="button"
-              data-trophy-inspect="lab"
-              class="rounded-lg border border-[#991b1b] bg-[#7f1d1d] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] transition hover:bg-[#991b1b]"
-            >
-              Inspect Decree →
-            </button>
+
+          <!-- Recent Hall of Fame Inductions -->
+          <div class="pkm-win space-y-2" style="background:#fdf8f6;">
+            <div style="font-size:0.72rem;font-weight:900;color:#7f1d1d;">
+              RECENT HALL OF FAME CHAMPIONS
+            </div>
+            <div id="arena-hof-list" class="space-y-1.5"></div>
           </div>
-        </article>
-      </div>
 
-      <!-- Imperial Decree Inspector Box -->
-      <div
-        id="trophy-decree-modal"
-        class="mx-5 mb-5 hidden rounded-xl border-2 border-[#7f1d1d] bg-[#fffbeb] p-4 text-xs text-[#3b1d0a] shadow-inner"
-      >
-        <div class="flex items-center justify-between border-b border-[#d6be9c] pb-2">
-          <strong id="trophy-decree-title" class="font-mono text-xs font-black uppercase text-[#7f1d1d]"
-            >IMPERIAL SENATE DECREE</strong
-          >
-          <button
-            type="button"
-            id="btn-close-decree"
-            class="rounded border border-[#7f1d1d] px-2 py-0.5 font-mono text-[10px] font-bold text-[#7f1d1d] hover:bg-[#fee2e2]"
-            >✕ Close</button
-          >
-        </div>
-        <p id="trophy-decree-body" class="mt-2 leading-relaxed text-[#451a03]"></p>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 5. OBELISK OF MARS: 6-AXIS GLADIATOR COMBAT RUNES (565 BST)           -->
-    <!-- ===================================================================== -->
-    <section
-      id="stat-radar-section"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#8c5a2b] bg-[#fbf3e4] shadow-[0_8px_0_#5c3a1b,0_12px_28px_rgba(59,36,18,0.18)]"
-    >
-      <div
-        class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#8c5a2b] bg-gradient-to-r from-[#4a2c11] via-[#6b3e18] to-[#4a2c11] px-5 py-3.5 text-[#fef3c7]"
-      >
-        <div class="flex items-center gap-2.5">
-          <span
-            class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#fbbf24] bg-[#78350f] text-base shadow"
-            >🛡️</span
-          >
-          <div>
-            <h2 class="font-mono text-xs font-black uppercase tracking-wider text-[#fef08a] sm:text-sm">
-              OBELISK OF MARS · 6-AXIS GLADIATOR COMBAT RUNES
-            </h2>
-            <p class="text-[11px] text-[#fde68a]/85">
-              Base Stat Total: <strong class="text-white">565 / 600</strong> (Grand Champion Tier) — switch Gladiator Stances to inspect attribute allocations.
-            </p>
+          <!-- League Boss Roster Intel -->
+          <div class="pkm-win space-y-2" style="background:#fdf8f6;">
+            <div style="font-size:0.72rem;font-weight:900;color:#7f1d1d;">
+              LEAGUE GAUNTLET CHALLENGERS
+            </div>
+            <div id="arena-league-preview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;"></div>
           </div>
-        </div>
-
-        <div class="flex flex-wrap gap-1.5" id="stat-preset-buttons">
-          <button
-            type="button"
-            data-stat-mode="balanced"
-            class="stat-mode-btn rounded-lg border-2 border-[#fbbf24] bg-[#7f1d1d] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef08a]"
-          >
-            ⚔️ Balanced Myrmillo
-          </button>
-          <button
-            type="button"
-            data-stat-mode="ai"
-            class="stat-mode-btn rounded-lg border-2 border-[#b59264] bg-[#fdf8ed] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#451a03]"
-          >
-            🦅 Visionary Retiarius (AI)
-          </button>
-          <button
-            type="button"
-            data-stat-mode="fullstack"
-            class="stat-mode-btn rounded-lg border-2 border-[#b59264] bg-[#fdf8ed] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#451a03]"
-          >
-            🛡️ Praetorian Vanguard (Web/Sec)
-          </button>
-        </div>
+        </section>
       </div>
+    </div>
 
-      <div class="space-y-3 p-5" id="gladiator-runes-bars">
-        <!-- Populated by script -->
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--crimson" role="status" aria-live="polite">
+      <canvas width="24" height="24" data-item-icon="arena_crest" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+      <div id="arena-dialog-text">
+        <strong>Champion Mewtwo:</strong> Welcome to the Battle Colosseum! Conquer the League Gauntlet, select Legendary Raid Bosses, or climb the endless Battle Tower!
       </div>
-    </section>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
+    <footer class="pkm-footer-nav">
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="mewtwo-boss">Mewtwo</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lucario-coach">Lucario</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="referee-dan">Arbiter</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="battle-terminal">Armory</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="algorithm-dojo">Tower Gate</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="trophy-vault">Victors</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="stat-radar">Runes</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+        <a href="/dev" class="pkm-btn pkm-btn--sm pkm-btn--blue">Dojo</a>
+        <a href="/tower" class="pkm-btn pkm-btn--sm">Silph Spire</a>
+      </div>
+    </footer>
   </div>
 </TownLayout>
 
+<script define:vars={{ movesDb: MOVES_DB }}>
+  window.__ARENA_MOVES__ = movesDb;
+</script>
+
 <script>
-  interface GladiatorMove {
+  import { gameStore, type BagItemKey, type GameState } from '../game/store';
+  import { getTypeMultiplier, type PokemonMove } from '../game/pokemonRpgData';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { sfx } from '../game/sfx';
+
+  interface FoeMoveSpec {
     name: string;
-    weapon: string;
-    power: number;
     type: string;
-    heal?: number;
-    desc: string;
-    fxColor: string;
+    power: number;
   }
 
-  interface GladiatorFighter {
+  interface ArenaFoe {
+    id: string;
+    speciesId: string;
     name: string;
-    title: string;
-    classBadge: string;
-    avatar: string;
+    type: string;
+    color: string;
+    level: number;
     maxHp: number;
-    moves: GladiatorMove[];
+    moves: FoeMoveSpec[];
+    bpReward?: number;
+    moneyReward?: number;
+    xpReward?: number;
+    bonusHeartScale?: boolean;
+    weakHint?: string;
+    requiresUnlock?: boolean;
   }
 
-  const GLADIATOR_ROSTER: GladiatorFighter[] = [
+  type ArenaTab = 'battle' | 'raids' | 'shop' | 'victors';
+  type ArenaMode = 'league' | 'tower' | 'boss';
+
+  interface MedicineOption {
+    key: BagItemKey;
+    label: string;
+    heal: number; // 9999 for full restore, -1 for revive
+  }
+
+  const MEDICINE_OPTIONS: MedicineOption[] = [
+    { key: 'potion', label: 'Potion (+30 HP)', heal: 30 },
+    { key: 'oran_berry', label: 'Oran Berry (+25 HP)', heal: 25 },
+    { key: 'fresh_water', label: 'Fresh Water (+50 HP)', heal: 50 },
+    { key: 'soda_pop', label: 'Soda Pop (+60 HP)', heal: 60 },
+    { key: 'sitrus_berry', label: 'Sitrus Berry (+65 HP)', heal: 65 },
+    { key: 'super_potion', label: 'Super Potion (+70 HP)', heal: 70 },
+    { key: 'lemonade', label: 'Lemonade (+80 HP)', heal: 80 },
+    { key: 'hyper_potion', label: 'Hyper Potion (+150 HP)', heal: 150 },
+    { key: 'full_restore', label: 'Full Restore (MAX HP)', heal: 9999 },
+    { key: 'revive', label: 'Revive (50% Ally)', heal: -1 },
+  ];
+
+  const LEAGUE_ROSTER: ArenaFoe[] = [
     {
-      name: 'Charizard · Full-Stack Striker',
-      title: 'Ignis Myrmillo',
-      classBadge: 'IGNIS MYRMILLO',
-      avatar: '🔥',
-      maxHp: 420,
+      id: 'league-tyranitar',
+      speciesId: 'tyranitar',
+      name: 'Gladiator Tyranitar',
+      type: 'Rock',
+      color: '#4d7c0f',
+      level: 17,
+      maxHp: 122,
       moves: [
-        {
-          name: '🗡️ Gladius Flare Blitz (Next.js + Astro SSR)',
-          weapon: 'SUPER EFFECTIVE',
-          power: 135,
-          type: 'Fire/Blade',
-          desc: 'Zero-JS island architecture & sub-50ms edge rendering slash!',
-          fxColor: '#ef4444',
-        },
-        {
-          name: '🔱 Trident Blast Burn (Laravel 12 + MySQL)',
-          weapon: 'HEAVY PIERCE',
-          power: 125,
-          type: 'Fire/ Lance',
-          desc: 'High-throughput RESTful API & indexed relational query strike!',
-          fxColor: '#f97316',
-        },
-        {
-          name: '🦅 Winged Tailwind (TypeScript + Tailwind)',
-          weapon: 'AGILITY CRIT',
-          power: 110,
-          type: 'Aerial',
-          desc: 'Strict type-safe component system with 60FPS canvas precision!',
-          fxColor: '#eab308',
-        },
-        {
-          name: '🏺 Roost of Vulcan (CI/CD Auto-Heal)',
-          weapon: '+140 HP RESTORE',
-          power: 65,
-          heal: 140,
-          type: 'Recovery',
-          desc: 'Automated Docker rollback & health-check recovery (+140 HP)!',
-          fxColor: '#22c55e',
-        },
+        { name: 'Rock Slide', type: 'Rock', power: 24 },
+        { name: 'Crunch', type: 'Dark', power: 22 },
+      ],
+      weakHint: 'Weak to Water / Grass / Fighting / Steel',
+    },
+    {
+      id: 'league-garchomp',
+      speciesId: 'garchomp',
+      name: 'Mach Garchomp',
+      type: 'Dragon',
+      color: '#2563eb',
+      level: 21,
+      maxHp: 148,
+      moves: [
+        { name: 'Dragon Pulse', type: 'Dragon', power: 27 },
+        { name: 'Earthquake', type: 'Ground', power: 28 },
+      ],
+      weakHint: 'Weak to Dragon / Fairy / Ice',
+    },
+    {
+      id: 'league-mewtwo',
+      speciesId: 'mewtwo',
+      name: 'Champion Mewtwo',
+      type: 'Psychic',
+      color: '#9333ea',
+      level: 25,
+      maxHp: 185,
+      moves: [
+        { name: 'Psystrike', type: 'Psychic', power: 31 },
+        { name: 'Aura Sphere', type: 'Fighting', power: 26 },
+      ],
+      weakHint: 'Weak to Dark / Ghost / Bug',
+    },
+  ];
+
+  const TOWER_POOL: Array<Omit<ArenaFoe, 'id' | 'level' | 'maxHp'>> = [
+    {
+      speciesId: 'salamence',
+      name: 'Ace Salamence',
+      type: 'Dragon',
+      color: '#dc2626',
+      moves: [
+        { name: 'Dragon Breath', type: 'Dragon', power: 25 },
+        { name: 'Flamethrower', type: 'Fire', power: 24 },
       ],
     },
     {
-      name: 'Lucario · CyberSec Guardian',
-      title: 'Aura Dimachaerus',
-      classBadge: 'AURA DIMACHAERUS',
-      avatar: '🥊',
-      maxHp: 400,
+      speciesId: 'archaludon',
+      name: 'Aegis Archaludon',
+      type: 'Steel',
+      color: '#475569',
       moves: [
-        {
-          name: '🗡️ Dual-Blade Aura Sphere (HCIA Firewall)',
-          weapon: 'NEVER MISSES',
-          power: 130,
-          type: 'Aura/SecOps',
-          desc: 'Huawei HCIA-Security V4.0 zero-trust packet inspection!',
-          fxColor: '#38bdf8',
-        },
-        {
-          name: '⚡ Close Combat Blitz (IndoBERT + SVM NLP)',
-          weapon: 'CRITICAL AI',
-          power: 140,
-          type: 'Fighting/ML',
-          desc: '98.4% precision spam & threat classification strike!',
-          fxColor: '#2563eb',
-        },
-        {
-          name: '🛡️ Bullet Punch Counter (SQLi/XSS Shield)',
-          weapon: 'PRIORITY STRIKE',
-          power: 115,
-          type: 'Steel',
-          desc: 'Parameterized query & CSP header counter-attack!',
-          fxColor: '#64748b',
-        },
-        {
-          name: '🏺 Calm Mind Meditation (Aura Restore)',
-          weapon: '+135 HP RESTORE',
-          power: 70,
-          heal: 135,
-          type: 'Recovery',
-          desc: 'Restores 135 HP while reinforcing cryptographic barriers!',
-          fxColor: '#10b981',
-        },
+        { name: 'Iron Head', type: 'Steel', power: 26 },
+        { name: 'Dragon Pulse', type: 'Dragon', power: 24 },
       ],
     },
     {
-      name: 'Garchomp · Vision Secutor',
-      title: 'Draco Secutor',
-      classBadge: 'DRACO SECUTOR',
-      avatar: '🐉',
-      maxHp: 450,
+      speciesId: 'kyurem',
+      name: 'Frost Kyurem',
+      type: 'Water',
+      color: '#38bdf8',
       moves: [
-        {
-          name: '🔱 AeroScan YOLOv8 Earthquake (Edge CV)',
-          weapon: 'SUPREME DMG',
-          power: 145,
-          type: 'Dragon/CV',
-          desc: 'Real-time aerial object detection & TensorRT FP16 quantization!',
-          fxColor: '#d97706',
-        },
-        {
-          name: '🗡️ Outrage Scythe (OpenCV OMR Scanner)',
-          weapon: 'MULTI-SLASH',
-          power: 130,
-          type: 'Dragon',
-          desc: 'Automated perspective warp & contour grading at 100+ sheets/min!',
-          fxColor: '#dc2626',
-        },
-        {
-          name: '🪨 Stone Edge Barrage (Python + PyTorch)',
-          weapon: 'HIGH CRIT',
-          power: 120,
-          type: 'Rock/AI',
-          desc: 'Custom dataset augmentation & confusion-matrix precision!',
-          fxColor: '#b45309',
-        },
-        {
-          name: '🏺 Sand Veil Renewal (GPU Cache Heal)',
-          weapon: '+145 HP RESTORE',
-          power: 65,
-          heal: 145,
-          type: 'Recovery',
-          desc: 'Clears VRAM bottlenecks and restores 145 HP!',
-          fxColor: '#16a34a',
-        },
+        { name: 'Ice Beam', type: 'Water', power: 26 },
+        { name: 'Dragon Pulse', type: 'Dragon', power: 25 },
       ],
     },
     {
-      name: 'Dialga · Chronos Hoplomachus',
-      title: 'Chronos Titan',
-      classBadge: 'CHRONOS TITAN',
-      avatar: '⏳',
-      maxHp: 460,
+      speciesId: 'darkrai',
+      name: 'Shadow Darkrai',
+      type: 'Dark',
+      color: '#334155',
       moves: [
-        {
-          name: '⏳ Roar of Time (ESP32 + MQTT Telemetry)',
-          weapon: 'TEMPORAL BLAST',
-          power: 145,
-          type: 'Steel/IoT',
-          desc: 'Sub-millisecond robotic rover & sensor telemetry synchronization!',
-          fxColor: '#0284c7',
-        },
-        {
-          name: '🛡️ Flash Cannon Aegis (Redis + Queue Workers)',
-          weapon: 'CONCURRENCY',
-          power: 125,
-          type: 'Steel/Cloud',
-          desc: 'Atomic distributed locks & zero-drop job queue processing!',
-          fxColor: '#4f46e5',
-        },
-        {
-          name: '⚡ Chrono Bolt (PostGIS + Spatial Indexing)',
-          weapon: 'PRECISION',
-          power: 115,
-          type: 'Dragon',
-          desc: 'High-speed geospatial query execution across thousands of nodes!',
-          fxColor: '#ca8a04',
-        },
-        {
-          name: '🏺 Temporal Repair (Watchdog Auto-Heal)',
-          weapon: '+150 HP RESTORE',
-          power: 60,
-          heal: 150,
-          type: 'Recovery',
-          desc: 'Rewinds system state to healthy checkpoint (+150 HP)!',
-          fxColor: '#16a34a',
-        },
+        { name: 'Shadow Ball', type: 'Dark', power: 27 },
+        { name: 'Psychic', type: 'Psychic', power: 24 },
+      ],
+    },
+    {
+      speciesId: 'zekrom',
+      name: 'Storm Zekrom',
+      type: 'Electric',
+      color: '#eab308',
+      moves: [
+        { name: 'Thunderbolt', type: 'Electric', power: 27 },
+        { name: 'Dragon Claw', type: 'Dragon', power: 25 },
       ],
     },
   ];
 
-  const COLOSSEUM_TRIALS = [
+  const BOSS_POOL: ArenaFoe[] = [
     {
-      numeral: 'I',
-      domain: 'TRIAL I · EAGLE VISION (YOLOV8 & EDGE AI)',
-      question:
-        'During an AeroScan drone reconnaissance mission, YOLOv8 inference on an embedded Jetson edge device drops to 11 FPS. Which Gladiator optimization doubles throughput while keeping mAP@50 within 0.8%?',
-      options: [
-        'Export YOLOv8 to TensorRT FP16 engine with dynamic batching & CUDA NMS',
-        'Convert all video frames to uncompressed BMP over HTTP polling',
-        'Increase input resolution from 640×640 to 1920×1920 on CPU',
-        'Run training epochs live during each inference frame',
+      id: 'groudon',
+      speciesId: 'groudon',
+      name: 'Primal Groudon',
+      type: 'Fire',
+      color: '#dc2626',
+      level: 28,
+      maxHp: 215,
+      moves: [
+        { name: 'Precipice Earthquake', type: 'Ground', power: 33 },
+        { name: 'Solar Flamethrower', type: 'Fire', power: 30 },
       ],
-      correct: 0,
-      explanation:
-        'VICTORY! Exporting PyTorch weights to TensorRT FP16 fuses conv-BN-SiLU layers and halves memory bandwidth, boosting edge FPS by 2.4×–3× with negligible mAP loss.',
+      bpReward: 30,
+      moneyReward: 1200,
+      xpReward: 240,
+      weakHint: 'Weak to Water / Ground / Rock',
     },
     {
-      numeral: 'II',
-      domain: 'TRIAL II · PRAETORIAN SHIELD (HUAWEI HCIA-SECURITY)',
-      question:
-        'An attacker attempts to bypass the Colosseum gate using injected SQL payloads and stolen session tokens. Which layered defense policy stops both vectors immediately?',
-      options: [
-        'Parameterized prepared statements + HttpOnly/SameSite=Strict JWT cookies + WAF rate-limiting',
-        'Base64-encoding SQL queries in client-side localStorage',
-        'Disabling HTTPS TLS certificates to inspect plaintext headers',
-        'Opening port 3306 to public internet with a static password',
+      id: 'darkrai',
+      speciesId: 'darkrai',
+      name: 'Nightmare Darkrai',
+      type: 'Dark',
+      color: '#334155',
+      level: 30,
+      maxHp: 230,
+      moves: [
+        { name: 'Nightmare Pulse', type: 'Dark', power: 34 },
+        { name: 'Dream Eater', type: 'Psychic', power: 29 },
       ],
-      correct: 0,
-      explanation:
-        'VICTORY! Prepared statements separate query structure from data (eliminating SQLi), while HttpOnly/SameSite=Strict cookies + WAF rules block token theft and brute-force floods.',
+      bpReward: 34,
+      moneyReward: 1350,
+      xpReward: 270,
+      weakHint: 'Weak to Fighting / Fairy / Bug',
     },
     {
-      numeral: 'III',
-      domain: 'TRIAL III · CHARIOT VELOCITY (ASTRO + 2D CANVAS)',
-      question:
-        'To maintain a locked 60 FPS inside this 2D Colosseum while rendering reading panels alongside the game, how should the background tilemap and UI islands be architected?',
-      options: [
-        'Pre-render static stone/sand tiles onto an offscreen HTMLCanvasElement once, and blit only dynamic sprites each frame',
-        'Re-parse JSON and create 180 DOM <div> nodes on every requestAnimationFrame tick',
-        'Block the main thread with synchronous XMLHttpRequest calls every 16ms',
-        'Force full-page React hydration on all static typography paragraphs',
+      id: 'rayquaza',
+      speciesId: 'rayquaza',
+      name: 'Sky Rayquaza',
+      type: 'Dragon',
+      color: '#16a34a',
+      level: 34,
+      maxHp: 265,
+      moves: [
+        { name: 'Dragon Ascent', type: 'Dragon', power: 36 },
+        { name: 'Hyper Beam', type: 'Normal', power: 34 },
       ],
-      correct: 0,
-      explanation:
-        'VICTORY! Offscreen canvas caching turns hundreds of tile draw calls into a single GPU texture blit per frame, keeping frame times under 2ms.',
+      bpReward: 40,
+      moneyReward: 1550,
+      xpReward: 310,
+      weakHint: 'Weak to Dragon / Fairy',
     },
     {
-      numeral: 'IV',
-      domain: 'TRIAL IV · AQUEDUCT CONCURRENCY (LARAVEL & QUEUES)',
-      question:
-        'When 500 challengers submit tournament scores simultaneously, synchronous PDF certificate generation causes HTTP 504 timeouts. What is the clean architectural fix?',
-      options: [
-        'Dispatch PDF generation to asynchronous Redis/Laravel Queue workers and notify clients via status polling/WebSockets',
-        'Set PHP max_execution_time to 99999 seconds on the web server',
-        'Store binary PDF files inside browser cookies',
-        'Drop 80% of incoming requests randomly at the load balancer',
+      id: 'arceus',
+      speciesId: 'arceus',
+      name: 'Apex Arceus',
+      type: 'Psychic',
+      color: '#eab308',
+      level: 40,
+      maxHp: 320,
+      moves: [
+        { name: 'Cosmic Judgment', type: 'Psychic', power: 40 },
+        { name: 'Origin Hyper Beam', type: 'Normal', power: 38 },
       ],
-      correct: 0,
-      explanation:
-        'VICTORY! Offloading heavy I/O and rendering to background queue workers lets the HTTP endpoint respond in <30ms while workers process jobs reliably.',
-    },
-    {
-      numeral: 'V',
-      domain: 'TRIAL V · ORACLE SCROLLS (NLP & OMR VISION)',
-      question:
-        'In an automated Optical Mark Recognition (OMR) exam grading pipeline using OpenCV, tilted camera photos cause bubble misreads. Which step corrects the geometry before thresholding?',
-      options: [
-        'Detect the 4 corner fiducial contours and apply a 4-point perspective transform (homography warp)',
-        'Apply a 50×50 Gaussian blur until all bubbles merge together',
-        'Convert the image to 1-pixel height',
-        'Randomly rotate the image by 45 degrees',
-      ],
-      correct: 0,
-      explanation:
-        'VICTORY! Finding the sheet’s outer corner markers and applying cv2.getPerspectiveTransform + warpPerspective produces a flat, canonical top-down grid.',
-    },
-    {
-      numeral: 'VI',
-      domain: 'TRIAL VI · CENTURION TELEMETRY (ESP32 & IOT)',
-      question:
-        'An autonomous ESP32 reconnaissance rover operating over unstable field Wi-Fi needs lightweight, low-overhead pub/sub telemetry with automatic last-will disconnect alerts. Which protocol fits best?',
-      options: [
-        'MQTT with QoS 1 and Last Will & Testament (LWT) topic configured on the broker',
-        'Uncompressed SOAP XML overFTP polling every 100ms',
-        'SMTP email attachments for every joystick tick',
-        'Telnet broadcast on port 23 without framing',
-      ],
-      correct: 0,
-      explanation:
-        'VICTORY! MQTT uses a 2-byte fixed header, supports QoS delivery guarantees over lossy links, and natively broadcasts LWT state if the rover loses connection.',
+      bpReward: 55,
+      moneyReward: 2200,
+      xpReward: 420,
+      bonusHeartScale: true,
+      weakHint: 'Unlocked with Tactical Badge or 3 Boss Seals · Weak to Dark',
+      requiresUnlock: true,
     },
   ];
 
-  const TROPHY_DECREES: Record<string, { title: string; body: string }> = {
-    ideafest: {
-      title: '🥉 IMPERIAL DECREE I — IDEA FEST 3 NATIONAL BRONZE MEDALLION',
-      body: 'Conferred upon Muhammad Zulfan for national-level excellence in technological essay & innovation design at IDEA FEST 3. Demonstrated rigorous problem formulation, applied AI system architecture, and measurable societal impact.',
-    },
-    hcia: {
-      title: '🛡️ IMPERIAL DECREE II — HUAWEI HCIA-SECURITY V4.0 PRAETORIAN SEAL',
-      body: 'Official industry certification validating command over network security architecture, Next-Generation Firewalls (NGFW), IPS/antivirus policies, IPsec/SSL VPN cryptography, and incident response operations.',
-    },
-    gpa: {
-      title: '🎓 IMPERIAL DECREE III — ITENAS BANDUNG SENATE LAUREL (GPA 3.49 / 4.00)',
-      body: 'Bachelor of Computer Science (S.Kom.) in Informatics Engineering from Institut Teknologi Nasional (ITENAS) Bandung (2021–2025). Thesis & capstone research focused on real-time Computer Vision, machine learning, and full-stack platforms.',
-    },
-    lab: {
-      title: '👑 IMPERIAL DECREE IV — LANISTA OF SIX INFORMATICS LEGIONS',
-      body: 'Appointed 6 times as University Laboratory Assistant at ITENAS Bandung, instructing and evaluating practical cohorts in Basic Programming, Object-Oriented Programming, Database Systems, Multimedia, IoT, and Computer Networks.',
-    },
-  };
+  function escHtml(raw: string): string {
+    return String(raw)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
-  const RUNE_PRESETS: Record<
-    string,
-    { label: string; score: number; rune: string; desc: string }[]
-  > = {
-    balanced: [
-      {
-        label: '🦅 Eagle Vision (Computer Vision · YOLOv8 · OpenCV)',
-        score: 98,
-        rune: 'XCVIII',
-        desc: 'AeroScan drone detection, OMR automated grading, and IndoBERT/SVM pipelines.',
-      },
-      {
-        label: '🗡️ Gladius Strike (Full-Stack · Next.js · React · Astro)',
-        score: 96,
-        rune: 'XCVI',
-        desc: 'Interactive 2D canvas engines, TypeScript UI architecture, and responsive web apps.',
-      },
-      {
-        label: '🏛️ Aqueduct Might (Backend · Laravel · Node.js · SQL)',
-        score: 95,
-        rune: 'XCV',
-        desc: 'RESTful APIs, relational database design, authentication, and queue workers.',
-      },
-      {
-        label: '📜 Senate Wisdom (Algorithms · 6× Lab Mentor · 3.49 GPA)',
-        score: 94,
-        rune: 'XCIV',
-        desc: 'Strong foundations in OOP, data structures, relational algebra, and technical mentorship.',
-      },
-      {
-        label: '🛡️ Praetorian Aegis (Huawei HCIA-Security V4.0)',
-        score: 92,
-        rune: 'XCII',
-        desc: 'Enterprise firewall policies, VPN encryption, and web application hardening.',
-      },
-      {
-        label: '⚡ Chariot Telemetry (IoT · ESP32 · Robotics · Networks)',
-        score: 90,
-        rune: 'XC',
-        desc: 'Embedded C/C++ microcontrollers, sensor fusion, and MQTT real-time control.',
-      },
-    ],
-    ai: [
-      {
-        label: '🦅 Eagle Vision (Computer Vision · YOLOv8 · OpenCV)',
-        score: 99,
-        rune: 'XCIX',
-        desc: 'Maximum focus on real-time object detection, image processing, and model optimization.',
-      },
-      {
-        label: '📜 Senate Wisdom (ML Pipelines · NLP · Data Science)',
-        score: 97,
-        rune: 'XCVII',
-        desc: 'Feature engineering, TF-IDF + SVM, IndoBERT classification, and evaluation metrics.',
-      },
-      {
-        label: '⚡ Chariot Telemetry (Edge AI & IoT Sensor Fusion)',
-        score: 94,
-        rune: 'XCIV',
-        desc: 'Bridging aerial/rover hardware streams with real-time vision inference.',
-      },
-      {
-        label: '🗡️ Gladius Strike (Interactive AI Dashboards)',
-        score: 93,
-        rune: 'XCIII',
-        desc: 'Visualizing bounding boxes, confidence heatmaps, and live telemetry on the web.',
-      },
-      {
-        label: '🏛️ Aqueduct Might (Python FastAPI / Flask / Laravel)',
-        score: 92,
-        rune: 'XCII',
-        desc: 'Serving inference endpoints and storing structured detection logs.',
-      },
-      {
-        label: '🛡️ Praetorian Aegis (Adversarial & API Security)',
-        score: 90,
-        rune: 'XC',
-        desc: 'Securing model endpoints and telemetry pipelines.',
-      },
-    ],
-    fullstack: [
-      {
-        label: '🗡️ Gladius Strike (Full-Stack · Next.js · React · Astro)',
-        score: 98,
-        rune: 'XCVIII',
-        desc: 'Production-grade frontend systems, custom 2D game UIs, and Tailwind design systems.',
-      },
-      {
-        label: '🏛️ Aqueduct Might (Laravel 12 · MySQL · PostgreSQL)',
-        score: 97,
-        rune: 'XCVII',
-        desc: 'Scalable multi-role architectures, RBAC, and transactional integrity.',
-      },
-      {
-        label: '🛡️ Praetorian Aegis (Huawei HCIA-Security V4.0)',
-        score: 96,
-        rune: 'XCVI',
-        desc: 'OWASP hardening, firewall rules, JWT/session security, and zero-trust gateways.',
-      },
-      {
-        label: '🦅 Eagle Vision (Integrated AI & CV Microservices)',
-        score: 93,
-        rune: 'XCIII',
-        desc: 'Embedding computer vision and intelligent automation into web workflows.',
-      },
-      {
-        label: '📜 Senate Wisdom (Clean Architecture & Mentorship)',
-        score: 92,
-        rune: 'XCII',
-        desc: 'Maintainable TypeScript/PHP codebases backed by 6 semesters of lab teaching.',
-      },
-      {
-        label: '⚡ Chariot Telemetry (WebSockets & Real-Time Sync)',
-        score: 89,
-        rune: 'LXXXIX',
-        desc: 'Low-latency state synchronization across connected clients.',
-      },
-    ],
-  };
+  function hpFillClass(ratio: number): string {
+    if (ratio <= 0.25) return 'pkm-hp-fill is-low';
+    if (ratio <= 0.52) return 'pkm-hp-fill is-mid';
+    return 'pkm-hp-fill';
+  }
 
-  function initGladiatorArena() {
-    // Persistent Fame / Wins / Trials
-    let fame = Number(localStorage.getItem('arena:elo') || '1850');
-    let wins = Number(localStorage.getItem('arena:wins') || '0');
-    let solvedTrials: number[] = [];
-    try {
-      solvedTrials = JSON.parse(localStorage.getItem('arena:solved') || '[]');
-    } catch {
-      solvedTrials = [];
-    }
+  function getFrontierRank(s: GameState): { short: string; full: string } {
+    const hasBadge = s.badges.includes('tactical');
+    const wins = s.arenaWinsTotal || 0;
+    const bosses = s.defeatedRaidBosses?.length || 0;
+    if (hasBadge && (wins >= 15 || bosses >= 4)) return { short: 'FRONTIER', full: 'FRONTIER BRAIN' };
+    if (hasBadge || (s.arenaLeagueClears || 0) >= 1) return { short: 'CHAMPION', full: 'COLOSSEUM CHAMPION' };
+    if (wins >= 8 || s.arenaStreakBest >= 5) return { short: 'CENTURION', full: 'PRAETORIAN CENTURION' };
+    if (wins >= 3 || s.arenaStreakBest >= 2) return { short: 'GLADIATOR', full: 'ARENA GLADIATOR' };
+    return { short: 'NOVICE', full: 'FRONTIER NOVICE' };
+  }
 
-    // Combat state
-    let selectedFighterIdx = 0;
-    let playerHp = GLADIATOR_ROSTER[0].maxHp;
-    let playerMaxHp = GLADIATOR_ROSTER[0].maxHp;
-    let bossHp = 500;
-    const bossMaxHp = 500;
-    let boutTurn = 1;
-    let crowdFavor = 55;
-    let atkBuff = 1.0;
-    let shieldActive = false;
-    let usedPotion = false;
-    let usedWhetstone = false;
-    let usedShield = false;
-    let battleOver = false;
+  function initColosseum() {
+    const root = document.getElementById('colosseum-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
 
-    const eloValEl = document.getElementById('arena-elo-value');
-    const eloTierEl = document.getElementById('arena-elo-tier');
-    const recordLabelEl = document.getElementById('arena-record-label');
-    const badgeEl = document.getElementById('arena-frontier-badge');
+    const movesDb =
+      ((window as unknown as { __ARENA_MOVES__?: Record<string, PokemonMove> }).__ARENA_MOVES__) || {};
 
-    function updateFameUI() {
-      if (eloValEl) eloValEl.textContent = String(fame);
-      if (eloTierEl) {
-        eloTierEl.textContent =
-          fame >= 2000
-            ? 'CAESAR IMPERATOR'
-            : fame >= 1900
-              ? 'RUDIARIUS MASTER'
-              : 'PRIMUS PALUS';
+    const paintAllCanvases = (scope: ParentNode = root) => {
+      scope.querySelectorAll<HTMLCanvasElement>('[data-item-icon]').forEach((c) => {
+        const key = c.getAttribute('data-item-icon');
+        if (key) renderPokemonItemIcon(c, key);
+      });
+      scope.querySelectorAll<HTMLCanvasElement>('[data-pkm-species]').forEach((c) => {
+        const speciesId = c.getAttribute('data-pkm-species') || '';
+        if (!speciesId) return;
+        renderPokemonMiniSprite(c, {
+          speciesId,
+          name: c.getAttribute('data-pkm-name') || speciesId,
+          type: c.getAttribute('data-pkm-type') || 'Normal',
+          color: c.getAttribute('data-pkm-color') || '#b91c1c',
+          isShiny: c.getAttribute('data-pkm-shiny') === '1',
+        });
+      });
+    };
+    paintAllCanvases(root);
+
+    const rankPillEl = document.getElementById('arena-rank-pill');
+    const badgePillEl = document.getElementById('arena-badge-pill');
+    const streakBestEl = document.getElementById('arena-streak-best');
+    const bpValEl = document.getElementById('arena-bp-val');
+    const walletValEl = document.getElementById('arena-wallet-val');
+    const bpShopBadgeEl = document.getElementById('arena-bp-shop-badge');
+    const leagueTagEl = document.getElementById('arena-league-tag');
+    const bossCountPillEl = document.getElementById('arena-boss-count-pill');
+    const raidProgressPillEl = document.getElementById('arena-raid-progress-pill');
+    const bossListEl = document.getElementById('arena-boss-list');
+
+    const partyStripEl = document.getElementById('arena-party-strip');
+    const partyAliveEl = document.getElementById('arena-party-alive');
+    const bpPartyStripEl = document.getElementById('arena-bp-party-strip');
+    const bpTargetPillEl = document.getElementById('bp-target-pill');
+    const runePartyStripEl = document.getElementById('arena-rune-party-strip');
+
+    const battleBox = document.getElementById('arena-battle-box');
+    const modeBadgeEl = document.getElementById('arena-mode-badge');
+    const streakLiveEl = document.getElementById('arena-streak-live');
+    const bossPhasePillEl = document.getElementById('arena-boss-phase-pill');
+    const meCardEl = document.getElementById('arena-me-card');
+    const foeCardEl = document.getElementById('arena-foe-card');
+    const moveGridEl = document.getElementById('arena-move-grid');
+    const logEl = document.getElementById('arena-combat-log');
+    const medSelectEl = document.getElementById('arena-med-select') as HTMLSelectElement | null;
+    const potionBtn = document.getElementById('arena-btn-potion') as HTMLButtonElement | null;
+    const switchBtn = document.getElementById('arena-btn-switch') as HTMLButtonElement | null;
+    const forfeitBtn = document.getElementById('arena-btn-forfeit') as HTMLButtonElement | null;
+    const hofBtn = document.getElementById('arena-btn-hof') as HTMLButtonElement | null;
+    const dialogTextEl = document.getElementById('arena-dialog-text');
+    const leaguePreviewEl = document.getElementById('arena-league-preview');
+    const hofListEl = document.getElementById('arena-hof-list');
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-arena-tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-arena-pane]'));
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-arena-mode]'));
+
+    let activeMode: ArenaMode = 'league';
+    let inBattle = false;
+    let turnLocked = false;
+    let stage = 0;
+    let towerStreak = 0;
+    let currentFoe: ArenaFoe = LEAGUE_ROSTER[0];
+    let foeHp = currentFoe.maxHp;
+    let foeEnraged = false;
+    let bpTargetIdx = 0;
+    let runeInspectIdx = 0;
+    const pendingTimers: number[] = [];
+
+    const scheduleTimer = (fn: () => void, ms: number) => {
+      const id = window.setTimeout(fn, ms);
+      pendingTimers.push(id);
+      return id;
+    };
+
+    const clearAllTimers = () => {
+      while (pendingTimers.length > 0) {
+        const id = pendingTimers.pop();
+        if (id !== undefined) clearTimeout(id);
       }
-      if (recordLabelEl) {
-        recordLabelEl.textContent = `Victories: ${wins}W · Trials: ${solvedTrials.length}/6`;
-      }
-      if (badgeEl) {
-        if (wins >= 1 || solvedTrials.length >= 3) {
-          badgeEl.classList.remove('hidden');
-          badgeEl.classList.add('inline-flex');
-        }
-      }
-      localStorage.setItem('arena:elo', String(fame));
-      localStorage.setItem('arena:wins', String(wins));
-      localStorage.setItem('arena:solved', JSON.stringify(solvedTrials));
-    }
+    };
 
-    function emitCanvasShockwave(text: string, color: string) {
+    const shakeCard = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.style.transform = 'translateX(5px)';
+      scheduleTimer(() => {
+        el.style.transform = 'translateX(-4px)';
+        scheduleTimer(() => {
+          el.style.transform = '';
+        }, 70);
+      }, 70);
+    };
+
+    const sayDialog = (speaker: string, msg: string) => {
+      if (dialogTextEl) {
+        dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
+      }
+    };
+
+    const triggerArenaFx = (
+      text: string,
+      color = '#d97706',
+      kind: 'clash' | 'victory' | 'heal' | 'bp' | 'boss' | 'rune' = 'clash',
+      propId?: string
+    ) => {
+      window.dispatchEvent(new CustomEvent('town:arena-fx', { detail: { text, color, kind, propId } }));
+    };
+
+    const syncArenaCanvasVisual = (s: GameState) => {
       window.dispatchEvent(
-        new CustomEvent('town:arena-fx', {
-          detail: { text, color },
+        new CustomEvent('arena:sync-visual', {
+          detail: {
+            hasTacticalBadge: s.badges.includes('tactical'),
+            inBattle,
+            bestStreak: s.arenaStreakBest || 0,
+            activeMode,
+          },
         })
       );
-    }
+    };
 
-    function appendCombatLog(html: string) {
-      const logEl = document.getElementById('battle-combat-log');
-      if (!logEl) return;
-      const item = document.createElement('div');
-      item.innerHTML = html;
-      logEl.prepend(item);
-    }
+    const highlightStationForTab = (tabName: ArenaTab) => {
+      const map: Record<ArenaTab, string> = {
+        battle: 'mewtwo-boss',
+        raids: 'algorithm-dojo',
+        shop: 'referee-dan',
+        victors: 'trophy-vault',
+      };
+      window.dispatchEvent(new CustomEvent('arena:highlight-station', { detail: { propId: map[tabName] } }));
+    };
 
-    function updateBattleBars() {
-      const f = GLADIATOR_ROSTER[selectedFighterIdx];
-      const pName = document.getElementById('player-fighter-name');
-      const pBadge = document.getElementById('player-class-badge');
-      const pAvatar = document.getElementById('player-sprite-avatar');
-      const pHpText = document.getElementById('player-hp-text');
-      const pHpBar = document.getElementById('player-hp-bar');
-      const bHpText = document.getElementById('boss-hp-text');
-      const bHpBar = document.getElementById('boss-hp-bar');
-      const turnPill = document.getElementById('battle-turn-pill');
-      const favorBar = document.getElementById('crowd-favor-bar');
-      const favorText = document.getElementById('crowd-favor-text');
-      const pBuffTag = document.getElementById('player-buff-tag');
-
-      if (pName) pName.textContent = f.name;
-      if (pBadge) pBadge.textContent = f.classBadge;
-      if (pAvatar) pAvatar.textContent = f.avatar;
-      if (pHpText) pHpText.textContent = `${Math.max(0, playerHp)} / ${playerMaxHp}`;
-      if (pHpBar) {
-        const pct = Math.max(0, Math.min(100, (playerHp / playerMaxHp) * 100));
-        pHpBar.style.width = `${pct}%`;
-      }
-      if (bHpText) bHpText.textContent = `${Math.max(0, bossHp)} / ${bossMaxHp}`;
-      if (bHpBar) {
-        const pct = Math.max(0, Math.min(100, (bossHp / bossMaxHp) * 100));
-        bHpBar.style.width = `${pct}%`;
-      }
-      if (turnPill) turnPill.textContent = `BOUT TURN ${boutTurn}`;
-      if (favorBar) favorBar.style.width = `${crowdFavor}%`;
-      if (favorText) {
-        favorText.textContent =
-          crowdFavor >= 80
-            ? `${crowdFavor}% · 👍 MITTE! AVE!`
-            : crowdFavor >= 50
-              ? `${crowdFavor}% · ROARING! 🔥`
-              : `${crowdFavor}% · TENSE PIT`;
-      }
-      if (pBuffTag) {
-        const buffs: string[] = [];
-        if (atkBuff > 1) buffs.push('🔥 +35% Vulcan Blade');
-        if (shieldActive) buffs.push('🛡️ Testudo Shield (50% DR)');
-        pBuffTag.textContent =
-          buffs.length > 0 ? buffs.join(' · ') : '⚔️ Ready on the Colosseum Sand';
-      }
-
-      const potBtn = document.getElementById('item-potion-btn') as HTMLButtonElement | null;
-      const atkBtn = document.getElementById('item-xspatk-btn') as HTMLButtonElement | null;
-      const grdBtn = document.getElementById('item-guard-btn') as HTMLButtonElement | null;
-      const potCnt = document.getElementById('item-potion-count');
-      const atkCnt = document.getElementById('item-xspatk-count');
-      const grdCnt = document.getElementById('item-guard-count');
-
-      if (potBtn) potBtn.disabled = usedPotion || battleOver;
-      if (atkBtn) atkBtn.disabled = usedWhetstone || battleOver;
-      if (grdBtn) grdBtn.disabled = usedShield || battleOver;
-      if (potCnt) potCnt.textContent = usedPotion ? '0×' : '1×';
-      if (atkCnt) atkCnt.textContent = usedWhetstone ? '0×' : '1×';
-      if (grdCnt) grdCnt.textContent = usedShield ? '0×' : '1×';
-    }
-
-    function renderFighterMoves() {
-      const grid = document.getElementById('battle-moves-grid');
-      if (!grid) return;
-      const f = GLADIATOR_ROSTER[selectedFighterIdx];
-      grid.innerHTML = '';
-
-      f.moves.forEach((mv, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.disabled = battleOver;
-        btn.className =
-          'group flex flex-col justify-between rounded-xl border-2 border-[#8c5a2b] bg-gradient-to-b from-[#fffbeb] to-[#f2e2c4] p-3 text-left text-[#3b1d0a] shadow-[0_3px_0_#5c3a1b] transition hover:-translate-y-0.5 hover:border-[#991b1b] hover:from-[#fffbeb] hover:to-[#fde68a] active:translate-y-0 disabled:opacity-50';
-        btn.innerHTML = `
-          <div class="flex items-start justify-between gap-2 w-full">
-            <span class="font-mono text-xs font-black text-[#450a0a] group-hover:text-[#991b1b]">${mv.name}</span>
-            <span class="shrink-0 rounded border border-[#b45309] bg-[#fef3c7] px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#78350f]">${mv.weapon}</span>
-          </div>
-          <p class="mt-1 text-[11px] leading-snug text-[#5c3a1b]">${mv.desc}</p>
-          <div class="mt-2 flex items-center justify-between border-t border-[#d6be9c] pt-1.5 w-full font-mono text-[10px] font-bold text-[#78350f]">
-            <span>Discipline: ${mv.type}</span>
-            <span class="text-[#991b1b]">Power: ${mv.power}</span>
-          </div>
-        `;
-        btn.addEventListener('click', () => executeGladiatorTurn(idx));
-        grid.appendChild(btn);
+    const switchTab = (tabName: ArenaTab) => {
+      tabs.forEach((t) => {
+        const active = t.getAttribute('data-arena-tab') === tabName;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
       });
+      panes.forEach((p) => {
+        p.hidden = p.getAttribute('data-arena-pane') !== tabName;
+      });
+      highlightStationForTab(tabName);
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const name = (tab.getAttribute('data-arena-tab') as ArenaTab) || 'battle';
+        sfx.blip();
+        switchTab(name);
+        renderColosseum(gameStore.getState());
+      });
+    });
+
+    // Header chip quick jumps
+    document.getElementById('arena-rank-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('victors');
+      renderColosseum(gameStore.getState());
+    });
+    document.getElementById('arena-badge-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('battle');
+      renderColosseum(gameStore.getState());
+    });
+    document.getElementById('arena-bp-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('shop');
+      renderColosseum(gameStore.getState());
+    });
+    document.getElementById('arena-jump-raids')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('raids');
+      renderColosseum(gameStore.getState());
+    });
+
+    // Populate League Roster Preview in Tab 4
+    if (leaguePreviewEl) {
+      leaguePreviewEl.innerHTML = LEAGUE_ROSTER.map(
+        (foe, idx) => `
+        <div class="pkm-win" style="padding:6px 8px;display:flex;align-items:center;gap:7px;">
+          <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#fff;">
+            <canvas width="28" height="28" data-pkm-species="${escHtml(foe.speciesId)}" data-pkm-name="${escHtml(foe.name)}" data-pkm-type="${escHtml(foe.type)}" data-pkm-color="${escHtml(foe.color)}"></canvas>
+          </div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:0.68rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#${idx + 1} ${escHtml(foe.name)}</div>
+            <div style="display:flex;align-items:center;gap:4px;margin-top:2px;">
+              <span class="pkm-type pkm-type--${escHtml(foe.type.toLowerCase())}" style="min-width:46px;padding:1px 4px;font-size:0.56rem;">${escHtml(foe.type)}</span>
+              <span style="font-family:var(--font-mono,monospace);font-size:0.64rem;font-weight:800;color:#64748b;">Lv.${foe.level}</span>
+            </div>
+            <div style="font-size:0.56rem;color:#64748b;margin-top:2px;">${escHtml(foe.weakHint || '')}</div>
+          </div>
+        </div>
+      `
+      ).join('');
+      paintAllCanvases(leaguePreviewEl);
     }
 
-    function executeGladiatorTurn(moveIdx: number) {
-      if (battleOver) return;
-      const f = GLADIATOR_ROSTER[selectedFighterIdx];
-      const mv = f.moves[moveIdx];
+    const appendLog = (text: string, strongPrefix?: string) => {
+      if (!logEl) return;
+      const p = document.createElement('p');
+      p.style.margin = '0 0 3px';
+      p.innerHTML = strongPrefix
+        ? `<strong>${escHtml(strongPrefix)}</strong> ${escHtml(text)}`
+        : escHtml(text);
+      logEl.prepend(p);
+    };
 
-      const pAvatar = document.getElementById('player-sprite-avatar');
-      const bAvatar = document.getElementById('boss-sprite-avatar');
-      if (pAvatar) {
-        pAvatar.classList.add('scale-110');
-        setTimeout(() => pAvatar.classList.remove('scale-110'), 220);
-      }
+    const spawnTowerFoe = (streakNum: number): ArenaFoe => {
+      const tpl = TOWER_POOL[streakNum % TOWER_POOL.length];
+      const lv = 14 + streakNum * 3;
+      return {
+        id: `tower-${streakNum}-${tpl.speciesId}`,
+        speciesId: tpl.speciesId,
+        name: tpl.name,
+        type: tpl.type,
+        color: tpl.color,
+        level: lv,
+        maxHp: 88 + lv * 5,
+        moves: tpl.moves,
+      };
+    };
 
-      const variance = 0.92 + Math.random() * 0.16;
-      const dmg = Math.round(mv.power * atkBuff * variance);
-      bossHp = Math.max(0, bossHp - dmg);
+    const isArceusUnlocked = (s: GameState): boolean => {
+      if (s.badges.includes('tactical')) return true;
+      const baseSlain = ['groudon', 'darkrai', 'rayquaza'].filter((id) =>
+        (s.defeatedRaidBosses || []).includes(id)
+      ).length;
+      return baseSlain >= 3;
+    };
 
-      if (mv.heal) {
-        playerHp = Math.min(playerMaxHp, playerHp + mv.heal);
-        appendCombatLog(
-          `🏺 <strong>${f.name}</strong> invoked <strong>${mv.name}</strong> — restored <strong class="text-green-800">+${mv.heal} HP</strong> and dealt <strong>${dmg} DMG</strong>!`
+    const startModeBattle = (mode: ArenaMode, bossId?: string) => {
+      const gs = gameStore.getState();
+      if (gs.party.length === 0) {
+        sfx.bump();
+        sayDialog(
+          'Legatus Arbiter',
+          'You have no Pokémon in your Party! Visit Professor Zulfan at /lab to choose your Starter before entering the Colosseum.'
         );
-      } else {
-        appendCombatLog(
-          `⚔️ <strong>${f.name}</strong> unleashed <strong>${mv.name}</strong> for <strong class="text-[#991b1b]">${dmg} DMG</strong>!`
-        );
+        return;
       }
-
-      crowdFavor = Math.min(100, crowdFavor + 8);
-      emitCanvasShockwave(`${f.title.toUpperCase()} -${dmg} HP! ⚔️`, mv.fxColor);
-
-      if (bossHp <= 0) {
-        battleOver = true;
-        wins += 1;
-        fame += 45;
-        crowdFavor = 100;
-        updateBattleBars();
-        updateFameUI();
-        renderFighterMoves();
-        emitCanvasShockwave('AVE VICTOR! MEWTWO DEFEATED! 👑', '#fbbf24');
-        appendCombatLog(
-          `👑 <strong>VICTORIA GLADIATORIA!</strong> Emperor's Champion Mewtwo kneels on the sand! The Colosseum crowd roars <em>"AVE VICTOR!"</em> (<strong>+45 Fame</strong> & <strong>Corona Aurea</strong> unlocked!)`
+      if (gs.party.every((p) => p.hp <= 0)) {
+        sfx.bump();
+        sayDialog(
+          'Lanista Lucario',
+          'Your entire Party has 0 HP! Talk to Lanista Lucario on the west plinth or visit Poké Center (/reception) to restore HP first.'
         );
         return;
       }
 
-      // Boss counterattack
-      const bossMoves = [
-        { name: '🔮 Imperial Psystrike Barrage', dmg: 95 },
-        { name: '⚡ Colosseum Aura Tempest', dmg: 85 },
-        { name: '🛡️ Telekinetic Gladius Slash', dmg: 90 },
-      ];
-      const bm = bossMoves[boutTurn % bossMoves.length];
-      let incoming = Math.round(bm.dmg * (0.9 + Math.random() * 0.2));
-      if (shieldActive) {
-        incoming = Math.round(incoming * 0.5);
-        shieldActive = false;
-      }
-      playerHp = Math.max(0, playerHp - incoming);
-
-      if (bAvatar) {
-        bAvatar.classList.add('scale-110');
-        setTimeout(() => bAvatar.classList.remove('scale-110'), 220);
+      // If current Lead is fainted, auto-promote first healthy party member cleanly
+      if (gs.party[0].hp <= 0) {
+        const firstHealthy = gs.party.findIndex((p) => p.hp > 0);
+        if (firstHealthy > 0) gameStore.setLeadPartyMember(firstHealthy);
       }
 
-      appendCombatLog(
-        `🔮 <strong>Champion Mewtwo</strong> countered with <strong>${bm.name}</strong> (-${incoming} HP)!`
+      let selectedFoe: ArenaFoe;
+      if (mode === 'league') {
+        selectedFoe = LEAGUE_ROSTER[0];
+      } else if (mode === 'tower') {
+        selectedFoe = spawnTowerFoe(0);
+      } else {
+        const picked = bossId
+          ? BOSS_POOL.find((b) => b.id === bossId) || BOSS_POOL[0]
+          : BOSS_POOL[0];
+        if (picked.requiresUnlock && !isArceusUnlocked(gs)) {
+          sfx.bump();
+          sayDialog(
+            'Raid Herald',
+            'Apex Arceus is sealed! Earn the Tactical Badge or defeat Groudon, Darkrai, & Rayquaza first.'
+          );
+          return;
+        }
+        selectedFoe = picked;
+      }
+
+      clearAllTimers();
+      activeMode = mode;
+      inBattle = true;
+      turnLocked = false;
+      stage = 0;
+      towerStreak = 0;
+      currentFoe = selectedFoe;
+      foeHp = currentFoe.maxHp;
+      foeEnraged = false;
+      if (hofBtn) hofBtn.hidden = true;
+
+      switchTab('battle');
+      if (battleBox) battleBox.hidden = false;
+      if (logEl) logEl.innerHTML = '';
+      sfx.confirm();
+      triggerArenaFx(
+        `${currentFoe.name.toUpperCase()} ENTERED!`,
+        mode === 'boss' ? '#a855f7' : mode === 'tower' ? '#38bdf8' : '#b91c1c',
+        mode === 'boss' ? 'boss' : 'clash'
       );
+      appendLog(`vs ${currentFoe.name} (Lv.${currentFoe.level} · ${currentFoe.type})!`, '[START]');
+      sayDialog(
+        currentFoe.name,
+        `Lv.${currentFoe.level} (${currentFoe.type}) enters the Colosseum sand! Use STAB moves & Type advantages to prevail!`
+      );
+      renderColosseum(gameStore.getState());
+    };
 
-      if (playerHp <= 0) {
-        battleOver = true;
-        appendCombatLog(
-          `🛡️ Your Gladiator fought bravely to the last breath! Click <strong>"↺ New Bout"</strong> to re-enter the sand pit!`
+    const enemyCounter = () => {
+      if (!inBattle) return;
+      const gs = gameStore.getState();
+      const lead = gs.party[0];
+      if (!lead) {
+        inBattle = false;
+        turnLocked = false;
+        renderColosseum(gs);
+        return;
+      }
+
+      // Boss Raid / Champion Enrage phase below 45% HP
+      if ((activeMode === 'boss' || currentFoe.id === 'league-mewtwo') && !foeEnraged && foeHp <= Math.round(currentFoe.maxHp * 0.45)) {
+        foeEnraged = true;
+        appendLog(`${currentFoe.name}'s Colosseum Aura surged (+18% ATK)!`, '[PHASE 2]');
+        triggerArenaFx(`${currentFoe.name.toUpperCase()} ENRAGED!`, '#ef4444', 'boss');
+      }
+
+      // Smart 2-move selection: 65% chance to pick better type matchup against player Lead
+      const moves = currentFoe.moves;
+      let chosen = moves[0];
+      if (moves.length > 1) {
+        const m0 = getTypeMultiplier(moves[0].type, lead.type);
+        const m1 = getTypeMultiplier(moves[1].type, lead.type);
+        if (Math.random() < 0.65) {
+          chosen = m1 > m0 ? moves[1] : moves[0];
+        } else {
+          chosen = moves[Math.floor(Math.random() * moves.length)];
+        }
+      }
+
+      const foeMult = getTypeMultiplier(chosen.type, lead.type);
+      const foeStab = chosen.type.toLowerCase() === currentFoe.type.toLowerCase() ? 1.15 : 1;
+      const rageMult = foeEnraged ? 1.18 : 1;
+      const rawDmg = (chosen.power * 0.52 + currentFoe.level * 0.92) * foeMult * foeStab * rageMult * (0.88 + Math.random() * 0.24);
+      const dmg = Math.max(6, Math.round(rawDmg));
+      const rem = gameStore.damagePartyMember(0, dmg);
+
+      sfx.bump();
+      shakeCard(meCardEl);
+      const effNote = foeMult >= 1.5 ? ' Super Effective!' : foeMult <= 0.7 ? ' Resisted!' : '';
+      appendLog(`${currentFoe.name} used ${chosen.name} (-${dmg} HP)!${effNote}`, '[FOE]');
+
+      if (rem <= 0) {
+        appendLog(`${lead.nickname || lead.name} fainted!`, '[KO]');
+        const updatedParty = gameStore.getState().party;
+        const nextAlive = updatedParty.findIndex((p) => p.hp > 0);
+        if (nextAlive === -1) {
+          inBattle = false;
+          turnLocked = false;
+          // Stabilize Lead at 1 HP cleanly (no free 100% auto-heal exploit!)
+          gameStore.healPartyMember(0, 1);
+          appendLog('All Party partners fell! Lead stabilized at 1 HP — heal with Lanista Lucario or Poké Center (/reception).', '[DEFEAT]');
+          sayDialog(
+            'Legatus Arbiter',
+            'Your Party was defeated! Your Lead was stabilized at 1 HP — visit Lanista Lucario or Poké Center (/reception) before your next bout.'
+          );
+        } else {
+          gameStore.setLeadPartyMember(nextAlive);
+          const nextLead = gameStore.getState().party[0];
+          appendLog(`Go, ${nextLead.nickname || nextLead.name}!`, '[SWITCH]');
+          turnLocked = false;
+        }
+      } else {
+        turnLocked = false;
+      }
+      renderColosseum(gameStore.getState());
+    };
+
+    const scheduleEnemyCounter = () => {
+      turnLocked = true;
+      renderColosseum(gameStore.getState());
+      scheduleTimer(() => {
+        enemyCounter();
+      }, 240);
+    };
+
+    const handleFoeDefeated = () => {
+      if (activeMode === 'league') {
+        if (stage < LEAGUE_ROSTER.length - 1) {
+          stage += 1;
+          currentFoe = LEAGUE_ROSTER[stage];
+          foeHp = currentFoe.maxHp;
+          foeEnraged = false;
+          turnLocked = false;
+          sfx.confirm();
+          triggerArenaFx(`ROUND ${stage + 1}: ${currentFoe.name.toUpperCase()}`, '#f59e0b', 'clash');
+          appendLog(`Next challenger: ${currentFoe.name} (Lv.${currentFoe.level} · ${currentFoe.type})!`, `[ROUND ${stage + 1}]`);
+          sayDialog('Legatus Arbiter', `Round ${stage} cleared! Next up: ${currentFoe.name} (Lv.${currentFoe.level})!`);
+          renderColosseum(gameStore.getState());
+          return;
+        }
+
+        inBattle = false;
+        turnLocked = false;
+        const gsBefore = gameStore.getState();
+        const isFirstClear = !gsBefore.badges.includes('tactical');
+        gameStore.unlockBadge('tactical');
+        gameStore.addStamp('battle');
+        gameStore.recordArenaWin({ leagueClear: true });
+
+        const moneyReward = isFirstClear ? 1500 : 800;
+        const bpReward = isFirstClear ? 25 : 18;
+        const xpReward = isFirstClear ? 200 : 160;
+        gameStore.addMoney(moneyReward);
+        gameStore.addBp(bpReward);
+        const xpRes = gameStore.awardXpToLead(xpReward);
+
+        if (isFirstClear) {
+          gameStore.recordHallOfFame();
+        }
+        sfx.catchSuccess();
+        if (hofBtn) hofBtn.hidden = false;
+        triggerArenaFx(isFirstClear ? 'NEW COLOSSEUM CHAMPION!' : 'TITLE DEFENDED!', '#fde047', 'victory');
+        appendLog(
+          isFirstClear
+            ? `Tactical Badge earned & Team inducted into Hall of Fame! +₽${moneyReward}, +${bpReward} BP, +${xpReward} XP${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}!`
+            : `Title Defense victory! +₽${moneyReward}, +${bpReward} BP, +${xpReward} XP${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}!`,
+          '[CHAMPION]'
         );
+        sayDialog(
+          'Champion Mewtwo',
+          isFirstClear
+            ? `Extraordinary tactical mastery! You earned the Tactical Badge, Hall of Fame induction, +₽${moneyReward}, & +${bpReward} BP!`
+            : `A worthy Title Defense! Collected +₽${moneyReward} & +${bpReward} BP — view your Hall of Fame plaque anytime!`
+        );
+        renderColosseum(gameStore.getState());
+        return;
       }
 
-      boutTurn += 1;
-      updateBattleBars();
-      renderFighterMoves();
-    }
+      if (activeMode === 'tower') {
+        towerStreak += 1;
+        gameStore.recordArenaStreak(towerStreak);
+        gameStore.recordArenaWin();
+        const isMilestone = towerStreak % 3 === 0;
+        const bpGain = isMilestone ? 25 : 15;
+        gameStore.addBp(bpGain);
+        gameStore.addMoney(350);
+        if (isMilestone) gameStore.addBagItem('heart_scale', 1);
+        gameStore.awardXpToLead(80);
 
-    function resetBout(newFighterIdx?: number) {
-      if (typeof newFighterIdx === 'number') {
-        selectedFighterIdx = newFighterIdx;
+        sfx.catchSuccess();
+        currentFoe = spawnTowerFoe(towerStreak);
+        foeHp = currentFoe.maxHp;
+        foeEnraged = false;
+        turnLocked = false;
+        triggerArenaFx(
+          isMilestone ? `STREAK #${towerStreak} MILESTONE! +25 BP` : `TOWER STREAK #${towerStreak}! +15 BP`,
+          '#38bdf8',
+          'victory'
+        );
+        appendLog(
+          `Streak #${towerStreak}! +${bpGain} BP, +₽350${isMilestone ? ', +1 Heart Scale' : ''}! Next: ${currentFoe.name} (Lv.${currentFoe.level})!`,
+          '[TOWER]'
+        );
+        sayDialog(
+          'Tower Arbiter',
+          `Streak #${towerStreak} secured (+${bpGain} BP${isMilestone ? ' + Heart Scale Bonus!' : ''})! Facing ${currentFoe.name} (Lv.${currentFoe.level}) next!`
+        );
+        renderColosseum(gameStore.getState());
+        return;
       }
-      const f = GLADIATOR_ROSTER[selectedFighterIdx];
-      playerMaxHp = f.maxHp;
-      playerHp = f.maxHp;
-      bossHp = bossMaxHp;
-      boutTurn = 1;
-      crowdFavor = 55;
-      atkBuff = 1.0;
-      shieldActive = false;
-      usedPotion = false;
-      usedWhetstone = false;
-      usedShield = false;
-      battleOver = false;
 
-      // Update Roster Tab styles
-      document.querySelectorAll('.fighter-tab').forEach((btn, idx) => {
-        if (idx === selectedFighterIdx) {
-          btn.className =
-            'fighter-tab active flex items-center gap-2 rounded-xl border-2 border-[#991b1b] bg-gradient-to-b from-[#7f1d1d] to-[#450a0a] p-2 text-left text-[#fef3c7] shadow-[0_3px_0_#2e0909] transition';
-        } else {
-          btn.className =
-            'fighter-tab flex items-center gap-2 rounded-xl border-2 border-[#b59264] bg-[#fdf8ed] p-2 text-left text-[#451a03] shadow-[0_2px_0_#8c5a2b] transition hover:border-[#78350f] hover:bg-[#fef3c7]';
-        }
-      });
-
-      updateBattleBars();
-      renderFighterMoves();
-      appendCombatLog(
-        `📯 <strong>${f.name}</strong> (${f.title}) steps onto the Colosseum sand! Crowd favor rises!`
+      // Legendary Boss Raid Clear
+      inBattle = false;
+      turnLocked = false;
+      const bpGain = currentFoe.bpReward || 30;
+      const moneyGain = currentFoe.moneyReward || 1200;
+      const xpGain = currentFoe.xpReward || 240;
+      gameStore.recordArenaWin({ raidBossId: currentFoe.id });
+      gameStore.addBp(bpGain);
+      gameStore.addMoney(moneyGain);
+      if (currentFoe.bonusHeartScale) gameStore.addBagItem('heart_scale', 1);
+      const xpRes = gameStore.awardXpToLead(xpGain);
+      sfx.catchSuccess();
+      triggerArenaFx(`${currentFoe.name.toUpperCase()} SLAIN!`, '#a855f7', 'victory');
+      appendLog(
+        `${currentFoe.name} conquered! +${bpGain} BP, +₽${moneyGain}, +${xpGain} XP${currentFoe.bonusHeartScale ? ', +1 Heart Scale' : ''}${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}!`,
+        '[RAID CLEAR]'
       );
-      emitCanvasShockwave(`${f.title.toUpperCase()} ENTERS! ⚔️`, '#d97706');
-    }
-
-    // Bind Roster Tabs
-    document.querySelectorAll('.fighter-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number((btn as HTMLElement).dataset.fighterIdx || '0');
-        resetBout(idx);
-      });
-    });
-
-    // Bind Reset Button
-    document.getElementById('btn-battle-reset')?.addEventListener('click', () => {
-      resetBout(selectedFighterIdx);
-    });
-
-    // Bind 3 Imperial Blessings
-    document.getElementById('item-potion-btn')?.addEventListener('click', () => {
-      if (usedPotion || battleOver) return;
-      usedPotion = true;
-      const healAmt = Math.round(playerMaxHp * 0.65);
-      playerHp = Math.min(playerMaxHp, playerHp + healAmt);
-      appendCombatLog(
-        `🏺 <strong>Imperial Blessing:</strong> Drank <strong>Ambrosia Nectar</strong> (+${healAmt} HP restored)!`
+      sayDialog(
+        'Raid Herald',
+        `Legendary ${currentFoe.name} conquered! Seal engraved in Hall of Victors (+${bpGain} BP & +₽${moneyGain})!`
       );
-      emitCanvasShockwave('AMBROSIA NECTAR +65% HP! 🏺', '#22c55e');
-      updateBattleBars();
-    });
+      renderColosseum(gameStore.getState());
+    };
 
-    document.getElementById('item-xspatk-btn')?.addEventListener('click', () => {
-      if (usedWhetstone || battleOver) return;
-      usedWhetstone = true;
-      atkBuff = 1.35;
-      appendCombatLog(
-        `🔥 <strong>Imperial Blessing:</strong> Honed blade on <strong>Vulcan's Whetstone</strong> (+35% Strike Power)!`
+    const executeTurn = (moveId: string) => {
+      if (!inBattle || turnLocked) return;
+      const gs = gameStore.getState();
+      const lead = gs.party[0];
+      if (!lead || lead.hp <= 0) return;
+
+      const mv = movesDb[moveId] || movesDb.tackle;
+      const leadName = lead.nickname || lead.name;
+
+      // Accuracy Check
+      if (mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
+        sfx.blip();
+        appendLog(`${leadName} used ${mv.name}, but the attack missed!`, '[MISS]');
+        scheduleEnemyCounter();
+        return;
+      }
+
+      // Pure Status / Heal Move (power === 0)
+      if (mv.effect === 'heal' && mv.power <= 0) {
+        const heal = Math.max(20, Math.round(lead.maxHp * 0.38));
+        gameStore.healPartyMember(0, heal);
+        sfx.heal();
+        appendLog(`${leadName} used ${mv.name} (+${heal} HP)!`, '[HEAL]');
+        scheduleEnemyCounter();
+        return;
+      }
+
+      // Offensive Attack (including Giga Drain: power > 0 && effect === 'heal'!)
+      const mult = getTypeMultiplier(mv.type, currentFoe.type);
+      const stab = mv.type.toLowerCase() === lead.type.toLowerCase() ? 1.25 : 1;
+      const evAtk = 1 + (lead.evBonus?.atk || 0) * 0.015;
+      const critChance = 0.08 + (lead.evBonus?.crit || 0) * 0.01;
+      const isCrit = Math.random() < critChance;
+      const variance = 0.92 + Math.random() * 0.16;
+      const dmg = Math.max(
+        8,
+        Math.round((mv.power * 0.58 + lead.level * 1.65) * mult * stab * evAtk * (isCrit ? 1.45 : 1) * variance)
       );
-      emitCanvasShockwave('VULCAN WHETSTONE +35% ATK! 🔥', '#f59e0b');
-      updateBattleBars();
-    });
 
-    document.getElementById('item-guard-btn')?.addEventListener('click', () => {
-      if (usedShield || battleOver) return;
-      usedShield = true;
-      shieldActive = true;
-      appendCombatLog(
-        `🛡️ <strong>Imperial Blessing:</strong> Raised <strong>Roman Testudo Wall</strong> (Next incoming strike halved)!`
-      );
-      emitCanvasShockwave('ROMAN TESTUDO SHIELD UP! 🛡️', '#38bdf8');
-      updateBattleBars();
-    });
+      foeHp = Math.max(0, foeHp - dmg);
+      sfx.select();
+      shakeCard(foeCardEl);
 
-    // ===================================================================
-    // SIX TRIALS OF ROME (PORTA BESTIARIORUM GAUNTLET)
-    // ===================================================================
-    let currentTrialIdx = 0;
+      let extraNote = '';
+      if (stab > 1) extraNote += ' [STAB]';
+      if (isCrit) extraNote += ' CRIT!';
+      if (mult >= 1.5) extraNote += ' Super Effective!';
+      else if (mult <= 0.7) extraNote += ' Resisted...';
 
-    function renderGauntletStage() {
-      const trial = COLOSSEUM_TRIALS[currentTrialIdx];
-      const pillsWrap = document.getElementById('gauntlet-stage-pills');
-      const progressPill = document.getElementById('gauntlet-progress-pill');
-      const domainTag = document.getElementById('gauntlet-domain-tag');
-      const qTitle = document.getElementById('gauntlet-question-title');
-      const optList = document.getElementById('gauntlet-options-list');
-      const fbBox = document.getElementById('gauntlet-feedback-box');
-
-      if (progressPill) {
-        progressPill.textContent = `TRIAL ${trial.numeral} / VI · ${solvedTrials.length} SOLVED`;
-      }
-      if (domainTag) domainTag.textContent = trial.domain;
-      if (qTitle) qTitle.textContent = trial.question;
-      if (fbBox) {
-        fbBox.classList.add('hidden');
-        fbBox.innerHTML = '';
+      // Giga Drain life-steal heal (45% of damage dealt)
+      if (mv.effect === 'heal' && mv.power > 0) {
+        const drainHeal = Math.max(8, Math.round(dmg * 0.45));
+        gameStore.healPartyMember(0, drainHeal);
+        extraNote += ` (+${drainHeal} HP drained!)`;
       }
 
-      if (pillsWrap) {
-        pillsWrap.innerHTML = '';
-        COLOSSEUM_TRIALS.forEach((t, idx) => {
-          const isSolved = solvedTrials.includes(idx);
-          const isCurrent = idx === currentTrialIdx;
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = isCurrent
-            ? 'rounded-lg border-2 border-[#991b1b] bg-[#7f1d1d] px-3 py-1 font-mono text-xs font-black text-[#fef08a] shadow-sm'
-            : isSolved
-              ? 'rounded-lg border-2 border-[#15803d] bg-[#dcfce7] px-3 py-1 font-mono text-xs font-black text-[#14532d]'
-              : 'rounded-lg border-2 border-[#b59264] bg-[#fdf8ed] px-3 py-1 font-mono text-xs font-bold text-[#5c3a1b] hover:bg-[#f2e2c4]';
-          b.textContent = `${isSolved ? '✓ ' : ''}Tabula ${t.numeral}`;
-          b.addEventListener('click', () => {
-            currentTrialIdx = idx;
-            renderGauntletStage();
-          });
-          pillsWrap.appendChild(b);
-        });
+      appendLog(`${leadName} used ${mv.name} (-${dmg} HP)!${extraNote}`, '[HIT]');
+
+      if (foeHp <= 0) {
+        handleFoeDefeated();
+        return;
       }
 
-      if (optList) {
-        optList.innerHTML = '';
-        trial.options.forEach((optText, oIdx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className =
-            'flex items-center gap-3 rounded-xl border-2 border-[#b59264] bg-[#fffbeb] px-3.5 py-2.5 text-left text-xs font-bold text-[#3b1d0a] shadow-sm transition hover:border-[#7f1d1d] hover:bg-[#fef3c7]';
-          const romanLetter = ['A', 'B', 'C', 'D'][oIdx];
-          btn.innerHTML = `
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#8c5a2b] bg-[#f2e2c4] font-mono text-[11px] font-black text-[#451a03]">${romanLetter}</span>
-            <span>${optText}</span>
-          `;
-          btn.addEventListener('click', () => {
-            if (!fbBox) return;
-            fbBox.classList.remove('hidden');
-            if (oIdx === trial.correct) {
-              btn.className =
-                'flex items-center gap-3 rounded-xl border-2 border-[#15803d] bg-[#dcfce7] px-3.5 py-2.5 text-left text-xs font-black text-[#14532d]';
-              if (!solvedTrials.includes(currentTrialIdx)) {
-                solvedTrials.push(currentTrialIdx);
-                fame += 25;
-                updateFameUI();
-                emitCanvasShockwave(`TRIAL ${trial.numeral} CONQUERED! +25 FAME 🦁`, '#fbbf24');
-              }
-              fbBox.innerHTML = `<strong class="text-green-800">🏛️ SENATE VERDICT — TRIUMPH!</strong> ${trial.explanation}`;
-              renderGauntletStage();
-              fbBox.classList.remove('hidden');
-              fbBox.innerHTML = `<strong class="text-green-800">🏛️ SENATE VERDICT — TRIUMPH!</strong> ${trial.explanation}`;
-            } else {
-              btn.className =
-                'flex items-center gap-3 rounded-xl border-2 border-[#b91c1c] bg-[#fee2e2] px-3.5 py-2.5 text-left text-xs font-bold text-[#7f1d1d]';
-              fbBox.innerHTML = `<strong class="text-[#991b1b]">⚔️ PARRIED BY THE GUARDIAN!</strong> Re-examine the architecture constraints and strike another option.`;
-            }
-          });
-          optList.appendChild(btn);
-        });
+      // Calm / Stun Effect (28% chance to skip foe counterattack)
+      if (mv.effect === 'calm' && Math.random() < 0.28) {
+        appendLog(`${currentFoe.name} was rattled by ${mv.name} and lost its turn!`, '[STUN]');
+        renderColosseum(gameStore.getState());
+        return;
       }
-    }
 
-    document.getElementById('btn-gauntlet-prev')?.addEventListener('click', () => {
-      currentTrialIdx = (currentTrialIdx - 1 + COLOSSEUM_TRIALS.length) % COLOSSEUM_TRIALS.length;
-      renderGauntletStage();
-    });
-    document.getElementById('btn-gauntlet-next')?.addEventListener('click', () => {
-      currentTrialIdx = (currentTrialIdx + 1) % COLOSSEUM_TRIALS.length;
-      renderGauntletStage();
-    });
+      scheduleEnemyCounter();
+    };
 
-    // ===================================================================
-    // HALL OF VICTORS DECREE INSPECTOR
-    // ===================================================================
-    const decreeModal = document.getElementById('trophy-decree-modal');
-    const decreeTitle = document.getElementById('trophy-decree-title');
-    const decreeBody = document.getElementById('trophy-decree-body');
+    const renderBossRaidsList = (s: GameState) => {
+      if (!bossListEl) return;
+      const slainSet = new Set(s.defeatedRaidBosses || []);
+      const arceusOpen = isArceusUnlocked(s);
+      if (bossCountPillEl) bossCountPillEl.textContent = `${slainSet.size}/4 SLAIN`;
+      if (raidProgressPillEl) raidProgressPillEl.textContent = `${slainSet.size}/4 SEALS`;
 
-    document.querySelectorAll('[data-trophy-inspect]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = (btn as HTMLElement).dataset.trophyInspect || 'ideafest';
-        const d = TROPHY_DECREES[key];
-        if (!d || !decreeModal || !decreeTitle || !decreeBody) return;
-        decreeTitle.textContent = d.title;
-        decreeBody.textContent = d.body;
-        decreeModal.classList.remove('hidden');
-        emitCanvasShockwave('AVE VICTOR! DECREE UNSEALED 🏆', '#fbbf24');
-      });
-    });
-
-    document.getElementById('btn-close-decree')?.addEventListener('click', () => {
-      decreeModal?.classList.add('hidden');
-    });
-
-    // ===================================================================
-    // OBELISK OF MARS: 6-AXIS GLADIATOR RUNES
-    // ===================================================================
-    function renderGladiatorRunes(mode = 'balanced') {
-      const container = document.getElementById('gladiator-runes-bars');
-      if (!container) return;
-      const items = RUNE_PRESETS[mode] || RUNE_PRESETS.balanced;
-      container.innerHTML = '';
-
-      items.forEach((item) => {
-        const row = document.createElement('div');
-        row.className =
-          'rounded-xl border-2 border-[#c8a97e] bg-gradient-to-b from-[#fffbeb] to-[#f5e6c8] p-3 shadow-sm';
-        row.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-xs font-black text-[#3b1d0a]">${item.label}</span>
-            <div class="flex items-center gap-1.5">
-              <span class="rounded border border-[#8c5a2b] bg-[#f2e2c4] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#5c3a1b]">RUNE ${item.rune}</span>
-              <span class="rounded border border-[#991b1b] bg-[#7f1d1d] px-2 py-0.5 font-mono text-xs font-black text-[#fef08a]">${item.score} / 100</span>
+      bossListEl.innerHTML = BOSS_POOL.map((boss) => {
+        const slain = slainSet.has(boss.id);
+        const locked = Boolean(boss.requiresUnlock && !arceusOpen);
+        return `
+          <article class="pkm-shop-row" style="${locked ? 'opacity:0.72;background:#f8fafc;' : ''}">
+            <div class="pkm-shop-row__left">
+              <div class="pkm-item-icon-box" style="width:40px;height:40px;background:${locked ? '#e2e8f0' : '#f5f3ff'};">
+                <canvas width="32" height="32" data-pkm-species="${escHtml(boss.speciesId)}" data-pkm-name="${escHtml(boss.name)}" data-pkm-type="${escHtml(boss.type)}" data-pkm-color="${escHtml(boss.color)}" style="width:32px;height:32px;image-rendering:pixelated;"></canvas>
+              </div>
+              <div class="pkm-shop-row__info">
+                <div class="pkm-shop-row__head">
+                  <span class="pkm-shop-row__name">${escHtml(boss.name)}</span>
+                  <span class="pkm-type pkm-type--${escHtml(boss.type.toLowerCase())}">${escHtml(boss.type)}</span>
+                  <span class="pkm-stock-pill">Lv.${boss.level} · ${boss.maxHp} HP</span>
+                  ${slain ? '<span class="pkm-stock-pill is-owned">★ SLAIN</span>' : ''}
+                  ${locked ? '<span class="pkm-stock-pill">LOCKED</span>' : ''}
+                </div>
+                <p class="pkm-shop-row__desc">
+                  Rewards: <strong>+${boss.bpReward} BP</strong> · +₽${boss.moneyReward} · +${boss.xpReward} XP${boss.bonusHeartScale ? ' · +1 Heart Scale' : ''}. ${escHtml(boss.weakHint || '')}
+                </p>
+              </div>
             </div>
-          </div>
-          <div class="mt-2 h-3 w-full overflow-hidden rounded-full border border-[#78350f] bg-[#2e1605] p-0.5">
-            <div class="h-full rounded-full bg-gradient-to-r from-[#991b1b] via-[#d97706] to-[#fbbf24] transition-all duration-500" style="width: ${item.score}%"></div>
-          </div>
-          <p class="mt-1.5 text-[11px] text-[#5c3a1b]">${item.desc}</p>
+            <div class="pkm-shop-row__actions">
+              <button
+                type="button"
+                class="pkm-btn pkm-btn--sm ${boss.id === 'arceus' ? 'pkm-btn--gold' : 'pkm-btn--violet'} arena-boss-start-btn"
+                data-boss-id="${escHtml(boss.id)}"
+                ${locked || s.party.length === 0 ? 'disabled' : ''}
+              >
+                ${locked ? 'SEALED' : '⚔ RAID'}
+              </button>
+            </div>
+          </article>
         `;
-        container.appendChild(row);
+      }).join('');
+      paintAllCanvases(bossListEl);
+      bossListEl.querySelectorAll<HTMLButtonElement>('.arena-boss-start-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const bid = btn.getAttribute('data-boss-id') || 'groudon';
+          startModeBattle('boss', bid);
+        });
       });
+    };
 
-      document.querySelectorAll('.stat-mode-btn').forEach((b) => {
-        const bMode = (b as HTMLElement).dataset.statMode;
-        if (bMode === mode) {
-          b.className =
-            'stat-mode-btn rounded-lg border-2 border-[#fbbf24] bg-[#7f1d1d] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef08a]';
-        } else {
-          b.className =
-            'stat-mode-btn rounded-lg border-2 border-[#b59264] bg-[#fdf8ed] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#451a03]';
-        }
-      });
-    }
-
-    document.querySelectorAll('.stat-mode-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mode = (btn as HTMLElement).dataset.statMode || 'balanced';
-        renderGladiatorRunes(mode);
-        emitCanvasShockwave(`STANCE: ${mode.toUpperCase()} 🛡️`, '#d97706');
-      });
-    });
-
-    // ===================================================================
-    // 2D COLOSSEUM NAVIGATION BUTTONS & KEYBOARD HOTKEYS (D, G, T, S)
-    // ===================================================================
-    document.querySelectorAll('[data-arena-nav]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetId = (btn as HTMLElement).dataset.arenaNav;
-        const scrollId = (btn as HTMLElement).dataset.scrollTo;
-        if (targetId && (window as any).__townEngine) {
-          (window as any).__townEngine.walkToObject(targetId);
-        }
-        if (scrollId) {
-          document.getElementById(scrollId)?.scrollIntoView({ behavior: 'smooth' });
-        }
-      });
-    });
-
-    window.addEventListener('keydown', (e) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      const key = e.key.toLowerCase();
-      const eng = (window as any).__townEngine;
-      if (key === 'd') {
-        eng?.walkToObject('battle-terminal');
-        document.getElementById('battle-sim-section')?.scrollIntoView({ behavior: 'smooth' });
-      } else if (key === 'g') {
-        eng?.walkToObject('algorithm-dojo');
-        document.getElementById('algo-dojo-section')?.scrollIntoView({ behavior: 'smooth' });
-      } else if (key === 't') {
-        eng?.walkToObject('trophy-vault');
-        document.getElementById('trophy-vault-section')?.scrollIntoView({ behavior: 'smooth' });
-      } else if (key === 's') {
-        eng?.walkToObject('stat-radar');
-        document.getElementById('stat-radar-section')?.scrollIntoView({ behavior: 'smooth' });
+    const renderColosseum = (s: GameState) => {
+      const hasBadge = s.badges.includes('tactical');
+      const rank = getFrontierRank(s);
+      if (rankPillEl) rankPillEl.textContent = rank.short;
+      if (badgePillEl) {
+        badgePillEl.textContent = hasBadge ? 'EARNED' : 'LOCKED';
+        badgePillEl.style.color = hasBadge ? '#15803d' : '#64748b';
       }
+      if (streakBestEl) streakBestEl.textContent = `${s.arenaStreakBest} WIN`;
+      if (bpValEl) bpValEl.textContent = `${s.bp} BP`;
+      if (walletValEl) walletValEl.textContent = `₽${s.pokedollars}`;
+      if (bpShopBadgeEl) bpShopBadgeEl.textContent = `${s.bp} BP`;
+      if (leagueTagEl) leagueTagEl.textContent = hasBadge ? 'TITLE DEFENSE' : '3 ROUNDS';
+
+      syncArenaCanvasVisual(s);
+      renderBossRaidsList(s);
+
+      modeBtns.forEach((btn) => {
+        btn.classList.toggle('is-active', inBattle && btn.getAttribute('data-arena-mode') === activeMode);
+      });
+
+      const hasParty = s.party.length > 0;
+      const lead = s.party[0] || null;
+      const aliveCount = s.party.filter((p) => p.hp > 0).length;
+      if (partyAliveEl) partyAliveEl.textContent = `READY: ${aliveCount}/${s.party.length}`;
+
+      if (bpTargetIdx >= s.party.length) bpTargetIdx = 0;
+      if (runeInspectIdx >= s.party.length) runeInspectIdx = 0;
+
+      // Tab 1 Active Party Strip (Switching mid-battle properly costs 1 turn!)
+      if (partyStripEl) {
+        if (!hasParty) {
+          partyStripEl.innerHTML =
+            '<span style="font-size:0.7rem;color:#991b1b;">No Pokémon in your Party — visit <a href="/lab" style="text-decoration:underline;font-weight:900;">Professor\'s Lab (/lab)</a> to pick your Starter!</span>';
+        } else {
+          partyStripEl.innerHTML = s.party
+            .map((p, i) => {
+              const nm = escHtml(p.nickname || p.name);
+              const fainted = p.hp <= 0;
+              return `
+                <button type="button" class="pkm-pk-chip ${i === 0 ? 'is-selected' : ''}" data-arena-lead-idx="${i}" ${fainted ? 'style="opacity:0.55;"' : ''}>
+                  <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                  <span>${i === 0 ? '★ ' : ''}${nm} <small style="opacity:0.75;">Lv.${p.level} · ${p.hp}/${p.maxHp}</small></span>
+                </button>
+              `;
+            })
+            .join('');
+          paintAllCanvases(partyStripEl);
+          partyStripEl.querySelectorAll<HTMLButtonElement>('[data-arena-lead-idx]').forEach((b) => {
+            b.addEventListener('click', () => {
+              if (turnLocked) return;
+              const idx = Number(b.getAttribute('data-arena-lead-idx') || '0');
+              if (idx <= 0) return;
+              const stNow = gameStore.getState();
+              if (!stNow.party[idx] || stNow.party[idx].hp <= 0) {
+                sfx.bump();
+                sayDialog('Lanista Lucario', `${stNow.party[idx]?.name || 'Partner'} has 0 HP! Use a Revive or heal first.`);
+                return;
+              }
+              gameStore.setLeadPartyMember(idx);
+              sfx.select();
+              const promoted = gameStore.getState().party[0];
+              if (inBattle) {
+                appendLog(`Tactical switch to ${promoted.nickname || promoted.name}!`, '[SWITCH]');
+                scheduleEnemyCounter();
+              } else {
+                sayDialog('Lanista Lucario', `${promoted.nickname || promoted.name} moved to Lead position!`);
+              }
+            });
+          });
+        }
+      }
+
+      // Live Battle Pit HUD
+      if (lead) {
+        const meSprite = document.getElementById('arena-me-sprite') as HTMLCanvasElement | null;
+        const foeSprite = document.getElementById('arena-foe-sprite') as HTMLCanvasElement | null;
+        const meName = document.getElementById('arena-me-name');
+        const meLv = document.getElementById('arena-me-lv');
+        const meBar = document.getElementById('arena-me-hpbar');
+        const meTxt = document.getElementById('arena-me-hptxt');
+        const meType = document.getElementById('arena-me-type');
+        const fName = document.getElementById('arena-foe-name');
+        const fLv = document.getElementById('arena-foe-lv');
+        const fBar = document.getElementById('arena-foe-hpbar');
+        const fTxt = document.getElementById('arena-foe-hptxt');
+        const fType = document.getElementById('arena-foe-type');
+
+        if (meSprite) {
+          renderPokemonMiniSprite(meSprite, {
+            speciesId: lead.speciesId,
+            name: lead.name,
+            type: lead.type,
+            color: lead.color,
+            isShiny: lead.isShiny,
+          });
+        }
+        if (foeSprite) {
+          renderPokemonMiniSprite(foeSprite, {
+            speciesId: currentFoe.speciesId,
+            name: currentFoe.name,
+            type: currentFoe.type,
+            color: currentFoe.color,
+          });
+        }
+
+        const meRatio = lead.hp / Math.max(1, lead.maxHp);
+        const foeRatio = foeHp / Math.max(1, currentFoe.maxHp);
+        if (meName) meName.textContent = lead.nickname || lead.name;
+        if (meLv) meLv.textContent = `Lv.${lead.level}`;
+        if (meBar) {
+          meBar.style.width = `${Math.round(meRatio * 100)}%`;
+          meBar.className = hpFillClass(meRatio);
+        }
+        if (meTxt) meTxt.textContent = `${lead.hp}/${lead.maxHp}`;
+        if (meType) {
+          meType.textContent = lead.type.toUpperCase();
+          meType.className = `pkm-type pkm-type--${lead.type.toLowerCase()}`;
+        }
+
+        if (fName) fName.textContent = currentFoe.name;
+        if (fLv) fLv.textContent = `Lv.${currentFoe.level}`;
+        if (fBar) {
+          fBar.style.width = `${Math.round(foeRatio * 100)}%`;
+          fBar.className = hpFillClass(foeRatio);
+        }
+        if (fTxt) fTxt.textContent = `${foeHp}/${currentFoe.maxHp}`;
+        if (fType) {
+          fType.textContent = currentFoe.type.toUpperCase();
+          fType.className = `pkm-type pkm-type--${currentFoe.type.toLowerCase()}`;
+        }
+      }
+
+      if (modeBadgeEl) {
+        modeBadgeEl.textContent =
+          activeMode === 'league'
+            ? 'LEAGUE GAUNTLET'
+            : activeMode === 'tower'
+              ? 'BATTLE TOWER'
+              : 'LEGENDARY RAID';
+      }
+      if (streakLiveEl) {
+        streakLiveEl.textContent =
+          activeMode === 'league'
+            ? `Stage ${stage + 1} / 3`
+            : activeMode === 'tower'
+              ? `Streak: ${towerStreak}`
+              : 'Boss Duel';
+      }
+      if (bossPhasePillEl) bossPhasePillEl.hidden = !inBattle || !foeEnraged;
+
+      // Medicine Selector dropdown (shows all owned Bag medicines cleanly)
+      const ownedMeds = MEDICINE_OPTIONS.filter((m) => (s.bag[m.key] || 0) > 0);
+      if (medSelectEl) {
+        const prevVal = medSelectEl.value;
+        if (ownedMeds.length === 0) {
+          medSelectEl.innerHTML = '<option value="">No Medicine in Bag</option>';
+          medSelectEl.disabled = true;
+        } else {
+          medSelectEl.disabled = !inBattle || turnLocked;
+          medSelectEl.innerHTML = ownedMeds
+            .map((m) => `<option value="${escHtml(m.key)}">${escHtml(m.label)} ×${s.bag[m.key]}</option>`)
+            .join('');
+          if (ownedMeds.some((m) => m.key === prevVal)) medSelectEl.value = prevVal;
+        }
+      }
+      if (potionBtn) {
+        potionBtn.disabled = !inBattle || turnLocked || ownedMeds.length === 0;
+      }
+      if (switchBtn) {
+        const hasBackup = s.party.some((p, i) => i > 0 && p.hp > 0);
+        switchBtn.disabled = !inBattle || turnLocked || !hasBackup;
+      }
+      if (forfeitBtn) {
+        forfeitBtn.disabled = !inBattle || turnLocked;
+      }
+
+      // 4-Move Deck with live STAB & Type Effectiveness pills
+      if (moveGridEl) {
+        if (!inBattle || !lead) {
+          moveGridEl.innerHTML = '';
+        } else {
+          moveGridEl.innerHTML = lead.moves
+            .slice(0, 4)
+            .map((mId) => {
+              const mv = movesDb[mId] || movesDb.tackle;
+              const isStab = mv.power > 0 && mv.type.toLowerCase() === lead.type.toLowerCase();
+              const eff = mv.power > 0 ? getTypeMultiplier(mv.type, currentFoe.type) : 1;
+              const effBadge =
+                mv.power <= 0
+                  ? '<span style="color:#15803d;font-weight:900;">HEAL</span>'
+                  : eff >= 1.5
+                    ? '<span style="color:#15803d;font-weight:900;">2× SUPER</span>'
+                    : eff <= 0.7
+                      ? '<span style="color:#b91c1c;font-weight:900;">0.5× LOW</span>'
+                      : '<span>1×</span>';
+              const pwrText =
+                mv.effect === 'heal' && mv.power > 0
+                  ? `PWR ${mv.power} +DRAIN`
+                  : mv.power > 0
+                    ? `PWR ${mv.power}`
+                    : 'HEAL';
+              return `
+                <button type="button" data-col-mv="${escHtml(mv.id)}" class="pkm-move-card" ${turnLocked ? 'disabled' : ''}>
+                  <div class="pkm-move-card__head">
+                    <span class="pkm-move-card__name">${escHtml(mv.name)}</span>
+                    <span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>
+                  </div>
+                  <div class="pkm-move-card__stats">
+                    <span>${pwrText}${isStab ? ' · STAB' : ''}</span>
+                    <span>ACC ${mv.accuracy}% · ${effBadge}</span>
+                  </div>
+                </button>
+              `;
+            })
+            .join('');
+          moveGridEl.querySelectorAll<HTMLButtonElement>('[data-col-mv]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const mid = b.getAttribute('data-col-mv');
+              if (mid) executeTurn(mid);
+            });
+          });
+        }
+      }
+
+      // Tab 3 BP Exchange Party Strip + Stock Pills + Safe Disable
+      if (bpPartyStripEl) {
+        if (!hasParty) {
+          bpPartyStripEl.innerHTML = '<span style="font-size:0.65rem;color:#475569;">Pick a Starter at /lab to use Rare Candy.</span>';
+        } else {
+          bpPartyStripEl.innerHTML = s.party
+            .map((p, idx) => `
+              <button type="button" class="pkm-pk-chip ${idx === bpTargetIdx ? 'is-selected' : ''}" data-bp-pk="${idx}">
+                <canvas width="20" height="20" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <span>${escHtml(p.nickname || p.name)} Lv.${p.level}</span>
+              </button>
+            `)
+            .join('');
+          paintAllCanvases(bpPartyStripEl);
+          bpPartyStripEl.querySelectorAll<HTMLButtonElement>('[data-bp-pk]').forEach((b) => {
+            b.addEventListener('click', () => {
+              bpTargetIdx = Number(b.getAttribute('data-bp-pk') || '0');
+              sfx.blip();
+              renderColosseum(gameStore.getState());
+            });
+          });
+        }
+      }
+
+      const bpTargetPk = s.party[bpTargetIdx] || null;
+      if (bpTargetPillEl) {
+        bpTargetPillEl.textContent = bpTargetPk
+          ? `TARGET: ${bpTargetPk.nickname || bpTargetPk.name} (Lv.${bpTargetPk.level})`
+          : 'TARGET: NONE';
+      }
+
+      const setTxt = (id: string, text: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      setTxt('bp-stock-rare-candy', bpTargetPk ? `${bpTargetPk.nickname || bpTargetPk.name} Lv.${bpTargetPk.level}` : 'NO PARTY');
+      setTxt('bp-stock-hyper-potion', `BAG: ${s.bag.hyper_potion || 0}`);
+      setTxt('bp-stock-full-restore', `BAG: ${s.bag.full_restore || 0}`);
+      setTxt('bp-stock-revive', `BAG: ${s.bag.revive || 0}`);
+      setTxt('bp-stock-heart-scale', `BAG: ${s.bag.heart_scale || 0}`);
+      setTxt('bp-stock-dawn-stone', `BAG: ${s.bag.dawn_stone || 0}`);
+      setTxt('bp-stock-masterball', `BAG: ${s.bag.masterball || 0}`);
+
+      root.querySelectorAll<HTMLButtonElement>('[data-bp-id]').forEach((btn) => {
+        const id = btn.getAttribute('data-bp-id') || '';
+        const cost = Number(btn.getAttribute('data-bp-cost') || '0');
+        if (id === 'rare_candy') {
+          const invalidTarget = !bpTargetPk || bpTargetPk.level >= 99;
+          btn.disabled = s.bp < cost || invalidTarget;
+          btn.textContent = bpTargetPk && bpTargetPk.level >= 99 ? 'MAX LV.99' : `${cost} BP`;
+        } else {
+          btn.disabled = s.bp < cost;
+        }
+      });
+
+      // Tab 4 Victors, Hall of Fame List & Obelisk Runes Party Selector
+      setTxt('arena-rec-title', `HALL OF VICTORS · ${rank.full}`);
+      const recBadge = document.getElementById('arena-rec-badge');
+      if (recBadge) {
+        recBadge.textContent = hasBadge ? 'EARNED' : 'LOCKED';
+        recBadge.style.color = hasBadge ? '#15803d' : '#7f1d1d';
+      }
+      setTxt('arena-rec-streak', `${s.arenaStreakBest} Win`);
+      setTxt('arena-rec-wins', `${s.arenaWinsTotal || 0} Bouts`);
+      setTxt('arena-rec-bosses', `${(s.defeatedRaidBosses || []).length} / 4`);
+      setTxt('arena-rec-hof', `${s.hallOfFame.length} Runs`);
+
+      if (hofListEl) {
+        if (s.hallOfFame.length === 0) {
+          hofListEl.innerHTML =
+            '<span style="font-size:0.68rem;color:#64748b;">No Hall of Fame inductions yet — conquer Champion Mewtwo in the League Gauntlet!</span>';
+        } else {
+          hofListEl.innerHTML = s.hallOfFame
+            .slice(0, 5)
+            .map((entry, idx) => {
+              const dt = new Date(entry.at).toLocaleDateString();
+              const teamStr = entry.party.map((m) => `${escHtml(m.name)} Lv.${m.level}`).join(' · ');
+              return `
+                <div class="pkm-win" style="padding:5px 8px;background:#ffffff;font-family:var(--font-mono,monospace);font-size:0.62rem;">
+                  <div style="display:flex;justify-content:space-between;font-weight:900;color:#7f1d1d;">
+                    <span>#${idx + 1} ${escHtml(entry.trainerName)} (${entry.badgesCount} Badges)</span>
+                    <span style="color:#64748b;">${escHtml(dt)}</span>
+                  </div>
+                  <div style="color:#334155;margin-top:2px;">${teamStr}</div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      if (runePartyStripEl) {
+        if (!hasParty) {
+          runePartyStripEl.innerHTML = '<span style="font-size:0.65rem;color:#64748b;">No Party Pokémon yet.</span>';
+        } else {
+          runePartyStripEl.innerHTML = s.party
+            .map((p, idx) => `
+              <button type="button" class="pkm-pk-chip ${idx === runeInspectIdx ? 'is-selected' : ''}" data-rune-pk="${idx}">
+                <canvas width="20" height="20" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <span>${escHtml(p.nickname || p.name)}</span>
+              </button>
+            `)
+            .join('');
+          paintAllCanvases(runePartyStripEl);
+          runePartyStripEl.querySelectorAll<HTMLButtonElement>('[data-rune-pk]').forEach((b) => {
+            b.addEventListener('click', () => {
+              runeInspectIdx = Number(b.getAttribute('data-rune-pk') || '0');
+              sfx.blip();
+              renderColosseum(gameStore.getState());
+            });
+          });
+        }
+      }
+
+      const runePk = s.party[runeInspectIdx] || null;
+      const ev = runePk?.evBonus || { hp: 0, atk: 0, crit: 0 };
+      setTxt(
+        'arena-rune-lead',
+        runePk
+          ? `OBELISK COMBAT RUNES · ${(runePk.nickname || runePk.name).toUpperCase()} (Lv.${runePk.level})`
+          : 'OBELISK COMBAT RUNES · NO PARTNER'
+      );
+      const rHpBar = document.getElementById('arena-rune-hpbar');
+      const rAtkBar = document.getElementById('arena-rune-atkbar');
+      const rCritBar = document.getElementById('arena-rune-critbar');
+      if (rHpBar) rHpBar.style.width = `${Math.round((ev.hp / 60) * 100)}%`;
+      if (rAtkBar) rAtkBar.style.width = `${Math.round((ev.atk / 30) * 100)}%`;
+      if (rCritBar) rCritBar.style.width = `${Math.round((ev.crit / 25) * 100)}%`;
+      setTxt('arena-rune-hpval', `+${ev.hp}/60`);
+      setTxt('arena-rune-atkval', `+${ev.atk}/30`);
+      setTxt('arena-rune-critval', `+${ev.crit}/25%`);
+      setTxt(
+        'arena-rune-effective',
+        runePk
+          ? `EFFECTIVE POWER: MAX HP ${runePk.maxHp} · ATK ×${(1 + ev.atk * 0.015).toFixed(2)} · CRIT ${8 + ev.crit}%`
+          : 'EFFECTIVE POWER: MAX HP — · ATK ×1.00 · CRIT 8%'
+      );
+    };
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = (btn.getAttribute('data-arena-mode') as ArenaMode) || 'league';
+        startModeBattle(mode);
+      });
     });
 
-    // Initial render
-    updateFameUI();
-    resetBout(0);
-    renderGauntletStage();
-    renderGladiatorRunes('balanced');
+    // Selected Medicine Execution
+    potionBtn?.addEventListener('click', () => {
+      if (!inBattle || turnLocked || !medSelectEl) return;
+      const key = medSelectEl.value as BagItemKey;
+      const opt = MEDICINE_OPTIONS.find((m) => m.key === key);
+      if (!opt) return;
+
+      const gs = gameStore.getState();
+      if ((gs.bag[key] || 0) <= 0) {
+        sfx.bump();
+        sayDialog('Legatus Arbiter', 'That medicine is out of stock!');
+        return;
+      }
+
+      if (opt.heal === -1) {
+        const faintedIdx = gs.party.findIndex((p) => p.hp <= 0);
+        if (faintedIdx === -1) {
+          sfx.bump();
+          sayDialog('Legatus Arbiter', 'No fainted Pokémon in your Party to Revive!');
+          return;
+        }
+        const target = gs.party[faintedIdx];
+        const reviveAmt = Math.max(10, Math.round(target.maxHp * 0.5));
+        if (!gameStore.useBagItem(key)) return;
+        gameStore.healPartyMember(faintedIdx, reviveAmt);
+        sfx.heal();
+        appendLog(`Used Revive on ${target.nickname || target.name} (+${reviveAmt} HP)!`, '[ITEM]');
+        scheduleEnemyCounter();
+        return;
+      }
+
+      const lead = gs.party[0];
+      if (!lead || lead.hp >= lead.maxHp) {
+        sfx.bump();
+        sayDialog('Legatus Arbiter', 'Your Lead Pokémon HP is already full!');
+        return;
+      }
+      const amt = opt.heal >= 9999 ? lead.maxHp : opt.heal;
+      if (!gameStore.useBagItem(key)) return;
+      gameStore.healPartyMember(0, amt);
+      sfx.heal();
+      appendLog(`Used ${opt.label} on ${lead.nickname || lead.name}!`, '[ITEM]');
+      scheduleEnemyCounter();
+    });
+
+    switchBtn?.addEventListener('click', () => {
+      if (!inBattle || turnLocked) return;
+      const party = gameStore.getState().party;
+      const nextIdx = party.findIndex((p, i) => i > 0 && p.hp > 0);
+      if (nextIdx === -1) {
+        sfx.bump();
+        sayDialog('Lanista Lucario', 'No other healthy backup Pokémon in your Party!');
+        return;
+      }
+      gameStore.setLeadPartyMember(nextIdx);
+      sfx.select();
+      const nextLead = gameStore.getState().party[0];
+      appendLog(`Switched lead to ${nextLead.nickname || nextLead.name}!`, '[SWITCH]');
+      scheduleEnemyCounter();
+    });
+
+    forfeitBtn?.addEventListener('click', () => {
+      if (!inBattle || turnLocked) return;
+      clearAllTimers();
+      inBattle = false;
+      turnLocked = false;
+      sfx.blip();
+      appendLog('Withdrew from the current Colosseum match.', '[EXIT]');
+      sayDialog('Legatus Arbiter', 'Bout ended cleanly. Choose any Colosseum challenge above whenever you are ready!');
+      renderColosseum(gameStore.getState());
+    });
+
+    const openHallOfFame = () => {
+      sfx.confirm();
+      window.dispatchEvent(new CustomEvent('town:open-hall-of-fame'));
+    };
+    hofBtn?.addEventListener('click', openHallOfFame);
+    document.getElementById('arena-rec-open-hof')?.addEventListener('click', openHallOfFame);
+
+    // BP Shop Purchases (Pre-validated BEFORE spendBp so BP is NEVER wasted!)
+    root.querySelectorAll<HTMLButtonElement>('[data-bp-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-bp-id') || '';
+        const cost = Number(btn.getAttribute('data-bp-cost') || '0');
+        const gs = gameStore.getState();
+
+        if (id === 'rare_candy') {
+          const targetPk = gs.party[bpTargetIdx];
+          if (!targetPk) {
+            sfx.bump();
+            sayDialog('Frontier Attendant', 'Pick a Starter Pokémon at /lab before buying Rare Candy!');
+            return;
+          }
+          if (targetPk.level >= 99) {
+            sfx.bump();
+            sayDialog('Frontier Attendant', `${targetPk.nickname || targetPk.name} is already at maximum Level 99!`);
+            return;
+          }
+        }
+
+        if (!gameStore.spendBp(cost)) {
+          sfx.bump();
+          sayDialog('Frontier Attendant', `Not enough Battle Points (need ${cost} BP)! Win Colosseum bouts first.`);
+          return;
+        }
+
+        sfx.catchSuccess();
+        triggerArenaFx(`BP EXCHANGE: ${id.replace('_', ' ').toUpperCase()}!`, '#f59e0b', 'bp', 'referee-dan');
+
+        if (id === 'rare_candy') {
+          const res = gameStore.levelUpWithCandy(bpTargetIdx);
+          sayDialog('Frontier Attendant', `Rare Candy used! ${res.name} grew straight to Lv.${res.newLevel}!`);
+        } else if (id === 'hyper_potion') {
+          gameStore.addBagItem('hyper_potion', 2);
+          sayDialog('Frontier Attendant', '+2 Hyper Potions added to your Medicine Bag!');
+        } else if (id === 'full_restore') {
+          gameStore.addBagItem('full_restore', 2);
+          sayDialog('Frontier Attendant', '+2 Full Restores added to your Medicine Bag!');
+        } else if (id === 'revive') {
+          gameStore.addBagItem('revive', 2);
+          sayDialog('Frontier Attendant', '+2 Revives added to your Medicine Bag!');
+        } else if (id === 'heart_scale') {
+          gameStore.addBagItem('heart_scale', 1);
+          sayDialog('Frontier Attendant', '+1 Heart Scale added for Poké Center Move Relearner!');
+        } else if (id === 'dawn_stone') {
+          gameStore.addBagItem('dawn_stone', 1);
+          sayDialog('Frontier Attendant', "+1 Dawn Stone stored in your Bag for Professor's Lab evolutions!");
+        } else if (id === 'masterball') {
+          gameStore.addBagItem('masterball', 1);
+          sayDialog('Frontier Attendant', '+1 Master Ball added! Use it for a 100% catch rate on any wild Pokémon!');
+        }
+      });
+    });
+
+    // Quick Canvas Walk Buttons
+    root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-quick');
+        if (!target) return;
+        sfx.select();
+        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: target } }));
+      });
+    });
+
+    // Canvas Prop Interaction Sync (`arena:focus-section`)
+    const onFocusSection = ((
+      e: CustomEvent<{ tab?: ArenaTab; mode?: ArenaMode; bossId?: string; message?: string; speaker?: string }>
+    ) => {
+      const detail = e.detail;
+      if (!detail) return;
+      if (detail.tab) switchTab(detail.tab);
+      if (detail.mode) startModeBattle(detail.mode, detail.bossId);
+      if (detail.message) sayDialog(detail.speaker || 'Colosseum Herald', detail.message);
+      renderColosseum(gameStore.getState());
+    }) as EventListener;
+    window.addEventListener('arena:focus-section', onFocusSection);
+
+    switchTab('battle');
+    const unsub = gameStore.subscribe(renderColosseum);
+
+    // Full Cleanup on Astro View Transition Swap
+    const onBeforeSwap = () => {
+      clearAllTimers();
+      inBattle = false;
+      turnLocked = false;
+      unsub();
+      window.removeEventListener('arena:focus-section', onFocusSection);
+      window.dispatchEvent(new CustomEvent('arena:highlight-station', { detail: { propId: null } }));
+      window.dispatchEvent(new CustomEvent('arena:sync-visual', { detail: { inBattle: false } }));
+      document.removeEventListener('astro:before-swap', onBeforeSwap);
+    };
+    document.addEventListener('astro:before-swap', onBeforeSwap);
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initGladiatorArena);
+    document.addEventListener('DOMContentLoaded', initColosseum);
   } else {
-    initGladiatorArena();
+    initColosseum();
   }
+  document.addEventListener('astro:page-load', initColosseum);
 </script>

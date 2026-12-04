@@ -28,42 +28,42 @@ export function initPokeSnapAndTourUi(deps: PokeSnapAndTourDeps): void {
     {
       x: 42,
       y: 12,
-      icon: '💻',
-      title: 'Dev Center · Mission Control',
-      desc: 'AeroScan YOLOv11-OBB (1.8ms TensorRT), FoodLink Cloud-Native (Kafka/PostGIS), Stack Radar & Timeline.',
+      icon: '🥋',
+      title: 'Cascade Dojo · Projects & EV Trial',
+      desc: 'AeroScan YOLOv11 (1.8ms TensorRT), FoodLink Cloud-Native (Kafka/PostGIS), Stack Radar & Master Snorlax Gym Trial.',
       route: '/dev',
     },
     {
       x: 53,
       y: 8,
       icon: '🔬',
-      title: 'Research Lab · Applied AI',
-      desc: 'Skripsi deteksi spam judi online 99.56% F1, Computer Vision OMR, dan AI Micro-Sandbox interaktif.',
+      title: "Professor's Lab · Applied AI & Fossils",
+      desc: 'Online gambling spam detection thesis (99.56% F1), Fossil Reviver, Evolution Chamber & interactive AI Sandbox.',
       route: '/lab',
     },
     {
       x: 65,
       y: 9,
-      icon: '🏢',
-      title: 'Tech Tower · Robotics, IoT & Cloud',
-      desc: 'Koordinator Asisten Lab Robotik, ESP32 RC Tank, dan sertifikasi jaringan Huawei HCIA-Security.',
+      icon: '🗼',
+      title: 'Silph Spire HQ · 5F Climb & 6F Sky Lounge',
+      desc: 'Robotics & IoT HQ, 5F Xurkitree Boss Climb, 6-Channel Radio Swarms & Glass Sky Lift to the 6F Executive Sky Lounge.',
       route: '/tower',
     },
     {
       x: 42,
-      y: 29,
+      y: 27,
       icon: '👑',
-      title: 'Hall of Legends · Tech Guardians',
-      desc: 'Koridor 35+ Pokémon Legendaris yang memetakan pilar rekayasa sistem, cloud, dan AI Zulfan.',
+      title: 'Hall of Legends · Guardian Pokémon',
+      desc: "Sacred plaza of 34 Guardian Pokémon mapping Zulfan's systems engineering, cloud, and AI pillars.",
       route: '',
     },
     {
       x: 64,
       y: 18,
-      icon: '🤖',
-      title: 'Poké Center & AI Digital Twin',
-      desc: 'Tanya jawab interaktif seputar pengalaman Zulfan atau buka Job-Fit Analyzer & unduh CV PDF.',
-      route: '/twin',
+      icon: '🏥',
+      title: 'Poké Center · Nurse Mira, Latias & Bill’s PC',
+      desc: "Free Party Healing, 60-slot Bill's PC storage, Move Relearner & TMs, or visit Lucario Digital Twin & PDF CV.",
+      route: '/reception',
     },
   ];
 
@@ -80,7 +80,7 @@ export function initPokeSnapAndTourUi(deps: PokeSnapAndTourDeps): void {
     }
     tourBanner?.classList.add('hidden');
     if (!silent) {
-      showToast('⏹️ Tur otomatis selesai. Selamat menjelajah bebas!');
+      showToast('⏹️ Auto-tour ended. Enjoy exploring freely!');
     }
   };
 
@@ -89,7 +89,7 @@ export function initPokeSnapAndTourUi(deps: PokeSnapAndTourDeps): void {
     if (idx >= TOUR_STOPS.length) {
       sfx.catchSuccess();
       stopAutoTour(true);
-      showToast('🎉 Tur 5 landmark selesai! Buka 🎯 Job Fit atau /twin untuk info lanjut.');
+      showToast('🎉 5-landmark tour complete! Open 🎯 Job Fit or /twin for more info.');
       return;
     }
     tourIdx = idx;
@@ -128,7 +128,7 @@ export function initPokeSnapAndTourUi(deps: PokeSnapAndTourDeps): void {
     tourActive = true;
     tourBanner?.classList.remove('hidden');
     sfx.fly();
-    showToast('🎬 Guided Auto-Tour dimulai! Tekan WASD / klik peta kapan saja untuk berhenti.');
+    showToast('🎬 Guided Auto-Tour started! Press WASD or click the map anytime to stop.');
     runTourStep(0);
   };
 
@@ -179,7 +179,7 @@ export function initPokeSnapAndTourUi(deps: PokeSnapAndTourDeps): void {
     if (fired) {
       showToast(`🌟 ${fired.label}: ${fired.comboTitle}`);
     } else {
-      showToast('💡 Dekati Pokémon pasangan dengan Follower aktif untuk memicu Resonance Burst!');
+      showToast('💡 Approach a paired Pokémon with an active Follower to trigger a Resonance Burst!');
     }
   };
 
@@ -226,7 +226,7 @@ export function initPokeSnapAndTourUi(deps: PokeSnapAndTourDeps): void {
       closeBurgerMenu();
       hideBubble();
       sfx.select();
-      showToast('📸 PokéSnap Studio aktif! Atur filter lalu klik Jepret PNG.');
+      showToast('📸 PokéSnap Studio active! Choose a filter and click Snap PNG.');
     } else {
       sfx.select();
     }
@@ -321,7 +321,7 @@ export function initPokeSnapAndTourUi(deps: PokeSnapAndTourDeps): void {
     link.download = `zulfan-town-pokesnap-${activeSnapFilter}.png`;
     link.href = out.toDataURL('image/png');
     link.click();
-    showToast('📸 Postcard PNG berhasil diunduh!');
+    showToast('📸 Postcard PNG downloaded!');
   });
 
   // Global hotkeys G (Resonance Burst) & O (PokéSnap Studio)

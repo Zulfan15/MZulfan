@@ -2,723 +2,1057 @@
 import TownLayout from '../layouts/TownLayout.astro';
 import WhereTo from '../components/WhereTo.astro';
 import { profile } from '../lib/profile';
+import { TRAINER_OUTFITS, VINYL_CRATE_RECORDS } from '../game/homeStudio';
 
 const githubUrl = profile.socials.find((s) => s.label === 'GitHub')?.url || 'https://github.com/Zulfan15';
-const linkedinUrl = profile.socials.find((s) => s.label === 'LinkedIn')?.url || 'https://www.linkedin.com/in/muhammad-zulfan-anggadhiputra';
+const linkedinUrl =
+  profile.socials.find((s) => s.label === 'LinkedIn')?.url ||
+  'https://www.linkedin.com/in/muhammad-zulfan-anggadhiputra';
 const emailUrl = `mailto:${profile.person.email}`;
 const classicPortfolioUrl = profile.person.website || 'https://zulfan15.github.io/MZulfan';
+
+function classifyMission(m: (typeof profile.missions)[number]): string {
+  const hay = `${m.title} ${m.summary} ${m.payload.join(' ')}`.toLowerCase();
+  const tags: string[] = [];
+  if (m.featured) tags.push('featured');
+  if (/(yolo|tensorrt|vision|ai|llm|rag|ml|deep|neural|agent|opencv|pytorch|ocr|robotics|jetson)/.test(hay)) {
+    tags.push('ai');
+  }
+  if (/(kafka|redis|docker|kubernetes|cloud|api|backend|postgres|spring|node|go|rust|distributed|astro|react|typescript)/.test(hay)) {
+    tags.push('systems');
+  }
+  return tags.join(' ');
+}
 ---
 
-<TownLayout place="about" title={`About ${profile.person.name} — Home`}>
-  <div class="mcp mcp--shop">
-    <!-- Header with 16x16 Pixel Avatar & Retro Shop Sign -->
-    <header class="shop-id">
-      <svg
-        class="shop-id__avatar portrait portrait--idle"
-        viewBox="0 0 16 16"
-        shape-rendering="crispEdges"
-        role="img"
-        aria-label={`${profile.person.short_name}'s pixel character`}
-        style="--skin: #efc19c"
-      >
-        <rect width="16" height="16" fill="#0f1a33"></rect>
-        <g class="sprite">
-          <rect x="5" y="3" width="1" height="1" fill="#141218"></rect>
-          <rect x="6" y="3" width="1" height="1" fill="#141218"></rect>
-          <rect x="7" y="3" width="1" height="1" fill="#141218"></rect>
-          <rect x="8" y="3" width="1" height="1" fill="#141218"></rect>
-          <rect x="9" y="3" width="1" height="1" fill="#141218"></rect>
-          <rect x="10" y="3" width="1" height="1" fill="#141218"></rect>
-          <rect x="4" y="4" width="1" height="1" fill="#141218"></rect>
-          <rect x="5" y="4" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="6" y="4" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="7" y="4" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="8" y="4" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="9" y="4" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="10" y="4" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="11" y="4" width="1" height="1" fill="#141218"></rect>
-          <rect x="3" y="5" width="1" height="1" fill="#141218"></rect>
-          <rect x="4" y="5" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="5" y="5" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="6" y="5" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="7" y="5" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="8" y="5" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="9" y="5" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="10" y="5" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="11" y="5" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="12" y="5" width="1" height="1" fill="#141218"></rect>
-          <rect x="2" y="6" width="1" height="1" fill="#141218"></rect>
-          <rect x="3" y="6" width="1" height="1" fill="#141218"></rect>
-          <rect x="4" y="6" width="1" height="1" fill="#141218"></rect>
-          <rect x="5" y="6" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="6" y="6" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="7" y="6" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="8" y="6" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="9" y="6" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="10" y="6" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="11" y="6" width="1" height="1" fill="#141218"></rect>
-          <rect x="12" y="6" width="1" height="1" fill="#141218"></rect>
-          <rect x="13" y="6" width="1" height="1" fill="#141218"></rect>
-          <rect x="2" y="7" width="1" height="1" fill="#141218"></rect>
-          <rect x="3" y="7" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="4" y="7" width="1" height="1" fill="#141218"></rect>
-          <rect x="5" y="7" width="1" height="1" fill="#1f1a24"></rect>
-          <rect x="6" y="7" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="7" y="7" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="8" y="7" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="9" y="7" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="10" y="7" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="11" y="7" width="1" height="1" fill="#141218"></rect>
-          <rect x="12" y="7" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="13" y="7" width="1" height="1" fill="#141218"></rect>
-          <rect x="2" y="8" width="1" height="1" fill="#141218"></rect>
-          <rect x="3" y="8" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="4" y="8" width="1" height="1" fill="#141218"></rect>
-          <rect x="5" y="8" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="6" y="8" width="1" height="1" fill="#1f1a24" class="eye"></rect>
-          <rect x="7" y="8" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="8" y="8" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="9" y="8" width="1" height="1" fill="#1f1a24" class="eye"></rect>
-          <rect x="10" y="8" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="11" y="8" width="1" height="1" fill="#141218"></rect>
-          <rect x="12" y="8" width="1" height="1" fill="#6b6878"></rect>
-          <rect x="13" y="8" width="1" height="1" fill="#141218"></rect>
-          <rect x="2" y="9" width="1" height="1" fill="#141218"></rect>
-          <rect x="3" y="9" width="1" height="1" fill="#141218"></rect>
-          <rect x="4" y="9" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="5" y="9" width="1" height="1" fill="#f59e9e"></rect>
-          <rect x="6" y="9" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="7" y="9" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="8" y="9" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="9" y="9" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="10" y="9" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="11" y="9" width="1" height="1" fill="#f59e9e"></rect>
-          <rect x="12" y="9" width="1" height="1" fill="#141218"></rect>
-          <rect x="13" y="9" width="1" height="1" fill="#141218"></rect>
-          <rect x="4" y="10" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="5" y="10" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="6" y="10" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="7" y="10" width="1" height="1" fill="#b3544f"></rect>
-          <rect x="8" y="10" width="1" height="1" fill="#b3544f"></rect>
-          <rect x="9" y="10" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="10" y="10" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="11" y="10" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="5" y="11" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="6" y="11" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="7" y="11" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="8" y="11" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="9" y="11" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="10" y="11" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="4" y="12" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="5" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="6" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="7" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="8" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="9" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="10" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="11" y="12" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="3" y="13" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="4" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="5" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="6" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="7" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="8" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="9" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="10" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="11" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="12" y="13" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="2" y="14" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="3" y="14" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="4" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="5" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="6" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="7" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="8" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="9" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="10" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="11" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="12" y="14" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="13" y="14" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="2" y="15" width="1" height="1" fill="#2b2233"></rect>
-          <rect x="3" y="15" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="4" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="5" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="6" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="7" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="8" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="9" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="10" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="11" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-          <rect x="12" y="15" width="1" height="1" fill="#efc19c"></rect>
-          <rect x="13" y="15" width="1" height="1" fill="#2b2233"></rect>
-        </g>
-      </svg>
+<TownLayout
+  place="about"
+  title={`Home & Studio · ${profile.person.name} — Zulfan's Town`}
+  description="Nintendo DS-style Trainer's Home Base (1F Crate & Closet + 2F Studio): Bill's PC Box Storage, Mom Care Package, Retro TV News, Creator's Portfolio PC, Live Vinyl Jukebox, and Interactive Outfit Wardrobe!"
+>
+  <div class="pkm-ds pkm-ds--home pb-6" id="home-ds-root">
+    <!-- ═══════════════ 1. STARTER HOME & STUDIO DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--home">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="22" height="22" data-item-icon="home_crest"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Home &amp; Studio</h1>
+          <span class="pkm-header__sub">1F CRATE &amp; CLOSET · 2F STUDIO · BILL'S PC</span>
+        </div>
+      </div>
 
-      <div class="shop-id__text">
-        <p class="mcp-kicker">🏠 Home · 💿 Records · Vintage</p>
-        <h1 id="panel-title" class="shop-sign" tabindex="-1">
-          Muhammad Zulfan
-        </h1>
-        <dl class="shop-id__meta">
-          <div>
-            <dt>Class</dt>
-            <dd>Software &amp; AI Engineer</dd>
-          </div>
-          <div>
-            <dt>Guild</dt>
-            <dd>ITENAS Bandung</dd>
-          </div>
-        </dl>
+      <div class="pkm-header__stats">
+        <button type="button" id="home-header-floor" class="pkm-stat-chip" style="cursor:pointer;" title="Switch between 1F Crate & Closet and 2F Studio">
+          <span class="pkm-stat-chip__label">FLOOR</span>
+          <span id="home-stat-floor">1F</span>
+        </button>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BADGE</span>
+          <span id="home-stat-badges">0/8</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BOX</span>
+          <span id="home-stat-box">0/60</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="home-stat-wallet">₽650</span>
+        </span>
       </div>
     </header>
 
-    <p class="mcp-hint">
-      Come on in. The jukebox, the crates and the DJ booth all work. My place is up the stairs at the back. The flags and <button type="button" class="underline text-[var(--mcp-cyan)] hover:text-[var(--mcp-amber)] cursor-pointer bg-transparent border-0 p-0 font-inherit inline" data-desk-trigger="">the desk</button> both have stories, the TV works, and you can <button type="button" class="underline text-[var(--mcp-cyan)] hover:text-[var(--mcp-amber)] cursor-pointer bg-transparent border-0 p-0 font-inherit inline" data-fridge-trigger="">leave me a note on the fridge</button>.
-    </p>
+    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Home & Studio Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-home-tab="room" aria-selected="true">
+          <span>⌂</span><span>Room</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-home-tab="pcbox" aria-selected="false">
+          <span>📦</span><span>PC Box</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-home-tab="pc" aria-selected="false">
+          <span>▣</span><span>Portfolio</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-home-tab="studio" aria-selected="false">
+          <span>★</span><span>Studio</span>
+        </button>
+      </nav>
 
-    <!-- Verified CV Download Card -->
-    <div class="mcp-card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem;">
-      <div>
-        <div style="font-family: var(--font-retro, monospace); font-size: 0.55rem; color: var(--mcp-cyan); letter-spacing: 0.05em; text-transform: uppercase;">VERIFIED CURRICULUM VITAE (CV)</div>
-        <div style="font-size: 1.15rem; color: var(--mcp-dim); margin-top: 0.15rem;">Latest edition · Formal PDF format</div>
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: TRAINER ROOM & HOME BASE RPG ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-home-pane="room" id="home-room-section">
+          <!-- Trainer ID + Dynamic Outfit Avatar + Party Strip -->
+          <div class="pkm-win space-y-2" style="background: #fffbeb;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="display:flex;align-items:center;gap:9px;">
+                <svg
+                  id="home-avatar-svg"
+                  width="40"
+                  height="40"
+                  viewBox="0 0 16 16"
+                  shape-rendering="crispEdges"
+                  role="img"
+                  aria-label={`${profile.person.short_name}'s pixel character`}
+                  style="border:2px solid #222633;border-radius:5px;flex-shrink:0;"
+                >
+                  <rect id="home-av-bg" width="16" height="16" fill="#1e3a8a"></rect>
+                  <rect id="home-av-cap" x="4" y="2" width="8" height="2" fill="#dc2626"></rect>
+                  <rect x="4" y="4" width="8" height="2" fill="#1f1a24"></rect>
+                  <rect x="5" y="6" width="6" height="4" fill="#efc19c"></rect>
+                  <rect x="6" y="8" width="1" height="1" fill="#1f1a24"></rect>
+                  <rect x="9" y="8" width="1" height="1" fill="#1f1a24"></rect>
+                  <rect id="home-av-jacket" x="4" y="11" width="8" height="5" fill="#2bb3a3"></rect>
+                  <rect id="home-av-trim" x="7" y="11" width="2" height="5" fill="#dc2626"></rect>
+                </svg>
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="font-size:0.82rem;font-weight:900;color:#78350f;">{profile.person.name}</span>
+                    <span id="home-outfit-pill" class="pkm-stock-pill">Bandung Classic</span>
+                  </div>
+                  <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#334155;">
+                    Software &amp; AI Engineer · ITENAS Bandung
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                <button type="button" id="home-switch-floor" class="pkm-btn pkm-btn--sm pkm-btn--gold">Switch to 2F</button>
+                <a
+                  href="/cv/CV_Zulfan.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="pkm-btn pkm-btn--sm pkm-btn--blue"
+                >
+                  Download CV
+                </a>
+              </div>
+            </div>
+            <div id="home-party-strip" class="pkm-pk-strip"></div>
+          </div>
+
+          <!-- 4 Home Base RPG Stations -->
+          <div class="pkm-shop-list" style="max-height:none;">
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#fee2e2;">
+                  <canvas width="26" height="26" data-item-icon="trainer_bed"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Trainer's Bed &amp; 2F Couch</span>
+                    <span class="pkm-stock-pill is-owned">FREE REST</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Rest in your 2F Studio to restore 100% HP for every Pokémon in your Active Party.</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" id="home-btn-rest" class="pkm-btn pkm-btn--sm pkm-btn--green">Rest &amp; Heal</button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#fce7f3;">
+                  <canvas width="26" height="26" data-item-icon="mom_gift"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Mom's Care Package</span>
+                    <span id="home-mom-cd-pill" class="pkm-stock-pill">READY</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Claim 2× Oran Berry, 1× Potion, and +₽150 pocket allowance (recharges every 5m)!</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" id="home-btn-mom" class="pkm-btn pkm-btn--sm pkm-btn--red">Claim Gift</button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#e0f2fe;">
+                  <canvas width="26" height="26" data-item-icon="trainer_pc"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">2F Iced Coffee &amp; Retro TV</span>
+                    <span id="home-coffee-cd-pill" class="pkm-stock-pill">READY</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Sip cold brew (+45s Walk Speed &amp; +25 Lead HP) or tune into 4 live Town News TV channels.</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions" style="display:flex;gap:4px;">
+                <button type="button" id="home-btn-coffee" class="pkm-btn pkm-btn--sm pkm-btn--gold">☕ Sip</button>
+                <button type="button" id="home-btn-tv" class="pkm-btn pkm-btn--sm pkm-btn--blue">📺 TV</button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background:#fef3c7;">
+                  <canvas width="26" height="26" data-item-icon="bp_medal"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Trophy &amp; Champion Shelf</span>
+                    <span id="home-trophy-badge" class="pkm-stock-pill">0/8 BADGES</span>
+                  </div>
+                  <p id="home-trophy-text" class="pkm-shop-row__desc">View your Gym Badges, Ribbons, and download Champion Card PNG.</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" id="home-btn-hof" class="pkm-btn pkm-btn--sm pkm-btn--gold">Hall of Fame</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Interactive Room Modals Toolbar -->
+          <div class="pkm-toolbar" style="background:#fef3c7;">
+            <span style="font-size:0.68rem;font-weight:900;color:#78350f;">1F &amp; 2F FULLSCREEN:</span>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <button type="button" class="pkm-btn pkm-btn--sm" data-studio-trigger="vinyl">🎛 1F DJ Studio</button>
+              <button type="button" class="pkm-btn pkm-btn--sm" data-studio-trigger="beatpad">🥁 BEAT DROP</button>
+              <button type="button" class="pkm-btn pkm-btn--sm" data-studio-trigger="closet">🪞 Closet Mirror</button>
+              <button type="button" class="pkm-btn pkm-btn--sm" data-desk-trigger="">💻 2F Zulfan-OS</button>
+              <button type="button" class="pkm-btn pkm-btn--sm" data-desk-trigger="snake">🐍 EKANS.EXE</button>
+              <button type="button" class="pkm-btn pkm-btn--sm" data-fridge-trigger="">🧊 2F Fridge</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: BILL'S PC BOX POKÉMON STORAGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-home-pane="pcbox" id="home-pcbox-section" hidden>
+          <div class="pkm-win space-y-2" style="background:#f0fdf4;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.74rem;font-weight:900;color:#15803d;">
+                ACTIVE PARTY (<span id="home-party-count">0</span>/6) · CLICK LEAD OR DEPOSIT
+              </span>
+              <span class="pkm-stock-pill" style="background:#dcfce7;border-color:#16a34a;color:#166534;">MIN 1 IN PARTY</span>
+            </div>
+            <div id="home-pcbox-party" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#eff6ff;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.74rem;font-weight:900;color:#1d4ed8;">
+                BILL'S PC BOX STORAGE (<span id="home-pcbox-count">0</span>/60)
+              </span>
+              <span class="pkm-stock-pill">WITHDRAW OR SWAP W/ LEAD</span>
+            </div>
+            <div id="home-pcbox-list" class="space-y-1.5" style="max-height:260px;overflow-y:auto;padding-right:2px;"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: CREATOR'S PORTFOLIO PC (ZULFAN ARCHIVE) ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-home-pane="pc" id="home-pc-section" hidden>
+          <div class="pkm-win" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#eff6ff;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="pkm-item-icon-box" style="background:#dbeafe;">
+                <canvas width="26" height="26" data-item-icon="trainer_pc"></canvas>
+              </div>
+              <div>
+                <div style="font-size:0.76rem;font-weight:900;color:#1e3a8a;">
+                  CREATOR'S PORTFOLIO PC · ZULFAN ARCHIVE
+                </div>
+                <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#334155;">
+                  Complete engineering projects, AI research, tech stack, and CV neatly stored at Home.
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <button type="button" id="home-open-jobfit" class="pkm-btn pkm-btn--sm pkm-btn--gold">Job-Fit AI</button>
+              <a
+                href="/cv/CV_Zulfan.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pkm-btn pkm-btn--sm pkm-btn--blue"
+              >
+                CV PDF
+              </a>
+            </div>
+          </div>
+
+          <div class="pkm-toolbar" style="background:#e4eef7;">
+            <div class="pkm-subpills" role="tablist" aria-label="Creator PC Sections">
+              <button type="button" role="tab" class="pkm-subpill is-active" data-home-pc-tab="projects" aria-selected="true">
+                Projects ({profile.missions.length})
+              </button>
+              <button type="button" role="tab" class="pkm-subpill" data-home-pc-tab="research" aria-selected="false">
+                Research
+              </button>
+              <button type="button" role="tab" class="pkm-subpill" data-home-pc-tab="stack" aria-selected="false">
+                Tech Stack
+              </button>
+              <button type="button" role="tab" class="pkm-subpill" data-home-pc-tab="credentials" aria-selected="false">
+                Education &amp; Honors
+              </button>
+            </div>
+          </div>
+
+          <!-- PC Pane 1: Projects w/ Live Category Filter -->
+          <div data-home-pc-pane="projects" class="space-y-2">
+            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue home-proj-filter is-active" data-proj-filter="all">All ({profile.missions.length})</button>
+              <button type="button" class="pkm-btn pkm-btn--sm home-proj-filter" data-proj-filter="featured">★ Featured</button>
+              <button type="button" class="pkm-btn pkm-btn--sm home-proj-filter" data-proj-filter="ai">AI &amp; Vision</button>
+              <button type="button" class="pkm-btn pkm-btn--sm home-proj-filter" data-proj-filter="systems">Cloud &amp; Systems</button>
+            </div>
+            <div class="space-y-2" style="max-height:330px;overflow-y:auto;padding-right:3px;">
+              {profile.missions.map((m) => (
+                <article class="pkm-win space-y-1.5 home-proj-card" data-proj-tags={classifyMission(m)}>
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline;">
+                    <strong style="font-size:0.78rem;color:#222633;">
+                      {m.featured ? '★ ' : ''}{m.title}
+                    </strong>
+                    <span style="font-family:var(--font-mono,monospace);font-size:0.66rem;font-weight:700;color:#1d4ed8;">
+                      {m.org} · {m.start} – {m.end || 'Present'}
+                    </span>
+                  </div>
+                  <p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.74rem;line-height:1.45;color:#374151;">
+                    {m.summary}
+                  </p>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+                    {m.payload.map((tech) => (
+                      <span class="pkm-stock-pill">{tech}</span>
+                    ))}
+                    {m.links?.code && (
+                      <a href={m.links.code} target="_blank" rel="noopener noreferrer" class="pkm-btn pkm-btn--sm" style="margin-left:auto;">
+                        Code
+                      </a>
+                    )}
+                    {m.links?.demo && (
+                      <a href={m.links.demo} target="_blank" rel="noopener noreferrer" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                        Demo
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <!-- PC Pane 2: Research -->
+          <div data-home-pc-pane="research" hidden class="space-y-2">
+            <div class="pkm-win space-y-1">
+              <strong style="font-size:0.76rem;color:#6d28d9;">RESEARCH STATEMENT</strong>
+              <p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.75rem;line-height:1.5;color:#334155;">
+                {profile.research.statement}
+              </p>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">
+              <div class="pkm-win space-y-1">
+                <strong style="font-size:0.74rem;color:#1d4ed8;">CORE METHODS</strong>
+                <ul style="margin:0;padding-left:16px;font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#374151;line-height:1.45;">
+                  {profile.research.methods.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div class="pkm-win space-y-1">
+                <strong style="font-size:0.74rem;color:#b45309;">NEXT RESEARCH FOCUS</strong>
+                <ul style="margin:0;padding-left:16px;font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#374151;line-height:1.45;">
+                  {profile.research.next.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- PC Pane 3: Stack -->
+          <div data-home-pc-pane="stack" hidden>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:8px;">
+              {profile.stack.map((quad) => (
+                <div class="pkm-win space-y-1.5">
+                  <strong style="font-size:0.74rem;color:#1c4e85;">{quad.category}</strong>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                    {quad.items.map((tech) => (
+                      <span class="pkm-stock-pill">{tech}</span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- PC Pane 4: Education & Honors -->
+          <div data-home-pc-pane="credentials" hidden class="space-y-2">
+            {profile.education.map((edu) => (
+              <div class="pkm-win space-y-1">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;">
+                  <strong style="font-size:0.76rem;color:#222633;">{edu.degree} — {edu.school}</strong>
+                  <span class="pkm-stock-pill">{edu.start} – {edu.end || 'Present'}{edu.gpa ? ` · GPA ${edu.gpa}` : ''}</span>
+                </div>
+                <ul style="margin:0;padding-left:16px;font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#374151;line-height:1.45;">
+                  {edu.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div class="pkm-win space-y-1" style="background:#fffbeb;">
+              <strong style="font-size:0.76rem;color:#b45309;">VERIFIED HONORS &amp; CERTIFICATIONS</strong>
+              <ul style="margin:0;padding-left:16px;font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#374151;line-height:1.45;">
+                {profile.honors.map((hon) => (
+                  <li>
+                    <strong>{hon.title}</strong> — {hon.issuer} ({hon.date})
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: BIO, LIVE VINYL CRATE JUKEBOX & OUTFIT WARDROBE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-home-pane="studio" id="home-studio-section" hidden>
+          <!-- Bio & Dynamic Academic Stats -->
+          <div class="pkm-win space-y-2">
+            <strong style="font-size:0.76rem;color:#78350f;">ABOUT MUHAMMAD ZULFAN</strong>
+            <p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.75rem;line-height:1.5;color:#222633;">
+              Software and AI Engineer graduating in Informatics / CS + AI from ITENAS Bandung (GPA 3.49 / 4.00, Class of 2026). Focused on edge Computer Vision (YOLOv11 + TensorRT 1.8 ms/frame), cloud-native distributed platforms (Kafka, Redis, Kubernetes), and competitive AI systems.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <span class="pkm-stock-pill">GPA 3.49/4.00</span>
+              <span class="pkm-stock-pill">Class of 2026</span>
+              <span class="pkm-stock-pill">CS + AI</span>
+              <span class="pkm-stock-pill">{profile.missions.length} Projects</span>
+              <span class="pkm-stock-pill">6× Lab Role</span>
+            </div>
+          </div>
+
+          <!-- 1F Crate & Closet Live Vinyl Jukebox (100% Local Web Audio + Zero External CDN!) -->
+          <div class="pkm-win space-y-2" style="background:#fffbeb;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="display:flex;align-items:center;gap:9px;">
+                <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#1e1b4b;">
+                  <canvas width="30" height="30" data-item-icon="vinyl_disc" style="width:30px;height:30px;image-rendering:pixelated;"></canvas>
+                </div>
+                <div>
+                  <span id="home-vinyl-status" style="display:block;font-family:var(--font-mono,monospace);font-size:0.62rem;font-weight:800;color:#b45309;">JUKEBOX STANDBY</span>
+                  <strong id="home-vinyl-title" style="font-size:0.78rem;color:#222633;">Midnight TensorRT Lo-Fi</strong>
+                  <span id="home-vinyl-artist" style="display:block;font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#475569;">Zulfan · Crate Vol. 01 · 78 BPM</span>
+                </div>
+              </div>
+              <button type="button" id="home-bgm-toggle" class="pkm-btn pkm-btn--sm pkm-btn--gold">▶ Play BGM ♪</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:5px;">
+              {VINYL_CRATE_RECORDS.map((rec) => (
+                <button
+                  type="button"
+                  class="pkm-btn pkm-btn--sm home-vinyl-btn"
+                  data-vinyl-theme={rec.theme}
+                  style="display:flex;align-items:center;gap:6px;text-align:left;padding:5px 7px;"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={`width:10px;height:10px;border-radius:2px;flex-shrink:0;border:1.5px solid #222633;background:${rec.sleeveAccent};`}
+                  ></span>
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{rec.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- The Closet · Interactive Trainer Outfit Wardrobe (Zero Broken 404 Images!) -->
+          <div class="pkm-win space-y-2" id="closet" style="background:#fdf2f8;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <strong style="font-size:0.76rem;color:#831843;">THE CLOSET · TRAINER OUTFIT WARDROBE</strong>
+              <span id="home-wardrobe-active" class="pkm-stock-pill">EQUIPPED: CLASSIC</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px;">
+              {TRAINER_OUTFITS.map((fit) => (
+                <button
+                  type="button"
+                  class="pkm-win home-outfit-card"
+                  data-outfit-id={fit.id}
+                  style="display:flex;align-items:center;gap:8px;padding:7px;text-align:left;cursor:pointer;background:#ffffff;"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={`width:26px;height:26px;border-radius:4px;border:2px solid #222633;flex-shrink:0;display:grid;place-items:center;background:${fit.bg};`}
+                  >
+                    <span style={`width:14px;height:14px;border-radius:2px;background:${fit.jacket};border:2px solid ${fit.accent};`}></span>
+                  </span>
+                  <span style="min-width:0;flex:1;">
+                    <span style="display:block;font-size:0.72rem;font-weight:900;color:#222633;">{fit.name}</span>
+                    <span style="display:block;font-family:var(--font-mono,monospace);font-size:0.6rem;color:#64748b;">{fit.tag}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Social & Contact Row -->
+          <div class="pkm-win space-y-2">
+            <strong style="font-size:0.74rem;color:#78350f;">CONTACT &amp; LINKS</strong>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <a class="pkm-btn pkm-btn--sm" href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a class="pkm-btn pkm-btn--sm pkm-btn--blue" href={linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a class="pkm-btn pkm-btn--sm pkm-btn--green" href={emailUrl}>Email</a>
+              <a class="pkm-btn pkm-btn--sm pkm-btn--gold" href={classicPortfolioUrl} target="_blank" rel="noopener noreferrer">Classic Porto</a>
+              <button type="button" class="pkm-btn pkm-btn--sm" data-fridge-trigger="">Fridge Note</button>
+              <button type="button" class="pkm-btn pkm-btn--sm" data-desk-trigger="">Desk Traces</button>
+            </div>
+          </div>
+
+          <WhereTo currentPath="/about" />
+        </section>
       </div>
-      <a
-        href="/cv/CV_Zulfan.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="mcp-btn mcp-btn--primary"
-        style="gap: 0.4rem; padding: 0.4rem 0.8rem;"
-      >
-        <span>📥</span>
-        <span>DOWNLOAD CV</span>
-      </a>
     </div>
 
-    <!-- // Bio -->
-    <section class="mcp-card" aria-labelledby="bio-title">
-      <h2 id="bio-title" class="mcp-h">Bio</h2>
-      <p class="lead">
-        I'm a Software and AI Engineer. I graduated with top honors in Informatics / Computer Science and AI from Institut Teknologi Nasional (ITENAS) Bandung (GPA 3.49 / 4.00, Class of 2026).
-      </p>
-      <p>
-        I specialize in building intelligent, AI-driven applications and computer vision systems that solve complex, real-world problems. From real-time UAV military aircraft detection with custom YOLOv11 and TensorRT (1.8 ms/frame inference) and cloud-native food-rescue platforms with Laravel, Redis, Kafka, and Kubernetes, to competitive game-playing AI agents and LLM orchestration, I thrive on projects that demand a blend of rigorous and creative software development.
-      </p>
-    </section>
-
-    <!-- // Stats -->
-    <section class="mcp-card" aria-labelledby="stats-title">
-      <h2 id="stats-title" class="mcp-h">Stats</h2>
-      <dl class="stats">
-        <div>
-          <dt>GPA</dt>
-          <dd>3.49</dd>
-        </div>
-        <div>
-          <dt>Class of</dt>
-          <dd>2026</dd>
-        </div>
-        <div>
-          <dt>Major</dt>
-          <dd>CS + AI</dd>
-        </div>
-        <div>
-          <dt>Projects</dt>
-          <dd>8+</dd>
-        </div>
-        <div>
-          <dt>Roles</dt>
-          <dd>6</dd>
-        </div>
-      </dl>
-    </section>
-
-    <!-- // Current quest -->
-    <section class="mcp-card" aria-labelledby="quest-title">
-      <h2 id="quest-title" class="mcp-h">Current quest</h2>
-      <p class="quest">
-        ▶ <strong>AI Engineer &amp; Full Stack Developer</strong> @ AeroScan &amp; FoodLink
-      </p>
-      <p class="mcp-dim">
-        📬 Open to: New opportunities in AI, computer vision, data science, and software engineering.
-      </p>
-    </section>
-
-    <!-- // Now spinning -->
-    <section class="mcp-card" aria-labelledby="spin-title" data-spotify="" aria-live="polite" data-rendered="1">
-      <h2 id="spin-title" class="mcp-h">Now spinning</h2>
-      <div class="spin">
-        <img
-          class="spin__sleeve"
-          src="https://i.scdn.co/image/ab67616d000048512685b70af798b4f272c00d8a"
-          alt="Solar Eclipse album art"
-          width="72"
-          height="72"
-        />
-        <p class="spin__text">
-          <strong>Solar Eclipse (feat. Don Toliver)</strong>
-          <span class="mcp-dim">Drake, Don Toliver</span>
-          <span class="mcp-dim spin__updated">#1 this month · Updated Oct 25</span>
-        </p>
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--home" role="status" aria-live="polite">
+      <canvas width="24" height="24" data-item-icon="mom_gift" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+      <div id="home-dialog-text">
+        <strong>Mom &amp; Home Studio:</strong> Welcome home! Manage Bill's PC Box, rest in your 2F Studio, spin live Vinyl Crates, or try new Outfits in The Closet!
       </div>
-      <div class="mcp-fastlane">
-        <button type="button" class="mcp-btn mcp-btn--primary" data-room-action="shop-jukebox">🎵 Jukebox</button>
-        <button type="button" class="mcp-btn" data-room-action="shop-posters">🎸 Gig posters</button>
-        <button type="button" class="mcp-btn" data-room-action="crates">💿 Crate Match</button>
-        <button type="button" class="mcp-btn" data-room-action="decks">📞 Request line</button>
-        <a class="mcp-btn" href="#closet" data-closet-link="">🧥 The Closet</a>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
+    <footer class="pkm-footer-nav">
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" id="home-footer-floor">1F / 2F Stairs</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-fridge-trigger="">Fridge</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-desk-trigger="">Workstation</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" id="home-footer-pcbox">Bill's PC Box</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" id="home-footer-pc">Portfolio PC</button>
       </div>
-    </section>
-
-    <!-- // Achievements -->
-    <section class="mcp-card" aria-labelledby="ach-title">
-      <h2 id="ach-title" class="mcp-h">Achievements</h2>
-      <ul class="clean achievements">
-        <li>Bronze Medal &amp; Finalist — IDEA FEST 3 National Competition</li>
-        <li>Huawei Certified ICT Associate — Security (HCIA-Security V4.0)</li>
-        <li>Robotics Laboratory Assistant Coordinator — ITENAS Robotic Club</li>
-        <li>6x Laboratory Assistant across Database, OOP, Computer Network, IoT, and Robotics Labs</li>
-        <li>Project Lead — AeroScan YOLOv11 TensorRT (1.8 ms/frame inference)</li>
-      </ul>
-      <details class="achievements__more">
-        <summary>Show all honors</summary>
-        <ul class="clean achievements">
-          <li>Dean's Academic Honors &amp; Scholarships at ITENAS</li>
-          <li>Published Undergraduate Thesis: YouTube Spam &amp; Phishing Detection (99.56% F1)</li>
-          <li>Project Lead — FoodLink Geolocation Food Rescue Redistribution Platform</li>
-          <li>Head Coordinator &amp; Trainer — Embedded Systems &amp; IoT Workshop 2024</li>
-        </ul>
-      </details>
-    </section>
-
-    <!-- // Equipped -->
-    <section class="mcp-card" aria-labelledby="eq-title">
-      <h2 id="eq-title" class="mcp-h">Equipped</h2>
-      <ul class="stack-chips">
-        <!-- Python -->
-        <li class="stack-chip" style="--brand: #3776AB">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-            <rect x="3" y="0" width="5" height="1" fill="#3776AB"></rect>
-            <rect x="3" y="1" width="1" height="1" fill="#3776AB"></rect>
-            <rect x="5" y="1" width="4" height="1" fill="#3776AB"></rect>
-            <rect x="3" y="2" width="6" height="1" fill="#3776AB"></rect>
-            <rect x="1" y="3" width="10" height="1" fill="#3776AB"></rect>
-            <rect x="0" y="4" width="12" height="1" fill="#3776AB"></rect>
-            <rect x="0" y="5" width="12" height="1" fill="#3776AB"></rect>
-            <rect x="0" y="6" width="12" height="1" fill="#3776AB"></rect>
-            <rect x="0" y="7" width="12" height="1" fill="#3776AB"></rect>
-            <rect x="1" y="8" width="10" height="1" fill="#3776AB"></rect>
-            <rect x="3" y="9" width="6" height="1" fill="#3776AB"></rect>
-            <rect x="3" y="10" width="4" height="1" fill="#3776AB"></rect>
-            <rect x="8" y="10" width="1" height="1" fill="#3776AB"></rect>
-            <rect x="4" y="11" width="5" height="1" fill="#3776AB"></rect>
-          </svg>
-          <span class="stack-chip__name">Python</span>
-        </li>
-
-        <!-- TypeScript -->
-        <li class="stack-chip" style="--brand: #3178C6">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-            <rect x="0" y="0" width="12" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="1" width="12" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="2" width="12" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="3" width="12" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="4" width="12" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="5" width="2" height="1" fill="#3178C6"></rect>
-            <rect x="6" y="5" width="2" height="1" fill="#3178C6"></rect>
-            <rect x="11" y="5" width="1" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="6" width="3" height="1" fill="#3178C6"></rect>
-            <rect x="5" y="6" width="2" height="1" fill="#3178C6"></rect>
-            <rect x="8" y="6" width="4" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="7" width="3" height="1" fill="#3178C6"></rect>
-            <rect x="5" y="7" width="2" height="1" fill="#3178C6"></rect>
-            <rect x="9" y="7" width="3" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="8" width="3" height="1" fill="#3178C6"></rect>
-            <rect x="5" y="8" width="4" height="1" fill="#3178C6"></rect>
-            <rect x="11" y="8" width="1" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="9" width="3" height="1" fill="#3178C6"></rect>
-            <rect x="5" y="9" width="4" height="1" fill="#3178C6"></rect>
-            <rect x="11" y="9" width="1" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="10" width="4" height="1" fill="#3178C6"></rect>
-            <rect x="5" y="10" width="2" height="1" fill="#3178C6"></rect>
-            <rect x="10" y="10" width="2" height="1" fill="#3178C6"></rect>
-            <rect x="0" y="11" width="12" height="1" fill="#3178C6"></rect>
-          </svg>
-          <span class="stack-chip__name">TypeScript</span>
-        </li>
-
-        <!-- Java -->
-        <li class="stack-chip" style="--brand: #ED8B00">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-            <rect x="4" y="0" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="7" y="0" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="3" y="1" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="6" y="1" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="4" y="2" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="7" y="2" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="3" y="3" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="6" y="3" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="1" y="5" width="9" height="1" fill="#ED8B00"></rect>
-            <rect x="1" y="6" width="9" height="1" fill="#ED8B00"></rect>
-            <rect x="11" y="6" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="1" y="7" width="9" height="1" fill="#ED8B00"></rect>
-            <rect x="11" y="7" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="1" y="8" width="9" height="1" fill="#ED8B00"></rect>
-            <rect x="2" y="9" width="7" height="1" fill="#ED8B00"></rect>
-            <rect x="0" y="10" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="10" y="10" width="1" height="1" fill="#ED8B00"></rect>
-            <rect x="1" y="11" width="9" height="1" fill="#ED8B00"></rect>
-          </svg>
-          <span class="stack-chip__name">Java</span>
-        </li>
-
-        <!-- Go -->
-        <li class="stack-chip" style="--brand: #00ADD8">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-            <rect x="5" y="3" width="1" height="1" fill="#00ADD8"></rect>
-            <rect x="4" y="4" width="8" height="1" fill="#00ADD8"></rect>
-            <rect x="0" y="5" width="9" height="1" fill="#00ADD8"></rect>
-            <rect x="10" y="5" width="2" height="1" fill="#00ADD8"></rect>
-            <rect x="3" y="6" width="6" height="1" fill="#00ADD8"></rect>
-            <rect x="10" y="6" width="2" height="1" fill="#00ADD8"></rect>
-            <rect x="3" y="7" width="9" height="1" fill="#00ADD8"></rect>
-            <rect x="5" y="8" width="1" height="1" fill="#00ADD8"></rect>
-            <rect x="9" y="8" width="1" height="1" fill="#00ADD8"></rect>
-          </svg>
-          <span class="stack-chip__name">Go</span>
-        </li>
-
-        <!-- LangChain -->
-        <li class="stack-chip" style="--brand: #7FC8FF">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#1b1b2a"></rect>
-            <rect x="5" y="0" width="4" height="1" fill="#7FC8FF"></rect>
-            <rect x="4" y="1" width="6" height="1" fill="#7FC8FF"></rect>
-            <rect x="3" y="2" width="7" height="1" fill="#7FC8FF"></rect>
-            <rect x="3" y="3" width="2" height="1" fill="#7FC8FF"></rect>
-            <rect x="8" y="3" width="2" height="1" fill="#7FC8FF"></rect>
-            <rect x="4" y="4" width="1" height="1" fill="#7FC8FF"></rect>
-            <rect x="7" y="4" width="3" height="1" fill="#7FC8FF"></rect>
-            <rect x="3" y="5" width="7" height="1" fill="#7FC8FF"></rect>
-            <rect x="2" y="6" width="7" height="1" fill="#7FC8FF"></rect>
-            <rect x="2" y="7" width="3" height="1" fill="#7FC8FF"></rect>
-            <rect x="7" y="7" width="1" height="1" fill="#7FC8FF"></rect>
-            <rect x="2" y="8" width="2" height="1" fill="#7FC8FF"></rect>
-            <rect x="7" y="8" width="2" height="1" fill="#7FC8FF"></rect>
-            <rect x="2" y="9" width="7" height="1" fill="#7FC8FF"></rect>
-            <rect x="2" y="10" width="6" height="1" fill="#7FC8FF"></rect>
-            <rect x="3" y="11" width="4" height="1" fill="#7FC8FF"></rect>
-          </svg>
-          <span class="stack-chip__name">LangChain</span>
-        </li>
-
-        <!-- LangGraph -->
-        <li class="stack-chip" style="--brand: #7FC8FF">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#1b1b2a"></rect>
-            <rect x="1" y="0" width="3" height="1" fill="#7FC8FF"></rect>
-            <rect x="8" y="0" width="3" height="1" fill="#7FC8FF"></rect>
-            <rect x="0" y="1" width="5" height="1" fill="#7FC8FF"></rect>
-            <rect x="7" y="1" width="5" height="1" fill="#7FC8FF"></rect>
-            <rect x="0" y="2" width="5" height="1" fill="#7FC8FF"></rect>
-            <rect x="7" y="2" width="5" height="1" fill="#7FC8FF"></rect>
-            <rect x="0" y="3" width="3" height="1" fill="#7FC8FF"></rect>
-            <rect x="9" y="3" width="3" height="1" fill="#7FC8FF"></rect>
-            <rect x="1" y="4" width="2" height="1" fill="#7FC8FF"></rect>
-            <rect x="9" y="4" width="2" height="1" fill="#7FC8FF"></rect>
-            <rect x="1" y="7" width="2" height="1" fill="#7FC8FF"></rect>
-            <rect x="9" y="7" width="2" height="1" fill="#7FC8FF"></rect>
-            <rect x="0" y="8" width="3" height="1" fill="#7FC8FF"></rect>
-            <rect x="9" y="8" width="3" height="1" fill="#7FC8FF"></rect>
-            <rect x="0" y="9" width="5" height="1" fill="#7FC8FF"></rect>
-            <rect x="7" y="9" width="5" height="1" fill="#7FC8FF"></rect>
-            <rect x="0" y="10" width="5" height="1" fill="#7FC8FF"></rect>
-            <rect x="7" y="10" width="5" height="1" fill="#7FC8FF"></rect>
-            <rect x="1" y="11" width="3" height="1" fill="#7FC8FF"></rect>
-            <rect x="8" y="11" width="3" height="1" fill="#7FC8FF"></rect>
-          </svg>
-          <span class="stack-chip__name">LangGraph</span>
-        </li>
-
-        <!-- LlamaIndex -->
-        <li class="stack-chip" style="--brand: #8A4FFF">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-            <rect x="1" y="0" width="10" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="1" width="12" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="2" width="12" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="3" width="2" height="1" fill="#8A4FFF"></rect>
-            <rect x="2" y="3" width="1" height="1" fill="#fff"></rect>
-            <rect x="3" y="3" width="3" height="1" fill="#8A4FFF"></rect>
-            <rect x="6" y="3" width="1" height="1" fill="#fff"></rect>
-            <rect x="7" y="3" width="5" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="4" width="2" height="1" fill="#8A4FFF"></rect>
-            <rect x="2" y="4" width="1" height="1" fill="#fff"></rect>
-            <rect x="3" y="4" width="3" height="1" fill="#8A4FFF"></rect>
-            <rect x="6" y="4" width="1" height="1" fill="#fff"></rect>
-            <rect x="7" y="4" width="5" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="5" width="2" height="1" fill="#8A4FFF"></rect>
-            <rect x="2" y="5" width="1" height="1" fill="#fff"></rect>
-            <rect x="3" y="5" width="3" height="1" fill="#8A4FFF"></rect>
-            <rect x="6" y="5" width="1" height="1" fill="#fff"></rect>
-            <rect x="7" y="5" width="5" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="6" width="2" height="1" fill="#8A4FFF"></rect>
-            <rect x="2" y="6" width="1" height="1" fill="#fff"></rect>
-            <rect x="3" y="6" width="3" height="1" fill="#8A4FFF"></rect>
-            <rect x="6" y="6" width="1" height="1" fill="#fff"></rect>
-            <rect x="7" y="6" width="5" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="7" width="2" height="1" fill="#8A4FFF"></rect>
-            <rect x="2" y="7" width="3" height="1" fill="#fff"></rect>
-            <rect x="5" y="7" width="1" height="1" fill="#8A4FFF"></rect>
-            <rect x="6" y="7" width="3" height="1" fill="#fff"></rect>
-            <rect x="9" y="7" width="3" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="8" width="12" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="9" width="12" height="1" fill="#8A4FFF"></rect>
-            <rect x="0" y="10" width="12" height="1" fill="#8A4FFF"></rect>
-            <rect x="1" y="11" width="10" height="1" fill="#8A4FFF"></rect>
-          </svg>
-          <span class="stack-chip__name">LlamaIndex</span>
-        </li>
-
-        <!-- PostgreSQL -->
-        <li class="stack-chip" style="--brand: #4169E1">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-            <rect x="1" y="0" width="10" height="1" fill="#4169E1"></rect>
-            <rect x="0" y="1" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="4" y="1" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="8" y="1" width="2" height="1" fill="#4169E1"></rect>
-            <rect x="11" y="1" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="0" y="2" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="3" y="2" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="9" y="2" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="11" y="2" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="0" y="3" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="3" y="3" width="3" height="1" fill="#4169E1"></rect>
-            <rect x="8" y="3" width="2" height="1" fill="#4169E1"></rect>
-            <rect x="11" y="3" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="0" y="4" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="3" y="4" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="5" y="4" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="8" y="4" width="2" height="1" fill="#4169E1"></rect>
-            <rect x="11" y="4" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="0" y="5" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="3" y="5" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="5" y="5" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="8" y="5" width="3" height="1" fill="#4169E1"></rect>
-            <rect x="1" y="6" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="3" y="6" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="5" y="6" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="9" y="6" width="2" height="1" fill="#4169E1"></rect>
-            <rect x="1" y="7" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="3" y="7" width="3" height="1" fill="#4169E1"></rect>
-            <rect x="9" y="7" width="3" height="1" fill="#4169E1"></rect>
-            <rect x="2" y="8" width="5" height="1" fill="#4169E1"></rect>
-            <rect x="9" y="8" width="2" height="1" fill="#4169E1"></rect>
-            <rect x="5" y="9" width="2" height="1" fill="#4169E1"></rect>
-            <rect x="8" y="9" width="2" height="1" fill="#4169E1"></rect>
-            <rect x="6" y="10" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="8" y="10" width="1" height="1" fill="#4169E1"></rect>
-            <rect x="6" y="11" width="3" height="1" fill="#4169E1"></rect>
-          </svg>
-          <span class="stack-chip__name">PostgreSQL</span>
-        </li>
-
-        <!-- Docker -->
-        <li class="stack-chip" style="--brand: #2496ED">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-            <rect x="5" y="2" width="2" height="1" fill="#2496ED"></rect>
-            <rect x="2" y="3" width="5" height="1" fill="#2496ED"></rect>
-            <rect x="1" y="4" width="7" height="1" fill="#2496ED"></rect>
-            <rect x="9" y="4" width="2" height="1" fill="#2496ED"></rect>
-            <rect x="1" y="5" width="7" height="1" fill="#2496ED"></rect>
-            <rect x="9" y="5" width="3" height="1" fill="#2496ED"></rect>
-            <rect x="0" y="6" width="10" height="1" fill="#2496ED"></rect>
-            <rect x="0" y="7" width="10" height="1" fill="#2496ED"></rect>
-            <rect x="0" y="8" width="9" height="1" fill="#2496ED"></rect>
-            <rect x="1" y="9" width="7" height="1" fill="#2496ED"></rect>
-          </svg>
-          <span class="stack-chip__name">Docker</span>
-        </li>
-
-        <!-- AWS -->
-        <li class="stack-chip" style="--brand: #FF9900">
-          <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-            <rect x="2" y="1" width="2" height="1" fill="#FF9900"></rect>
-            <rect x="5" y="1" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="7" y="1" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="9" y="1" width="2" height="1" fill="#FF9900"></rect>
-            <rect x="1" y="2" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="3" y="2" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="5" y="2" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="7" y="2" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="9" y="2" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="1" y="3" width="3" height="1" fill="#FF9900"></rect>
-            <rect x="5" y="3" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="7" y="3" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="10" y="3" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="1" y="4" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="3" y="4" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="6" y="4" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="9" y="4" width="2" height="1" fill="#FF9900"></rect>
-            <rect x="0" y="7" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="10" y="7" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="1" y="8" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="9" y="8" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="11" y="8" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="2" y="9" width="7" height="1" fill="#FF9900"></rect>
-            <rect x="11" y="9" width="1" height="1" fill="#FF9900"></rect>
-            <rect x="10" y="10" width="2" height="1" fill="#FF9900"></rect>
-          </svg>
-          <span class="stack-chip__name">AWS</span>
-        </li>
-      </ul>
-      <p>
-        <a href="/dev">Full stack in the Dev Center →</a>
-      </p>
-    </section>
-
-    <!-- // Side quests -->
-    <section class="mcp-card" aria-labelledby="side-title">
-      <h2 id="side-title" class="mcp-h">Side quests</h2>
-      <div class="quest-item">
-        <h3 class="quest-item__title">
-          <span aria-hidden="true">🎧</span> DJing &amp; Audio Mixing
-        </h3>
-        <p>
-          When I'm not debugging or training neural networks, you can often find me behind the DJ deck mixing beats.
-        </p>
-        <p class="mcp-fastlane">
-          <button type="button" class="mcp-btn" data-room-action="shop-jukebox">🎵 Play the jukebox</button>
-          <button type="button" class="mcp-btn" data-room-action="decks">📞 Send me a song</button>
-        </p>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+        <a href="/mart" class="pkm-btn pkm-btn--sm pkm-btn--blue">Poké Mart</a>
+        <a href="/lab" class="pkm-btn pkm-btn--sm">Lab</a>
       </div>
-
-      <details class="closet" id="closet">
-        <summary class="quest-item__title">
-          <span aria-hidden="true">🧥</span> The Closet · Fashion &amp; personal style
-        </summary>
-        <div class="closet__body">
-          <p>
-            Passionate about vintage outerwear, curated streetwear, workwear jackets, and aesthetic styling.
-          </p>
-          <ul class="closet__tags">
-            <li>Curating vintage varsity jackets, workwear jackets, and Japanese denim.</li>
-            <li>Creative direction and visual aesthetic storytelling.</li>
-            <li>Active collector of vintage vinyls and retro apparel.</li>
-          </ul>
-          <ul class="clean polaroids">
-            <li class="polaroid">
-              <img
-                src="/_astro/fashion-show-crowd.CdZkFEQ6_PSRXd.webp"
-                alt="Crowd at the fashion show and streetwear showcase"
-                loading="lazy"
-                decoding="async"
-                width="480"
-                height="360"
-              />
-              <span class="polaroid__caption" aria-hidden="true">Vintage Streetwear &amp; Runway Showcase</span>
-            </li>
-            <li class="polaroid">
-              <img
-                src="/_astro/vintage-market-crowd-1.CNGGRUub_Z2pV2yK.webp"
-                alt="Browsing curated vintage market"
-                loading="lazy"
-                decoding="async"
-                width="480"
-                height="360"
-              />
-              <span class="polaroid__caption" aria-hidden="true">Curation &amp; Flea Markets</span>
-            </li>
-            <li class="polaroid">
-              <img
-                src="/_astro/fashion-initiative-exec.fc6ezFPp_r5Wld.webp"
-                alt="The creative board and design collective"
-                loading="lazy"
-                decoding="async"
-                width="480"
-                height="360"
-              />
-              <span class="polaroid__caption" aria-hidden="true">Creative Collective &amp; Visual Direction</span>
-            </li>
-          </ul>
-          <p class="closet__links">
-            <a class="mcp-btn" href="https://github.com/Zulfan15" target="_blank" rel="noopener noreferrer">@Zulfan15 on GitHub ↗</a>
-            <a class="mcp-btn" href={classicPortfolioUrl} target="_blank" rel="noopener noreferrer">Classic Portfolio ↗</a>
-          </p>
-        </div>
-      </details>
-    </section>
-
-    <!-- // Say hi -->
-    <section class="mcp-card" aria-labelledby="hi-title">
-      <h2 id="hi-title" class="mcp-h">Say hi</h2>
-      <div class="mcp-comms">
-        <ul class="clean link-row">
-          <li>
-            <a class="btn btn--small" href={githubUrl} target="_blank" rel="noopener noreferrer">
-              <span aria-hidden="true">🐙</span>GitHub
-            </a>
-          </li>
-          <li>
-            <a class="btn btn--small" href={linkedinUrl} target="_blank" rel="noopener noreferrer">
-              <span aria-hidden="true">💼</span>LinkedIn
-            </a>
-          </li>
-          <li>
-            <a class="btn btn--small" href={emailUrl}>
-              <span aria-hidden="true">✉️</span>Email
-            </a>
-          </li>
-          <li>
-            <a class="btn btn--small" href={classicPortfolioUrl} target="_blank" rel="noopener noreferrer">
-              <span aria-hidden="true">🛍️</span>Classic Porto
-            </a>
-          </li>
-          <li>
-            <button type="button" class="btn btn--small cursor-pointer" data-fridge-trigger="">
-              <span aria-hidden="true">📝</span>Fridge Note
-            </button>
-          </li>
-          <li>
-            <button type="button" class="btn btn--small cursor-pointer" data-desk-trigger="">
-              <span aria-hidden="true">💻</span>Desk Traces
-            </button>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <p class="mcp-dim">
-      Next stop: the <a href="/dev">Dev Center</a> for my projects, experience and education, or the <a href="/lab">Research Lab</a> for my research.
-    </p>
-
-    <WhereTo currentPath="/about" />
+    </footer>
   </div>
 </TownLayout>
 
 <script>
-  function setupRoomActions() {
-    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-room-action]');
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const action = btn.getAttribute('data-room-action');
-        if (!action) return;
+  import { gameStore, type GameState } from '../game/store';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { sfx, type BgmTheme } from '../game/sfx';
+  import {
+    VINYL_CRATE_RECORDS,
+    claimMomCarePackage,
+    equipTrainerOutfit,
+    getHomeCoffeeCooldownRemainingMs,
+    getMomGiftCooldownRemainingMs,
+    getRetroTvBroadcast,
+    getTrainerOutfitOption,
+    restInTrainerBed,
+    sipWorkstationCoffee,
+    spinVinylRecord,
+  } from '../game/homeStudio';
 
-        const targetBtn = document.querySelector<HTMLButtonElement>(`.town-label[data-id="${action}"]`);
-        if (targetBtn) {
-          targetBtn.click();
-        } else {
-          document.dispatchEvent(new CustomEvent(`town:${action}`));
-        }
+  type HomeTab = 'room' | 'pcbox' | 'pc' | 'studio';
+
+  const escHtml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const TAB_TO_PROP: Record<HomeTab, string> = {
+    room: 'counter',
+    pcbox: 'home2f-computer',
+    pc: 'home2f-computer',
+    studio: 'shop-jukebox',
+  };
+
+  let homeCleanup: (() => void) | null = null;
+  let globalHomeHooksBound = false;
+
+  function initHomeStudio() {
+    const root = document.getElementById('home-ds-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const paintAllCanvases = (scope: ParentNode = root) => {
+      scope.querySelectorAll<HTMLCanvasElement>('[data-item-icon]').forEach((c) => {
+        const key = c.getAttribute('data-item-icon');
+        if (key) renderPokemonItemIcon(c, key);
+      });
+      scope.querySelectorAll<HTMLCanvasElement>('[data-pkm-species]').forEach((c) => {
+        const speciesId = c.getAttribute('data-pkm-species') || '';
+        if (!speciesId) return;
+        renderPokemonMiniSprite(c, {
+          speciesId,
+          name: c.getAttribute('data-pkm-name') || speciesId,
+          type: c.getAttribute('data-pkm-type') || 'Normal',
+          color: c.getAttribute('data-pkm-color') || '#b45309',
+          isShiny: c.getAttribute('data-pkm-shiny') === '1',
+        });
+      });
+    };
+    paintAllCanvases(root);
+
+    const dialogTextEl = document.getElementById('home-dialog-text');
+    const statFloorEl = document.getElementById('home-stat-floor');
+    const statBadgesEl = document.getElementById('home-stat-badges');
+    const statBoxEl = document.getElementById('home-stat-box');
+    const statWalletEl = document.getElementById('home-stat-wallet');
+    const switchFloorBtn = document.getElementById('home-switch-floor');
+    const trophyBadgeEl = document.getElementById('home-trophy-badge');
+    const trophyTextEl = document.getElementById('home-trophy-text');
+    const partyStripEl = document.getElementById('home-party-strip');
+    const momBtn = document.getElementById('home-btn-mom') as HTMLButtonElement | null;
+    const momCdPill = document.getElementById('home-mom-cd-pill');
+    const coffeeBtn = document.getElementById('home-btn-coffee') as HTMLButtonElement | null;
+    const coffeeCdPill = document.getElementById('home-coffee-cd-pill');
+    const outfitPillEl = document.getElementById('home-outfit-pill');
+    const wardrobeActiveEl = document.getElementById('home-wardrobe-active');
+
+    const pcboxPartyEl = document.getElementById('home-pcbox-party');
+    const pcboxListEl = document.getElementById('home-pcbox-list');
+    const partyCountEl = document.getElementById('home-party-count');
+    const pcboxCountEl = document.getElementById('home-pcbox-count');
+
+    const vinylStatusEl = document.getElementById('home-vinyl-status');
+    const vinylTitleEl = document.getElementById('home-vinyl-title');
+    const vinylArtistEl = document.getElementById('home-vinyl-artist');
+    const bgmToggleBtn = document.getElementById('home-bgm-toggle') as HTMLButtonElement | null;
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-home-tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-home-pane]'));
+    const outfitCards = Array.from(root.querySelectorAll<HTMLButtonElement>('.home-outfit-card'));
+    const vinylBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.home-vinyl-btn'));
+    const projFilterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.home-proj-filter'));
+    const projCards = Array.from(root.querySelectorAll<HTMLElement>('.home-proj-card'));
+
+    let currentFloor: '1F' | '2F' = document.documentElement.getAttribute('data-floor') === '2F' ? '2F' : '1F';
+    let activeTab: HomeTab = 'room';
+
+    const sayDialog = (speaker: string, msg: string) => {
+      if (dialogTextEl) {
+        dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
+      }
+    };
+
+    const syncFloorUi = (floor: '1F' | '2F') => {
+      currentFloor = floor;
+      if (statFloorEl) statFloorEl.textContent = floor;
+      if (switchFloorBtn) switchFloorBtn.textContent = floor === '1F' ? 'Go Upstairs (2F)' : 'Go Downstairs (1F)';
+    };
+    syncFloorUi(currentFloor);
+
+    const switchMainTab = (tabName: HomeTab) => {
+      activeTab = tabName;
+      tabs.forEach((t) => {
+        const active = t.getAttribute('data-home-tab') === tabName;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panes.forEach((p) => {
+        p.hidden = p.getAttribute('data-home-pane') !== tabName;
+      });
+      window.dispatchEvent(new CustomEvent('home:highlight-station', { detail: { propId: TAB_TO_PROP[tabName] } }));
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const name = (tab.getAttribute('data-home-tab') as HomeTab) || 'room';
+        sfx.blip();
+        switchMainTab(name);
       });
     });
+
+    // Clean Floor Switching via TownEngine event (no hidden DOM chip click hack!)
+    const triggerFloorSwitch = () => {
+      const nextFloor: '1F' | '2F' = currentFloor === '1F' ? '2F' : '1F';
+      window.dispatchEvent(new CustomEvent('town:switch-home-floor', { detail: { floor: nextFloor } }));
+      syncFloorUi(nextFloor);
+      sayDialog('Home Stairs', nextFloor === '2F' ? "Climbed the stairs to 2F Zulfan's Studio!" : 'Walked downstairs to 1F Crate & Closet!');
+    };
+    document.getElementById('home-header-floor')?.addEventListener('click', triggerFloorSwitch);
+    switchFloorBtn?.addEventListener('click', triggerFloorSwitch);
+    document.getElementById('home-footer-floor')?.addEventListener('click', triggerFloorSwitch);
+
+    const onFloorChanged = (e: Event) => {
+      const floor = (e as CustomEvent<{ floor?: '1F' | '2F' }>).detail?.floor;
+      if (floor === '1F' || floor === '2F') syncFloorUi(floor);
+    };
+    window.addEventListener('town:home-floor-changed', onFloorChanged);
+
+    // Quick Tab Jump Buttons
+    document.getElementById('home-footer-pcbox')?.addEventListener('click', () => {
+      sfx.blip();
+      switchMainTab('pcbox');
+      sayDialog("Bill's PC Box", 'Manage your Active Party and 60-slot Pokémon Box storage!');
+    });
+    document.getElementById('home-footer-pc')?.addEventListener('click', () => {
+      sfx.blip();
+      switchMainTab('pc');
+      sayDialog("Creator's PC", 'Logged into Creator Portfolio Archive (Projects, Research, Stack, Credentials).');
+    });
+    document.getElementById('home-room-vinyl-btn')?.addEventListener('click', () => {
+      sfx.blip();
+      switchMainTab('studio');
+      sayDialog('Crate & Closet', 'Pick any of 6 live chiptune vinyl records to spin on the Jukebox!');
+    });
+    document.getElementById('home-room-wardrobe-btn')?.addEventListener('click', () => {
+      sfx.blip();
+      switchMainTab('studio');
+      sayDialog('The Closet', 'Pick a Trainer Outfit to update your Home avatar & mirror vibe!');
+    });
+
+    // Creator Portfolio PC Sub-Tabs & Project Filters
+    const pcTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-home-pc-tab]'));
+    const pcPanes = Array.from(root.querySelectorAll<HTMLElement>('[data-home-pc-pane]'));
+    pcTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-home-pc-tab');
+        sfx.blip();
+        pcTabs.forEach((t) => {
+          const active = t.getAttribute('data-home-pc-tab') === target;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        pcPanes.forEach((p) => {
+          p.hidden = p.getAttribute('data-home-pc-pane') !== target;
+        });
+      });
+    });
+
+    projFilterBtns.forEach((fb) => {
+      fb.addEventListener('click', () => {
+        const filter = fb.getAttribute('data-proj-filter') || 'all';
+        sfx.blip();
+        projFilterBtns.forEach((b) => {
+          const on = b === fb;
+          b.classList.toggle('pkm-btn--blue', on);
+          b.classList.toggle('is-active', on);
+        });
+        projCards.forEach((card) => {
+          const tags = (card.getAttribute('data-proj-tags') || '').split(' ');
+          card.hidden = filter !== 'all' && !tags.includes(filter);
+        });
+      });
+    });
+
+    document.getElementById('home-open-jobfit')?.addEventListener('click', () => {
+      sfx.select();
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'jobfit' } }));
+    });
+
+    // Home Base RPG Actions (Bed Rest, Mom Care Package, Iced Coffee, Retro TV, Hall of Fame)
+    document.getElementById('home-btn-rest')?.addEventListener('click', () => {
+      const res = restInTrainerBed();
+      sayDialog("Trainer's Bed (2F)", res.message);
+    });
+
+    momBtn?.addEventListener('click', () => {
+      const res = claimMomCarePackage();
+      sayDialog('Mom', res.message);
+      refreshCooldowns();
+    });
+
+    coffeeBtn?.addEventListener('click', () => {
+      const res = sipWorkstationCoffee();
+      sayDialog('2F Iced Coffee', res.message);
+      refreshCooldowns();
+    });
+
+    document.getElementById('home-btn-tv')?.addEventListener('click', () => {
+      const tv = getRetroTvBroadcast(gameStore.getState());
+      sfx.select();
+      window.dispatchEvent(
+        new CustomEvent('town:home-fx', { detail: { text: `📺 ${tv.title}`, color: '#38bdf8', kind: 'pc', propId: 'home2f-tv' } })
+      );
+      sayDialog(tv.title, tv.body);
+    });
+
+    document.getElementById('home-btn-hof')?.addEventListener('click', () => {
+      sfx.confirm();
+      window.dispatchEvent(new CustomEvent('town:open-hall-of-fame'));
+    });
+
+    // Live Vinyl Crate Jukebox
+    const syncVinylUi = () => {
+      const playing = sfx.isBgmEnabled();
+      const theme = sfx.getBgmTheme();
+      const rec = VINYL_CRATE_RECORDS.find((r) => r.theme === theme) || VINYL_CRATE_RECORDS[0];
+      if (vinylStatusEl) vinylStatusEl.textContent = playing ? '♪ NOW SPINNING LIVE' : 'JUKEBOX STANDBY';
+      if (vinylTitleEl) vinylTitleEl.textContent = rec.title;
+      if (vinylArtistEl) vinylArtistEl.textContent = `${rec.artist} · ${rec.bpm}`;
+      if (bgmToggleBtn) {
+        bgmToggleBtn.textContent = playing ? '⏸ Pause BGM' : '▶ Play BGM ♪';
+        bgmToggleBtn.classList.toggle('pkm-btn--green', playing);
+        bgmToggleBtn.classList.toggle('pkm-btn--gold', !playing);
+      }
+      vinylBtns.forEach((vb) => {
+        const isCur = vb.getAttribute('data-vinyl-theme') === theme;
+        vb.classList.toggle('pkm-btn--gold', isCur && playing);
+      });
+      window.dispatchEvent(new CustomEvent('home:sync-visual', { detail: { bgmPlaying: playing } }));
+    };
+
+    bgmToggleBtn?.addEventListener('click', () => {
+      const on = sfx.toggleBgm();
+      syncVinylUi();
+      sayDialog('Vinyl Jukebox', on ? 'Dropped the needle! Crate & Closet chiptune BGM is now playing.' : 'Paused the Vinyl Jukebox.');
+    });
+
+    vinylBtns.forEach((vb) => {
+      vb.addEventListener('click', () => {
+        const theme = vb.getAttribute('data-vinyl-theme') as BgmTheme | null;
+        if (!theme) return;
+        const res = spinVinylRecord(theme);
+        syncVinylUi();
+        sayDialog('Vinyl Crates', res.message);
+      });
+    });
+
+    window.addEventListener('town:bgm-theme-changed', syncVinylUi);
+    syncVinylUi();
+
+    // The Closet Interactive Trainer Outfit Wardrobe
+    const applyOutfitVisuals = (outfitId: string) => {
+      const fit = getTrainerOutfitOption(outfitId);
+      const bgRect = document.getElementById('home-av-bg');
+      const capRect = document.getElementById('home-av-cap');
+      const jacketRect = document.getElementById('home-av-jacket');
+      const trimRect = document.getElementById('home-av-trim');
+      if (bgRect) bgRect.setAttribute('fill', fit.bg);
+      if (capRect) capRect.setAttribute('fill', fit.accent);
+      if (jacketRect) jacketRect.setAttribute('fill', fit.jacket);
+      if (trimRect) trimRect.setAttribute('fill', fit.accent);
+      if (outfitPillEl) outfitPillEl.textContent = fit.name;
+      if (wardrobeActiveEl) wardrobeActiveEl.textContent = `EQUIPPED: ${fit.name.toUpperCase()}`;
+      outfitCards.forEach((card) => {
+        const active = card.getAttribute('data-outfit-id') === fit.id;
+        card.style.background = active ? '#fef9c3' : '#ffffff';
+        card.style.borderColor = active ? '#d97706' : '#222633';
+      });
+    };
+
+    outfitCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const id = card.getAttribute('data-outfit-id') || 'classic';
+        const res = equipTrainerOutfit(id);
+        sayDialog('The Closet', res.message);
+      });
+    });
+
+    // Live Cooldown Badges (Mom's 5m Care Package & 2F Iced Coffee 90s)
+    const refreshCooldowns = () => {
+      const momMs = getMomGiftCooldownRemainingMs(gameStore.getState());
+      if (momCdPill) {
+        if (momMs > 0) {
+          const s = Math.ceil(momMs / 1000);
+          momCdPill.textContent = `${Math.floor(s / 60)}m ${s % 60}s`;
+        } else {
+          momCdPill.textContent = 'READY';
+        }
+      }
+      if (momBtn) {
+        momBtn.disabled = momMs > 0;
+        momBtn.textContent = momMs > 0 ? 'Cooling Down' : 'Claim Gift';
+      }
+
+      const cofMs = getHomeCoffeeCooldownRemainingMs();
+      if (coffeeCdPill) {
+        coffeeCdPill.textContent = cofMs > 0 ? `BREW ${Math.ceil(cofMs / 1000)}s` : 'READY';
+      }
+      if (coffeeBtn) {
+        coffeeBtn.disabled = cofMs > 0;
+      }
+    };
+
+    // Canvas-to-Panel Focus Helper
+    const onFocusSection = (e: Event) => {
+      const detail = (e as CustomEvent<{ tab?: HomeTab; speaker?: string; message?: string }>).detail;
+      if (!detail) return;
+      if (detail.tab) switchMainTab(detail.tab);
+      if (detail.message) sayDialog(detail.speaker || 'Home Studio', detail.message);
+    };
+    window.addEventListener('home:focus-section', onFocusSection);
+
+    // Store Subscription (Header, Party, Bill's PC Box, Outfit, Trophy Shelf)
+    const renderState = (s: GameState) => {
+      if (statBadgesEl) statBadgesEl.textContent = `${s.badges.length}/8`;
+      if (statBoxEl) statBoxEl.textContent = `${s.pcBox.length}/60`;
+      if (statWalletEl) statWalletEl.textContent = `₽${s.pokedollars}`;
+      if (trophyBadgeEl) trophyBadgeEl.textContent = `${s.badges.length}/8 BADGES`;
+      if (partyCountEl) partyCountEl.textContent = String(s.party.length);
+      if (pcboxCountEl) pcboxCountEl.textContent = String(s.pcBox.length);
+
+      applyOutfitVisuals(s.trainerOutfit || 'classic');
+
+      if (trophyTextEl) {
+        trophyTextEl.textContent =
+          s.hallOfFame.length > 0
+            ? `Champion (${s.hallOfFame.length}× Hall of Fame) · ${s.badges.length}/8 Badges collected!`
+            : `Collected ${s.badges.length}/8 Gym Badges & defeated ${s.defeatedTrainers.length}/5 Route Trainers.`;
+      }
+
+      // Tab 1 Party Strip (Click to promote Lead + XSS-safe escHtml!)
+      if (partyStripEl) {
+        if (s.party.length === 0) {
+          partyStripEl.innerHTML = '<span style="font-size:0.72rem;color:#475569;">Pick your Starter Pokémon at Professor\'s Lab first!</span>';
+        } else {
+          partyStripEl.innerHTML = s.party
+            .map(
+              (p, i) => `
+              <button type="button" class="pkm-pk-chip ${i === 0 ? 'is-active' : ''}" data-home-lead-idx="${i}">
+                <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                <span>${escHtml(p.nickname || p.name)} <small style="opacity:0.75;">Lv.${p.level} · ${p.hp}/${p.maxHp}</small></span>
+              </button>
+            `
+            )
+            .join('');
+          paintAllCanvases(partyStripEl);
+          partyStripEl.querySelectorAll<HTMLButtonElement>('[data-home-lead-idx]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const idx = Number(b.getAttribute('data-home-lead-idx') || '0');
+              if (idx <= 0) return;
+              gameStore.setLeadPartyMember(idx);
+              sfx.blip();
+              const lead = gameStore.getState().party[0];
+              if (lead) sayDialog('Home Studio', `${lead.nickname || lead.name} set as Active Party Lead!`);
+            });
+          });
+        }
+      }
+
+      // Tab 2: Bill's PC Box Storage UI
+      if (pcboxPartyEl) {
+        if (s.party.length === 0) {
+          pcboxPartyEl.innerHTML = '<div style="font-size:0.72rem;color:#475569;">No Active Party yet — visit Professor\'s Lab to adopt your Starter!</div>';
+        } else {
+          pcboxPartyEl.innerHTML = s.party
+            .map((p, i) => {
+              const display = escHtml(p.nickname || p.name);
+              const canDeposit = s.party.length > 1 && s.pcBox.length < 60;
+              return `
+                <div class="pkm-shop-row" style="padding:6px 8px;">
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#ffffff;">
+                      <canvas width="26" height="26" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">${p.isShiny ? '✨ ' : ''}${display}</span>
+                        ${i === 0 ? '<span class="pkm-stock-pill is-owned">LEAD</span>' : ''}
+                        <span class="pkm-stock-pill">Lv.${p.level} · ${p.hp}/${p.maxHp} HP</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions" style="display:flex;gap:4px;">
+                    ${i > 0 ? `<button type="button" class="pkm-btn pkm-btn--sm pkm-btn--green" data-pc-lead="${i}">Lead</button>` : ''}
+                    <button type="button" class="pkm-btn pkm-btn--sm" data-pc-deposit="${i}" ${canDeposit ? '' : 'disabled'}>→ Box</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+          paintAllCanvases(pcboxPartyEl);
+          pcboxPartyEl.querySelectorAll<HTMLButtonElement>('[data-pc-lead]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const idx = Number(b.getAttribute('data-pc-lead') || '0');
+              gameStore.setLeadPartyMember(idx);
+              sfx.blip();
+              const lead = gameStore.getState().party[0];
+              if (lead) sayDialog("Bill's PC", `${lead.nickname || lead.name} moved to Lead slot!`);
+            });
+          });
+          pcboxPartyEl.querySelectorAll<HTMLButtonElement>('[data-pc-deposit]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const idx = Number(b.getAttribute('data-pc-deposit') || '0');
+              const pk = gameStore.getState().party[idx];
+              if (gameStore.depositToBox(idx)) {
+                sfx.select();
+                sayDialog("Bill's PC", `Deposited ${pk?.nickname || pk?.name || 'Pokémon'} safely into Bill's PC Box.`);
+              }
+            });
+          });
+        }
+      }
+
+      if (pcboxListEl) {
+        if (s.pcBox.length === 0) {
+          pcboxListEl.innerHTML = '<div style="font-size:0.72rem;color:#475569;">Bill\'s PC Box is empty. Catch extra Pokémon, revive Fossils, or hatch Eggs to store them here!</div>';
+        } else {
+          pcboxListEl.innerHTML = s.pcBox
+            .map((p, i) => {
+              const display = escHtml(p.nickname || p.name);
+              const canWithdraw = s.party.length < 6;
+              const canSwap = s.party.length > 0;
+              return `
+                <div class="pkm-shop-row" style="padding:6px 8px;">
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#ffffff;">
+                      <canvas width="26" height="26" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">${p.isShiny ? '✨ ' : ''}${display}</span>
+                        <span class="pkm-stock-pill">Lv.${p.level} · ♥${p.friendship}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions" style="display:flex;gap:4px;">
+                    <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-pc-withdraw="${i}" ${canWithdraw ? '' : 'disabled'}>← Party</button>
+                    <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-pc-swap="${i}" ${canSwap ? '' : 'disabled'}>⇄ Lead</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+          paintAllCanvases(pcboxListEl);
+          pcboxListEl.querySelectorAll<HTMLButtonElement>('[data-pc-withdraw]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const idx = Number(b.getAttribute('data-pc-withdraw') || '0');
+              const pk = gameStore.getState().pcBox[idx];
+              if (gameStore.withdrawFromBox(idx)) {
+                sfx.confirm();
+                sayDialog("Bill's PC", `Withdrew ${pk?.nickname || pk?.name || 'Pokémon'} into your Active Party!`);
+              }
+            });
+          });
+          pcboxListEl.querySelectorAll<HTMLButtonElement>('[data-pc-swap]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const idx = Number(b.getAttribute('data-pc-swap') || '0');
+              const pk = gameStore.getState().pcBox[idx];
+              if (gameStore.swapPartyWithBox(0, idx)) {
+                sfx.confirm();
+                sayDialog("Bill's PC", `Swapped ${pk?.nickname || pk?.name || 'Pokémon'} directly into your Active Lead slot!`);
+              }
+            });
+          });
+        }
+      }
+
+      refreshCooldowns();
+    };
+
+    const unsubStore = gameStore.subscribe(renderState);
+    const cdTimer = window.setInterval(refreshCooldowns, 1000);
+    window.dispatchEvent(new CustomEvent('home:highlight-station', { detail: { propId: TAB_TO_PROP[activeTab] } }));
+
+    homeCleanup = () => {
+      unsubStore();
+      window.clearInterval(cdTimer);
+      window.removeEventListener('home:focus-section', onFocusSection);
+      window.removeEventListener('town:home-floor-changed', onFloorChanged);
+      window.removeEventListener('town:bgm-theme-changed', syncVinylUi);
+      window.dispatchEvent(new CustomEvent('home:highlight-station', { detail: { propId: null } }));
+      delete root.dataset.bound;
+    };
   }
 
-  document.addEventListener('DOMContentLoaded', setupRoomActions);
+  if (!globalHomeHooksBound) {
+    globalHomeHooksBound = true;
+    document.addEventListener('astro:page-load', initHomeStudio);
+    document.addEventListener('DOMContentLoaded', initHomeStudio);
+    document.addEventListener('astro:before-swap', () => {
+      homeCleanup?.();
+      homeCleanup = null;
+    });
+  }
+  initHomeStudio();
 </script>

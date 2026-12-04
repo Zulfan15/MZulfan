@@ -12,49 +12,49 @@ interface TownDestination {
 }
 
 const destinations: TownDestination[] = [
-  // ─── Gedung & Fasilitas ───
+  // ─── Buildings & Facilities ───
   {
     id: 'dev',
-    name: 'Dev Center',
+    name: 'Cascade Dojo',
     category: 'building',
-    icon: '💻',
-    badge: 'Showcase Proyek',
-    blurb: 'Timeline misi rekayasa perangkat lunak, stack radar keahlian, dan telemetri langsung.',
+    icon: '🥋',
+    badge: 'Projects & Gym Trial',
+    blurb: 'Software engineering mission timeline, EV Drill Consoles, Move Tutor Vault & Master Snorlax Gym Trial.',
     tileX: 42,
     tileY: 12,
     route: '/dev',
   },
   {
     id: 'lab',
-    name: 'Research Lab',
+    name: "Professor's Lab",
     category: 'building',
     icon: '🔬',
-    badge: 'Lab Riset AI',
-    blurb: 'Publikasi tesis, riset computer vision & deep learning, serta roadmap inovasi AI.',
+    badge: 'AI & Fossil Lab',
+    blurb: 'Fossil Reviver Machine, Evolution & Mega Chamber, Starter Case, and Pokédex Evaluation.',
     tileX: 53,
     tileY: 7,
     route: '/lab',
   },
   {
     id: 'tower',
-    name: 'Tech Tower',
+    name: 'Silph Spire',
     category: 'building',
-    icon: '🏢',
-    badge: 'IoT & Robotik',
-    blurb: 'Prototipe robotika cerdas, perangkat IoT mikrokontroler, dan arsitektur cloud microservices.',
+    icon: '🗼',
+    badge: '5F Climb & 6F Lounge',
+    blurb: 'Climb 1F–5F for Exp. Share, Old Amber & Cloud Stratos Badge, broadcast Swarms, or ride the Lift to 6F Sky Lounge.',
     tileX: 65,
     tileY: 8,
     route: '/tower',
   },
   {
     id: 'arcade',
-    name: 'Retro Arcade',
+    name: 'Neon Game Corner',
     category: 'building',
     icon: '🕹️',
-    badge: 'Game Kalah Bot',
-    blurb: 'Mainkan papan strategi Mancala/Kalah melawan AI bot Alpha-Beta minimax buatan Zulfan.',
-    tileX: 53,
-    tileY: 17,
+    badge: 'Mancala & Flip',
+    blurb: 'Play Mancala/Kalah against Deoxys Alpha-Beta minimax AI or Voltorb Flip to earn prizes.',
+    tileX: 27,
+    tileY: 96,
     route: '/arcade',
   },
   {
@@ -62,8 +62,8 @@ const destinations: TownDestination[] = [
     name: 'Poké Center',
     category: 'building',
     icon: '🏥',
-    badge: 'Front Desk',
-    blurb: 'Sambutan hangat dari resepsionis Mira dengan panduan tur portofolio dan informasi kontak.',
+    badge: 'Medical & PC',
+    blurb: "Nurse Mira & Chansey full party recovery, 60-slot Bill's PC Box, and Move Relearner & TMs.",
     tileX: 64,
     tileY: 17,
     route: '/reception',
@@ -73,8 +73,8 @@ const destinations: TownDestination[] = [
     name: 'Poké Mart',
     category: 'building',
     icon: '🏪',
-    badge: 'CV & Layanan',
-    blurb: 'Katalog layanan rekayasa perangkat lunak, developer gear, dan unduhan dokumen Résumé / CV.',
+    badge: 'Supply & Loot',
+    blurb: 'Poké Balls (10+1 Premier promo), Medicine, Official TMs, Evolution Stones, and Meowth Sell Loot.',
     tileX: 65,
     tileY: 33,
     route: '/mart',
@@ -84,21 +84,21 @@ const destinations: TownDestination[] = [
     name: 'Home & Studio',
     category: 'building',
     icon: '🏠',
-    badge: 'Studio Pribadi',
-    blurb: 'Perjalanan hidup, latar belakang pendidikan, sertifikasi kehormatan, dan meja kerja kreatif.',
-    tileX: 63,
-    tileY: 25,
+    badge: 'Personal Studio',
+    blurb: 'Life journey, academic background, honors certifications, and creative studio workspace.',
+    tileX: 91,
+    tileY: 81,
     route: '/about',
   },
   {
     id: 'neighbour',
-    name: "Neighbour's House",
+    name: 'Pokémon Day Care',
     category: 'building',
-    icon: '🏡',
-    badge: 'Fellow Dev Cottage',
-    blurb: 'Pondok tetangga ramah bersama Neighbour Maya & Eevee: PR Ping-Pong, Co-Op Chronicles, dan Guestbook Corkboard.',
-    tileX: 53,
-    tileY: 25,
+    icon: '🥚',
+    badge: 'Maya & Mystery Eggs',
+    blurb: 'Adopt Mystery Eggs (Riolu, Togepi, Eevee, Pichu), spar Rival Maya, trade Shiny Eevee, & Name Rater.',
+    tileX: 85,
+    tileY: 94,
     route: '/neighbour',
   },
   {
@@ -107,30 +107,30 @@ const destinations: TownDestination[] = [
     category: 'building',
     icon: '🤖',
     badge: 'AI Persona',
-    blurb: 'Tanya jawab interaktif secara cerdas dengan klon AI yang terlatih atas profil profesional Zulfan.',
-    tileX: 38,
-    tileY: 23,
+    blurb: "Interactive Q&A with an AI Digital Twin grounded in Zulfan's verified engineering profile.",
+    tileX: 41,
+    tileY: 22,
     route: '/twin',
   },
 
-  // ─── Landmark & Area Terbuka ───
+  // ─── Open-Air Landmarks ───
   {
     id: 'fountain',
     name: 'Fountain Plaza',
     category: 'landmark',
     icon: '⛲',
-    badge: 'Pusat Kota',
-    blurb: 'Plaza melingkar ikonik dengan air mancur pegunungan yang jernih di tengah kota.',
+    badge: 'Town Center',
+    blurb: 'Iconic circular town square with crystal mountain fountain and scenic promenade.',
     tileX: 32,
     tileY: 56,
   },
   {
     id: 'arena',
-    name: 'Gladiator Arena',
+    name: 'Battle Colosseum',
     category: 'building',
     icon: '⚔️',
-    badge: 'Colosseum Gladiatoria',
-    blurb: 'Arena Gladiator 1v1 melawan Grand Champion Mewtwo, Six Trials of Rome, dan Hall of Victors.',
+    badge: 'Battle Frontier',
+    blurb: '3-Round League Gauntlet vs Champion Mewtwo, Battle Tower Streak, Boss Raids & BP Shop.',
     tileX: 64,
     tileY: 40,
     route: '/arena',
@@ -141,51 +141,342 @@ const destinations: TownDestination[] = [
     category: 'building',
     icon: '🌸',
     badge: 'Botanical Farm',
-    blurb: 'Perkebunan beri interaktif 6 petak bersama Gardevoir & Celebi, irigasi Sprayduck, dan Copper Berry Blender.',
+    blurb: 'Interactive 6-bed Berry farm with Gardevoir & Celebi, Sprayduck irrigation, and Copper Blender.',
     tileX: 54,
     tileY: 44,
     route: '/garden',
   },
   {
     id: 'lookout',
-    name: 'Lookout Telescope',
+    name: 'Poseidon Trident Cascade',
     category: 'landmark',
-    icon: '🔭',
-    badge: 'Observatorium',
-    blurb: 'Teleskop observasi di pesisir untuk menikmati pemandangan laut samudra terbuka.',
-    tileX: 29,
-    tileY: 45,
+    icon: '🔱',
+    badge: 'Cliff Waterfall Aqueduct',
+    blurb: 'Sapphire-domed marble aqueduct, 60fps infinity geysers, & western cliff falls guarded by Empoleon (28, 43).',
+    tileX: 28,
+    tileY: 43,
   },
   {
     id: 'contest',
-    name: 'Contest Stage',
+    name: 'Contest Hall',
     category: 'landmark',
-    icon: '🎭',
-    badge: 'Panggung Show',
-    blurb: 'Panggung karpet merah megah untuk kontes desain, penghargaan, dan perayaan karya.',
+    icon: '🎪',
+    badge: 'Grand Contest Dome',
+    blurb: 'Hearthome-style Rose Dome Stage: 5-Category Super Contest, Latios & Latias Duo, 3-Judge Panel & Ribbon Case.',
     tileX: 54,
     tileY: 53,
+    route: '/contest',
   },
   {
     id: 'legends',
     name: 'Hall of Legends',
     category: 'landmark',
     icon: '👑',
-    badge: 'Koridor Legenda',
-    blurb: 'Deretan Pokémon Legendaris pelindung: Arceus, Rayquaza, Dialga, Palkia, dan Giratina.',
-    tileX: 41,
-    tileY: 28,
+    badge: 'Corridor of Legends',
+    blurb: 'Sacred corridor of Guardian Legendaries: Arceus, Rayquaza, Dialga, Palkia, and Giratina.',
+    tileX: 42,
+    tileY: 27,
   },
   {
     id: 'cafe',
-    name: 'Poké-Café & Bar',
+    name: 'Pokémon Café',
     category: 'building',
     icon: '☕',
     badge: 'Roastery & Lounge',
-    blurb: 'Specialty Dev Roasts, Castelia Cones bersama Alcremie, Lo-Fi Vinyl Jukebox, dan VIP Coffee Chat Booth.',
+    blurb: 'Specialty XP & Shiny brews, Castelia Cones with Alcremie, Lo-Fi Vinyl Jukebox, and VIP Partner Lounge.',
     tileX: 55,
     tileY: 32,
     route: '/cafe',
+  },
+  {
+    id: 'celestial-sundial',
+    name: 'Celestial Sundial Plaza',
+    category: 'landmark',
+    icon: '🌙',
+    badge: 'Cosmic Altar',
+    blurb: 'Star-quartz sundial & crescent reflecting pool on Lunala’s cosmic meridian (41, 53).',
+    tileX: 41,
+    tileY: 54,
+  },
+  {
+    id: 'floaroma-windmill',
+    name: 'Floaroma Windmill Meadow',
+    category: 'landmark',
+    icon: '🌻',
+    badge: 'Windmill & Honey Meadow',
+    blurb: '60fps pastoral windmill spinning over rainbow flowerbeds & honey trees in southern town (56, 60).',
+    tileX: 56,
+    tileY: 60,
+  },
+  {
+    id: 'river-watermill',
+    name: "Crystal Watermill & Wharf",
+    category: 'landmark',
+    icon: '⚙️',
+    badge: 'Watermill & Pier',
+    blurb: 'Cedar waterwheel cabin spinning at 60fps beside the golden Koi pier on Crystal River (56, 74).',
+    tileX: 56,
+    tileY: 74,
+  },
+  {
+    id: 'tidal-grotto',
+    name: 'Tidal Sea-Glass Grotto',
+    category: 'landmark',
+    icon: '💎',
+    badge: 'Bay Waterfall',
+    blurb: 'Sea-pearl crystal arch & Acropolis cliff waterfall on the western coast below Dev Center (27, 19).',
+    tileX: 27,
+    tileY: 19,
+  },
+  {
+    id: 'newmoon-island',
+    name: 'Newmoon Crescent Island',
+    category: 'landmark',
+    icon: '🌑',
+    badge: 'Moonlit Isle',
+    blurb: 'Crescent lagoon & silver moon shrine guarded by Darkrai via twin bridges & the west pier (12, 72).',
+    tileX: 12,
+    tileY: 72,
+  },
+  {
+    id: 'glitter-lighthouse',
+    name: 'Shining Glitter Lighthouse',
+    category: 'landmark',
+    icon: '🗼',
+    badge: 'Ocean Beacon',
+    blurb: 'Red-and-white lighthouse with a 60fps sweeping beacon & compass terrace overlooking the west sea (27, 32).',
+    tileX: 27,
+    tileY: 32,
+  },
+  {
+    id: 'crystal-greenhouse',
+    name: 'Royal Crystal Orangerie',
+    category: 'landmark',
+    icon: '🌺',
+    badge: 'Glasshouse & Fountain',
+    blurb: '5×2 Victorian glass conservatory, Gracidea Rose Garden, & Jade Lotus Fountain (53, 80).',
+    tileX: 53,
+    tileY: 80,
+  },
+  {
+    id: 'meteor-crater',
+    name: 'Cosmic Meteorite Core',
+    category: 'landmark',
+    icon: '☄️',
+    badge: 'Plasma Crater',
+    blurb: 'Ancient meteorite impact basin & crackling 60fps Dynamax monolith north of Eternatus (54, 87).',
+    tileX: 54,
+    tileY: 87,
+  },
+  {
+    id: 'sakura-souldew-island',
+    name: 'Alto Mare Soul-Dew Island',
+    category: 'landmark',
+    icon: '🌸',
+    badge: 'Sakura & Eon Isle',
+    blurb: 'Marble Soul Dew rotunda, blooming cherry trees, & Eon Medallion where Latias and Latios guard Mirror Lake (83, 61).',
+    tileX: 83,
+    tileY: 61,
+  },
+  {
+    id: 'daycare-ranch',
+    name: 'Pokémon Day Care & Tea Wharf',
+    category: 'landmark',
+    icon: '🥚',
+    badge: 'Twinleaf Hamlet',
+    blurb: 'Pokémon Day Care cottage tending Mystery Eggs, Matcha Tea Gazebo & Rowboat Wharf, and Apricorn Orchard (73, 82).',
+    tileX: 73,
+    tileY: 82,
+  },
+  {
+    id: 'coronet-crystal-mine',
+    name: 'Coronet Crystal & Fossil Mine',
+    category: 'landmark',
+    icon: '⛏️',
+    badge: 'Crystal & Fossil Mine',
+    blurb: 'Underground gem tunnels, ore minecart rails, & Helix Fossil excavation bench at (75, 17).',
+    tileX: 75,
+    tileY: 17,
+  },
+  {
+    id: 'dragon-glacier-pavilion',
+    name: "Dragon's Den Glacier Pavilion",
+    category: 'landmark',
+    icon: '🏯',
+    badge: 'Ice Dragon Pavilion',
+    blurb: 'Two-tier cedar shrine with jade-ice eaves, frost crystal lanterns, & twin dragon spring spouts at (90, 28).',
+    tileX: 90,
+    tileY: 28,
+  },
+  {
+    id: 'starlight-ember-glade',
+    name: 'Starlight Ember-Crystal Glade',
+    category: 'landmark',
+    icon: '🔥',
+    badge: 'Forge & Hot Spring',
+    blurb: 'Two-tier Smithing Pagoda, 60fps Geothermal Cascade, Hinoki Onsen bench, Crystal Anvil, & Ember Star Medallion at (10, 95).',
+    tileX: 10,
+    tileY: 95,
+  },
+  {
+    id: 'bellchime-grove',
+    name: 'Bellchime Bamboo Pagoda',
+    category: 'landmark',
+    icon: '🎋',
+    badge: 'Golden Bamboo Grove',
+    blurb: 'Two-tier golden wind-chime pagoda & tranquil bamboo spring in the northwest cove (25, 9).',
+    tileX: 25,
+    tileY: 9,
+  },
+  {
+    id: 'shipwreck-cove',
+    name: 'Sunken Galleon Cove',
+    category: 'landmark',
+    icon: '🏴‍☠️',
+    badge: 'Shipwreck Cove',
+    blurb: 'Ancient oak galleon wreck with treasure chests & floating plank pier in Turquoise Coral Bay (18, 54).',
+    tileX: 18,
+    tileY: 54,
+  },
+  {
+    id: 'alola-tapu-atoll',
+    name: 'Alolan Tapu Pearl Atoll',
+    category: 'landmark',
+    icon: '🌺',
+    badge: 'Stilt House & Reef',
+    blurb: 'Thatched Alolan stilt house, glowing Tiki torches, outrigger canoe, & Giant Rainbow Pearl Clam (15, 62).',
+    tileX: 15,
+    tileY: 62,
+  },
+  {
+    id: 'ember-ridge',
+    name: 'Ember Ridge & Hot Springs',
+    category: 'landmark',
+    icon: '🌋',
+    badge: 'Crater & Onsen',
+    blurb: "Two-tier volcanic cliffside with Groudon's Magma Crater at the summit and Geothermal Baths below.",
+    tileX: 12,
+    tileY: 86,
+  },
+  {
+    id: 'ilex-shrine',
+    name: 'Sacred Ilex Time-Shrine',
+    category: 'landmark',
+    icon: '⛩️',
+    badge: 'Spirit Forest',
+    blurb: 'Hinoki wood Time-Shrine on Crescent Spring Island (68, 93) with twin bridges, glowshrooms, and forest wisps.',
+    tileX: 68,
+    tileY: 94,
+  },
+  {
+    id: 'stall-market',
+    name: 'Starlight Takoyaki Yatai',
+    category: 'landmark',
+    icon: '🍢',
+    badge: 'Street Food Stall',
+    blurb: 'Warm glowing riverside yatai cart serving Alolan Malasadas (Full Heal), Spicy Takoyaki (+50% Speed), & Honey Poké-Puffs (39, 63).',
+    tileX: 39,
+    tileY: 63,
+  },
+  {
+    id: 'surf-hut',
+    name: 'Alolan Surfboard Tiki Hut',
+    category: 'landmark',
+    icon: '🏄',
+    badge: 'Coastal Surf Shack',
+    blurb: 'Bamboo-and-thatch coastal surf shack overlooking Turquoise Bay with Poké Ride toggle, Coconut Breeze boosts & Coral Islet tips (19, 15).',
+    tileX: 19,
+    tileY: 15,
+  },
+  {
+    id: 'wishing-bell',
+    name: 'Lakeside Sakura Tea Pavilion',
+    category: 'landmark',
+    icon: '🎐',
+    badge: 'Wishing Bell & Matcha',
+    blurb: 'Cedar tea veranda overlooking Mirror Lake — ring the Golden Wishing Bell for Full Heal, party friendship, & Omikuji fortunes (65, 58).',
+    tileX: 65,
+    tileY: 58,
+  },
+  {
+    id: 'apricorn-craft',
+    name: "Kurt's Apricorn Workshop",
+    category: 'landmark',
+    icon: '🌰',
+    badge: 'Artisan Ball Smith',
+    blurb: 'Riverside Apricorn crafting workbench with spinning brass lathe — claim free daily handcrafted Poké Balls & Great Balls (43, 78).',
+    tileX: 43,
+    tileY: 78,
+  },
+  {
+    id: 'balloon-deck',
+    name: 'Meadow Poké-Balloon Pad',
+    category: 'landmark',
+    icon: '🎈',
+    badge: 'Scenic Sky-Flight',
+    blurb: 'Giant bobbing Poké Ball hot-air balloon & picnic blanket in the south meadow offering instant scenic flights across Town (36, 91).',
+    tileX: 36,
+    tileY: 91,
+  },
+  {
+    id: 'harvest-cart',
+    name: 'Twinleaf Crossroads Harvest Cart',
+    category: 'landmark',
+    icon: '🎃',
+    badge: 'Village Crossroads',
+    blurb: 'Wooden farm cart brimming with pumpkins, golden hay & berries plus a 4-way signpost — claim a daily Harvest Basket (64, 82).',
+    tileX: 64,
+    tileY: 82,
+  },
+  {
+    id: 'twinleaf-well',
+    name: 'Twinleaf Village Wishing Well',
+    category: 'landmark',
+    icon: '🪙',
+    badge: 'Hamlet Lucky Well',
+    blurb: 'Covered courtyard stone wishing well between Home Manor & Day Care — daily Lucky Coin Toss (+₽150 & Poké Balls) & Guestbook (85, 86).',
+    tileX: 85,
+    tileY: 86,
+  },
+  {
+    id: 'ranger-lounge',
+    name: 'Viridian Ranger Camp & Hearth',
+    category: 'landmark',
+    icon: '🏕️',
+    badge: 'Campfire Lounge',
+    blurb: 'Cozy woodland Ranger cabin, crackling campfire, split-log bench & steaming copper kettle for Full Party Heal & Friendship (35, 79).',
+    tileX: 35,
+    tileY: 79,
+  },
+  {
+    id: 'pokeathlon-arena',
+    name: 'Pokéathlon Agility Arena',
+    category: 'landmark',
+    icon: '🏅',
+    badge: 'Living Sports Pitch',
+    blurb: 'Open-air HGSS running track & pitch where Scorbunny, Pikachu & Eevee train — grab Power Aprijuice for +50% Speed & Friendship (29, 85).',
+    tileX: 29,
+    tileY: 85,
+  },
+  {
+    id: 'star-telescope',
+    name: 'Starlight Brass Observatory',
+    category: 'landmark',
+    icon: '🔭',
+    badge: 'Cliffside Stargazing',
+    blurb: 'Brass refractor telescope & illuminated star-chart lectern overlooking Turquoise Bay, Fountain Plaza & Lunala’s Cosmic Meridian (28, 53).',
+    tileX: 28,
+    tileY: 53,
+  },
+  {
+    id: 'cliff-grotto',
+    name: 'Sapphire Cliff Grotto Cave',
+    category: 'landmark',
+    icon: '💎',
+    badge: 'Secret Sea Cave',
+    blurb: 'Mysterious cliffside sea-cave west of Fountain Plaza with daily crystal rewards (+₽140 & Great Ball) and a secret tunnel to Shipwreck Cove (26, 56).',
+    tileX: 26,
+    tileY: 56,
   },
   {
     id: 'digimon',
@@ -193,7 +484,7 @@ const destinations: TownDestination[] = [
     category: 'landmark',
     icon: '👾',
     badge: 'Digital World',
-    blurb: 'Pulau Digital World (40×45) terhubung lewat South Digital Portal (48, 96) dengan 4 Zona Habitat Elemental & Town Editor mandiri.',
+    blurb: 'Digital World Island (40×45) linked via South Digital Portal (48, 96) with 4 Elemental Zones & standalone Town Editor.',
     tileX: 48,
     tileY: 95,
     route: '/digimon',
@@ -207,7 +498,7 @@ const destinations: TownDestination[] = [
       <span class="text-xl">🗺️</span>
       <div>
         <h2 class="font-pixel text-xs text-ink uppercase tracking-wide">Town Map & Fast Travel</h2>
-        <span class="font-mono text-[10px] text-ink-soft">HM02 Fly • Teleportasi Instan ke Titik Kota</span>
+        <span class="font-mono text-[10px] text-ink-soft">HM02 Fly • Instant Fast-Travel Across Town</span>
       </div>
     </div>
     <button id="map-modal-close" type="button" class="btn btn-sm btn-ghost p-1 text-ink/70 hover:text-ink" aria-label="Close Map">
@@ -216,16 +507,41 @@ const destinations: TownDestination[] = [
   </div>
 
   <div class="sheet-body space-y-3">
+    <!-- Live Roaming Legendary Radar Banner -->
+    <div
+      id="map-roaming-banner"
+      class="p-2.5 rounded-xl border-2 border-emerald-500/60 bg-gradient-to-r from-emerald-950 via-teal-900 to-emerald-950 text-emerald-50 flex flex-wrap items-center justify-between gap-2 shadow-sm"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-xl animate-pulse" aria-hidden="true">✨</span>
+        <div class="min-w-0">
+          <div class="font-pixel text-[10px] text-emerald-300 uppercase tracking-wider">
+            ROAMING LEGENDARY ALERT · CELEBI
+          </div>
+          <p id="map-roaming-loc" class="font-mono text-[11px] text-white truncate">
+            Detected at Sacred Ilex Shrine [68, 94] — Moves across 4 sacred altars!
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        id="map-roaming-fly-btn"
+        class="px-3 py-1.5 rounded-lg border-2 border-slate-950 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-pixel text-[10px] font-extrabold cursor-pointer shrink-0 transition"
+      >
+        🦅 Chase Celebi!
+      </button>
+    </div>
+
     <!-- Category Filter Tabs -->
     <div class="flex items-center gap-2 border-b border-ink/10 pb-2">
       <button type="button" class="map-tab-btn btn btn-xs btn-primary" data-tab="all">
-        Semua ({destinations.length})
+        All ({destinations.length})
       </button>
       <button type="button" class="map-tab-btn btn btn-xs btn-ghost" data-tab="building">
-        🏢 Gedung & Ruangan ({destinations.filter((d) => d.category === 'building').length})
+        🏢 Buildings ({destinations.filter((d) => d.category === 'building').length})
       </button>
       <button type="button" class="map-tab-btn btn btn-xs btn-ghost" data-tab="landmark">
-        🌿 Landmark Terbuka ({destinations.filter((d) => d.category === 'landmark').length})
+        🌿 Open Landmarks ({destinations.filter((d) => d.category === 'landmark').length})
       </button>
     </div>
 
@@ -270,7 +586,7 @@ const destinations: TownDestination[] = [
               data-fly-x={dest.tileX}
               data-fly-y={dest.tileY}
               data-fly-name={dest.name}
-              title={`Teleportasi instan ke depan ${dest.name}`}
+              title={`Instant Fly teleport in front of ${dest.name}`}
             >
               <span class="text-xs">🦅</span>
               <span class="font-pixel text-[10px] tracking-wide">Fly Here</span>
@@ -280,10 +596,10 @@ const destinations: TownDestination[] = [
               <a
                 href={dest.route}
                 class="btn btn-xs btn-ghost text-[10px] font-mono text-ink-soft hover:text-ink border border-ink/15 hover:bg-ink/5 px-2 no-underline flex items-center gap-0.5"
-                title={`Buka halaman bacaan ${dest.name}`}
+                title={`Open reading page for ${dest.name}`}
               >
                 <span>🚪</span>
-                <span>Buka</span>
+                <span>Open</span>
               </a>
             )}
           </div>
@@ -294,21 +610,67 @@ const destinations: TownDestination[] = [
     <!-- Footer Controls & Hints -->
     <div class="pt-2.5 border-t border-ink/15 flex flex-wrap justify-between items-center text-[10px] font-mono text-ink-soft gap-2">
       <div class="flex items-center gap-1 text-ink/70">
-        <span>💡 Klik <b>🦅 Fly Here</b> untuk berpindah instan ke koordinat kanvas</span>
+        <span>💡 Click <b>🦅 Fly Here</b> to teleport instantly to canvas coordinates</span>
       </div>
-      <span>Tekan <kbd class="kbd text-[9px] px-1">ESC</kbd> untuk tutup</span>
+      <span>Press <kbd class="kbd text-[9px] px-1">ESC</kbd> to close</span>
     </div>
   </div>
 </dialog>
 
 <script>
   import { navigateWithMapTransition } from '../lib/mapTransition';
+  import { ROAMING_LEGENDARY_SPOTS, type RoamingSpot } from '../game/pokemonRpgData';
 
   function initMapModal() {
     const modal = document.getElementById('map-modal') as HTMLDialogElement;
     const closeBtn = document.getElementById('map-modal-close');
+    const roamingLocEl = document.getElementById('map-roaming-loc');
+    const roamingFlyBtn = document.getElementById('map-roaming-fly-btn');
 
     if (!modal) return;
+
+    let activeRoamingSpot: RoamingSpot = ROAMING_LEGENDARY_SPOTS[0];
+    const updateRoamingUi = (spot: RoamingSpot) => {
+      activeRoamingSpot = spot;
+      if (roamingLocEl) {
+        roamingLocEl.textContent = `Detected at ${spot.name} [${spot.x}, ${spot.y}] — Click to fly straight to the altar!`;
+      }
+    };
+    updateRoamingUi(activeRoamingSpot);
+
+    window.addEventListener('town:roaming-moved', (e: Event) => {
+      const detail = (e as CustomEvent<{ spot?: RoamingSpot } | RoamingSpot>).detail;
+      const spot =
+        detail && 'spot' in detail && detail.spot
+          ? detail.spot
+          : detail && 'x' in detail && typeof detail.x === 'number'
+            ? (detail as RoamingSpot)
+            : undefined;
+      if (spot) updateRoamingUi(spot);
+    });
+
+    roamingFlyBtn?.addEventListener('click', () => {
+      const spot = activeRoamingSpot;
+      modal.close();
+      const place = document.documentElement.dataset.place || '';
+      const isTown =
+        window.location.pathname === '/' ||
+        window.location.pathname === '' ||
+        window.location.pathname === '/town/' ||
+        place === 'town' ||
+        place === 'twin';
+      if (isTown) {
+        window.dispatchEvent(
+          new CustomEvent('town:fly-to', {
+            detail: { x: spot.x, y: spot.y, name: `✨ ${spot.name} (Celebi)` },
+          })
+        );
+      } else {
+        sessionStorage.setItem('town:respawn', `${spot.x},${spot.y}`);
+        sessionStorage.setItem('town:fly_anim', '1');
+        navigateWithMapTransition('/');
+      }
+    });
 
     // Open listener from HUD button or menu
     document.addEventListener('town:open-modal', (e: Event) => {
@@ -355,7 +717,7 @@ const destinations: TownDestination[] = [
       btn.addEventListener('click', () => {
         const x = Number(btn.getAttribute('data-fly-x'));
         const y = Number(btn.getAttribute('data-fly-y'));
-        const name = btn.getAttribute('data-fly-name') || 'Lokasi';
+        const name = btn.getAttribute('data-fly-name') || 'Location';
 
         modal.close();
 

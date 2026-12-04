@@ -1,623 +1,1736 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
-import WhereTo from '../components/WhereTo.astro';
-import TankSandboxModal from '../components/TankSandboxModal.astro';
-import NocFirewallModal from '../components/NocFirewallModal.astro';
-import CareerTerminalModal from '../components/CareerTerminalModal.astro';
-import { profile } from '../lib/profile';
+import { MOVES_DB } from '../game/pokemonRpgData';
+import { BGM_TRACKS } from '../game/sfx';
 
-const cvUrl = profile.person.cv || '/cv/CV_Zulfan.pdf';
+interface SwarmChannel {
+  zoneId: string;
+  species: string;
+  name: string;
+  type: string;
+  color: string;
+  freq: string;
+  channel: string;
+  loc: string;
+  desc: string;
+}
+
+const SWARM_BROADCASTS: SwarmChannel[] = [
+  {
+    zoneId: 'route-201',
+    species: 'pikachu',
+    name: 'Pikachu',
+    type: 'Electric',
+    color: '#facc15',
+    freq: '101.5 MHz',
+    channel: 'Channel 101 · Pikachu Swarm',
+    loc: 'Route 201 (South Wilds)',
+    desc: 'High-frequency voltage pulses attract wild Pikachu flocks in southern tall grass (evolve with Thunder Stone at Lab!).',
+  },
+  {
+    zoneId: 'mirror-lake',
+    species: 'dratini',
+    name: 'Dratini',
+    type: 'Dragon',
+    color: '#3b82f6',
+    freq: '204.0 MHz',
+    channel: 'Channel 204 · Dratini Swarm',
+    loc: 'Mirror Lake & Sakura Isle',
+    desc: 'Harmonic sonar chimes summon rare water dragons Dratini along the Mirror Lake shoreline.',
+  },
+  {
+    zoneId: 'mt-coronet',
+    species: 'gible',
+    name: 'Gible',
+    type: 'Dragon',
+    color: '#2563eb',
+    freq: '308.5 MHz',
+    channel: 'Channel 308 · Gible Swarm',
+    loc: 'Mt. Coronet Highlands',
+    desc: 'Deep seismic carrier waves lure fierce Gible packs across the rocky northern highland grass.',
+  },
+  {
+    zoneId: 'starlight-glade',
+    species: 'charmeleon',
+    name: 'Charmeleon',
+    type: 'Fire',
+    color: '#dc2626',
+    freq: '412.0 MHz',
+    channel: 'Channel 412 · Charmeleon Swarm',
+    loc: 'Starlight Ember Glade',
+    desc: 'Thermal beacon signals gather roaming Charmeleon swarms through the southwest ember meadows.',
+  },
+  {
+    zoneId: 'ilex-twinleaf',
+    species: 'eevee',
+    name: 'Eevee',
+    type: 'Normal',
+    color: '#c68642',
+    freq: '515.5 MHz',
+    channel: 'Channel 515 · Eevee Swarm',
+    loc: 'Sacred Ilex & Twinleaf',
+    desc: 'Gentle prism waves gather rare Eevee packs — evolve into Vaporeon, Jolteon, Flareon, or Espeon at Professor’s Lab!',
+  },
+  {
+    zoneId: 'newmoon-lagoon',
+    species: 'riolu',
+    name: 'Riolu',
+    type: 'Fighting',
+    color: '#2563eb',
+    freq: '620.8 MHz',
+    channel: 'Channel 620 · Riolu Swarm',
+    loc: 'Newmoon Crescent Lagoon',
+    desc: 'Aura resonance pulses summon loyal Riolu swarms around Newmoon Lagoon — evolves into Lucario & Mega Lucario!',
+  },
+];
+
+const VAULT_CHESTS = [
+  { floor: 1, label: '1F Lobby Chest', item: '3× Ultra Ball', iconKey: 'ultraball', desc: 'High-performance Poké Balls for catching rare wild & Swarm species.' },
+  { floor: 2, label: '2F Relay Chest', item: '2× Hyper Potion', iconKey: 'hyper_potion', desc: 'Restores 150 HP mid-battle during tough Spire or Colosseum climbs.' },
+  { floor: 3, label: '3F Core Vault', item: 'Exp. Share Key Item (or Thunder Stone + 2× Ultra Ball + ₽500)', iconKey: 'exp_share', desc: 'Shares 50% Battle XP automatically with all benched Party partners (bonus crate if already owned!).' },
+  { floor: 4, label: '4F Skydeck Vault', item: '1× Old Amber Fossil', iconKey: 'old_amber', desc: 'Revive into a prehistoric Lv.18 Aerodactyl at Professor’s Lab!' },
+  { floor: 5, label: '5F Apex Summit', item: 'Cloud Stratos Badge + ₽1,200 + 20 BP', iconKey: 'bp_medal', desc: 'Official Silph Spire Gym Badge proving mastery over Boss Xurkitree.' },
+];
+
+const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '108.0 FM'];
 ---
 
-<TownLayout place="tower" title="Tech Tower · Innovation, Robotics & Enterprise R&D — Muhammad Zulfan">
-  <div class="space-y-8">
-    <!-- Header Hero Banner -->
-    <header class="window p-4 md:p-5 bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 text-slate-100 border-2 border-sky-600 shadow-lg">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-sky-500/30 pb-4 mb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-sky-500/20 border-2 border-sky-400 flex items-center justify-center text-2xl shadow-inner">
-            🏢
-          </div>
-          <div>
-            <div class="eyebrow text-sky-400 flex items-center gap-1.5 font-bold tracking-wider">
-              <span>WEST COMMERCIAL DISTRICT</span>
-              <span>•</span>
-              <span>TECH TOWER HQ</span>
-            </div>
-            <h1 class="font-pixel text-base md:text-lg text-white mt-0.5">
-              Tech Tower · Innovation & Enterprise R&D
-            </h1>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-950/80 border border-sky-400 text-sky-300 font-mono text-[10px] font-bold">
-            <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
-            XURKITREE AI HOST ONLINE ⚡
-          </span>
-          <span class="chip bg-sky-900/60 text-sky-200 border-sky-500 font-mono text-xs px-2.5 py-1 font-bold">
-            FLOORS 1F - 4F
-          </span>
+<TownLayout
+  place="tower"
+  title="Silph Spire & Goldenrod Radio Tower · 5F Climb, Swarms & PokéGear Studio — Zulfan's Town"
+  description="Nintendo DS Gen 4/5 Silph Spire & Goldenrod Radio Tower: tactical 1F–5F elevator battles (STAB, Type Matchups, Medicine & Boss Overcharge), 6-Channel Mass Outbreak Swarms, Silph Vault, and Live 6-Station Chiptune Radio + Buena's Daily Lucky Draw."
+>
+  <div class="pkm-ds pkm-ds--indigo pb-6" id="spire-root">
+    <!-- ═══════════════ 1. SILPH-COBALT SPIRE DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--indigo">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="22" height="22" data-item-icon="silph_crest"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Silph Spire</h1>
+          <span class="pkm-header__sub">5F ELEVATOR CLIMB · RADIO SWARM · POKÉGEAR STUDIO</span>
         </div>
       </div>
 
-      <!-- Cyber Host Dialogue Box -->
-      <div class="flex flex-col md:flex-row gap-4 items-start">
-        <div class="p-3.5 rounded-lg bg-slate-950/70 border border-sky-500/30 flex-1 text-xs leading-relaxed text-slate-300">
-          <p class="font-medium text-white mb-1.5 flex items-center gap-2">
-            <span>⚡</span>
-            <strong>Xurkitree (Ultra Beast Host):</strong>
-            <span class="text-[11px] font-mono text-sky-400 font-semibold">"Bzzzt-Kzzt! Welcome to Tech Tower HQ!"</span>
-          </p>
-          <p>
-            Tech Tower is Muhammad Zulfan's innovation hub for enterprise systems, robotics, and distributed cloud architecture. In this 4-story facility, you can explore his track record coordinating the <strong>ITENAS Robotics Laboratory</strong>, IoT hardware prototypes, <strong>Huawei HCIA-Security</strong> network engineering certification, and industrial software development at <strong>PT Dwi Purwa Teknologi</strong>.
-          </p>
-
-          <!-- Tech Tower 4-Floor Passport Badge Tracker -->
-          <div class="mt-3 pt-2.5 border-t border-sky-500/20 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-            <div class="flex items-center gap-1.5 text-slate-300 font-bold">
-              <span>🛂</span>
-              <span>TOWER PASSPORT AUDIT:</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5" id="tower-passport-stamps">
-              <button type="button" class="passport-stamp-btn chip bg-sky-950 text-sky-300 border border-sky-600/60 text-[10px] px-2 py-0.5" data-stamp="1F" title="Floor 1F: Xurkitree AI Reception">
-                ⚡ 1F: Lobby &amp; AI
-              </button>
-              <button type="button" class="passport-stamp-btn chip bg-amber-950 text-amber-300 border border-amber-600/60 text-[10px] px-2 py-0.5" data-stamp="2F" title="Floor 2F: Robotics Bay &amp; ESP32 Tank">
-                🤖 2F: Robotics Bay
-              </button>
-              <button type="button" class="passport-stamp-btn chip bg-indigo-950 text-indigo-300 border border-indigo-600/60 text-[10px] px-2 py-0.5" data-stamp="3F" title="Floor 3F: Huawei HCIA Cloud NOC">
-                🔒 3F: Cloud NOC
-              </button>
-              <button type="button" class="passport-stamp-btn chip bg-emerald-950 text-emerald-300 border border-emerald-600/60 text-[10px] px-2 py-0.5" data-stamp="4F" title="Floor 4F: 6x Lab Assistant Kiosk">
-                💼 4F: Career Kiosk
-              </button>
-            </div>
-          </div>
-        </div>
+      <div class="pkm-header__stats">
+        <button type="button" class="pkm-stat-chip" id="spire-progress-chip" style="cursor: pointer;" title="Jump to 5F Spire Elevator">
+          <span class="pkm-stat-chip__label">FLOORS</span>
+          <span id="spire-progress-stat">0/5F</span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="spire-badge-chip" style="cursor: pointer;" title="Jump to Silph Vault & Stratos Badge">
+          <span class="pkm-stat-chip__label">BADGE</span>
+          <span id="spire-badge-stat">LOCKED</span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="spire-bp-chip" style="cursor: pointer;" title="Battle Points earned">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="spire-bp-val">0</span>
+        </button>
+        <span class="pkm-stat-chip">
+          <span id="spire-wallet-val">₽650</span>
+        </span>
       </div>
     </header>
 
-    <!-- Interactive Quick Action & Floor Bar -->
-    <nav class="window p-2.5 md:p-3 bg-slate-900/90 border-2 border-sky-500/50 flex flex-wrap items-center justify-between gap-2.5 shadow-md" aria-label="Tech Tower Quick Navigation">
-      <div class="flex items-center gap-2 text-xs font-mono text-sky-300 font-bold">
-        <span class="text-base">🛗</span>
-        <span>QUICK ACTIONS:</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-1.5" id="tower-quick-bar">
-        <button type="button" class="tower-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="xurkitree" title="Talk to Xurkitree AI Host">
-          ⚡ 1. Xurkitree AI
+    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Silph Spire Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-spire-tab="climb" aria-selected="true">
+          <span>▲</span><span>5F Spire</span>
         </button>
-        <button type="button" class="tower-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="robotics-bay" title="Inspect Robotics Lab & ESP32 Tank">
-          🤖 2. Robotics Bay (2F)
+        <button type="button" role="tab" class="pkm-tab" data-spire-tab="radio" aria-selected="false">
+          <span>◎</span><span>Swarms</span>
         </button>
-        <button type="button" class="tower-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="server-rack" title="Monitor Huawei HCIA & Cloud NOC">
-          🔒 3. Cloud NOC (3F)
+        <button type="button" role="tab" class="pkm-tab" data-spire-tab="vault" aria-selected="false">
+          <span>★</span><span>Vault</span>
         </button>
-        <button type="button" class="tower-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="career-terminal" title="Experience Kiosk & 6x Lab Assistantships">
-          💼 4. Career Kiosk (4F)
+        <button type="button" role="tab" class="pkm-tab" data-spire-tab="show" aria-selected="false">
+          <span>♫</span><span>Radio Show</span>
         </button>
-        <button type="button" class="tower-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="elevator" title="Call Executive Elevator between floors">
-          🛗 5. Elevator Call
-        </button>
-        <button type="button" class="tower-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="lounge" title="Enjoy Cold Brew Coffee (+50% Turbo Speed)">
-          ☕ 6. Cold Brew (+50% Speed)
-        </button>
-      </div>
-    </nav>
+      </nav>
 
-    <!-- Interactive Floor Directory Tabs -->
-    <section class="window p-4 md:p-5 bg-paper border-2 space-y-5" id="tower-directory">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-ink/15 pb-4">
-        <div>
-          <h2 class="font-pixel text-xs text-ink uppercase tracking-wide flex items-center gap-2">
-            <span>🛗</span>
-            <span>Tech Tower Floor Directory</span>
-          </h2>
-          <p class="font-sans text-[11px] text-ink-soft mt-0.5">
-            Use the executive elevator to switch floors and inspect Zulfan's engineering departments.
-          </p>
-        </div>
-
-        <!-- Floor Selector Tabs -->
-        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Floor selection tabs">
-          <button
-            type="button"
-            class="tower-tab-btn btn btn-sm btn-paper font-pixel text-[10px] active"
-            data-tower-floor="all"
-          >
-            🏢 All Floors (4)
-          </button>
-          <button
-            type="button"
-            class="tower-tab-btn btn btn-sm btn-paper font-pixel text-[10px]"
-            data-tower-floor="floor-1"
-          >
-            1F: Lobby & AI (1)
-          </button>
-          <button
-            type="button"
-            class="tower-tab-btn btn btn-sm btn-paper font-pixel text-[10px]"
-            data-tower-floor="floor-2"
-          >
-            2F: Robotics & IoT (2)
-          </button>
-          <button
-            type="button"
-            class="tower-tab-btn btn btn-sm btn-paper font-pixel text-[10px]"
-            data-tower-floor="floor-3"
-          >
-            3F: Cloud & Security (2)
-          </button>
-          <button
-            type="button"
-            class="tower-tab-btn btn btn-sm btn-paper font-pixel text-[10px]"
-            data-tower-floor="floor-4"
-          >
-            4F: Enterprise & Career (2)
-          </button>
-        </div>
-      </div>
-
-      <!-- Department Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="tower-grid">
-        <!-- 1F: Executive Lobby & Xurkitree AI Host -->
-        <article class="tower-card p-4 rounded-xl bg-cream/50 border-2 border-ink/20 flex flex-col justify-between hover:border-sky-500 transition-all shadow-sm" data-floor="floor-1" data-prop="xurkitree">
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <span class="text-2xl p-1.5 rounded-lg bg-yellow-100 border border-yellow-300">⚡</span>
-              <span class="chip bg-sky-600 text-paper border-sky-800 font-mono font-bold text-[10px] px-2 py-0.5 uppercase">
-                1F · LOBBY & AI RECEPTION
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: ELEVATOR 5-FLOOR CLIMB & TACTICAL BATTLE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-spire-pane="climb" id="spire-climb-section">
+          <div class="pkm-win space-y-2" style="background: #eff6ff;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span id="spire-lead-hint" style="font-size:0.68rem;font-weight:900;color:#1e3a8a;">
+                ELEVATOR DIRECTORY · CLICK PARTY CHIP TO SET LEAD BEFORE BATTLE
               </span>
+              <span id="spire-expshare-pill" class="pkm-stock-pill">EXP. SHARE: LOCKED (3F)</span>
             </div>
-            <h3 class="font-pixel text-xs text-ink">Cyber Reception & System Telemetry</h3>
-            <p class="font-mono text-[11px] text-sky-700 font-bold mb-2">Xurkitree AI Directory & Executive Overview</p>
-            <p class="text-xs text-ink-soft leading-relaxed mb-3">
-              Tech Tower's digital reception. Highlights key metrics of Zulfan's technical leadership: B.S. in Computer Science from ITENAS (GPA 3.49/4.00), trusted 6 times as a Laboratory Assistant, and Bronze Medalist at the National IDEA FEST 3.
-            </p>
-            <div class="grid grid-cols-3 gap-2 p-2 bg-paper rounded border border-ink/10 font-mono text-center text-xs mb-3">
-              <div>
-                <span class="block text-ink font-bold">3.49</span>
-                <span class="text-[10px] text-ink-soft">GPA / 4.00</span>
+            <div id="spire-party-strip" class="pkm-pk-strip"></div>
+          </div>
+
+          <div id="spire-floors-grid" class="pkm-floor-grid"></div>
+
+          <!-- Active Spire Floor Battle Box -->
+          <div id="spire-battle-box" class="pkm-win space-y-2.5" style="background: #f8fbff;" hidden>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:2px solid #dbeafe;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+                <span id="spire-battle-banner" class="pkm-stock-pill" style="background:#1d4ed8;border-color:#222633;color:#ffffff;">
+                  1F LOBBY GUARDIAN
+                </span>
+                <span id="spire-boss-overcharge" class="pkm-overcharge-pill" hidden>⚡ VOLT OVERCHARGE!</span>
               </div>
-              <div>
-                <span class="block text-ink font-bold">6x</span>
-                <span class="text-[10px] text-ink-soft">Lab Assistant</span>
+              <span id="spire-party-ready" class="pkm-stock-pill">READY: 0/0</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">
+              <div id="spire-me-card" class="pkm-win space-y-1.5" style="background:#f0fdf4;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
+                    <canvas id="spire-me-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                      <span id="spire-me-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">PARTNER</span>
+                      <span id="spire-me-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#15803d;">Lv.5</span>
+                    </div>
+                    <div class="pkm-hp-capsule" style="margin-top:4px;">
+                      <span class="pkm-hp-tag">HP</span>
+                      <div class="pkm-hp-track">
+                        <div id="spire-me-hpbar" class="pkm-hp-fill" style="width:100%;"></div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
+                      <span id="spire-me-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
+                      <span id="spire-me-type" class="pkm-type pkm-type--fighting">FIGHTING</span>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <span class="block text-ink font-bold">National</span>
-                <span class="text-[10px] text-ink-soft">3rd Place IDEA FEST</span>
+
+              <div id="spire-foe-card" class="pkm-win space-y-1.5" style="background:#eff6ff;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
+                    <canvas id="spire-foe-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                      <span id="spire-foe-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">GUARDIAN</span>
+                      <span id="spire-foe-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#1d4ed8;">Lv.10</span>
+                    </div>
+                    <div class="pkm-hp-capsule" style="margin-top:4px;">
+                      <span class="pkm-hp-tag">HP</span>
+                      <div class="pkm-hp-track">
+                        <div id="spire-foe-hpbar" class="pkm-hp-fill is-mid" style="width:100%;"></div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
+                      <span id="spire-foe-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
+                      <span id="spire-foe-type" class="pkm-type pkm-type--electric">ELECTRIC</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] text-ink-soft">UB-03 Lighting Host</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d" data-prop="xurkitree" title="Navigate character to Xurkitree on 2D canvas">
-                📍 Inspect 2D
-              </button>
-              <a href={cvUrl} target="_blank" class="btn btn-sm btn-paper text-[10px] font-pixel">
-                📄 Download CV
-              </a>
-            </div>
-          </div>
-        </article>
 
-        <!-- 2F: Robotics Coordinator & Curriculum -->
-        <article class="tower-card p-4 rounded-xl bg-cream/50 border-2 border-ink/20 flex flex-col justify-between hover:border-sky-500 transition-all shadow-sm" data-floor="floor-2" data-prop="robotics-bay">
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <span class="text-2xl p-1.5 rounded-lg bg-amber-100 border border-amber-300">🤖</span>
-              <span class="chip bg-amber-600 text-paper border-amber-800 font-mono font-bold text-[10px] px-2 py-0.5 uppercase">
-                2F · ROBOTICS R&D LAB
-              </span>
-            </div>
-            <h3 class="font-pixel text-xs text-ink">Robotics Laboratory Assistant Coordinator</h3>
-            <p class="font-mono text-[11px] text-amber-700 font-bold mb-2">ITENAS Robotics Laboratory (Feb – Jun 2026)</p>
-            <p class="text-xs text-ink-soft leading-relaxed mb-3">
-              Led a team of lab assistants in authoring and delivering the robotics laboratory curriculum. Supervised robot kinematics coursework, multimodal sensor integration, microcontrollers, and final project evaluation standards.
-            </p>
-            <div class="flex flex-wrap gap-1 mb-4">
-              <span class="chip text-[10px]">Leadership</span>
-              <span class="chip text-[10px]">Robotics</span>
-              <span class="chip text-[10px]">Kinematics</span>
-              <span class="chip text-[10px]">Arduino</span>
-              <span class="chip text-[10px]">Sensors</span>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] text-ink-soft">Lab Team Coordinator</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d" data-prop="robotics-bay" title="Navigate character to Robotics Bay on 2D canvas">
-                📍 Inspect 2D
-              </button>
-              <span class="chip bg-amber-100 text-amber-900 border-amber-300 font-mono text-[10px]">Lab Coordinator</span>
-            </div>
-          </div>
-        </article>
+            <div id="spire-move-grid" class="pkm-move-grid"></div>
 
-        <!-- 2F: Remote Control Tank IoT Prototype -->
-        <article class="tower-card p-4 rounded-xl bg-cream/50 border-2 border-ink/20 flex flex-col justify-between hover:border-sky-500 transition-all shadow-sm" data-floor="floor-2" data-prop="robotics-bay">
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <span class="text-2xl p-1.5 rounded-lg bg-emerald-100 border border-emerald-300">🛡️</span>
-              <span class="chip bg-emerald-600 text-paper border-emerald-800 font-mono font-bold text-[10px] px-2 py-0.5 uppercase">
-                2F · EMBEDDED & IOT
-              </span>
+            <!-- Tactical Medicine Selector, Switch Lead & Retreat -->
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:4px;">
+              <select id="spire-med-select" class="pkm-select" style="width:auto;flex:1;min-width:155px;padding:4px 7px;font-size:0.68rem;" aria-label="Select Medicine Item"></select>
+              <button type="button" id="spire-btn-potion" class="pkm-btn pkm-btn--sm pkm-btn--green">▶ USE ITEM</button>
+              <button type="button" id="spire-btn-switch" class="pkm-btn pkm-btn--sm pkm-btn--blue">⇄ SWITCH</button>
+              <button type="button" id="spire-btn-run" class="pkm-btn pkm-btn--sm pkm-btn--red">◀ RETREAT</button>
             </div>
-            <h3 class="font-pixel text-xs text-ink">Remote Control Tank & IoT Telemetry</h3>
-            <p class="font-mono text-[11px] text-emerald-700 font-bold mb-2">ESP32 + Flutter Mobile Controller + Web Dashboard</p>
-            <p class="text-xs text-ink-soft leading-relaxed mb-3">
-              ESP32-powered robot tank prototype integrated with dual motor drivers, onboard sensors, a mobile Flutter controller via WiFi/Bluetooth, and a real-time telemetry monitoring dashboard.
-            </p>
-            <div class="flex flex-wrap gap-1 mb-4">
-              <span class="chip text-[10px]">ESP32</span>
-              <span class="chip text-[10px]">C / C++</span>
-              <span class="chip text-[10px]">Flutter</span>
-              <span class="chip text-[10px]">IoT Sensors</span>
-              <span class="chip text-[10px]">Telemetry</span>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] text-ink-soft">Firmware & Hardware</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel text-emerald-800 border-emerald-500 font-bold btn-launch-tank" title="Launch interactive ESP32 RC Tank simulator and kinematics testbench">
-                🎮 Launch Simulator
-              </button>
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d" data-prop="robotics-bay" title="Navigate character to Robotics Bay on 2D canvas">
-                📍 Inspect 2D
-              </button>
-            </div>
-          </div>
-        </article>
 
-        <!-- 3F: Huawei HCIA-Security Certified & Network Lab -->
-        <article class="tower-card p-4 rounded-xl bg-cream/50 border-2 border-ink/20 flex flex-col justify-between hover:border-sky-500 transition-all shadow-sm" data-floor="floor-3" data-prop="server-rack">
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <span class="text-2xl p-1.5 rounded-lg bg-indigo-100 border border-indigo-300">🔒</span>
-              <span class="chip bg-indigo-600 text-paper border-indigo-800 font-mono font-bold text-[10px] px-2 py-0.5 uppercase">
-                3F · NETWORK OPERATIONS (NOC)
-              </span>
-            </div>
-            <h3 class="font-pixel text-xs text-ink">Huawei HCIA-Security & Network Engineering</h3>
-            <p class="font-mono text-[11px] text-indigo-700 font-bold mb-2">HCIA-Security V4.0 + Computer Network Lab Assistant</p>
-            <p class="text-xs text-ink-soft leading-relaxed mb-3">
-              Internationally certified by Huawei in enterprise network security architecture: firewall policies, NAT traversal, IPSec VPN, intrusion prevention, plus instructor for MikroTik router configuration and TCP/IP troubleshooting at the ITENAS Network Lab.
-            </p>
-            <div class="flex flex-wrap gap-1 mb-4">
-              <span class="chip text-[10px]">HCIA-Security</span>
-              <span class="chip text-[10px]">Firewall</span>
-              <span class="chip text-[10px]">VPN / IPsec</span>
-              <span class="chip text-[10px]">MikroTik</span>
-              <span class="chip text-[10px]">TCP/IP</span>
-            </div>
+            <div
+              id="spire-log"
+              class="pkm-win"
+              style="background:#f8fafc;max-height:112px;overflow-y:auto;font-family:var(--font-mono,monospace);font-size:0.7rem;color:#222633;padding:7px 9px;"
+            ></div>
           </div>
-          <div class="pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] text-ink-soft">Huawei Certified 2025</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel text-indigo-700 border-indigo-500 font-bold btn-launch-noc" title="Launch Huawei HCIA-Security Firewall & Network NOC Monitor">
-                🛡️ Launch NOC Monitor
-              </button>
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d" data-prop="server-rack" title="Navigate character to Server Rack NOC on 2D canvas">
-                📍 Inspect 2D
-              </button>
-            </div>
-          </div>
-        </article>
+        </section>
 
-        <!-- 3F: Cloud-Native & Distributed Microservices -->
-        <article class="tower-card p-4 rounded-xl bg-cream/50 border-2 border-ink/20 flex flex-col justify-between hover:border-sky-500 transition-all shadow-sm" data-floor="floor-3" data-prop="server-rack">
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <span class="text-2xl p-1.5 rounded-lg bg-purple-100 border border-purple-300">☁️</span>
-              <span class="chip bg-purple-600 text-paper border-purple-800 font-mono font-bold text-[10px] px-2 py-0.5 uppercase">
-                3F · CLOUD INFRASTRUCTURE
-              </span>
-            </div>
-            <h3 class="font-pixel text-xs text-ink">Distributed Cloud & Event-Driven Systems</h3>
-            <p class="font-mono text-[11px] text-purple-700 font-bold mb-2">Kafka + Redis Mutex + Docker & Kubernetes</p>
-            <p class="text-xs text-ink-soft leading-relaxed mb-3">
-              High-throughput backend architecture with strong concurrency guarantees (FOR UPDATE locks & Redis Lua distributed mutexes), Apache Kafka event streaming, and containerization pipelines orchestrated via Kubernetes (HPA, RollingUpdate).
-            </p>
-            <div class="flex flex-wrap gap-1 mb-4">
-              <span class="chip text-[10px]">Kafka</span>
-              <span class="chip text-[10px]">Redis</span>
-              <span class="chip text-[10px]">Kubernetes</span>
-              <span class="chip text-[10px]">Docker</span>
-              <span class="chip text-[10px]">PostGIS</span>
-            </div>
-          </div>
-          <div class="pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] text-ink-soft">High-Concurrency Cloud</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d" data-prop="server-rack" title="Navigate character to Server Rack NOC on 2D canvas">
-                📍 Inspect 2D
-              </button>
-              <a href="/dev#foodlink" class="btn btn-sm btn-paper text-[10px] font-pixel">
-                🔍 Architecture Details
-              </a>
+        <!-- ─────────── TAB 2: 6-CHANNEL GOLDENROD RADIO SWARM TRANSMITTER ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-spire-pane="radio" id="spire-radio-section" hidden>
+          <div class="pkm-radio-console">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="pkm-item-icon-box" style="background:#dbeafe;border-color:#38bdf8;">
+                  <canvas width="24" height="24" data-item-icon="radio_card"></canvas>
+                </div>
+                <div>
+                  <div style="font-size:0.74rem;font-weight:900;color:#7dd3fc;">
+                    SILPH RADIO ARRAY · 6-CHANNEL MASS OUTBREAKS
+                  </div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#cbd5e1;">
+                    Tune any frequency below to summon 60% rare Pokémon swarms in Town tall grass!
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span id="spire-active-swarm" class="pkm-stock-pill">SIGNAL: IDLE</span>
+                <button type="button" id="spire-swarm-clear" class="pkm-btn pkm-btn--sm">OFF</button>
+                <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">HUNT →</a>
+              </div>
             </div>
           </div>
-        </article>
 
-        <!-- 4F: Software Development Intern at PT Dwi Purwa Teknologi -->
-        <article class="tower-card p-4 rounded-xl bg-cream/50 border-2 border-ink/20 flex flex-col justify-between hover:border-sky-500 transition-all shadow-sm" data-floor="floor-4" data-prop="career-terminal">
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <span class="text-2xl p-1.5 rounded-lg bg-blue-100 border border-blue-300">💼</span>
-              <span class="chip bg-blue-600 text-paper border-blue-800 font-mono font-bold text-[10px] px-2 py-0.5 uppercase">
-                4F · INDUSTRY CONSULTING
-              </span>
-            </div>
-            <h3 class="font-pixel text-xs text-ink">Software Development Intern</h3>
-            <p class="font-mono text-[11px] text-blue-700 font-bold mb-2">PT Dwi Purwa Teknologi (Jul – Sep 2025)</p>
-            <p class="text-xs text-ink-soft leading-relaxed mb-3">
-              Delivered digital solutions for client projects in a professional consulting environment. Actively contributed to application feature development, functional testing, performance debugging, and cross-disciplinary team collaboration.
-            </p>
-            <div class="flex flex-wrap gap-1 mb-4">
-              <span class="chip text-[10px]">JavaScript</span>
-              <span class="chip text-[10px]">Software Testing</span>
-              <span class="chip text-[10px]">SDLC</span>
-              <span class="chip text-[10px]">Client Solutions</span>
-            </div>
+          <div class="pkm-shop-list" style="max-height: 315px; overflow-y: auto; padding-right: 3px;">
+            {SWARM_BROADCASTS.map((sw) => (
+              <article class="pkm-shop-row" data-swarm-card={sw.zoneId}>
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style="width:40px;height:40px;background:#f8fafc;">
+                    <canvas
+                      width="34"
+                      height="34"
+                      data-pkm-species={sw.species}
+                      data-pkm-name={sw.name}
+                      data-pkm-type={sw.type}
+                      data-pkm-color={sw.color}
+                      style="width:32px;height:32px;image-rendering:pixelated;"
+                    ></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-stock-pill" style="background:#dbeafe;color:#1e3a8a;border-color:#2563eb;">{sw.freq}</span>
+                      <span class="pkm-shop-row__name">{sw.channel}</span>
+                      <span class={`pkm-type pkm-type--${sw.type.toLowerCase()}`}>{sw.type}</span>
+                    </div>
+                    <p class="pkm-shop-row__desc"><strong>{sw.loc}:</strong> {sw.desc}</p>
+                  </div>
+                </div>
+                <div class="pkm-shop-row__actions">
+                  <button
+                    type="button"
+                    class="pkm-btn pkm-btn--sm pkm-btn--blue spire-swarm-btn"
+                    data-swarm-zone={sw.zoneId}
+                    data-swarm-species={sw.species}
+                    data-swarm-freq={sw.freq}
+                    data-swarm-label={`${sw.channel} (${sw.loc})`}
+                  >
+                    ▶ ON AIR
+                  </button>
+                </div>
+              </article>
+            ))}
           </div>
-          <div class="pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] text-ink-soft">Industry Experience</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel text-blue-700 border-blue-500 font-bold btn-launch-career" title="Open 6x ITENAS Lab Assistantship & Career Kiosk">
-                🎓 Career Kiosk
-              </button>
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d" data-prop="career-terminal" title="Navigate character to Experience Kiosk on 2D canvas">
-                📍 Inspect 2D
-              </button>
-            </div>
-          </div>
-        </article>
+        </section>
 
-        <!-- 4F: 6x ITENAS Laboratory Assistantship -->
-        <article class="tower-card p-4 rounded-xl bg-cream/50 border-2 border-ink/20 flex flex-col justify-between hover:border-sky-500 transition-all shadow-sm" data-floor="floor-4" data-prop="career-terminal">
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <span class="text-2xl p-1.5 rounded-lg bg-rose-100 border border-rose-300">🎓</span>
-              <span class="chip bg-rose-600 text-paper border-rose-800 font-mono font-bold text-[10px] px-2 py-0.5 uppercase">
-                4F · ACADEMIC MENTORSHIP
-              </span>
+        <!-- ─────────── TAB 3: SILPH TREASURE VAULT & CARD KEY ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-spire-pane="vault" id="spire-vault-section" hidden>
+          <div class="pkm-win" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fffbeb;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="pkm-item-icon-box" style="background:#fef3c7;">
+                <canvas width="26" height="26" data-item-icon="elevator_key"></canvas>
+              </div>
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span style="font-size:0.74rem;font-weight:900;color:#1e3a8a;">SILPH CARD KEY &amp; VAULT</span>
+                  <span id="vault-cardkey-pill" class="pkm-stock-pill is-owned">CARD KEY LV.1</span>
+                </div>
+                <div id="vault-mastery-sub" style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#475569;">
+                  Spire Victories: 0 · Clear 1F–5F for Exp. Share, Old Amber &amp; Cloud Stratos Badge!
+                </div>
+              </div>
             </div>
-            <h3 class="font-pixel text-xs text-ink">6x Laboratory Assistant Track Record</h3>
-            <p class="font-mono text-[11px] text-rose-700 font-bold mb-2">Institut Teknologi Nasional Bandung (2024 – 2026)</p>
-            <p class="text-xs text-ink-soft leading-relaxed mb-3">
-              Proven academic leadership and mentorship record as a teaching assistant across 6 different laboratories: Robotics, IoT, Computer Networks, Object-Oriented Programming (Java), and Database Programming (Delphi & MySQL).
-            </p>
-            <div class="flex flex-wrap gap-1 mb-4">
-              <span class="chip text-[10px]">Robotics Lab</span>
-              <span class="chip text-[10px]">IoT Lab</span>
-              <span class="chip text-[10px]">Network Lab</span>
-              <span class="chip text-[10px]">OOP Java</span>
-              <span class="chip text-[10px]">Database SQL</span>
+            <span id="vault-clear-count" class="pkm-stock-pill">0 / 5 CHESTS</span>
+          </div>
+
+          <div class="pkm-shop-list" style="max-height:none;">
+            {VAULT_CHESTS.map((vc) => (
+              <article class="pkm-shop-row" data-vault-floor={vc.floor}>
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style={vc.floor === 5 ? 'background:#fef3c7;' : 'background:#eef4fa;'}>
+                    <canvas width="26" height="26" data-item-icon={vc.iconKey}></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-shop-row__name">{vc.label}: {vc.item}</span>
+                      <span id={`vault-pill-${vc.floor}`} class="pkm-stock-pill">LOCKED</span>
+                    </div>
+                    <p class="pkm-shop-row__desc">{vc.desc}</p>
+                  </div>
+                </div>
+                <div class="pkm-shop-row__actions">
+                  <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue vault-jump-btn" data-vault-jump={vc.floor}>
+                    ▶ {vc.floor}F
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: GOLDENROD POKÉGEAR RADIO SHOW & DAILY LUCKY DRAW ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-spire-pane="show" id="spire-show-section" hidden>
+          <!-- Live 6-Station Chiptune Radio Tuner with Real Web Audio Visualizer -->
+          <div class="pkm-radio-console">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <div>
+                <div style="font-size:0.74rem;font-weight:900;color:#fde047;">
+                  ♫ GOLDENROD POKÉGEAR RADIO · LIVE 8-BIT BGM
+                </div>
+                <div id="spire-bgm-now" style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#7dd3fc;">
+                  TUNER STANDBY · PICK ANY STATION BELOW TO STREAM CHIPTUNE MUSIC
+                </div>
+              </div>
+              <button type="button" id="spire-bgm-toggle" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                ▶ PLAY RADIO
+              </button>
+            </div>
+            <div class="pkm-eq-bars" id="spire-eq-bars" aria-hidden="true">
+              {Array.from({ length: 12 }).map(() => <div class="pkm-eq-bar"></div>)}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:5px;">
+              {BGM_TRACKS.map((tr, i) => (
+                <button
+                  type="button"
+                  class="pkm-btn pkm-btn--sm spire-bgm-station"
+                  data-bgm-id={tr.id}
+                  style="justify-content:flex-start;text-align:left;padding:5px 7px;"
+                >
+                  <span style="font-family:var(--font-mono,monospace);font-size:0.56rem;color:#1d4ed8;margin-right:4px;">{RADIO_FREQS[i]}</span>
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{tr.title.split(' (')[0]}</span>
+                </button>
+              ))}
             </div>
           </div>
-          <div class="pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] text-ink-soft">Academic Mentorship</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel text-rose-700 border-rose-500 font-bold btn-launch-career" title="Open 6x ITENAS Lab Assistantship & Career Kiosk">
-                🎓 Career Kiosk
-              </button>
-              <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d" data-prop="career-terminal" title="Navigate character to Experience Kiosk on 2D canvas">
-                📍 Inspect 2D
-              </button>
-              <a href="/dev#timeline" class="btn btn-sm btn-paper text-[10px] font-pixel">
-                📜 Full Timeline
-              </a>
+
+          <!-- Buena's Daily Radio Trivia & Lucky Number Draw -->
+          <div class="pkm-win space-y-2" style="background:#fefce8;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <div>
+                <div style="font-size:0.74rem;font-weight:900;color:#854d0e;">
+                  ★ BUENA'S DAILY RADIO QUIZ &amp; LUCKY PRIZE DRAW
+                </div>
+                <div id="spire-quiz-sub" style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#713f12;">
+                  Answer today's live broadcast question (1×/day) to win Ultra Balls, Heart Scales, Stones &amp; ₽!
+                </div>
+              </div>
+              <span id="spire-quiz-status-pill" class="pkm-stock-pill">LIVE TODAY</span>
+            </div>
+            <div id="spire-quiz-prompt" style="font-family:var(--font-sans,sans-serif);font-size:0.74rem;font-weight:800;color:#1e293b;padding:6px 8px;background:#ffffff;border:2px solid #222633;border-radius:4px;">
+              Loading today's broadcast...
+            </div>
+            <div id="spire-quiz-options" class="pkm-quiz-options"></div>
+            <div id="spire-quiz-footer" style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;">
+              Total Radio Prizes Won: 0
             </div>
           </div>
-        </article>
+        </section>
       </div>
-    </section>
+    </div>
 
-    <!-- Quick Links & Where To -->
-    <WhereTo currentPath="/tower" />
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--indigo" role="status" aria-live="polite">
+      <canvas width="26" height="26" data-pkm-species="xurkitree" data-pkm-name="Xurkitree" data-pkm-type="Electric" data-pkm-color="#facc15" style="width:26px;height:26px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+      <div id="spire-dialog-text">
+        <strong>Xurkitree AI Host:</strong> Welcome to Silph Spire &amp; Radio Tower! Climb 1F–5F for Exp. Share, Old Amber &amp; Cloud Stratos Badge, tune 6 Swarm channels, or join Buena's Daily Radio Show!
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
+    <footer class="pkm-footer-nav">
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="xurkitree">Xurkitree AI</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="robotics-bay">Rotom Bay</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="server-rack">Radio Array</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="career-terminal">Vault</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="enterprise-hub">Radar</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="holo-architecture">Apex Holo</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge">Sky Lounge</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Hunt Town</a>
+        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+        <a href="/lab" class="pkm-btn pkm-btn--sm pkm-btn--blue">Lab</a>
+        <a href="/mart" class="pkm-btn pkm-btn--sm pkm-btn--gold">Mart</a>
+      </div>
+    </footer>
   </div>
+</TownLayout>
 
-  <!-- Interactive ESP32 RC Tank Kinematics & Robotics Telemetry Testbench -->
-  <TankSandboxModal />
+<script define:vars={{ movesDb: MOVES_DB }}>
+  window.__SPIRE_MOVES__ = movesDb;
+</script>
 
-  <!-- Interactive Huawei HCIA-Security Firewall & Network NOC Monitor -->
-  <NocFirewallModal />
+<script>
+  import { gameStore, type BagItemKey, type GameState } from '../game/store';
+  import { getTypeMultiplier, type PokeType, type PokemonMove } from '../game/pokemonRpgData';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { BGM_TRACKS, sfx, type BgmTheme } from '../game/sfx';
 
-  <!-- Interactive 6x ITENAS Lab Assistantship & Career Kiosk -->
-  <CareerTerminalModal />
+  interface GuardianMove {
+    name: string;
+    type: PokeType;
+    power: number;
+    healPct?: number;
+  }
 
-  <style>
-    .tower-card {
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  interface SpireFloor {
+    floor: number;
+    label: string;
+    speciesId: string;
+    foeName: string;
+    type: PokeType;
+    color: string;
+    level: number;
+    maxHp: number;
+    moves: GuardianMove[];
+    rewardDesc: string;
+    rematchMoney: number;
+    rematchBp: number;
+    canvasFloor: '1F' | '2F' | '3F' | '4F' | '5F';
+  }
+
+  type SpireTab = 'climb' | 'radio' | 'vault' | 'show';
+
+  const TAB_STATION_MAP: Record<SpireTab, string> = {
+    climb: 'xurkitree',
+    radio: 'server-rack',
+    vault: 'career-terminal',
+    show: 'enterprise-hub',
+  };
+
+  const SPIRE_FLOORS: SpireFloor[] = [
+    {
+      floor: 1,
+      label: '1F Lobby',
+      speciesId: 'magnemite',
+      foeName: 'Guard Magnemite',
+      type: 'Electric',
+      color: '#94a3b8',
+      level: 10,
+      maxHp: 74,
+      moves: [
+        { name: 'Thunderbolt', type: 'Electric', power: 24 },
+        { name: 'Metal Claw', type: 'Steel', power: 20 },
+      ],
+      rewardDesc: '3× Ultra Ball',
+      rematchMoney: 180,
+      rematchBp: 0,
+      canvasFloor: '1F',
+    },
+    {
+      floor: 2,
+      label: '2F Relay',
+      speciesId: 'rotom',
+      foeName: 'Spark Rotom',
+      type: 'Ghost',
+      color: '#f97316',
+      level: 14,
+      maxHp: 98,
+      moves: [
+        { name: 'Shadow Ball', type: 'Ghost', power: 28 },
+        { name: 'Thunderbolt', type: 'Electric', power: 26 },
+        { name: 'Quick Attack', type: 'Normal', power: 20 },
+      ],
+      rewardDesc: '2× Hyper Potion',
+      rematchMoney: 240,
+      rematchBp: 0,
+      canvasFloor: '2F',
+    },
+    {
+      floor: 3,
+      label: '3F Core',
+      speciesId: 'porygon2',
+      foeName: 'Cyber Porygon2',
+      type: 'Psychic',
+      color: '#ef5b78',
+      level: 17,
+      maxHp: 120,
+      moves: [
+        { name: 'Psychic', type: 'Psychic', power: 32 },
+        { name: 'Ice Beam', type: 'Water', power: 30 },
+        { name: 'Recover Pulse', type: 'Psychic', power: 0, healPct: 0.2 },
+      ],
+      rewardDesc: 'Exp. Share',
+      rematchMoney: 320,
+      rematchBp: 2,
+      canvasFloor: '3F',
+    },
+    {
+      floor: 4,
+      label: '4F Skydeck',
+      speciesId: 'magnezone',
+      foeName: 'Magnezone',
+      type: 'Steel',
+      color: '#64748b',
+      level: 20,
+      maxHp: 144,
+      moves: [
+        { name: 'Iron Head', type: 'Steel', power: 35 },
+        { name: 'Thunderbolt', type: 'Electric', power: 34 },
+        { name: 'Rock Slide', type: 'Rock', power: 30 },
+      ],
+      rewardDesc: 'Old Amber Fossil',
+      rematchMoney: 420,
+      rematchBp: 4,
+      canvasFloor: '4F',
+    },
+    {
+      floor: 5,
+      label: '5F Apex',
+      speciesId: 'xurkitree',
+      foeName: 'Boss Xurkitree',
+      type: 'Electric',
+      color: '#facc15',
+      level: 24,
+      maxHp: 182,
+      moves: [
+        { name: 'Thunderbolt', type: 'Electric', power: 40 },
+        { name: 'Giga Drain', type: 'Grass', power: 34 },
+        { name: 'Hyper Beam', type: 'Normal', power: 44 },
+      ],
+      rewardDesc: 'Stratos Badge + ₽1,200 + 20 BP',
+      rematchMoney: 550,
+      rematchBp: 8,
+      canvasFloor: '5F',
+    },
+  ];
+
+  interface MedicineOption {
+    key: BagItemKey;
+    label: string;
+    healAmt: number;
+    fullRestore?: boolean;
+    revive?: boolean;
+    bond?: number;
+  }
+
+  const BATTLE_MEDICINES: MedicineOption[] = [
+    { key: 'potion', label: 'Potion (+30 HP)', healAmt: 30 },
+    { key: 'fresh_water', label: 'Fresh Water (+50 HP)', healAmt: 50 },
+    { key: 'soda_pop', label: 'Soda Pop (+60 HP)', healAmt: 60 },
+    { key: 'super_potion', label: 'Super Potion (+70 HP)', healAmt: 70 },
+    { key: 'lemonade', label: 'Lemonade (+80 HP, +6 Bond)', healAmt: 80, bond: 6 },
+    { key: 'hyper_potion', label: 'Hyper Potion (+150 HP)', healAmt: 150 },
+    { key: 'full_restore', label: 'Full Restore (100% HP)', healAmt: 9999, fullRestore: true },
+    { key: 'revive', label: 'Revive (Revive Fainted Ally 50%)', healAmt: 0, revive: true },
+  ];
+
+  interface RadioQuizItem {
+    q: string;
+    choices: string[];
+    answerIdx: number;
+    prizeText: string;
+    money: number;
+    bag: Array<{ key: BagItemKey; qty: number }>;
+  }
+
+  const RADIO_QUIZ_POOL: RadioQuizItem[] = [
+    {
+      q: 'Which Evolution Stone transforms Eevee into the Electric-type Jolteon at Professor’s Lab?',
+      choices: ['Thunder Stone', 'Fire Stone', 'Water Stone', 'Dawn Stone'],
+      answerIdx: 0,
+      prizeText: '1× Thunder Stone + ₽350',
+      money: 350,
+      bag: [{ key: 'thunder_stone', qty: 1 }],
+    },
+    {
+      q: 'Which Key Item shares 50% of battle Experience with all benched Party Pokémon?',
+      choices: ['Soothe Bell', 'Exp. Share', 'Amulet Coin', 'Dowsing Radar'],
+      answerIdx: 1,
+      prizeText: '2× Ultra Ball + 1× Heart Scale + ₽350',
+      money: 350,
+      bag: [
+        { key: 'ultraball', qty: 2 },
+        { key: 'heart_scale', qty: 1 },
+      ],
+    },
+    {
+      q: 'What prehistoric Pokémon is revived from the golden Old Amber Fossil?',
+      choices: ['Omanyte', 'Kabuto', 'Aerodactyl', 'Garchomp'],
+      answerIdx: 2,
+      prizeText: '2× Hyper Potion + ₽450',
+      money: 450,
+      bag: [{ key: 'hyper_potion', qty: 2 }],
+    },
+    {
+      q: 'Buying 10 Poké Balls at once at Poké Mart awards which complimentary bonus Ball?',
+      choices: ['Master Ball', 'Premier Ball', 'Luxury Ball', 'Net Ball'],
+      answerIdx: 1,
+      prizeText: '3× Great Ball + 1× Heart Scale + ₽300',
+      money: 300,
+      bag: [
+        { key: 'greatball', qty: 3 },
+        { key: 'heart_scale', qty: 1 },
+      ],
+    },
+    {
+      q: 'Which Type deals Super Effective (1.65×) damage against Steel-type Magnezone?',
+      choices: ['Psychic', 'Normal', 'Fighting', 'Water'],
+      answerIdx: 2,
+      prizeText: '2× Ultra Ball + 1× Revive + ₽400',
+      money: 400,
+      bag: [
+        { key: 'ultraball', qty: 2 },
+        { key: 'revive', qty: 1 },
+      ],
+    },
+    {
+      q: 'Completing 12/12 species in the Critterdex at Professor’s Lab unlocks which permanent 2× Shiny Key Item?',
+      choices: ['Shiny Charm', 'Amulet Coin', 'Super Rod', 'Good Rod'],
+      answerIdx: 0,
+      prizeText: '1× Dawn Stone + ₽400',
+      money: 400,
+      bag: [{ key: 'dawn_stone', qty: 1 }],
+    },
+    {
+      q: 'Which Overworld Radio Channel broadcasts rare wild Eevee packs in Sacred Ilex & Twinleaf?',
+      choices: ['Channel 101', 'Channel 204', 'Channel 412', 'Channel 515'],
+      answerIdx: 3,
+      prizeText: '2× Luxury Ball + ₽350',
+      money: 350,
+      bag: [{ key: 'luxuryball', qty: 2 }],
+    },
+    {
+      q: 'How many Poké Center heals earn Nurse Mira’s Poké Center Care Ribbon for your Lead?',
+      choices: ['3 Visits', '5 Visits', '10 Visits', '15 Visits'],
+      answerIdx: 1,
+      prizeText: '2× Lemonade + 2× Ultra Ball + ₽350',
+      money: 350,
+      bag: [
+        { key: 'lemonade', qty: 2 },
+        { key: 'ultraball', qty: 2 },
+      ],
+    },
+  ];
+
+  function escHtml(s: string): string {
+    return (s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function hpFillClass(ratio: number): string {
+    if (ratio <= 0.25) return 'pkm-hp-fill is-low';
+    if (ratio <= 0.52) return 'pkm-hp-fill is-mid';
+    return 'pkm-hp-fill';
+  }
+
+  function getTodayStr(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function getDailyQuizIndex(dateStr = getTodayStr()): number {
+    let h = 0;
+    for (let i = 0; i < dateStr.length; i++) h = (h * 31 + dateStr.charCodeAt(i)) >>> 0;
+    return h % RADIO_QUIZ_POOL.length;
+  }
+
+  function getDailyQuizResult(): string | null {
+    try {
+      return localStorage.getItem(`poketower_daily_radio:${getTodayStr()}`);
+    } catch {
+      return null;
     }
-    .tower-card--highlighted {
-      border-color: #38bdf8 !important;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.4), 0 8px 24px rgba(56, 189, 248, 0.25) !important;
-      transform: translateY(-2px);
-    }
-    .tower-quick-btn {
-      transition: all 0.15s ease;
-    }
-    .tower-quick-btn:hover {
-      border-color: #38bdf8;
-      color: #0284c7;
-      transform: translateY(-1px);
-    }
-  </style>
+  }
 
-  <!-- Interactive Client Script for Floor Tab Filtering & 2D Bi-Directional Sync -->
-  <script>
-    function initTowerTabs() {
-      const tabButtons = document.querySelectorAll<HTMLButtonElement>('.tower-tab-btn');
-      const cards = document.querySelectorAll<HTMLElement>('.tower-card');
+  function setDailyQuizResult(val: 'win' | 'miss') {
+    try {
+      localStorage.setItem(`poketower_daily_radio:${getTodayStr()}`, val);
+    } catch {
+      // ignore storage quota
+    }
+  }
 
-      function switchFloor(floor: string, notifyEngine: boolean = true) {
-        tabButtons.forEach((b) => {
-          const bFloor = b.getAttribute('data-tower-floor');
-          b.classList.toggle('active', bFloor === floor);
+  function initSpire() {
+    const root = document.getElementById('spire-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const movesDb =
+      ((window as unknown as { __SPIRE_MOVES__?: Record<string, PokemonMove> }).__SPIRE_MOVES__) || {};
+
+    const paintAllCanvases = (scope: ParentNode = root) => {
+      scope.querySelectorAll<HTMLCanvasElement>('[data-item-icon]').forEach((c) => {
+        const key = c.getAttribute('data-item-icon');
+        if (key) renderPokemonItemIcon(c, key);
+      });
+      scope.querySelectorAll<HTMLCanvasElement>('[data-pkm-species]').forEach((c) => {
+        const speciesId = c.getAttribute('data-pkm-species') || '';
+        if (!speciesId) return;
+        renderPokemonMiniSprite(c, {
+          speciesId,
+          name: c.getAttribute('data-pkm-name') || speciesId,
+          type: c.getAttribute('data-pkm-type') || 'Normal',
+          color: c.getAttribute('data-pkm-color') || '#2563eb',
+          isShiny: c.getAttribute('data-pkm-shiny') === '1',
         });
+      });
+    };
+    paintAllCanvases(root);
 
-        cards.forEach((card) => {
-          const cardFloor = card.getAttribute('data-floor');
-          if (floor === 'all' || cardFloor === floor) {
-            card.style.display = '';
+    const progressStat = document.getElementById('spire-progress-stat');
+    const badgeStat = document.getElementById('spire-badge-stat');
+    const badgeChip = document.getElementById('spire-badge-chip');
+    const bpValEl = document.getElementById('spire-bp-val');
+    const walletValEl = document.getElementById('spire-wallet-val');
+    const leadHintEl = document.getElementById('spire-lead-hint');
+    const expSharePill = document.getElementById('spire-expshare-pill');
+    const partyStripEl = document.getElementById('spire-party-strip');
+    const partyReadyEl = document.getElementById('spire-party-ready');
+    const floorsGrid = document.getElementById('spire-floors-grid');
+    const battleBox = document.getElementById('spire-battle-box');
+    const battleBannerEl = document.getElementById('spire-battle-banner');
+    const bossOverchargeEl = document.getElementById('spire-boss-overcharge');
+    const meCardEl = document.getElementById('spire-me-card');
+    const foeCardEl = document.getElementById('spire-foe-card');
+    const moveGrid = document.getElementById('spire-move-grid');
+    const medSelectEl = document.getElementById('spire-med-select') as HTMLSelectElement | null;
+    const potionBtn = document.getElementById('spire-btn-potion') as HTMLButtonElement | null;
+    const switchBtn = document.getElementById('spire-btn-switch') as HTMLButtonElement | null;
+    const runBtn = document.getElementById('spire-btn-run') as HTMLButtonElement | null;
+    const logEl = document.getElementById('spire-log');
+    const activeSwarmEl = document.getElementById('spire-active-swarm');
+    const clearSwarmBtn = document.getElementById('spire-swarm-clear');
+    const vaultClearCountEl = document.getElementById('vault-clear-count');
+    const vaultCardKeyPillEl = document.getElementById('vault-cardkey-pill');
+    const vaultMasterySubEl = document.getElementById('vault-mastery-sub');
+    const bgmNowEl = document.getElementById('spire-bgm-now');
+    const bgmToggleBtn = document.getElementById('spire-bgm-toggle');
+    const eqBars = Array.from(root.querySelectorAll<HTMLElement>('#spire-eq-bars .pkm-eq-bar'));
+    const quizPromptEl = document.getElementById('spire-quiz-prompt');
+    const quizOptionsEl = document.getElementById('spire-quiz-options');
+    const quizStatusPillEl = document.getElementById('spire-quiz-status-pill');
+    const quizFooterEl = document.getElementById('spire-quiz-footer');
+    const dialogTextEl = document.getElementById('spire-dialog-text');
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-spire-tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-spire-pane]'));
+
+    let activeTab: SpireTab = 'climb';
+    let inBattle = false;
+    let turnLocked = false;
+    let activeFloor: SpireFloor = SPIRE_FLOORS[0];
+    let foeHp = 0;
+    let foeHealUsed = false;
+    let foeOvercharged = false;
+    let eqRafId: number | null = null;
+    const spireTimers: number[] = [];
+
+    const clearSpireTimers = () => {
+      while (spireTimers.length > 0) {
+        const tid = spireTimers.pop();
+        if (tid !== undefined) window.clearTimeout(tid);
+      }
+      turnLocked = false;
+    };
+
+    const stopEqLoop = () => {
+      if (eqRafId !== null) {
+        cancelAnimationFrame(eqRafId);
+        eqRafId = null;
+      }
+    };
+
+    const startEqLoop = () => {
+      if (eqRafId !== null || activeTab !== 'show') return;
+      const tickEq = () => {
+        if (activeTab !== 'show') {
+          eqRafId = null;
+          return;
+        }
+        const playing = sfx.isBgmPlaying();
+        const spec = playing ? sfx.getAudioSpectrum(eqBars.length) : [];
+        const t = performance.now() * 0.004;
+        eqBars.forEach((bar, i) => {
+          const val = playing
+            ? Math.max(0.16, spec[i] || 0.2 + Math.abs(Math.sin(t + i * 0.7)) * 0.55)
+            : 0.14;
+          bar.style.height = `${Math.round(val * 100)}%`;
+        });
+        eqRafId = requestAnimationFrame(tickEq);
+      };
+      eqRafId = requestAnimationFrame(tickEq);
+    };
+
+    const sayDialog = (speaker: string, msg: string) => {
+      if (dialogTextEl) {
+        dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
+      }
+    };
+
+    const syncStationHighlight = () => {
+      window.dispatchEvent(
+        new CustomEvent('tower:highlight-station', {
+          detail: { propId: TAB_STATION_MAP[activeTab] || 'xurkitree' },
+        })
+      );
+    };
+
+    const triggerCanvasFx = (kind: 'battle' | 'victory' | 'radio' | 'lucky', text?: string, color?: string) => {
+      window.dispatchEvent(new CustomEvent('tower:trigger-effect', { detail: { kind, text, color } }));
+    };
+
+    const pulseShake = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.classList.remove('pkm-hit-shake');
+      void el.offsetWidth;
+      el.classList.add('pkm-hit-shake');
+    };
+
+    const switchTab = (tabName: SpireTab) => {
+      activeTab = tabName;
+      tabs.forEach((t) => {
+        const active = t.getAttribute('data-spire-tab') === tabName;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panes.forEach((p) => {
+        p.hidden = p.getAttribute('data-spire-pane') !== tabName;
+      });
+      syncStationHighlight();
+      if (tabName === 'show') {
+        renderRadioShow(gameStore.getState());
+        startEqLoop();
+      } else {
+        stopEqLoop();
+      }
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const name = (tab.getAttribute('data-spire-tab') as SpireTab) || 'climb';
+        sfx.blip();
+        switchTab(name);
+      });
+    });
+
+    // Header stat shortcuts
+    document.getElementById('spire-progress-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('climb');
+    });
+    badgeChip?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('vault');
+    });
+    document.getElementById('spire-bp-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('vault');
+    });
+
+    const appendLog = (text: string, isBold = false) => {
+      if (!logEl) return;
+      const p = document.createElement('p');
+      p.style.margin = '0 0 3px';
+      p.innerHTML = isBold ? `<strong>${escHtml(text)}</strong>` : escHtml(text);
+      logEl.prepend(p);
+    };
+
+    const syncMedicineDropdown = (s: GameState) => {
+      if (!medSelectEl) return;
+      const prevVal = medSelectEl.value;
+      const available = BATTLE_MEDICINES.filter((m) => (s.bag[m.key] || 0) > 0);
+      if (available.length === 0) {
+        medSelectEl.innerHTML = '<option value="">No Medicine in Bag</option>';
+        medSelectEl.disabled = true;
+      } else {
+        medSelectEl.disabled = !inBattle || turnLocked;
+        medSelectEl.innerHTML = available
+          .map((m) => `<option value="${m.key}">${m.label} ×${s.bag[m.key]}</option>`)
+          .join('');
+        if (available.some((m) => m.key === prevVal)) {
+          medSelectEl.value = prevVal;
+        }
+      }
+      if (potionBtn) {
+        potionBtn.disabled = !inBattle || turnLocked || available.length === 0;
+      }
+    };
+
+    const renderBattle = (s: GameState = gameStore.getState()) => {
+      if (!battleBox) return;
+      if (s.party.length === 0) {
+        battleBox.hidden = true;
+        return;
+      }
+      const lead = s.party[0];
+      const meSprite = document.getElementById('spire-me-sprite') as HTMLCanvasElement | null;
+      const foeSprite = document.getElementById('spire-foe-sprite') as HTMLCanvasElement | null;
+      const meName = document.getElementById('spire-me-name');
+      const meLv = document.getElementById('spire-me-lv');
+      const meBar = document.getElementById('spire-me-hpbar');
+      const meTxt = document.getElementById('spire-me-hptxt');
+      const meType = document.getElementById('spire-me-type');
+      const fName = document.getElementById('spire-foe-name');
+      const fLv = document.getElementById('spire-foe-lv');
+      const fBar = document.getElementById('spire-foe-hpbar');
+      const fTxt = document.getElementById('spire-foe-hptxt');
+      const fType = document.getElementById('spire-foe-type');
+
+      if (battleBannerEl) {
+        battleBannerEl.textContent = `${activeFloor.label.toUpperCase()} · ${activeFloor.foeName.toUpperCase()}`;
+      }
+      if (bossOverchargeEl) {
+        bossOverchargeEl.hidden = !(inBattle && foeOvercharged);
+      }
+      if (partyReadyEl) {
+        const aliveCount = s.party.filter((p) => p.hp > 0).length;
+        partyReadyEl.textContent = `READY: ${aliveCount}/${s.party.length}`;
+      }
+
+      if (meSprite) {
+        renderPokemonMiniSprite(meSprite, {
+          speciesId: lead.speciesId,
+          name: lead.name,
+          type: lead.type,
+          color: lead.color,
+          isShiny: lead.isShiny,
+        });
+      }
+      if (foeSprite) {
+        renderPokemonMiniSprite(foeSprite, {
+          speciesId: activeFloor.speciesId,
+          name: activeFloor.foeName,
+          type: activeFloor.type,
+          color: activeFloor.color,
+        });
+      }
+
+      const meRatio = lead.hp / Math.max(1, lead.maxHp);
+      const foeRatio = foeHp / Math.max(1, activeFloor.maxHp);
+      if (meName) meName.textContent = lead.nickname || lead.name;
+      if (meLv) meLv.textContent = `Lv.${lead.level}`;
+      if (meBar) {
+        meBar.style.width = `${Math.round(meRatio * 100)}%`;
+        meBar.className = hpFillClass(meRatio);
+      }
+      if (meTxt) meTxt.textContent = `${lead.hp}/${lead.maxHp}`;
+      if (meType) {
+        meType.textContent = lead.type.toUpperCase();
+        meType.className = `pkm-type pkm-type--${lead.type.toLowerCase()}`;
+      }
+
+      if (fName) fName.textContent = activeFloor.foeName;
+      if (fLv) fLv.textContent = `Lv.${activeFloor.level}`;
+      if (fBar) {
+        fBar.style.width = `${Math.round(foeRatio * 100)}%`;
+        fBar.className = hpFillClass(foeRatio);
+      }
+      if (fTxt) fTxt.textContent = `${foeHp}/${activeFloor.maxHp}`;
+      if (fType) {
+        fType.textContent = activeFloor.type.toUpperCase();
+        fType.className = `pkm-type pkm-type--${activeFloor.type.toLowerCase()}`;
+      }
+
+      syncMedicineDropdown(s);
+      if (switchBtn) {
+        switchBtn.disabled = !inBattle || turnLocked || !s.party.some((p, i) => i > 0 && p.hp > 0);
+      }
+      if (runBtn) {
+        runBtn.disabled = !inBattle || turnLocked;
+      }
+
+      if (moveGrid) {
+        if (!inBattle) {
+          moveGrid.innerHTML = '';
+        } else {
+          const leadTypeLower = (lead.type || '').toLowerCase();
+          moveGrid.innerHTML = lead.moves
+            .slice(0, 4)
+            .map((mId) => {
+              const mv = movesDb[mId] || movesDb.tackle;
+              const isStab = mv.power > 0 && mv.type.toLowerCase() === leadTypeLower;
+              const mult = mv.power > 0 ? getTypeMultiplier(mv.type, activeFloor.type) : 1;
+              const effTag =
+                mv.power <= 0
+                  ? 'HEAL'
+                  : mult > 1.1
+                    ? 'SE 1.65×'
+                    : mult < 0.9
+                      ? 'NVE 0.65×'
+                      : `PWR ${mv.power}`;
+              return `
+              <button type="button" data-spire-mv="${escHtml(mv.id)}" class="pkm-move-card" ${turnLocked ? 'disabled' : ''}>
+                <div class="pkm-move-card__head">
+                  <span class="pkm-move-card__name">${escHtml(mv.name)}</span>
+                  <span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>
+                </div>
+                <div class="pkm-move-card__stats">
+                  <span style="${mult > 1.1 ? 'color:#15803d;font-weight:900;' : mult < 0.9 ? 'color:#b91c1c;' : ''}">
+                    ${effTag}${isStab ? ' · STAB' : ''}
+                  </span>
+                  <span>ACC ${mv.accuracy}%</span>
+                </div>
+              </button>
+            `;
+            })
+            .join('');
+          moveGrid.querySelectorAll<HTMLButtonElement>('[data-spire-mv]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const mid = b.getAttribute('data-spire-mv');
+              if (mid) runTurn(mid);
+            });
+          });
+        }
+      }
+    };
+
+    const foeCounter = () => {
+      if (!inBattle) return;
+      const curState = gameStore.getState();
+      const lead = curState.party[0];
+      if (!lead) {
+        inBattle = false;
+        turnLocked = false;
+        renderState(curState);
+        return;
+      }
+
+      // Boss 5F Xurkitree Volt Overcharge phase below 45% HP
+      if (activeFloor.floor === 5 && !foeOvercharged && foeHp > 0 && foeHp <= activeFloor.maxHp * 0.45) {
+        foeOvercharged = true;
+        appendLog('⚡ Boss Xurkitree entered VOLT OVERCHARGE (+15% Attack Power)!', true);
+        triggerCanvasFx('battle', 'VOLT OVERCHARGE!', '#fde047');
+      }
+
+      // Guardian AI picks move intelligently (can use Recover Pulse once when <55% HP)
+      let chosenMove = activeFloor.moves[Math.floor(Math.random() * activeFloor.moves.length)];
+      const healMove = activeFloor.moves.find((m) => m.healPct && !foeHealUsed);
+      if (healMove && foeHp < activeFloor.maxHp * 0.55 && Math.random() < 0.55) {
+        chosenMove = healMove;
+      } else if (chosenMove.healPct) {
+        chosenMove = activeFloor.moves.find((m) => !m.healPct) || activeFloor.moves[0];
+      }
+
+      if (chosenMove.healPct) {
+        foeHealUsed = true;
+        const gain = Math.max(12, Math.round(activeFloor.maxHp * chosenMove.healPct));
+        foeHp = Math.min(activeFloor.maxHp, foeHp + gain);
+        sfx.blip();
+        appendLog(`${activeFloor.foeName} used ${chosenMove.name} (+${gain} HP)!`);
+      } else {
+        const mult = getTypeMultiplier(chosenMove.type, lead.type);
+        const stab = chosenMove.type.toLowerCase() === activeFloor.type.toLowerCase() ? 1.15 : 1;
+        const bossBoost = foeOvercharged ? 1.15 : 1;
+        const baseDmg = (chosenMove.power * 0.36 + activeFloor.level * 0.85) * mult * stab * bossBoost;
+        const foeDmg = Math.max(5, Math.round(baseDmg * (0.86 + Math.random() * 0.24)));
+        const rem = gameStore.damagePartyMember(0, foeDmg);
+        pulseShake(meCardEl);
+        sfx.bump();
+        appendLog(
+          `${activeFloor.foeName} used ${chosenMove.name} (-${foeDmg} HP)${mult > 1.1 ? ' · Super Effective!' : mult < 0.9 ? ' · Resisted!' : ''}`
+        );
+
+        if (rem <= 0) {
+          appendLog(`${lead.nickname || lead.name} fainted!`, true);
+          const nextIdx = gameStore.getState().party.findIndex((p) => p.hp > 0);
+          if (nextIdx === -1) {
+            inBattle = false;
+            turnLocked = false;
+            // Safely stabilize Lead at 1 HP in Lobby instead of silent free 100% full-heal exploit!
+            gameStore.healPartyMember(0, 1);
+            appendLog('Your team retreated to 1F Lobby! Heal at Poké Center or use Medicine before retrying.', true);
+            sayDialog(
+              'Xurkitree AI Host',
+              'Your squad was overwhelmed and escorted safely to 1F Lobby (Lead stabilized at 1 HP). Heal at Poké Center or stock Medicine at Poké Mart!'
+            );
+            renderState(gameStore.getState());
+            return;
           } else {
-            card.style.display = 'none';
-          }
-        });
-
-        if (notifyEngine && floor !== 'all') {
-          const fMap: Record<string, '1F' | '2F' | '3F' | '4F'> = {
-            'floor-1': '1F',
-            'floor-2': '2F',
-            'floor-3': '3F',
-            'floor-4': '4F',
-          };
-          const targetF = fMap[floor];
-          if (targetF) {
-            window.dispatchEvent(new CustomEvent('town:tower-floor', { detail: { floor: targetF } }));
+            gameStore.setLeadPartyMember(nextIdx);
+            const nextLead = gameStore.getState().party[0];
+            if (nextLead) appendLog(`Go, ${nextLead.nickname || nextLead.name}!`, true);
           }
         }
       }
 
-      tabButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const floor = btn.getAttribute('data-tower-floor') || 'all';
-          switchFloor(floor, true);
-        });
-      });
+      turnLocked = false;
+      renderState(gameStore.getState());
+    };
 
-      // Quick Action Bar click listeners
-      const quickButtons = document.querySelectorAll<HTMLButtonElement>('.tower-quick-btn');
-      quickButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const action = btn.getAttribute('data-quick');
-          if (!action) return;
+    const scheduleFoeCounter = () => {
+      turnLocked = true;
+      renderBattle(gameStore.getState());
+      spireTimers.push(
+        window.setTimeout(() => {
+          foeCounter();
+        }, 320)
+      );
+    };
 
-          if (action === 'lounge') {
-            window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: 'lounge' } }));
-            window.dispatchEvent(new CustomEvent('town:coffee-boost'));
-            return;
-          }
+    const runTurn = (moveId: string) => {
+      if (!inBattle || turnLocked) return;
+      const curState = gameStore.getState();
+      const lead = curState.party[0];
+      if (!lead) return;
+      const mv = movesDb[moveId] || movesDb.tackle;
+      const leadName = lead.nickname || lead.name;
 
-          if (action === 'elevator') {
-            window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: 'elevator' } }));
-            return;
-          }
+      // Accuracy check
+      if (mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
+        sfx.bump();
+        appendLog(`${leadName} used ${mv.name} — but it missed!`);
+        scheduleFoeCounter();
+        return;
+      }
 
-          window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: action } }));
-          const townCanvas = document.querySelector('.town');
-          if (townCanvas && window.innerWidth < 768) {
-            townCanvas.scrollIntoView({ behavior: 'smooth' });
-          }
-        });
-      });
+      let stunnedFoe = false;
 
-      // 📍 Inspect in 2D buttons on cards
-      const inspectButtons = document.querySelectorAll<HTMLButtonElement>('.btn-inspect-2d');
-      inspectButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const propId = btn.getAttribute('data-prop');
-          if (!propId) return;
+      if (mv.power <= 0 && mv.effect === 'heal') {
+        const heal = Math.max(15, Math.round(lead.maxHp * 0.35));
+        gameStore.healPartyMember(0, heal);
+        sfx.select();
+        appendLog(`${leadName} used ${mv.name} (+${heal} HP)!`);
+      } else {
+        const mult = getTypeMultiplier(mv.type, activeFloor.type);
+        const stab = mv.type.toLowerCase() === (lead.type || '').toLowerCase() ? 1.25 : 1;
+        const evAtk = 1 + (lead.evBonus?.atk || 0) * 0.015;
+        const crit = Math.random() < 0.08 + (lead.evBonus?.crit || 0) * 0.01;
+        const dmg = Math.max(9, Math.round((mv.power * 0.54 + lead.level * 1.5) * mult * stab * evAtk * (crit ? 1.4 : 1)));
+        foeHp = Math.max(0, foeHp - dmg);
+        pulseShake(foeCardEl);
+        sfx.select();
 
-          window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId } }));
-          const townCanvas = document.querySelector('.town');
-          if (townCanvas) {
-            townCanvas.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        });
-      });
-
-      // 🎮 Launch ESP32 Tank Simulator modal trigger
-      const tankLaunchButtons = document.querySelectorAll<HTMLButtonElement>('.btn-launch-tank');
-      tankLaunchButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          window.dispatchEvent(new CustomEvent('tower:open-tank-sandbox'));
-        });
-      });
-
-      // 🛡️ Launch Huawei HCIA NOC Monitor modal trigger
-      const nocLaunchButtons = document.querySelectorAll<HTMLButtonElement>('.btn-launch-noc');
-      nocLaunchButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          window.dispatchEvent(new CustomEvent('tower:open-noc-sandbox'));
-        });
-      });
-
-      // 🎓 Launch 6x Lab Assistant & Career Kiosk modal trigger
-      const careerLaunchButtons = document.querySelectorAll<HTMLButtonElement>('.btn-launch-career');
-      careerLaunchButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          window.dispatchEvent(new CustomEvent('tower:open-career-kiosk'));
-        });
-      });
-
-      // 🛂 Passport Stamp quick buttons
-      const passportStampButtons = document.querySelectorAll<HTMLButtonElement>('.passport-stamp-btn');
-      passportStampButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const stamp = btn.getAttribute('data-stamp');
-          if (!stamp) return;
-          if (stamp === '1F') {
-            window.dispatchEvent(new CustomEvent('town:tower-floor', { detail: { floor: '1F' } }));
-            window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: 'xurkitree' } }));
-          } else if (stamp === '2F') {
-            window.dispatchEvent(new CustomEvent('town:tower-floor', { detail: { floor: '2F' } }));
-            window.dispatchEvent(new CustomEvent('tower:open-tank-sandbox'));
-          } else if (stamp === '3F') {
-            window.dispatchEvent(new CustomEvent('town:tower-floor', { detail: { floor: '3F' } }));
-            window.dispatchEvent(new CustomEvent('tower:open-noc-sandbox'));
-          } else if (stamp === '4F') {
-            window.dispatchEvent(new CustomEvent('town:tower-floor', { detail: { floor: '4F' } }));
-            window.dispatchEvent(new CustomEvent('tower:open-career-kiosk'));
-          }
-        });
-      });
-
-      // Listen for floor changed event from 2D engine (e.g. elevator)
-      window.addEventListener('town:tower-floor-changed', ((e: CustomEvent<{ floor: string; tabId: string }>) => {
-        if (e.detail?.tabId) {
-          switchFloor(e.detail.tabId, false);
+        let drainNote = '';
+        if (mv.effect === 'heal' && dmg > 0) {
+          const drain = Math.max(6, Math.round(dmg * 0.45));
+          gameStore.healPartyMember(0, drain);
+          drainNote = ` (+${drain} HP drained!)`;
         }
-      }) as EventListener);
+        if (mv.effect === 'calm' && foeHp > 0 && Math.random() < 0.28) {
+          stunnedFoe = true;
+        }
+        appendLog(
+          `${leadName} used ${mv.name} (-${dmg} HP)${stab > 1 ? ' [STAB]' : ''}${crit ? ' CRIT!' : ''}${mult > 1.1 ? ' Super Effective!' : mult < 0.9 ? ' Resisted' : ''}${drainNote}`
+        );
+      }
 
-      // Listen for highlight department event from 2D engine
-      window.addEventListener('town:highlight-department', ((e: CustomEvent<{ id: string; floor?: string }>) => {
-        const propId = e.detail?.id;
-        if (!propId) return;
+      if (foeHp <= 0) {
+        inBattle = false;
+        turnLocked = false;
+        const beforeClear = gameStore.getState();
+        const firstClear = beforeClear.towerFloorCleared < activeFloor.floor;
+        const alreadyHadExpShare = beforeClear.keyItems.includes('exp_share');
+        gameStore.markTowerFloorCleared(activeFloor.floor);
+        gameStore.recordTowerWin();
+        const xpRes = gameStore.awardXpToLead(75 + activeFloor.floor * 25);
 
-        const matchingCards = document.querySelectorAll<HTMLElement>(`.tower-card[data-prop="${propId}"]`);
-        matchingCards.forEach((card) => {
-          card.style.display = '';
-          card.classList.add('tower-card--highlighted');
-          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          setTimeout(() => {
-            card.classList.remove('tower-card--highlighted');
-          }, 3200);
+        let rewardMsg = '';
+        if (firstClear) {
+          if (activeFloor.floor === 1) {
+            gameStore.addBagItem('ultraball', 3);
+            rewardMsg = '1F Chest opened: +3× Ultra Ball!';
+          } else if (activeFloor.floor === 2) {
+            gameStore.addBagItem('hyper_potion', 2);
+            rewardMsg = '2F Chest opened: +2× Hyper Potion!';
+          } else if (activeFloor.floor === 3) {
+            if (alreadyHadExpShare) {
+              gameStore.addBagItem('thunder_stone', 1);
+              gameStore.addBagItem('ultraball', 2);
+              gameStore.addMoney(500);
+              rewardMsg = '3F Vault bonus (Exp. Share already owned!): +1× Thunder Stone, +2× Ultra Ball & +₽500!';
+            } else {
+              gameStore.addKeyItem('exp_share');
+              rewardMsg = '3F Vault opened: Key Item Exp. Share (Party shares 50% XP)!';
+            }
+          } else if (activeFloor.floor === 4) {
+            gameStore.addBagItem('old_amber', 1);
+            rewardMsg = '4F Vault opened: +1× Old Amber Fossil (revive into Aerodactyl at Professor’s Lab)!';
+          } else if (activeFloor.floor === 5) {
+            gameStore.unlockBadge('stratos');
+            gameStore.addMoney(1200);
+            gameStore.addBp(20);
+            rewardMsg = '5F SUMMIT CONQUERED! Earned Cloud Stratos Badge, +₽1,200 & +20 BP!';
+          }
+        } else {
+          gameStore.addMoney(activeFloor.rematchMoney);
+          if (activeFloor.rematchBp > 0) gameStore.addBp(activeFloor.rematchBp);
+          rewardMsg = `Master Rematch reward: +₽${activeFloor.rematchMoney}${activeFloor.rematchBp > 0 ? ` & +${activeFloor.rematchBp} BP` : ''}!`;
+        }
+
+        triggerCanvasFx('victory', activeFloor.floor === 5 ? 'STRATOS CHAMPION!' : `${activeFloor.label.toUpperCase()} CLEAR!`, '#fde047');
+        sfx.catchSuccess();
+        appendLog(
+          `${activeFloor.foeName} defeated! ${rewardMsg}${xpRes.leveledUp ? ` (${xpRes.name} grew to Lv.${xpRes.newLevel}!)` : ''}`,
+          true
+        );
+        sayDialog('Silph Elevator', `${activeFloor.label} cleared! ${rewardMsg}`);
+        renderState(gameStore.getState());
+        return;
+      }
+
+      if (stunnedFoe) {
+        appendLog(`⚡ ${activeFloor.foeName} is paralyzed and couldn't strike back!`, true);
+        renderState(gameStore.getState());
+        return;
+      }
+
+      scheduleFoeCounter();
+    };
+
+    const startFloorBattle = (fl: SpireFloor) => {
+      const s = gameStore.getState();
+      if (s.party.length === 0) {
+        sfx.bump();
+        sayDialog('Silph Elevator', 'Pick your Starter Partner first before riding the Silph Spire elevator!');
+        window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
+        return;
+      }
+      if (s.party.every((p) => p.hp <= 0)) {
+        sfx.bump();
+        sayDialog('Silph Elevator', 'All Party Pokémon have 0 HP! Heal for free at Poké Center before climbing.');
+        return;
+      }
+      // Ensure Lead is conscious (auto-promote first healthy teammate if slot 0 is fainted)
+      if (s.party[0].hp <= 0) {
+        const aliveIdx = s.party.findIndex((p) => p.hp > 0);
+        if (aliveIdx > 0) gameStore.setLeadPartyMember(aliveIdx);
+      }
+
+      clearSpireTimers();
+      activeFloor = fl;
+      inBattle = true;
+      foeHp = fl.maxHp;
+      foeHealUsed = false;
+      foeOvercharged = false;
+      switchTab('climb');
+      if (battleBox) battleBox.hidden = false;
+      if (logEl) logEl.innerHTML = '';
+      window.dispatchEvent(new CustomEvent('town:tower-floor', { detail: { floor: fl.canvasFloor } }));
+      triggerCanvasFx('battle', `${fl.label.toUpperCase()} BATTLE!`, '#38bdf8');
+      sfx.confirm();
+      appendLog(`Elevator reached ${fl.label}! Guardian ${fl.foeName} (Lv.${fl.level}) guards the vault!`, true);
+      sayDialog(fl.foeName, `Guardian of ${fl.label} (Lv.${fl.level}) challenges you! Victory unlocks: ${fl.rewardDesc}!`);
+      renderState(gameStore.getState());
+    };
+
+    // Tactical Medicine Use
+    potionBtn?.addEventListener('click', () => {
+      if (!inBattle || turnLocked || !medSelectEl) return;
+      const chosenKey = medSelectEl.value as BagItemKey;
+      const spec = BATTLE_MEDICINES.find((m) => m.key === chosenKey);
+      if (!spec) {
+        sfx.bump();
+        sayDialog('Silph Attendant', 'No Medicine available! Stock Potions & Drinks at Poké Mart.');
+        return;
+      }
+      const live = gameStore.getState();
+      if ((live.bag[spec.key] || 0) <= 0) {
+        sfx.bump();
+        return;
+      }
+
+      if (spec.revive) {
+        const faintedIdx = live.party.findIndex((p) => p.hp <= 0);
+        if (faintedIdx === -1) {
+          sfx.bump();
+          sayDialog('Silph Attendant', 'No fainted Party Pokémon needs a Revive right now!');
+          return;
+        }
+        const targetName = live.party[faintedIdx].nickname || live.party[faintedIdx].name;
+        if (gameStore.revivePartyMember(faintedIdx)) {
+          gameStore.useBagItem(spec.key);
+          sfx.confirm();
+          appendLog(`Used Revive! ${targetName} is back in fighting shape (50% HP)!`, true);
+          scheduleFoeCounter();
+        }
+        return;
+      }
+
+      const lead = live.party[0];
+      if (!lead || lead.hp >= lead.maxHp) {
+        sfx.bump();
+        sayDialog('Silph Attendant', `${lead ? lead.nickname || lead.name : 'Lead'} HP is already full!`);
+        return;
+      }
+      const healAmt = spec.fullRestore ? lead.maxHp : spec.healAmt;
+      if (gameStore.healPartyMember(0, healAmt)) {
+        gameStore.useBagItem(spec.key);
+        if (spec.bond) gameStore.boostLeadFriendship(spec.bond);
+        sfx.select();
+        appendLog(`Used ${spec.label} on ${lead.nickname || lead.name}!`);
+        scheduleFoeCounter();
+      }
+    });
+
+    // Tactical Switch Lead (costs 1 turn)
+    switchBtn?.addEventListener('click', () => {
+      if (!inBattle || turnLocked) return;
+      const party = gameStore.getState().party;
+      const nextIdx = party.findIndex((p, i) => i > 0 && p.hp > 0);
+      if (nextIdx === -1) {
+        sfx.bump();
+        sayDialog('Silph Attendant', 'No other healthy backup Pokémon in your Party!');
+        return;
+      }
+      gameStore.setLeadPartyMember(nextIdx);
+      sfx.select();
+      const nextLead = gameStore.getState().party[0];
+      if (nextLead) appendLog(`Switched Lead to ${nextLead.nickname || nextLead.name}!`, true);
+      scheduleFoeCounter();
+    });
+
+    // Safe Retreat from Spire Floor Battle
+    runBtn?.addEventListener('click', () => {
+      if (!inBattle || turnLocked) return;
+      clearSpireTimers();
+      inBattle = false;
+      if (battleBox) battleBox.hidden = true;
+      sfx.play('back');
+      sayDialog('Silph Elevator', `Retreated cleanly from ${activeFloor.label}. Rearrange your Lead or heal up before riding back!`);
+      renderState(gameStore.getState());
+    });
+
+    // 6-Channel Swarm Broadcast Buttons
+    root.querySelectorAll<HTMLButtonElement>('.spire-swarm-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const zoneId = btn.getAttribute('data-swarm-zone') || '';
+        const species = btn.getAttribute('data-swarm-species') || '';
+        const freq = btn.getAttribute('data-swarm-freq') || '';
+        const label = btn.getAttribute('data-swarm-label') || '';
+        gameStore.setBuff({ outbreakZoneId: zoneId, outbreakSpecies: species });
+        triggerCanvasFx('radio', `ON AIR: ${species.toUpperCase()}!`, '#38bdf8');
+        sfx.catchSuccess();
+        sayDialog('Radio Operator', `BROADCAST LIVE (${freq})! ${label} — walk into tall grass there in Town Square to encounter rare swarms!`);
+      });
+    });
+
+    clearSwarmBtn?.addEventListener('click', () => {
+      gameStore.setBuff({ outbreakZoneId: undefined, outbreakSpecies: undefined });
+      sfx.blip();
+      sayDialog('Radio Operator', 'Overworld Mass Outbreak signal shut down. Standard wild encounter tables restored.');
+    });
+
+    // Vault Direct Jump Buttons
+    root.querySelectorAll<HTMLButtonElement>('.vault-jump-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const flNum = Number(btn.getAttribute('data-vault-jump') || '1');
+        const fl = SPIRE_FLOORS.find((f) => f.floor === flNum);
+        const s = gameStore.getState();
+        if (!fl) return;
+        const unlocked = fl.floor === 1 || s.towerFloorCleared >= fl.floor - 1;
+        if (!unlocked) {
+          sfx.bump();
+          sayDialog('Silph Vault', `Floor ${fl.label} is locked! Defeat ${fl.floor - 1}F first to upgrade your Card Key.`);
+          return;
+        }
+        startFloorBattle(fl);
+      });
+    });
+
+    // Tab 4: PokéGear Live 6-Station BGM Controls
+    const syncBgmButtons = () => {
+      const playing = sfx.isBgmPlaying();
+      const curTheme = sfx.getBgmTheme();
+      const trackMeta = BGM_TRACKS.find((t) => t.id === curTheme);
+      if (bgmNowEl) {
+        bgmNowEl.textContent = playing
+          ? `ON AIR ♪ ${trackMeta?.title || curTheme} (${trackMeta?.sub || '8-Bit Stereo'})`
+          : 'TUNER STANDBY · PICK ANY STATION BELOW TO STREAM CHIPTUNE MUSIC';
+      }
+      if (bgmToggleBtn) {
+        bgmToggleBtn.textContent = playing ? '⏹ STOP RADIO' : '▶ PLAY RADIO';
+      }
+      root.querySelectorAll<HTMLButtonElement>('.spire-bgm-station').forEach((b) => {
+        const active = playing && b.getAttribute('data-bgm-id') === curTheme;
+        b.classList.toggle('pkm-btn--gold', active);
+      });
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('.spire-bgm-station').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-bgm-id') as BgmTheme | null;
+        if (!id) return;
+        sfx.playTrack(id);
+        syncBgmButtons();
+        const meta = BGM_TRACKS.find((t) => t.id === id);
+        triggerCanvasFx('radio', `♫ ${meta?.title.split(' (')[0].toUpperCase() || 'RADIO'}`, '#fde047');
+        sayDialog('Goldenrod DJ', `Now streaming ${meta?.title || id} across Zulfan's Town!`);
+      });
+    });
+
+    bgmToggleBtn?.addEventListener('click', () => {
+      sfx.toggleBgm();
+      syncBgmButtons();
+    });
+
+    const onBgmChanged = () => syncBgmButtons();
+    window.addEventListener('town:bgm-theme-changed', onBgmChanged);
+
+    // Tab 4: Buena's Daily Radio Quiz & Lucky Prize Draw
+    const renderRadioShow = (s: GameState) => {
+      syncBgmButtons();
+      const todayQuiz = RADIO_QUIZ_POOL[getDailyQuizIndex()];
+      const claimedStatus = getDailyQuizResult();
+
+      if (quizFooterEl) {
+        quizFooterEl.textContent = `Daily Lucky Broadcasts Completed: ${s.radioDrawsClaimed || 0} · Resets every day at 00:00 UTC`;
+      }
+      if (quizStatusPillEl) {
+        quizStatusPillEl.textContent = claimedStatus === 'win' ? '★ PRIZE WON' : claimedStatus === 'miss' ? '✓ PLAYED TODAY' : 'LIVE TODAY';
+        quizStatusPillEl.classList.toggle('is-owned', Boolean(claimedStatus));
+      }
+      if (quizPromptEl) {
+        quizPromptEl.textContent = `Q: ${todayQuiz.q}`;
+      }
+      if (quizOptionsEl) {
+        quizOptionsEl.innerHTML = todayQuiz.choices
+          .map(
+            (choice, idx) => `
+              <button
+                type="button"
+                class="pkm-btn pkm-btn--sm ${claimedStatus && idx === todayQuiz.answerIdx ? 'pkm-btn--green' : ''}"
+                data-quiz-choice="${idx}"
+                ${claimedStatus ? 'disabled' : ''}
+              >
+                ${String.fromCharCode(65 + idx)}. ${escHtml(choice)}
+              </button>
+            `
+          )
+          .join('');
+        quizOptionsEl.querySelectorAll<HTMLButtonElement>('[data-quiz-choice]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (getDailyQuizResult()) return;
+            const pickedIdx = Number(btn.getAttribute('data-quiz-choice'));
+            const correct = pickedIdx === todayQuiz.answerIdx;
+            if (correct) {
+              setDailyQuizResult('win');
+              gameStore.addMoney(todayQuiz.money);
+              todayQuiz.bag.forEach((g) => gameStore.addBagItem(g.key, g.qty));
+              gameStore.recordRadioDraw();
+              triggerCanvasFx('lucky', 'RADIO JACKPOT!', '#34d399');
+              sfx.catchSuccess();
+              sayDialog('Buena’s Password Show', `DING-DING-DING! Correct answer ("${todayQuiz.choices[todayQuiz.answerIdx]}")! Won today’s Radio Prize: ${todayQuiz.prizeText}!`);
+            } else {
+              setDailyQuizResult('miss');
+              gameStore.addBagItem('fresh_water', 1);
+              gameStore.addMoney(100);
+              gameStore.recordRadioDraw();
+              sfx.blip();
+              sayDialog(
+                'Buena’s Password Show',
+                `Ooh, close! Today's answer was "${todayQuiz.choices[todayQuiz.answerIdx]}". You still received a listener thank-you gift: 1× Fresh Water + ₽100!`
+              );
+            }
+            renderRadioShow(gameStore.getState());
+          });
         });
-      }) as EventListener);
+      }
+    };
 
-      // Listen for focus department event from bubble actions
-      window.addEventListener('town:focus-department', ((e: CustomEvent<{ floor: string; propId: string }>) => {
-        const fMap: Record<string, string> = {
-          '1F': 'floor-1',
-          '2F': 'floor-2',
-          '3F': 'floor-3',
-          '4F': 'floor-4',
-        };
-        const tab = fMap[e.detail?.floor];
-        if (tab) {
-          switchFloor(tab, false);
-        }
-        const dir = document.getElementById('tower-directory');
-        if (dir) {
-          dir.scrollIntoView({ behavior: 'smooth' });
-        }
-      }) as EventListener);
-    }
+    // Quick Canvas Walk Buttons
+    root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-quick');
+        if (!target) return;
+        sfx.select();
+        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: target } }));
+      });
+    });
 
-    document.addEventListener('astro:page-load', initTowerTabs);
-    document.addEventListener('DOMContentLoaded', initTowerTabs);
-  </script>
-</TownLayout>
+    // Canvas Prop Sync (`tower:focus-section`)
+    const onTowerFocusSection = ((e: CustomEvent<{ tab?: SpireTab; startFloor?: number; tuneZone?: string; speaker?: string; message?: string }>) => {
+      const detail = e.detail;
+      if (!detail) return;
+      if (detail.tab) switchTab(detail.tab);
+      if (detail.startFloor) {
+        const s = gameStore.getState();
+        const unlocked = detail.startFloor === 1 || s.towerFloorCleared >= detail.startFloor - 1;
+        const targetFloor = SPIRE_FLOORS.find((f) => f.floor === detail.startFloor);
+        if (targetFloor && unlocked) {
+          startFloorBattle(targetFloor);
+        } else if (targetFloor) {
+          sayDialog('Silph Elevator', `Floor ${targetFloor.label} is locked! Clear ${detail.startFloor - 1}F first to ride up.`);
+        }
+      }
+      if (detail.tuneZone) {
+        const swarmBtn = root.querySelector<HTMLButtonElement>(`.spire-swarm-btn[data-swarm-zone="${detail.tuneZone}"]`);
+        swarmBtn?.click();
+      }
+      if (detail.message) {
+        sayDialog(detail.speaker || 'Xurkitree AI Host', detail.message);
+      }
+    }) as EventListener;
+    window.addEventListener('tower:focus-section', onTowerFocusSection);
+
+    const renderState = (s: GameState) => {
+      const hasBadge = s.badges.includes('stratos');
+      if (progressStat) progressStat.textContent = `${s.towerFloorCleared}/5F`;
+      if (walletValEl) walletValEl.textContent = `₽${s.pokedollars.toLocaleString()}`;
+      if (bpValEl) bpValEl.textContent = String(s.bp || 0);
+      if (vaultClearCountEl) vaultClearCountEl.textContent = `${s.towerFloorCleared} / 5 CHESTS`;
+      if (vaultCardKeyPillEl) {
+        const keyLv = Math.min(5, s.towerFloorCleared + 1);
+        vaultCardKeyPillEl.textContent = s.towerFloorCleared >= 5 ? 'CARD KEY MASTER' : `CARD KEY LV.${keyLv}`;
+      }
+      if (vaultMasterySubEl) {
+        vaultMasterySubEl.textContent = `Spire Victories: ${s.towerWinsCount || 0} · BP: ${s.bp || 0} · ${hasBadge ? 'Cloud Stratos Badge EARNED ★' : 'Defeat 5F Boss Xurkitree for Stratos Badge!'}`;
+      }
+
+      if (badgeStat) {
+        badgeStat.textContent = hasBadge ? 'EARNED' : 'LOCKED';
+        badgeStat.style.color = hasBadge ? '#15803d' : '#64748b';
+      }
+      if (badgeChip) badgeChip.classList.toggle('pkm-chip--gold', hasBadge);
+
+      if (expSharePill) {
+        const hasExp = s.keyItems.includes('exp_share');
+        expSharePill.textContent = hasExp ? 'EXP. SHARE: ACTIVE' : 'EXP. SHARE: LOCKED (3F)';
+        expSharePill.className = hasExp ? 'pkm-stock-pill is-owned' : 'pkm-stock-pill';
+      }
+
+      // Sync 2D Canvas visuals (Radio Swarm Waves + Stratos Badge Trophy Glint)
+      window.dispatchEvent(
+        new CustomEvent('tower:sync-visual', {
+          detail: {
+            outbreakSpecies: s.activeBuffs.outbreakSpecies || null,
+            floorsCleared: s.towerFloorCleared || 0,
+            hasStratosBadge: hasBadge,
+          },
+        })
+      );
+
+      if (activeSwarmEl) {
+        if (s.activeBuffs.outbreakSpecies) {
+          activeSwarmEl.textContent = `ON AIR: ${s.activeBuffs.outbreakSpecies.toUpperCase()} @ ${s.activeBuffs.outbreakZoneId}`;
+          activeSwarmEl.className = 'pkm-stock-pill is-owned';
+        } else {
+          activeSwarmEl.textContent = 'SIGNAL: IDLE';
+          activeSwarmEl.className = 'pkm-stock-pill';
+        }
+      }
+
+      root.querySelectorAll<HTMLElement>('[data-swarm-card]').forEach((card) => {
+        const isLive = card.getAttribute('data-swarm-card') === s.activeBuffs.outbreakZoneId;
+        card.style.background = isLive ? '#f0fdf4' : '';
+        card.style.borderColor = isLive ? '#16a34a' : '';
+      });
+
+      [1, 2, 3, 4, 5].forEach((flNum) => {
+        const pill = document.getElementById(`vault-pill-${flNum}`);
+        if (pill) {
+          const cleared = s.towerFloorCleared >= flNum;
+          pill.textContent = cleared ? 'CLAIMED ✓' : flNum === 1 || s.towerFloorCleared >= flNum - 1 ? 'UNLOCKED' : 'LOCKED';
+          pill.className = cleared ? 'pkm-stock-pill is-owned' : 'pkm-stock-pill';
+        }
+        const jBtn = root.querySelector<HTMLButtonElement>(`[data-vault-jump="${flNum}"]`);
+        if (jBtn) {
+          const unlocked = flNum === 1 || s.towerFloorCleared >= flNum - 1;
+          jBtn.disabled = !unlocked;
+        }
+      });
+
+      if (leadHintEl) {
+        leadHintEl.textContent = inBattle
+          ? 'BATTLE ACTIVE · USE ⇄ SWITCH BUTTON BELOW TO CHANGE LEAD'
+          : 'ELEVATOR DIRECTORY · CLICK PARTY CHIP TO SET LEAD BEFORE BATTLE';
+      }
+
+      if (partyStripEl) {
+        if (s.party.length === 0) {
+          partyStripEl.innerHTML = `
+            <button type="button" id="spire-pick-starter-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+              ▶ PICK YOUR STARTER PARTNER FIRST
+            </button>
+          `;
+          document.getElementById('spire-pick-starter-btn')?.addEventListener('click', () => {
+            window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
+          });
+        } else {
+          partyStripEl.innerHTML = s.party
+            .map(
+              (p, i) => `
+              <button type="button" class="pkm-pk-chip ${i === 0 ? 'is-active' : ''}" data-spire-lead-idx="${i}" ${inBattle ? 'disabled' : ''}>
+                <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                <span>${escHtml(p.nickname || p.name)} <small style="opacity:0.75;">Lv.${p.level} · ${p.hp}/${p.maxHp}</small></span>
+              </button>
+            `
+            )
+            .join('');
+          paintAllCanvases(partyStripEl);
+          partyStripEl.querySelectorAll<HTMLButtonElement>('[data-spire-lead-idx]').forEach((b) => {
+            b.addEventListener('click', () => {
+              if (inBattle) return;
+              const live = gameStore.getState();
+              const idx = Number(b.getAttribute('data-spire-lead-idx') || '0');
+              if (idx <= 0 || !live.party[idx]) return;
+              if (live.party[idx].hp <= 0) {
+                sfx.bump();
+                sayDialog('Xurkitree AI Host', `${live.party[idx].nickname || live.party[idx].name} has 0 HP! Heal at Poké Center before climbing.`);
+                return;
+              }
+              gameStore.setLeadPartyMember(idx);
+              sfx.blip();
+              const lead = gameStore.getState().party[0];
+              if (lead) sayDialog('Xurkitree AI Host', `${lead.nickname || lead.name} promoted to Lead partner!`);
+            });
+          });
+        }
+      }
+
+      if (floorsGrid) {
+        floorsGrid.innerHTML = SPIRE_FLOORS.map((fl) => {
+          const cleared = s.towerFloorCleared >= fl.floor;
+          const unlocked = fl.floor === 1 || s.towerFloorCleared >= fl.floor - 1;
+          const isCurrent = inBattle && activeFloor.floor === fl.floor;
+          const rematchTag = `Rematch (+₽${fl.rematchMoney}${fl.rematchBp > 0 ? ` · ${fl.rematchBp} BP` : ''})`;
+          return `
+            <button
+              type="button"
+              data-floor-pick="${fl.floor}"
+              ${unlocked && !turnLocked ? '' : 'disabled'}
+              class="pkm-floor-card ${cleared ? 'is-cleared' : ''} ${isCurrent ? 'is-active' : ''}"
+            >
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                <span style="font-size:0.72rem;font-weight:900;">${escHtml(fl.label)}</span>
+                <span class="pkm-stock-pill ${cleared ? 'is-owned' : ''}" style="font-size:0.58rem;">
+                  ${cleared ? 'CLEAR' : unlocked ? 'READY' : 'LOCK'}
+                </span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div class="pkm-item-icon-box" style="width:30px;height:30px;background:#ffffff;">
+                  <canvas width="24" height="24" data-pkm-species="${escHtml(fl.speciesId)}" data-pkm-name="${escHtml(fl.foeName)}" data-pkm-type="${escHtml(fl.type)}" data-pkm-color="${escHtml(fl.color)}" style="width:24px;height:24px;"></canvas>
+                </div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.67rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(fl.foeName)}</div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#475569;">Lv.${fl.level} · ${escHtml(fl.type)}</div>
+                </div>
+              </div>
+              <span style="font-family:var(--font-mono,monospace);font-size:0.6rem;font-weight:800;color:${cleared ? '#166534' : unlocked ? '#1d4ed8' : '#64748b'};">
+                ${cleared ? rematchTag : unlocked ? `Reward: ${escHtml(fl.rewardDesc)}` : `Clear ${fl.floor - 1}F First`}
+              </span>
+            </button>
+          `;
+        }).join('');
+        paintAllCanvases(floorsGrid);
+
+        floorsGrid.querySelectorAll<HTMLButtonElement>('[data-floor-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const num = Number(btn.getAttribute('data-floor-pick'));
+            const fl = SPIRE_FLOORS.find((f) => f.floor === num);
+            if (fl) startFloorBattle(fl);
+          });
+        });
+      }
+
+      if (inBattle) renderBattle(s);
+      if (activeTab === 'show') renderRadioShow(s);
+    };
+
+    syncStationHighlight();
+    const unsub = gameStore.subscribe(renderState);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        clearSpireTimers();
+        stopEqLoop();
+        unsub();
+        window.removeEventListener('tower:focus-section', onTowerFocusSection);
+        window.removeEventListener('town:bgm-theme-changed', onBgmChanged);
+        window.dispatchEvent(new CustomEvent('tower:highlight-station', { detail: { propId: null } }));
+      },
+      { once: true }
+    );
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSpire);
+  } else {
+    initSpire();
+  }
+  document.addEventListener('astro:page-load', initSpire);
+</script>

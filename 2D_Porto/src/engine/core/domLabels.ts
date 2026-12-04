@@ -11,6 +11,126 @@ import { DARK_CASTLE_LANDMARKS, DARK_CASTLE_RETURN_GATE } from '../darkCastleMap
 import { TILE_SIZE } from '../sprites';
 import { townConfig } from '../townConfig';
 
+const cachedUnscaledWidths = new WeakMap<HTMLElement, number>();
+
+interface WorldLabelCandidate {
+  btn: HTMLButtonElement;
+  id: string;
+  rawCssX: number;
+  rawCssY: number;
+  priority: number;
+  essential: boolean;
+}
+
+function getButtonBaseWidth(btn: HTMLButtonElement): number {
+  const cached = cachedUnscaledWidths.get(btn);
+  if (cached && cached > 24) return cached;
+  const measured = btn.offsetWidth;
+  if (measured > 24) {
+    cachedUnscaledWidths.set(btn, measured);
+    return measured;
+  }
+  const textLen = (btn.textContent || '').trim().length;
+  return Math.max(66, Math.round(textLen * 7.2 + 26));
+}
+
+function placeWorldLabelsSmart(
+  candidates: WorldLabelCandidate[],
+  rect: DOMRect,
+  labelScale: number,
+  isEditorOpen: boolean
+): void {
+  const isOverview = !isEditorOpen && labelScale < 0.66;
+  const boxH = (isOverview ? 21 : 25) * labelScale;
+  const minTopY = Math.ceil(boxH + (isOverview ? 6 : 12));
+  const maxBottomY = Math.max(minTopY + 10, Math.floor(rect.height - 8));
+
+  const sorted = [...candidates].sort(
+    (a, b) => b.priority - a.priority || a.rawCssY - b.rawCssY || a.rawCssX - b.rawCssX
+  );
+
+  const placed: Array<{ l: number; r: number; t: number; b: number }> = [];
+  const offsets: ReadonlyArray<[number, number]> = [
+    [0, 0],
+    [0, 20],
+    [0, -20],
+    [0, 35],
+    [0, -35],
+    [-18, 18],
+    [18, 18],
+    [-18, -18],
+    [18, -18],
+    [0, 50],
+  ];
+
+  for (const item of sorted) {
+    if (
+      item.rawCssX < -64 ||
+      item.rawCssX > rect.width + 64 ||
+      item.rawCssY < -48 ||
+      item.rawCssY > rect.height + 44
+    ) {
+      item.btn.style.visibility = 'hidden';
+      continue;
+    }
+
+    const boxW = getButtonBaseWidth(item.btn) * labelScale;
+    const minLeftX = Math.ceil(boxW / 2 + 8);
+    const maxRightX = Math.max(minLeftX, Math.floor(rect.width - boxW / 2 - 8));
+    const baseX = Math.max(minLeftX, Math.min(maxRightX, item.rawCssX));
+    const baseY = Math.max(minTopY, Math.min(maxBottomY, item.rawCssY));
+
+    const padX = 3;
+    const padY = 3;
+    const hasOverlap = (cx: number, cy: number): boolean => {
+      const l = cx - boxW / 2 - padX;
+      const r = cx + boxW / 2 + padX;
+      const t = cy - boxH - padY;
+      const b = cy + padY;
+      for (const p of placed) {
+        if (l < p.r && r > p.l && t < p.b && b > p.t) return true;
+      }
+      return false;
+    };
+
+    let chosenX: number | null = null;
+    let chosenY: number | null = null;
+
+    for (const [dx, dy] of offsets) {
+      const cx = Math.max(minLeftX, Math.min(maxRightX, baseX + dx * labelScale));
+      const cy = Math.max(minTopY, Math.min(maxBottomY, baseY + dy * labelScale));
+      if (!hasOverlap(cx, cy)) {
+        chosenX = cx;
+        chosenY = cy;
+        break;
+      }
+    }
+
+    if (chosenX === null || chosenY === null) {
+      if (item.essential || isEditorOpen) {
+        chosenX = baseX;
+        chosenY = Math.min(maxBottomY, baseY + Math.round(24 * labelScale));
+      } else {
+        item.btn.style.visibility = 'hidden';
+        continue;
+      }
+    }
+
+    placed.push({
+      l: chosenX - boxW / 2 - padX,
+      r: chosenX + boxW / 2 + padX,
+      t: chosenY - boxH - padY,
+      b: chosenY + padY,
+    });
+
+    item.btn.style.left = `${Math.round(chosenX)}px`;
+    item.btn.style.top = `${Math.round(chosenY)}px`;
+    item.btn.style.transform = '';
+    item.btn.style.zIndex = String(10 + Math.min(20, Math.round(item.priority / 6)));
+    item.btn.style.visibility = 'visible';
+  }
+}
+
 export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
     const container = document.querySelector('[data-town-labels]');
     if (!container) return;
@@ -21,7 +141,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
         : null;
     const labelKey = [
       engine.currentScene,
-      engine.currentScene === 'home' ? engine.homeFloor : '',
+      engine.currentScene === 'home' ? engine.homeFloor : engine.currentScene === 'tower' ? engine.towerRoom : '',
       Math.round(engine.cameraX * 2),
       Math.round(engine.cameraY * 2),
       Math.round(engine.zoom * 100),
@@ -39,6 +159,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
     const dpr = window.devicePixelRatio || 1;
     const rect = engine.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
+    (container as HTMLElement).style.setProperty('--label-scale', '1');
 
     if (engine.currentScene === 'home') {
       const is2F = engine.homeFloor === '2F';
@@ -46,16 +167,27 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
         'shop-posters': { x: 1, y: 1, w: 4, h: 1, lift: 0 },
         'shop-polaroids': { x: 8, y: 1, w: 4, h: 1, lift: 0 },
         'stairs-up': { x: 12, y: 2, w: 2, h: 1, lift: 0.5 },
-        'shop-jukebox': { x: 1, y: 3, w: 2, h: 2, lift: 0 },
-        'shop-closet': { x: 9, y: 5, w: 3, h: 1, lift: 0 },
+        'shop-jukebox': { x: 1, y: 3, w: 2, h: 2, lift: 0.25 },
+        crates: { x: 5, y: 4, w: 3, h: 1, lift: 0.4 },
+        'shop-closet': { x: 9, y: 4, w: 3, h: 1, lift: 0.45 },
+        lounge: { x: 1, y: 7, w: 2, h: 2, lift: 0.35 },
+        decks: { x: 4, y: 7, w: 5, h: 1, lift: 0.55 },
+        'sneaker-rack': { x: 10, y: 8, w: 2, h: 1, lift: 0.35 },
+        mirror: { x: 13, y: 7, w: 1, h: 2, lift: 0.65 },
+        counter: { x: 1, y: 11, w: 3, h: 1, lift: 0.45 },
+        motorbike: { x: 10, y: 12, w: 2, h: 1, lift: 0.35 },
       };
 
       const home2FLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        'home2f-fridge': { x: 1, y: 2, w: 1, h: 2, lift: 1 },
-        'home2f-tv': { x: 5, y: 2, w: 3, h: 1, lift: 2 },
-        'home2f-twin': { x: 6, y: 6, w: 1, h: 1, lift: 1 },
-        'home2f-computer': { x: 11, y: 9, w: 2, h: 1, lift: 1.5 },
+        'home2f-fridge': { x: 1, y: 2, w: 1, h: 2, lift: 1.0 },
+        'home2f-tv': { x: 5, y: 2, w: 3, h: 1, lift: 1.8 },
+        'home2f-bookshelf': { x: 9, y: 2, w: 2, h: 1, lift: 1.2 },
         'home2f-stairs-down': { x: 12, y: 2, w: 2, h: 1, lift: 0.5 },
+        'home2f-coffee': { x: 3, y: 6, w: 1, h: 1, lift: 0.75 },
+        'home2f-twin': { x: 7, y: 6, w: 2, h: 1, lift: 1.45 },
+        'home2f-bed': { x: 1, y: 9, w: 2, h: 2, lift: 0.55 },
+        'home2f-server': { x: 9, y: 9, w: 1, h: 1, lift: 0.85 },
+        'home2f-computer': { x: 10, y: 9, w: 3, h: 1, lift: 1.6 },
       };
 
       const activeLabels = is2F ? home2FLabels : home1FLabels;
@@ -92,15 +224,26 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
     }
 
     if (engine.currentScene === 'tower') {
-      const towerLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        xurkitree: { x: 7, y: 3, w: 1, h: 1, lift: 1.1 },
-        porygon: { x: 7, y: 3, w: 1, h: 1, lift: 1.1 },
-        'robotics-bay': { x: 1, y: 3, w: 3, h: 2, lift: 0.75 },
-        'server-rack': { x: 11, y: 3, w: 3, h: 3, lift: 0.75 },
-        'career-terminal': { x: 1, y: 7, w: 3, h: 2, lift: 0.75 },
-        elevator: { x: 8, y: 7, w: 3, h: 2, lift: 0.75 },
-        lounge: { x: 13, y: 7, w: 1, h: 3, lift: 0.75 },
-      };
+      const towerLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> =
+        engine.towerRoom === 'lounge'
+          ? {
+              'lounge-bar': { x: 1, y: 3, w: 4, h: 2, lift: 0.35 },
+              'lounge-latios': { x: 10, y: 5, w: 3, h: 1, lift: -0.65 },
+              'lounge-sofa': { x: 5, y: 7, w: 5, h: 2, lift: 0.35 },
+              'lounge-telescope': { x: 1, y: 8, w: 2, h: 2, lift: 0.35 },
+              'lounge-jukebox': { x: 12, y: 8, w: 2, h: 2, lift: 0.35 },
+              'lounge-exit': { x: 6, y: 12, w: 3, h: 1, lift: 0.15 },
+            }
+          : {
+              xurkitree: { x: 5, y: 6, w: 5, h: 1, lift: -0.78 },
+              porygon: { x: 5, y: 6, w: 5, h: 1, lift: -0.78 },
+              'robotics-bay': { x: 1, y: 4, w: 3, h: 2, lift: 0.35 },
+              'server-rack': { x: 11, y: 4, w: 3, h: 3, lift: 0.35 },
+              'career-terminal': { x: 1, y: 9, w: 3, h: 2, lift: 0.35 },
+              'enterprise-hub': { x: 11, y: 9, w: 3, h: 2, lift: 0.35 },
+              'holo-architecture': { x: 1, y: 12, w: 3, h: 2, lift: 0.12 },
+              lounge: { x: 11, y: 12, w: 3, h: 2, lift: 0.16 },
+            };
 
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
       buttons.forEach((btn) => {
@@ -132,13 +275,14 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
     if (engine.currentScene === 'mart') {
       const martLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        clerk: { x: 6, y: 3, w: 1, h: 1, lift: 1.1 },
-        meowth: { x: 7, y: 3, w: 1, h: 1, lift: 1.1 },
-        'services-shelf': { x: 1, y: 3, w: 3, h: 2, lift: 0.75 },
-        'tech-tms': { x: 10, y: 3, w: 3, h: 2, lift: 0.75 },
-        'potions-shelf': { x: 1, y: 7, w: 3, h: 2, lift: 0.75 },
-        'key-showcase': { x: 10, y: 7, w: 3, h: 2, lift: 0.75 },
-        'drink-cooler': { x: 13, y: 3, w: 1, h: 3, lift: 0.5 },
+        clerk: { x: 5, y: 3, w: 1, h: 1, lift: 0.75 },
+        meowth: { x: 9, y: 3, w: 1, h: 1, lift: 0.75 },
+        'services-shelf': { x: 1, y: 4, w: 3, h: 2, lift: 0.35 },
+        'tech-tms': { x: 11, y: 4, w: 3, h: 2, lift: 0.35 },
+        'potions-shelf': { x: 1, y: 8, w: 3, h: 2, lift: 0.35 },
+        'drink-cooler': { x: 12, y: 8, w: 2, h: 2, lift: 0.35 },
+        'starter-packs': { x: 2, y: 12, w: 2, h: 2, lift: 0.35 },
+        'key-showcase': { x: 10, y: 12, w: 3, h: 2, lift: 0.35 },
       };
 
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
@@ -172,13 +316,14 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
     if (engine.currentScene === 'cafe') {
       const cafeLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        barista: { x: 6, y: 3, w: 1, h: 1, lift: 1.1 },
-        alcremie: { x: 7, y: 3, w: 1, h: 1, lift: 1.1 },
-        'vinyl-jukebox': { x: 1, y: 3, w: 3, h: 2, lift: 0.75 },
-        'pastry-case': { x: 10, y: 3, w: 3, h: 2, lift: 0.75 },
-        'roast-board': { x: 1, y: 7, w: 3, h: 2, lift: 0.75 },
-        'vip-booth': { x: 10, y: 7, w: 3, h: 2, lift: 0.75 },
-        'craft-tap': { x: 13, y: 3, w: 1, h: 3, lift: 0.5 },
+        barista: { x: 5, y: 3, w: 1, h: 1, lift: 0.75 },
+        alcremie: { x: 9, y: 3, w: 1, h: 1, lift: 0.75 },
+        'vinyl-jukebox': { x: 1, y: 4, w: 3, h: 2, lift: 0.35 },
+        'pastry-case': { x: 11, y: 4, w: 3, h: 2, lift: 0.35 },
+        'roast-board': { x: 1, y: 8, w: 3, h: 2, lift: 0.35 },
+        'craft-tap': { x: 12, y: 8, w: 2, h: 2, lift: 0.35 },
+        'chalkboard-menu': { x: 2, y: 12, w: 2, h: 2, lift: 0.35 },
+        'vip-booth': { x: 10, y: 12, w: 3, h: 2, lift: 0.35 },
       };
 
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
@@ -252,15 +397,16 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
     if (engine.currentScene === 'garden') {
       const gardenLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        gardevoir: { x: 6, y: 3, w: 1, h: 1, lift: 1.1 },
-        celebi: { x: 8, y: 3, w: 1, h: 1, lift: 0.45 },
-        'botanist-flora': { x: 6, y: 3, w: 1, h: 1, lift: 1.1 },
-        'shaymin-npc': { x: 8, y: 3, w: 1, h: 1, lift: 0.45 },
-        'plot-oran': { x: 1, y: 3, w: 3, h: 2, lift: 0.55 },
-        'plot-sitrus': { x: 11, y: 3, w: 3, h: 2, lift: 0.55 },
-        'watering-well': { x: 4, y: 6, w: 1, h: 1, lift: 0.85 },
-        'plot-cheri': { x: 1, y: 7, w: 3, h: 2, lift: 0.45 },
-        'berry-blender': { x: 11, y: 7, w: 3, h: 2, lift: 0.45 },
+        gardevoir: { x: 5, y: 3, w: 1, h: 1, lift: 0.9 },
+        celebi: { x: 9, y: 3, w: 1, h: 1, lift: 0.9 },
+        'botanist-flora': { x: 5, y: 3, w: 1, h: 1, lift: 0.9 },
+        'shaymin-npc': { x: 9, y: 3, w: 1, h: 1, lift: 0.9 },
+        'plot-oran': { x: 1, y: 4, w: 3, h: 2, lift: 0.35 },
+        'plot-sitrus': { x: 11, y: 4, w: 3, h: 2, lift: 0.35 },
+        'plot-cheri': { x: 1, y: 8, w: 3, h: 2, lift: 0.35 },
+        'watering-well': { x: 12, y: 8, w: 2, h: 2, lift: 0.35 },
+        'botanical-desk': { x: 2, y: 12, w: 2, h: 2, lift: 0.35 },
+        'berry-blender': { x: 10, y: 12, w: 3, h: 2, lift: 0.35 },
       };
 
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
@@ -274,6 +420,46 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
         btn.style.display = '';
         const obj = gardenLabels[id];
+        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
+        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
+
+        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
+        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssX = canvasX / dpr;
+        const cssY = canvasY / dpr;
+
+        btn.style.left = `${Math.round(cssX)}px`;
+        btn.style.top = `${Math.round(cssY)}px`;
+        btn.style.transform = '';
+        btn.style.visibility = 'visible';
+      });
+      return;
+    }
+
+    if (engine.currentScene === 'contest') {
+      const contestLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
+        'stage-podium': { x: 6, y: 2, w: 3, h: 2, lift: 0.75 },
+        latios: { x: 4, y: 3, w: 1, h: 1, lift: 0.95 },
+        latias: { x: 10, y: 3, w: 1, h: 1, lift: 0.95 },
+        'judges-booth': { x: 1, y: 3, w: 2, h: 2, lift: 0.45 },
+        'dressup-mirror': { x: 12, y: 3, w: 2, h: 2, lift: 0.45 },
+        'ribbon-case': { x: 1, y: 11, w: 3, h: 2, lift: 0.35 },
+        'sound-booth': { x: 11, y: 11, w: 3, h: 2, lift: 0.35 },
+      };
+
+      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
+      buttons.forEach((btn) => {
+        const id = btn.getAttribute('data-id');
+        if (!id || !contestLabels[id]) {
+          btn.style.visibility = 'hidden';
+          btn.style.display = 'none';
+          return;
+        }
+
+        btn.style.display = '';
+        const obj = contestLabels[id];
         const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
         const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
 
@@ -396,11 +582,12 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
     if (engine.currentScene === 'neighbour') {
       const neighbourLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        'neighbour-maya': { x: 6, y: 3, w: 1, h: 1, lift: 1.45 },
-        'eevee-companion': { x: 8, y: 3, w: 1, h: 1, lift: 0.45 },
-        'guestbook-board': { x: 1, y: 3, w: 3, h: 2, lift: 0.55 },
-        'coop-table': { x: 11, y: 3, w: 3, h: 2, lift: 0.55 },
-        'fireplace-hearth': { x: 4, y: 6, w: 1, h: 1, lift: 0.85 },
+        'neighbour-maya': { x: 5, y: 3, w: 1, h: 1, lift: 1.05 },
+        'eevee-companion': { x: 9, y: 3, w: 1, h: 1, lift: 0.75 },
+        'guestbook-board': { x: 1, y: 3, w: 3, h: 2, lift: 0.45 },
+        'coop-table': { x: 11, y: 3, w: 3, h: 2, lift: 0.45 },
+        'fireplace-hearth': { x: 6, y: 6, w: 1, h: 1, lift: 0.55 },
+        'daycare-gardevoir': { x: 9, y: 6, w: 1, h: 1, lift: 1.35 },
         'retro-console': { x: 1, y: 7, w: 3, h: 2, lift: 0.45 },
         'mentorship-shelf': { x: 11, y: 7, w: 3, h: 2, lift: 0.45 },
       };
@@ -436,12 +623,15 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
     if (engine.currentScene === 'reception') {
       const receptionLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        mira: { x: 7, y: 3, w: 1, h: 1, lift: 1.1 },
-        chansey: { x: 9, y: 3, w: 1, h: 1, lift: 1.1 },
-        'healing-machine': { x: 10, y: 2, w: 3, h: 2, lift: 0.75 },
-        'pc-terminal': { x: 13, y: 4, w: 1, h: 2, lift: 0.5 },
-        'directory-board': { x: 1, y: 3, w: 2, h: 1, lift: 1.25 },
-        'waiting-couch': { x: 1, y: 6, w: 3, h: 2, lift: 0.25 },
+        'directory-board': { x: 2, y: 1, w: 3, h: 1, lift: -0.95 },
+        mira: { x: 5, y: 3, w: 4, h: 1, lift: 0.75 },
+        'healing-machine': { x: 10, y: 2, w: 3, h: 2, lift: 0.35 },
+        'partner-pod': { x: 1, y: 4, w: 2, h: 1, lift: 0.45 },
+        'pc-terminal': { x: 12.6, y: 5, w: 1, h: 2, lift: 0.35 },
+        'warp-globe': { x: 1, y: 7, w: 2, h: 1, lift: 0.55 },
+        'triage-scanner': { x: 12.6, y: 9, w: 1, h: 2, lift: 0.35 },
+        'waiting-couch': { x: 1, y: 10, w: 3, h: 2, lift: 0.35 },
+        'latias-medic': { x: 11.5, y: 12, w: 1, h: 1, lift: 1.15 },
       };
 
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
@@ -476,6 +666,11 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
     if (engine.currentScene === 'arcade') {
       const arcadeLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         robot: { x: 8, y: 4, w: 3, h: 3, lift: 1.375 },
+        'voltorb-flip': { x: 6, y: 2, w: 1, h: 2, lift: 0.72 },
+        'prize-kiosk': { x: 16, y: 2, w: 1, h: 2, lift: 0.72 },
+        claw: { x: 15, y: 8, w: 2, h: 2, lift: 0.85 },
+        vending: { x: 1, y: 6, w: 1, h: 2, lift: 0.72 },
+        scoreboard: { x: 13, y: 1, w: 1, h: 1, lift: 0.55 },
       };
 
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
@@ -509,10 +704,15 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
     if (engine.currentScene === 'lab') {
       const labLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        'lab-posters': { x: 1, y: 1, w: 4, h: 1, lift: 0.8 },
-        'lab-whiteboard': { x: 6, y: 1, w: 5, h: 1, lift: 0.8 },
-        'lab-bench': { x: 4, y: 7, w: 5, h: 2, lift: 0.1 },
-        pheromosa: { x: 9, y: 4, w: 1, h: 1, lift: 1.3 },
+        'lab-posters': { x: 2, y: 1, w: 4, h: 1, lift: -1.1 },
+        'lab-whiteboard': { x: 9, y: 1, w: 4, h: 1, lift: -1.1 },
+        'starter-tray': { x: 2, y: 4, w: 2, h: 1, lift: -1.05 },
+        'prof-zulfan': { x: 7, y: 3, w: 1, h: 1, lift: -1.1 },
+        pheromosa: { x: 10, y: 4, w: 1, h: 1, lift: -1.15 },
+        'jetson-rig': { x: 1, y: 7, w: 2, h: 1, lift: -1.05 },
+        'lab-bench': { x: 5, y: 8, w: 5, h: 2, lift: -2.05 },
+        'book-spam': { x: 2, y: 12, w: 1, h: 1, lift: -1.1 },
+        vivarium: { x: 11, y: 12, w: 2, h: 1, lift: -1.05 },
       };
 
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
@@ -546,13 +746,17 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
     if (engine.currentScene === 'dev') {
       const devLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        timeline: { x: 4, y: 1, w: 7, h: 1, lift: 0.8 },
-        radar: { x: 1, y: 3, w: 2, h: 2, lift: 0.1 },
-        telemetry: { x: 12, y: 3, w: 2, h: 3, lift: -0.3 },
+        timeline: { x: 4, y: 1, w: 7, h: 1, lift: -1.15 },
+        radar: { x: 1, y: 3, w: 2, h: 2, lift: 0.2 },
+        telemetry: { x: 12, y: 3, w: 2, h: 3, lift: -0.25 },
+        'console-wasm': { x: 2, y: 8, w: 3, h: 1, lift: -1.15 },
+        'console-edge': { x: 6, y: 8, w: 3, h: 1, lift: -1.15 },
+        'console-static': { x: 10, y: 8, w: 3, h: 1, lift: -1.15 },
         snorlax: { x: 6, y: 13, w: 3, h: 2, lift: -1.45 },
         lebronette: { x: 6, y: 13, w: 3, h: 2, lift: -1.45 },
-        coffee: { x: 13, y: 14, w: 1, h: 1, lift: 0.7 },
-        rack: { x: 13, y: 11, w: 1, h: 2, lift: 0.6 },
+        coffee: { x: 13, y: 14, w: 1, h: 1, lift: -1.15 },
+        rack: { x: 13, y: 11, w: 1, h: 2, lift: 0.7 },
+        eternatus: { x: 11, y: 11, w: 2, h: 2, lift: 0.55 },
       };
 
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
@@ -583,6 +787,57 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       return;
     }
 
+    const isEditorOpen = Boolean(
+      engine.editor && engine.editor.isEnabled() && !engine.editor.isPlaytesting()
+    );
+    const baseZoom = engine.getDefaultZoom() > 0 ? engine.getDefaultZoom() : dpr;
+    const zoomRatio = engine.zoom / baseZoom;
+    const labelScale = isEditorOpen
+      ? 1
+      : zoomRatio >= 0.96
+        ? 1
+        : Math.max(0.78, Math.min(1, 0.45 + zoomRatio * 0.58));
+    const zoomTier =
+      isEditorOpen || zoomRatio >= 0.82 ? 'close' : zoomRatio >= 0.56 ? 'mid' : 'overview';
+    const containerEl = container as HTMLElement;
+    containerEl.style.setProperty('--label-scale', labelScale.toFixed(3));
+    if (containerEl.getAttribute('data-zoom-tier') !== zoomTier) {
+      containerEl.setAttribute('data-zoom-tier', zoomTier);
+    }
+
+    const placeSimpleSceneMap = (
+      sceneMap: Record<string, { x: number; y: number; w: number; h: number; lift?: number }>
+    ) => {
+      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
+      const candidates: WorldLabelCandidate[] = [];
+      buttons.forEach((btn) => {
+        const id = btn.getAttribute('data-id');
+        if (!id || !sceneMap[id]) {
+          btn.style.visibility = 'hidden';
+          btn.style.display = 'none';
+          return;
+        }
+        btn.style.display = '';
+        btn.style.opacity = '';
+        btn.style.pointerEvents = '';
+        const obj = sceneMap[id];
+        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
+        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
+        const cssX = (engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom) / dpr;
+        const cssY = (engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom) / dpr;
+        candidates.push({
+          btn,
+          id,
+          rawCssX: cssX,
+          rawCssY: cssY,
+          priority: id.includes('return') || id.includes('gate') ? 100 : 85,
+          essential: true,
+        });
+      });
+      placeWorldLabelsSmart(candidates, rect, labelScale, isEditorOpen);
+      updateTransformBubble(engine, dpr, rect);
+    };
+
     if (engine.currentScene === 'digimon') {
       const digiLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         'digi-return': { x: DIGI_RETURN_GATE.xMin, y: DIGI_RETURN_GATE.yMin, w: 3, h: 2, lift: 0.35 },
@@ -591,36 +846,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
         'dark-castle-gate': { x: DIGI_DARK_CASTLE_GATE.xMin, y: DIGI_DARK_CASTLE_GATE.yMin, w: 3, h: 3, lift: 0.35 },
         'sky-castle-gate': { x: DIGI_SKY_CASTLE_GATE.xMin, y: DIGI_SKY_CASTLE_GATE.yMin, w: 3, h: 3, lift: 0.35 },
       };
-
-      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
-      buttons.forEach((btn) => {
-        const id = btn.getAttribute('data-id');
-        if (!id || !digiLabels[id]) {
-          btn.style.visibility = 'hidden';
-          btn.style.display = 'none';
-          return;
-        }
-
-        btn.style.display = '';
-        const obj = digiLabels[id];
-        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
-        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
-
-        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
-        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
-
-        const cssX = canvasX / dpr;
-        let cssY = canvasY / dpr;
-        if (cssY < 24) cssY = 24;
-
-        const visible = cssX > -60 && cssX < rect.width + 60 && cssY > -40 && cssY < rect.height + 40;
-        btn.style.left = `${Math.round(cssX)}px`;
-        btn.style.top = `${Math.round(cssY)}px`;
-        btn.style.transform = '';
-        btn.style.visibility = visible ? 'visible' : 'hidden';
-      });
-
-      updateTransformBubble(engine, dpr, rect);
+      placeSimpleSceneMap(digiLabels);
       return;
     }
 
@@ -632,38 +858,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       for (const lm of KINGDOM_LANDMARKS) {
         kingdomLabels[lm.id] = { x: lm.x, y: lm.y, w: lm.w, h: lm.h, lift: 0.35 };
       }
-
-      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
-      buttons.forEach((btn) => {
-        const id = btn.getAttribute('data-id');
-        if (!id || !kingdomLabels[id]) {
-          btn.style.visibility = 'hidden';
-          btn.style.display = 'none';
-          return;
-        }
-
-        btn.style.display = '';
-        btn.style.opacity = '';
-        btn.style.pointerEvents = '';
-        const obj = kingdomLabels[id];
-        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
-        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
-
-        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
-        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
-
-        const cssX = canvasX / dpr;
-        let cssY = canvasY / dpr;
-        if (cssY < 24) cssY = 24;
-
-        const visible = cssX > -60 && cssX < rect.width + 60 && cssY > -40 && cssY < rect.height + 40;
-        btn.style.left = `${Math.round(cssX)}px`;
-        btn.style.top = `${Math.round(cssY)}px`;
-        btn.style.transform = '';
-        btn.style.visibility = visible ? 'visible' : 'hidden';
-      });
-
-      updateTransformBubble(engine, dpr, rect);
+      placeSimpleSceneMap(kingdomLabels);
       return;
     }
 
@@ -674,36 +869,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       for (const lm of HARBOUR_LANDMARKS) {
         harbourLabels[lm.id] = { x: lm.x, y: lm.y, w: lm.w, h: lm.h, lift: 0.3 };
       }
-
-      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
-      buttons.forEach((btn) => {
-        const id = btn.getAttribute('data-id');
-        if (!id || !harbourLabels[id]) {
-          btn.style.visibility = 'hidden';
-          btn.style.display = 'none';
-          return;
-        }
-
-        btn.style.display = '';
-        const obj = harbourLabels[id];
-        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
-        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
-
-        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
-        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
-
-        const cssX = canvasX / dpr;
-        let cssY = canvasY / dpr;
-        if (cssY < 24) cssY = 24;
-
-        const visible = cssX > -60 && cssX < rect.width + 60 && cssY > -40 && cssY < rect.height + 40;
-        btn.style.left = `${Math.round(cssX)}px`;
-        btn.style.top = `${Math.round(cssY)}px`;
-        btn.style.transform = '';
-        btn.style.visibility = visible ? 'visible' : 'hidden';
-      });
-
-      updateTransformBubble(engine, dpr, rect);
+      placeSimpleSceneMap(harbourLabels);
       return;
     }
 
@@ -714,36 +880,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       for (const lm of SKY_CASTLE_LANDMARKS) {
         skyLabels[lm.id] = { x: lm.x, y: lm.y, w: lm.w, h: lm.h, lift: 0.3 };
       }
-
-      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
-      buttons.forEach((btn) => {
-        const id = btn.getAttribute('data-id');
-        if (!id || !skyLabels[id]) {
-          btn.style.visibility = 'hidden';
-          btn.style.display = 'none';
-          return;
-        }
-
-        btn.style.display = '';
-        const obj = skyLabels[id];
-        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
-        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
-
-        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
-        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
-
-        const cssX = canvasX / dpr;
-        let cssY = canvasY / dpr;
-        if (cssY < 24) cssY = 24;
-
-        const visible = cssX > -60 && cssX < rect.width + 60 && cssY > -40 && cssY < rect.height + 40;
-        btn.style.left = `${Math.round(cssX)}px`;
-        btn.style.top = `${Math.round(cssY)}px`;
-        btn.style.transform = '';
-        btn.style.visibility = visible ? 'visible' : 'hidden';
-      });
-
-      updateTransformBubble(engine, dpr, rect);
+      placeSimpleSceneMap(skyLabels);
       return;
     }
 
@@ -754,36 +891,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       for (const lm of DARK_CASTLE_LANDMARKS) {
         darkLabels[lm.id] = { x: lm.x, y: lm.y, w: lm.w, h: lm.h, lift: -0.25 };
       }
-
-      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
-      buttons.forEach((btn) => {
-        const id = btn.getAttribute('data-id');
-        if (!id || !darkLabels[id]) {
-          btn.style.visibility = 'hidden';
-          btn.style.display = 'none';
-          return;
-        }
-
-        btn.style.display = '';
-        const obj = darkLabels[id];
-        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
-        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
-
-        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
-        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
-
-        const cssX = canvasX / dpr;
-        let cssY = canvasY / dpr;
-        if (cssY < 24) cssY = 24;
-
-        const visible = cssX > -60 && cssX < rect.width + 60 && cssY > -40 && cssY < rect.height + 40;
-        btn.style.left = `${Math.round(cssX)}px`;
-        btn.style.top = `${Math.round(cssY)}px`;
-        btn.style.transform = '';
-        btn.style.visibility = visible ? 'visible' : 'hidden';
-      });
-
-      updateTransformBubble(engine, dpr, rect);
+      placeSimpleSceneMap(darkLabels);
       return;
     }
 
@@ -801,7 +909,38 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       kiosk: ['cafe', 'bar'],
     };
 
-    const STATIC_LABELS = new Set(['linkedin', 'resume', 'github', 'email', 'digi-gate']);
+    const STATIC_LABELS = new Set(['linkedin', 'resume', 'github', 'email', 'social-plaza', 'digi-gate']);
+    const SOCIAL_PEDESTAL_IDS = new Set(['linkedin', 'resume', 'github', 'email']);
+    const MINOR_SCENIC_IDS = new Set(['hobby', 'lookout', 'twin', 'statue']);
+
+    const LABEL_PRIORITY: Record<string, number> = {
+      dev: 100,
+      office: 100,
+      lab: 98,
+      reception: 96,
+      shop: 95,
+      depop: 95,
+      home: 96,
+      villa: 95,
+      neighbour: 95,
+      arcade: 96,
+      'digi-gate': 100,
+      fountain: 92,
+      kiosk: 88,
+      arena: 86,
+      berry: 86,
+      garden: 86,
+      contest: 86,
+      'social-plaza': 80,
+      hobby: 62,
+      lookout: 60,
+      twin: 58,
+      statue: 55,
+      linkedin: 45,
+      github: 44,
+      resume: 43,
+      email: 42,
+    };
     const POKEMON_LABEL_IDS = new Set([
       'charizard',
       'lebron',
@@ -847,33 +986,39 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
     const ox = TOWN_OFFSET_X;
     const labelDefs: Record<string, { x: number; y: number; w: number; h: number; kind: string; lift?: number }> = {
-      dev: { x: 10 + ox, y: 1, w: 12, h: 11, kind: 'building', lift: 0.1 },
-      lab: { x: 24 + ox, y: 3, w: 7, h: 6, kind: 'building', lift: 0.1 },
-      villa: { x: 25 + ox, y: 20, w: 6, h: 5, kind: 'building', lift: 0.1 },
-      neighbour: { x: 25 + ox, y: 20, w: 6, h: 5, kind: 'building', lift: 0.1 },
-      home: { x: 33 + ox, y: 18, w: 10, h: 7, kind: 'building', lift: 0.5 },
-      reception: { x: 35 + ox, y: 11, w: 7, h: 6, kind: 'building', lift: 0.05 },
-      office: { x: 36 + ox, y: 0, w: 6, h: 8, kind: 'building', lift: 0.1 },
-      arcade: { x: 24 + ox, y: 10, w: 8, h: 7, kind: 'building', lift: 0.1 },
-      shop: { x: 36 + ox, y: 27, w: 6, h: 6, kind: 'building', lift: 0.08 },
-      depop: { x: 36 + ox, y: 27, w: 6, h: 6, kind: 'building', lift: 0.08 },
-      fountain: { x: 4 + ox, y: 52, w: 4, h: 4, kind: 'fountain', lift: 0.2 },
+      dev: { x: 10 + ox, y: 1, w: 12, h: 11, kind: 'building', lift: -1.1 },
+      lab: { x: 24 + ox, y: 1, w: 9, h: 6, kind: 'building', lift: -0.35 },
+      villa: { x: 25 + ox, y: 20, w: 6, h: 5, kind: 'building', lift: 0.25 },
+      neighbour: { x: 25 + ox, y: 20, w: 6, h: 5, kind: 'building', lift: 0.25 },
+      home: { x: 33 + ox, y: 18, w: 10, h: 7, kind: 'building', lift: 0.35 },
+      reception: { x: 35 + ox, y: 11, w: 7, h: 6, kind: 'building', lift: -0.15 },
+      office: { x: 36 + ox, y: 0, w: 6, h: 8, kind: 'building', lift: -1.1 },
+      arcade: { x: 23, y: 89, w: 8, h: 7, kind: 'building', lift: -0.95 },
+      shop: { x: 36 + ox, y: 27, w: 6, h: 6, kind: 'building', lift: 0.25 },
+      depop: { x: 36 + ox, y: 27, w: 6, h: 6, kind: 'building', lift: 0.25 },
+      fountain: { x: 4 + ox, y: 52, w: 4, h: 4, kind: 'fountain', lift: 0.15 },
       statue: { x: 16 + ox, y: 16, w: 1, h: 1, kind: 'statue', lift: 0.1 },
       twin: { x: 12 + ox, y: 22, w: 1, h: 1, kind: 'npc', lift: 0.35 },
-      kiosk: { x: 27 + ox, y: 28, w: 5, h: 4, kind: 'board', lift: 0.15 },
-      linkedin: { x: 34.5 + ox, y: 49, w: 1, h: 1, kind: 'board', lift: 0.1 },
-      resume: { x: 41.5 + ox, y: 49, w: 1, h: 1, kind: 'resume', lift: 0.1 },
-      github: { x: 34.5 + ox, y: 53.5, w: 1, h: 1, kind: 'signpost', lift: 0.1 },
-      email: { x: 41.5 + ox, y: 53.5, w: 1, h: 1, kind: 'mailbox', lift: 0.1 },
-      lookout: { x: 3 + ox, y: 43, w: 2, h: 2, kind: 'statue', lift: 0.1 },
-      arena: { x: 33 + ox, y: 35, w: 10, h: 9, kind: 'statue', lift: 0.1 },
-      berry: { x: 25 + ox, y: 35, w: 7, h: 9, kind: 'statue', lift: 0.1 },
-      contest: { x: 25 + ox, y: 48, w: 7, h: 8, kind: 'statue', lift: 0.1 },
+      kiosk: { x: 27 + ox, y: 28, w: 5, h: 4, kind: 'board', lift: 0.35 },
+      linkedin: { x: 34.5 + ox, y: 49, w: 1, h: 1, kind: 'board', lift: 0.15 },
+      resume: { x: 41.5 + ox, y: 49, w: 1, h: 1, kind: 'resume', lift: 0.15 },
+      github: { x: 34.5 + ox, y: 53.5, w: 1, h: 1, kind: 'signpost', lift: -0.25 },
+      email: { x: 41.5 + ox, y: 53.5, w: 1, h: 1, kind: 'mailbox', lift: -0.25 },
+      'social-plaza': { x: 38.0 + ox, y: 47.6, w: 1, h: 1, kind: 'board', lift: 0.25 },
+      lookout: { x: 26, y: 38, w: 5, h: 2, kind: 'statue', lift: -0.35 },
+      arena: { x: 33 + ox, y: 35, w: 10, h: 9, kind: 'statue', lift: 0.25 },
+      berry: { x: 25 + ox, y: 35, w: 7, h: 9, kind: 'statue', lift: 0.22 },
+      contest: { x: 25 + ox, y: 48, w: 7, h: 8, kind: 'statue', lift: 0.25 },
       hobby: { x: 6 + ox, y: 29, w: 3, h: 3, kind: 'board', lift: 0.25 },
       'digi-gate': { x: DIGI_GATE_PORTAL.xMin, y: DIGI_GATE_PORTAL.yMin, w: 3, h: 2, kind: 'statue', lift: 0.3 },
     };
 
+    const collapseSocialCluster = !isEditorOpen && zoomRatio < 0.88;
+    const hideMinorScenic = !isEditorOpen && zoomRatio < 0.74;
+
     const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
+    const townCandidates: WorldLabelCandidate[] = [];
+
     buttons.forEach((btn) => {
       const id = btn.getAttribute('data-id');
       if (!id) return;
@@ -883,6 +1028,23 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
         return;
       }
       if (!labelDefs[id]) return;
+
+      // Zoom-aware smart cluster switching for Bistro Social Pedestals & Minor Sub-POIs!
+      if (id === 'social-plaza' && !collapseSocialCluster) {
+        btn.style.visibility = 'hidden';
+        btn.style.display = 'none';
+        return;
+      }
+      if (SOCIAL_PEDESTAL_IDS.has(id) && collapseSocialCluster) {
+        btn.style.visibility = 'hidden';
+        btn.style.display = 'none';
+        return;
+      }
+      if (MINOR_SCENIC_IDS.has(id) && hideMinorScenic) {
+        btn.style.visibility = 'hidden';
+        btn.style.display = 'none';
+        return;
+      }
 
       const obj = { ...labelDefs[id] };
 
@@ -921,7 +1083,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
       btn.style.display = '';
 
-      // 2. Compute dynamic world coordinates (centered horizontally and anchored above roof)
+      // 2. Compute dynamic world coordinates (centered horizontally and anchored cleanly)
       let worldX: number;
       let worldY: number;
 
@@ -956,15 +1118,18 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
         cssY -= 2;
       }
 
-      // Clamping to ensure top-edge badges (e.g. Dev Center) are never cut off by viewport
-      if (cssY < 24) cssY = 24;
-
-      const visible = cssX > -60 && cssX < rect.width + 60 && cssY > -40 && cssY < rect.height + 40;
-      btn.style.left = `${Math.round(cssX)}px`;
-      btn.style.top = `${Math.round(cssY)}px`;
-      btn.style.transform = '';
-      btn.style.visibility = visible ? 'visible' : 'hidden';
+      const priority = LABEL_PRIORITY[id] ?? 70;
+      townCandidates.push({
+        btn,
+        id,
+        rawCssX: cssX,
+        rawCssY: cssY,
+        priority,
+        essential: priority >= 85,
+      });
     });
+
+    placeWorldLabelsSmart(townCandidates, rect, labelScale, isEditorOpen);
 
     // Update Floating Transform Action Bubble position in editor mode
     updateTransformBubble(engine, dpr, rect);
@@ -1004,10 +1169,10 @@ function updateTransformBubble(engine: TownEngine, dpr: number, rect: DOMRect): 
         if (badgeEl) {
           const orient = selected.orientation || 'N';
           const orientLabels: Record<'N' | 'E' | 'S' | 'W', string> = {
-            W: '⬅️ Hadap Kiri',
-            E: '➡️ Hadap Kanan',
-            S: '⬇️ Hadap Depan',
-            N: '⬆️ Hadap Belakang',
+            W: '⬅️ Face Left',
+            E: '➡️ Face Right',
+            S: '⬇️ Face Front',
+            N: '⬆️ Face Back',
           };
           badgeEl.textContent = orientLabels[orient as 'N' | 'E' | 'S' | 'W'] || orient;
         }

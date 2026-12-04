@@ -1,3508 +1,1388 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
-import WhereTo from '../components/WhereTo.astro';
-import { profile } from '../lib/profile';
-
-const eeveelutions = [
-  {
-    id: 'vaporeon',
-    name: 'Vaporeon',
-    title: 'Fluid Full-Stack & Cloud Streams',
-    type: 'WATER · FULL-STACK',
-    stone: 'Water Stone',
-    stoneIcon: '💧',
-    icon: '💧',
-    accent: '#38bdf8',
-    bg: 'rgba(56, 189, 248, 0.14)',
-    border: 'rgba(56, 189, 248, 0.45)',
-    stack: ['Laravel 12', 'React / Next.js', 'Astro 7', 'Tailwind CSS', 'PostgreSQL', 'Docker'],
-    quote: 'Adapts seamlessly to any screen or cloud container — flowing from responsive UI components to resilient REST & WebSocket APIs.',
-    project: 'FoodLink Cloud Platform & PT. Javan Cipta Solusi Enterprise Apps',
-    statA: 'UI Responsiveness: 99.8%',
-    statB: 'API Latency: < 45ms',
-  },
-  {
-    id: 'jolteon',
-    name: 'Jolteon',
-    title: 'High-Voltage Edge AI & 75 FPS Vision',
-    type: 'ELECTRIC · COMPUTER VISION',
-    stone: 'Thunder Stone',
-    stoneIcon: '⚡',
-    icon: '⚡',
-    accent: '#facc15',
-    bg: 'rgba(250, 204, 21, 0.14)',
-    border: 'rgba(250, 204, 21, 0.45)',
-    stack: ['YOLOv8 / YOLOv11', 'PyTorch', 'OpenCV', 'TensorRT', 'CUDA 12', 'FastAPI'],
-    quote: 'Strikes with sub-2ms inference speed! Built for real-time aerial object detection, OMR sheet grading, and zero-lag visual pipelines.',
-    project: 'AeroScan UAV Detection & Automated OMR Exam Grader',
-    statA: 'Inference Speed: 1.8ms',
-    statB: 'Throughput: 75+ FPS',
-  },
-  {
-    id: 'flareon',
-    name: 'Flareon',
-    title: 'Rapid Prototyping & Hackathon Igniter',
-    type: 'FIRE · PRODUCT VELOCITY',
-    stone: 'Fire Stone',
-    stoneIcon: '🔥',
-    icon: '🔥',
-    accent: '#fb923c',
-    bg: 'rgba(251, 146, 60, 0.14)',
-    border: 'rgba(251, 146, 60, 0.45)',
-    stack: ['Rapid MVP', 'System Architecture', 'Git Workflow', 'Docker Compose', 'REST API', 'Redis'],
-    quote: 'Turns raw ideas into award-winning prototypes under tight hackathon deadlines while keeping the team energized and aligned.',
-    project: 'IDEA FEST 3 National Bronze Medalist Innovation Build',
-    statA: 'Build Sprint: 48 Hours',
-    statB: 'National Bronze 🥉',
-  },
-  {
-    id: 'espeon',
-    name: 'Espeon',
-    title: 'Predictive ML & NLP Intelligence',
-    type: 'PSYCHIC · DATA SCIENCE',
-    stone: 'Sun Shard',
-    stoneIcon: '🔮',
-    icon: '🔮',
-    accent: '#c084fc',
-    bg: 'rgba(192, 132, 252, 0.14)',
-    border: 'rgba(192, 132, 252, 0.45)',
-    stack: ['Scikit-Learn', 'NLP / TF-IDF', 'Pandas', 'Python 3.12', 'RAG / LLM', 'PostGIS'],
-    quote: 'Foresees patterns in noisy datasets and filters out spam, anomalies, and bottlenecks with high-precision classification models.',
-    project: 'Indonesian SMS/Email Spam Classifier & Digital Twin AI',
-    statA: 'Classifier Acc: 98.4%',
-    statB: 'F1-Score: 0.97',
-  },
-  {
-    id: 'umbreon',
-    name: 'Umbreon',
-    title: 'Zero-Trust CyberSec & Night Ops',
-    type: 'DARK · NETWORK SECURITY',
-    stone: 'Moon Shard',
-    stoneIcon: '🌙',
-    icon: '🌙',
-    accent: '#fbbf24',
-    bg: 'rgba(251, 191, 36, 0.12)',
-    border: 'rgba(251, 191, 36, 0.45)',
-    stack: ['Huawei HCIA-Security V4.0', 'Firewall ACLs', 'IPSec VPN', 'NAT / DMZ', 'Linux Hardening'],
-    quote: 'Guards the perimeter through late-night deployments with encrypted tunnels, strict firewall policies, and defensive architecture.',
-    project: 'Huawei HCIA-Security V4.0 Certified Network Defense',
-    statA: 'Certification: HCIA V4.0',
-    statB: 'Security Audit: 100%',
-  },
-  {
-    id: 'leafeon',
-    name: 'Leafeon',
-    title: 'Embedded IoT & Sustainable Robotics',
-    type: 'GRASS · ROBOTICS & IOT',
-    stone: 'Leaf Stone',
-    stoneIcon: '🍃',
-    icon: '🍃',
-    accent: '#4ade80',
-    bg: 'rgba(74, 222, 128, 0.14)',
-    border: 'rgba(74, 222, 128, 0.45)',
-    stack: ['ESP32 / Arduino', 'C / C++', 'PWM Kinematics', 'Sensors Fusion', 'MQTT / WebSockets', 'ROS'],
-    quote: 'Bridges digital code with the physical world — orchestrating microcontrollers, sensor fusion, and robotic actuators in harmony.',
-    project: 'ITENAS Robotics Lab Coordinator & ESP32 RC Tank Telemetry',
-    statA: 'Loop Rate: 200 Hz',
-    statB: 'Telemetry: 20 Hz MQTT',
-  },
-];
-
-const teaBlends = [
-  {
-    id: 'tea-oolong',
-    name: 'Hearthside Jasmine Oolong',
-    icon: '🍵',
-    flavor: 'Floral, sweet roasted aroma with calming mountain jasmine.',
-    buff: '+50% Movement Speed in Town (30s) & +10 Friendship',
-    color: '#f97316',
-    sparkle: '🍵 SPEED BOOST!',
-  },
-  {
-    id: 'tea-sakura',
-    name: 'Sakura Petal White Tea',
-    icon: '🌸',
-    flavor: 'Delicate blossom infusion with hints of wild honey.',
-    buff: '+20 Friendship & Serene Developer Focus',
-    color: '#f472b6',
-    sparkle: '🌸 BLOSSOM SERENITY!',
-  },
-  {
-    id: 'tea-coldbrew',
-    name: 'Bandung Java Dark Roast',
-    icon: '☕',
-    flavor: 'Deep single-origin dark cocoa notes with zero acidity.',
-    buff: '+15 PR Review Streak Multiplier & Zero Runtime Bugs',
-    color: '#facc15',
-    sparkle: '⚡ HIGH VELOCITY!',
-  },
-  {
-    id: 'tea-lumberry',
-    name: 'Lum Berry Mint Cooler',
-    icon: '🍃',
-    flavor: 'Invigorating alpine spearmint infused with wild berry antioxidants.',
-    buff: 'Instantly Cleanses Syntax Fatigue & Tech Debt',
-    color: '#4ade80',
-    sparkle: '🍃 STATUS RESTORED!',
-  },
-];
-
-const mentorshipModules = [
-  {
-    id: 'lab-oop',
-    semester: 'Role 01 · 3rd Sem',
-    course: 'Object-Oriented Programming (Java)',
-    category: 'Software',
-    icon: '☕',
-    students: '35+ Students',
-    focus: 'Encapsulation, Polymorphism, SOLID Design Patterns & Swing/JavaFX Architecture',
-    highlight: 'Guided students from basic classes to full MVC desktop applications with live debugging sessions.',
-    snippet: '// SOLID Open-Closed Pattern\npublic interface SensorDriver {\n  double readTelemetry();\n}\npublic class UltrasonicDriver implements SensorDriver { ... }',
-    capstone: 'Desktop Student Management & Autonomous Lab Inventory System',
-  },
-  {
-    id: 'lab-robotics',
-    semester: 'Role 02 · Coordinator',
-    course: 'Robotics & Embedded Systems Lab (Coordinator)',
-    category: 'Robotics',
-    icon: '🤖',
-    students: '40+ Students',
-    focus: 'ESP32/Arduino Firmware, Motor Kinematics, PID Control & Sensor Fusion',
-    highlight: 'Coordinated lab assistants, designed hands-on hardware practicums, and maintained robotic testbenches.',
-    snippet: '// PID PWM Motor Velocity Control\ndouble error = targetRpm - currentRpm;\nintegral += error * dt;\ndouble pwm = kp * error + ki * integral;',
-    capstone: '4-Wheel Drive Autonomous Maze Solver & Telemetric Rover',
-  },
-  {
-    id: 'lab-network',
-    semester: 'Role 03 · 5th Sem',
-    course: 'Computer Networks & Security Practicum',
-    category: 'Security',
-    icon: '🖧',
-    students: '35+ Students',
-    focus: 'VLAN Routing, OSPF, Subnetting, Firewall ACLs & Packet Analysis',
-    highlight: 'Backed by Huawei HCIA-Security V4.0 certification to mentor real-world enterprise network troubleshooting.',
-    snippet: '# Firewall ACL & IPSec VPN Inspection\naccess-list 101 permit tcp 192.168.10.0 0.0.0.255 any eq 443\ncrypto ipsec transform-set HCIA-SET esp-aes esp-sha-hmac',
-    capstone: 'Multi-Branch Enterprise Topology with Encrypted Site-to-Site VPN',
-  },
-  {
-    id: 'lab-database',
-    semester: 'Role 04 · 4th Sem',
-    course: 'Database Systems & SQL Optimization',
-    category: 'Database',
-    icon: '🗄️',
-    students: '35+ Students',
-    focus: 'ERD Normalization (3NF), Complex Joins, Indexing & Transaction Integrity',
-    highlight: 'Helped student teams architect normalized relational schemas and B-Tree indexes for capstone web apps.',
-    snippet: '-- Indexing & Query Execution Plan\nEXPLAIN ANALYZE\nSELECT u.name, COUNT(o.id) \nFROM users u JOIN orders o ON u.id = o.user_id\nWHERE o.created_at >= NOW() - INTERVAL \'30 days\' GROUP BY u.name;',
-    capstone: 'Distributed Healthcare Scheduling Schema with PostGIS geospatial queries',
-  },
-  {
-    id: 'lab-iot',
-    semester: 'Role 05 · 6th Sem',
-    course: 'Internet of Things (IoT) & Telemetry',
-    category: 'Robotics',
-    icon: '📡',
-    students: '30+ Students',
-    focus: 'MQTT Brokers, Real-Time Dashboards, Edge Sensors & Cloud Webhooks',
-    highlight: 'Mentored end-to-end IoT prototypes connecting physical sensor microcontrollers to live web visualizations.',
-    snippet: '// Asynchronous MQTT Publishing\nclient.publish("nodes/greenhouse/soil", \n  String(soilMoisturePercent).c_str(), true);\nSerial.println("Telemetry dispatched via TLS");',
-    capstone: 'Smart Greenhouse Microclimate Controller with Web Dashboard',
-  },
-  {
-    id: 'lab-algo',
-    semester: 'Role 06 · 2nd Sem',
-    course: 'Algorithms & Fundamental Programming',
-    category: 'Software',
-    icon: '🧩',
-    students: '40+ Students',
-    focus: 'Data Structures, Time Complexity, Recursion & Clean Code Habits',
-    highlight: 'Built a welcoming, beginner-friendly environment where first-year coders gained confidence.',
-    snippet: '// Binary Search O(log N) in C++\nint binarySearch(const vector<int>& arr, int target) {\n  int lo = 0, hi = arr.size() - 1;\n  while (lo <= hi) { int mid = lo + (hi - lo) / 2; ... }\n}',
-    capstone: 'Interactive Pathfinding Visualizer (Dijkstra / A*) in C++',
-  },
-];
-
-const coopChronicles = [
-  {
-    title: 'PT. Javan Cipta Solusi — Software Engineering Co-Op',
-    badge: 'ENTERPRISE SPRINT',
-    role: 'Full-Stack Developer Intern',
-    icon: '🏢',
-    summary: 'Collaborated in daily agile standups, pair-programmed on enterprise Laravel & modern web modules, and shipped clean, peer-reviewed pull requests.',
-    tags: ['Agile Scrum', 'Pair Programming', 'Git PR Reviews', 'Full-Stack Web'],
-    propId: 'coop-table',
-  },
-  {
-    title: 'IDEA FEST 3 National Competition — Bronze Medal Squad',
-    badge: 'NATIONAL BRONZE 🥉',
-    role: 'Lead AI & System Integrator',
-    icon: '🏆',
-    summary: 'Teamed up across disciplines to build an applied innovation prototype under intense competition deadlines, earning National Bronze recognition.',
-    tags: ['Cross-Functional Team', 'Rapid Prototyping', 'Pitching', 'Edge AI'],
-    propId: 'neighbour-maya',
-  },
-  {
-    title: 'ITENAS Informatics — 6× Laboratory Assistant Guild',
-    badge: '3.49 / 4.00 GPA',
-    role: 'Lab Coordinator & Peer Mentor',
-    icon: '🎓',
-    summary: 'Mentored 180+ fellow informatics students across 6 laboratory courses while maintaining a 3.49/4.00 GPA at Institut Teknologi Nasional Bandung.',
-    tags: ['Technical Mentorship', 'Curriculum Design', 'Code Review', 'Leadership'],
-    propId: 'mentorship-shelf',
-  },
-];
-
-const pairProjects = [
-  {
-    id: 'pair-edge-ai',
-    title: 'AeroScan Edge AI Pipeline',
-    tag: 'COMPUTER VISION',
-    icon: '🦅',
-    partner: 'Maya & Zulfan',
-    tech: 'YOLOv11 · TensorRT · PyTorch',
-    desc: 'Simulate pair-programming on model quantization and real-time CUDA stream buffers.',
-    output: '[1/4] Loading FP32 TensorRT engine...\n[2/4] Calibrating FP16 quantization matrix...\n[3/4] Warming up inference pipeline on Jetson...\n[4/4] SUCCESS: Latency 1.8ms | Throughput 76.4 FPS (Zero Regressions)',
-  },
-  {
-    id: 'pair-web-event',
-    title: 'Event-Driven Microservices',
-    tag: 'BACKEND ARCHITECTURE',
-    icon: '🌐',
-    partner: 'Maya & Zulfan',
-    tech: 'Laravel 12 · Kafka · PostGIS',
-    desc: 'Pair on decoupled queue workers with idempotent message handlers and PostGIS indices.',
-    output: '[1/4] Establishing Kafka broker connection...\n[2/4] Registering PostGIS spatial boundary polygons...\n[3/4] Dispatching 25,000 asynchronous sensor events...\n[4/4] SUCCESS: 100% messages processed | Latency p99 < 12ms',
-  },
-  {
-    id: 'pair-robotics',
-    title: 'ESP32 Tank Telemetry Node',
-    tag: 'EMBEDDED ROBOTICS',
-    icon: '🤖',
-    partner: 'Maya & Zulfan',
-    tech: 'ESP32 · C++ · MQTT · FreeRTOS',
-    desc: 'Pair on multi-threaded FreeRTOS tasks to prevent Wi-Fi telemetry starvation.',
-    output: '[1/4] Initializing FreeRTOS dual-core tasks...\n[2/4] Attaching PWM timer interrupts to motor driver...\n[3/4] Streaming ultrasonic distance telemetry via TLS...\n[4/4] SUCCESS: Watchdog calm | 20 Hz stable stream',
-  },
-];
+import { MOVES_DB } from '../game/pokemonRpgData';
+import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
 ---
 
 <TownLayout
-  title={`Neighbour's House — Fellow Dev Cottage & Guild | ${profile.person.name}`}
-  description="Step inside Neighbour Maya's cozy developer cottage! Greet Eevee, match your Eeveelution tech vibe, play PR Review Ping-Pong, explore Zulfan's 6x Lab Mentorship chronicles, and sign the Neighbour Guestbook."
   place="neighbour"
+  title="Rival Maya & Pokémon Day Care · Mystery Eggs, Sparring, Care & Rater — Zulfan's Town"
+  description="Nintendo DS-style Pokémon Day Care & Rival Maya's Cottage: incubate 6 Mystery Egg species, warm eggs by the hearth, spar Friendly/Master tiers with Maya, groom partners, trade for Shiny Eevee 'Vee', and check Bond Evolution!"
 >
-  <div class="neighbour-page">
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- 1. COZY COTTAGE HERO & LIVE FRIENDSHIP LEVEL HUD            -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <section class="cottage-hero">
-      <div class="cottage-hero__glow" aria-hidden="true"></div>
-      <div class="cottage-hero__top">
-        <div class="cottage-hero__badge-row">
-          <span class="cottage-pill cottage-pill--warm">🏡 NEIGHBOUR'S COTTAGE · PLOT #25</span>
-          <span class="cottage-pill cottage-pill--eevee">🦊 EEVEE &amp; MAYA'S DEV GUILD</span>
-          <span class="cottage-pill cottage-pill--rank" id="hud-friendship-rank">🎖️ RANK: PAIR-PROGRAMMING DUO</span>
-        </div>
-        <div class="cottage-hero__profile-row">
-          <div class="cottage-hero__avatar-frame" title="Neighbour Maya (Dawn) · Fellow Developer">
-            <img
-              src="/assets/maya.png"
-              alt="Neighbour Maya (Dawn)"
-              class="cottage-hero__avatar-sprite"
-              width="68"
-              height="96"
-            />
-          </div>
-          <div class="cottage-hero__text-col">
-            <h1 id="panel-title" class="cottage-hero__title">
-              Neighbour's House &amp; Fellow Dev Guild
-            </h1>
-            <p class="cottage-hero__subtitle">
-              Selamat datang di pondok hangat tetangga sebelah! Di sini <strong>Neighbour Maya</strong> dan <strong>Eevee</strong> berkumpul bersama <strong>{profile.person.name}</strong> untuk <em>pair-programming</em>, menyeduh teh herbal di depan perapian, melatih ketangkasan <em>code review</em>, dan merayakan kolaborasi komunitas developer.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Cottage Telemetry & Friendship Bar -->
-      <div class="cottage-stats-grid">
-        <div class="cottage-stat-card" id="card-stat-friendship">
-          <div class="cottage-stat-card__head">
-            <span class="cottage-stat-card__icon">❤️</span>
-            <span class="cottage-stat-card__label">FRIENDSHIP BOND</span>
-          </div>
-          <div class="cottage-stat-card__val" id="hud-friendship-val">88 / 100</div>
-          <div class="cottage-progress">
-            <div class="cottage-progress__fill" id="hud-friendship-bar" style="width: 88%"></div>
-          </div>
-          <span class="cottage-stat-card__sub" id="hud-friendship-sub">Tier 4 · Collaborative Ally</span>
-        </div>
-
-        <div class="cottage-stat-card" id="card-stat-vibe">
-          <div class="cottage-stat-card__head">
-            <span class="cottage-stat-card__icon">🦊</span>
-            <span class="cottage-stat-card__label">ACTIVE VIBE</span>
-          </div>
-          <div class="cottage-stat-card__val" id="hud-vibe-val">Vaporeon 💧</div>
-          <span class="cottage-stat-card__sub" id="hud-vibe-sub">Full-Stack &amp; Cloud</span>
-        </div>
-
-        <div class="cottage-stat-card" id="card-stat-pr">
-          <div class="cottage-stat-card__head">
-            <span class="cottage-stat-card__icon">🎮</span>
-            <span class="cottage-stat-card__label">PR RALLY SCORE</span>
-          </div>
-          <div class="cottage-stat-card__val" id="hud-pr-score">0 Merged</div>
-          <span class="cottage-stat-card__sub" id="hud-pr-sub">Zero Runtime Bugs</span>
-        </div>
-
-        <div class="cottage-stat-card" id="card-stat-notes">
-          <div class="cottage-stat-card__head">
-            <span class="cottage-stat-card__icon">📌</span>
-            <span class="cottage-stat-card__label">CORKBOARD NOTES</span>
-          </div>
-          <div class="cottage-stat-card__val" id="hud-notes-count">4 Pinned</div>
-          <span class="cottage-stat-card__sub">Peer Endorsements</span>
-        </div>
-      </div>
-
-      <!-- Quick 2D Room Navigation & Tea Action -->
-      <div class="cottage-nav-strip">
-        <span class="cottage-nav-strip__label">🚶 WALK IN 2D COTTAGE:</span>
-        <div class="cottage-nav-strip__btns">
-          <button type="button" class="cottage-chip-btn" data-walk-prop="neighbour-maya">
-            👋 Maya
-          </button>
-          <button type="button" class="cottage-chip-btn" data-walk-prop="eevee-companion">
-            🦊 Eevee
-          </button>
-          <button type="button" class="cottage-chip-btn" data-walk-prop="fireplace-hearth">
-            🍵 Hearth Tea
-          </button>
-          <button type="button" class="cottage-chip-btn" data-walk-prop="coop-table">
-            🤝 Co-Op Desk
-          </button>
-          <button type="button" class="cottage-chip-btn" data-walk-prop="retro-console">
-            🎮 PR Ping-Pong
-          </button>
-          <button type="button" class="cottage-chip-btn" data-walk-prop="mentorship-shelf">
-            📚 6× Lab Shelf
-          </button>
-          <button type="button" class="cottage-chip-btn" data-walk-prop="guestbook-board">
-            📌 Corkboard
-          </button>
-        </div>
-      </div>
-
-      <!-- Mart-Style Hotkeys Reference Strip -->
-      <div class="cottage-hotkeys-strip">
-        <span class="cottage-hotkeys-label">⌨️ COTTAGE HOTKEYS:</span>
-        <div class="cottage-hotkeys-keys">
-          <span><kbd class="kbd">1–6</kbd> Eeveelutions</span>
-          <span>•</span>
-          <span><kbd class="kbd">Space</kbd> Pet Eevee</span>
-          <span>•</span>
-          <span><kbd class="kbd">T</kbd> Brew Tea</span>
-          <span>•</span>
-          <span><kbd class="kbd">P</kbd> PR Review</span>
-          <span>•</span>
-          <span><kbd class="kbd">G</kbd> Guestbook</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- 2. FIRESIDE TEA CEREMONY & PRODUCTIVITY HERBAL BREWS        -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <section id="tea-ceremony-section" class="cottage-section">
-      <div class="cottage-section__header">
+  <div class="pkm-ds pkm-ds--green pb-6" id="daycare-root">
+    <!-- ═══════════════ 1. MEADOW-GREEN POKÉMON DAY CARE DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--green">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="22" height="22" data-item-icon="mystery_egg"></canvas>
+        </span>
         <div>
-          <span class="cottage-eyebrow">🍵 FIRESIDE OOLONG &amp; HERBAL BREW</span>
-          <h2 class="cottage-section__title">Hearthside Tea Ceremony &amp; Stamina Buffs</h2>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Pokémon Day Care</h1>
+          <span class="pkm-header__sub">EGGS · RIVAL MAYA · CARE · RATER</span>
         </div>
-        <button type="button" class="cottage-locate-btn" data-walk-prop="fireplace-hearth">
-          📍 Walk to Fireplace Hearth
+      </div>
+
+      <div class="pkm-header__stats">
+        <button type="button" id="dc-rank-chip" class="pkm-stat-chip" style="cursor:pointer;" title="View Day Care Rank progress">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="dc-rank-stat">NEW NEIGHBOR</span>
         </button>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">EGGS</span>
+          <span id="dc-egg-stat">0/3</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">TRADE</span>
+          <span id="dc-trade-stat">OPEN</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="dc-wallet-stat">₽650</span>
+        </span>
       </div>
+    </header>
 
-      <p class="cottage-section__lead">
-        Di samping perapian bata yang hangat, Maya dan Zulfan selalu menyeduh teh segar untuk mengisi ulang energi para developer dan trainer. Pilih seduhan favorit Anda untuk mendapatkan <em>speed boost</em> di kanvas 2D kota:
-      </p>
-
-      <div class="tea-cards-grid">
-        {teaBlends.map((tea) => (
-          <article class="tea-card" data-tea-id={tea.id} style={`--tea-accent: ${tea.color};`}>
-            <div class="tea-card__top">
-              <span class="tea-card__icon">{tea.icon}</span>
-              <span class="tea-card__badge">FRESH BREW</span>
-            </div>
-            <h3 class="tea-card__name">{tea.name}</h3>
-            <p class="tea-card__flavor">{tea.flavor}</p>
-            <div class="tea-card__buff">
-              <strong>✨ Buff Effect:</strong> {tea.buff}
-            </div>
-            <button
-              type="button"
-              class="tea-brew-btn"
-              data-brew-id={tea.id}
-              data-brew-name={tea.name}
-              data-brew-color={tea.color}
-              data-brew-sparkle={tea.sparkle}
-            >
-              🍵 Seduh Secangkir (+10 ❤️)
-            </button>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- 3. EEVEE MASCOT & EVOLUTION STONE TECH VIBE CEREMONY        -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <section id="eevee-vibe-section" class="cottage-section">
-      <div class="cottage-section__header">
-        <div>
-          <span class="cottage-eyebrow">🦊 COTTAGE MASCOT &amp; ADAPTIVE STACK</span>
-          <h2 class="cottage-section__title">Eevee Companion &amp; Evolution Stone Matcher</h2>
-        </div>
-        <button type="button" class="cottage-locate-btn" data-walk-prop="eevee-companion">
-          📍 Walk to Eevee
+    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Day Care Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-dc-tab="eggs" aria-selected="true">
+          <span>◎</span><span>Eggs</span>
         </button>
-      </div>
-
-      <!-- Interactive Eevee Petting & Care Bar -->
-      <div class="eevee-care-banner">
-        <div class="eevee-care-banner__avatar">
-          <span class="eevee-avatar-emoji" id="eevee-stage-emoji">🦊</span>
-          <span class="eevee-heart-badge" id="eevee-heart-pop">💖</span>
-        </div>
-        <div class="eevee-care-banner__info">
-          <div class="eevee-care-banner__title-row">
-            <h3 id="eevee-status-title">Eevee is wagging its fluffy tail by the hearth!</h3>
-            <span class="eevee-mood-pill" id="eevee-mood-pill">Mood: Super Happy ✨</span>
-          </div>
-          <p id="eevee-status-dialogue" class="eevee-care-banner__desc">
-            "Eev-vee! 🦊✨" Seperti Eevee yang memiliki DNA adaptif untuk berevolusi sesuai kebutuhan tim, Zulfan mengadaptasi keahlian Full-Stack, Edge AI, CyberSec, hingga IoT sesuai kebutuhan proyek Anda.
-          </p>
-          <div class="eevee-care-actions">
-            <button type="button" class="eevee-action-btn" id="btn-pet-eevee">
-              🤚 Pet Eevee (+15 ❤️)
-            </button>
-            <button type="button" class="eevee-action-btn" id="btn-feed-pokepuff">
-              🧁 Give Berry Puff (+20 ❤️)
-            </button>
-            <button type="button" class="eevee-action-btn" id="btn-play-eevee">
-              🧶 Toss Yarn Ball (+15 ❤️)
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Evolution Stone Bag (Interactive Evolution Ceremony) -->
-      <div class="evolution-stone-shelf">
-        <div class="evolution-stone-shelf__head">
-          <span class="evolution-stone-shelf__icon">💎</span>
-          <div>
-            <h4 class="evolution-stone-shelf__title">Evolution Stone Bag — Resonance Ceremony</h4>
-            <p class="evolution-stone-shelf__sub">Klik salah satu batu evolusi untuk menyelaraskan gaya rekayasa perangkat lunak Zulfan!</p>
-          </div>
-        </div>
-        <div class="evolution-stones-row">
-          {eeveelutions.map((evo) => (
-            <button
-              type="button"
-              class="evolution-stone-btn"
-              data-stone-evo={evo.id}
-              data-stone-name={evo.stone}
-              data-stone-color={evo.accent}
-              title={`Use ${evo.stone} to harmonize with ${evo.name}`}
-            >
-              <span class="evolution-stone-icon">{evo.stoneIcon}</span>
-              <span class="evolution-stone-label">{evo.stone}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <!-- 6 Eeveelution Selector Grid -->
-      <div class="eeveelution-grid" role="tablist" aria-label="Eeveelution Tech Vibes">
-        {eeveelutions.map((evo, idx) => (
-          <button
-            type="button"
-            class={`eeveelution-card ${idx === 0 ? 'is-active' : ''}`}
-            data-evo-id={evo.id}
-            data-evo-name={evo.name}
-            data-evo-title={evo.title}
-            data-evo-type={evo.type}
-            data-evo-icon={evo.icon}
-            data-evo-accent={evo.accent}
-            data-evo-quote={evo.quote}
-            data-evo-project={evo.project}
-            data-evo-stata={evo.statA}
-            data-evo-statb={evo.statB}
-            data-evo-stack={evo.stack.join(',')}
-            style={`--evo-accent: ${evo.accent}; --evo-bg: ${evo.bg}; --evo-border: ${evo.border};`}
-          >
-            <div class="eeveelution-card__top">
-              <span class="eeveelution-card__icon">{evo.icon}</span>
-              <span class="eeveelution-card__type">{evo.type}</span>
-            </div>
-            <h3 class="eeveelution-card__name">{evo.name}</h3>
-            <p class="eeveelution-card__title">{evo.title}</p>
-            <div class="eeveelution-card__tags">
-              {evo.stack.slice(0, 3).map((t) => (
-                <span class="eeveelution-tag">{t}</span>
-              ))}
-            </div>
-          </button>
-        ))}
-      </div>
-
-      <!-- Active Eeveelution Spotlight Box -->
-      <div class="eeveelution-spotlight" id="eeveelution-spotlight">
-        <div class="eeveelution-spotlight__header">
-          <span class="eeveelution-spotlight__icon" id="spotlight-icon">💧</span>
-          <div>
-            <span class="eeveelution-spotlight__badge" id="spotlight-type">WATER · FULL-STACK</span>
-            <h3 class="eeveelution-spotlight__title" id="spotlight-title">
-              Vaporeon — Fluid Full-Stack &amp; Cloud Streams
-            </h3>
-          </div>
-        </div>
-        <p class="eeveelution-spotlight__quote" id="spotlight-quote">
-          {eeveelutions[0].quote}
-        </p>
-        <div class="eeveelution-spotlight__stats-row">
-          <div class="spotlight-metric">
-            <span class="spotlight-metric__label">BENCHMARK A</span>
-            <strong class="spotlight-metric__val" id="spotlight-stata">{eeveelutions[0].statA}</strong>
-          </div>
-          <div class="spotlight-metric">
-            <span class="spotlight-metric__label">BENCHMARK B</span>
-            <strong class="spotlight-metric__val" id="spotlight-statb">{eeveelutions[0].statB}</strong>
-          </div>
-        </div>
-        <div class="eeveelution-spotlight__meta">
-          <div class="eeveelution-spotlight__stack" id="spotlight-stack">
-            {eeveelutions[0].stack.map((item) => (
-              <span class="spotlight-pill">{item}</span>
-            ))}
-          </div>
-          <div class="eeveelution-spotlight__project">
-            <strong>Verified Track Record:</strong>{' '}
-            <span id="spotlight-project">{eeveelutions[0].project}</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- 4. PAIR-PROGRAMMING SANDBOX & LIVE CO-OP TERMINAL           -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <section id="coop-sandbox-section" class="cottage-section">
-      <div class="cottage-section__header">
-        <div>
-          <span class="cottage-eyebrow">💻 CO-OP PAIR-PROGRAMMING SANDBOX</span>
-          <h2 class="cottage-section__title">Live Pair-Programming Sprint with Maya</h2>
-        </div>
-        <button type="button" class="cottage-locate-btn" data-walk-prop="coop-table">
-          📍 Walk to Co-Op Desk
+        <button type="button" role="tab" class="pkm-tab" data-dc-tab="rival" aria-selected="false">
+          <span>⚔</span><span>Spar</span>
         </button>
-      </div>
-
-      <div class="pair-sandbox">
-        <div class="pair-sandbox__toolbar">
-          <span class="pair-sandbox__tag">PAIR SPRINT TARGET:</span>
-          <div class="pair-sandbox__selector" role="tablist">
-            {pairProjects.map((p, idx) => (
-              <button
-                type="button"
-                class={`pair-tab-btn ${idx === 0 ? 'is-active' : ''}`}
-                data-pair-id={p.id}
-                data-pair-title={p.title}
-                data-pair-tech={p.tech}
-                data-pair-output={p.output}
-                data-pair-desc={p.desc}
-              >
-                <span>{p.icon}</span>
-                <span>{p.title}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div class="pair-sandbox__body">
-          <div class="pair-sandbox__meta">
-            <div class="pair-meta-row">
-              <span class="pair-meta-label">Duo Team:</span>
-              <strong class="pair-meta-val">Maya (@maya-dev) &amp; Zulfan (@zulfan-dev) 🤝</strong>
-            </div>
-            <div class="pair-meta-row">
-              <span class="pair-meta-label">Tech Stack:</span>
-              <span class="pair-meta-val font-mono" id="pair-active-tech">{pairProjects[0].tech}</span>
-            </div>
-            <p class="pair-sandbox__desc" id="pair-active-desc">{pairProjects[0].desc}</p>
-          </div>
-
-          <!-- Simulated Interactive Code Terminal Output -->
-          <div class="pair-terminal">
-            <div class="pair-terminal__bar">
-              <span class="pair-term-dot pair-term-dot--red"></span>
-              <span class="pair-term-dot pair-term-dot--yellow"></span>
-              <span class="pair-term-dot pair-term-dot--green"></span>
-              <span class="pair-term-title" id="pair-term-title">terminal: pair-sprint-worker.log</span>
-            </div>
-            <pre class="pair-terminal__pre" id="pair-terminal-pre"><code>{pairProjects[0].output}</code></pre>
-          </div>
-
-          <div class="pair-sandbox__action-row">
-            <button type="button" class="pair-run-btn" id="btn-run-pair-sprint">
-              ⚡ Execute Pair Sprint with Maya (+25 ❤️)
-            </button>
-            <span class="pair-status-indicator" id="pair-status-msg">Ready to compile with zero regressions.</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- 5. RETRO CRT PR REVIEW PING-PONG CHALLENGE (8 CHALLENGES)  -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <section id="ping-pong-game-section" class="cottage-section">
-      <div class="cottage-section__header">
-        <div>
-          <span class="cottage-eyebrow">🎮 RETRO CRT CO-OP MINI-GAME</span>
-          <h2 class="cottage-section__title">PR Review Ping-Pong Challenge (8 Real Scenarios)</h2>
-        </div>
-        <button type="button" class="cottage-locate-btn" data-walk-prop="retro-console">
-          📍 Walk to Retro Console
+        <button type="button" role="tab" class="pkm-tab" data-dc-tab="care" aria-selected="false">
+          <span>🍵</span><span>Care</span>
         </button>
-      </div>
-
-      <div class="pr-game-box">
-        <div class="pr-game-box__hud">
-          <div class="pr-game-stat">
-            <span class="pr-game-stat__label">ROUND</span>
-            <strong id="pr-round-num">1 / 8</strong>
-          </div>
-          <div class="pr-game-stat">
-            <span class="pr-game-stat__label">STREAK</span>
-            <strong id="pr-streak-num">0 🔥</strong>
-          </div>
-          <div class="pr-game-stat">
-            <span class="pr-game-stat__label">SCORE</span>
-            <strong id="pr-score-num">0 PTS</strong>
-          </div>
-          <div class="pr-game-stat">
-            <span class="pr-game-stat__label">REVIEWER TIER</span>
-            <strong id="pr-tier-badge" class="pr-tier-badge">Junior Reviewer 🏅</strong>
-          </div>
-          <button type="button" class="pr-game-reset-btn" id="btn-pr-restart">
-            🔄 Restart Sprint
-          </button>
-        </div>
-
-        <div class="pr-crt-screen" id="pr-crt-screen">
-          <div class="pr-crt-screen__header">
-            <span class="pr-branch-badge" id="pr-card-branch">feat/aeroscan-tensorrt</span>
-            <span class="pr-author-badge" id="pr-card-author">
-              <img src="/assets/maya.png" alt="Maya" class="pr-author-avatar-img" width="17" height="24" />
-              Author: @maya-dev
-            </span>
-            <span class="pr-difficulty-badge" id="pr-card-diff-level">Level: Practical AI</span>
-          </div>
-          <h3 class="pr-crt-screen__title" id="pr-card-title">
-            PR #101: Quantize YOLOv8 Aerial Detector to FP16 TensorRT
-          </h3>
-          <pre class="pr-crt-screen__diff" id="pr-card-diff"><code>+ model.export(format="engine", half=True, device=0)
-+ // Inference latency dropped from 14.2ms to 1.8ms (75+ FPS)
-+ assert(fps &gt;= 60 &amp;&amp; mAP50 &gt;= 0.89)</code></pre>
-          <p class="pr-crt-screen__prompt" id="pr-card-prompt">
-            All unit tests &amp; FPS benchmarks pass! What is your code review call?
-          </p>
-        </div>
-
-        <div class="pr-game-actions">
-          <button type="button" class="pr-decision-btn pr-decision-btn--approve" data-pr-action="approve">
-            ✅ Approve &amp; Merge
-          </button>
-          <button type="button" class="pr-decision-btn pr-decision-btn--refactor" data-pr-action="refactor">
-            🛠️ Request Refactor
-          </button>
-          <button type="button" class="pr-decision-btn pr-decision-btn--block" data-pr-action="block">
-            🛡️ Block Security Risk
-          </button>
-        </div>
-
-        <div class="pr-game-feedback" id="pr-game-feedback">
-          💡 <strong>Tip:</strong> Analisis snippet kode di atas dan pilih keputusan <em>engineering</em> yang paling tepat!
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- 6. CO-OP CHRONICLES & SPRINT TIMELINE                       -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <section id="coop-chronicles-section" class="cottage-section">
-      <div class="cottage-section__header">
-        <div>
-          <span class="cottage-eyebrow">🤝 TEAMWORK &amp; PAIR-PROGRAMMING</span>
-          <h2 class="cottage-section__title">Co-Op Chronicles &amp; Collaborative Sprints</h2>
-        </div>
-        <button type="button" class="cottage-locate-btn" data-walk-prop="coop-table">
-          📍 Walk to Co-Op Desk
+        <button type="button" role="tab" class="pkm-tab" data-dc-tab="rater" aria-selected="false">
+          <span>★</span><span>Rater</span>
         </button>
-      </div>
+      </nav>
 
-      <div class="coop-cards-grid">
-        {coopChronicles.map((item) => (
-          <article class="coop-card">
-            <div class="coop-card__top">
-              <span class="coop-card__icon">{item.icon}</span>
-              <span class="coop-card__badge">{item.badge}</span>
-            </div>
-            <h3 class="coop-card__title">{item.title}</h3>
-            <p class="coop-card__role">{item.role}</p>
-            <p class="coop-card__summary">{item.summary}</p>
-            <div class="coop-card__footer">
-              <div class="coop-card__tags">
-                {item.tags.map((t) => (
-                  <span class="coop-tag">{t}</span>
-                ))}
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: EGG NURSERY & 3-SLOT INCUBATOR ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-dc-pane="eggs" id="dc-eggs-section">
+          <div class="pkm-win space-y-2" style="background: #f0fdf4;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.72rem;font-weight:900;color:#1f6b36;">
+                ACTIVE INCUBATOR (WALK IN TOWN OR WARM BY HEARTH)
+              </span>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+                <span id="dc-shiny-odds-badge" class="pkm-stock-pill" style="background:#dcfce7;border-color:#16a34a;color:#166534;">22% SHINY HATCH</span>
+                <button type="button" id="dc-quick-warm-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">🔥 Warm Eggs (-12)</button>
               </div>
-              <button type="button" class="coop-card__walk" data-walk-prop={item.propId}>
-                🚶 Inspect in 2D
-              </button>
             </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- 7. 6× ITENAS LAB ASSISTANT & MENTORSHIP GUILD SHELF        -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <section id="mentorship-guild-section" class="cottage-section">
-      <div class="cottage-section__header">
-        <div>
-          <span class="cottage-eyebrow">📚 COMMUNITY KNOWLEDGE SHARING</span>
-          <h2 class="cottage-section__title">6× ITENAS Lab Assistant &amp; Mentorship Shelf</h2>
-        </div>
-        <button type="button" class="cottage-locate-btn" data-walk-prop="mentorship-shelf">
-          📍 Walk to Guild Shelf
-        </button>
-      </div>
-
-      <p class="cottage-section__lead">
-        Sebagai tetangga dan rekan belajar di <strong>Teknik Informatika ITENAS Bandung (IPK 3.49 / 4.00)</strong>, Zulfan aktif mendampingi praktikum selama <strong>6 penugasan Asisten Laboratorium</strong> serta menjabat sebagai <strong>Koordinator Laboratorium Robotika</strong>:
-      </p>
-
-      <!-- Category Filter Tabs for Mentorship Modules -->
-      <div class="mentorship-filter-row" role="tablist">
-        <button type="button" class="mentorship-filter-btn is-active" data-filter="all">🌟 All Roles (6)</button>
-        <button type="button" class="mentorship-filter-btn" data-filter="Software">☕ Software &amp; Algo (2)</button>
-        <button type="button" class="mentorship-filter-btn" data-filter="Robotics">🤖 Robotics &amp; IoT (2)</button>
-        <button type="button" class="mentorship-filter-btn" data-filter="Security">🖧 Networks &amp; Sec (1)</button>
-        <button type="button" class="mentorship-filter-btn" data-filter="Database">🗄️ Database &amp; SQL (1)</button>
-      </div>
-
-      <div class="mentorship-grid" id="mentorship-grid">
-        {mentorshipModules.map((mod) => (
-          <div class="mentorship-card" data-category={mod.category}>
-            <div class="mentorship-card__head">
-              <span class="mentorship-card__icon">{mod.icon}</span>
-              <span class="mentorship-card__sem">{mod.semester}</span>
-              <span class="mentorship-card__students">{mod.students}</span>
-            </div>
-            <h3 class="mentorship-card__course">{mod.course}</h3>
-            <p class="mentorship-card__focus"><strong>Topics:</strong> {mod.focus}</p>
-            <p class="mentorship-card__highlight">{mod.highlight}</p>
-
-            <details class="mentorship-expandable">
-              <summary class="mentorship-expandable__summary">
-                🔍 View Real Syllabus Snippet &amp; Capstone
-              </summary>
-              <div class="mentorship-expandable__content">
-                <pre class="mentorship-snippet"><code>{mod.snippet}</code></pre>
-                <div class="mentorship-capstone">
-                  <strong>🎓 Student Capstone Outcome:</strong> {mod.capstone}
-                </div>
-              </div>
-            </details>
+            <div id="dc-active-eggs" class="pkm-mode-grid"></div>
           </div>
-        ))}
-      </div>
-    </section>
 
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- 8. LIVE GUESTBOOK & PEER ENDORSEMENT CORKBOARD             -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <section id="guestbook-section" class="cottage-section">
-      <div class="cottage-section__header">
-        <div>
-          <span class="cottage-eyebrow">📌 INTERACTIVE COTTAGE CORKBOARD</span>
-          <h2 class="cottage-section__title">Neighbour Guestbook &amp; Endorsement Wall</h2>
-        </div>
-        <button type="button" class="cottage-locate-btn" data-walk-prop="guestbook-board">
-          📍 Walk to Corkboard
-        </button>
-      </div>
-
-      <div class="guestbook-filter-bar">
-        <span class="guestbook-filter-label">Filter Sticky Notes:</span>
-        <div class="guestbook-filter-chips">
-          <button type="button" class="gb-filter-btn is-active" data-gb-filter="all">All Notes</button>
-          <button type="button" class="gb-filter-btn" data-gb-filter="🤝 Great Co-Op Partner">🤝 Co-Op Partner</button>
-          <button type="button" class="gb-filter-btn" data-gb-filter="⚡ Clean Architecture">⚡ Clean Architecture</button>
-          <button type="button" class="gb-filter-btn" data-gb-filter="🧠 Edge AI Wizard">🧠 Edge AI</button>
-          <button type="button" class="gb-filter-btn" data-gb-filter="🎓 Inspiring Lab Mentor">🎓 Lab Mentor</button>
-        </div>
-      </div>
-
-      <div class="guestbook-layout">
-        <!-- Form to Pin a Sticky Note -->
-        <form id="guestbook-form" class="guestbook-form">
-          <h3 class="guestbook-form__title">📝 Pin a Sticky Note on the Corkboard</h3>
-          <p class="guestbook-form__sub">
-            Tinggalkan salam tetangga, <em>code endorsement</em>, atau pesan kolaborasi untuk Zulfan &amp; Maya!
-          </p>
-
-          <label class="guestbook-label">
-            <span>Your Name / Handle</span>
-            <input
-              type="text"
-              id="gb-name"
-              class="guestbook-input"
-              placeholder="e.g. Alex · Frontend Neighbour"
-              maxlength="40"
-              required
-            />
-          </label>
-
-          <label class="guestbook-label">
-            <span>Endorsement Badge</span>
-            <select id="gb-badge" class="guestbook-select">
-              <option value="🤝 Great Co-Op Partner">🤝 Great Co-Op Partner</option>
-              <option value="⚡ Clean Architecture">⚡ Clean Architecture</option>
-              <option value="🧠 Edge AI Wizard">🧠 Edge AI Wizard</option>
-              <option value="🎓 Inspiring Lab Mentor">🎓 Inspiring Lab Mentor</option>
-              <option value="☕ Cozy Coffee Buddy">☕ Cozy Coffee Buddy</option>
-            </select>
-          </label>
-
-          <label class="guestbook-label">
-            <span>Sticky Note Colour</span>
-            <select id="gb-color" class="guestbook-select">
-              <option value="amber">🟨 Warm Honey Amber</option>
-              <option value="sakura">🌸 Sakura Rose Pink</option>
-              <option value="mint">🌿 Fresh Mint Leaf</option>
-              <option value="sky">💎 Sky Cyan Breeze</option>
-            </select>
-          </label>
-
-          <label class="guestbook-label">
-            <span>Sticker Reaction</span>
-            <div class="guestbook-stickers-row">
-              <label class="sticker-radio"><input type="radio" name="gb-sticker" value="⭐" checked /> ⭐ Star</label>
-              <label class="sticker-radio"><input type="radio" name="gb-sticker" value="🔥" /> 🔥 Fire</label>
-              <label class="sticker-radio"><input type="radio" name="gb-sticker" value="🚀" /> 🚀 Rocket</label>
-              <label class="sticker-radio"><input type="radio" name="gb-sticker" value="💡" /> 💡 Idea</label>
-              <label class="sticker-radio"><input type="radio" name="gb-sticker" value="🎉" /> 🎉 Party</label>
-            </div>
-          </label>
-
-          <label class="guestbook-label">
-            <span>Your Message</span>
-            <textarea
-              id="gb-message"
-              class="guestbook-textarea"
-              rows="3"
-              placeholder="Write a friendly note for the cottage corkboard..."
-              maxlength="180"
-              required
-            ></textarea>
-          </label>
-
-          <button type="submit" class="guestbook-submit-btn">
-            📌 Pin Note to Corkboard (+20 ❤️)
-          </button>
-        </form>
-
-        <!-- Corkboard Sticky Notes Grid -->
-        <div class="corkboard-wall" id="corkboard-wall" aria-live="polite">
-          <!-- Populated dynamically via script with default + saved notes -->
-        </div>
-      </div>
-    </section>
-
-    <!-- Navigation WhereTo Component to All 12 Town Buildings -->
-    <WhereTo currentPath="/neighbour" />
-  </div>
-
-  <!-- Floating Toast Feedback Region -->
-  <div id="neighbour-toast-region" class="neighbour-toast-region" aria-live="polite"></div>
-</TownLayout>
-
-<script>
-  import { sfx } from '../game/sfx';
-
-  interface GuestbookNote {
-    id: string;
-    name: string;
-    badge: string;
-    color: 'amber' | 'sakura' | 'mint' | 'sky';
-    sticker?: string;
-    likes?: number;
-    message: string;
-    date: string;
-  }
-
-  const DEFAULT_NOTES: GuestbookNote[] = [
-    {
-      id: 'maya-1',
-      name: 'Neighbour Maya',
-      badge: '🤝 Great Co-Op Partner',
-      color: 'amber',
-      sticker: '⭐',
-      likes: 42,
-      message: 'Zulfan is the best pair-programming neighbour in town! His YOLOv8 + Laravel pipelines always compile cleanly on the first merge.',
-      date: 'Fellow Dev · Cottage Host',
-    },
-    {
-      id: 'lab-2',
-      name: 'Raka',
-      badge: '🎓 Inspiring Lab Mentor',
-      color: 'mint',
-      sticker: '🚀',
-      likes: 29,
-      message: 'Thank you for coordinating the Robotics Lab and helping our team debug ESP32 PWM motor kinematics before the final demo!',
-      date: 'ITENAS Robotics Lab Guild',
-    },
-    {
-      id: 'jav-3',
-      name: 'Dina',
-      badge: '⚡ Clean Architecture',
-      color: 'sky',
-      sticker: '💡',
-      likes: 31,
-      message: 'Super reliable during PT. Javan Cipta Solusi sprints — clear PR descriptions, solid database migrations, and zero regressions.',
-      date: 'PT. Javan Sprint Retro',
-    },
-    {
-      id: 'ideafest-4',
-      name: 'Aldo',
-      badge: '🧠 Edge AI Wizard',
-      color: 'sakura',
-      sticker: '🔥',
-      likes: 38,
-      message: 'From late-night model quantization to winning the National Bronze Medal together — proud to build alongside Zulfan!',
-      date: 'IDEA FEST 3 Bronze Squad',
-    },
-  ];
-
-  const PR_CHALLENGES = [
-    {
-      branch: 'feat/aeroscan-tensorrt',
-      author: '@maya-dev',
-      diffLevel: 'Practical Edge AI',
-      title: 'PR #101: Quantize YOLOv8 Aerial Detector to FP16 TensorRT',
-      diff: `+ model.export(format="engine", half=True, device=0)\n+ // Inference latency dropped from 14.2ms to 1.8ms (75+ FPS)\n+ assert(fps >= 60 && mAP50 >= 0.89)`,
-      prompt: 'All unit tests & FPS benchmarks pass with 0% accuracy drop! What is your review call?',
-      correct: 'approve',
-      explain: '✅ Merged! FP16 TensorRT quantization boosted AeroScan throughput to 75+ FPS cleanly.',
-    },
-    {
-      branch: 'hotfix/auth-login-query',
-      author: '@junior-dev',
-      diffLevel: 'AppSec & Injection',
-      title: 'PR #102: Direct String Concatenation in User Login SQL',
-      diff: `- $user = DB::select("SELECT * FROM users WHERE email = ?", [$email]);\n+ $user = DB::select("SELECT * FROM users WHERE email = '$email'");`,
-      prompt: 'Wait — raw unescaped $email is interpolated directly into the SQL string!',
-      correct: 'block',
-      explain: '🛡️ Blocked! You prevented a critical SQL Injection vulnerability (Huawei HCIA-Security approved!).',
-    },
-    {
-      branch: 'feat/esp32-tank-telemetry',
-      author: '@robotics-guild',
-      diffLevel: 'Embedded Firmware',
-      title: 'PR #103: Poll Ultrasonic Sensor in Tight Infinite Loop Without Delay',
-      diff: `+ while (true) {\n+   sendWebSocket(readUltrasonicCm()); // 10,000 packets/sec!\n+ }`,
-      prompt: 'The logic works, but sending 10,000 packets/sec will flood the ESP32 Wi-Fi buffer.',
-      correct: 'refactor',
-      explain: '🛠️ Refactor requested! Adding a 50ms non-blocking millis() interval keeps telemetry smooth at 20Hz.',
-    },
-    {
-      branch: 'feat/laravel-queue-worker',
-      author: '@zulfan-dev',
-      diffLevel: 'Backend Scalability',
-      title: 'PR #104: Dispatch Bulk Report Generation to Asynchronous Job Queue',
-      diff: `+ GenerateMonthlyReportJob::dispatch($tenantId)->onQueue('reports');\n+ return response()->json(['status' => 'queued'], 202);`,
-      prompt: 'Moves heavy PDF generation off the main HTTP thread with proper 202 Accepted status.',
-      correct: 'approve',
-      explain: '✅ Merged! HTTP response time dropped from 4.8s to 18ms with async queue workers.',
-    },
-    {
-      branch: 'chore/client-env-config',
-      author: '@guest-contributor',
-      diffLevel: 'Secret Management',
-      title: 'PR #105: Commit Production Private API Key in Public Frontend Config',
-      diff: `+ export const PROD_SECRET_KEY = "sk_live_9988776655_secret";\n+ console.log("Loaded secret:", PROD_SECRET_KEY);`,
-      prompt: 'A production secret key is hardcoded and logged in client-side JavaScript!',
-      correct: 'block',
-      explain: '🛡️ Blocked! Secrets belong in server-side .env variables, never exposed in client bundles.',
-    },
-    {
-      branch: 'perf/student-lab-query',
-      author: '@intern-dev',
-      diffLevel: 'Database Optimization',
-      title: 'PR #106: Resolve N+1 Query in Student Lab Submission Index',
-      diff: `- $students = Student::all(); // Triggers 180+ separate queries in view loop\n+ $students = Student::with(['labGroup', 'submissions'])->paginate(35);`,
-      prompt: 'Eager loads relational lab groups and submissions in 2 queries instead of 180 queries.',
-      correct: 'approve',
-      explain: '✅ Merged! Database round-trips reduced by 98% with clean eager loading.',
-    },
-    {
-      branch: 'feat/cors-wildcard-auth',
-      author: '@contractor-dev',
-      diffLevel: 'Web Sec & CORS',
-      title: 'PR #107: Set Access-Control-Allow-Origin: * With Credentials Allowed',
-      diff: `+ header('Access-Control-Allow-Origin: *');\n+ header('Access-Control-Allow-Credentials: true');`,
-      prompt: 'Wildcard origin combined with allow-credentials breaks browser specs and invites CSRF attacks!',
-      correct: 'block',
-      explain: '🛡️ Blocked! Modern browsers reject wildcard origin when credentials are true, preventing cross-site leaks.',
-    },
-    {
-      branch: 'ci/dockerfile-multistage',
-      author: '@maya-dev',
-      diffLevel: 'DevOps & Containers',
-      title: 'PR #108: Multi-Stage Dockerfile Prunes Image from 1.2GB to 85MB',
-      diff: `+ FROM node:22-alpine AS builder\n+ RUN npm run build\n+ FROM caddy:2-alpine\n+ COPY --from=builder /app/dist /usr/share/caddy`,
-      prompt: 'Discards heavy devDependencies and compilers from final production image.',
-      correct: 'approve',
-      explain: '✅ Merged! Production image shrank by 92% with faster CI deployment times.',
-    },
-  ];
-
-  function showNeighbourToast(message: string, tone = '#fbbf24') {
-    const region = document.getElementById('neighbour-toast-region');
-    if (!region) return;
-    const toast = document.createElement('div');
-    toast.className = 'neighbour-toast';
-    toast.style.borderColor = tone;
-    toast.textContent = message;
-    region.appendChild(toast);
-
-    setTimeout(() => {
-      toast.classList.add('is-hiding');
-      setTimeout(() => toast.remove(), 250);
-    }, 2800);
-  }
-
-  function initNeighbourPage() {
-    let friendship = 88;
-    let prIndex = 0;
-    let prStreak = 0;
-    let prScore = 0;
-    let activeGbFilter = 'all';
-
-    const friendshipVal = document.getElementById('hud-friendship-val');
-    const friendshipBar = document.getElementById('hud-friendship-bar');
-    const friendshipRank = document.getElementById('hud-friendship-rank');
-    const friendshipSub = document.getElementById('hud-friendship-sub');
-    const vibeVal = document.getElementById('hud-vibe-val');
-    const vibeSub = document.getElementById('hud-vibe-sub');
-    const hudPrScore = document.getElementById('hud-pr-score');
-    const hudNotesCount = document.getElementById('hud-notes-count');
-
-    function updateFriendshipTier() {
-      let rankText = '🎖️ RANK: PEER CONTRIBUTOR';
-      let subText = 'Tier 1 · Welcome Neighbour';
-      if (friendship >= 100) {
-        rankText = '👑 RANK: GUILD CO-FOUNDER (MAX)';
-        subText = 'Tier 5 · Legendary Pair-Programming Duo';
-      } else if (friendship >= 80) {
-        rankText = '🤝 RANK: PAIR-PROGRAMMING DUO';
-        subText = 'Tier 4 · Collaborative Ally';
-      } else if (friendship >= 60) {
-        rankText = '🎮 RANK: SENIOR PR REVIEWER';
-        subText = 'Tier 3 · Sharp Code Auditor';
-      } else if (friendship >= 40) {
-        rankText = '🦊 RANK: EEVEE BEST FRIEND';
-        subText = 'Tier 2 · Cottage Companion';
-      }
-
-      if (friendshipRank) friendshipRank.textContent = rankText;
-      if (friendshipSub) friendshipSub.textContent = subText;
-    }
-
-    function addFriendship(delta: number, bannerText?: string, color = '#fbbf24') {
-      friendship = Math.min(100, friendship + delta);
-      if (friendshipVal) friendshipVal.textContent = `${friendship} / 100`;
-      if (friendshipBar) friendshipBar.style.width = `${friendship}%`;
-      updateFriendshipTier();
-
-      if (bannerText) {
-        window.dispatchEvent(
-          new CustomEvent('town:neighbour-fx', {
-            detail: { text: bannerText, color },
-          })
-        );
-        showNeighbourToast(bannerText, color);
-      }
-    }
-
-    // 1. Walk-to-Prop buttons (syncs with 2D canvas)
-    document.querySelectorAll<HTMLElement>('[data-walk-prop]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const propId = btn.getAttribute('data-walk-prop');
-        if (propId) {
-          sfx.select();
-          window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId } }));
-          const townCanvas = document.querySelector('.town');
-          if (townCanvas && window.innerWidth < 768) {
-            townCanvas.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
-      });
-    });
-
-    // 2. Interactive Tea Brewing Ceremony
-    document.querySelectorAll<HTMLButtonElement>('.tea-brew-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const teaName = btn.getAttribute('data-brew-name') || 'Hearthside Tea';
-        const teaColor = btn.getAttribute('data-brew-color') || '#f97316';
-        const teaSparkle = btn.getAttribute('data-brew-sparkle') || '🍵 TEA BUFF!';
-
-        sfx.espressoBrew();
-        setTimeout(() => sfx.heal(), 220);
-
-        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: 'fireplace-hearth' } }));
-        window.dispatchEvent(new CustomEvent('town:coffee-boost'));
-        addFriendship(10, `${teaSparkle} ${teaName}`, teaColor);
-
-        const origText = btn.textContent;
-        btn.textContent = '✨ Seduhan Segar Siap!';
-        btn.classList.add('is-brewed');
-        setTimeout(() => {
-          btn.textContent = origText;
-          btn.classList.remove('is-brewed');
-        }, 1800);
-      });
-    });
-
-    // 3. Interactive Eevee Care buttons
-    const eeveeTitle = document.getElementById('eevee-status-title');
-    const eeveeDialogue = document.getElementById('eevee-status-dialogue');
-    const eeveeMood = document.getElementById('eevee-mood-pill');
-    const eeveeHeartPop = document.getElementById('eevee-heart-pop');
-
-    function pulseEeveeHeart(emoji = '💖') {
-      if (!eeveeHeartPop) return;
-      eeveeHeartPop.textContent = emoji;
-      eeveeHeartPop.classList.remove('is-popping');
-      void eeveeHeartPop.offsetWidth;
-      eeveeHeartPop.classList.add('is-popping');
-    }
-
-    document.getElementById('btn-pet-eevee')?.addEventListener('click', () => {
-      sfx.heal();
-      pulseEeveeHeart('💖');
-      if (eeveeTitle) eeveeTitle.textContent = 'Eevee purrs and leans affectionately into your hand!';
-      if (eeveeDialogue) eeveeDialogue.textContent = '"Eev-vee~ 💕" Eevee is radiating Cozy Pair-Programming Aura! Your friendship bond grew stronger.';
-      if (eeveeMood) eeveeMood.textContent = 'Mood: Affectionate 💖';
-      addFriendship(15, 'EEVEE CUDDLE! +15 FRIENDSHIP 🦊💖', '#f472b6');
-    });
-
-    document.getElementById('btn-feed-pokepuff')?.addEventListener('click', () => {
-      sfx.confirm();
-      pulseEeveeHeart('🧁');
-      if (eeveeTitle) eeveeTitle.textContent = 'Eevee happily munches a Sweet Berry Poké Puff!';
-      if (eeveeDialogue) eeveeDialogue.textContent = '"Vee-vee! 🧁✨" Berry vitamins boosted Eevee\'s energy to 100%! Ready for a full-stack coding sprint.';
-      if (eeveeMood) eeveeMood.textContent = 'Mood: Energized ⚡';
-      addFriendship(20, 'SWEET POKÉ PUFF! +20 FRIENDSHIP 🧁', '#fbbf24');
-    });
-
-    document.getElementById('btn-play-eevee')?.addEventListener('click', () => {
-      sfx.select();
-      pulseEeveeHeart('🧶');
-      if (eeveeTitle) eeveeTitle.textContent = 'Eevee pounces on the yarn ball across the hearth rug!';
-      if (eeveeDialogue) eeveeDialogue.textContent = '"Eev! 🧶🐾" Agile reflexes! Just like catching edge-case bugs before production deployment.';
-      if (eeveeMood) eeveeMood.textContent = 'Mood: Playful 🌟';
-      addFriendship(15, 'PLAYFUL FETCH! +15 FRIENDSHIP 🧶', '#38bdf8');
-    });
-
-    // 4. Eeveelution Tech Vibe Matcher & Evolution Stone Ceremony
-    const evoCards = document.querySelectorAll<HTMLButtonElement>('.eeveelution-card');
-    const spotIcon = document.getElementById('spotlight-icon');
-    const spotType = document.getElementById('spotlight-type');
-    const spotTitle = document.getElementById('spotlight-title');
-    const spotQuote = document.getElementById('spotlight-quote');
-    const spotStack = document.getElementById('spotlight-stack');
-    const spotProject = document.getElementById('spotlight-project');
-    const spotStatA = document.getElementById('spotlight-stata');
-    const spotStatB = document.getElementById('spotlight-statb');
-    const stageEmoji = document.getElementById('eevee-stage-emoji');
-
-    function activateEeveelution(card: HTMLElement) {
-      sfx.select();
-      evoCards.forEach((c) => c.classList.remove('is-active'));
-      card.classList.add('is-active');
-
-      const name = card.getAttribute('data-evo-name') || 'Vaporeon';
-      const title = card.getAttribute('data-evo-title') || '';
-      const type = card.getAttribute('data-evo-type') || '';
-      const icon = card.getAttribute('data-evo-icon') || '💧';
-      const accent = card.getAttribute('data-evo-accent') || '#38bdf8';
-      const quote = card.getAttribute('data-evo-quote') || '';
-      const project = card.getAttribute('data-evo-project') || '';
-      const stata = card.getAttribute('data-evo-stata') || '';
-      const statb = card.getAttribute('data-evo-statb') || '';
-      const stack = (card.getAttribute('data-evo-stack') || '').split(',').filter(Boolean);
-
-      if (spotIcon) spotIcon.textContent = icon;
-      if (spotType) {
-        spotType.textContent = type;
-        spotType.style.color = accent;
-      }
-      if (spotTitle) spotTitle.textContent = `${name} — ${title}`;
-      if (spotQuote) spotQuote.textContent = quote;
-      if (spotProject) spotProject.textContent = project;
-      if (spotStatA) spotStatA.textContent = stata;
-      if (spotStatB) spotStatB.textContent = statb;
-      if (spotStack) {
-        spotStack.innerHTML = stack
-          .map((s) => `<span class="spotlight-pill" style="border-color:${accent}55">${s}</span>`)
-          .join('');
-      }
-      if (stageEmoji) stageEmoji.textContent = icon;
-      if (vibeVal) vibeVal.textContent = `${name} ${icon}`;
-      if (vibeSub) vibeSub.textContent = title.split('&')[0].trim();
-
-      addFriendship(5, `${name.toUpperCase()} RESONANCE ACTIVATED! ${icon}`, accent);
-    }
-
-    evoCards.forEach((card) => {
-      card.addEventListener('click', () => activateEeveelution(card));
-    });
-
-    // Evolution Stone Bag Clicks
-    document.querySelectorAll<HTMLButtonElement>('.evolution-stone-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const evoId = btn.getAttribute('data-stone-evo');
-        const stoneName = btn.getAttribute('data-stone-name');
-        const stoneColor = btn.getAttribute('data-stone-color') || '#fbbf24';
-
-        const matchingCard = document.querySelector<HTMLButtonElement>(`.eeveelution-card[data-evo-id="${evoId}"]`);
-        if (matchingCard) {
-          sfx.heal();
-          activateEeveelution(matchingCard);
-          addFriendship(15, `EVOLUTION STONE CEREMONY: ${stoneName?.toUpperCase()}! ✨`, stoneColor);
-        }
-      });
-    });
-
-    // 5. Co-Op Pair-Programming Sandbox
-    const pairTabs = document.querySelectorAll<HTMLButtonElement>('.pair-tab-btn');
-    const pairTech = document.getElementById('pair-active-tech');
-    const pairDesc = document.getElementById('pair-active-desc');
-    const pairPre = document.getElementById('pair-terminal-pre');
-    const pairStatus = document.getElementById('pair-status-msg');
-    const btnRunPair = document.getElementById('btn-run-pair-sprint');
-
-    pairTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        sfx.select();
-        pairTabs.forEach((t) => t.classList.remove('is-active'));
-        tab.classList.add('is-active');
-
-        if (pairTech) pairTech.textContent = tab.getAttribute('data-pair-tech') || '';
-        if (pairDesc) pairDesc.textContent = tab.getAttribute('data-pair-desc') || '';
-        if (pairPre) {
-          const codeEl = pairPre.querySelector('code');
-          if (codeEl) codeEl.textContent = tab.getAttribute('data-pair-output') || '';
-        }
-        if (pairStatus) pairStatus.textContent = 'Sprint target selected. Ready to pair-program with Maya.';
-      });
-    });
-
-    btnRunPair?.addEventListener('click', () => {
-      sfx.confirm();
-      if (pairPre && pairStatus) {
-        pairStatus.textContent = '⚡ Maya & Zulfan are pair-programming live in the terminal...';
-        const activeTab = document.querySelector<HTMLButtonElement>('.pair-tab-btn.is-active');
-        const finalOutput = activeTab?.getAttribute('data-pair-output') || 'Compile success.';
-
-        let tick = 0;
-        const codeEl = pairPre.querySelector('code');
-        if (codeEl) codeEl.textContent = 'Compiling collaborative module...\nRunning deterministic unit assertions...';
-
-        const timer = setInterval(() => {
-          tick++;
-          if (tick >= 3) {
-            clearInterval(timer);
-            sfx.heal();
-            if (codeEl) codeEl.textContent = finalOutput;
-            pairStatus.textContent = '✅ All assertions passed! Zero runtime regressions. +25 Friendship.';
-            addFriendship(25, 'PAIR SPRINT DEPLOYED! 🤝⚡', '#38bdf8');
-          }
-        }, 350);
-      }
-    });
-
-    // 6. PR Review Ping-Pong Mini-Game (8 Scenarios)
-    const roundEl = document.getElementById('pr-round-num');
-    const streakEl = document.getElementById('pr-streak-num');
-    const scoreEl = document.getElementById('pr-score-num');
-    const tierBadge = document.getElementById('pr-tier-badge');
-    const branchEl = document.getElementById('pr-card-branch');
-    const authorEl = document.getElementById('pr-card-author');
-    const diffLevelEl = document.getElementById('pr-card-diff-level');
-    const titleEl = document.getElementById('pr-card-title');
-    const diffEl = document.getElementById('pr-card-diff');
-    const promptEl = document.getElementById('pr-card-prompt');
-    const feedbackEl = document.getElementById('pr-game-feedback');
-
-    function updateReviewerTier() {
-      if (!tierBadge) return;
-      if (prStreak >= 6) {
-        tierBadge.textContent = 'Lead Architect 👑';
-        tierBadge.className = 'pr-tier-badge pr-tier-badge--gold';
-      } else if (prStreak >= 3) {
-        tierBadge.textContent = 'Senior Reviewer 🛡️';
-        tierBadge.className = 'pr-tier-badge pr-tier-badge--blue';
-      } else {
-        tierBadge.textContent = 'Junior Reviewer 🏅';
-        tierBadge.className = 'pr-tier-badge';
-      }
-    }
-
-    function renderPrCard() {
-      const item = PR_CHALLENGES[prIndex % PR_CHALLENGES.length];
-      if (roundEl) roundEl.textContent = `${(prIndex % PR_CHALLENGES.length) + 1} / ${PR_CHALLENGES.length}`;
-      if (streakEl) streakEl.textContent = `${prStreak} 🔥`;
-      if (scoreEl) scoreEl.textContent = `${prScore} PTS`;
-      if (branchEl) branchEl.textContent = item.branch;
-      if (diffLevelEl) diffLevelEl.textContent = `Level: ${item.diffLevel}`;
-      if (authorEl) {
-        authorEl.innerHTML = `<img src="/assets/maya.png" alt="Maya" class="pr-author-avatar-img" width="17" height="24" /> Author: ${escapeHtml(item.author)}`;
-      }
-      if (titleEl) titleEl.textContent = item.title;
-      if (diffEl) {
-        const codeEl = diffEl.querySelector('code') || diffEl;
-        codeEl.textContent = item.diff;
-      }
-      if (promptEl) promptEl.textContent = item.prompt;
-      updateReviewerTier();
-    }
-
-    document.querySelectorAll<HTMLButtonElement>('[data-pr-action]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const chosen = btn.getAttribute('data-pr-action');
-        const current = PR_CHALLENGES[prIndex % PR_CHALLENGES.length];
-        if (!chosen || !current) return;
-
-        if (chosen === current.correct) {
-          sfx.confirm();
-          prStreak += 1;
-          prScore += 100 + prStreak * 25;
-          if (hudPrScore) hudPrScore.textContent = `${prStreak} Streak (${prScore} pts)`;
-          if (feedbackEl) {
-            feedbackEl.className = 'pr-game-feedback is-success';
-            feedbackEl.textContent = `${current.explain} (+${100 + prStreak * 25} PTS)`;
-          }
-          addFriendship(10, `PR #${101 + (prIndex % PR_CHALLENGES.length)} REVIEWED! 🎯`, '#4ade80');
-        } else {
-          sfx.bump();
-          prStreak = 0;
-          if (feedbackEl) {
-            feedbackEl.className = 'pr-game-feedback is-error';
-            feedbackEl.textContent = `⚠️ Not quite! ${current.explain}`;
-          }
-        }
-
-        prIndex = (prIndex + 1) % PR_CHALLENGES.length;
-        renderPrCard();
-      });
-    });
-
-    document.getElementById('btn-pr-restart')?.addEventListener('click', () => {
-      sfx.select();
-      prIndex = 0;
-      prStreak = 0;
-      prScore = 0;
-      renderPrCard();
-      if (feedbackEl) {
-        feedbackEl.className = 'pr-game-feedback';
-        feedbackEl.textContent = '🔄 New Sprint initialized! Review PR #101 above.';
-      }
-    });
-
-    // 7. 6x Mentorship Guild Shelf Category Filter
-    const mentorshipFilters = document.querySelectorAll<HTMLButtonElement>('.mentorship-filter-btn');
-    const mentorshipCards = document.querySelectorAll<HTMLElement>('.mentorship-card');
-
-    mentorshipFilters.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        sfx.select();
-        mentorshipFilters.forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-
-        const filter = btn.getAttribute('data-filter') || 'all';
-        mentorshipCards.forEach((card) => {
-          const category = card.getAttribute('data-category');
-          if (filter === 'all' || category === filter) {
-            card.style.display = '';
-          } else {
-            card.style.display = 'none';
-          }
-        });
-      });
-    });
-
-    // 8. Neighbour Guestbook Corkboard (localStorage persisted with Likes & Filters)
-    const STORAGE_KEY = 'town:neighbour-guestbook:v3';
-    const corkboardWall = document.getElementById('corkboard-wall');
-    const guestbookForm = document.getElementById('guestbook-form') as HTMLFormElement | null;
-
-    function loadNotes(): GuestbookNote[] {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [...DEFAULT_NOTES];
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch {
-        // ignore storage errors
-      }
-      return [...DEFAULT_NOTES];
-    }
-
-    function saveNotes(notes: GuestbookNote[]) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-      } catch {
-        // ignore storage errors
-      }
-    }
-
-    function escapeHtml(str: string): string {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function renderNotes() {
-      const allNotes = loadNotes();
-      const filtered = activeGbFilter === 'all'
-        ? allNotes
-        : allNotes.filter((n) => n.badge === activeGbFilter);
-
-      if (hudNotesCount) hudNotesCount.textContent = `${allNotes.length} Pinned`;
-      if (!corkboardWall) return;
-
-      corkboardWall.innerHTML = filtered
-        .map((n) => {
-          const isMaya = n.id === 'maya-1' || n.name.includes('Maya');
-          let devEmoji = '🧑‍💻';
-          if (n.badge.includes('Lab') || n.badge.includes('Mentor')) devEmoji = '🎓';
-          else if (n.badge.includes('Architecture')) devEmoji = '⚡';
-          else if (n.badge.includes('AI') || n.badge.includes('Wizard')) devEmoji = '🧠';
-          else if (n.badge.includes('Coffee')) devEmoji = '☕';
-
-          const avatarHtml = isMaya
-            ? `<div class="sticky-note__avatar-frame" title="Neighbour Maya"><img src="/assets/maya.png" alt="Maya" class="sticky-note__avatar-img" width="22" height="28" /></div>`
-            : `<div class="sticky-note__avatar-frame sticky-note__avatar-frame--generic" title="Guild Dev">${devEmoji}</div>`;
-
-          // Clean up author title and role if separated by '·'
-          const nameParts = n.name.split('·');
-          const authorName = nameParts[0].trim();
-          const authorSubtitle = nameParts.length > 1
-            ? `${nameParts.slice(1).join('·').trim()}`
-            : n.date;
-
-          const stickerHtml = n.sticker ? `<span class="sticky-note__sticker" title="Reaction Sticker">${escapeHtml(n.sticker)}</span>` : '';
-          const likesCount = n.likes ?? 0;
-
-          return `
-            <article class="sticky-note sticky-note--${escapeHtml(n.color)}">
-              <div class="sticky-note__pin" aria-hidden="true">📌</div>
-              <header class="sticky-note__header">
-                <span class="sticky-note__badge-pill">${escapeHtml(n.badge)}</span>
-                ${stickerHtml}
-              </header>
-              <p class="sticky-note__msg">"${escapeHtml(n.message)}"</p>
-              <footer class="sticky-note__footer">
-                <div class="sticky-note__author-group">
-                  ${avatarHtml}
-                  <div class="sticky-note__author-info">
-                    <strong class="sticky-note__author">${escapeHtml(authorName)}</strong>
-                    <span class="sticky-note__date">${escapeHtml(authorSubtitle)}</span>
+          <div class="pkm-shop-list" style="max-height:none;">
+            {DAYCARE_EGG_CATALOG.map((egg) => (
+              <article class="pkm-shop-row">
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style="width:38px;height:38px;background:#f8fafc;">
+                    <canvas
+                      width="32"
+                      height="32"
+                      data-pkm-species={egg.speciesId}
+                      data-pkm-name={egg.name}
+                      data-pkm-type={egg.type}
+                      data-pkm-color={egg.color}
+                      style="width:30px;height:30px;image-rendering:pixelated;"
+                    ></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-shop-row__name">{egg.name} Mystery Egg</span>
+                      <span class={`pkm-type pkm-type--${egg.type.toLowerCase()}`}>{egg.type}</span>
+                      <span class="pkm-stock-pill">{egg.steps} STEPS</span>
+                    </div>
+                    <p class="pkm-shop-row__desc">{egg.desc}</p>
                   </div>
                 </div>
-                <button type="button" class="sticky-note__like-btn" data-like-id="${n.id}" title="Give Kudos Heart">
-                  <span class="sticky-note__heart" aria-hidden="true">❤️</span>
-                  <span class="sticky-note__like-count">${likesCount}</span>
-                </button>
-              </footer>
-            </article>
-          `;
-        })
-        .join('');
+                <div class="pkm-shop-row__actions">
+                  <button
+                    type="button"
+                    class="pkm-btn pkm-btn--sm pkm-btn--green dc-adopt-egg-btn"
+                    data-egg-species={egg.speciesId}
+                    data-egg-name={egg.name}
+                    data-egg-icon={egg.icon}
+                    data-egg-type={egg.type}
+                    data-egg-color={egg.color}
+                    data-egg-steps={egg.steps}
+                  >
+                    Adopt Free
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      // Wire like buttons
-      corkboardWall.querySelectorAll<HTMLButtonElement>('.sticky-note__like-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const noteId = btn.getAttribute('data-like-id');
-          if (!noteId) return;
-          sfx.heal();
-          const notes = loadNotes();
-          const target = notes.find((item) => item.id === noteId);
-          if (target) {
-            target.likes = (target.likes ?? 0) + 1;
-            saveNotes(notes);
-            renderNotes();
-            addFriendship(2, 'KUDOS HEART PINNED! ❤️', '#f43f5e');
-          }
+        <!-- ─────────── TAB 2: SCALING RIVAL SPARRING VS MAYA ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-dc-pane="rival" id="dc-rival-section" hidden>
+          <div class="pkm-win space-y-2" style="background: #f0fdf4;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:0.76rem;font-weight:900;color:#1f6b36;">
+                  RIVAL MAYA · SCALING COTTAGE SPARRING
+                </div>
+                <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#334155;">
+                  Friendly 2v2 (<strong>+₽600, +120 XP</strong>) or Master 3v3 (<strong>+₽1,100, +220 XP &amp; Heart Scale</strong>)!
+                </div>
+              </div>
+              <span id="dc-spar-record-pill" class="pkm-stock-pill" style="background:#dcfce7;border-color:#15803d;color:#166534;">
+                RECORD: 0W-0L
+              </span>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" id="dc-start-rival-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                ▶ Friendly Spar (2v2)
+              </button>
+              <button type="button" id="dc-start-master-btn" class="pkm-btn pkm-btn--sm pkm-btn--violet">
+                ★ Master Spar (3v3)
+              </button>
+            </div>
+
+            <div id="dc-party-strip" class="pkm-pk-strip"></div>
+          </div>
+
+          <div id="dc-rival-box" class="pkm-win space-y-2.5" style="background:#fdfbf6;" hidden>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">
+              <div class="pkm-win space-y-1.5" style="background:#f0fdf4;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
+                    <canvas id="dc-me-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                      <span id="dc-me-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">PARTNER</span>
+                      <span id="dc-me-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#15803d;">Lv.5</span>
+                    </div>
+                    <div class="pkm-hp-capsule" style="margin-top:4px;">
+                      <span class="pkm-hp-tag">HP</span>
+                      <div class="pkm-hp-track">
+                        <div id="dc-me-hpbar" class="pkm-hp-fill" style="width:100%;"></div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
+                      <span id="dc-me-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
+                      <span id="dc-me-type" class="pkm-type pkm-type--fighting">FIGHTING</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pkm-win space-y-1.5" style="background:#fdf2f8;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
+                    <canvas id="dc-foe-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                      <span id="dc-foe-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">MAYA'S ESPEON</span>
+                      <span id="dc-foe-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#9d174d;">Lv.5</span>
+                    </div>
+                    <div class="pkm-hp-capsule" style="margin-top:4px;">
+                      <span class="pkm-hp-tag">HP</span>
+                      <div class="pkm-hp-track">
+                        <div id="dc-foe-hpbar" class="pkm-hp-fill" style="width:100%;"></div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
+                      <span id="dc-foe-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
+                      <span id="dc-foe-type" class="pkm-type pkm-type--psychic">PSYCHIC</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="dc-rival-moves" class="pkm-move-grid"></div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:4px;">
+              <button type="button" id="dc-btn-potion" class="pkm-btn pkm-btn--sm pkm-btn--green">Use Medicine (0)</button>
+              <button type="button" id="dc-btn-switch" class="pkm-btn pkm-btn--sm pkm-btn--blue">Switch Next Lead</button>
+              <span id="dc-atk-boost-pill" class="pkm-stock-pill" style="display:none;background:#fef3c7;border-color:#d97706;color:#92400e;">ATK +0%</span>
+            </div>
+
+            <div
+              id="dc-rival-log"
+              class="pkm-win"
+              style="background:#f8fafc;max-height:112px;overflow-y:auto;font-family:var(--font-mono,monospace);font-size:0.72rem;color:#222633;padding:7px 9px;"
+            ></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: COTTAGE CARE, FIRESIDE TEA & TREAT LOUNGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-dc-pane="care" id="dc-care-section" hidden>
+          <!-- Fireside Oolong Tea & Egg Hearth Warmer -->
+          <article class="pkm-shop-row" style="background:#fff7ed;">
+            <div class="pkm-shop-row__left">
+              <div class="pkm-item-icon-box" style="background:#ffedd5;">
+                <canvas width="26" height="26" data-item-icon="honey_tea"></canvas>
+              </div>
+              <div class="pkm-shop-row__info">
+                <div class="pkm-shop-row__head">
+                  <span class="pkm-shop-row__name">Fireside Oolong Tea &amp; Egg Warmer</span>
+                  <span id="dc-warm-status-pill" class="pkm-stock-pill" style="background:#ffedd5;border-color:#ea580c;color:#9a3412;">WARMER READY</span>
+                </div>
+                <p class="pkm-shop-row__desc">Restores 100% Party HP, warms all incubating Eggs by <strong>-12 steps</strong> (90s cooldown), and grants +45s Walk Speed!</p>
+              </div>
+            </div>
+            <div class="pkm-shop-row__actions">
+              <button type="button" id="dc-hearth-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">🍵 Share Tea</button>
+            </div>
+          </article>
+
+          <!-- Cottage Mascot Eevee Petting -->
+          <article class="pkm-shop-row" style="background:#fefce8;">
+            <div class="pkm-shop-row__left">
+              <div class="pkm-item-icon-box" style="background:#fef3c7;">
+                <canvas width="28" height="28" data-pkm-species="eevee" data-pkm-name="Eevee" data-pkm-type="Normal" data-pkm-color="#d97706"></canvas>
+              </div>
+              <div class="pkm-shop-row__info">
+                <div class="pkm-shop-row__head">
+                  <span class="pkm-shop-row__name">Play with Cottage Mascot Eevee</span>
+                  <span id="dc-eevee-cd-pill" class="pkm-stock-pill">READY</span>
+                </div>
+                <p class="pkm-shop-row__desc">Let your Lead Pokémon play with Eevee for <strong>+8 Friendship</strong> (×2 with Soothe Bell, 60s cozy cooldown).</p>
+              </div>
+            </div>
+            <div class="pkm-shop-row__actions">
+              <button type="button" id="dc-pet-eevee-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">♥ Pet Eevee</button>
+            </div>
+          </article>
+
+          <!-- Maya's Daily Cozy Grooming & Treat Feeder -->
+          <div class="pkm-win space-y-2" style="background:#fdf2f8;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <canvas width="22" height="22" data-item-icon="soothe_bell" style="width:22px;height:22px;image-rendering:pixelated;"></canvas>
+                <div>
+                  <div style="font-size:0.74rem;font-weight:900;color:#9d174d;">DAILY COZY GROOMING &amp; TREAT FEEDER</div>
+                  <div style="font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#475569;">Pick a Party partner to brush daily or feed Poffins/Berries from your Bag:</div>
+                </div>
+              </div>
+              <button type="button" id="dc-daily-groom-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">★ Daily Brush (+24 Bond)</button>
+            </div>
+
+            <div id="dc-care-party" class="pkm-pk-strip"></div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;">
+              {DAYCARE_TREATS.map((tr) => (
+                <button
+                  type="button"
+                  class="pkm-btn pkm-btn--sm dc-treat-btn"
+                  data-treat-key={tr.key}
+                  style="display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;"
+                >
+                  <span style="display:flex;align-items:center;gap:5px;">
+                    <canvas width="18" height="18" data-item-icon={tr.key} style="width:18px;height:18px;image-rendering:pixelated;"></canvas>
+                    <span>{tr.label}</span>
+                  </span>
+                  <span data-treat-qty={tr.key} style="font-family:var(--font-mono,monospace);opacity:0.85;">×0</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: SHINY EEVEE TRADE, NAME RATER & BOND JUDGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-dc-pane="rater" id="dc-rater-section" hidden>
+          <!-- NPC Shiny Eevee Trade Card -->
+          <article class="pkm-shop-row" style="background:#fffbeb;">
+            <div class="pkm-shop-row__left">
+              <div class="pkm-item-icon-box" style="width:40px;height:40px;background:#fef3c7;">
+                <canvas
+                  width="34"
+                  height="34"
+                  data-pkm-species="eevee"
+                  data-pkm-name="Vee (Eevee)"
+                  data-pkm-type="Normal"
+                  data-pkm-color="#f59e0b"
+                  data-pkm-shiny="1"
+                  style="width:32px;height:32px;image-rendering:pixelated;"
+                ></canvas>
+              </div>
+              <div class="pkm-shop-row__info">
+                <div class="pkm-shop-row__head">
+                  <span class="pkm-shop-row__name">NPC Trade: Shiny Eevee "Vee"</span>
+                  <span class="pkm-type pkm-type--normal">Normal</span>
+                  <span id="dc-trade-badge" class="pkm-stock-pill">LV.14 · ONE-TIME</span>
+                </div>
+                <p class="pkm-shop-row__desc">Starts at <strong>Bond 120</strong> with Psychic, Calm Mind, Quick Attack &amp; Crunch! Joins Party or PC Box.</p>
+              </div>
+            </div>
+            <div class="pkm-shop-row__actions">
+              <button type="button" id="dc-trade-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">Trade · ₽500</button>
+            </div>
+          </article>
+
+          <!-- Name Rater & Friendship Evolution Judge -->
+          <div class="pkm-win space-y-2.5">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="pkm-item-icon-box" style="width:30px;height:30px;background:#fef3c7;">
+                  <canvas width="22" height="22" data-item-icon="name_tag"></canvas>
+                </div>
+                <div>
+                  <div style="font-size:0.74rem;font-weight:900;color:#1f6b36;">NAME RATER &amp; FRIENDSHIP JUDGE</div>
+                  <div style="font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#475569;">Pick a Party partner below to rename them or check Lab Bond Evolution!</div>
+                </div>
+              </div>
+              <a
+                id="dc-evo-ready-link"
+                href="/lab"
+                class="pkm-btn pkm-btn--sm pkm-btn--green"
+                style="display:none;"
+              >
+                ✨ Ready to Evolve at Lab →
+              </a>
+            </div>
+
+            <div id="dc-rater-party" class="pkm-pk-strip"></div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <input
+                id="dc-nick-input"
+                type="text"
+                maxlength="14"
+                placeholder="Enter nickname (max 14 chars)..."
+                style="flex:1;min-width:160px;padding:6px 9px;border:2px solid #222633;border-radius:4px;background:#ffffff;color:#222633;font-family:var(--font-mono,monospace);font-size:0.74rem;font-weight:700;"
+              />
+              <button type="button" id="dc-nick-save" class="pkm-btn pkm-btn--sm pkm-btn--blue">Save Nickname</button>
+              <button type="button" id="dc-nick-clear" class="pkm-btn pkm-btn--sm">Reset Name</button>
+            </div>
+
+            <div class="pkm-win space-y-1.5" style="background:#fff1f2;">
+              <div class="pkm-stat-row">
+                <span style="color:#be123c;">BOND</span>
+                <div class="pkm-stat-bar-track">
+                  <div id="dc-friend-bar" class="pkm-stat-bar-fill" style="width:28%;background:#ec4899;"></div>
+                </div>
+                <span id="dc-friend-score" style="text-align:right;">70/255</span>
+              </div>
+              <p id="dc-friend-verdict" style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.74rem;color:#881337;"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--green" role="status" aria-live="polite">
+      <canvas
+        width="26"
+        height="26"
+        data-pkm-species="eevee"
+        data-pkm-name="Eevee"
+        data-pkm-type="Normal"
+        data-pkm-color="#d97706"
+        style="width:26px;height:26px;image-rendering:pixelated;flex-shrink:0;"
+      ></canvas>
+      <div id="dc-dialog-text">
+        <strong>Rival Maya &amp; Eevee:</strong> Adopt from 6 Mystery Eggs, warm them by the hearth, spar Friendly or Master tiers, or groom &amp; rename your partners!
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
+    <footer class="pkm-footer-nav">
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="neighbour-maya">Rival Maya</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="eevee-companion">Eevee</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="guestbook-board">Egg Incubator</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="coop-table">Trade Desk</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="fireplace-hearth">Fireside Tea</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="retro-console">Sparring TV</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="mentorship-shelf">Rater Shelf</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Hatch in Town</a>
+        <a href="/lab" class="pkm-btn pkm-btn--sm pkm-btn--blue">Research Lab</a>
+        <a href="/garden" class="pkm-btn pkm-btn--sm pkm-btn--gold">Berry Garden</a>
+        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+      </div>
+    </footer>
+  </div>
+</TownLayout>
+
+<script define:vars={{ movesDb: MOVES_DB }}>
+  window.__DAYCARE_MOVES__ = movesDb;
+</script>
+
+<script>
+  import { gameStore, type GameState } from '../game/store';
+  import { getTypeMultiplier, type PokemonMove } from '../game/pokemonRpgData';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { sfx } from '../game/sfx';
+  import {
+    canClaimDailyGroom,
+    claimDailyCottageGroom,
+    completeMayaVeeTrade,
+    feedDayCareTreat,
+    getBondEvaluation,
+    getDayCareRank,
+    getEeveePetCooldownRemainingMs,
+    getEggShinyOddsPct,
+    getFiresideWarmCooldownRemainingMs,
+    loadDayCareStats,
+    petCottageEevee,
+    recordDayCareStat,
+    useFiresideTeaAndWarm,
+    type DayCareTreatKey,
+  } from '../game/neighbourDaycare';
+
+  type DayCareTab = 'eggs' | 'rival' | 'care' | 'rater';
+
+  interface RivalMember {
+    speciesId: string;
+    name: string;
+    type: string;
+    color: string;
+    level: number;
+    maxHp: number;
+    move: string;
+    moveType: string;
+  }
+
+  const escHtml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const TAB_TO_PROP: Record<DayCareTab, string> = {
+    eggs: 'guestbook-board',
+    rival: 'retro-console',
+    care: 'fireplace-hearth',
+    rater: 'coop-table',
+  };
+
+  function hpFillClass(ratio: number): string {
+    if (ratio <= 0.25) return 'pkm-hp-fill is-low';
+    if (ratio <= 0.52) return 'pkm-hp-fill is-mid';
+    return 'pkm-hp-fill';
+  }
+
+  let dayCareCleanup: (() => void) | null = null;
+  let globalDayCareHooksBound = false;
+
+  function initDayCare() {
+    const root = document.getElementById('daycare-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const movesDb =
+      ((window as unknown as { __DAYCARE_MOVES__?: Record<string, PokemonMove> }).__DAYCARE_MOVES__) || {};
+
+    const paintAllCanvases = (scope: ParentNode = root) => {
+      scope.querySelectorAll<HTMLCanvasElement>('[data-item-icon]').forEach((c) => {
+        const key = c.getAttribute('data-item-icon');
+        if (key) renderPokemonItemIcon(c, key);
+      });
+      scope.querySelectorAll<HTMLCanvasElement>('[data-pkm-species]').forEach((c) => {
+        const speciesId = c.getAttribute('data-pkm-species') || '';
+        if (!speciesId) return;
+        renderPokemonMiniSprite(c, {
+          speciesId,
+          name: c.getAttribute('data-pkm-name') || speciesId,
+          type: c.getAttribute('data-pkm-type') || 'Normal',
+          color: c.getAttribute('data-pkm-color') || '#1f6b36',
+          isShiny: c.getAttribute('data-pkm-shiny') === '1',
         });
       });
-    }
+    };
+    paintAllCanvases(root);
 
-    // Guestbook category filter buttons
-    document.querySelectorAll<HTMLButtonElement>('.gb-filter-btn').forEach((btn) => {
+    const rankChipEl = document.getElementById('dc-rank-chip');
+    const rankStatEl = document.getElementById('dc-rank-stat');
+    const eggStatEl = document.getElementById('dc-egg-stat');
+    const tradeStatEl = document.getElementById('dc-trade-stat');
+    const walletStatEl = document.getElementById('dc-wallet-stat');
+    const shinyOddsBadgeEl = document.getElementById('dc-shiny-odds-badge');
+    const quickWarmBtn = document.getElementById('dc-quick-warm-btn') as HTMLButtonElement | null;
+    const activeEggsEl = document.getElementById('dc-active-eggs');
+    const adoptBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.dc-adopt-egg-btn'));
+
+    const sparRecordPillEl = document.getElementById('dc-spar-record-pill');
+    const partyStripEl = document.getElementById('dc-party-strip');
+    const rivalBox = document.getElementById('dc-rival-box');
+    const rivalMovesEl = document.getElementById('dc-rival-moves');
+    const rivalLogEl = document.getElementById('dc-rival-log');
+    const potionBtn = document.getElementById('dc-btn-potion') as HTMLButtonElement | null;
+    const switchBtn = document.getElementById('dc-btn-switch') as HTMLButtonElement | null;
+    const atkBoostPillEl = document.getElementById('dc-atk-boost-pill');
+
+    const hearthBtn = document.getElementById('dc-hearth-btn') as HTMLButtonElement | null;
+    const warmStatusPillEl = document.getElementById('dc-warm-status-pill');
+    const petEeveeBtn = document.getElementById('dc-pet-eevee-btn') as HTMLButtonElement | null;
+    const eeveeCdPillEl = document.getElementById('dc-eevee-cd-pill');
+    const dailyGroomBtn = document.getElementById('dc-daily-groom-btn') as HTMLButtonElement | null;
+    const carePartyEl = document.getElementById('dc-care-party');
+    const treatBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.dc-treat-btn'));
+
+    const tradeBtn = document.getElementById('dc-trade-btn') as HTMLButtonElement | null;
+    const tradeBadgeEl = document.getElementById('dc-trade-badge');
+    const raterPartyEl = document.getElementById('dc-rater-party');
+    const nickInput = document.getElementById('dc-nick-input') as HTMLInputElement | null;
+    const nickSaveBtn = document.getElementById('dc-nick-save') as HTMLButtonElement | null;
+    const nickClearBtn = document.getElementById('dc-nick-clear') as HTMLButtonElement | null;
+    const friendBarEl = document.getElementById('dc-friend-bar');
+    const friendScoreEl = document.getElementById('dc-friend-score');
+    const friendVerdictEl = document.getElementById('dc-friend-verdict');
+    const evoReadyLinkEl = document.getElementById('dc-evo-ready-link');
+    const dialogTextEl = document.getElementById('dc-dialog-text');
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dc-tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-dc-pane]'));
+
+    let selectedPartyIdx = 0;
+    let inRivalBattle = false;
+    let isMasterSpar = false;
+    let rivalStage = 0;
+    let rivalTeam: RivalMember[] = [];
+    let foeHp = 0;
+    let leadAtkBoostStages = 0;
+    let activeTab: DayCareTab = 'eggs';
+
+    const sayDialog = (speaker: string, msg: string) => {
+      if (dialogTextEl) {
+        dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
+      }
+    };
+
+    const syncCanvasVisuals = (s: GameState = gameStore.getState()) => {
+      window.dispatchEvent(
+        new CustomEvent('neighbour:sync-visual', {
+          detail: {
+            eggCount: s.eggs.length,
+            eggsReady: s.eggs.filter((eg) => eg.stepsLeft <= 1).length,
+            mayaTradeDone: s.mayaTradeDone,
+            inSparring: inRivalBattle,
+          },
+        })
+      );
+    };
+
+    const switchTab = (tabName: DayCareTab) => {
+      activeTab = tabName;
+      tabs.forEach((t) => {
+        const active = t.getAttribute('data-dc-tab') === tabName;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panes.forEach((p) => {
+        p.hidden = p.getAttribute('data-dc-pane') !== tabName;
+      });
+      window.dispatchEvent(new CustomEvent('neighbour:highlight-station', { detail: { propId: TAB_TO_PROP[tabName] } }));
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const name = (tab.getAttribute('data-dc-tab') as DayCareTab) || 'eggs';
+        sfx.blip();
+        switchTab(name);
+      });
+    });
+
+    rankChipEl?.addEventListener('click', () => {
+      const st = loadDayCareStats();
+      const rank = getDayCareRank(st, gameStore.getState().mayaTradeDone);
+      sfx.blip();
+      sayDialog(
+        'Day Care Rank',
+        rank.nextTitle && rank.nextThreshold
+          ? `Rank: ${rank.title} (${rank.score}/${rank.nextThreshold} pts toward ${rank.nextTitle}). Hatch Eggs, spar with Maya, groom partners & share tea!`
+          : `Rank: ${rank.title} (${rank.score} pts)! You are a beloved Pokémon Day Care Master!`
+      );
+    });
+
+    // ── Adopt Mystery Egg ──
+    adoptBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
+        const speciesId = btn.getAttribute('data-egg-species') || 'eevee';
+        const name = btn.getAttribute('data-egg-name') || 'Eevee';
+        const icon = btn.getAttribute('data-egg-icon') || '🦊';
+        const type = btn.getAttribute('data-egg-type') || 'Normal';
+        const color = btn.getAttribute('data-egg-color') || '#d97706';
+        const stepsLeft = Number(btn.getAttribute('data-egg-steps') || '40');
+
+        const ok = gameStore.addEgg({
+          id: `egg_${speciesId}_${Date.now()}`,
+          speciesId,
+          name,
+          icon,
+          type,
+          stepsLeft,
+          stepsTotal: stepsLeft,
+          color,
+        });
+        if (!ok) {
+          sfx.bump();
+          sayDialog('Day Care Attendant', 'Incubator full (max 3 Eggs)! Hatch or release an Egg slot first.');
+          return;
+        }
+        gameStore.addStamp('critter');
+        recordDayCareStat((p) => ({ eggsAdopted: p.eggsAdopted + 1 }));
+        sfx.catchSuccess();
+        window.dispatchEvent(
+          new CustomEvent('town:neighbour-fx', {
+            detail: { text: `${name.toUpperCase()} EGG ADOPTED!`, color: '#4ade80', kind: 'egg', propId: 'guestbook-board' },
+          })
+        );
+        sayDialog('Day Care Attendant', `Adopted a ${name} Mystery Egg! Walk ${stepsLeft} steps or warm it at the Fireside Hearth!`);
+      });
+    });
+
+    // ── Fireside Tea & Egg Warmer + Eevee Petting + Grooming + Treats ──
+    const runHearthWarm = () => {
+      const res = useFiresideTeaAndWarm();
+      sayDialog('Fireside Hearth', res.message);
+      refreshCooldownBadges();
+    };
+    quickWarmBtn?.addEventListener('click', runHearthWarm);
+    hearthBtn?.addEventListener('click', runHearthWarm);
+
+    petEeveeBtn?.addEventListener('click', () => {
+      const res = petCottageEevee();
+      sayDialog('Eevee Mascot', res.message);
+      refreshCooldownBadges();
+    });
+
+    dailyGroomBtn?.addEventListener('click', () => {
+      const res = claimDailyCottageGroom(selectedPartyIdx);
+      sayDialog('Rival Maya', res.message);
+      refreshCooldownBadges();
+    });
+
+    treatBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-treat-key') as DayCareTreatKey | null;
+        if (!key) return;
+        const res = feedDayCareTreat(selectedPartyIdx, key);
+        sayDialog('Care Lounge', res.message);
+      });
+    });
+
+    const refreshCooldownBadges = () => {
+      const s = gameStore.getState();
+      const warmRem = getFiresideWarmCooldownRemainingMs();
+      const eeveeRem = getEeveePetCooldownRemainingMs();
+      const groomAvail = canClaimDailyGroom();
+
+      if (warmStatusPillEl) {
+        warmStatusPillEl.textContent = warmRem > 0 ? `WARMER ${Math.ceil(warmRem / 1000)}s` : 'WARMER READY';
+      }
+      if (quickWarmBtn) {
+        if (s.eggs.length === 0) {
+          quickWarmBtn.disabled = true;
+          quickWarmBtn.textContent = '🔥 No Eggs';
+        } else if (warmRem > 0) {
+          quickWarmBtn.disabled = true;
+          quickWarmBtn.textContent = `🔥 Cooldown ${Math.ceil(warmRem / 1000)}s`;
+        } else {
+          quickWarmBtn.disabled = false;
+          quickWarmBtn.textContent = '🔥 Warm Eggs (-12)';
+        }
+      }
+      if (eeveeCdPillEl) {
+        eeveeCdPillEl.textContent = eeveeRem > 0 ? `NAP ${Math.ceil(eeveeRem / 1000)}s` : 'READY';
+      }
+      if (petEeveeBtn) {
+        petEeveeBtn.disabled = eeveeRem > 0;
+        petEeveeBtn.textContent = eeveeRem > 0 ? `Napping (${Math.ceil(eeveeRem / 1000)}s)` : '♥ Pet Eevee';
+      }
+      if (dailyGroomBtn) {
+        dailyGroomBtn.disabled = !groomAvail || s.party.length === 0;
+        dailyGroomBtn.textContent = groomAvail ? '★ Daily Brush (+24 Bond)' : '✓ Brushed Today';
+      }
+    };
+
+    // ── Rival Maya Upgraded Combat Engine (STAB, Acc, Crit, Drain, Calm Mind, Enemy Mult, DEF EV) ──
+    const appendRivalLog = (text: string, strongPrefix?: string) => {
+      if (!rivalLogEl) return;
+      const p = document.createElement('p');
+      p.style.margin = '0 0 3px';
+      p.innerHTML = strongPrefix
+        ? `<strong>${escHtml(strongPrefix)}</strong> ${escHtml(text)}`
+        : escHtml(text);
+      rivalLogEl.prepend(p);
+    };
+
+    const renderRivalArena = (s: GameState = gameStore.getState()) => {
+      if (!rivalBox || rivalTeam.length === 0 || s.party.length === 0) return;
+      const lead = s.party[0];
+      const foe = rivalTeam[rivalStage];
+      const meSprite = document.getElementById('dc-me-sprite') as HTMLCanvasElement | null;
+      const foeSprite = document.getElementById('dc-foe-sprite') as HTMLCanvasElement | null;
+      const meName = document.getElementById('dc-me-name');
+      const meLv = document.getElementById('dc-me-lv');
+      const meBar = document.getElementById('dc-me-hpbar');
+      const meTxt = document.getElementById('dc-me-hptxt');
+      const meType = document.getElementById('dc-me-type');
+      const fName = document.getElementById('dc-foe-name');
+      const fLv = document.getElementById('dc-foe-lv');
+      const fBar = document.getElementById('dc-foe-hpbar');
+      const fTxt = document.getElementById('dc-foe-hptxt');
+      const fType = document.getElementById('dc-foe-type');
+
+      if (meSprite) {
+        renderPokemonMiniSprite(meSprite, {
+          speciesId: lead.speciesId,
+          name: lead.name,
+          type: lead.type,
+          color: lead.color,
+          isShiny: lead.isShiny,
+        });
+      }
+      if (foeSprite) {
+        renderPokemonMiniSprite(foeSprite, {
+          speciesId: foe.speciesId,
+          name: foe.name,
+          type: foe.type,
+          color: foe.color,
+        });
+      }
+
+      const meRatio = lead.hp / Math.max(1, lead.maxHp);
+      const foeRatio = foeHp / Math.max(1, foe.maxHp);
+      if (meName) meName.textContent = lead.nickname || lead.name;
+      if (meLv) meLv.textContent = `Lv.${lead.level}`;
+      if (meBar) {
+        meBar.style.width = `${Math.round(meRatio * 100)}%`;
+        meBar.className = hpFillClass(meRatio);
+      }
+      if (meTxt) meTxt.textContent = `${lead.hp}/${lead.maxHp}`;
+      if (meType) {
+        meType.textContent = lead.type.toUpperCase();
+        meType.className = `pkm-type pkm-type--${lead.type.toLowerCase()}`;
+      }
+
+      if (fName) fName.textContent = `${foe.name} (${rivalStage + 1}/${rivalTeam.length})`;
+      if (fLv) fLv.textContent = `Lv.${foe.level}`;
+      if (fBar) {
+        fBar.style.width = `${Math.round(foeRatio * 100)}%`;
+        fBar.className = hpFillClass(foeRatio);
+      }
+      if (fTxt) fTxt.textContent = `${foeHp}/${foe.maxHp}`;
+      if (fType) {
+        fType.textContent = foe.type.toUpperCase();
+        fType.className = `pkm-type pkm-type--${foe.type.toLowerCase()}`;
+      }
+
+      const medCount =
+        (s.bag.hyper_potion || 0) +
+        (s.bag.super_potion || 0) +
+        (s.bag.potion || 0) +
+        (s.bag.sitrus_berry || 0);
+      if (potionBtn) {
+        potionBtn.textContent = `Use Medicine (${medCount})`;
+        potionBtn.disabled = !inRivalBattle || medCount <= 0 || lead.hp >= lead.maxHp;
+      }
+      if (switchBtn) {
+        switchBtn.disabled = !inRivalBattle || !s.party.some((p, i) => i > 0 && p.hp > 0);
+      }
+      if (atkBoostPillEl) {
+        if (inRivalBattle && leadAtkBoostStages > 0) {
+          atkBoostPillEl.style.display = '';
+          atkBoostPillEl.textContent = `ATK +${leadAtkBoostStages * 20}%`;
+        } else {
+          atkBoostPillEl.style.display = 'none';
+        }
+      }
+
+      if (rivalMovesEl) {
+        if (!inRivalBattle) {
+          rivalMovesEl.innerHTML = '';
+        } else {
+          rivalMovesEl.innerHTML = lead.moves
+            .slice(0, 4)
+            .map((mId) => {
+              const mv = movesDb[mId] || movesDb.tackle;
+              const isStab = mv.type.toLowerCase() === lead.type.toLowerCase() && mv.power > 0;
+              const tag = mv.effect === 'heal' ? 'HEAL' : mv.effect === 'calm' || mv.effect === 'boost' ? 'BOOST' : `PWR ${mv.power}${isStab ? '★' : ''}`;
+              return `
+              <button type="button" data-rival-mv="${escHtml(mv.id)}" class="pkm-move-card">
+                <div class="pkm-move-card__head">
+                  <span class="pkm-move-card__name">${escHtml(mv.name)}</span>
+                  <span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>
+                </div>
+                <div class="pkm-move-card__stats">
+                  <span>${tag}</span>
+                  <span>ACC ${mv.accuracy}%</span>
+                </div>
+              </button>
+            `;
+            })
+            .join('');
+          rivalMovesEl.querySelectorAll<HTMLButtonElement>('[data-rival-mv]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const mid = b.getAttribute('data-rival-mv');
+              if (mid) runRivalTurn(mid);
+            });
+          });
+        }
+      }
+    };
+
+    const foeCounter = () => {
+      const s = gameStore.getState();
+      if (s.party.length === 0) return;
+      const lead = s.party[0];
+      const foe = rivalTeam[rivalStage];
+      const typeMult = getTypeMultiplier(foe.moveType, lead.type);
+      const bulkFactor = Math.max(0.75, 1 - (lead.evBonus?.hp || 0) * 0.008);
+      const tierMult = isMasterSpar ? 1.12 : 1.0;
+      const foeDmg = Math.max(
+        5,
+        Math.round((11 + foe.level * 0.92) * typeMult * bulkFactor * tierMult * (0.88 + Math.random() * 0.22))
+      );
+      const rem = gameStore.damagePartyMember(0, foeDmg);
+      sfx.bump();
+      const effNote = typeMult > 1.2 ? ' (Super Effective!)' : typeMult < 0.85 ? ' (Resisted!)' : '';
+      appendRivalLog(`countered with ${foe.move} (-${foeDmg} HP)${effNote}`, `${foe.name}`);
+      if (rem <= 0) {
+        appendRivalLog(`${lead.nickname || lead.name} fainted!`);
+        const nextIdx = gameStore.getState().party.findIndex((p) => p.hp > 0);
+        if (nextIdx === -1) {
+          inRivalBattle = false;
+          leadAtkBoostStages = 0;
+          gameStore.healAllParty();
+          recordDayCareStat((p) => ({ sparLosses: p.sparLosses + 1 }));
+          syncCanvasVisuals();
+          appendRivalLog('Maya brewed warm Oolong tea to restore your entire Party!', 'SPARRING OVER:');
+          sayDialog('Rival Maya', 'Great effort! I brewed warm Oolong tea to restore your entire Party HP!');
+          renderRivalArena();
+          return;
+        }
+        gameStore.setLeadPartyMember(nextIdx);
+        leadAtkBoostStages = 0;
+        const nextLead = gameStore.getState().party[0];
+        appendRivalLog(`Go, ${nextLead.nickname || nextLead.name}!`);
+      }
+      renderRivalArena();
+    };
+
+    const runRivalTurn = (moveId: string) => {
+      if (!inRivalBattle) return;
+      const s = gameStore.getState();
+      if (s.party.length === 0) return;
+      const lead = s.party[0];
+      const foe = rivalTeam[rivalStage];
+      const mv = movesDb[moveId] || movesDb.tackle;
+      const leadName = lead.nickname || lead.name;
+
+      if (mv.effect === 'heal') {
+        const heal = Math.max(16, Math.round(lead.maxHp * 0.38));
+        gameStore.healPartyMember(0, heal);
+        sfx.heal();
+        appendRivalLog(`used ${mv.name} (+${heal} HP)!`, leadName);
+      } else if (mv.effect === 'calm' || mv.effect === 'boost' || mv.power === 0) {
+        leadAtkBoostStages = Math.min(3, leadAtkBoostStages + 1);
+        sfx.confirm();
+        appendRivalLog(`used ${mv.name}! Attack surged to +${leadAtkBoostStages * 20}%!`, leadName);
+      } else {
+        const hitRoll = Math.random() * 100;
+        if (hitRoll > (mv.accuracy || 100)) {
+          sfx.blip();
+          appendRivalLog(`used ${mv.name}, but it missed!`, leadName);
+          foeCounter();
+          return;
+        }
+        const mult = getTypeMultiplier(mv.type, foe.type);
+        const stab = mv.type.toLowerCase() === lead.type.toLowerCase() ? 1.25 : 1.0;
+        const critChance = 0.1 + (lead.evBonus?.crit || 0) * 0.006;
+        const crit = Math.random() < critChance ? 1.5 : 1.0;
+        const evAtk = 1 + (lead.evBonus?.atk || 0) * 0.015;
+        const boostMult = 1 + leadAtkBoostStages * 0.2;
+        const dmg = Math.max(8, Math.round((mv.power * 0.52 + lead.level * 1.4) * mult * stab * crit * evAtk * boostMult));
+        foeHp = Math.max(0, foeHp - dmg);
         sfx.select();
-        document.querySelectorAll('.gb-filter-btn').forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        activeGbFilter = btn.getAttribute('data-gb-filter') || 'all';
-        renderNotes();
-      });
-    });
+        let note = '';
+        if (crit > 1) note += ' CRITICAL!';
+        if (mult > 1.2) note += ' Super Effective!';
+        else if (mult < 0.85) note += ' Not very effective...';
+        appendRivalLog(`used ${mv.name} (-${dmg} HP)${note}`, leadName);
 
-    guestbookForm?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const nameInput = document.getElementById('gb-name') as HTMLInputElement | null;
-      const badgeSelect = document.getElementById('gb-badge') as HTMLSelectElement | null;
-      const colorSelect = document.getElementById('gb-color') as HTMLSelectElement | null;
-      const msgInput = document.getElementById('gb-message') as HTMLTextAreaElement | null;
-      const stickerInput = document.querySelector<HTMLInputElement>('input[name="gb-sticker"]:checked');
+        if (mv.id === 'giga_drain' && dmg > 0) {
+          const drainHeal = Math.max(8, Math.round(dmg * 0.45));
+          gameStore.healPartyMember(0, drainHeal);
+          appendRivalLog(`drained +${drainHeal} HP back!`, leadName);
+        }
+      }
 
-      const name = nameInput?.value.trim() || 'Fellow Neighbour';
-      const badge = badgeSelect?.value || '🤝 Great Co-Op Partner';
-      const color = (colorSelect?.value as GuestbookNote['color']) || 'amber';
-      const sticker = stickerInput?.value || '⭐';
-      const message = msgInput?.value.trim() || '';
-      if (!message) return;
+      if (foeHp <= 0) {
+        if (rivalStage < rivalTeam.length - 1) {
+          rivalStage += 1;
+          foeHp = rivalTeam[rivalStage].maxHp;
+          sfx.confirm();
+          appendRivalLog(`sent out ${rivalTeam[rivalStage].name} (Lv.${rivalTeam[rivalStage].level})!`, 'Maya');
+          sayDialog('Rival Maya', `Nice knock-out! Next up is my ${rivalTeam[rivalStage].name}!`);
+          renderRivalArena();
+          return;
+        }
 
-      const notes = loadNotes();
-      notes.unshift({
-        id: `note-${Date.now()}`,
-        name,
-        badge,
-        color,
-        sticker,
-        likes: 1,
-        message,
-        date: 'Just pinned',
-      });
-      saveNotes(notes.slice(0, 16));
-      renderNotes();
-      if (msgInput) msgInput.value = '';
-      sfx.heal();
-      addFriendship(20, `NEW GUESTBOOK NOTE BY ${name.toUpperCase()}! 📌`, '#a855f7');
-    });
+        inRivalBattle = false;
+        leadAtkBoostStages = 0;
+        const prevStats = loadDayCareStats();
+        const firstMasterWin = isMasterSpar && prevStats.masterWins === 0;
+        const rewardMoney = isMasterSpar ? 1100 : 600;
+        const rewardXp = isMasterSpar ? 220 : 120;
+        const rewardBond = isMasterSpar ? 15 : 8;
 
-    // 9. Hotkeys for Quick Exploration
-    window.addEventListener('keydown', (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || (e.target as HTMLElement)?.isContentEditable) {
+        gameStore.addMoney(rewardMoney);
+        const xpRes = gameStore.awardXpToLead(rewardXp);
+        gameStore.boostLeadFriendship(rewardBond);
+        gameStore.addStamp('critter');
+        if (firstMasterWin) {
+          gameStore.addBagItem('heart_scale', 1);
+        }
+        recordDayCareStat((p) => ({
+          sparWins: p.sparWins + 1,
+          masterWins: p.masterWins + (isMasterSpar ? 1 : 0),
+        }));
+        syncCanvasVisuals();
+        sfx.catchSuccess();
+        window.dispatchEvent(
+          new CustomEvent('town:neighbour-fx', {
+            detail: {
+              text: isMasterSpar ? 'MASTER SPAR VICTORY!' : 'RIVAL VICTORY +₽600!',
+              color: '#fde047',
+              kind: 'spar',
+              propId: 'retro-console',
+            },
+          })
+        );
+        const bonusTxt = firstMasterWin ? ' + First Master Bonus: 1× Heart Scale!' : '';
+        appendRivalLog(
+          `Earned +₽${rewardMoney}, +${rewardXp} XP, +${rewardBond} Bond${xpRes.leveledUp ? ` (${xpRes.name} grew to Lv.${xpRes.newLevel}!)` : ''}${bonusTxt}`,
+          isMasterSpar ? 'MASTER VICTORY!' : 'SPARRING VICTORY!'
+        );
+        sayDialog(
+          'Rival Maya',
+          `Incredible teamwork! Here's +₽${rewardMoney}, +${rewardXp} XP & +${rewardBond} Bond${bonusTxt}`
+        );
+        renderRivalArena();
         return;
       }
 
-      if (e.key >= '1' && e.key <= '6') {
-        const idx = parseInt(e.key, 10) - 1;
-        const allEvos = document.querySelectorAll<HTMLButtonElement>('.eeveelution-card');
-        if (allEvos[idx]) {
-          e.preventDefault();
-          activateEeveelution(allEvos[idx]);
-        }
-      } else if (e.code === 'Space') {
-        e.preventDefault();
-        document.getElementById('btn-pet-eevee')?.click();
-      } else if (e.key === 't' || e.key === 'T') {
-        e.preventDefault();
-        const teaBtn = document.querySelector<HTMLButtonElement>('.tea-brew-btn');
-        teaBtn?.click();
-      } else if (e.key === 'p' || e.key === 'P') {
-        e.preventDefault();
-        const prSec = document.getElementById('ping-pong-game-section');
-        prSec?.scrollIntoView({ behavior: 'smooth' });
-      } else if (e.key === 'g' || e.key === 'G') {
-        e.preventDefault();
-        const gbSec = document.getElementById('guestbook-section');
-        gbSec?.scrollIntoView({ behavior: 'smooth' });
+      foeCounter();
+    };
+
+    const startRivalMatch = (master = false) => {
+      const s = gameStore.getState();
+      if (s.party.length === 0) {
+        sfx.bump();
+        switchTab('rival');
+        sayDialog('Rival Maya', 'Adopt your Starter Pokémon at Professor\'s Lab (or hatch a Mystery Egg!) before we spar!');
+        return;
       }
+      if (s.party.every((p) => p.hp <= 0)) gameStore.healAllParty();
+      const lead = gameStore.getState().party[0];
+      const baseLv = Math.max(5, lead.level);
+      isMasterSpar = master;
+      leadAtkBoostStages = 0;
+
+      rivalTeam = master
+        ? [
+            { speciesId: 'vaporeon', name: "Maya's Vaporeon", type: 'Water', color: '#0ea5e9', level: baseLv + 1, maxHp: 46 + baseLv * 5, move: 'Surf', moveType: 'Water' },
+            { speciesId: 'espeon', name: "Maya's Espeon", type: 'Psychic', color: '#c084fc', level: baseLv + 1, maxHp: 44 + baseLv * 5, move: 'Psychic', moveType: 'Psychic' },
+            { speciesId: 'gardevoir', name: "Maya's Gardevoir", type: 'Fairy', color: '#4ade80', level: baseLv + 2, maxHp: 52 + baseLv * 5, move: 'Moonblast', moveType: 'Fairy' },
+          ]
+        : [
+            { speciesId: 'espeon', name: "Maya's Espeon", type: 'Psychic', color: '#c084fc', level: baseLv, maxHp: 38 + baseLv * 5, move: 'Psychic', moveType: 'Psychic' },
+            { speciesId: 'gardevoir', name: "Maya's Gardevoir", type: 'Fairy', color: '#4ade80', level: baseLv + 1, maxHp: 44 + baseLv * 5, move: 'Moonblast', moveType: 'Fairy' },
+          ];
+
+      rivalStage = 0;
+      foeHp = rivalTeam[0].maxHp;
+      inRivalBattle = true;
+      switchTab('rival');
+      if (rivalBox) rivalBox.hidden = false;
+      if (rivalLogEl) rivalLogEl.innerHTML = '';
+      syncCanvasVisuals();
+      sfx.confirm();
+      appendRivalLog(
+        `${master ? 'Master 3v3' : 'Friendly 2v2'} match started! Team scaled to Lv.${baseLv}.`,
+        'Rival Maya:'
+      );
+      sayDialog(
+        'Rival Maya',
+        master
+          ? `Master Spar! Face my Vaporeon, Espeon & Gardevoir (Lv.${baseLv + 1}–${baseLv + 2})!`
+          : `My Espeon (Lv.${baseLv}) & Gardevoir (Lv.${baseLv + 1}) are ready — show me your best moves!`
+      );
+      renderRivalArena();
+    };
+
+    document.getElementById('dc-start-rival-btn')?.addEventListener('click', () => startRivalMatch(false));
+    document.getElementById('dc-start-master-btn')?.addEventListener('click', () => startRivalMatch(true));
+
+    potionBtn?.addEventListener('click', () => {
+      if (!inRivalBattle) return;
+      const s = gameStore.getState();
+      const bag = s.bag;
+      const useKey =
+        bag.hyper_potion > 0
+          ? 'hyper_potion'
+          : bag.super_potion > 0
+            ? 'super_potion'
+            : bag.sitrus_berry > 0
+              ? 'sitrus_berry'
+              : bag.potion > 0
+                ? 'potion'
+                : null;
+      if (!useKey) {
+        sfx.bump();
+        sayDialog('Rival Maya', 'No Potions or Sitrus Berries left in your Bag! Restock at Poké Mart or Berry Garden.');
+        return;
+      }
+      const amt = useKey === 'hyper_potion' ? 150 : useKey === 'super_potion' ? 70 : useKey === 'sitrus_berry' ? 40 : 30;
+      if (!gameStore.healPartyMember(0, amt)) {
+        sfx.bump();
+        sayDialog('Rival Maya', 'Your Lead Pokémon already has full HP!');
+        return;
+      }
+      gameStore.useBagItem(useKey);
+      sfx.heal();
+      appendRivalLog(`used ${useKey.replace('_', ' ')} (+${amt} HP)!`, 'You');
+      foeCounter();
     });
 
-    // Initialize state
-    updateFriendshipTier();
-    renderPrCard();
-    renderNotes();
+    switchBtn?.addEventListener('click', () => {
+      if (!inRivalBattle) return;
+      const party = gameStore.getState().party;
+      const nextIdx = party.findIndex((p, i) => i > 0 && p.hp > 0);
+      if (nextIdx === -1) {
+        sfx.bump();
+        sayDialog('Rival Maya', 'No other healthy backup Pokémon in your Party!');
+        return;
+      }
+      gameStore.setLeadPartyMember(nextIdx);
+      leadAtkBoostStages = 0;
+      sfx.select();
+      const nextLead = gameStore.getState().party[0];
+      appendRivalLog(`Switched Lead to ${nextLead.nickname || nextLead.name}!`);
+      foeCounter();
+    });
+
+    // ── NPC Trade Shiny Eevee "Vee" ──
+    tradeBtn?.addEventListener('click', () => {
+      const res = completeMayaVeeTrade();
+      sayDialog('Rival Maya', res.message);
+    });
+
+    // ── Name Rater Actions ──
+    nickSaveBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      if (s.party.length === 0) return;
+      const val = (nickInput?.value || '').trim();
+      if (!val) {
+        sfx.bump();
+        sayDialog('Name Rater', 'Type a nickname first (up to 14 characters), or click Reset Name.');
+        return;
+      }
+      gameStore.renamePokemon(selectedPartyIdx, val);
+      gameStore.addStamp('critter');
+      sfx.confirm();
+      window.dispatchEvent(
+        new CustomEvent('town:neighbour-fx', {
+          detail: { text: `RENAMED TO ${val.toUpperCase()}!`, color: '#38bdf8', kind: 'rater', propId: 'mentorship-shelf' },
+        })
+      );
+      sayDialog('Name Rater', `Splendid! Renamed your partner to "${val}" — what an inspiring nickname!`);
+    });
+
+    nickClearBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      if (s.party.length === 0) return;
+      gameStore.renamePokemon(selectedPartyIdx, '');
+      sfx.blip();
+      if (nickInput) nickInput.value = '';
+      sayDialog('Name Rater', 'Nickname cleared back to its official species name!');
+    });
+
+    // ── Quick Canvas Walk Buttons ──
+    root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-quick');
+        if (!target) return;
+        sfx.select();
+        window.dispatchEvent(new CustomEvent('neighbour:highlight-station', { detail: { propId: target } }));
+        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: target } }));
+      });
+    });
+
+    // ── Canvas Prop Sync (`neighbour:focus-section`) ──
+    const onFocusSection = (e: Event) => {
+      const detail = (e as CustomEvent<{
+        tab?: DayCareTab;
+        startRival?: boolean;
+        adoptSpecies?: string;
+        speaker?: string;
+        message?: string;
+      }>).detail;
+      if (!detail) return;
+      if (detail.tab) switchTab(detail.tab);
+      if (detail.startRival) startRivalMatch(false);
+      if (detail.adoptSpecies) {
+        const adoptBtn = root.querySelector<HTMLButtonElement>(`.dc-adopt-egg-btn[data-egg-species="${detail.adoptSpecies}"]`);
+        adoptBtn?.click();
+      }
+      if (detail.message) sayDialog(detail.speaker || 'Rival Maya', detail.message);
+    };
+    window.addEventListener('neighbour:focus-section', onFocusSection);
+
+    const renderStatsUi = () => {
+      const st = loadDayCareStats();
+      const rank = getDayCareRank(st, gameStore.getState().mayaTradeDone);
+      if (rankStatEl) rankStatEl.textContent = rank.title;
+      if (sparRecordPillEl) {
+        sparRecordPillEl.textContent = `RECORD: ${st.sparWins}W-${st.sparLosses}L${st.masterWins > 0 ? ` · ★${st.masterWins} MASTER` : ''}`;
+      }
+    };
+    window.addEventListener('town:neighbour-stats-updated', renderStatsUi);
+
+    const renderPartyChipList = (
+      container: HTMLElement | null,
+      s: GameState,
+      attrName: string,
+      activeIndex: number,
+      onPick: (idx: number) => void,
+      showHp = false
+    ) => {
+      if (!container) return;
+      if (s.party.length === 0) {
+        container.innerHTML = '<span style="font-size:0.72rem;color:#475569;">Pick your Starter Pokémon at Professor\'s Lab or hatch an Egg first!</span>';
+        return;
+      }
+      container.innerHTML = s.party
+        .map((p, i) => {
+          const safeDisplay = escHtml(p.nickname || p.name);
+          const safeName = escHtml(p.name);
+          const sub = showHp ? `Lv.${p.level} · ${p.hp}/${p.maxHp}` : `Lv.${p.level} · ♥${p.friendship}`;
+          return `
+            <button type="button" class="pkm-pk-chip ${i === activeIndex ? 'is-active' : ''}" ${attrName}="${i}">
+              <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${safeName}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+              <span>${safeDisplay} <small style="opacity:0.75;">${sub}</small></span>
+            </button>
+          `;
+        })
+        .join('');
+      paintAllCanvases(container);
+      container.querySelectorAll<HTMLButtonElement>(`[${attrName}]`).forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.getAttribute(attrName) || '0');
+          onPick(idx);
+        });
+      });
+    };
+
+    const renderState = (s: GameState) => {
+      if (eggStatEl) eggStatEl.textContent = `${s.eggs.length}/3`;
+      if (walletStatEl) walletStatEl.textContent = `₽${s.pokedollars}`;
+      if (tradeStatEl) {
+        tradeStatEl.textContent = s.mayaTradeDone ? 'DONE' : 'OPEN';
+        tradeStatEl.style.color = s.mayaTradeDone ? '#15803d' : '#b45309';
+      }
+      if (shinyOddsBadgeEl) {
+        shinyOddsBadgeEl.textContent = getEggShinyOddsPct(s).label;
+      }
+      adoptBtns.forEach((b) => {
+        b.disabled = s.eggs.length >= 3;
+        b.textContent = s.eggs.length >= 3 ? 'Slots Full' : 'Adopt Free';
+      });
+
+      // 3-Slot Incubator with Progress Bar, Hatch Now (when stepsLeft <= 1), and Release!
+      if (activeEggsEl) {
+        const slots = [0, 1, 2].map((slotIdx) => {
+          const egg = s.eggs[slotIdx];
+          if (!egg) {
+            return `
+              <div class="pkm-win" style="background:#f8fafc;border-style:dashed;border-color:#94a3b8;display:flex;align-items:center;justify-content:center;min-height:68px;font-family:var(--font-mono,monospace);font-size:0.68rem;color:#64748b;">
+                SLOT #${slotIdx + 1} EMPTY
+              </div>
+            `;
+          }
+          const iconKey = `egg_${egg.speciesId}`;
+          const total = Math.max(egg.stepsLeft, egg.stepsTotal || 40);
+          const pct = Math.min(100, Math.max(4, Math.round(((total - egg.stepsLeft) / total) * 100)));
+          const ready = egg.stepsLeft <= 1;
+          return `
+            <div class="pkm-win" style="background:${ready ? '#fef9c3' : '#fffbeb'};display:flex;flex-direction:column;gap:6px;padding:7px 8px;">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#ffffff;flex-shrink:0;">
+                  <canvas width="24" height="24" data-item-icon="${escHtml(iconKey)}" style="width:24px;height:24px;"></canvas>
+                </div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.72rem;font-weight:900;color:#222633;">${escHtml(egg.name)} Egg</div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.64rem;font-weight:800;color:${ready ? '#15803d' : '#b45309'};">
+                    ${ready ? 'READY TO HATCH!' : `${egg.stepsLeft}/${total} steps`}
+                  </div>
+                </div>
+                <button type="button" class="pkm-btn pkm-btn--sm" data-egg-release="${escHtml(egg.id)}" title="Release Egg from Incubator" style="padding:2px 6px;min-height:0;font-size:0.64rem;">×</button>
+              </div>
+              <div class="pkm-stat-bar-track" style="height:6px;">
+                <div class="pkm-stat-bar-fill" style="width:${pct}%;background:${ready ? '#16a34a' : '#f59e0b'};"></div>
+              </div>
+              ${
+                ready
+                  ? `<button type="button" class="pkm-btn pkm-btn--sm pkm-btn--green" data-egg-hatch="${escHtml(egg.id)}" style="width:100%;">★ HATCH NOW!</button>`
+                  : ''
+              }
+            </div>
+          `;
+        });
+        activeEggsEl.innerHTML = slots.join('');
+        paintAllCanvases(activeEggsEl);
+
+        activeEggsEl.querySelectorAll<HTMLButtonElement>('[data-egg-hatch]').forEach((hb) => {
+          hb.addEventListener('click', () => {
+            const eid = hb.getAttribute('data-egg-hatch') || '';
+            const res = gameStore.hatchEggById(eid);
+            if (!res) {
+              sfx.bump();
+              return;
+            }
+            gameStore.addStamp('critter');
+            recordDayCareStat((p) => ({ eggsHatched: p.eggsHatched + 1 }));
+            sfx.catchSuccess();
+            window.dispatchEvent(
+              new CustomEvent('town:neighbour-fx', {
+                detail: {
+                  text: res.isShiny ? `✨ SHINY ${res.name.toUpperCase()} HATCHED!` : `${res.name.toUpperCase()} HATCHED!`,
+                  color: res.isShiny ? '#fde047' : '#4ade80',
+                  kind: 'egg',
+                  propId: 'guestbook-board',
+                },
+              })
+            );
+            sayDialog(
+              'Day Care Nursery',
+              `Oh?! The Egg hatched into ${res.isShiny ? '✨ SHINY ' : ''}${res.name} (Lv.5)! Sent to your ${res.intoParty ? 'Active Party' : "Bill's PC Box"}!`
+            );
+          });
+        });
+
+        activeEggsEl.querySelectorAll<HTMLButtonElement>('[data-egg-release]').forEach((rb) => {
+          rb.addEventListener('click', () => {
+            const eid = rb.getAttribute('data-egg-release') || '';
+            if (gameStore.removeEgg(eid)) {
+              sfx.blip();
+              sayDialog('Day Care Nursery', 'Returned the Mystery Egg safely to Maya\'s nursery basket to free a slot.');
+            }
+          });
+        });
+      }
+
+      // Party Strip (Sparring Lead Picker)
+      renderPartyChipList(
+        partyStripEl,
+        s,
+        'data-dc-lead-idx',
+        0,
+        (idx) => {
+          if (idx <= 0) return;
+          if (s.party[idx]?.hp <= 0) {
+            sfx.bump();
+            sayDialog('Rival Maya', `${s.party[idx].name} has 0 HP! Sip Fireside Tea or heal at Poké Center first.`);
+            return;
+          }
+          gameStore.setLeadPartyMember(idx);
+          sfx.blip();
+          const lead = gameStore.getState().party[0];
+          if (lead) sayDialog('Rival Maya', `${lead.nickname || lead.name} set as Active Lead!`);
+        },
+        true
+      );
+
+      // Selected Party Partner (shared between Care Lounge & Name Rater)
+      if (selectedPartyIdx >= s.party.length) selectedPartyIdx = 0;
+      const pk = s.party[selectedPartyIdx];
+
+      const onSelectPartner = (idx: number) => {
+        selectedPartyIdx = idx;
+        sfx.blip();
+        const chosen = gameStore.getState().party[idx];
+        if (nickInput && chosen) nickInput.value = chosen.nickname || '';
+        renderState(gameStore.getState());
+      };
+
+      renderPartyChipList(carePartyEl, s, 'data-dc-care-idx', selectedPartyIdx, onSelectPartner, false);
+      renderPartyChipList(raterPartyEl, s, 'data-dc-rater-idx', selectedPartyIdx, onSelectPartner, false);
+
+      // Treat Bag Quantities & Button Disabling
+      treatBtns.forEach((btn) => {
+        const key = btn.getAttribute('data-treat-key') as DayCareTreatKey | null;
+        if (!key) return;
+        const qty = s.bag[key] || 0;
+        const qtyEl = btn.querySelector(`[data-treat-qty="${key}"]`);
+        if (qtyEl) qtyEl.textContent = `×${qty}`;
+        btn.disabled = s.party.length === 0 || qty <= 0;
+      });
+
+      // Trade Card
+      if (tradeBtn) {
+        tradeBtn.disabled = s.mayaTradeDone || s.pokedollars < 500;
+        tradeBtn.textContent = s.mayaTradeDone ? 'CLAIMED' : 'Trade · ₽500';
+      }
+      if (tradeBadgeEl) {
+        tradeBadgeEl.textContent = s.mayaTradeDone ? 'TRADED' : 'LV.14 · ONE-TIME';
+        tradeBadgeEl.className = s.mayaTradeDone ? 'pkm-stock-pill is-owned' : 'pkm-stock-pill';
+      }
+
+      // Name Rater & Friendship Evaluation
+      if (nickInput) nickInput.disabled = !pk;
+      if (nickSaveBtn) nickSaveBtn.disabled = !pk;
+      if (nickClearBtn) nickClearBtn.disabled = !pk || !pk.nickname;
+
+      if (pk) {
+        const pct = Math.min(100, Math.round((pk.friendship / 255) * 100));
+        const evalInfo = getBondEvaluation(pk);
+        if (friendBarEl) friendBarEl.style.width = `${pct}%`;
+        if (friendScoreEl) friendScoreEl.textContent = `${pk.friendship}/255`;
+        if (friendVerdictEl) friendVerdictEl.textContent = `${pk.nickname || pk.name}: ${evalInfo.quote}`;
+        if (evoReadyLinkEl) evoReadyLinkEl.style.display = evalInfo.evoReady ? '' : 'none';
+      } else {
+        if (friendBarEl) friendBarEl.style.width = '0%';
+        if (friendScoreEl) friendScoreEl.textContent = '0/255';
+        if (friendVerdictEl) friendVerdictEl.textContent = 'Choose your starter at Professor\'s Lab or hatch a Mystery Egg first!';
+        if (evoReadyLinkEl) evoReadyLinkEl.style.display = 'none';
+      }
+
+      renderStatsUi();
+      refreshCooldownBadges();
+      syncCanvasVisuals(s);
+      if (inRivalBattle) renderRivalArena(s);
+    };
+
+    const unsubStore = gameStore.subscribe(renderState);
+    const cdInterval = window.setInterval(refreshCooldownBadges, 1000);
+    window.dispatchEvent(new CustomEvent('neighbour:highlight-station', { detail: { propId: TAB_TO_PROP[activeTab] } }));
+
+    dayCareCleanup = () => {
+      unsubStore();
+      window.clearInterval(cdInterval);
+      window.removeEventListener('neighbour:focus-section', onFocusSection);
+      window.removeEventListener('town:neighbour-stats-updated', renderStatsUi);
+      window.dispatchEvent(new CustomEvent('neighbour:highlight-station', { detail: { propId: null } }));
+      window.dispatchEvent(new CustomEvent('neighbour:sync-visual', { detail: { inSparring: false } }));
+      delete root.dataset.bound;
+    };
   }
 
-  initNeighbourPage();
-  document.addEventListener('astro:page-load', initNeighbourPage);
+  if (!globalDayCareHooksBound) {
+    globalDayCareHooksBound = true;
+    document.addEventListener('astro:page-load', initDayCare);
+    document.addEventListener('DOMContentLoaded', initDayCare);
+    document.addEventListener('astro:before-swap', () => {
+      dayCareCleanup?.();
+      dayCareCleanup = null;
+    });
+  }
+  initDayCare();
 </script>
-
-<style is:global>
-  .neighbour-page {
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-    padding-bottom: 2.5rem;
-    color: #fef3c7;
-  }
-
-  /* 1. Cozy Cottage Hero */
-  .cottage-hero {
-    position: relative;
-    overflow: hidden;
-    border-radius: 1rem;
-    padding: 1.35rem;
-    background: linear-gradient(145deg, #2b1810 0%, #3d2214 52%, #1f120b 100%);
-    border: 2px solid #b45309;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(253, 224, 71, 0.25);
-  }
-
-  .cottage-hero__glow {
-    position: absolute;
-    top: -40px;
-    right: -40px;
-    width: 220px;
-    height: 220px;
-    background: radial-gradient(circle, rgba(251, 146, 60, 0.28) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  .cottage-hero__badge-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-bottom: 0.65rem;
-  }
-
-  .cottage-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.22rem 0.65rem;
-    border-radius: 999px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-
-  .cottage-pill--warm {
-    background: rgba(245, 158, 11, 0.2);
-    border: 1px solid rgba(251, 191, 36, 0.55);
-    color: #fde68a;
-  }
-
-  .cottage-pill--eevee {
-    background: rgba(244, 114, 182, 0.18);
-    border: 1px solid rgba(244, 114, 182, 0.5);
-    color: #fbcfe8;
-  }
-
-  .cottage-pill--rank {
-    background: rgba(56, 189, 248, 0.2);
-    border: 1px solid rgba(56, 189, 248, 0.55);
-    color: #bae6fd;
-  }
-
-  /* Maya Hero Avatar Card */
-  .cottage-hero__profile-row {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    margin-bottom: 0.85rem;
-  }
-
-  @media (max-width: 640px) {
-    .cottage-hero__profile-row {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
-  }
-
-  .cottage-hero__avatar-frame {
-    flex-shrink: 0;
-    width: 82px;
-    height: 108px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: radial-gradient(circle, rgba(239, 148, 198, 0.22) 0%, rgba(30, 20, 16, 0.85) 75%);
-    border: 2px solid #ef94c6;
-    border-radius: 0.85rem;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 0 12px rgba(239, 107, 107, 0.2);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .cottage-hero__avatar-frame::after {
-    content: 'MAYA';
-    position: absolute;
-    bottom: 2px;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.55rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: #ffd6bd;
-    background: rgba(0, 0, 0, 0.55);
-    padding: 1px 0;
-  }
-
-  .cottage-hero__avatar-sprite {
-    image-rendering: pixelated;
-    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
-    transition: transform 0.25s ease;
-  }
-
-  .cottage-hero__avatar-sprite:hover {
-    transform: scale(1.08) translateY(-2px);
-  }
-
-  .cottage-hero__text-col {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .cottage-hero__title {
-    font-family: 'Pixelify Sans', sans-serif;
-    font-size: clamp(1.45rem, 2.6vw, 1.95rem);
-    font-weight: 700;
-    color: #fffbeb;
-    margin: 0 0 0.45rem;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-  }
-
-  .cottage-hero__subtitle {
-    font-size: 0.88rem;
-    line-height: 1.6;
-    color: #fde68a;
-    margin: 0;
-  }
-
-  .cottage-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 0.65rem;
-    margin: 1rem 0;
-  }
-
-  .cottage-stat-card {
-    background: rgba(24, 13, 8, 0.72);
-    border: 1px solid rgba(217, 119, 6, 0.45);
-    border-radius: 0.75rem;
-    padding: 0.65rem 0.75rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .cottage-stat-card__head {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .cottage-stat-card__icon {
-    font-size: 0.88rem;
-  }
-
-  .cottage-stat-card__label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    font-weight: 700;
-    color: #f59e0b;
-    letter-spacing: 0.05em;
-  }
-
-  .cottage-stat-card__val {
-    font-family: 'Pixelify Sans', sans-serif;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #fef08a;
-  }
-
-  .cottage-stat-card__sub {
-    font-size: 0.68rem;
-    color: #d97706;
-    margin-top: 0.2rem;
-  }
-
-  .cottage-progress {
-    height: 6px;
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    overflow: hidden;
-    margin: 0.25rem 0;
-  }
-
-  .cottage-progress__fill {
-    height: 100%;
-    background: linear-gradient(90deg, #f59e0b, #ef4444);
-    border-radius: 999px;
-    transition: width 0.35s ease;
-  }
-
-  .cottage-nav-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    padding-top: 0.65rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .cottage-nav-strip__label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: #fbbf24;
-  }
-
-  .cottage-nav-strip__btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .cottage-chip-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    color: #fef08a;
-    font-size: 0.72rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 0.45rem;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .cottage-chip-btn:hover {
-    background: rgba(251, 191, 36, 0.22);
-    border-color: #fbbf24;
-    transform: translateY(-1px);
-  }
-
-  .cottage-hotkeys-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.65rem;
-    margin-top: 0.75rem;
-    padding: 0.45rem 0.75rem;
-    border-radius: 0.5rem;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(251, 191, 36, 0.25);
-    font-size: 0.68rem;
-    font-family: 'JetBrains Mono', monospace;
-    color: #cbd5e1;
-  }
-
-  .cottage-hotkeys-label {
-    font-weight: 800;
-    color: #fbbf24;
-  }
-
-  .cottage-hotkeys-keys {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  .kbd {
-    padding: 0.1rem 0.35rem;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 3px;
-    font-weight: 700;
-    color: #fef08a;
-  }
-
-  /* Shared Section Styling */
-  .cottage-section {
-    background: linear-gradient(145deg, #1f120b 0%, #29170e 100%);
-    border: 2px solid #78350f;
-    border-radius: 1rem;
-    padding: 1.35rem;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  }
-
-  .cottage-section__header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    border-bottom: 2px solid rgba(217, 119, 6, 0.25);
-    padding-bottom: 0.65rem;
-  }
-
-  .cottage-eyebrow {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    font-weight: 800;
-    color: #f59e0b;
-    letter-spacing: 0.08em;
-  }
-
-  .cottage-section__title {
-    font-family: 'Pixelify Sans', sans-serif;
-    font-size: 1.25rem;
-    color: #fffbeb;
-    margin: 0.15rem 0 0;
-  }
-
-  .cottage-section__lead {
-    font-size: 0.85rem;
-    line-height: 1.6;
-    color: #fde68a;
-    margin: 0 0 1rem;
-  }
-
-  .cottage-locate-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(251, 191, 36, 0.4);
-    color: #fef08a;
-    font-size: 0.72rem;
-    padding: 0.25rem 0.65rem;
-    border-radius: 0.45rem;
-    cursor: pointer;
-    font-family: 'JetBrains Mono', monospace;
-    transition: all 0.15s ease;
-  }
-
-  .cottage-locate-btn:hover {
-    background: rgba(251, 191, 36, 0.25);
-    transform: translateY(-1px);
-  }
-
-  /* 2. Hearthside Tea Ceremony Grid */
-  .tea-cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 0.85rem;
-  }
-
-  .tea-card {
-    background: rgba(15, 8, 5, 0.75);
-    border: 2px solid var(--tea-accent);
-    border-radius: 0.85rem;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .tea-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-  }
-
-  .tea-card__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.45rem;
-  }
-
-  .tea-card__icon {
-    font-size: 1.5rem;
-  }
-
-  .tea-card__badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    font-weight: 800;
-    color: var(--tea-accent);
-    background: rgba(255, 255, 255, 0.06);
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
-    border: 1px solid var(--tea-accent);
-  }
-
-  .tea-card__name {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #fffbeb;
-    margin: 0 0 0.35rem;
-  }
-
-  .tea-card__flavor {
-    font-size: 0.78rem;
-    color: #fde68a;
-    line-height: 1.45;
-    margin: 0 0 0.65rem;
-  }
-
-  .tea-card__buff {
-    font-size: 0.72rem;
-    color: var(--tea-accent);
-    background: rgba(0, 0, 0, 0.35);
-    padding: 0.4rem 0.55rem;
-    border-radius: 0.45rem;
-    margin-bottom: 0.85rem;
-    border: 1px dashed rgba(255, 255, 255, 0.15);
-  }
-
-  .tea-brew-btn {
-    width: 100%;
-    background: linear-gradient(135deg, rgba(251, 146, 60, 0.3), rgba(234, 88, 12, 0.4));
-    border: 1px solid var(--tea-accent);
-    color: #fff;
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 0.45rem 0.75rem;
-    border-radius: 0.5rem;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .tea-brew-btn:hover {
-    background: var(--tea-accent);
-    color: #1c1917;
-  }
-
-  .tea-brew-btn.is-brewed {
-    background: #10b981;
-    color: #fff;
-    border-color: #34d399;
-  }
-
-  /* 3. Eevee Care Banner & Stone Bag */
-  .eevee-care-banner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-    background: rgba(20, 10, 6, 0.6);
-    border: 2px dashed rgba(251, 191, 36, 0.4);
-    border-radius: 0.85rem;
-    padding: 0.85rem 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .eevee-care-banner__avatar {
-    position: relative;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #f59e0b, #78350f);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .eevee-avatar-emoji {
-    font-size: 2rem;
-  }
-
-  .eevee-heart-badge {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    font-size: 1.1rem;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .eevee-heart-badge.is-popping {
-    animation: heartPop 0.8s ease-out forwards;
-  }
-
-  @keyframes heartPop {
-    0% {
-      opacity: 0;
-      transform: scale(0.5) translateY(0);
-    }
-    40% {
-      opacity: 1;
-      transform: scale(1.3) translateY(-10px);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1) translateY(-22px);
-    }
-  }
-
-  .eevee-care-banner__info {
-    flex: 1;
-    min-width: 220px;
-  }
-
-  .eevee-care-banner__title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .eevee-care-banner__title-row h3 {
-    font-size: 0.95rem;
-    color: #fffbeb;
-    margin: 0;
-  }
-
-  .eevee-mood-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    background: rgba(244, 114, 182, 0.25);
-    color: #fbcfe8;
-    border: 1px solid rgba(244, 114, 182, 0.5);
-    padding: 0.1rem 0.45rem;
-    border-radius: 999px;
-  }
-
-  .eevee-care-banner__desc {
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: #fde68a;
-    margin: 0 0 0.55rem;
-  }
-
-  .eevee-care-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .eevee-action-btn {
-    background: rgba(251, 191, 36, 0.15);
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    color: #fef08a;
-    font-size: 0.72rem;
-    padding: 0.3rem 0.6rem;
-    border-radius: 0.45rem;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .eevee-action-btn:hover {
-    background: #fbbf24;
-    color: #1c1917;
-  }
-
-  /* Evolution Stone Shelf */
-  .evolution-stone-shelf {
-    background: rgba(15, 8, 5, 0.85);
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: 0.75rem;
-    padding: 0.75rem 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .evolution-stone-shelf__head {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.65rem;
-  }
-
-  .evolution-stone-shelf__icon {
-    font-size: 1.35rem;
-  }
-
-  .evolution-stone-shelf__title {
-    font-size: 0.85rem;
-    color: #fffbeb;
-    margin: 0;
-  }
-
-  .evolution-stone-shelf__sub {
-    font-size: 0.72rem;
-    color: #fde68a;
-    margin: 0.1rem 0 0;
-  }
-
-  .evolution-stones-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .evolution-stone-btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #fff;
-    font-size: 0.72rem;
-    padding: 0.3rem 0.55rem;
-    border-radius: 0.45rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    transition: all 0.15s ease;
-  }
-
-  .evolution-stone-btn:hover {
-    background: rgba(255, 255, 255, 0.15);
-    transform: translateY(-1px);
-    border-color: #fbbf24;
-  }
-
-  /* Eeveelution Cards Grid */
-  .eeveelution-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 0.65rem;
-    margin-bottom: 1rem;
-  }
-
-  .eeveelution-card {
-    background: var(--evo-bg);
-    border: 2px solid var(--evo-border);
-    border-radius: 0.85rem;
-    padding: 0.85rem;
-    text-align: left;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    color: #fff;
-  }
-
-  .eeveelution-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--evo-accent);
-  }
-
-  .eeveelution-card.is-active {
-    border-color: var(--evo-accent);
-    box-shadow: 0 0 16px var(--evo-border), inset 0 0 12px var(--evo-bg);
-  }
-
-  .eeveelution-card__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.45rem;
-  }
-
-  .eeveelution-card__icon {
-    font-size: 1.5rem;
-  }
-
-  .eeveelution-card__type {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6rem;
-    font-weight: 800;
-    color: var(--evo-accent);
-  }
-
-  .eeveelution-card__name {
-    font-family: 'Pixelify Sans', sans-serif;
-    font-size: 1.1rem;
-    margin: 0 0 0.15rem;
-    color: #fffbeb;
-  }
-
-  .eeveelution-card__title {
-    font-size: 0.74rem;
-    color: #fde68a;
-    line-height: 1.35;
-    margin: 0 0 0.55rem;
-  }
-
-  .eeveelution-card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-
-  .eeveelution-tag {
-    font-size: 0.62rem;
-    background: rgba(0, 0, 0, 0.35);
-    padding: 0.1rem 0.35rem;
-    border-radius: 3px;
-    color: #fef08a;
-  }
-
-  /* Spotlight Box */
-  .eeveelution-spotlight {
-    background: rgba(15, 8, 5, 0.85);
-    border: 2px solid rgba(251, 191, 36, 0.4);
-    border-radius: 0.85rem;
-    padding: 1rem 1.25rem;
-  }
-
-  .eeveelution-spotlight__header {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin-bottom: 0.65rem;
-  }
-
-  .eeveelution-spotlight__icon {
-    font-size: 2.2rem;
-  }
-
-  .eeveelution-spotlight__badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
-    font-weight: 800;
-    color: #38bdf8;
-    letter-spacing: 0.05em;
-  }
-
-  .eeveelution-spotlight__title {
-    font-size: 1.05rem;
-    color: #fffbeb;
-    margin: 0.1rem 0 0;
-  }
-
-  .eeveelution-spotlight__quote {
-    font-size: 0.85rem;
-    line-height: 1.6;
-    color: #fde68a;
-    font-style: italic;
-    margin: 0 0 0.85rem;
-    border-left: 3px solid #fbbf24;
-    padding-left: 0.75rem;
-  }
-
-  .eeveelution-spotlight__stats-row {
-    display: flex;
-    gap: 1.5rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .spotlight-metric__label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    color: #f59e0b;
-    display: block;
-  }
-
-  .spotlight-metric__val {
-    font-size: 0.88rem;
-    color: #fffbeb;
-  }
-
-  .eeveelution-spotlight__meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    padding-top: 0.65rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .eeveelution-spotlight__stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .spotlight-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 0.15rem 0.45rem;
-    border-radius: 4px;
-    color: #fef08a;
-  }
-
-  .eeveelution-spotlight__project {
-    font-size: 0.78rem;
-    color: #bae6fd;
-  }
-
-  /* 4. Pair-Programming Sandbox */
-  .pair-sandbox {
-    background: rgba(10, 5, 3, 0.9);
-    border: 2px solid #b45309;
-    border-radius: 0.85rem;
-    overflow: hidden;
-  }
-
-  .pair-sandbox__toolbar {
-    background: rgba(30, 15, 8, 0.8);
-    padding: 0.65rem 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-    border-bottom: 1px solid rgba(251, 191, 36, 0.25);
-  }
-
-  .pair-sandbox__tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    font-weight: 800;
-    color: #fbbf24;
-  }
-
-  .pair-sandbox__selector {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .pair-tab-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #e2e8f0;
-    font-size: 0.74rem;
-    padding: 0.25rem 0.55rem;
-    border-radius: 4px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    transition: all 0.15s ease;
-  }
-
-  .pair-tab-btn.is-active {
-    background: rgba(251, 191, 36, 0.25);
-    border-color: #fbbf24;
-    color: #fef08a;
-    font-weight: 700;
-  }
-
-  .pair-sandbox__body {
-    padding: 1rem 1.25rem;
-  }
-
-  .pair-sandbox__meta {
-    margin-bottom: 0.75rem;
-  }
-
-  .pair-meta-row {
-    font-size: 0.78rem;
-    margin-bottom: 0.2rem;
-  }
-
-  .pair-meta-label {
-    color: #f59e0b;
-    margin-right: 0.35rem;
-  }
-
-  .pair-meta-val {
-    color: #f8fafc;
-  }
-
-  .pair-sandbox__desc {
-    font-size: 0.8rem;
-    color: #fde68a;
-    margin: 0.35rem 0 0;
-  }
-
-  .pair-terminal {
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 0.5rem;
-    overflow: hidden;
-    margin: 0.75rem 0;
-  }
-
-  .pair-terminal__bar {
-    background: #1e293b;
-    padding: 0.35rem 0.65rem;
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    border-bottom: 1px solid #334155;
-  }
-
-  .pair-term-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-  }
-
-  .pair-term-dot--red { background: #ef4444; }
-  .pair-term-dot--yellow { background: #f59e0b; }
-  .pair-term-dot--green { background: #10b981; }
-
-  .pair-term-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
-    color: #94a3b8;
-    margin-left: 0.45rem;
-  }
-
-  .pair-terminal__pre {
-    padding: 0.75rem 1rem;
-    margin: 0;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
-    line-height: 1.6;
-    color: #38bdf8;
-    overflow-x: auto;
-  }
-
-  .pair-sandbox__action-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .pair-run-btn {
-    background: linear-gradient(135deg, #0284c7, #0369a1);
-    border: 1px solid #38bdf8;
-    color: #fff;
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 0.45rem 0.95rem;
-    border-radius: 0.45rem;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .pair-run-btn:hover {
-    background: #38bdf8;
-    color: #0f172a;
-    transform: translateY(-1px);
-  }
-
-  .pair-status-indicator {
-    font-size: 0.75rem;
-    color: #94a3b8;
-    font-style: italic;
-  }
-
-  /* 5. PR Review Ping-Pong Mini-Game */
-  .pr-game-box {
-    background: rgba(15, 8, 5, 0.85);
-    border: 2px solid #d97706;
-    border-radius: 0.85rem;
-    padding: 1.15rem;
-  }
-
-  .pr-game-box__hud {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.65rem;
-    margin-bottom: 0.85rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 0.65rem;
-  }
-
-  .pr-game-stat {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .pr-game-stat__label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6rem;
-    color: #f59e0b;
-    font-weight: 700;
-  }
-
-  .pr-game-stat strong {
-    font-family: 'Pixelify Sans', sans-serif;
-    font-size: 1rem;
-    color: #fffbeb;
-  }
-
-  .pr-tier-badge {
-    background: rgba(251, 191, 36, 0.2);
-    border: 1px solid rgba(251, 191, 36, 0.5);
-    padding: 0.15rem 0.45rem;
-    border-radius: 4px;
-    font-size: 0.75rem !important;
-  }
-
-  .pr-tier-badge--blue {
-    background: rgba(56, 189, 248, 0.25);
-    border-color: #38bdf8;
-    color: #bae6fd !important;
-  }
-
-  .pr-tier-badge--gold {
-    background: rgba(250, 204, 21, 0.35);
-    border-color: #facc15;
-    color: #fef08a !important;
-  }
-
-  .pr-game-reset-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fef08a;
-    font-size: 0.72rem;
-    padding: 0.25rem 0.55rem;
-    border-radius: 0.4rem;
-    cursor: pointer;
-  }
-
-  .pr-crt-screen {
-    background: #020617;
-    border: 2px solid #334155;
-    border-radius: 0.65rem;
-    padding: 0.85rem 1rem;
-    margin-bottom: 0.85rem;
-    box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.8);
-  }
-
-  .pr-crt-screen__header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.65rem;
-    margin-bottom: 0.45rem;
-  }
-
-  .pr-branch-badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
-    background: rgba(56, 189, 248, 0.2);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
-  }
-
-  .pr-author-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    color: #cbd5e1;
-  }
-
-  .pr-author-avatar-img {
-    image-rendering: pixelated;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
-  }
-
-  .pr-difficulty-badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    color: #f59e0b;
-    margin-left: auto;
-  }
-
-  .pr-crt-screen__title {
-    font-size: 0.95rem;
-    color: #f8fafc;
-    margin: 0 0 0.55rem;
-  }
-
-  .pr-crt-screen__diff {
-    background: #090d16;
-    border: 1px solid #1e293b;
-    border-radius: 0.4rem;
-    padding: 0.65rem 0.85rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.74rem;
-    line-height: 1.5;
-    color: #4ade80;
-    overflow-x: auto;
-    margin: 0 0 0.55rem;
-  }
-
-  .pr-crt-screen__prompt {
-    font-size: 0.8rem;
-    color: #e2e8f0;
-    margin: 0;
-  }
-
-  .pr-game-actions {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 0.55rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .pr-decision-btn {
-    padding: 0.55rem 0.75rem;
-    border-radius: 0.5rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .pr-decision-btn--approve {
-    background: rgba(16, 185, 129, 0.2);
-    border: 1px solid #10b981;
-    color: #6ee7b7;
-  }
-
-  .pr-decision-btn--approve:hover {
-    background: #10b981;
-    color: #064e3b;
-  }
-
-  .pr-decision-btn--refactor {
-    background: rgba(245, 158, 11, 0.2);
-    border: 1px solid #f59e0b;
-    color: #fde047;
-  }
-
-  .pr-decision-btn--refactor:hover {
-    background: #f59e0b;
-    color: #451a03;
-  }
-
-  .pr-decision-btn--block {
-    background: rgba(239, 68, 68, 0.2);
-    border: 1px solid #ef4444;
-    color: #fca5a5;
-  }
-
-  .pr-decision-btn--block:hover {
-    background: #ef4444;
-    color: #450a0a;
-  }
-
-  .pr-game-feedback {
-    background: rgba(0, 0, 0, 0.35);
-    border-radius: 0.45rem;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.78rem;
-    color: #fde68a;
-  }
-
-  .pr-game-feedback.is-success {
-    background: rgba(16, 185, 129, 0.2);
-    border: 1px solid #10b981;
-    color: #a7f3d0;
-  }
-
-  .pr-game-feedback.is-error {
-    background: rgba(239, 68, 68, 0.2);
-    border: 1px solid #ef4444;
-    color: #fecaca;
-  }
-
-  /* 6. Co-Op Chronicles Grid */
-  .coop-cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 0.85rem;
-  }
-
-  .coop-card {
-    background: rgba(15, 8, 5, 0.75);
-    border: 1px solid rgba(251, 191, 36, 0.3);
-    border-radius: 0.85rem;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .coop-card__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.35rem;
-  }
-
-  .coop-card__icon {
-    font-size: 1.5rem;
-  }
-
-  .coop-card__badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    font-weight: 800;
-    color: #fbbf24;
-    background: rgba(251, 191, 36, 0.15);
-    padding: 0.1rem 0.45rem;
-    border-radius: 4px;
-    border: 1px solid rgba(251, 191, 36, 0.4);
-  }
-
-  .coop-card__title {
-    font-size: 0.95rem;
-    color: #fffbeb;
-    margin: 0.2rem 0 0.15rem;
-  }
-
-  .coop-card__role {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    color: #38bdf8;
-    margin: 0 0 0.45rem;
-  }
-
-  .coop-card__summary {
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: #fde68a;
-    margin: 0 0 0.75rem;
-  }
-
-  .coop-card__footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.45rem;
-    padding-top: 0.65rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .coop-card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-
-  .coop-tag {
-    font-size: 0.62rem;
-    background: rgba(0, 0, 0, 0.35);
-    color: #cbd5e1;
-    padding: 0.1rem 0.35rem;
-    border-radius: 3px;
-  }
-
-  .coop-card__walk {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    color: #fef08a;
-    font-size: 0.68rem;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-
-  /* 7. Mentorship Guild Shelf */
-  .mentorship-filter-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-bottom: 1rem;
-  }
-
-  .mentorship-filter-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #fde68a;
-    font-size: 0.74rem;
-    padding: 0.25rem 0.65rem;
-    border-radius: 0.4rem;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .mentorship-filter-btn.is-active {
-    background: #fbbf24;
-    border-color: #f59e0b;
-    color: #1c1917;
-    font-weight: 700;
-  }
-
-  .mentorship-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 0.85rem;
-  }
-
-  .mentorship-card {
-    background: rgba(15, 8, 5, 0.75);
-    border: 1px solid rgba(217, 119, 6, 0.35);
-    border-radius: 0.85rem;
-    padding: 0.95rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .mentorship-card__head {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin-bottom: 0.35rem;
-  }
-
-  .mentorship-card__icon {
-    font-size: 1.35rem;
-  }
-
-  .mentorship-card__sem {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    font-weight: 800;
-    color: #fbbf24;
-    background: rgba(251, 191, 36, 0.15);
-    padding: 0.1rem 0.4rem;
-    border-radius: 3px;
-  }
-
-  .mentorship-card__students {
-    font-size: 0.65rem;
-    color: #94a3b8;
-    margin-left: auto;
-  }
-
-  .mentorship-card__course {
-    font-size: 0.9rem;
-    color: #fffbeb;
-    margin: 0.2rem 0 0.35rem;
-  }
-
-  .mentorship-card__focus {
-    font-size: 0.76rem;
-    color: #cbd5e1;
-    margin: 0 0 0.35rem;
-    line-height: 1.4;
-  }
-
-  .mentorship-card__highlight {
-    font-size: 0.78rem;
-    color: #fde68a;
-    line-height: 1.45;
-    margin: 0 0 0.65rem;
-  }
-
-  .mentorship-expandable {
-    border-top: 1px dashed rgba(255, 255, 255, 0.15);
-    padding-top: 0.45rem;
-  }
-
-  .mentorship-expandable__summary {
-    font-size: 0.72rem;
-    color: #38bdf8;
-    cursor: pointer;
-    font-weight: 700;
-  }
-
-  .mentorship-snippet {
-    background: #020617;
-    border: 1px solid #1e293b;
-    border-radius: 4px;
-    padding: 0.45rem 0.65rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    color: #a5f3fc;
-    margin: 0.45rem 0;
-    overflow-x: auto;
-  }
-
-  .mentorship-capstone {
-    font-size: 0.72rem;
-    color: #fef08a;
-  }
-
-  /* 8. Live Guestbook Corkboard */
-  .guestbook-filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.65rem;
-    margin-bottom: 1rem;
-    padding: 0.5rem 0.75rem;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 0.5rem;
-  }
-
-  .guestbook-filter-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    color: #fbbf24;
-    font-weight: 700;
-  }
-
-  .guestbook-filter-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .gb-filter-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #fef08a;
-    font-size: 0.7rem;
-    padding: 0.2rem 0.5rem;
-    border-radius: 0.35rem;
-    cursor: pointer;
-  }
-
-  .gb-filter-btn.is-active {
-    background: #fbbf24;
-    color: #1c1917;
-    border-color: #f59e0b;
-    font-weight: 700;
-  }
-
-  .guestbook-layout {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-
-  @media (min-width: 900px) {
-    .guestbook-layout {
-      grid-template-columns: 320px 1fr;
-    }
-  }
-
-  .guestbook-form {
-    background: rgba(15, 8, 5, 0.8);
-    border: 2px solid #b45309;
-    border-radius: 0.85rem;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-  }
-
-  .guestbook-form__title {
-    font-size: 0.95rem;
-    color: #fffbeb;
-    margin: 0;
-  }
-
-  .guestbook-form__sub {
-    font-size: 0.75rem;
-    color: #fde68a;
-    line-height: 1.4;
-    margin: 0;
-  }
-
-  .guestbook-label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    font-size: 0.74rem;
-    color: #fbbf24;
-    font-family: 'JetBrains Mono', monospace;
-    width: 100%;
-    box-sizing: border-box;
-    min-width: 0;
-  }
-
-  .guestbook-input,
-  .guestbook-select,
-  .guestbook-textarea {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    background: #020617;
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    border-radius: 0.5rem;
-    padding: 0.55rem 0.8rem;
-    color: #fffbeb;
-    font-size: 0.82rem;
-    font-family: inherit;
-    line-height: 1.45;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .guestbook-input:focus,
-  .guestbook-select:focus,
-  .guestbook-textarea:focus {
-    outline: none;
-    border-color: #f59e0b;
-    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
-  }
-
-  .guestbook-select {
-    cursor: pointer;
-    background-color: #0b1120;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-    background-repeat: no-repeat;
-    background-position: right 0.85rem center;
-    background-size: 1rem;
-    padding-right: 2.5rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .guestbook-select option {
-    background-color: #0f172a;
-    color: #f8fafc;
-    padding: 0.55rem 0.75rem;
-    font-size: 0.82rem;
-  }
-
-  .guestbook-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .guestbook-stickers-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .sticker-radio {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.28rem 0.55rem;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(251, 191, 36, 0.25);
-    border-radius: 0.4rem;
-    font-size: 0.75rem;
-    color: #fffbeb;
-    cursor: pointer;
-    user-select: none;
-    transition: all 0.15s ease;
-  }
-
-  .sticker-radio:hover {
-    background: rgba(251, 191, 36, 0.18);
-    border-color: #fbbf24;
-  }
-
-  .sticker-radio input[type="radio"] {
-    accent-color: #f59e0b;
-    margin: 0;
-  }
-
-  .guestbook-submit-btn {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
-    border: 1px solid #fbbf24;
-    color: #1c1917;
-    font-size: 0.8rem;
-    font-weight: 800;
-    padding: 0.55rem 0.85rem;
-    border-radius: 0.5rem;
-    cursor: pointer;
-    margin-top: 0.35rem;
-    transition: all 0.15s ease;
-  }
-
-  .guestbook-submit-btn:hover {
-    background: #fde047;
-    transform: translateY(-1px);
-  }
-
-  .corkboard-wall {
-    background: #5c2807 url('data:image/svg+xml;utf8,<svg width="24" height="24" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" fill="%235c2807"/><circle cx="3" cy="3" r="1.5" fill="%23431c05" opacity="0.45"/><circle cx="15" cy="15" r="1.5" fill="%2378350f" opacity="0.3"/></svg>');
-    border: 3px solid #3b1804;
-    border-radius: 0.85rem;
-    padding: 1.4rem;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-    gap: 1.25rem;
-    align-content: flex-start;
-    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.7);
-  }
-
-  .sticky-note {
-    position: relative;
-    padding: 1.15rem 1.1rem 0.95rem;
-    border-radius: 6px;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.15);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 175px;
-    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
-    box-sizing: border-box;
-    word-break: break-word;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-  }
-
-  /* Playful subtle post-it note tilts */
-  .sticky-note:nth-child(4n + 1) {
-    transform: rotate(-1deg);
-  }
-  .sticky-note:nth-child(4n + 2) {
-    transform: rotate(1.2deg);
-  }
-  .sticky-note:nth-child(4n + 3) {
-    transform: rotate(-0.8deg);
-  }
-  .sticky-note:nth-child(4n + 4) {
-    transform: rotate(0.8deg);
-  }
-
-  .sticky-note:hover {
-    transform: rotate(0deg) translateY(-4px) scale(1.02);
-    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.2);
-    z-index: 5;
-  }
-
-  /* Dog-ear fold on bottom right */
-  .sticky-note::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 14px;
-    height: 14px;
-    background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.14) 50%);
-    pointer-events: none;
-    border-bottom-right-radius: 6px;
-  }
-
-  .sticky-note--amber {
-    background: linear-gradient(175deg, #fef08a 0%, #fde047 100%);
-    color: #3f1d0b;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 4px 6px -4px rgba(234, 179, 8, 0.8);
-  }
-
-  .sticky-note--sakura {
-    background: linear-gradient(175deg, #fce7f3 0%, #fbcfe8 100%);
-    color: #4a0429;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 4px 6px -4px rgba(244, 114, 182, 0.8);
-  }
-
-  .sticky-note--mint {
-    background: linear-gradient(175deg, #dcfce7 0%, #bbf7d0 100%);
-    color: #06371c;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 4px 6px -4px rgba(74, 222, 128, 0.8);
-  }
-
-  .sticky-note--sky {
-    background: linear-gradient(175deg, #e0f2fe 0%, #bae6fd 100%);
-    color: #082f49;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 4px 6px -4px rgba(56, 189, 248, 0.8);
-  }
-
-  .sticky-note__pin {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 1.25rem;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .sticky-note__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.55rem;
-    min-width: 0;
-  }
-
-  .sticky-note__badge-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    background: rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    border-radius: 999px;
-    padding: 0.2rem 0.6rem;
-    color: inherit;
-    opacity: 0.95;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: calc(100% - 34px);
-  }
-
-  .sticky-note__sticker {
-    font-size: 1.3rem;
-    line-height: 1;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
-    flex-shrink: 0;
-    transform: rotate(6deg);
-    transition: transform 0.2s ease;
-  }
-
-  .sticky-note:hover .sticky-note__sticker {
-    transform: rotate(0deg) scale(1.15);
-  }
-
-  .sticky-note__msg {
-    font-size: 0.84rem;
-    line-height: 1.55;
-    margin: 0.35rem 0 0.95rem;
-    flex: 1;
-    color: currentColor;
-    font-style: italic;
-    opacity: 0.95;
-    position: relative;
-  }
-
-  .sticky-note__footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.65rem;
-    border-top: 1px dashed rgba(0, 0, 0, 0.2);
-    padding-top: 0.55rem;
-    font-size: 0.68rem;
-    min-width: 0;
-  }
-
-  .sticky-note__author-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    min-width: 0;
-    flex: 1;
-  }
-
-  .sticky-note__avatar-frame {
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.75);
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  }
-
-  .sticky-note__avatar-frame--generic {
-    font-size: 0.9rem;
-    background: rgba(0, 0, 0, 0.07);
-  }
-
-  .sticky-note__avatar-img {
-    image-rendering: pixelated;
-    width: 22px;
-    height: auto;
-    object-fit: contain;
-  }
-
-  .sticky-note__author-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    min-width: 0;
-    flex: 1;
-  }
-
-  .sticky-note__author {
-    font-size: 0.76rem;
-    font-weight: 800;
-    color: currentColor;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sticky-note__date {
-    font-size: 0.62rem;
-    opacity: 0.75;
-    font-family: 'JetBrains Mono', monospace;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sticky-note__like-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    border-radius: 999px;
-    padding: 0.22rem 0.6rem;
-    font-size: 0.72rem;
-    font-weight: 800;
-    color: #e11d48;
-    cursor: pointer;
-    flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-    user-select: none;
-  }
-
-  .sticky-note__like-btn:hover {
-    transform: scale(1.1) translateY(-1px);
-    background: #fff;
-    box-shadow: 0 3px 8px rgba(225, 29, 72, 0.25);
-  }
-
-  .sticky-note__like-btn:active {
-    transform: scale(0.95);
-  }
-
-  .sticky-note__heart {
-    font-size: 0.78rem;
-    line-height: 1;
-  }
-
-  .sticky-note__like-count {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    font-weight: 800;
-  }
-
-  /* Floating Toast Notification */
-  .neighbour-toast-region {
-    position: fixed;
-    bottom: 1.5rem;
-    right: 1.5rem;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    pointer-events: none;
-  }
-
-  .neighbour-toast {
-    background: rgba(24, 13, 8, 0.95);
-    border: 2px solid #fbbf24;
-    color: #fffbeb;
-    padding: 0.65rem 1rem;
-    border-radius: 0.65rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.76rem;
-    font-weight: 700;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-    animation: toastPop 0.3s ease-out;
-  }
-
-  .neighbour-toast.is-hiding {
-    opacity: 0;
-    transform: translateY(10px);
-    transition: all 0.25s ease;
-  }
-
-  @keyframes toastPop {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-</style>

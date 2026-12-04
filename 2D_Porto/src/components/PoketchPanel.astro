@@ -1,0 +1,1795 @@
+---
+import { GYM_BADGES, type GymBadgeId } from '../game/store';
+
+const BADGE_ICON_MAP: Record<GymBadgeId, string> = {
+  cascade: 'badge_cascade',
+  vision: 'badge_vision',
+  stratos: 'badge_stratos',
+  tactical: 'badge_tactical',
+  heuristic: 'badge_heuristic',
+  sanctuary: 'badge_sanctuary',
+  botanical: 'badge_botanical',
+  empathy: 'empathy_badge',
+};
+---
+
+<section class="pkm-ds poketch-shell pb-4" aria-label="Nintendo DS Pokétch Game Panel">
+  <!-- ═══════════════ 1. AUTHENTIC POKÉMON DS HEADER + SINNOH POKéTCH LCD CLOCK ═══════════════ -->
+  <header class="pkm-header poketch-ds-header">
+    <div class="pkm-header__brand">
+      <div class="pk-crest-box" aria-hidden="true">
+        <canvas data-pk-icon="poketch_watch" width="24" height="24" class="pk-px-icon"></canvas>
+      </div>
+      <div>
+        <h2 class="pkm-header__title">POKéTCH · DS</h2>
+        <span class="pkm-header__sub">
+          TRAINER <strong id="poketch-trainer-name" class="pk-trainer-tag">TRAINER</strong> · SINNOH OS
+        </span>
+      </div>
+    </div>
+
+    <div class="pk-header-right">
+      <!-- Iconic Sinnoh Pokétch Olive-Green Dot-Matrix LCD Clock -->
+      <div class="pk-lcd-module" title="Sinnoh Pokétch Digital Clock & Real-World Sky Sync">
+        <div class="pk-lcd-screen">
+          <div class="pk-lcd-top">
+            <span id="poketch-clock-time" class="pk-lcd-digits">--:--</span>
+            <span id="poketch-clock-phase" class="pk-lcd-phase">DAY</span>
+          </div>
+          <div class="pk-lcd-sub">REAL-TIME SKY</div>
+        </div>
+        <button
+          type="button"
+          id="poketch-autoclock-btn"
+          class="pk-lcd-btn is-on"
+          title="Toggle Automatic Real-World Sky Sync (Day / Sunset / Night)"
+        >
+          AUTO
+        </button>
+      </div>
+
+      <span class="pkm-stat-chip pkm-chip--gold" title="Pokédollars — earn from battles & spend at Poké Mart">
+        <span class="pkm-stat-chip__label">MONEY</span>
+        <strong id="poketch-money-val">₽650</strong>
+      </span>
+
+      <button
+        type="button"
+        id="poketch-starter-btn"
+        class="pkm-btn pkm-btn--gold pkm-btn--sm hidden"
+        title="Open the Professor's Briefcase to pick your first Starter Pokémon"
+      >
+        ▶ PICK STARTER
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS FOLDER DECK ═══════════════ -->
+  <div class="pkm-ds-deck">
+    <nav class="pkm-tabs" role="tablist" aria-label="Pokétch Menu">
+      <button type="button" role="tab" class="pkm-tab is-active" data-poketch-tab="party" aria-selected="true">
+        <canvas data-pk-icon="pokeball" width="24" height="24" class="pk-tab-icon" aria-hidden="true"></canvas>
+        <span>Party</span>
+      </button>
+      <button type="button" role="tab" class="pkm-tab" data-poketch-tab="bag" aria-selected="false">
+        <canvas data-pk-icon="trainer_bag" width="24" height="24" class="pk-tab-icon" aria-hidden="true"></canvas>
+        <span>Bag</span>
+      </button>
+      <button type="button" role="tab" class="pkm-tab" data-poketch-tab="badges" aria-selected="false">
+        <canvas data-pk-icon="badge_case" width="24" height="24" class="pk-tab-icon" aria-hidden="true"></canvas>
+        <span>Badges</span>
+      </button>
+      <button type="button" role="tab" class="pkm-tab" data-poketch-tab="info" aria-selected="false">
+        <canvas data-pk-icon="pokedex" width="24" height="24" class="pk-tab-icon" aria-hidden="true"></canvas>
+        <span>Info</span>
+      </button>
+    </nav>
+
+    <div class="pkm-screen">
+      <!-- ─────────── TAB 1: AUTHENTIC PLATINUM / HGSS 6-SLOT PARTY SCREEN ─────────── -->
+      <div class="pkm-pane pk-pane-stack is-active" data-poketch-pane="party">
+        <!-- Party Counter Bar -->
+        <div class="pk-bar-head">
+          <span class="pk-bar-title">ACTIVE PARTY · CLICK SLOT TO INSPECT OR SET LEAD</span>
+          <div class="pk-bar-chips">
+            <span id="poketch-party-count" class="pkm-stat-chip pk-chip-xs">TEAM 0/6</span>
+            <a id="poketch-pc-chip" href="/reception" class="pkm-stat-chip pk-chip-xs pk-chip-link" title="Manage stored Pokémon at Bill's PC in Poké Center">
+              PC BOX 0
+            </a>
+          </div>
+        </div>
+
+        <!-- 2×3 Authentic Platinum/HGSS Party Capsules -->
+        <div id="poketch-party-list" class="pkm-party-grid"></div>
+
+        <!-- Selected Pokémon DS Summary & Moves Plate -->
+        <div id="poketch-party-summary" class="pkm-win pk-summary-win"></div>
+
+        <!-- Tactile HGSS Overworld Field Command Deck -->
+        <div class="pkm-win pkm-win--teal pk-cmd-deck">
+          <div class="pk-bar-head pk-bar-head--tight">
+            <span class="pk-bar-title pk-bar-title--teal">OVERWORLD PARTNER COMMANDS</span>
+            <span class="pk-hotkey-hint">KEYS: R · X · P</span>
+          </div>
+          <div class="pk-cmd-grid">
+            <button
+              type="button"
+              id="poketch-btn-talk"
+              class="pkm-btn pkm-btn--sm pk-cmd-btn"
+              title="Chat with your following partner for Bond & bonus items"
+            >
+              <canvas data-pk-icon="cmd_talk" width="24" height="24" class="pk-btn-icon" aria-hidden="true"></canvas>
+              <span>Talk Partner</span>
+            </button>
+            <button
+              type="button"
+              id="poketch-btn-ride"
+              class="pkm-btn pkm-btn--blue pkm-btn--sm pk-cmd-btn"
+              title="Mount / Dismount Poké Ride (Key R)"
+            >
+              <canvas data-pk-icon="cmd_ride" width="24" height="24" class="pk-btn-icon" aria-hidden="true"></canvas>
+              <span>Poké Ride</span>
+              <kbd class="pk-kbd">R</kbd>
+            </button>
+            <button
+              type="button"
+              id="poketch-btn-skill"
+              class="pkm-btn pkm-btn--gold pkm-btn--sm pk-cmd-btn"
+              title="Use partner's signature visual move (Key X)"
+            >
+              <canvas data-pk-icon="cmd_skill" width="24" height="24" class="pk-btn-icon" aria-hidden="true"></canvas>
+              <span>Skill Burst</span>
+              <kbd class="pk-kbd">X</kbd>
+            </button>
+            <button
+              type="button"
+              id="poketch-btn-hub"
+              class="pkm-btn pkm-btn--green pkm-btn--sm pk-cmd-btn"
+              title="Open full Partner Hub (Key P)"
+            >
+              <canvas data-pk-icon="cmd_hub" width="24" height="24" class="pk-btn-icon" aria-hidden="true"></canvas>
+              <span>Partner Hub</span>
+              <kbd class="pk-kbd">P</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Classic Double-Framed Pokémon Speech Dialogue Box -->
+        <div class="pkm-dialog" id="poketch-party-dialog">
+          <span class="pkm-px-ball" aria-hidden="true"></span>
+          <span id="poketch-party-dialog-text">
+            Select any Pokémon above to inspect its moves or promote it to <strong>Slot #1 Lead</strong>. Visit the
+            <a href="/reception" class="pk-inline-link">Poké Center</a> anytime for free 100% healing &amp; Bill's PC!
+          </span>
+          <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+        </div>
+      </div>
+
+      <!-- ─────────── TAB 2: AUTHENTIC DS TRAINER BAG & KEY ITEMS ─────────── -->
+      <div class="pkm-pane pk-pane-stack" data-poketch-pane="bag" hidden>
+        <!-- Key Items Pocket -->
+        <div class="pkm-win pkm-win--teal pk-sub-stack">
+          <div class="pk-bar-head pk-bar-head--tight">
+            <span class="pk-bar-title pk-bar-title--teal">KEY ITEMS · FIELD GEAR</span>
+            <span id="poketch-repel-pill" class="pkm-stat-chip pk-chip-xs pk-repel-chip hidden">REPEL: 0 STEPS</span>
+          </div>
+          <div class="pk-key-grid">
+            <button type="button" id="poketch-key-fish" class="pk-key-card">
+              <div class="pk-item-tile">
+                <canvas id="poketch-rod-canvas" data-pk-icon="good_rod" width="24" height="24" class="pk-px-icon"></canvas>
+              </div>
+              <div class="pk-key-meta">
+                <strong id="poketch-rod-name">Good Rod</strong>
+                <span>Fish by water · Key F</span>
+              </div>
+            </button>
+            <button type="button" id="poketch-key-radar" class="pk-key-card">
+              <div class="pk-item-tile">
+                <canvas data-pk-icon="dowsing_radar" width="24" height="24" class="pk-px-icon"></canvas>
+              </div>
+              <div class="pk-key-meta">
+                <strong>Dowsing Radar</strong>
+                <span>Scan hidden loot · Key G</span>
+              </div>
+            </button>
+            <button type="button" id="poketch-key-bike" class="pk-key-card">
+              <div class="pk-item-tile">
+                <canvas data-pk-icon="mach_bike" width="24" height="24" class="pk-px-icon"></canvas>
+              </div>
+              <div class="pk-key-meta">
+                <strong>Mach Bike</strong>
+                <span>Sprint speed · Key B</span>
+              </div>
+            </button>
+            <button type="button" id="poketch-key-map" class="pk-key-card">
+              <div class="pk-item-tile">
+                <canvas data-pk-icon="town_map" width="24" height="24" class="pk-px-icon"></canvas>
+              </div>
+              <div class="pk-key-meta">
+                <strong>Town Map</strong>
+                <span>Fast Fly &amp; Roamers</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bag Pocket Filter Toolbar -->
+        <div class="pk-bag-toolbar">
+          <div class="pk-pocket-pills" id="poketch-bag-pockets">
+            <button type="button" class="pk-pocket-pill is-active" data-bag-pocket="all">All</button>
+            <button type="button" class="pk-pocket-pill" data-bag-pocket="balls">Poké Balls</button>
+            <button type="button" class="pk-pocket-pill" data-bag-pocket="medicine">Medicine</button>
+            <button type="button" class="pk-pocket-pill" data-bag-pocket="loot">Stones &amp; Loot</button>
+          </div>
+          <a href="/mart" class="pkm-btn pkm-btn--blue pkm-btn--sm">▶ POKÉ MART</a>
+        </div>
+
+        <!-- Target Party Strip for Medicine -->
+        <div id="poketch-bag-target-wrap" class="pkm-win pk-target-strip">
+          <div class="pk-bar-head pk-bar-head--tight">
+            <span class="pk-bar-title">HEAL TARGET (POTIONS &amp; BERRIES)</span>
+            <span id="poketch-bag-target-label" class="pk-hotkey-hint">SLOT #1</span>
+          </div>
+          <div id="poketch-bag-party-strip" class="pkm-pk-strip"></div>
+        </div>
+
+        <!-- Bag Items Grid -->
+        <div id="poketch-bag-grid" class="pk-bag-grid"></div>
+      </div>
+
+      <!-- ─────────── TAB 3: AUTHENTIC SINNOH VELVET BADGE CASE & LOG ─────────── -->
+      <div class="pkm-pane pk-pane-stack" data-poketch-pane="badges" hidden>
+        <div class="pk-bar-head">
+          <span class="pk-bar-title">SINNOH BADGE CASE · CLICK UNLOCKED BADGES TO POLISH</span>
+          <span id="poketch-badge-count" class="pkm-stat-chip pk-chip-xs pkm-chip--gold">0 / 8</span>
+        </div>
+
+        <!-- Classic Emerald Velvet Hinged Badge Case -->
+        <div class="pk-velvet-case" id="poketch-badge-case">
+          <div class="pk-velvet-clasp" aria-hidden="true">
+            <span></span><span>SINNOH LEAGUE · 8 GYM BADGES</span><span></span>
+          </div>
+          <div class="pk-badge-grid">
+            {GYM_BADGES.map((b) => (
+              <button
+                type="button"
+                class="pk-badge-pedestal is-locked"
+                data-badge-slot={b.id}
+                data-badge-color={b.color}
+                title={`${b.name}: ${b.desc}`}
+              >
+                <div class="pk-badge-cushion">
+                  <canvas
+                    data-pk-icon={BADGE_ICON_MAP[b.id]}
+                    width="24"
+                    height="24"
+                    class="pk-badge-canvas"
+                  ></canvas>
+                </div>
+                <span class="pk-badge-name">{b.name.replace(' Badge', '')}</span>
+                <span class="pk-badge-shine" data-badge-shine-val>LOCKED</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- 5-Chapter Trainer Adventure Journal -->
+        <div class="pkm-win pk-sub-stack">
+          <div class="pk-bar-head pk-bar-head--tight">
+            <span class="pk-bar-title">TRAINER ADVENTURE JOURNAL</span>
+            <span id="poketch-trainer-wins" class="pkm-stat-chip pk-chip-xs">0/5 TRAINERS</span>
+          </div>
+          <ul id="poketch-quest-list" class="pk-quest-list"></ul>
+        </div>
+
+        <!-- Hall of Fame Champion Card Banner -->
+        <div class="pk-hof-card">
+          <div class="pk-hof-left">
+            <div class="pk-item-tile pk-item-tile--gold">
+              <canvas data-pk-icon="bp_medal" width="24" height="24" class="pk-px-icon"></canvas>
+            </div>
+            <div>
+              <strong class="pk-hof-title">HALL OF FAME &amp; CHAMPION CARD</strong>
+              <span id="poketch-hof-sub" class="pk-hof-sub">
+                Collect Gym Badges &amp; challenge Battle Arena to mint your Champion Trainer Card PNG.
+              </span>
+            </div>
+          </div>
+          <button type="button" id="poketch-open-hof" class="pkm-btn pkm-btn--gold pkm-btn--sm">
+            ▶ HALL OF FAME
+          </button>
+        </div>
+      </div>
+
+      <!-- ─────────── TAB 4: PORTFOLIO INFO ─────────── -->
+      <div class="pkm-pane pk-pane-stack" data-poketch-pane="info" hidden>
+        <div class="pkm-dialog pkm-dialog--blue pk-info-dialog">
+          <div class="pk-item-tile">
+            <canvas data-pk-icon="pokedex" width="24" height="24" class="pk-px-icon"></canvas>
+          </div>
+          <p class="pk-info-copy">
+            <strong>Trainer Portfolio Mode</strong> · Keep walking on the town canvas while browsing projects, or run the
+            <button type="button" id="poketch-open-jobfit" class="pk-inline-btn">Job-Fit Analyzer</button>.
+          </p>
+        </div>
+        <slot name="info" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ 3. AUTHENTIC DS BOTTOM QUICK-FACILITY NAV STRIP ═══════════════ -->
+  <div class="pkm-footer-nav">
+    <span class="pk-footer-label">QUICK VISIT:</span>
+    <div class="pk-footer-links">
+      <a href="/reception" class="pkm-btn pkm-btn--red pkm-btn--sm">Poké Center</a>
+      <a href="/mart" class="pkm-btn pkm-btn--blue pkm-btn--sm">Poké Mart</a>
+      <a href="/lab" class="pkm-btn pkm-btn--teal pkm-btn--sm">Prof. Lab</a>
+      <a href="/arena" class="pkm-btn pkm-btn--gold pkm-btn--sm">Battle Arena</a>
+      <button type="button" id="poketch-footer-map" class="pkm-btn pkm-btn--green pkm-btn--sm">Town Map</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .poketch-shell {
+    gap: 10px;
+  }
+
+  .poketch-ds-header {
+    padding: 8px 11px;
+    gap: 10px;
+  }
+
+  .pk-crest-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 5px;
+    background: #fbf8ee;
+    border: 2.5px solid #222633;
+    box-shadow: inset 0 -2px 0 #d9ceb4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pk-px-icon,
+  .pk-tab-icon,
+  .pk-btn-icon,
+  .pk-badge-canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+    flex-shrink: 0;
+  }
+  .pk-px-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .pk-tab-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .pk-btn-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .pk-trainer-tag {
+    color: #fef08a;
+    font-weight: 900;
+  }
+
+  .pk-header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── Iconic Sinnoh Pokétch Olive-Green Monochrome Dot-Matrix LCD Clock ── */
+  .pk-lcd-module {
+    display: inline-flex;
+    align-items: stretch;
+    background: #2f3745;
+    border: 2.5px solid #222633;
+    border-radius: 5px;
+    padding: 2px;
+    gap: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 rgba(0, 0, 0, 0.28);
+  }
+  .pk-lcd-screen {
+    background-color: #9bba59;
+    background-image:
+      linear-gradient(to right, rgba(30, 46, 18, 0.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30, 46, 18, 0.09) 1px, transparent 1px);
+    background-size: 3px 3px;
+    border: 2px solid #243318;
+    border-radius: 3px;
+    padding: 2px 6px;
+    min-width: 82px;
+    box-shadow: inset 0 2px 3px rgba(24, 38, 12, 0.22);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.05;
+  }
+  .pk-lcd-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .pk-lcd-digits {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #19290e;
+    letter-spacing: 0.04em;
+  }
+  .pk-lcd-phase {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    color: #2c4418;
+    letter-spacing: 0.04em;
+  }
+  .pk-lcd-sub {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.46rem;
+    font-weight: 800;
+    color: #365220;
+    letter-spacing: 0.06em;
+    margin-top: 1px;
+  }
+  .pk-lcd-btn {
+    border: 2px solid #222633;
+    border-radius: 3px;
+    background: #d6dde6;
+    color: #222633;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    padding: 2px 5px;
+    cursor: pointer;
+    box-shadow: inset 0 2px 0 #ffffff, inset 0 -2px 0 #9aa6b5;
+    letter-spacing: 0.03em;
+  }
+  .pk-lcd-btn.is-on {
+    background: #facc15;
+    color: #3b1d04;
+    box-shadow: inset 0 2px 0 #fef08a, inset 0 -2px 0 #ca8a04;
+  }
+  .pk-lcd-btn:active {
+    transform: translateY(1px);
+  }
+
+  .pk-pane-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pk-pane-stack[hidden] {
+    display: none;
+  }
+  .pk-sub-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pk-bar-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px;
+  }
+  .pk-bar-head--tight {
+    padding: 0;
+  }
+  .pk-bar-title {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #3a4654;
+  }
+  .pk-bar-title--teal {
+    color: #1d5561;
+  }
+  .pk-hotkey-hint {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  .pk-bar-chips {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pk-chip-xs {
+    padding: 2px 7px;
+    font-size: 0.6rem;
+  }
+  .pk-chip-link {
+    text-decoration: none;
+    background: #eef7f9;
+    color: #1d5561;
+  }
+  .pk-chip-link:hover {
+    background: #d7eef3;
+  }
+  .pk-repel-chip {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  /* ── Party Capsule Enhancements (Extends .pkm-party-card) ── */
+  .poketch-shell .pkm-party-grid {
+    padding-top: 4px;
+  }
+  .poketch-shell :global(.pk-slot-card) {
+    position: relative;
+  }
+  .poketch-shell :global(.pk-lead-ribbon) {
+    position: absolute;
+    top: -6px;
+    left: 6px;
+    padding: 1px 5px;
+    background: #facc15;
+    color: #222633;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    box-shadow: 0 1px 0 #222633;
+  }
+  .poketch-shell :global(.pk-exp-track) {
+    width: 100%;
+    height: 4px;
+    background: #1f2937;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #111827;
+  }
+  .poketch-shell :global(.pk-exp-fill) {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8 0%, #60a5fa 100%);
+    transition: width 0.25s ease;
+  }
+  .poketch-shell :global(.pk-slot-foot) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .poketch-shell :global(.pk-type-mini) {
+    min-width: 44px;
+    padding: 1px 5px;
+    font-size: 0.5rem;
+    border-width: 1.5px;
+  }
+  .poketch-shell :global(.pk-set-lead-btn) {
+    padding: 1px 6px;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    background: #fef08a;
+    color: #222633;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 1.5px 0 #222633;
+  }
+  .poketch-shell :global(.pk-set-lead-btn:hover) {
+    background: #fde047;
+  }
+  .poketch-shell :global(.pk-hp-nums) {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #f8fafc;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  }
+  .poketch-shell :global(.pk-empty-slot) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 76px;
+    background: #e5ecf2;
+    border: 2px solid #9eb1c4;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 0 rgba(34, 38, 51, 0.08);
+    color: #607285;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 700;
+    padding: 8px;
+  }
+
+  /* ── Selected Pokémon DS Summary & Known Moves Plate ── */
+  .pk-summary-win {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .poketch-shell :global(.pk-sum-top) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .poketch-shell :global(.pk-sum-id) {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .poketch-shell :global(.pk-sum-stage) {
+    width: 50px;
+    height: 50px;
+    border-radius: 5px;
+    background:
+      radial-gradient(circle at 50% 62%, rgba(59, 137, 196, 0.22) 0%, transparent 66%),
+      #eef4f8;
+    border: 2.5px solid #222633;
+    box-shadow: inset 0 -2px 0 #d5e2ec;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .poketch-shell :global(.pk-sum-name) {
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #222633;
+    line-height: 1.15;
+  }
+  .poketch-shell :global(.pk-sum-sub) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #475569;
+  }
+  .poketch-shell :global(.pk-bond-hearts) {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: #dc3a3e;
+    font-weight: 900;
+  }
+  .poketch-shell :global(.pk-sum-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .poketch-shell :global(.pk-moves-strip) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .poketch-shell :global(.pk-move-pill) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 7px;
+    background: #fbf8ee;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    box-shadow: inset 0 -2px 0 #e6dec8;
+    min-width: 0;
+  }
+  .poketch-shell :global(.pk-move-pill__left) {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .poketch-shell :global(.pk-move-pill__name) {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: #222633;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .poketch-shell :global(.pk-move-pill__pow) {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 800;
+    color: #475569;
+    flex-shrink: 0;
+  }
+
+  /* ── Overworld Field Command Deck ── */
+  .pk-cmd-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .pk-cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    .pk-cmd-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .pk-cmd-btn {
+    width: 100%;
+    padding: 6px 8px;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.66rem;
+    justify-content: center;
+  }
+  .pk-kbd {
+    padding: 0 4px;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    background: #ffffff;
+    color: #222633;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    line-height: 1.25;
+    text-shadow: none;
+  }
+
+  .pk-inline-link,
+  .pk-inline-btn {
+    color: #1d4ed8;
+    font-weight: 900;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+  .pk-inline-link:hover,
+  .pk-inline-btn:hover {
+    color: #dc3a3e;
+  }
+
+  /* ── Bag & Key Items (DS Light Cream Pixel Style) ── */
+  .pk-key-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .pk-key-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 5px;
+    color: #222633;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 #e5dfd0, 0 2px 0 #222633;
+    transition: transform 0.06s ease, background 0.1s ease;
+  }
+  .pk-key-card:hover {
+    background: #fffbeb;
+    transform: translateY(-1px);
+  }
+  .pk-key-card:active {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+  .pk-item-tile {
+    width: 32px;
+    height: 32px;
+    border-radius: 5px;
+    background: #f5eedb;
+    border: 2px solid #222633;
+    box-shadow: inset 0 -2px 0 #dfd4b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pk-item-tile--gold {
+    background: #fef08a;
+    box-shadow: inset 0 -2px 0 #eab308;
+  }
+  .pk-key-meta strong {
+    display: block;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #222633;
+  }
+  .pk-key-meta span {
+    display: block;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    color: #475569;
+  }
+
+  .pk-bag-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .pk-pocket-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pk-pocket-pill {
+    padding: 4px 8px;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    background: #e5edf4;
+    color: #334155;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.64rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(34, 38, 51, 0.25);
+  }
+  .pk-pocket-pill.is-active {
+    background: #2f7ac7;
+    color: #ffffff;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 2px 0 #222633;
+  }
+
+  .pk-target-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pk-bag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 7px;
+  }
+  .poketch-shell :global(.pk-bag-card) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px;
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #e6dec8, 0 2px 0 rgba(34, 38, 51, 0.22);
+  }
+  .poketch-shell :global(.pk-bag-card.is-zero) {
+    background: #f1f5f9;
+    opacity: 0.72;
+  }
+  .poketch-shell :global(.pk-bag-top) {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .poketch-shell :global(.pk-bag-name) {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #222633;
+    line-height: 1.15;
+  }
+  .poketch-shell :global(.pk-bag-qty) {
+    margin-left: auto;
+    padding: 1px 6px;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    background: #fef08a;
+    color: #222633;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 900;
+  }
+  .poketch-shell :global(.pk-bag-qty.is-empty) {
+    background: #e2e8f0;
+    color: #64748b;
+  }
+  .poketch-shell :global(.pk-bag-hint) {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    color: #475569;
+    line-height: 1.25;
+  }
+
+  /* ── Authentic Sinnoh Emerald Velvet Badge Case ── */
+  .pk-velvet-case {
+    background: linear-gradient(180deg, #1d5342 0%, #143b2f 100%);
+    border: 3px solid #222633;
+    border-radius: 6px;
+    padding: 8px;
+    box-shadow:
+      inset 0 0 0 3px #d6b662,
+      inset 0 0 0 5px #123328,
+      0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pk-velvet-clasp {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #fde68a;
+  }
+  .pk-velvet-clasp span:first-child,
+  .pk-velvet-clasp span:last-child {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #d6b662, transparent);
+  }
+  .pk-badge-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (max-width: 460px) {
+    .pk-badge-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pk-badge-pedestal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 4px;
+    border-radius: 5px;
+    border: 2px solid #0e261e;
+    background: linear-gradient(180deg, #194738 0%, #103026 100%);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+    color: #fbf8ee;
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .pk-badge-pedestal:not(.is-locked):hover {
+    transform: translateY(-2px);
+    border-color: #fde047;
+  }
+  .pk-badge-pedestal.is-locked {
+    cursor: default;
+  }
+  .pk-badge-pedestal.is-locked .pk-badge-canvas {
+    filter: brightness(0.18) contrast(1.1);
+    opacity: 0.55;
+  }
+  .pk-badge-pedestal.is-sparkling {
+    border-color: #fde047;
+    background: linear-gradient(180deg, #24634e 0%, #154032 100%);
+    box-shadow:
+      inset 0 0 10px rgba(253, 224, 71, 0.35),
+      0 0 0 1px #fde047;
+  }
+  .pk-badge-cushion {
+    width: 34px;
+    height: 34px;
+    border-radius: 5px;
+    background: rgba(10, 28, 22, 0.55);
+    border: 2px solid rgba(214, 182, 98, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pk-badge-canvas {
+    width: 24px;
+    height: 24px;
+  }
+  .pk-badge-name {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.1;
+    color: #f8fafc;
+  }
+  .pk-badge-shine {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.03em;
+  }
+  .pk-badge-pedestal.is-locked .pk-badge-shine {
+    color: #84a99a;
+  }
+
+  /* ── Trainer Adventure Journal ── */
+  .pk-quest-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .poketch-shell :global(.pk-quest-row) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    background: #fbf8ee;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #222633;
+  }
+  .poketch-shell :global(.pk-quest-row.is-done) {
+    background: #eefaf1;
+    border-color: #1f6b36;
+  }
+  .poketch-shell :global(.pk-quest-tag) {
+    padding: 2px 6px;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .poketch-shell :global(.pk-quest-tag--done) {
+    background: #38a156;
+    color: #ffffff;
+  }
+  .poketch-shell :global(.pk-quest-tag--next) {
+    background: #fef08a;
+    color: #222633;
+  }
+
+  /* ── Hall of Fame Card ── */
+  .pk-hof-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #fde68a, 0 2px 0 #222633;
+  }
+  .pk-hof-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    min-width: 190px;
+  }
+  .pk-hof-title {
+    display: block;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: #78350f;
+  }
+  .pk-hof-sub {
+    display: block;
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.68rem;
+    color: #573b1a;
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+
+  .pk-info-dialog {
+    margin-bottom: 4px;
+  }
+  .pk-info-copy {
+    margin: 0;
+    font-size: 0.74rem;
+  }
+
+  .pk-footer-label {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.62rem;
+    font-weight: 900;
+    color: #334155;
+    letter-spacing: 0.04em;
+  }
+  .pk-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+</style>
+
+<script>
+  import { gameStore, type BagItemKey, type GameState, type GymBadgeId, type PartyPokemon } from '../game/store';
+  import { detectRealWorldAtmosphere, MOVES_DB } from '../game/pokemonRpgData';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { sfx } from '../game/sfx';
+
+  type BagPocket = 'all' | 'balls' | 'medicine' | 'loot';
+
+  const BAG_META: Array<{
+    key: BagItemKey;
+    name: string;
+    pocket: Exclude<BagPocket, 'all'>;
+    usable?: 'heal' | 'repel';
+    healAmt?: number;
+    alwaysShow?: boolean;
+    hint?: string;
+  }> = [
+    { key: 'pokeball', name: 'Poké Ball', pocket: 'balls', alwaysShow: true, hint: 'Standard wild catch rate' },
+    { key: 'greatball', name: 'Great Ball', pocket: 'balls', alwaysShow: true, hint: '1.5× wild catch rate' },
+    { key: 'ultraball', name: 'Ultra Ball', pocket: 'balls', alwaysShow: true, hint: '2.0× wild catch rate' },
+    { key: 'duskball', name: 'Dusk Ball', pocket: 'balls', alwaysShow: true, hint: '3.0× catch rate at night' },
+    { key: 'premierball', name: 'Premier Ball', pocket: 'balls', hint: 'Bonus commemorative Ball' },
+    { key: 'netball', name: 'Net Ball', pocket: 'balls', hint: '3.0× Water & Bug catch rate' },
+    { key: 'quickball', name: 'Quick Ball', pocket: 'balls', hint: '4.0× Turn 1 catch rate' },
+    { key: 'masterball', name: 'Master Ball', pocket: 'balls', hint: '100% guaranteed catch!' },
+    { key: 'potion', name: 'Potion', pocket: 'medicine', usable: 'heal', healAmt: 30, alwaysShow: true },
+    { key: 'super_potion', name: 'Super Potion', pocket: 'medicine', usable: 'heal', healAmt: 70, alwaysShow: true },
+    { key: 'hyper_potion', name: 'Hyper Potion', pocket: 'medicine', usable: 'heal', healAmt: 150 },
+    { key: 'oran_berry', name: 'Oran Berry', pocket: 'medicine', usable: 'heal', healAmt: 25, alwaysShow: true },
+    { key: 'sitrus_berry', name: 'Sitrus Berry', pocket: 'medicine', usable: 'heal', healAmt: 60, alwaysShow: true },
+    { key: 'repel', name: 'Max Repel', pocket: 'medicine', usable: 'repel', alwaysShow: true },
+    { key: 'heart_scale', name: 'Heart Scale', pocket: 'loot', hint: 'Move Relearner (Poké Center)' },
+    { key: 'helix_fossil', name: 'Helix Fossil', pocket: 'loot', hint: "Revive at Professor's Lab" },
+    { key: 'dome_fossil', name: 'Dome Fossil', pocket: 'loot', hint: "Revive at Professor's Lab" },
+    { key: 'old_amber', name: 'Old Amber', pocket: 'loot', hint: "Revive at Professor's Lab" },
+    { key: 'fire_stone', name: 'Fire Stone', pocket: 'loot', hint: "Evolution Stone (Prof. Lab)" },
+    { key: 'water_stone', name: 'Water Stone', pocket: 'loot', hint: "Evolution Stone (Prof. Lab)" },
+    { key: 'thunder_stone', name: 'Thunder Stone', pocket: 'loot', hint: "Evolution Stone (Prof. Lab)" },
+    { key: 'dawn_stone', name: 'Dawn Stone', pocket: 'loot', hint: "Evolution Stone (Prof. Lab)" },
+    { key: 'pearl', name: 'Sea Pearl', pocket: 'loot', hint: 'Sell for ₽500 at Poké Mart' },
+    { key: 'nugget', name: 'Gold Nugget', pocket: 'loot', hint: 'Sell for ₽1,000 at Poké Mart' },
+    { key: 'star_piece', name: 'Star Piece', pocket: 'loot', hint: 'Sell for ₽1,200 at Poké Mart' },
+  ];
+
+  function escHtml(v: string): string {
+    return String(v || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function typeSlug(type: string): string {
+    return (type || 'normal').toLowerCase().replace(/[^a-z]/g, '') || 'normal';
+  }
+
+  function paintStaticIcons(root: HTMLElement) {
+    root.querySelectorAll<HTMLCanvasElement>('canvas[data-pk-icon]').forEach((c) => {
+      const key = c.getAttribute('data-pk-icon');
+      if (key) renderPokemonItemIcon(c, key);
+    });
+  }
+
+  function initPoketchPanel() {
+    const shell = document.querySelector<HTMLElement>('.poketch-shell');
+    if (!shell || shell.dataset.bound === '1') return;
+    shell.dataset.bound = '1';
+
+    paintStaticIcons(shell);
+
+    const tabs = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-poketch-tab]'));
+    const panes = Array.from(shell.querySelectorAll<HTMLElement>('[data-poketch-pane]'));
+    const trainerNameEl = document.getElementById('poketch-trainer-name');
+    const moneyEl = document.getElementById('poketch-money-val');
+    const starterBtn = document.getElementById('poketch-starter-btn');
+    const clockTimeEl = document.getElementById('poketch-clock-time');
+    const clockPhaseEl = document.getElementById('poketch-clock-phase');
+    const autoClockBtn = document.getElementById('poketch-autoclock-btn');
+
+    const partyCountEl = document.getElementById('poketch-party-count');
+    const pcChipEl = document.getElementById('poketch-pc-chip');
+    const partyListEl = document.getElementById('poketch-party-list');
+    const partySummaryEl = document.getElementById('poketch-party-summary');
+    const partyDialogTextEl = document.getElementById('poketch-party-dialog-text');
+
+    const bagGridEl = document.getElementById('poketch-bag-grid');
+    const bagPocketsEl = document.getElementById('poketch-bag-pockets');
+    const bagTargetWrapEl = document.getElementById('poketch-bag-target-wrap');
+    const bagTargetLabelEl = document.getElementById('poketch-bag-target-label');
+    const bagPartyStripEl = document.getElementById('poketch-bag-party-strip');
+    const repelPillEl = document.getElementById('poketch-repel-pill');
+    const rodNameEl = document.getElementById('poketch-rod-name');
+    const rodCanvasEl = document.getElementById('poketch-rod-canvas') as HTMLCanvasElement | null;
+
+    const badgeCountEl = document.getElementById('poketch-badge-count');
+    const trainerWinsEl = document.getElementById('poketch-trainer-wins');
+    const questListEl = document.getElementById('poketch-quest-list');
+    const hofSubEl = document.getElementById('poketch-hof-sub');
+
+    let selectedPartyIdx = 0;
+    let activeBagPocket: BagPocket = 'all';
+    let bagTargetIdx = 0;
+
+    const switchTab = (tabId: string) => {
+      tabs.forEach((t) => {
+        const active = t.getAttribute('data-poketch-tab') === tabId;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panes.forEach((p) => {
+        const active = p.getAttribute('data-poketch-pane') === tabId;
+        p.hidden = !active;
+        p.classList.toggle('is-active', active);
+      });
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tid = btn.getAttribute('data-poketch-tab');
+        if (tid) {
+          sfx.blip();
+          switchTab(tid);
+        }
+      });
+    });
+
+    bagPocketsEl?.querySelectorAll<HTMLButtonElement>('[data-bag-pocket]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pocket = (btn.getAttribute('data-bag-pocket') as BagPocket) || 'all';
+        activeBagPocket = pocket;
+        bagPocketsEl.querySelectorAll<HTMLButtonElement>('[data-bag-pocket]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-bag-pocket') === pocket);
+        });
+        sfx.blip();
+        renderState(gameStore.getState());
+      });
+    });
+
+    // Live Real-World Sinnoh Pokétch LCD Clock
+    const tickClock = () => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      if (clockTimeEl) clockTimeEl.textContent = `${hh}:${mm}`;
+      const phase = detectRealWorldAtmosphere();
+      if (clockPhaseEl) {
+        clockPhaseEl.textContent = phase === 'night' ? 'NIGHT' : phase === 'sunset' ? 'DUSK' : 'DAY';
+      }
+    };
+    tickClock();
+    window.setInterval(tickClock, 15000);
+
+    autoClockBtn?.addEventListener('click', () => {
+      const next = !gameStore.getState().autoClock;
+      window.dispatchEvent(new CustomEvent('town:set-autoclock', { detail: { enabled: next } }));
+      sfx.select();
+    });
+
+    starterBtn?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
+    });
+
+    // Overworld Field Commands
+    document.getElementById('poketch-btn-talk')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('town:rpg-talk-follower'));
+    });
+    document.getElementById('poketch-btn-ride')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('town:toggle-pokeride'));
+    });
+    document.getElementById('poketch-btn-skill')?.addEventListener('click', () => {
+      const party = gameStore.getState().party;
+      const target = party[selectedPartyIdx] || party[0];
+      if (target) {
+        window.dispatchEvent(new CustomEvent('town:trigger-move', { detail: { pokemonId: target.speciesId } }));
+      }
+    });
+    document.getElementById('poketch-btn-hub')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('town:open-partner-hub'));
+    });
+
+    // Key Item Actions
+    document.getElementById('poketch-key-fish')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('town:rpg-fish'));
+    });
+    document.getElementById('poketch-key-radar')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('town:rpg-dowsing'));
+    });
+    document.getElementById('poketch-key-bike')?.addEventListener('click', () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', code: 'KeyB' }));
+    });
+    const openMapModal = () => {
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'map' } }));
+    };
+    document.getElementById('poketch-key-map')?.addEventListener('click', openMapModal);
+    document.getElementById('poketch-footer-map')?.addEventListener('click', openMapModal);
+
+    document.getElementById('poketch-open-hof')?.addEventListener('click', () => {
+      sfx.confirm();
+      window.dispatchEvent(new CustomEvent('town:open-hall-of-fame'));
+    });
+
+    document.getElementById('poketch-open-jobfit')?.addEventListener('click', () => {
+      sfx.select();
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'jobfit' } }));
+    });
+
+    // Sinnoh Badge Polishing
+    shell.querySelectorAll<HTMLButtonElement>('[data-badge-slot]').forEach((slot) => {
+      slot.addEventListener('click', () => {
+        const id = slot.getAttribute('data-badge-slot') as GymBadgeId | null;
+        if (!id || !gameStore.hasBadge(id)) return;
+        const shine = gameStore.polishBadge(id, 20);
+        if (shine >= 100) {
+          sfx.catchSuccess();
+        } else {
+          sfx.blip();
+        }
+      });
+    });
+
+    const renderSelectedSummary = (s: GameState) => {
+      if (!partySummaryEl) return;
+      if (s.party.length === 0) {
+        partySummaryEl.innerHTML = `
+          <div class="pk-sum-top">
+            <div class="pk-sum-id">
+              <div class="pk-sum-stage"><span class="pkm-px-ball" aria-hidden="true"></span></div>
+              <div>
+                <div class="pk-sum-name">NO POKÉMON IN PARTY YET</div>
+                <div class="pk-sum-sub">Open the Professor's Briefcase or recruit Legendaries in Zulfan's Town!</div>
+              </div>
+            </div>
+            <button type="button" id="poketch-sum-starter" class="pkm-btn pkm-btn--red pkm-btn--sm">▶ PICK STARTER</button>
+          </div>
+        `;
+        document.getElementById('poketch-sum-starter')?.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
+        });
+        return;
+      }
+
+      const idx = Math.max(0, Math.min(selectedPartyIdx, s.party.length - 1));
+      const p: PartyPokemon = s.party[idx];
+      const dispName = p.nickname ? `${p.nickname} (${p.name})` : p.name;
+      const tSlug = typeSlug(p.type);
+      const bondHearts = p.friendship >= 200 ? '♥♥♥' : p.friendship >= 120 ? '♥♥' : '♥';
+      const moveIds = (p.moves && p.moves.length > 0 ? p.moves : ['tackle']).slice(0, 4);
+
+      const movesHtml = moveIds
+        .map((mid) => {
+          const mv = MOVES_DB[mid];
+          const mvName = mv ? mv.name : mid.replace(/_/g, ' ');
+          const mvType = mv ? mv.type : 'Normal';
+          const mvSlug = typeSlug(mvType);
+          const powText = mv ? `POW ${mv.power}` : 'MOV';
+          return `
+            <div class="pk-move-pill">
+              <div class="pk-move-pill__left">
+                <span class="pkm-type pkm-type--${mvSlug} pk-type-mini">${escHtml(mvType)}</span>
+                <span class="pk-move-pill__name">${escHtml(mvName)}</span>
+              </div>
+              <span class="pk-move-pill__pow">${powText}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      partySummaryEl.innerHTML = `
+        <div class="pk-sum-top">
+          <div class="pk-sum-id">
+            <div class="pk-sum-stage">
+              <canvas id="poketch-sum-canvas" width="46" height="46" class="pkm-sprite-canvas"></canvas>
+            </div>
+            <div>
+              <div class="pk-sum-name">${escHtml(dispName)}${p.isShiny ? ' ★' : ''}</div>
+              <div class="pk-sum-sub">
+                <span class="pkm-type pkm-type--${tSlug} pk-type-mini">${escHtml(p.type)}</span>
+                <span>Lv.${p.level}</span>
+                <span>HP ${p.hp}/${p.maxHp}</span>
+                <span>EXP ${p.xp}/${p.maxXp}</span>
+                <span class="pk-bond-hearts" title="Friendship Bond">${bondHearts} ${p.friendship}</span>
+              </div>
+            </div>
+          </div>
+          <div class="pk-sum-actions">
+            ${
+              idx > 0
+                ? `<button type="button" id="poketch-sum-lead" class="pkm-btn pkm-btn--gold pkm-btn--sm">▶ SET LEAD</button>`
+                : `<span class="pkm-stat-chip pk-chip-xs pkm-chip--gold">★ BATTLE LEAD</span>`
+            }
+            <button type="button" id="poketch-sum-skill" class="pkm-btn pkm-btn--blue pkm-btn--sm">▶ SIGNATURE</button>
+          </div>
+        </div>
+        <div class="pk-moves-strip">${movesHtml}</div>
+      `;
+
+      const sumCanvas = document.getElementById('poketch-sum-canvas') as HTMLCanvasElement | null;
+      if (sumCanvas) {
+        renderPokemonMiniSprite(sumCanvas, {
+          speciesId: p.speciesId,
+          name: p.name,
+          type: p.type,
+          color: p.color,
+          isShiny: p.isShiny,
+        });
+      }
+
+      document.getElementById('poketch-sum-lead')?.addEventListener('click', () => {
+        gameStore.setLeadPartyMember(idx);
+        selectedPartyIdx = 0;
+        sfx.select();
+      });
+
+      document.getElementById('poketch-sum-skill')?.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('town:trigger-move', { detail: { pokemonId: p.speciesId } }));
+      });
+    };
+
+    const renderState = (s: GameState) => {
+      if (trainerNameEl) trainerNameEl.textContent = (s.trainerName || 'TRAINER').toUpperCase();
+      if (moneyEl) moneyEl.textContent = `₽${s.pokedollars}`;
+      if (starterBtn) starterBtn.classList.toggle('hidden', s.hasChosenStarter);
+      if (autoClockBtn) {
+        autoClockBtn.classList.toggle('is-on', s.autoClock);
+        autoClockBtn.textContent = s.autoClock ? 'AUTO' : 'MAN';
+      }
+
+      const hasSuperRod = s.keyItems.includes('super_rod');
+      if (rodNameEl) rodNameEl.textContent = hasSuperRod ? 'Super Rod ★' : 'Good Rod';
+      if (rodCanvasEl) renderPokemonItemIcon(rodCanvasEl, hasSuperRod ? 'super_rod' : 'good_rod');
+
+      if (repelPillEl) {
+        repelPillEl.classList.toggle('hidden', s.repelSteps <= 0);
+        repelPillEl.textContent = `REPEL: ${s.repelSteps} STEPS`;
+      }
+
+      if (partyCountEl) partyCountEl.textContent = `TEAM ${s.party.length}/6`;
+      if (pcChipEl) pcChipEl.textContent = `PC BOX ${s.pcBox.length}`;
+
+      if (s.party.length > 0) {
+        selectedPartyIdx = Math.max(0, Math.min(selectedPartyIdx, s.party.length - 1));
+        bagTargetIdx = Math.max(0, Math.min(bagTargetIdx, s.party.length - 1));
+      } else {
+        selectedPartyIdx = 0;
+        bagTargetIdx = 0;
+      }
+
+      // 1. Render Authentic 6-Slot Platinum/HGSS Party Capsules
+      if (partyListEl) {
+        const slotsHtml: string[] = [];
+        for (let i = 0; i < 6; i++) {
+          const p = s.party[i];
+          if (!p) {
+            slotsHtml.push(`
+              <div class="pk-empty-slot">
+                <span class="pkm-px-ball--empty" aria-hidden="true"></span>
+                <span>SLOT #${i + 1} · EMPTY</span>
+              </div>
+            `);
+            continue;
+          }
+          const hpPct = Math.max(0, Math.min(100, Math.round((p.hp / Math.max(1, p.maxHp)) * 100)));
+          const xpPct = Math.max(0, Math.min(100, Math.round((p.xp / Math.max(1, p.maxXp)) * 100)));
+          const hpState = hpPct <= 20 ? 'is-low' : hpPct <= 50 ? 'is-mid' : '';
+          const faintedClass = p.hp <= 0 ? 'is-fainted' : '';
+          const tSlug = typeSlug(p.type);
+          const dispName = p.nickname || p.name;
+
+          slotsHtml.push(`
+            <div
+              role="button"
+              tabindex="0"
+              data-party-slot="${i}"
+              class="pkm-party-card pk-slot-card ${i === 0 ? 'is-lead' : ''} ${i === selectedPartyIdx ? 'is-selected' : ''} ${faintedClass}"
+            >
+              ${i === 0 ? '<span class="pk-lead-ribbon">1ST · LEAD</span>' : ''}
+              <div class="pkm-sprite-frame">
+                <canvas data-party-sprite="${i}" width="44" height="44" class="pkm-sprite-canvas"></canvas>
+              </div>
+              <div class="pkm-party-meta">
+                <div class="pkm-party-top">
+                  <span class="pkm-party-name">${escHtml(dispName)}${p.isShiny ? ' ★' : ''}</span>
+                  <span class="pkm-party-lv">Lv.${p.level}</span>
+                </div>
+                <div class="pkm-hp-capsule">
+                  <span class="pkm-hp-tag">HP</span>
+                  <div class="pkm-hp-track">
+                    <div class="pkm-hp-fill ${hpState}" style="width:${hpPct}%"></div>
+                  </div>
+                </div>
+                <div class="pk-exp-track" title="EXP ${p.xp}/${p.maxXp}">
+                  <div class="pk-exp-fill" style="width:${xpPct}%"></div>
+                </div>
+                <div class="pk-slot-foot">
+                  <span class="pkm-type pkm-type--${tSlug} pk-type-mini">${escHtml(p.type)}</span>
+                  <span class="pk-hp-nums">${p.hp}/${p.maxHp}</span>
+                  ${
+                    i > 0
+                      ? `<button type="button" data-make-lead="${i}" class="pk-set-lead-btn">SET LEAD</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          `);
+        }
+
+        partyListEl.innerHTML = slotsHtml.join('');
+
+        // Paint real PMD Pixel Sprites onto every Party capsule
+        partyListEl.querySelectorAll<HTMLCanvasElement>('canvas[data-party-sprite]').forEach((canvas) => {
+          const idx = Number(canvas.getAttribute('data-party-sprite'));
+          const p = s.party[idx];
+          if (p) {
+            renderPokemonMiniSprite(canvas, {
+              speciesId: p.speciesId,
+              name: p.name,
+              type: p.type,
+              color: p.color,
+              isShiny: p.isShiny,
+            });
+          }
+        });
+
+        partyListEl.querySelectorAll<HTMLElement>('[data-party-slot]').forEach((card) => {
+          const selectSlot = () => {
+            const idx = Number(card.getAttribute('data-party-slot'));
+            if (!Number.isNaN(idx) && idx < s.party.length) {
+              selectedPartyIdx = idx;
+              sfx.blip();
+              renderState(gameStore.getState());
+            }
+          };
+          card.addEventListener('click', selectSlot);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectSlot();
+            }
+          });
+        });
+
+        partyListEl.querySelectorAll<HTMLButtonElement>('[data-make-lead]').forEach((b) => {
+          b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const idx = Number(b.getAttribute('data-make-lead'));
+            if (!Number.isNaN(idx)) {
+              gameStore.setLeadPartyMember(idx);
+              selectedPartyIdx = 0;
+              sfx.select();
+            }
+          });
+        });
+      }
+
+      renderSelectedSummary(s);
+
+      // Dynamic Pokémon Dialogue Tip
+      if (partyDialogTextEl) {
+        const injured = s.party.filter((p) => p.hp < p.maxHp);
+        const lead = s.party[0];
+        if (!lead) {
+          partyDialogTextEl.innerHTML = `Visit <strong>Professor's Lab</strong> or click <strong>Pick Starter</strong> above to begin your Sinnoh RPG journey!`;
+        } else if (injured.length > 0) {
+          partyDialogTextEl.innerHTML = `${injured.length} Pokémon need recovery! Use a Potion in your <strong>Bag</strong> or heal free at the <a href="/reception" class="pk-inline-link">Poké Center</a>.`;
+        } else if (s.pcBox.length > 0) {
+          partyDialogTextEl.innerHTML = `<strong>${escHtml(lead.nickname || lead.name)}</strong> leads your team (${s.party.length}/6). You have ${s.pcBox.length} Pokémon stored in <a href="/reception" class="pk-inline-link">Bill's PC</a>!`;
+        } else {
+          partyDialogTextEl.innerHTML = `<strong>${escHtml(lead.nickname || lead.name)}</strong> is fighting fit! Battle &amp; catch any Pokémon across Zulfan's Town with Poké Balls to build your dream Party.`;
+        }
+      }
+
+      // 2. Render Bag Target Party Strip & Items Grid (with 12×12 Pixel Art)
+      const showTargetBar = s.party.length > 0 && (activeBagPocket === 'all' || activeBagPocket === 'medicine');
+      if (bagTargetWrapEl) bagTargetWrapEl.hidden = !showTargetBar;
+      if (bagTargetLabelEl && s.party[bagTargetIdx]) {
+        const tgt = s.party[bagTargetIdx];
+        bagTargetLabelEl.textContent = `SLOT #${bagTargetIdx + 1} · ${tgt.hp}/${tgt.maxHp} HP`;
+      }
+      if (bagPartyStripEl && showTargetBar) {
+        bagPartyStripEl.innerHTML = s.party
+          .map(
+            (p, idx) => `
+            <button type="button" class="pkm-pk-chip ${idx === bagTargetIdx ? 'is-active' : ''}" data-bag-target="${idx}">
+              <canvas data-bag-target-sprite="${idx}" width="24" height="24"></canvas>
+              <span>${escHtml(p.nickname || p.name)}</span>
+              <span style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;">${p.hp}/${p.maxHp}</span>
+            </button>
+          `
+          )
+          .join('');
+        bagPartyStripEl.querySelectorAll<HTMLCanvasElement>('canvas[data-bag-target-sprite]').forEach((c) => {
+          const idx = Number(c.getAttribute('data-bag-target-sprite'));
+          const p = s.party[idx];
+          if (p) {
+            renderPokemonMiniSprite(c, {
+              speciesId: p.speciesId,
+              name: p.name,
+              type: p.type,
+              color: p.color,
+              isShiny: p.isShiny,
+            });
+          }
+        });
+        bagPartyStripEl.querySelectorAll<HTMLButtonElement>('[data-bag-target]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-bag-target'));
+            if (!Number.isNaN(idx)) {
+              bagTargetIdx = idx;
+              sfx.blip();
+              renderState(gameStore.getState());
+            }
+          });
+        });
+      }
+
+      if (bagGridEl) {
+        const filtered = BAG_META.filter((item) => {
+          const visible = item.alwaysShow || (s.bag[item.key] || 0) > 0;
+          if (!visible) return false;
+          if (activeBagPocket !== 'all' && item.pocket !== activeBagPocket) return false;
+          return true;
+        });
+
+        bagGridEl.innerHTML = filtered
+          .map((item) => {
+            const qty = s.bag[item.key] || 0;
+            const canUse = qty > 0 && Boolean(item.usable);
+            return `
+            <div class="pk-bag-card ${qty === 0 ? 'is-zero' : ''}">
+              <div class="pk-bag-top">
+                <div class="pk-item-tile">
+                  <canvas data-bag-item-icon="${item.key}" width="24" height="24" class="pk-px-icon"></canvas>
+                </div>
+                <span class="pk-bag-name">${escHtml(item.name)}</span>
+                <span class="pk-bag-qty ${qty === 0 ? 'is-empty' : ''}">×${qty}</span>
+              </div>
+              ${
+                item.usable
+                  ? `<button type="button" data-use-bag="${item.key}" ${canUse ? '' : 'disabled'} class="pkm-btn pkm-btn--green pkm-btn--sm" style="width:100%;">${
+                      item.usable === 'repel' ? '▶ ACTIVATE (60 STEPS)' : `▶ HEAL (+${item.healAmt} HP)`
+                    }</button>`
+                  : `<span class="pk-bag-hint">${escHtml(item.hint || 'Use in Wild Battles')}</span>`
+              }
+            </div>
+          `;
+          })
+          .join('');
+
+        bagGridEl.querySelectorAll<HTMLCanvasElement>('canvas[data-bag-item-icon]').forEach((c) => {
+          const key = c.getAttribute('data-bag-item-icon');
+          if (key) renderPokemonItemIcon(c, key);
+        });
+
+        bagGridEl.querySelectorAll<HTMLButtonElement>('[data-use-bag]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-use-bag') as BagItemKey | null;
+            const meta = BAG_META.find((m) => m.key === key);
+            if (!key || !meta) return;
+            if (meta.usable === 'repel') {
+              if (gameStore.useBagItem('repel')) {
+                sfx.select();
+                window.dispatchEvent(new CustomEvent('town:editor-toast', { detail: 'Max Repel active for 60 steps!' }));
+              }
+            } else if (meta.usable === 'heal' && meta.healAmt) {
+              const cur = gameStore.getState();
+              if (cur.party.length === 0) {
+                window.dispatchEvent(new CustomEvent('town:editor-toast', { detail: "Pick a Starter Pokémon first from the Professor's Briefcase!" }));
+                return;
+              }
+              const tIdx = Math.max(0, Math.min(bagTargetIdx, cur.party.length - 1));
+              const targetMon = cur.party[tIdx];
+              const healed = gameStore.healPartyMember(tIdx, meta.healAmt);
+              if (!healed) {
+                window.dispatchEvent(
+                  new CustomEvent('town:editor-toast', {
+                    detail: `${targetMon.nickname || targetMon.name}'s HP is already full!`,
+                  })
+                );
+                return;
+              }
+              gameStore.useBagItem(key);
+              sfx.catchSuccess();
+              window.dispatchEvent(
+                new CustomEvent('town:editor-toast', {
+                  detail: `${meta.name} restored +${meta.healAmt} HP to ${targetMon.nickname || targetMon.name}!`,
+                })
+              );
+            }
+          });
+        });
+      }
+
+      // 3. Render Sinnoh Velvet Badge Case & Shine
+      if (badgeCountEl) badgeCountEl.textContent = `${s.badges.length} / 8`;
+      if (trainerWinsEl) trainerWinsEl.textContent = `${s.defeatedTrainers.length}/5 TRAINERS`;
+      shell.querySelectorAll<HTMLButtonElement>('[data-badge-slot]').forEach((slot) => {
+        const id = slot.getAttribute('data-badge-slot') as GymBadgeId | null;
+        if (!id) return;
+        const unlocked = s.badges.includes(id);
+        const shine = s.badgeShine[id] || 0;
+        slot.classList.toggle('is-locked', !unlocked);
+        slot.classList.toggle('is-sparkling', unlocked && shine >= 100);
+        const valEl = slot.querySelector('[data-badge-shine-val]');
+        if (valEl) {
+          valEl.textContent = !unlocked ? 'LOCKED' : shine >= 100 ? '★ 100%' : `SHINE ${shine}%`;
+        }
+      });
+
+      // 4. Render 5-Chapter Trainer Adventure Journal
+      if (questListEl) {
+        const quests = [
+          {
+            done: s.hasChosenStarter,
+            label: "Ch.1 · Pick Starter Pokémon in Professor's Case",
+          },
+          {
+            done: s.caught.length >= 1,
+            label: `Ch.2 · Catch Wild Pokémon in Grass/Water (${s.caught.length}/12 Dex)`,
+          },
+          {
+            done: s.defeatedTrainers.length >= 1,
+            label: `Ch.3 · Defeat Overworld Route Trainers (${s.defeatedTrainers.length}/5)`,
+          },
+          {
+            done: s.badges.length >= 4,
+            label: `Ch.4 · Collect at Least 4 Gym Badges (${s.badges.length}/8)`,
+          },
+          {
+            done: s.hallOfFame.length > 0,
+            label: 'Ch.5 · Enter Hall of Fame & Mint Champion Card',
+          },
+        ];
+        questListEl.innerHTML = quests
+          .map(
+            (q) => `
+            <li class="pk-quest-row ${q.done ? 'is-done' : ''}">
+              <span>${escHtml(q.label)}</span>
+              <span class="pk-quest-tag ${q.done ? 'pk-quest-tag--done' : 'pk-quest-tag--next'}">${q.done ? 'CLEAR' : 'NEXT'}</span>
+            </li>
+          `
+          )
+          .join('');
+      }
+
+      if (hofSubEl) {
+        hofSubEl.textContent =
+          s.hallOfFame.length > 0
+            ? `Registered Champion (${s.hallOfFame.length}× Hall of Fame) · Reprint Champion Trainer Card anytime!`
+            : s.badges.length >= 8
+              ? 'All 8 Gym Badges collected! You are ready to enter the Hall of Fame now!'
+              : `Progress: ${s.badges.length}/8 Badges · ${s.defeatedTrainers.length}/5 Route Trainers. Preview & mint your Trainer Card anytime.`;
+      }
+    };
+
+    gameStore.subscribe(renderState);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPoketchPanel);
+  } else {
+    initPoketchPanel();
+  }
+  document.addEventListener('astro:page-load', initPoketchPanel);
+</script>

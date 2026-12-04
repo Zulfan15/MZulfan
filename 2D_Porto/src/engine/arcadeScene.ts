@@ -1,5 +1,7 @@
 import type { Dir } from './types';
 import type { PokemonPMDAnimator } from './pokemonPMDAnimator';
+import { drawPixelText } from './devScene';
+import { drawNpcCharacterOverworld } from './npcCharacterSprites';
 
 export const ARCADE_COLS = 19;
 export const ARCADE_ROWS = 14;
@@ -41,37 +43,113 @@ function fill(ctx: CanvasRenderingContext2D, color: string, x: number, y: number
   ctx.fillRect(x, y, w, h);
 }
 
-// Pixel font lookup for ARCADE letters
-const PIXEL_LETTERS: Record<string, string[]> = {
-  A: ['.#.', '#.#', '###', '#.#', '#.#'],
-  R: ['##.', '#.#', '##.', '#.#', '#.#'],
-  C: ['.##', '#..', '#..', '#..', '.##'],
-  D: ['##.', '#.#', '#.#', '#.#', '##.'],
-  E: ['###', '#..', '##.', '#..', '###'],
-  X: ['#.#', '#.#', '.#.', '#.#', '#.#'],
-  I: ['###', '.#.', '.#.', '.#.', '###'],
-  T: ['###', '.#.', '.#.', '.#.', '.#.'],
+export type ArcadeEffectKind = 'win' | 'claw' | 'coin' | 'deoxys' | 'vending' | 'prize';
+
+interface ArcadeParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  color: string;
+  size: number;
+  life: number;
+  maxLife: number;
+}
+
+let floatingArcadeFx: { text: string; color: string; x: number; y: number; timer: number } | null = null;
+let highlightedArcadePropId: string | null = null;
+let arcadeParticles: ArcadeParticle[] = [];
+let arcadeVisualState = {
+  hasHeuristicBadge: false,
+  voltorbLevel: 1,
+  clawGrabTimer: 0,
+  clawGrabbing: false,
+  clawTargetOffset: 0.5,
 };
 
-function drawPixelText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  startX: number,
-  startY: number,
-  color: string,
-  scale = 1
+export function setHighlightedArcadeStation(propId: string | null) {
+  highlightedArcadePropId = propId;
+}
+
+export function syncArcadeVisualState(patch: {
+  hasHeuristicBadge?: boolean;
+  voltorbLevel?: number;
+  clawGrabbing?: boolean;
+}) {
+  if (typeof patch.hasHeuristicBadge === 'boolean') {
+    arcadeVisualState.hasHeuristicBadge = patch.hasHeuristicBadge;
+  }
+  if (typeof patch.voltorbLevel === 'number') {
+    arcadeVisualState.voltorbLevel = Math.max(1, Math.min(8, Math.floor(patch.voltorbLevel)));
+  }
+  if (typeof patch.clawGrabbing === 'boolean') {
+    arcadeVisualState.clawGrabbing = patch.clawGrabbing;
+  }
+}
+
+export function triggerArcadeAnimation(
+  text = 'GAME CORNER!',
+  color = '#fde047',
+  kind: ArcadeEffectKind = 'coin',
+  propId?: string
 ) {
-  [...text].forEach((char, charIdx) => {
-    const matrix = PIXEL_LETTERS[char];
-    if (!matrix) return;
-    matrix.forEach((row, rowIdx) => {
-      [...row].forEach((px, colIdx) => {
-        if (px === '#') {
-          fill(ctx, color, startX + (charIdx * 4 + colIdx) * scale, startY + rowIdx * scale, scale, scale);
-        }
-      });
+  const defaultPropByKind: Record<ArcadeEffectKind, string | undefined> = {
+    win: 'voltorb-flip',
+    claw: 'claw',
+    coin: 'prize-kiosk',
+    deoxys: 'robot',
+    vending: 'vending',
+    prize: 'prize-kiosk',
+  };
+  const resolvedId = propId || defaultPropByKind[kind];
+  const prop = resolvedId ? ARCADE_PROPS.find((p) => p.id === resolvedId) : undefined;
+  const totalW = ARCADE_COLS * 16;
+  const rawX = prop ? (prop.x + prop.w / 2) * 16 : totalW / 2;
+  const clampedX = Math.max(58, Math.min(totalW - 58, rawX));
+  const startY = prop ? Math.max(28, prop.y * 16 - 8) : 78;
+
+  floatingArcadeFx = {
+    text,
+    color,
+    x: clampedX,
+    y: startY,
+    timer: 76,
+  };
+
+  if (kind === 'claw') {
+    arcadeVisualState.clawGrabTimer = 68;
+    arcadeVisualState.clawTargetOffset = 0.22 + Math.random() * 0.56;
+  }
+
+  const palette =
+    kind === 'deoxys'
+      ? ['#7df9ff', '#e879f9', '#c084fc', '#ffffff']
+      : kind === 'vending'
+        ? ['#38bdf8', '#f43f5e', '#facc15', '#ffffff']
+        : kind === 'win'
+          ? ['#4ade80', '#fde047', '#38bdf8', '#ffffff']
+          : ['#fde047', '#f472b6', '#59f0d0', '#c084fc'];
+
+  const originX = prop ? (prop.x + prop.w / 2) * 16 : totalW / 2;
+  const originY = prop ? (prop.y + prop.h / 2) * 16 - 4 : 88;
+  const count = kind === 'win' || kind === 'prize' || kind === 'claw' ? 18 : 12;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+    const speed = 0.55 + Math.random() * 1.15;
+    arcadeParticles.push({
+      x: originX + (Math.random() - 0.5) * 8,
+      y: originY + (Math.random() - 0.5) * 6,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.65,
+      color: palette[i % palette.length],
+      size: Math.random() < 0.35 ? 2 : 1.5,
+      life: 28 + Math.floor(Math.random() * 20),
+      maxLife: 48,
     });
-  });
+  }
+  if (arcadeParticles.length > 64) {
+    arcadeParticles = arcadeParticles.slice(-64);
+  }
 }
 
 // Color Palette for Arcade
@@ -114,7 +192,11 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     y: 2,
     w: 1,
     h: 2,
-    target: { type: 'note', text: 'High score: 48, set by DEOXYS. Cosmic supremacy.' },
+    target: {
+      type: 'event',
+      name: 'arcade-cabinet',
+      text: 'Stone Muncher · High score: 48, set by DEOXYS. Cosmic supremacy.',
+    },
     label: 'Stone Muncher',
     style: '#ff7a59',
     hideLabel: true,
@@ -126,22 +208,28 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     y: 2,
     w: 1,
     h: 2,
-    target: { type: 'note', text: 'Out of order. Deoxys telepathically claims it warped space-time too hard.' },
+    target: {
+      type: 'event',
+      name: 'arcade-cabinet',
+      text: 'Kalah Kart · Out of order. Deoxys telepathically claims it warped space-time too hard.',
+    },
     label: 'Kalah Kart',
     style: '#59f0d0',
     hideLabel: true,
   },
   {
-    id: 'Mega Mancala III',
+    id: 'voltorb-flip',
     kind: 'prop',
     x: 6,
     y: 2,
     w: 1,
     h: 2,
-    target: { type: 'note', text: "Insert coin. You don't have a coin." },
-    label: 'Mega Mancala III',
-    style: '#c49bff',
-    hideLabel: true,
+    target: { type: 'event', name: 'arcade-voltorb' },
+    label: 'Voltorb Flip',
+    style: '#22c55e',
+    labelLift: 16,
+    hint: 'Play classic HGSS 5×5 Voltorb Flip ⚡',
+    hideLabel: false,
   },
   {
     id: 'Pit Fighter',
@@ -150,7 +238,11 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     y: 2,
     w: 1,
     h: 2,
-    target: { type: 'note', text: 'Every round so far has ended in a draw.' },
+    target: {
+      type: 'event',
+      name: 'arcade-cabinet',
+      text: 'Pit Fighter · Every round so far has ended in a draw.',
+    },
     label: 'Pit Fighter',
     style: '#ffd166',
     hideLabel: true,
@@ -162,22 +254,28 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     y: 2,
     w: 1,
     h: 2,
-    target: { type: 'note', text: 'Prunes most enemies before they even spawn.' },
+    target: {
+      type: 'event',
+      name: 'arcade-cabinet',
+      text: 'Alpha-Beta Blasters · Prunes most enemies before they even spawn.',
+    },
     label: 'Alpha-Beta Blasters',
     style: '#7cc8f2',
     hideLabel: true,
   },
   {
-    id: 'Space Seeders',
+    id: 'prize-kiosk',
     kind: 'prop',
     x: 16,
     y: 2,
     w: 1,
     h: 2,
-    target: { type: 'note', text: 'Sow your stones, save the galaxy.' },
-    label: 'Space Seeders',
-    style: '#ff8fab',
-    hideLabel: true,
+    target: { type: 'event', name: 'arcade-prize' },
+    label: 'Prize Kiosk',
+    style: '#f59e0b',
+    labelLift: 16,
+    hint: 'Exchange Coins for Eevee, Porygon, Dratini & TMs 🎁',
+    hideLabel: false,
   },
   {
     id: 'scoreboard',
@@ -190,7 +288,7 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     label: 'Scoreboard',
     style: 'scoreboard',
     labelLift: 18,
-    hint: 'Check Deoxys score records 🏆',
+    hint: 'Check live Game Corner records 🏆',
     hideLabel: false,
   },
   {
@@ -200,10 +298,12 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     y: 6,
     w: 1,
     h: 2,
-    target: { type: 'note', text: 'Snacks: sold out. Bits: one left.' },
-    label: 'Vending machine',
+    target: { type: 'event', name: 'arcade-vending' },
+    label: 'Vending',
     style: 'vending',
-    hideLabel: true,
+    labelLift: 16,
+    hint: 'Buy Fresh Water, Soda Pop & Game Coins 🥤',
+    hideLabel: false,
   },
   {
     id: 'claw',
@@ -212,10 +312,12 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     y: 8,
     w: 2,
     h: 2,
-    target: { type: 'note', text: 'A claw machine. The plush robot inside looks smug.' },
-    label: 'Claw machine',
+    target: { type: 'event', name: 'arcade-claw' },
+    label: 'Claw Machine',
     style: 'claw',
-    hideLabel: true,
+    labelLift: 18,
+    hint: 'Try the Plush Claw Machine (20 Coins) 🧸',
+    hideLabel: false,
   },
   {
     id: 'plant-l',
@@ -331,10 +433,11 @@ function renderArcadeWall(ctx: CanvasRenderingContext2D) {
   }
 
   // Neon "ARCADE" sign centered
-  const signX = Math.round((totalW - 50) / 2);
-  fill(ctx, C_DARK, signX - 3, 4, 52, 16);
-  fill(ctx, 'rgba(255, 79, 184, 0.35)', signX - 2, 5, 50, 14);
-  drawPixelText(ctx, 'ARCADE', signX, 7, '#ffd6f0', 2);
+  const signW = 54;
+  const signX = Math.round((totalW - signW) / 2);
+  fill(ctx, C_DARK, signX - 1, 4, signW + 2, 16);
+  fill(ctx, 'rgba(139, 92, 246, 0.45)', signX, 5, signW, 14);
+  drawPixelText(ctx, 'ARCADE', totalW / 2, 7, '#ffd6f0', 2, 'center', '#3b0764');
 
   // Neon side accents
   for (const [nx, col] of [
@@ -460,13 +563,7 @@ function renderClawMachine(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
   fill(ctx, '#bfe6ff', px + 2, py + 6, w - 4, 20);
   fill(ctx, '#e8f6ff', px + 3, py + 7, 2, 18);
 
-  // The metal claw
-  fill(ctx, C_ROBOT_SHADOW, px + 14, py + 6, 1, 7);
-  fill(ctx, C_ROBOT_SHADOW, px + 12, py + 13, 5, 1);
-  fill(ctx, C_ROBOT_SHADOW, px + 12, py + 14, 1, 2);
-  fill(ctx, C_ROBOT_SHADOW, px + 16, py + 14, 1, 2);
-
-  // Plush toys inside
+  // Plush toys inside (live metal crane renders dynamically in renderArcadeAnimations)
   ['#ff8fab', '#59f0d0', '#c49bff', '#ffd166', '#ff7a59'].forEach((col, idx) => {
     fill(ctx, col, px + 4 + idx * 5, py + 21 + (idx % 2), 4, 5 - (idx % 2));
   });
@@ -547,59 +644,250 @@ function renderMancalaTable(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
 }
 
 /**
- * Dynamic frame-by-frame cosmic animations for Deoxys seated at the Mancala table.
+ * Dynamic frame-by-frame Neon Game Corner animations:
+ * - Chasing neon marquee bulbs & Heuristic Badge gold crown sparkles
+ * - Live CRT cabinet scanlines & pulsing Voltorb/Prize screens
+ * - Swinging & dropping Plush Claw Machine crane
+ * - Station spotlight bracket synchronized with active DS tab
+ * - Deoxys cosmic psychic aura, orbiting DNA sparks & PMD sprite
+ * - Confetti / coin burst particles & targeted floating action banners
  */
 export function renderArcadeAnimations(
   ctx: CanvasRenderingContext2D,
   tick: number,
   pmdAnimator?: PokemonPMDAnimator
 ) {
-  const deoxysProp = ARCADE_PROPS.find((p) => p.id === 'robot');
-  if (!deoxysProp) return;
+  const totalW = ARCADE_COLS * 16;
 
-  const centerX = (deoxysProp.x + deoxysProp.w / 2) * 16;
-  const py = deoxysProp.y * 16;
-  const levitate = Math.sin(tick * 0.055) * 1.8;
+  // 1. Chasing North Wall Marquee Neon Bulbs & Heuristic Badge Shimmer
+  const bulbPhase = Math.floor(tick / 12);
+  for (let x = 4, idx = 0; x < totalW; x += 8, idx++) {
+    const lit = (idx + bulbPhase) % 3 === 0;
+    const bulbColor = arcadeVisualState.hasHeuristicBadge
+      ? lit
+        ? '#fef08a'
+        : idx % 2 === 0
+          ? '#f59e0b'
+          : '#38bdf8'
+      : lit
+        ? '#59f0d0'
+        : idx % 2 === 0
+          ? '#ffd166'
+          : '#ff7a59';
+    fill(ctx, bulbColor, x, 2, 2, 2);
+    if (lit) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.fillRect(x - 1, 1, 4, 4);
+    }
+  }
 
+  // 1b. Neon Arcade Tamer Volt (npc_char_20) cheering beside the eastern arcade cabinets
+  drawNpcCharacterOverworld(ctx, 'npc_char_20', 'up', 0, 12 * 16, 6 * 16, 1, false);
+
+  // Heuristic Badge golden marquee shimmer next to ARCADE sign
+  if (arcadeVisualState.hasHeuristicBadge) {
+    const glint = 0.45 + 0.55 * Math.abs(Math.sin(tick * 0.08));
+    ctx.save();
+    ctx.globalAlpha = glint;
+    const signCenter = totalW / 2;
+    fill(ctx, '#fde047', Math.round(signCenter - 33), 9, 2, 2);
+    fill(ctx, '#fde047', Math.round(signCenter + 31), 9, 2, 2);
+    fill(ctx, '#ffffff', Math.round(signCenter - 33), 8, 1, 1);
+    fill(ctx, '#ffffff', Math.round(signCenter + 32), 8, 1, 1);
+    ctx.restore();
+  }
+
+  // 2. Pulsing CRT Screens on Arcade Cabinets (Voltorb Flip, Prize Kiosk & Retro Cabinets)
   ctx.save();
-
-  // Pulsing Cosmic / DNA Psychic Aura behind Deoxys
-  const auraR = 15 + Math.sin(tick * 0.07) * 2;
-  const grad = ctx.createRadialGradient(centerX, py + 2 + levitate, 2, centerX, py + 2 + levitate, auraR + 4);
-  grad.addColorStop(0, 'rgba(125, 249, 255, 0.34)');
-  grad.addColorStop(0.5, 'rgba(168, 85, 247, 0.25)');
-  grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(centerX, py + 2 + levitate, auraR + 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Orbiting DNA / Cosmic Sparks
-  for (let i = 0; i < 3; i++) {
-    const ang = tick * 0.045 + (i * Math.PI * 2) / 3;
-    const ox = centerX + Math.cos(ang) * 14;
-    const oy = py + 2 + levitate + Math.sin(ang) * 5;
-    ctx.fillStyle = i % 2 === 0 ? '#7df9ff' : '#e879f9';
-    ctx.fillRect(Math.round(ox), Math.round(oy), 1.5, 1.5);
+  for (const prop of ARCADE_PROPS) {
+    if (
+      prop.kind !== 'prop' ||
+      prop.style === 'vending' ||
+      prop.style === 'claw' ||
+      prop.style === 'plant' ||
+      prop.style === 'scoreboard'
+    ) {
+      continue;
+    }
+    const sx = prop.x * 16 + 4;
+    const sy = prop.y * 16 - 2;
+    const scanY = sy + (Math.floor(tick / 10 + prop.x) % 8);
+    ctx.fillStyle = prop.id === 'voltorb-flip' ? 'rgba(74, 222, 128, 0.45)' : 'rgba(125, 249, 255, 0.28)';
+    ctx.fillRect(sx, scanY, 8, 1);
+    if (prop.id === 'voltorb-flip' && Math.floor(tick / 18) % 2 === 0) {
+      fill(ctx, '#fde047', sx + 2, sy + 2, 2, 2);
+      fill(ctx, '#ef4444', sx + 5, sy + 4, 2, 2);
+    } else if (prop.id === 'prize-kiosk' && Math.floor(tick / 16) % 2 === 0) {
+      fill(ctx, '#fde047', sx + 3, sy + 3, 2, 2);
+    }
   }
-
-  // Animated PMD Deoxys standing behind the Mancala table
-  const pmdDrawn = pmdAnimator?.draw(
-    ctx,
-    'deoxys',
-    'idle',
-    'down',
-    centerX,
-    py + 15 + levitate * 0.4,
-    tick
-  );
-
-  if (!pmdDrawn && deoxysImg && deoxysImg.complete && deoxysImg.naturalWidth > 0) {
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(deoxysImg, centerX - 18, py - 18 + levitate * 0.4, 36, 36);
-  }
-
   ctx.restore();
+
+  // 3. Live Animated Claw Machine Crane (sways idle, drops cleanly during grab)
+  const clawProp = ARCADE_PROPS.find((p) => p.id === 'claw');
+  if (clawProp) {
+    const cpx = clawProp.x * 16;
+    const cpy = clawProp.y * 16 - 10;
+    let normX = 0.5 + Math.sin(tick * 0.045) * 0.36;
+    let dropLen = 5;
+    let prongSpread = 2;
+
+    if (arcadeVisualState.clawGrabTimer > 0) {
+      const progress = 1 - arcadeVisualState.clawGrabTimer / 68;
+      normX = arcadeVisualState.clawTargetOffset;
+      if (progress < 0.38) {
+        // Descending
+        const p = progress / 0.38;
+        dropLen = 5 + p * 10;
+        prongSpread = 3;
+      } else if (progress < 0.56) {
+        // Clamping onto plush
+        dropLen = 15;
+        prongSpread = 1;
+      } else {
+        // Lifting back up
+        const p = (progress - 0.56) / 0.44;
+        dropLen = 15 - p * 10;
+        prongSpread = 1;
+      }
+      arcadeVisualState.clawGrabTimer--;
+    } else if (arcadeVisualState.clawGrabbing) {
+      normX = 0.5 + Math.sin(tick * 0.14) * 0.4;
+      dropLen = 6;
+      prongSpread = 3;
+    }
+
+    const railX = Math.round(cpx + 5 + normX * 20);
+    const cableTop = cpy + 6;
+    const headY = Math.round(cableTop + dropLen);
+
+    ctx.save();
+    // Crane trolley & cable
+    fill(ctx, '#334155', railX - 1, cableTop, 3, 1);
+    fill(ctx, '#64748b', railX, cableTop + 1, 1, Math.max(1, headY - cableTop));
+    // Claw head & prongs
+    fill(ctx, '#475569', railX - prongSpread, headY, prongSpread * 2 + 1, 1);
+    fill(ctx, '#1e293b', railX - prongSpread, headY + 1, 1, 2);
+    fill(ctx, '#1e293b', railX + prongSpread, headY + 1, 1, 2);
+    // Glow pulse when actively grabbing
+    if (arcadeVisualState.clawGrabTimer > 0) {
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.32)';
+      ctx.fillRect(cpx + 2, cpy + 6, 28, 20);
+    }
+    ctx.restore();
+  }
+
+  // 4. Active Station Spotlight Bracket (synced with focused Game Corner tab)
+  if (highlightedArcadePropId) {
+    const hi = ARCADE_PROPS.find((p) => p.id === highlightedArcadePropId);
+    if (hi) {
+      const pulse = 0.65 + 0.35 * Math.sin(tick * 0.14);
+      const bx = hi.x * 16 - 2;
+      const by = hi.y * 16 - (hi.id === 'robot' ? 4 : 10);
+      const bw = hi.w * 16 + 4;
+      const bh = hi.h * 16 + (hi.id === 'robot' ? 6 : 12);
+      const bob = Math.round(Math.sin(tick * 0.16) * 1.5);
+
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#fde047';
+      // 4 pixel corner brackets
+      ctx.fillRect(bx, by, 5, 1.5);
+      ctx.fillRect(bx, by, 1.5, 5);
+      ctx.fillRect(bx + bw - 5, by, 5, 1.5);
+      ctx.fillRect(bx + bw - 1.5, by, 1.5, 5);
+      ctx.fillRect(bx, by + bh - 1.5, 5, 1.5);
+      ctx.fillRect(bx, by + bh - 5, 1.5, 5);
+      ctx.fillRect(bx + bw - 5, by + bh - 1.5, 5, 1.5);
+      ctx.fillRect(bx + bw - 1.5, by + bh - 5, 1.5, 5);
+
+      // Bouncing downward chevron pointer
+      const cx = Math.round(bx + bw / 2);
+      const ay = by - 5 + bob;
+      ctx.fillStyle = '#c084fc';
+      ctx.fillRect(cx - 3, ay - 1, 7, 1.5);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(cx - 2, ay, 5, 1.5);
+      ctx.fillRect(cx - 1, ay + 1.5, 3, 1.5);
+      ctx.fillRect(cx, ay + 3, 1, 1);
+      ctx.restore();
+    }
+  }
+
+  // 5. Deoxys Cosmic Psychic Aura, Orbiting DNA Sparks & PMD Sprite
+  const deoxysProp = ARCADE_PROPS.find((p) => p.id === 'robot');
+  if (deoxysProp) {
+    const centerX = (deoxysProp.x + deoxysProp.w / 2) * 16;
+    const py = deoxysProp.y * 16;
+    const levitate = Math.sin(tick * 0.055) * 1.8;
+
+    ctx.save();
+    const auraR = 15 + Math.sin(tick * 0.07) * 2;
+    const grad = ctx.createRadialGradient(centerX, py + 2 + levitate, 2, centerX, py + 2 + levitate, auraR + 4);
+    grad.addColorStop(0, arcadeVisualState.hasHeuristicBadge ? 'rgba(253, 224, 71, 0.36)' : 'rgba(125, 249, 255, 0.34)');
+    grad.addColorStop(0.5, 'rgba(168, 85, 247, 0.25)');
+    grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(centerX, py + 2 + levitate, auraR + 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < 3; i++) {
+      const ang = tick * 0.045 + (i * Math.PI * 2) / 3;
+      const ox = centerX + Math.cos(ang) * 14;
+      const oy = py + 2 + levitate + Math.sin(ang) * 5;
+      ctx.fillStyle = i % 2 === 0 ? '#7df9ff' : '#e879f9';
+      ctx.fillRect(Math.round(ox), Math.round(oy), 1.5, 1.5);
+    }
+
+    const pmdDrawn = pmdAnimator?.draw(
+      ctx,
+      'deoxys',
+      'idle',
+      'down',
+      centerX,
+      py + 15 + levitate * 0.4,
+      tick
+    );
+
+    if (!pmdDrawn && deoxysImg && deoxysImg.complete && deoxysImg.naturalWidth > 0) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(deoxysImg, centerX - 18, py - 18 + levitate * 0.4, 36, 36);
+    }
+    ctx.restore();
+  }
+
+  // 6. Confetti & Coin Burst Particles
+  if (arcadeParticles.length > 0) {
+    ctx.save();
+    for (let i = arcadeParticles.length - 1; i >= 0; i--) {
+      const pt = arcadeParticles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.vy += 0.045;
+      pt.life--;
+      if (pt.life <= 0) {
+        arcadeParticles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = Math.min(1, pt.life / 14);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+    }
+    ctx.restore();
+  }
+
+  // 7. Targeted Floating Arcade Action Banner (Claw Jackpot, Vending, Coins, Voltorb Clear)
+  if (floatingArcadeFx && floatingArcadeFx.timer > 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, floatingArcadeFx.timer / 20);
+    const fy = Math.round(floatingArcadeFx.y);
+    drawPixelText(ctx, floatingArcadeFx.text, floatingArcadeFx.x, fy, floatingArcadeFx.color, 1, 'center', '#0f0720');
+    ctx.restore();
+    floatingArcadeFx.y -= 0.24;
+    floatingArcadeFx.timer--;
+    if (floatingArcadeFx.timer <= 0) floatingArcadeFx = null;
+  }
 }
 
 // Create an offscreen pre-baked canvas for the arcade interior

@@ -279,7 +279,13 @@ import { BGM_TRACKS } from '../game/sfx';
 <script>
   import { BGM_TRACKS, renderPixelSpectrum, sfx, type BgmTheme } from '../game/sfx';
 
+  let jukeboxCleanup: (() => void) | null = null;
+  let globalJukeboxBound = false;
+
   function initJukeboxModal() {
+    jukeboxCleanup?.();
+    jukeboxCleanup = null;
+
     const dialogEl = document.getElementById('jukebox-modal') as HTMLDialogElement | null;
     if (!dialogEl || dialogEl.dataset.wired === 'true') return;
     dialogEl.dataset.wired = 'true';
@@ -326,10 +332,18 @@ import { BGM_TRACKS } from '../game/sfx';
     }
 
     function openJukebox() {
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
       syncUI();
       if (!rafId) rafId = requestAnimationFrame(tickVisualizer);
       sfx.select();
+    }
+
+    function closeJukebox() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (dialog.open) dialog.close();
     }
 
     toggleBtn?.addEventListener('click', () => {
@@ -347,19 +361,42 @@ import { BGM_TRACKS } from '../game/sfx';
       });
     });
 
-    closeBtn?.addEventListener('click', () => dialog.close());
+    closeBtn?.addEventListener('click', closeJukebox);
     dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
+      if (e.target === dialog) closeJukebox();
+    });
+    dialog.addEventListener('cancel', () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     });
 
     window.addEventListener('town:open-jukebox', openJukebox);
     window.addEventListener('town:bgm-theme-changed', syncUI);
     window.addEventListener('town:bgm-toggled', syncUI);
+
+    jukeboxCleanup = () => {
+      closeJukebox();
+      window.removeEventListener('town:open-jukebox', openJukebox);
+      window.removeEventListener('town:bgm-theme-changed', syncUI);
+      window.removeEventListener('town:bgm-toggled', syncUI);
+      delete dialog.dataset.wired;
+    };
   }
 
-  document.addEventListener('astro:page-load', initJukeboxModal);
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initJukeboxModal);
+  if (!globalJukeboxBound) {
+    globalJukeboxBound = true;
+    document.addEventListener('astro:page-load', initJukeboxModal);
+    document.addEventListener('astro:before-swap', () => {
+      jukeboxCleanup?.();
+      jukeboxCleanup = null;
+    });
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJukeboxModal);
+    } else {
+      initJukeboxModal();
+    }
   } else {
     initJukeboxModal();
   }

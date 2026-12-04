@@ -372,61 +372,86 @@
 
 }
 
-/* ───────────────────────── Research Lab Theme Overrides ───────────────────────── */
+/* ───────────────────────── Conservatory Research Lab Theme Overrides ───────────────────────── */
 html[data-place="lab"] .panel {
-  --mcp-bg: #091714;
-  --mcp-card: #0e241f;
-  --mcp-line: #1c3d35;
-  --mcp-cyan: #38c98a;
-  --mcp-amber: #f2a33a;
-  --mcp-green: #38c98a;
-  --mcp-text: #e1efe9;
-  --mcp-dim: #8ba89f;
-  --mc-bg: #091714;
-  --mc-panel: #0e241f;
-  --mc-line: #1c3d35;
-  --mc-cyan: #38c98a;
-  --mc-amber: #f2a33a;
-  --mc-green: #38c98a;
-  --mc-text: #e1efe9;
-  --mc-dim: #8ba89f;
+  --mcp-bg: #0d2b26;
+  --mcp-card: #113a33;
+  --mcp-line: #18806d;
+  --mcp-cyan: #99f6e4;
+  --mcp-amber: #f59e0b;
+  --mcp-green: #29a890;
+  --mcp-text: #f6f2e6;
+  --mcp-dim: #cbd5d1;
+  --mc-bg: #0d2b26;
+  --mc-panel: #113a33;
+  --mc-line: #18806d;
+  --mc-cyan: #99f6e4;
+  --mc-amber: #f59e0b;
+  --mc-green: #29a890;
+  --mc-text: #f6f2e6;
+  --mc-dim: #cbd5d1;
   color: var(--mcp-text);
-  background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), var(--mcp-bg) !important;
-  border-left-color: var(--mcp-line) !important;
+  background: repeating-linear-gradient(0deg, rgba(153, 246, 228, 0.04) 0 1px, transparent 1px 16px), var(--mcp-bg) !important;
+  border-left-color: #29a890 !important;
   scrollbar-color: var(--mcp-line) var(--mcp-bg);
 }
 
 html[data-place="lab"] .panel__body {
-  background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), var(--mcp-bg, #091714) !important;
-  color: var(--mcp-text, #e1efe9);
+  background: repeating-linear-gradient(0deg, rgba(153, 246, 228, 0.04) 0 1px, transparent 1px 16px), var(--mcp-bg, #0d2b26) !important;
+  color: var(--mcp-text, #f6f2e6);
 }
 
 html[data-place="lab"] .panel__bar,
 html[data-place="lab"] .panel__footer {
-  background: #06110f !important;
-  border-color: var(--mcp-line, #1c3d35) !important;
-  color: var(--mcp-dim, #8ba89f) !important;
+  background: #09201c !important;
+  border-color: var(--mcp-line, #18806d) !important;
+  color: var(--mcp-dim, #cbd5d1) !important;
 }
 
 html[data-place="lab"] .panel__where,
 html[data-place="lab"] .panel__footer a {
-  color: var(--mcp-cyan, #38c98a) !important;
+  color: #99f6e4 !important;
 }
 
-/* Modals styled for Lab */
+html[data-place="lab"] .panel__tab {
+  background: #f6f2e6;
+  color: #0d2b26;
+  border-color: #18806d;
+}
+
+html[data-place="lab"] .panel__tab:hover {
+  background: #99f6e4;
+}
+
+.mcp--lab .mcp-card {
+  box-shadow: 4px 4px #071916;
+}
+
+.mcp--lab .mcp-id__avatar {
+  border-color: #29a890;
+  box-shadow: 4px 4px #071916, 0 0 14px rgba(41, 168, 144, 0.45);
+}
+
+.mcp--lab .mcp-id__name {
+  text-shadow: 3px 3px #115e50;
+}
+
+/* Modals styled for Conservatory Research Lab */
 .mc--lab {
-  --mc-bg: #091714;
-  --mc-panel: #0e241f;
-  --mc-line: #1c3d35;
-  --mc-cyan: #38c98a;
-  --mc-amber: #f2a33a;
-  --mc-green: #38c98a;
-  --mc-text: #e1efe9;
-  --mc-dim: #8ba89f;
+  --mc-bg: #0d2b26;
+  --mc-panel: #113a33;
+  --mc-line: #18806d;
+  --mc-cyan: #99f6e4;
+  --mc-amber: #f59e0b;
+  --mc-green: #29a890;
+  --mc-text: #f6f2e6;
+  --mc-dim: #cbd5d1;
+  border-color: #29a890;
+  box-shadow: 0 0 0 3px #0d2b26, 0 12px 36px rgba(13, 43, 38, 0.72);
 }
 
 .mc--lab .mc__bar {
-  background: #06110f;
+  background: #09201c;
   border-bottom: 2px solid var(--mc-line);
 }
 
@@ -441,4 +466,44 @@ html[data-place="lab"] .panel__footer a {
 .mc--lab .mc__close:hover {
   color: #fff;
   border-color: var(--mc-cyan);
+}
+
+.mc--lab .lab-tabs {
+  background: #09201c;
+}
+
+.mc--lab .lab-tab[aria-pressed=true] {
+  border-color: #99f6e4;
+  background: #154e44;
+}
+
+.mc--lab .poster {
+  background: #fbf9f4;
+  border-top-color: #18806d;
+  box-shadow: 4px 4px #071916;
+}
+
+.mc--lab .poster .brief__label {
+  color: #115e50;
+}
+
+.mc--lab .board {
+  background: #fbf9f4;
+  border-color: #b57b52;
+  color: #0d2b26;
+  box-shadow: 4px 4px #071916;
+}
+
+.mc--lab .board__heading {
+  color: #18806d;
+}
+
+.mc--lab .flow {
+  background-color: #0b241f;
+  border-color: #18806d;
+  box-shadow: 4px 4px #94a3b8;
+}
+
+.mc--lab .flow__stage {
+  box-shadow: 4px 4px #071916;
 }

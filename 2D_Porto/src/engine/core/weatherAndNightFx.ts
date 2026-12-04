@@ -81,6 +81,7 @@ export function initParticlesHelper(engine: TownEngine): void {
   }
 
 export function getActiveLampsHelper(engine: TownEngine): Lamp[] {
+    const isDay = engine.townAtmosphere === 'day';
     const allBuildings = townConfig.getBuildings(true);
     if (allBuildings.length > 0) {
       const lamps: Lamp[] = [];
@@ -88,6 +89,7 @@ export function getActiveLampsHelper(engine: TownEngine): Lamp[] {
       for (const b of buildings) {
         if (b.hidden) continue;
         if (b.kind === 'lamp') {
+          if (isDay) continue;
           if (b.subType === 'stone_lantern') {
             lamps.push({ x: b.x, y: b.y, radius: 44, color: 'amber' });
           } else if (b.subType === 'lamp_cyber') {
@@ -96,6 +98,16 @@ export function getActiveLampsHelper(engine: TownEngine): Lamp[] {
             lamps.push({ x: b.x, y: b.y, radius: 48, color: 'warm' });
           }
         } else if (b.kind === 'object') {
+          if (b.subType === 'campfire' || b.id === 'campfire') {
+            lamps.push({
+              x: b.x + 0.3,
+              y: b.y + 0.3,
+              radius: isDay ? 16 : 48,
+              color: 'amber',
+            });
+            continue;
+          }
+          if (isDay) continue;
           if (b.subType === 'holo_projector' || b.id.startsWith('holo_projector')) {
             lamps.push({ x: b.x, y: b.y, radius: 40, color: 'cyan' });
           } else if (b.subType === 'pokestop' || b.id.startsWith('pokestop')) {
@@ -116,8 +128,6 @@ export function getActiveLampsHelper(engine: TownEngine): Lamp[] {
             lamps.push({ x: b.x + 0.5, y: b.y + 0.5, radius: 44, color: 'cyan' });
           } else if (b.subType === 'frost_shrine' || b.id.startsWith('frost_shrine')) {
             lamps.push({ x: b.x + 1, y: b.y + 1, radius: 48, color: 'cyan' });
-          } else if (b.subType === 'campfire' || b.id === 'campfire') {
-            lamps.push({ x: b.x + 0.5, y: b.y + 0.5, radius: 52, color: 'amber' });
           } else if (b.subType === 'mushroom_patch' || b.id.startsWith('mushroom_patch')) {
             lamps.push({ x: b.x + 0.5, y: b.y + 0.5, radius: 34, color: 'cyan' });
           } else if (b.subType === 'crystal_cluster' || b.id.startsWith('crystal_cluster')) {
@@ -125,24 +135,26 @@ export function getActiveLampsHelper(engine: TownEngine): Lamp[] {
           } else if (b.subType === 'natural_spring' || b.id.startsWith('natural_spring')) {
             lamps.push({ x: b.x + 1, y: b.y + 1, radius: 38, color: 'cyan' });
           }
-        } else if (b.kind === 'tree') {
+        } else if (b.kind === 'tree' && !isDay) {
           if (b.subType === 'tree_golden' || b.id.startsWith('tree_golden')) {
             lamps.push({ x: b.x + 1, y: b.y + 1, radius: 46, color: 'gold' });
           }
         }
       }
+      if (isDay) return lamps;
       if (
         engine.currentScene === 'digimon' ||
         engine.currentScene === 'kingdom' ||
         engine.currentScene === 'harbour' ||
         engine.currentScene === 'sky-castle' ||
-        engine.currentScene === 'dark-castle'
+        engine.currentScene === 'dark-castle' ||
+        engine.currentScene === 'town'
       ) {
         return [...engine.map.lamps, ...lamps];
       }
       return lamps;
     }
-    return engine.map.lamps;
+    return isDay ? [] : engine.map.lamps;
   }
 
 export function renderPortalPulseOverlayHelper(engine: TownEngine, ctx: CanvasRenderingContext2D, startTileX: number, startTileY: number): void {
@@ -183,37 +195,50 @@ export function renderNightBuildingWindowsHelper(ctx: CanvasRenderingContext2D):
       const by = b.y * TILE_SIZE;
       const bw = b.w * TILE_SIZE;
 
-      // Render soft glowing warm windows on major buildings
+      // Render soft glowing warm windows aligned precisely to the 3/4-perspective Pokémon DS walls!
       const bType = b.subType || b.id;
       if (['house', 'home', 'villa', 'dev', 'lab', 'reception', 'shop', 'mart', 'tower', 'office', 'arcade'].includes(bType)) {
         ctx.fillStyle = 'rgba(253, 230, 138, 0.72)';
         ctx.shadowColor = 'rgba(251, 191, 36, 0.85)';
         ctx.shadowBlur = 6;
 
-        if (bType === 'house' || bType === 'home' || bType === 'villa') {
-          ctx.fillRect(bx + 8, by + 18, 10, 8);
-          ctx.fillRect(bx + bw - 18, by + 18, 10, 8);
-        } else if (bType === 'dev' || bType === 'lab') {
-          ctx.fillRect(bx + 10, by + 16, 12, 10);
-          ctx.fillRect(bx + bw - 22, by + 16, 12, 10);
-          ctx.fillRect(bx + Math.floor(bw / 2) - 6, by + 16, 12, 10);
+        if (bType === 'home') {
+          ctx.fillRect(bx + 17, by + 78, 20, 14);
+          ctx.fillRect(bx + bw - 41, by + 78, 20, 14);
+          ctx.fillRect(bx + 29, by + 27, 12, 9);
+          ctx.fillRect(bx + bw - 41, by + 27, 12, 9);
+        } else if (bType === 'house' || bType === 'villa') {
+          ctx.fillRect(bx + 12, by + 50, 12, 11);
+          ctx.fillRect(bx + 65, by + 50, 14, 11);
+          ctx.fillRect(bx + 43, by + 23, 10, 7);
+        } else if (bType === 'dev') {
+          ctx.fillRect(bx + 12, by + 82, 11, 14);
+          ctx.fillRect(bx + 31, by + 82, 11, 14);
+          ctx.fillRect(bx + bw - 42, by + 82, 11, 14);
+          ctx.fillRect(bx + bw - 23, by + 82, 11, 14);
+          ctx.fillRect(bx + 54, by + 75, 11, 16);
+          ctx.fillRect(bx + bw - 65, by + 75, 11, 16);
+        } else if (bType === 'lab') {
+          ctx.fillRect(bx + 10, by + 58, 22, 16);
+          ctx.fillRect(bx + bw - 32, by + 58, 22, 16);
         } else if (bType === 'reception') {
-          ctx.fillRect(bx + 12, by + 20, 14, 12);
-          ctx.fillRect(bx + bw - 26, by + 20, 14, 12);
+          ctx.fillRect(bx + 11, by + 61, 20, 16);
+          ctx.fillRect(bx + bw - 31, by + 61, 20, 16);
         } else if (bType === 'shop' || bType === 'mart') {
-          ctx.fillRect(bx + 10, by + 20, 16, 10);
+          ctx.fillRect(bx + 9, by + 62, 32, 22);
         } else if (bType === 'arcade') {
-          ctx.fillStyle = 'rgba(167, 139, 250, 0.75)';
+          ctx.fillStyle = 'rgba(232, 121, 249, 0.72)';
           ctx.shadowColor = 'rgba(192, 132, 252, 0.9)';
-          ctx.fillRect(bx + 10, by + 18, 12, 10);
-          ctx.fillRect(bx + bw - 22, by + 18, 12, 10);
+          ctx.fillRect(bx + 14, by + 71, 24, 20);
+          ctx.fillRect(bx + bw - 38, by + 71, 24, 20);
         } else if (bType === 'tower' || bType === 'office') {
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.75)';
-          ctx.shadowColor = 'rgba(14, 165, 233, 0.9)';
-          ctx.fillRect(bx + 12, by + 14, 10, 8);
-          ctx.fillRect(bx + bw - 22, by + 14, 10, 8);
-          ctx.fillRect(bx + 12, by + 30, 10, 8);
-          ctx.fillRect(bx + bw - 22, by + 30, 10, 8);
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.72)';
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.9)';
+          for (const fy of [by + 47, by + 65, by + 83]) {
+            ctx.fillRect(bx + 10, fy, 17, 9);
+            ctx.fillRect(bx + 39, fy, 18, 9);
+            ctx.fillRect(bx + 69, fy, 17, 9);
+          }
         }
       }
     }

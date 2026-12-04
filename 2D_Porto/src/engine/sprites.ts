@@ -1,6 +1,7 @@
 import type { CharacterPalette, Dir } from './types';
 import type { MountPosture } from './mountRigConfig';
 import { drawHeroOverworld, drawHeroRider, ensureHeroSpriteLoaded } from './heroSprite';
+import { drawNpcCharacterOverworld, pickDefaultCharacterNpcId } from './npcCharacterSprites';
 
 if (typeof window !== 'undefined') {
   ensureHeroSpriteLoaded();
@@ -326,7 +327,8 @@ export function drawCharacter(
   x: number,
   y: number,
   scale = 1,
-  noShadow = false
+  noShadow = false,
+  onSpriteReady?: () => void
 ) {
   if (palette.isAsh) {
     let matrix = ASH_SPRITES.down_idle;
@@ -389,6 +391,37 @@ export function drawCharacter(
       ctx.restore();
     }
     return;
+  }
+
+  // Upgrade non-hero human NPCs to Digimon World DS Character NPC sprite sheets!
+  const npcAssetId =
+    palette.npcSpriteId ??
+    pickDefaultCharacterNpcId(`${palette.hair}|${palette.shirt}|${palette.cap || ''}`);
+  if (palette.holo) {
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.shadowColor = '#4cc9f0';
+    ctx.shadowBlur = 6;
+  }
+  const npcDrawn = drawNpcCharacterOverworld(
+    ctx,
+    npcAssetId,
+    dir,
+    stepFrame,
+    x,
+    y,
+    scale,
+    noShadow,
+    onSpriteReady
+  );
+  if (npcDrawn) {
+    if (palette.holo) {
+      ctx.restore();
+    }
+    return;
+  }
+  if (palette.holo) {
+    ctx.restore();
   }
 
   const pMap: Record<string, string> = {

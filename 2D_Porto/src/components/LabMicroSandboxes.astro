@@ -3,7 +3,7 @@
     <div>
       <h2 id="sandboxes-title" class="mcp-h m-0">Interactive AI Micro-Sandboxes</h2>
       <p class="mcp-dim m-0 mt-0.5">
-        Uji langsung dua model AI riset Zulfan secara interaktif di browser (100% client-side, 0 latensi server).
+        Test two of Zulfan's research AI models live right in your browser (100% client-side, zero server latency).
       </p>
     </div>
     <span class="px-2 py-0.5 rounded border border-emerald-700 bg-emerald-100 text-emerald-950 font-mono text-[10px] font-bold">
@@ -19,7 +19,7 @@
           🛰️ 1. AeroScan Vision Inspector (YOLOv11-OBB · TensorRT FP16)
         </h3>
         <p class="font-mono text-[10px] text-slate-400 m-0">
-          Simulasi deteksi berorientasi (OBB) 15 kelas pesawat militer &amp; benchmark runtime GPU.
+          Oriented bounding-box (OBB) detection simulation across 15 military aircraft classes &amp; GPU runtime benchmark.
         </p>
       </div>
       <div class="flex flex-wrap gap-1" role="group" aria-label="AeroScan Scene Presets">
@@ -63,7 +63,7 @@
           />
           <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer pt-1">
             <input id="aero-obb-toggle" type="checkbox" checked class="accent-cyan-400 cursor-pointer" />
-            <span>Gunakan Oriented Box (OBB)</span>
+            <span>Use Oriented Box (OBB)</span>
           </label>
         </div>
 
@@ -72,7 +72,7 @@
           <select
             id="aero-runtime-select"
             class="w-full rounded border border-slate-600 bg-slate-950 text-cyan-200 px-2 py-1 text-[10px]"
-            aria-label="Pilih runtime inference AeroScan"
+            aria-label="Choose AeroScan inference runtime"
           >
             <option value="trt" selected>TensorRT 10 FP16 (~1.8 ms)</option>
             <option value="onnx">ONNX Runtime (~4.9 ms)</option>
@@ -95,23 +95,23 @@
           🛡️ 2. Thesis NLP Live Classifier (YouTube Spam · 99.56% F1)
         </h3>
         <p class="font-sans text-[11px] text-slate-600 m-0">
-          Detektor komentar promosi judi online tersamarkan (*char-trigrams + 9 fitur statistik* leetspeak, emoji &amp; digit padding).
+          Detector for obfuscated gambling promo comments (char-trigrams + 9 statistical features for leetspeak, emoji &amp; digit padding).
         </p>
       </div>
     </div>
 
     <div class="flex flex-wrap gap-1.5">
       <button type="button" class="spam-sample-btn px-2 py-1 rounded-lg border border-[#1c1726] bg-slate-100 hover:bg-amber-100 font-mono text-[10px] cursor-pointer" data-spam-sample="normal">
-        ✅ Komentar Normal
+        ✅ Normal Comment
       </button>
       <button type="button" class="spam-sample-btn px-2 py-1 rounded-lg border border-[#1c1726] bg-rose-50 hover:bg-rose-100 font-mono text-[10px] cursor-pointer" data-spam-sample="leet">
-        🚨 Spam Leetspeak (S.L.0.T / G4C0R)
+        🚨 Leetspeak Spam (S.L.0.T / G4C0R)
       </button>
       <button type="button" class="spam-sample-btn px-2 py-1 rounded-lg border border-[#1c1726] bg-rose-50 hover:bg-rose-100 font-mono text-[10px] cursor-pointer" data-spam-sample="emoji">
-        🚨 Spam Padding Emoji &amp; Angka
+        🚨 Emoji &amp; Digit Padding Spam
       </button>
       <button type="button" class="spam-sample-btn px-2 py-1 rounded-lg border border-[#1c1726] bg-slate-100 hover:bg-amber-100 font-mono text-[10px] cursor-pointer" data-spam-sample="tech">
-        💻 Diskusi Teknis
+        💻 Tech Discussion
       </button>
     </div>
 
@@ -119,7 +119,7 @@
       id="spam-input-text"
       rows="2"
       class="w-full rounded-xl border-2 border-[#1c1726] bg-[#fcf8ef] px-3 py-2 font-sans text-xs text-[#1c1726] focus:outline-none focus:ring-2 focus:ring-amber-400"
-      placeholder="Ketik atau pilih contoh komentar YouTube untuk dianalisis..."
+      placeholder="Type or choose a sample YouTube comment to analyze..."
     ></textarea>
 
     <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr] gap-2.5 items-stretch">
@@ -328,10 +328,10 @@
     const sampleBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.spam-sample-btn'));
 
     const SAMPLES: Record<string, string> = {
-      normal: 'Penjelasannya rapi banget bang! Makasih tutorial YOLOv11-nya, langsung jalan di laptop.',
+      normal: 'Super clear explanation! Thanks for the YOLOv11 tutorial, worked right out of the box.',
       leet: 'Kunjung1 5.L.0.T G4C0R h4ri in1, j4m1n M4X-W1N 777 langsung cairr!!',
       emoji: '🔥🔥🔥 C0B4IN S1TU5 T3RP3RC4Y4 💰💎 D4FT4R 888 SEKARANG 👇🚀',
-      tech: 'Apakah TF-IDF character trigram (3-gram) efektif menangkap pola kata yang disisipi titik?',
+      tech: 'Does a TF-IDF character trigram (3-gram) pipeline catch dotted obfuscated spam tokens effectively?',
     };
 
     const OBFS_KEYWORDS = [
@@ -401,8 +401,8 @@
       if (verdictNote) {
         verdictNote.textContent =
           matchedTokens.length > 0
-            ? `Pola trigram tersamarkan terdeteksi: ${matchedTokens.slice(0, 4).join(', ')}`
-            : 'Tidak ditemukan pola trigram promosi atau anomali statistik berbahaya.';
+            ? `Obfuscated trigram patterns detected: ${matchedTokens.slice(0, 4).join(', ')}`
+            : 'No promotional trigram patterns or anomalous statistical spikes detected.';
       }
       if (featuresBox) {
         featuresBox.innerHTML = `

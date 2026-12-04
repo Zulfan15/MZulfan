@@ -1,31 +1,602 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
-import WhereTo from '../components/WhereTo.astro';
 import ChatBox from '../components/ChatBox.astro';
+import WhereTo from '../components/WhereTo.astro';
+import {
+  ROAMING_LEGENDARY_SPOTS,
+  MOVES_DB,
+  type PokeType,
+} from '../game/pokemonRpgData';
+import { GYM_BADGES } from '../game/store';
 import { profile } from '../lib/profile';
+
+const POKE_TYPES: PokeType[] = [
+  'Fire',
+  'Water',
+  'Grass',
+  'Electric',
+  'Fighting',
+  'Psychic',
+  'Dragon',
+  'Steel',
+  'Dark',
+  'Ghost',
+  'Rock',
+  'Bug',
+  'Fairy',
+  'Normal',
+];
+
+const RARE_ITEM_GUIDES = [
+  {
+    icon: 'exp_share',
+    name: 'Exp. Share',
+    source: 'Clear Floor 3F at Silph Spire or reach 5 Critterdex species at the Lab.',
+    route: '/tower',
+    cta: 'Silph Spire',
+  },
+  {
+    icon: 'masterball',
+    name: 'Master Ball (100% Catch)',
+    source: 'Reach 10 Critterdex species in Professor’s Lab OR trade 120 BP at Battle Arena.',
+    route: '/lab',
+    cta: "Prof's Lab",
+  },
+  {
+    icon: 'egg_eevee',
+    name: 'Shiny Eevee "Vee" & Name Rater',
+    source: 'Trade with Rival Maya inside the Pokémon Day Care & Nursery south of town.',
+    route: '/neighbour',
+    cta: 'Day Care',
+  },
+  {
+    icon: 'starlight_espresso',
+    name: '2× Shiny Luck & +35% XP Brews',
+    source: 'Order Starlight Espresso or Moomoo Latte at Poké-Café Castelia Roastery.',
+    route: '/cafe',
+    cta: 'Poké-Café',
+  },
+];
+
+const MOVE_LIST = Object.values(MOVES_DB);
 ---
 
-<TownLayout place="twin" title={`${profile.person.short_name}'s Digital Twin`}>
-  <div class="space-y-6">
-    <div class="border-b-2 border-ink/20 pb-4">
-      <div class="eyebrow text-signal">💬 DIGITAL TWIN · AI CONVERSATION</div>
-      <h1 class="font-pixel text-lg text-ink mt-1">
-        {profile.person.short_name}'s Twin
-      </h1>
-      <p class="font-mono text-xs text-ink-soft mt-1">
-        Ask questions about Zulfan's education, military aircraft AI, food rescue platform, or CV.
-      </p>
+<TownLayout
+  place="twin"
+  title="PokéNav AI Oracle · Strategy Guide & Digital Twin — Zulfan's Town"
+  description="Nintendo DS PokéNav AI Oracle: chat with Zulfan's Digital Twin, track Roaming Celebi shrines, calculate type matchups, and monitor your 8 Tech Gym Badges."
+>
+  <div class="pkm-ds pkm-ds--teal pb-6" id="twin-ds-root">
+    <!-- ═══════════════ 1. POKÉNAV AI ORACLE DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--teal">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 32px; height: 32px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="pokenav"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">PokéNav AI Oracle</h1>
+          <span class="pkm-header__sub">DIGITAL TWIN · CELEBI RADAR · TYPE CHART</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BADGES</span>
+          <span id="twin-stat-badges">0/8</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">STAMPS</span>
+          <span id="twin-stat-stamps">0/5</span>
+        </span>
+        <span class="pkm-stat-chip" style="color: #166534;">
+          EMPATHY OK
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 3-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="PokéNav Oracle Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-twin-tab="chat" aria-selected="true">
+          <span>◈</span><span>AI Oracle</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-twin-tab="radar" aria-selected="false">
+          <span>✦</span><span>Celebi Radar</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-twin-tab="guide" aria-selected="false">
+          <span>▣</span><span>Type &amp; Badges</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: DIGITAL TWIN AI TRANSCEIVER ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-twin-pane="chat" id="twin-chat-section">
+          <div class="pkm-win" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+              <div class="pkm-item-icon-box" style="width: 44px; height: 44px; background: #e6f4f0;">
+                <canvas
+                  width="36"
+                  height="36"
+                  data-pkm-species="lucario"
+                  data-pkm-name="Lucario"
+                  data-pkm-type="Fighting"
+                  data-pkm-color="#2563eb"
+                  style="width: 36px; height: 36px; image-rendering: pixelated;"
+                ></canvas>
+              </div>
+              <div style="min-width: 0;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;">
+                  <strong style="font-size: 0.78rem; color: #1d5561;">Digital Twin &amp; Lucario</strong>
+                  <span class="pkm-type pkm-type--fighting">Aura</span>
+                </div>
+                <p style="margin: 2px 0 0; font-family: var(--font-sans, sans-serif); font-size: 0.74rem; color: #374151;">
+                  Grounded in Zulfan’s real projects, CV, edge AI research &amp; Town RPG guide.
+                </p>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+              <button type="button" id="twin-btn-jobfit" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                ▶ JOB-FIT AI
+              </button>
+              <button type="button" id="twin-btn-aura" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                ▶ AURA PULSE
+              </button>
+            </div>
+          </div>
+
+          <ChatBox persona="twin" />
+        </section>
+
+        <!-- ─────────── TAB 2: ROAMING CELEBI RADAR & RARE ITEMS ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-twin-pane="radar" id="twin-radar-section" hidden>
+          <div class="pkm-win pkm-win--teal space-y-2">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 9px;">
+                <div class="pkm-item-icon-box" style="width: 42px; height: 42px; background: #ffffff;">
+                  <canvas
+                    width="34"
+                    height="34"
+                    data-pkm-species="celebi"
+                    data-pkm-name="Celebi"
+                    data-pkm-type="Grass"
+                    data-pkm-color="#16a34a"
+                    style="width: 34px; height: 34px; image-rendering: pixelated;"
+                  ></canvas>
+                </div>
+                <div>
+                  <div style="font-size: 0.76rem; font-weight: 900; color: #1d5561;">
+                    ROAMING CELEBI SHRINE SCANNER
+                  </div>
+                  <div id="twin-radar-active-label" style="font-family: var(--font-mono, monospace); font-size: 0.64rem; font-weight: 800; color: #166534;">
+                    TARGET: {ROAMING_LEGENDARY_SPOTS[0].name} [{ROAMING_LEGENDARY_SPOTS[0].x}, {ROAMING_LEGENDARY_SPOTS[0].y}]
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <div class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fef9c3;">
+                  <canvas width="22" height="22" data-item-icon="gs_ball"></canvas>
+                </div>
+                <button type="button" id="twin-btn-scan-shrine" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                  ▶ PING SHRINE
+                </button>
+              </div>
+            </div>
+
+            <div class="pkm-floor-grid">
+              {ROAMING_LEGENDARY_SPOTS.map((sp, idx) => (
+                <button
+                  type="button"
+                  class={`pkm-floor-card twin-shrine-card ${idx === 0 ? 'is-active' : ''}`}
+                  data-shrine-idx={idx}
+                  data-shrine-name={sp.name}
+                  data-shrine-x={sp.x}
+                  data-shrine-y={sp.y}
+                >
+                  <div>
+                    <div style="font-size: 0.72rem; font-weight: 900; color: #1d5561;">
+                      #{idx + 1} · {sp.name}
+                    </div>
+                    <div style="font-family: var(--font-mono, monospace); font-size: 0.64rem; color: #475569; margin-top: 2px;">
+                      Overworld Tile [{sp.x}, {sp.y}]
+                    </div>
+                  </div>
+                  <span class="pkm-stock-pill is-owned" style="align-self: flex-start;">SHRINE SPOT</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px;">
+              <span style="font-size: 0.7rem; font-weight: 900; color: #1d5561;">
+                RARE TOWN KEY ITEM &amp; SHINY GUIDE
+              </span>
+              <span style="font-family: var(--font-mono, monospace); font-size: 0.64rem; color: #475569;">
+                VERIFIED LOCATIONS
+              </span>
+            </div>
+
+            <div class="pkm-shop-list" style="max-height: 245px;">
+              {RARE_ITEM_GUIDES.map((item) => (
+                <article class="pkm-shop-row">
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box" style="background: #eef7f5;">
+                      <canvas width="26" height="26" data-item-icon={item.icon}></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">{item.name}</span>
+                      </div>
+                      <p class="pkm-shop-row__desc">{item.source}</p>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions">
+                    <a href={item.route} class="pkm-btn pkm-btn--sm pkm-btn--teal">
+                      {item.cta} →
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: TYPE MATCHUP ANALYZER & 8 BADGES ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-twin-pane="guide" id="twin-guide-section" hidden>
+          <!-- Live Type Matchup Calculator -->
+          <div class="pkm-win pkm-win--teal space-y-2">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
+              <strong style="font-size: 0.74rem; color: #1d5561;">
+                TYPE MATCHUP ANALYZER &amp; MOVE ADVISOR
+              </strong>
+              <span class="pkm-stock-pill" id="twin-match-chip">BATTLE SIM READY</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+              <label style="display: flex; flex-direction: column; gap: 3px;">
+                <span style="font-family: var(--font-mono, monospace); font-size: 0.62rem; font-weight: 800; color: #475569;">
+                  ATTACKER MOVE TYPE
+                </span>
+                <select id="twin-atk-type" class="pkm-select">
+                  {POKE_TYPES.map((t) => (
+                    <option value={t} selected={t === 'Fighting'}>{t}</option>
+                  ))}
+                </select>
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 3px;">
+                <span style="font-family: var(--font-mono, monospace); font-size: 0.62rem; font-weight: 800; color: #475569;">
+                  DEFENDER POKéMON TYPE
+                </span>
+                <select id="twin-def-type" class="pkm-select">
+                  {POKE_TYPES.map((t) => (
+                    <option value={t} selected={t === 'Steel'}>{t}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div id="twin-match-result" class="pkm-match-banner is-super">
+              <div>
+                <strong id="twin-match-title" style="font-size: 0.78rem;">1.65× SUPER EFFECTIVE!</strong>
+                <div id="twin-match-sub" style="font-family: var(--font-sans, sans-serif); font-size: 0.72rem; color: #374151; margin-top: 2px;">
+                  Fighting hits Steel for heavy bonus damage.
+                </div>
+              </div>
+              <button type="button" id="twin-btn-ask-match" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                ASK TWIN →
+              </button>
+            </div>
+          </div>
+
+          <!-- 8 Tech Gym Badges Checklist -->
+          <div class="pkm-win space-y-2">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 7px;">
+                <span class="pkm-item-icon-box" style="width: 28px; height: 28px; background: #e6f4f0;">
+                  <canvas width="20" height="20" data-item-icon="empathy_badge"></canvas>
+                </span>
+                <strong style="font-size: 0.74rem; color: #1d5561;">
+                  8 TECH GYM BADGES TRACKER
+                </strong>
+              </div>
+              <span id="twin-badge-progress" class="pkm-stock-pill is-owned">0 / 8 COLLECTED</span>
+            </div>
+
+            <div id="twin-badges-grid" class="pkm-shop-list" style="max-height: 205px;">
+              {GYM_BADGES.map((b) => (
+                <article class="pkm-shop-row" data-badge-card={b.id}>
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box" style={`background: ${b.color}22; font-size: 1rem;`}>
+                      <span aria-hidden="true">{b.icon}</span>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">{b.name}</span>
+                        <span class="pkm-stock-pill" data-badge-state={b.id}>LOCKED</span>
+                      </div>
+                      <p class="pkm-shop-row__desc">{b.desc}</p>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions">
+                    <a href={b.route} class="pkm-btn pkm-btn--sm">GO →</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <details class="pkm-win" id="twin-whereto-box">
+            <summary style="cursor: pointer; font-size: 0.72rem; font-weight: 900; color: #1d5561; list-style: none;">
+              ▼ QUICK FAQ &amp; ALL TOWN ROUTES ({profile.assistant.faq.length} FAQs)
+            </summary>
+            <div class="space-y-2 mt-2">
+              {profile.assistant.faq.map((item) => (
+                <div style="padding: 6px 8px; background: #f6fbf9; border: 1.5px solid #99d5c9; border-radius: 4px;">
+                  <div style="font-size: 0.72rem; font-weight: 800; color: #1d5561;">Q: {item.q}</div>
+                  <div style="font-family: var(--font-sans, sans-serif); font-size: 0.72rem; color: #374151; margin-top: 2px;">
+                    {item.a}
+                  </div>
+                </div>
+              ))}
+              <WhereTo currentPath="/twin" />
+            </div>
+          </details>
+        </section>
+      </div>
     </div>
 
-    <ChatBox persona="twin" />
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--teal" role="status" aria-live="polite">
+      <canvas width="24" height="24" data-item-icon="pokenav" style="width: 24px; height: 24px; image-rendering: pixelated; flex-shrink: 0;"></canvas>
+      <div id="twin-dialog-text">
+        <strong>Digital Twin:</strong> PokéNav synced! Ask me anything about Zulfan’s work, scan Celebi’s 4 shrines, or test battle type matchups.
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
 
-    <WhereTo currentPath="/twin" />
+    <!-- ═══════════════ 4. QUICK OVERWORLD WALK & TOWN LINKS ═══════════════ -->
+    <footer class="pkm-footer-nav">
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-twin-walk="twin">Find Twin</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-twin-modal="map">Town Map</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-twin-modal="dex">Critterdex</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-twin-modal="hof">Hall of Fame</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/about" class="pkm-btn pkm-btn--sm pkm-btn--gold">Home &amp; PC</a>
+        <a href="/lab" class="pkm-btn pkm-btn--sm pkm-btn--teal">Prof's Lab</a>
+      </div>
+    </footer>
   </div>
 </TownLayout>
 
+<script define:vars={{ movesList: MOVE_LIST }}>
+  window.__TWIN_MOVES__ = movesList;
+</script>
+
 <script>
-  import { gameStore } from '../game/store';
-  if (typeof window !== 'undefined') {
-    gameStore.addStamp('twin');
+  import { gameStore, type GameState } from '../game/store';
+  import { getTypeMultiplier, type PokemonMove } from '../game/pokemonRpgData';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { sfx } from '../game/sfx';
+
+  function initTwinOracle() {
+    const root = document.getElementById('twin-ds-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    if (typeof window !== 'undefined') {
+      gameStore.addStamp('twin');
+      gameStore.unlockBadge('empathy');
+    }
+
+    root.querySelectorAll<HTMLCanvasElement>('[data-item-icon]').forEach((cv) => {
+      const key = cv.getAttribute('data-item-icon') || '';
+      if (key) renderPokemonItemIcon(cv, key);
+    });
+
+    root.querySelectorAll<HTMLCanvasElement>('[data-pkm-species]').forEach((cv) => {
+      renderPokemonMiniSprite(cv, {
+        speciesId: cv.getAttribute('data-pkm-species') || '',
+        name: cv.getAttribute('data-pkm-name') || '',
+        type: cv.getAttribute('data-pkm-type') || 'Normal',
+        color: cv.getAttribute('data-pkm-color') || '#2e7f8e',
+      });
+    });
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-twin-tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-twin-pane]'));
+    const dialogTextEl = document.getElementById('twin-dialog-text');
+    const statBadgesEl = document.getElementById('twin-stat-badges');
+    const statStampsEl = document.getElementById('twin-stat-stamps');
+    const badgeProgressEl = document.getElementById('twin-badge-progress');
+
+    const say = (speaker: string, msg: string) => {
+      if (!dialogTextEl) return;
+      dialogTextEl.textContent = '';
+      const b = document.createElement('strong');
+      b.textContent = `${speaker}: `;
+      dialogTextEl.appendChild(b);
+      dialogTextEl.appendChild(document.createTextNode(msg));
+    };
+
+    const setActiveTab = (tabId: 'chat' | 'radar' | 'guide') => {
+      tabs.forEach((btn) => {
+        const active = btn.dataset.twinTab === tabId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      panes.forEach((pane) => {
+        pane.hidden = pane.dataset.twinPane !== tabId;
+      });
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = (btn.dataset.twinTab || 'chat') as 'chat' | 'radar' | 'guide';
+        sfx.select();
+        setActiveTab(id);
+        if (id === 'chat') {
+          say('Digital Twin', 'Ask me about Zulfan’s projects, thesis, stack, or hidden PokéNav secrets!');
+        } else if (id === 'radar') {
+          say('Celebi Radar', 'Roaming Celebi cycles among these 4 shrines. Press X or Space beside the green shimmer!');
+        } else {
+          say('Matchup Oracle', 'Compare attacking and defending Pokémon types before entering the Battle Colosseum.');
+        }
+      });
+    });
+
+    const renderState = (state: GameState) => {
+      if (statBadgesEl) statBadgesEl.textContent = `${state.badges.length}/8`;
+      if (statStampsEl) statStampsEl.textContent = `${state.stamps.length}/5`;
+      if (badgeProgressEl) badgeProgressEl.textContent = `${state.badges.length} / 8 COLLECTED`;
+
+      root.querySelectorAll<HTMLElement>('[data-badge-state]').forEach((pill) => {
+        const id = pill.getAttribute('data-badge-state') || '';
+        const owned = state.badges.includes(id as GameState['badges'][number]);
+        pill.textContent = owned ? 'EARNED' : 'LOCKED';
+        pill.classList.toggle('is-owned', owned);
+      });
+    };
+
+    renderState(gameStore.getState());
+    const unsub = gameStore.subscribe(renderState);
+
+    // Shrine Radar controls
+    const shrineCards = Array.from(root.querySelectorAll<HTMLButtonElement>('.twin-shrine-card'));
+    const radarActiveLabel = document.getElementById('twin-radar-active-label');
+    let currentShrineIdx = 0;
+
+    const selectShrine = (idx: number) => {
+      if (shrineCards.length === 0) return;
+      currentShrineIdx = ((idx % shrineCards.length) + shrineCards.length) % shrineCards.length;
+      const card = shrineCards[currentShrineIdx];
+      shrineCards.forEach((c, i) => c.classList.toggle('is-active', i === currentShrineIdx));
+      const name = card.dataset.shrineName || 'Shrine';
+      const x = card.dataset.shrineX || '0';
+      const y = card.dataset.shrineY || '0';
+      if (radarActiveLabel) {
+        radarActiveLabel.textContent = `TARGET: ${name} [${x}, ${y}]`;
+      }
+      say('Celebi Radar', `Pinpointed ${name} at town tile [${x}, ${y}]. Open Town Map below to trace your route!`);
+    };
+
+    shrineCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        sfx.select();
+        selectShrine(Number(card.dataset.shrineIdx || 0));
+      });
+    });
+
+    document.getElementById('twin-btn-scan-shrine')?.addEventListener('click', () => {
+      sfx.blip();
+      selectShrine(currentShrineIdx + 1);
+    });
+
+    // Type Matchup Analyzer
+    const atkSelect = document.getElementById('twin-atk-type') as HTMLSelectElement | null;
+    const defSelect = document.getElementById('twin-def-type') as HTMLSelectElement | null;
+    const matchBanner = document.getElementById('twin-match-result');
+    const matchTitle = document.getElementById('twin-match-title');
+    const matchSub = document.getElementById('twin-match-sub');
+    const matchChip = document.getElementById('twin-match-chip');
+    const movesList = ((window as unknown as { __TWIN_MOVES__?: PokemonMove[] }).__TWIN_MOVES__) || [];
+
+    const updateMatchup = () => {
+      if (!atkSelect || !defSelect || !matchBanner || !matchTitle || !matchSub) return;
+      const atk = atkSelect.value;
+      const def = defSelect.value;
+      const mult = getTypeMultiplier(atk, def);
+      const matchingMoves = movesList.filter((m) => m.type === atk).slice(0, 2).map((m) => m.name);
+      const moveHint = matchingMoves.length > 0 ? ` Suggested STAB: ${matchingMoves.join(', ')}.` : '';
+
+      matchBanner.classList.remove('is-super', 'is-resist');
+      if (mult > 1.1) {
+        matchBanner.classList.add('is-super');
+        matchTitle.textContent = `${mult.toFixed(2)}× SUPER EFFECTIVE!`;
+        matchSub.textContent = `${atk} cuts right through ${def} defenses.${moveHint}`;
+        if (matchChip) matchChip.textContent = 'ADVANTAGE';
+      } else if (mult < 0.9) {
+        matchBanner.classList.add('is-resist');
+        matchTitle.textContent = `${mult.toFixed(2)}× NOT VERY EFFECTIVE...`;
+        matchSub.textContent = `${def} resists ${atk} attacks — switch coverage!${moveHint}`;
+        if (matchChip) matchChip.textContent = 'RESISTED';
+      } else {
+        matchTitle.textContent = '1.00× NEUTRAL MATCHUP';
+        matchSub.textContent = `${atk} deals standard damage against ${def}.${moveHint}`;
+        if (matchChip) matchChip.textContent = 'NEUTRAL';
+      }
+    };
+
+    atkSelect?.addEventListener('change', () => {
+      sfx.select();
+      updateMatchup();
+    });
+    defSelect?.addEventListener('change', () => {
+      sfx.select();
+      updateMatchup();
+    });
+    updateMatchup();
+
+    document.getElementById('twin-btn-ask-match')?.addEventListener('click', () => {
+      if (!atkSelect || !defSelect) return;
+      sfx.confirm();
+      setActiveTab('chat');
+      const q = `How does ${atkSelect.value} fare against ${defSelect.value} and what projects use Zulfan's tactical engineering?`;
+      window.dispatchEvent(new CustomEvent('twin:ask-prompt', { detail: { prompt: q } }));
+    });
+
+    // Quick AI / Aura controls
+    document.getElementById('twin-btn-jobfit')?.addEventListener('click', () => {
+      sfx.select();
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'jobfit' } }));
+    });
+
+    document.getElementById('twin-btn-aura')?.addEventListener('click', () => {
+      sfx.confirm();
+      window.dispatchEvent(new CustomEvent('town:trigger-move', { detail: { pokemonId: 'lucario' } }));
+      say('Lucario & Digital Twin', 'Aura Sphere Resonance fired in Zulfan’s Town! Empathy Twin Badge signal strong.');
+    });
+
+    // Quick footer overworld walk & modals
+    root.querySelectorAll<HTMLButtonElement>('[data-twin-walk]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-twin-walk');
+        if (!id) return;
+        sfx.select();
+        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: id } }));
+        say('PokéNav GPS', 'Walking directly to Digital Twin & Lucario in Zulfan’s Town!');
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-twin-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-twin-modal');
+        sfx.select();
+        if (target === 'hof') {
+          window.dispatchEvent(new CustomEvent('town:open-hall-of-fame'));
+        } else if (target === 'map' || target === 'dex') {
+          document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target } }));
+        }
+      });
+    });
+
+    window.addEventListener('twin:chat-replied', ((e: CustomEvent<{ mode?: string }>) => {
+      say(
+        'Digital Twin',
+        e.detail?.mode === 'live'
+          ? 'Cloudflare AI response synced above!'
+          : 'Local preview guide answered above — deploy with Cloudflare Workers AI for live generative Q&A!'
+      );
+    }) as EventListener);
+
+    window.addEventListener('beforeunload', unsub, { once: true });
   }
+
+  document.addEventListener('DOMContentLoaded', initTwinOracle);
+  document.addEventListener('astro:page-load', initTwinOracle);
 </script>

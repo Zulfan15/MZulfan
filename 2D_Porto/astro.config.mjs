@@ -262,34 +262,54 @@ export default defineConfig({
           codeSplitting: {
             groups: [
               {
+                name: 'town-config',
+                test: /(src[\\/]engine[\\/](townConfig|historyManager)\.ts|src[\\/]data[\\/]townLayout\.json)/,
+                priority: 20,
+              },
+              {
+                name: 'town-biomes',
+                test: /src[\\/]engine[\\/]world[\\/]town(Biome|Cliff)Renderer\.ts/,
+                priority: 18,
+              },
+              {
                 name: 'town-background',
-                test: /src[\\/]engine[\\/](townBackground\.ts|world[\\/]town(Biome|Cliff)Renderer\.ts)/,
-                priority: 10,
+                test: /src[\\/]engine[\\/](townBackground\.ts|world[\\/]townPokemonBuildings\.ts)/,
+                priority: 18,
               },
               {
                 name: 'town-pokemon-fx',
                 test: /src[\\/]engine[\\/]townPokemon(Fx|Overworld)\.ts/,
-                priority: 10,
+                priority: 16,
               },
               {
                 name: 'town-pokemon-assets',
                 test: /src[\\/]engine[\\/](pokemon(PMDAnimator|Companions)|.*Sprite)\.ts/,
-                priority: 10,
+                priority: 16,
               },
               {
-                name: 'town-editor',
-                test: /(src[\\/]engine[\\/]town(Editor|Config)\.ts|src[\\/]data[\\/]townLayout\.json)/,
-                priority: 10,
+                name: 'town-interiors',
+                test: /src[\\/]engine[\\/](home|dev|lab|arcade|reception|mart|tower|towerLounge|cafe|arena|garden|contest|neighbour)Scene\.ts/,
+                priority: 15,
               },
               {
-                name: 'town-scenes',
-                test: /src[\\/]engine[\\/](.*Scene\.ts|(digi|kingdom|darkCastle|harbour|skyCastle)(Map|Assets|Catalog|SpriteLoader|Animator|monCatalog).*\.ts)/,
-                priority: 10,
+                name: 'world-realms',
+                test: /src[\\/]engine[\\/]((cathedral|forge|manor|vault)Scene\.ts|(digi|kingdom|darkCastle|harbour|skyCastle|darkInterior|kingdomInterior|harbourInterior|skyInterior).*\.ts|(sky|kingdom|harbour)[\\/].*\.ts|digimon.*\.ts)/,
+                priority: 15,
+              },
+              {
+                name: 'town-interactions',
+                test: /src[\\/]engine[\\/]core[\\/]sceneInteractions\.ts/,
+                priority: 14,
               },
               {
                 name: 'town-engine',
                 test: /src[\\/]engine[\\/](TownEngine\.ts|core[\\/].*\.ts|world[\\/](townGeography|townLivingFx)\.ts)/,
-                priority: 5,
+                priority: 12,
+              },
+              {
+                name: 'town-editor',
+                test: /src[\\/]engine[\\/]townEditor\.ts/,
+                priority: 10,
               },
             ],
           },

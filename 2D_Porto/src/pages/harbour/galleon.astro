@@ -42,7 +42,7 @@ const flagshipSystems = [
     metrics: ['60 FPS Canvas 2D', '36 Static Routes', '60 Digimon + 39 PKM'],
     highlights: [
       'Multi-realm connected overworld engine linking Town Square, Digi-Sanctuary, Royal Kingdom, Dark Castle, Sky Castle & Harbour Town.',
-      'Lazy offscreen room caching, PMD 4-dir spritesheets, HD 8-dir Chroma Slicer, and live Town Editor 5.0.',
+      'Lazy offscreen room caching, PMD 4-dir spritesheets, HD 8-dir Chroma Slicer, and live Town Editor 6.0.',
       'Interactive NPC dialogue trees, WebAudio sound effects, and localStorage meta-progression crests & seals.',
     ],
   },
@@ -99,9 +99,9 @@ const flagshipSystems = [
             🏴‍☠️ Admiral’s Cabin &amp; Flagship Deck
           </h1>
           <p class="max-w-2xl text-sm leading-relaxed text-[#334155]">
-            Selamat datang di atas kapal utama Armada Kerajaan Avalon, dijaga <strong class="text-[#0369a1]">Lord Admiral Neptunemon</strong> bersama
+            Welcome aboard the flagship of Avalon's Royal Navy, guarded by <strong class="text-[#0369a1]">Lord Admiral Neptunemon</strong> alongside
             <strong class="text-[#1d4ed8]">Garchomp</strong> &amp; <strong class="text-[#b45309]">MetalSeadramon</strong>.
-            Kunci roda kemudi tepat di zona emas gelombang sebanyak <strong>3× Salvo Kehormatan</strong> untuk meraih <strong class="text-[#0284c7]">Seal of the Armada</strong>!
+            Lock the helm inside the golden wave zone for <strong>3× Honor Salvos</strong> to claim the <strong class="text-[#0284c7]">Seal of the Armada</strong>!
           </p>
         </div>
 
@@ -304,7 +304,7 @@ const flagshipSystems = [
       </div>
 
       <p class="mt-3 text-xs leading-relaxed text-[#475569]">
-        Tekan tombol <strong>"🔥 Fire Broadside Salvo!"</strong> tepat saat jarum kemudi melintasi <strong class="text-[#059669]">Zona Emas-Zamrud (36% – 64%)</strong> sebanyak <strong>3 kali</strong>!
+        Press <strong>"🔥 Fire Broadside Salvo!"</strong> the instant the helm needle crosses the <strong class="text-[#059669]">Gold-Emerald Zone (36% – 64%)</strong> <strong>3 times</strong>!
       </p>
 
       <!-- Animated Helm Timing Track -->
@@ -353,7 +353,7 @@ const flagshipSystems = [
         id="gal-trial-banner"
         class="mt-4 rounded-xl border-2 border-[#cbd5e1] bg-[#f8fafc] px-4 py-3 text-xs font-medium text-[#334155]"
       >
-        ☸️ Status Kemudi: Menunggu 3 tembakan tepat sasaran untuk mengklaim <strong>Seal of the Armada</strong>.
+        ☸️ Helm Status: Awaiting 3 dead-center shots to claim the <strong>Seal of the Armada</strong>.
       </div>
     </section>
 
@@ -544,7 +544,7 @@ const flagshipSystems = [
           bannerEl.className =
             'mt-4 rounded-xl border-2 border-[#16a34a] bg-[#dcfce7] px-4 py-3 text-xs font-bold text-[#14532d]';
           bannerEl.textContent =
-            '🏴‍☠️ ROYAL BROADSIDE SALUTE COMPLETE! Ketiga meriam menggema — Seal of the Armada resmi tersemat!';
+            '🏴‍☠️ ROYAL BROADSIDE SALUTE COMPLETE! All three cannons echo across the bay — Seal of the Armada officially awarded!';
         }
         if (!getMaritimeSeals().armada) {
           awardMaritimeSeal('armada');
@@ -561,7 +561,7 @@ const flagshipSystems = [
         if (bannerEl) {
           bannerEl.className =
             'mt-4 rounded-xl border-2 border-[#cbd5e1] bg-[#f8fafc] px-4 py-3 text-xs font-medium text-[#334155]';
-          bannerEl.innerHTML = `☸️ Status Kemudi: <strong>${salvosHit} / 3</strong> tembakan salvo masuk Zona Emas-Zamrud (36%–64%).`;
+          bannerEl.innerHTML = `☸️ Helm Status: <strong>${salvosHit} / 3</strong> salvo shots landed inside the Gold-Emerald Zone (36%–64%).`;
         }
       }
     }

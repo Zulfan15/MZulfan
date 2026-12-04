@@ -13,16 +13,22 @@ import { profile } from '../lib/profile';
     </a>
   </div>
 
-  <nav class="flex items-center gap-2">
-    <button id="hud-search-btn" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-emerald-700 bg-emerald-50 hover:bg-emerald-100 font-pixel text-xs text-emerald-900 shadow-sm cursor-pointer transition-all" title="Buka Pokénav Search (Tekan Ctrl+K)" aria-label="Open Search">
-      <span>🔍</span>
-      <span class="font-bold hidden sm:inline">Search</span>
-      <kbd class="hidden md:inline font-mono text-[9px] bg-emerald-800 text-white px-1.5 py-0.2 rounded">Ctrl+K</kbd>
+  <nav class="flex items-center gap-1.5 sm:gap-2">
+    <button
+      id="hud-poketch-btn"
+      type="button"
+      class="flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-slate-800 bg-slate-900 hover:bg-slate-800 font-pixel text-xs text-emerald-300 shadow-sm cursor-pointer transition-all"
+      title="Open Pokétch DS (Party, Bag, Badges, Real-World Clock)"
+    >
+      <span>⌚</span>
+      <span class="font-bold hidden sm:inline">Pokétch</span>
+      <span id="hud-pokedollars" class="font-mono text-[10px] text-amber-300 bg-slate-950/80 px-1.5 py-0.5 rounded-full border border-amber-400/30">₽650</span>
     </button>
 
-    <button id="hud-jobfit-btn" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-amber-700 bg-amber-50 hover:bg-amber-100 font-pixel text-xs text-amber-950 shadow-sm cursor-pointer transition-all" title="AI Job-Fit Analyzer & HR Mode" aria-haspopup="dialog">
-      <span>🎯</span>
-      <span class="font-bold hidden sm:inline">Job Fit</span>
+    <button id="hud-search-btn" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-emerald-700 bg-emerald-50 hover:bg-emerald-100 font-pixel text-xs text-emerald-900 shadow-sm cursor-pointer transition-all" title="Open Pokénav Search (Press Ctrl+K)" aria-label="Open Search">
+      <span>🔍</span>
+      <span class="font-bold hidden md:inline">Search</span>
+      <kbd class="hidden lg:inline font-mono text-[9px] bg-emerald-800 text-white px-1.5 py-0.2 rounded">Ctrl+K</kbd>
     </button>
 
     <button id="hud-sound-toggle" type="button" class="w-8 h-8 rounded-full border-2 border-ink bg-white text-xs flex items-center justify-center text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="Toggle 8-bit Sound Effects" aria-label="Toggle Sound">
@@ -34,14 +40,14 @@ import { profile } from '../lib/profile';
       <span class="font-bold hidden sm:inline" id="hud-bgm-label">BGM</span>
     </button>
 
-    <button id="hud-map-btn" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-ink bg-white font-pixel text-xs text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="Quick Travel Map" aria-haspopup="dialog">
+    <button id="hud-map-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border-2 border-ink bg-white font-pixel text-xs text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="Quick Travel Map" aria-haspopup="dialog">
       <span>🗺️</span>
-      <span class="font-bold">Map</span>
+      <span class="font-bold hidden sm:inline">Map</span>
     </button>
 
-    <button id="hud-dex-btn" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-ink bg-white font-pixel text-xs text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="Open Critterdex" aria-haspopup="dialog">
+    <button id="hud-dex-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border-2 border-ink bg-white font-pixel text-xs text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="Open Critterdex" aria-haspopup="dialog">
       <span class="text-grass-dark">🌿</span>
-      <span class="font-bold">Dex</span>
+      <span class="font-bold hidden sm:inline">Dex</span>
       <span id="dex-counter" class="font-mono text-xs">0/12</span>
     </button>
 
@@ -68,7 +74,8 @@ import { profile } from '../lib/profile';
     const dexBtn = document.getElementById('hud-dex-btn');
     const mapBtn = document.getElementById('hud-map-btn');
     const searchBtn = document.getElementById('hud-search-btn');
-    const jobfitBtn = document.getElementById('hud-jobfit-btn');
+    const poketchBtn = document.getElementById('hud-poketch-btn');
+    const pokedollarsEl = document.getElementById('hud-pokedollars');
     const dexCounter = document.getElementById('dex-counter');
     const titleBtn = document.getElementById('hud-title-btn');
     const helpBtn = document.getElementById('hud-help-btn');
@@ -116,10 +123,12 @@ import { profile } from '../lib/profile';
       };
     }
 
-    if (jobfitBtn) {
-      jobfitBtn.onclick = () => {
+    if (poketchBtn) {
+      poketchBtn.onclick = () => {
         sfx.select();
-        document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'jobfit' } }));
+        const activePanel = document.querySelector<HTMLElement>('.panel');
+        const isClosed = activePanel?.hasAttribute('data-closed') ?? true;
+        window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: isClosed } }));
       };
     }
 
@@ -156,11 +165,10 @@ import { profile } from '../lib/profile';
       };
     }
 
-    if (dexCounter) {
-      gameStore.subscribe((s) => {
-        dexCounter.textContent = `${s.caught.length}/12`;
-      });
-    }
+    gameStore.subscribe((s) => {
+      if (dexCounter) dexCounter.textContent = `${s.caught.length}/12`;
+      if (pokedollarsEl) pokedollarsEl.textContent = `₽${s.pokedollars}`;
+    });
 
     if (dexBtn) {
       dexBtn.onclick = () => {

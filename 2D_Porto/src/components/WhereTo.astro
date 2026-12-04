@@ -1,29 +1,210 @@
 ---
-import { places } from '../lib/profile';
+import { places, type Place } from '../lib/profile';
 
 interface Props {
   currentPath: string;
 }
 
 const { currentPath } = Astro.props;
+
+interface MapCategory {
+  id: string;
+  label: string;
+  icon: string;
+  items: Place[];
+}
+
+const byRoute = (pred: (route: string) => boolean) => places.filter((p) => pred(p.route));
+
+const WORLD_PORTAL_ROUTES = new Set(['/digimon', '/kingdom', '/harbour', '/sky-castle', '/dark-castle']);
+
+const categories: MapCategory[] = [
+  {
+    id: 'town',
+    label: 'Town',
+    icon: '🏡',
+    items: byRoute(
+      (r) =>
+        !r.startsWith('/digimon') &&
+        !r.startsWith('/kingdom') &&
+        !r.startsWith('/harbour') &&
+        !r.startsWith('/sky-castle') &&
+        !r.startsWith('/dark-castle')
+    ),
+  },
+  {
+    id: 'digi',
+    label: 'Digi',
+    icon: '👾',
+    items: byRoute((r) => WORLD_PORTAL_ROUTES.has(r)),
+  },
+  {
+    id: 'kingdom',
+    label: 'Kingdom',
+    icon: '🏰',
+    items: byRoute((r) => r === '/kingdom' || r.startsWith('/kingdom/')),
+  },
+  {
+    id: 'harbour',
+    label: 'Harbour',
+    icon: '⚓',
+    items: byRoute((r) => r === '/harbour' || r.startsWith('/harbour/')),
+  },
+  {
+    id: 'sky',
+    label: 'Sky',
+    icon: '☁️',
+    items: byRoute((r) => r === '/sky-castle' || r.startsWith('/sky-castle/')),
+  },
+  {
+    id: 'dark',
+    label: 'Dark',
+    icon: '🌑',
+    items: byRoute((r) => r === '/dark-castle' || r.startsWith('/dark-castle/')),
+  },
+].filter((cat) => cat.items.length > 0);
+
+function detectActiveCategory(path: string): string {
+  if (path === '/digimon') return 'digi';
+  if (path === '/kingdom' || path.startsWith('/kingdom/')) return 'kingdom';
+  if (path === '/harbour' || path.startsWith('/harbour/')) return 'harbour';
+  if (path === '/sky-castle' || path.startsWith('/sky-castle/')) return 'sky';
+  if (path === '/dark-castle' || path.startsWith('/dark-castle/')) return 'dark';
+  return 'town';
+}
+
+const initialCat = detectActiveCategory(currentPath);
 ---
 
-<nav aria-label="Where to?" class="mt-8 pt-6 border-t-2 border-ink/15">
-  <div class="eyebrow mb-2">WHERE TO?</div>
-  <div class="grid grid-cols-2 gap-2">
-    {places.map((p) => {
-      const active = currentPath === p.route;
-      return (
-        <a
-          href={p.route}
-          class={`flex items-center gap-2 px-2.5 py-2 rounded border-2 border-ink font-pixel text-[9px] transition-all no-underline ${
-            active ? 'bg-ball text-paper border-ink shadow-sm' : 'bg-paper text-ink hover:bg-cream hover:-translate-y-px'
-          }`}
-        >
-          <span>{p.icon}</span>
-          <span class="truncate">{p.name}</span>
-        </a>
-      );
-    })}
+<nav aria-label="Where to?" class="wt-nav mt-6 pt-4 border-t-2 border-ink/15" data-whereto-root="">
+  <div class="wt-header">
+    <div class="eyebrow">WHERE TO?</div>
+    <div class="wt-tabs" role="tablist" aria-label="Map categories">
+      {categories.map((cat) => {
+        const isOn = cat.id === initialCat;
+        return (
+          <button
+            type="button"
+            role="tab"
+            class={`wt-tab ${isOn ? 'is-active' : ''}`}
+            data-wt-tab={cat.id}
+            aria-selected={isOn ? 'true' : 'false'}
+          >
+            <span aria-hidden="true">{cat.icon}</span>
+            <span>{cat.label}</span>
+            <span class="wt-count">{cat.items.length}</span>
+          </button>
+        );
+      })}
+    </div>
   </div>
+
+  {categories.map((cat) => {
+    const isOn = cat.id === initialCat;
+    return (
+      <div
+        class="grid grid-cols-2 gap-1.5 mt-2.5"
+        role="tabpanel"
+        data-wt-pane={cat.id}
+        hidden={!isOn}
+      >
+        {cat.items.map((p) => {
+          const active = currentPath === p.route;
+          return (
+            <a
+              href={p.route}
+              class={`flex items-center gap-2 px-2.5 py-1.5 rounded border-2 border-ink font-pixel text-[9px] transition-all no-underline ${
+                active ? 'bg-ball text-paper border-ink shadow-sm' : 'bg-paper text-ink hover:bg-cream hover:-translate-y-px'
+              }`}
+            >
+              <span aria-hidden="true">{p.icon}</span>
+              <span class="truncate">{p.name}</span>
+            </a>
+          );
+        })}
+      </div>
+    );
+  })}
 </nav>
+
+<style>
+  .wt-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .wt-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .wt-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border: 2px solid #1c1726;
+    border-radius: 5px;
+    background: #faf6eb;
+    color: #1c1726;
+    font-family: var(--font-pixel, monospace);
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #1c1726;
+    transition: transform 0.08s ease, background 0.12s ease;
+  }
+  .wt-tab:hover {
+    background: #fef3c7;
+    transform: translateY(-1px);
+  }
+  .wt-tab.is-active {
+    background: #1c1726;
+    color: #fef08a;
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #1c1726;
+  }
+  .wt-count {
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    opacity: 0.72;
+  }
+  .wt-tab.is-active .wt-count {
+    color: #fde047;
+    opacity: 0.95;
+  }
+</style>
+
+<script>
+  import { sfx } from '../game/sfx';
+
+  function bindWhereToTabs() {
+    document.querySelectorAll<HTMLElement>('[data-whereto-root]').forEach((root) => {
+      if (root.dataset.wtBound === '1') return;
+      root.dataset.wtBound = '1';
+
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-wt-tab]'));
+      const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-wt-pane]'));
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const id = tab.getAttribute('data-wt-tab');
+          if (!id) return;
+          sfx.blip();
+          tabs.forEach((t) => {
+            const on = t.getAttribute('data-wt-tab') === id;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', String(on));
+          });
+          panes.forEach((p) => {
+            p.hidden = p.getAttribute('data-wt-pane') !== id;
+          });
+        });
+      });
+    });
+  }
+
+  bindWhereToTabs();
+  document.addEventListener('astro:page-load', bindWhereToTabs);
+</script>

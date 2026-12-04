@@ -16,11 +16,13 @@ import { DEV_PROPS } from '../devScene';
 import { LAB_PROPS } from '../labScene';
 import { ARCADE_PROPS } from '../arcadeScene';
 import { RECEPTION_PROPS } from '../receptionScene';
-import { MART_PROPS } from '../martScene';
+import { MART_PROPS, MART_ROWS } from '../martScene';
 import { TOWER_PROPS } from '../towerScene';
-import { CAFE_PROPS } from '../cafeScene';
+import { TOWER_LOUNGE_PROPS } from '../towerLoungeScene';
+import { CAFE_PROPS, CAFE_ROWS } from '../cafeScene';
 import { ARENA_PROPS } from '../arenaScene';
-import { GARDEN_PROPS } from '../gardenScene';
+import { GARDEN_PROPS, GARDEN_ROWS } from '../gardenScene';
+import { CONTEST_PROPS, CONTEST_ROWS } from '../contestScene';
 import { NEIGHBOUR_PROPS } from '../neighbourScene';
 
 export function walkToObjectHelper(engine: TownEngine, id: string): void {
@@ -65,29 +67,82 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
     }
 
     if (engine.currentScene === 'tower') {
+      if (engine.towerRoom === 'lounge') {
+        const isLobbyQuickTarget =
+          id === 'comms-crest' ||
+          id === 'xurkitree' ||
+          id === 'porygon' ||
+          id === 'robotics-bay' ||
+          id === 'server-rack' ||
+          id === 'career-terminal' ||
+          id === 'enterprise-hub' ||
+          id === 'holo-architecture';
+        if (isLobbyQuickTarget) {
+          engine.switchTowerRoom('lobby');
+        } else {
+          engine.pendingTarget = id;
+          switch (id) {
+            case 'lounge-bar':
+              engine.walkTo(3, 5);
+              break;
+            case 'lounge-latios':
+              engine.walkTo(11, 5);
+              break;
+            case 'lounge-sofa':
+              engine.walkTo(7, 9);
+              break;
+            case 'lounge-telescope':
+              engine.walkTo(2, 10);
+              break;
+            case 'lounge-jukebox':
+              engine.walkTo(12, 10);
+              break;
+            case 'lounge-exit':
+            case 'exit':
+              engine.walkTo(7, 13);
+              break;
+            case 'lounge':
+              engine.pendingTarget = null;
+              break;
+            default: {
+              const prop = TOWER_LOUNGE_PROPS.find((p) => p.id === id);
+              if (prop) engine.walkTo(prop.x, prop.y + prop.h);
+              break;
+            }
+          }
+          return;
+        }
+      }
+
       engine.pendingTarget = id;
       switch (id) {
+        case 'comms-crest':
+          engine.walkTo(7, 6);
+          break;
         case 'xurkitree':
         case 'porygon':
           engine.walkTo(7, 6);
           break;
         case 'robotics-bay':
-          engine.walkTo(2, 5);
+          engine.walkTo(2, 6);
           break;
         case 'server-rack':
-          engine.walkTo(12, 6);
+          engine.walkTo(12, 7);
           break;
         case 'career-terminal':
-          engine.walkTo(2, 9);
+          engine.walkTo(2, 11);
           break;
-        case 'elevator':
-          engine.walkTo(9, 9);
+        case 'enterprise-hub':
+          engine.walkTo(12, 11);
+          break;
+        case 'holo-architecture':
+          engine.walkTo(2, 14);
           break;
         case 'lounge':
-          engine.walkTo(12, 8);
+          engine.walkTo(12, 13);
           break;
         case 'exit':
-          engine.walkTo(7, 11);
+          engine.walkTo(7, 15);
           break;
         default:
           const prop = TOWER_PROPS.find((p) => p.id === id);
@@ -100,29 +155,35 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
     if (engine.currentScene === 'mart') {
       engine.pendingTarget = id;
       switch (id) {
-        case 'clerk':
-          engine.walkTo(6, 6);
-          break;
-        case 'meowth':
+        case 'mart-marquee':
           engine.walkTo(7, 6);
           break;
+        case 'clerk':
+          engine.walkTo(5, 6);
+          break;
+        case 'meowth':
+          engine.walkTo(9, 6);
+          break;
         case 'services-shelf':
-          engine.walkTo(2, 5);
-          break;
-        case 'tech-tms':
-          engine.walkTo(11, 5);
-          break;
-        case 'potions-shelf':
           engine.walkTo(2, 6);
           break;
-        case 'key-showcase':
-          engine.walkTo(11, 6);
+        case 'tech-tms':
+          engine.walkTo(12, 6);
+          break;
+        case 'potions-shelf':
+          engine.walkTo(2, 10);
           break;
         case 'drink-cooler':
-          engine.walkTo(12, 4);
+          engine.walkTo(12, 10);
+          break;
+        case 'starter-packs':
+          engine.walkTo(3, 14);
+          break;
+        case 'key-showcase':
+          engine.walkTo(11, 14);
           break;
         case 'exit':
-          engine.walkTo(7, 11);
+          engine.walkTo(7, MART_ROWS - 1);
           break;
         default:
           const prop = MART_PROPS.find((p) => p.id === id);
@@ -135,29 +196,35 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
     if (engine.currentScene === 'cafe') {
       engine.pendingTarget = id;
       switch (id) {
-        case 'barista':
-          engine.walkTo(6, 6);
-          break;
-        case 'alcremie':
+        case 'cafe-marquee':
           engine.walkTo(7, 6);
           break;
+        case 'barista':
+          engine.walkTo(5, 6);
+          break;
+        case 'alcremie':
+          engine.walkTo(9, 6);
+          break;
         case 'vinyl-jukebox':
-          engine.walkTo(2, 5);
-          break;
-        case 'pastry-case':
-          engine.walkTo(11, 5);
-          break;
-        case 'roast-board':
           engine.walkTo(2, 6);
           break;
-        case 'vip-booth':
-          engine.walkTo(11, 6);
+        case 'pastry-case':
+          engine.walkTo(12, 6);
+          break;
+        case 'roast-board':
+          engine.walkTo(2, 10);
           break;
         case 'craft-tap':
-          engine.walkTo(12, 4);
+          engine.walkTo(12, 10);
+          break;
+        case 'chalkboard-menu':
+          engine.walkTo(3, 14);
+          break;
+        case 'vip-booth':
+          engine.walkTo(11, 14);
           break;
         case 'exit':
-          engine.walkTo(7, 11);
+          engine.walkTo(7, CAFE_ROWS - 1);
           break;
         default:
           const prop = CAFE_PROPS.find((p) => p.id === id);
@@ -205,34 +272,75 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
     if (engine.currentScene === 'garden') {
       engine.pendingTarget = id;
       switch (id) {
+        case 'sakura-shrine':
+          engine.walkTo(7, 4);
+          break;
         case 'gardevoir':
         case 'botanist-flora':
-          engine.walkTo(6, 4);
+          engine.walkTo(5, 4);
           break;
         case 'celebi':
         case 'shaymin-npc':
-          engine.walkTo(8, 4);
+          engine.walkTo(9, 4);
           break;
         case 'plot-oran':
-          engine.walkTo(2, 5);
+          engine.walkTo(2, 6);
           break;
         case 'plot-sitrus':
-          engine.walkTo(12, 5);
-          break;
-        case 'watering-well':
-          engine.walkTo(5, 6);
+          engine.walkTo(12, 6);
           break;
         case 'plot-cheri':
-          engine.walkTo(2, 9);
+          engine.walkTo(2, 10);
+          break;
+        case 'watering-well':
+          engine.walkTo(12, 10);
+          break;
+        case 'botanical-desk':
+          engine.walkTo(3, 14);
           break;
         case 'berry-blender':
-          engine.walkTo(12, 9);
+          engine.walkTo(11, 14);
           break;
         case 'exit':
-          engine.walkTo(7, 11);
+          engine.walkTo(7, GARDEN_ROWS - 1);
           break;
         default:
           const prop = GARDEN_PROPS.find((p) => p.id === id);
+          if (prop) engine.walkTo(prop.x, prop.y + prop.h);
+          break;
+      }
+      return;
+    }
+
+    if (engine.currentScene === 'contest') {
+      engine.pendingTarget = id;
+      switch (id) {
+        case 'stage-podium':
+          engine.walkTo(7, 4);
+          break;
+        case 'latios':
+          engine.walkTo(4, 4);
+          break;
+        case 'latias':
+          engine.walkTo(10, 4);
+          break;
+        case 'judges-booth':
+          engine.walkTo(2, 5);
+          break;
+        case 'dressup-mirror':
+          engine.walkTo(12, 5);
+          break;
+        case 'ribbon-case':
+          engine.walkTo(2, 13);
+          break;
+        case 'sound-booth':
+          engine.walkTo(12, 13);
+          break;
+        case 'exit':
+          engine.walkTo(7, CONTEST_ROWS - 1);
+          break;
+        default:
+          const prop = CONTEST_PROPS.find((p) => p.id === id);
           if (prop) engine.walkTo(prop.x, prop.y + prop.h);
           break;
       }
@@ -243,10 +351,10 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
       engine.pendingTarget = id;
       switch (id) {
         case 'neighbour-maya':
-          engine.walkTo(6, 4);
+          engine.walkTo(5, 4);
           break;
         case 'eevee-companion':
-          engine.walkTo(8, 4);
+          engine.walkTo(9, 4);
           break;
         case 'guestbook-board':
           engine.walkTo(2, 5);
@@ -256,6 +364,9 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           break;
         case 'fireplace-hearth':
           engine.walkTo(5, 6);
+          break;
+        case 'daycare-gardevoir':
+          engine.walkTo(8, 6);
           break;
         case 'retro-console':
           engine.walkTo(2, 9);
@@ -277,26 +388,41 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
     if (engine.currentScene === 'reception') {
       engine.pendingTarget = id;
       switch (id) {
+        case 'directory-board':
+          engine.walkTo(3, 2);
+          break;
         case 'mira':
-          engine.walkTo(7, 5);
+          engine.walkTo(6, 6);
           break;
         case 'chansey':
-          engine.walkTo(9, 5);
+          engine.walkTo(8, 6);
           break;
         case 'healing-machine':
           engine.walkTo(11, 4);
           break;
-        case 'pc-terminal':
-          engine.walkTo(13, 6);
+        case 'partner-pod':
+          engine.walkTo(2, 5);
           break;
-        case 'directory-board':
-          engine.walkTo(2, 4);
+        case 'pc-terminal':
+          engine.walkTo(12, 6);
+          break;
+        case 'warp-globe':
+          engine.walkTo(2, 8);
+          break;
+        case 'triage-scanner':
+          engine.walkTo(12, 10);
           break;
         case 'waiting-couch':
-          engine.walkTo(4, 7);
+          engine.walkTo(4, 11);
+          break;
+        case 'lounge-trainer':
+          engine.walkTo(10, 11);
+          break;
+        case 'latias-medic':
+          engine.walkTo(11, 12);
           break;
         case 'exit':
-          engine.walkTo(7, 11);
+          engine.walkTo(7, 15);
           break;
         default:
           const prop = RECEPTION_PROPS.find((p) => p.id === id);
@@ -310,18 +436,31 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
       engine.pendingTarget = id;
       switch (id) {
         case 'robot':
-          engine.walkTo(9, 6);
+          engine.walkTo(9, 7);
           break;
         case 'scoreboard':
           engine.walkTo(13, 2);
           break;
+        case 'vending':
+          engine.walkTo(2, 7);
+          break;
+        case 'claw':
+          engine.walkTo(15, 10);
+          break;
+        case 'plant-l':
+          engine.walkTo(2, 12);
+          break;
+        case 'plant-r':
+          engine.walkTo(16, 12);
+          break;
         case 'exit':
           engine.walkTo(9, 13);
           break;
-        default:
+        default: {
           const prop = ARCADE_PROPS.find((p) => p.id === id);
           if (prop) engine.walkTo(prop.x, prop.y + prop.h);
           break;
+        }
       }
       return;
     }
@@ -330,37 +469,52 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
       engine.pendingTarget = id;
       switch (id) {
         case 'lab-posters':
-          engine.walkTo(3, 2);
+          engine.walkTo(4, 2);
+          break;
+        case 'lab-crest':
+          engine.walkTo(7, 2);
           break;
         case 'lab-whiteboard':
-          engine.walkTo(8, 2);
+          engine.walkTo(10, 2);
           break;
-        case 'lab-bench':
-          engine.walkTo(6, 9);
+        case 'starter-tray':
+          engine.walkTo(3, 5);
           break;
-        case 'hood':
-          engine.walkTo(10, 4);
-          break;
-        case 'fridge':
-          engine.walkTo(10, 9);
-          break;
-        case 'book-aeroscan':
-          engine.walkTo(1, 12);
-          break;
-        case 'book-spam':
-          engine.walkTo(2, 12);
-          break;
-        case 'book-omr':
-          engine.walkTo(3, 12);
-          break;
-        case 'plant':
-          engine.walkTo(10, 12);
+        case 'prof-zulfan':
+          engine.walkTo(7, 4);
           break;
         case 'pheromosa':
-          engine.walkTo(9, 5);
+          engine.walkTo(10, 5);
+          break;
+        case 'hood':
+          engine.walkTo(12, 4);
+          break;
+        case 'jetson-rig':
+          engine.walkTo(2, 8);
+          break;
+        case 'lab-bench':
+          engine.walkTo(7, 10);
+          break;
+        case 'fridge':
+          engine.walkTo(12, 9);
+          break;
+        case 'book-aeroscan':
+          engine.walkTo(1, 13);
+          break;
+        case 'book-spam':
+          engine.walkTo(2, 13);
+          break;
+        case 'book-omr':
+          engine.walkTo(3, 13);
+          break;
+        case 'vivarium':
+          engine.walkTo(11, 13);
+          break;
+        case 'plant':
+          engine.walkTo(12, 14);
           break;
         case 'exit':
-          engine.walkTo(6, 14);
+          engine.walkTo(7, 16);
           break;
         default:
           const prop = LAB_PROPS.find((p) => p.id === id);
@@ -374,7 +528,10 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
       engine.pendingTarget = id;
       switch (id) {
         case 'timeline':
-          engine.walkTo(7, 3);
+          engine.walkTo(7, 2);
+          break;
+        case 'dev-clock':
+          engine.walkTo(12, 2);
           break;
         case 'radar':
           engine.walkTo(2, 5);
@@ -402,7 +559,7 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           engine.walkTo(2, 11);
           break;
         case 'rack':
-          engine.walkTo(12, 11);
+          engine.walkTo(13, 13);
           break;
         case 'coffee':
           engine.walkTo(12, 14);
@@ -437,16 +594,22 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           engine.walkTo(2, 5);
           break;
         case 'shop-closet':
-          engine.walkTo(10, 6);
+          engine.walkTo(10, 5);
           break;
         case 'crates':
-          engine.walkTo(6, 7);
+          engine.walkTo(6, 5);
+          break;
+        case 'lounge':
+          engine.walkTo(3, 8);
           break;
         case 'decks':
-          engine.walkTo(6, 10);
+          engine.walkTo(6, 8);
+          break;
+        case 'sneaker-rack':
+          engine.walkTo(10, 9);
           break;
         case 'mirror':
-          engine.walkTo(12, 8);
+          engine.walkTo(12, 7);
           break;
         case 'counter':
           engine.walkTo(2, 10);
@@ -455,7 +618,7 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           engine.walkTo(12, 12);
           break;
         case 'motorbike':
-          engine.walkTo(10, 13);
+          engine.walkTo(10, 11);
           break;
         case 'exit':
           engine.walkTo(7, 14);
@@ -463,26 +626,38 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         case 'home2f-fridge':
           engine.walkTo(2, 3);
           break;
+        case 'home2f-kitchen':
+          engine.walkTo(2, 3);
+          break;
         case 'home2f-tv':
           engine.walkTo(6, 3);
           break;
-        case 'home2f-twin':
-          engine.walkTo(6, 5);
+        case 'home2f-bookshelf':
+          engine.walkTo(9, 3);
           break;
-        case 'home2f-computer':
-          engine.walkTo(11, 8);
+        case 'home2f-coffee':
+          engine.walkTo(3, 5);
           break;
         case 'home2f-couch':
           engine.walkTo(5, 5);
           break;
-        case 'home2f-coffee':
-          engine.walkTo(9, 5);
+        case 'home2f-twin':
+          engine.walkTo(7, 5);
+          break;
+        case 'home2f-bed':
+          engine.walkTo(3, 9);
+          break;
+        case 'home2f-server':
+          engine.walkTo(9, 8);
+          break;
+        case 'home2f-computer':
+          engine.walkTo(11, 10);
           break;
         case 'home2f-palm':
-          engine.walkTo(2, 10);
+          engine.walkTo(2, 11);
           break;
         case 'home2f-bamboo':
-          engine.walkTo(12, 10);
+          engine.walkTo(12, 11);
           break;
         case 'home2f-stairs-down':
           engine.switchHomeFloor('1F');
@@ -586,7 +761,7 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
 
     switch (id) {
       case 'home':
-        walkToBuildingDoor('home', 37 + ox, 24);
+        walkToBuildingDoor('home', 91, 80);
         break;
       case 'dev':
         walkToBuildingDoor('dev', 16 + ox, 11);
@@ -596,10 +771,10 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         break;
       case 'villa':
       case 'neighbour':
-        walkToBuildingDoor('villa', 27 + ox, 24);
+        walkToBuildingDoor('villa', 85, 93);
         break;
       case 'arcade':
-        walkToBuildingDoor('arcade', 27 + ox, 16);
+        walkToBuildingDoor('arcade', 27, 95);
         break;
       case 'reception':
         walkToBuildingDoor('reception', 38 + ox, 16);
@@ -620,26 +795,26 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         walkToBuildingDoor('fountain', 6 + ox, 56, 'fountain');
         break;
       case 'twin':
-        walkToBuildingDoor('twin', 12 + ox, 23, 'twin');
+        walkToBuildingDoor('twin', 41, 22, 'twin');
         break;
       case 'reshiram':
-        walkToBuildingDoor('reshiram', 18 + ox, 33, 'reshiram');
+        walkToBuildingDoor('reshiram', 50, 10, 'reshiram');
         break;
       case 'zekrom':
-        walkToBuildingDoor('zekrom', 12 + ox, 33, 'zekrom');
+        walkToBuildingDoor('zekrom', 60, 10, 'zekrom');
         break;
       case 'giratina':
-        walkToBuildingDoor('giratina', 18 + ox, 27, 'giratina');
+        walkToBuildingDoor('giratina', 46, 92, 'giratina');
         break;
       case 'palkia':
-        walkToBuildingDoor('palkia', 18 + ox, 30, 'palkia');
+        walkToBuildingDoor('palkia', 88, 14, 'palkia');
         break;
       case 'dialga':
-        walkToBuildingDoor('dialga', 12 + ox, 30, 'dialga');
+        walkToBuildingDoor('dialga', 86, 14, 'dialga');
         break;
       case 'charizard':
       case 'lebron':
-        walkToBuildingDoor('charizard', 18 + ox, 24, 'charizard');
+        walkToBuildingDoor('charizard', 47, 26, 'charizard');
         break;
       case 'kiosk':
         walkToBuildingDoor('kiosk', 29 + ox, 32, 'kiosk');
@@ -661,7 +836,8 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         engine.walkTo(40 + ox, 52);
         break;
       case 'lookout':
-        walkToBuildingDoor('telescope', 3 + ox, 45, 'lookout');
+        engine.pendingTarget = 'lookout';
+        engine.walkTo(28, 43);
         break;
       case 'arena': {
         engine.pendingTarget = 'arena';
@@ -673,9 +849,18 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
       }
       case 'ace': {
         engine.pendingTarget = 'ace';
+        const aceCfg = townConfig.getBuilding('ace');
         const arenaCfg = townConfig.getBuilding('arena');
-        const targetX = arenaCfg ? arenaCfg.x + Math.floor(arenaCfg.w / 2) - 1 : 18 + ox;
-        const targetY = arenaCfg ? arenaCfg.y + 2 : 46;
+        const targetX = aceCfg
+          ? aceCfg.x
+          : arenaCfg
+            ? arenaCfg.x + Math.floor(arenaCfg.w / 2) - 1
+            : 63;
+        const targetY = aceCfg
+          ? aceCfg.y + (aceCfg.h || 1)
+          : arenaCfg
+            ? arenaCfg.y + 2
+            : 45;
         engine.walkTo(targetX, targetY);
         break;
       }
@@ -700,7 +885,7 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
       case 'ranger':
       case 'tyranitar':
       case 'blastoise':
-        walkToBuildingDoor('ranger', 12 + ox, 47, 'ranger');
+        walkToBuildingDoor('ranger', 74, 24, 'ranger');
         break;
       case 'hobby':
         walkToBuildingDoor('gazebo', 8 + ox, 31, 'hobby');

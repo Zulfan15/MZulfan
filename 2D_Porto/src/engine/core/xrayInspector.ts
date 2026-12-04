@@ -14,7 +14,7 @@ export function getTileCollisionInfoHelper(engine: TownEngine, x: number, y: num
     isHidden?: boolean;
   } {
     if (x < 0 || x >= engine.map.w || y < 0 || y >= engine.map.h) {
-      return { walkable: false, reason: 'Batas Peta (Out of Bounds)' };
+      return { walkable: false, reason: 'Map Boundary (Out of Bounds)' };
     }
 
     // 0. Check if a hidden entity is located at this tile
@@ -22,7 +22,7 @@ export function getTileCollisionInfoHelper(engine: TownEngine, x: number, y: num
       if (b.hidden && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) {
         return {
           walkable: true,
-          reason: `Objek Tersembunyi: ${b.name || b.id}`,
+          reason: `Hidden Object: ${b.name || b.id}`,
           entityId: b.id,
           entityName: b.name || b.id,
           isHidden: true,
@@ -33,7 +33,7 @@ export function getTileCollisionInfoHelper(engine: TownEngine, x: number, y: num
     // 1. Explicit tile override
     const override = townConfig.getTileOverride(x, y);
     if (override === 'walkable_override') {
-      return { walkable: true, reason: 'Jalan Dibuka (Walkable Override)', override };
+      return { walkable: true, reason: 'Path Cleared (Walkable Override)', override };
     }
     if (
       override === 'solid_override' ||
@@ -47,20 +47,20 @@ export function getTileCollisionInfoHelper(engine: TownEngine, x: number, y: num
     ) {
       const label =
         override === 'solid_override'
-          ? 'Tembok Kustom (Solid Override)'
+          ? 'Custom Barrier (Solid Override)'
           : override === 'water'
-            ? 'Air Dalam / Laut'
+            ? 'Deep Water / Sea'
             : override === 'shallow_water'
-              ? 'Air Dangkal Karang'
+              ? 'Reef Shallows'
               : override === 'cliff'
-                ? 'Tebing Batu (Cliff)'
+                ? 'Stone Cliff'
                 : override === 'ledge'
-                  ? 'Gundukan Lompat Satu Arah (Ledge ↓)'
+                  ? 'One-Way Jump Ledge (Ledge ↓)'
                   : override === 'hedge'
-                    ? 'Semak Pagar'
+                    ? 'Hedge Wall'
                     : override === 'fence'
-                      ? 'Pagar Kayu'
-                      : 'Pagar Air';
+                      ? 'Wooden Fence'
+                      : 'Waterside Fence';
       return { walkable: false, reason: label, override };
     }
 
@@ -75,7 +75,7 @@ export function getTileCollisionInfoHelper(engine: TownEngine, x: number, y: num
         if (x >= b.x && x < b.x + b.w && y >= trunkY && y < b.y + b.h) {
           return {
             walkable: false,
-            reason: `Batang Pohon (${b.name || b.id})`,
+            reason: `Tree Trunk (${b.name || b.id})`,
             entityId: b.id,
             entityName: b.name || b.id,
           };
@@ -93,14 +93,14 @@ export function getTileCollisionInfoHelper(engine: TownEngine, x: number, y: num
           if (isDoor) {
             return {
               walkable: true,
-              reason: `Pintu Masuk (${b.name || b.id})`,
+              reason: `Entrance Door (${b.name || b.id})`,
               entityId: b.id,
               entityName: b.name || b.id,
             };
           }
           return {
             walkable: false,
-            reason: `Dinding Bangunan (${b.name || b.id})`,
+            reason: `Building Wall (${b.name || b.id})`,
             entityId: b.id,
             entityName: b.name || b.id,
           };
@@ -108,7 +108,7 @@ export function getTileCollisionInfoHelper(engine: TownEngine, x: number, y: num
 
         return {
           walkable: false,
-          reason: `Objek / Rintangan (${b.name || b.id})`,
+          reason: `Object / Obstacle (${b.name || b.id})`,
           entityId: b.id,
           entityName: b.name || b.id,
         };
@@ -125,7 +125,7 @@ export function getTileCollisionInfoHelper(engine: TownEngine, x: number, y: num
     ) {
       const baseGround = engine.map.ground[y * engine.map.w + x];
       if (baseGround === Tile.FENCE || ((x === 38 || x === 39) && y === 30)) {
-        return { walkable: true, reason: 'Pagar Dibuka Menjadi Jalan', override };
+        return { walkable: true, reason: 'Fence Cleared into Path', override };
       }
     }
 
@@ -135,24 +135,24 @@ export function getTileCollisionInfoHelper(engine: TownEngine, x: number, y: num
       const tileType = engine.map.ground[y * engine.map.w + x];
       const groundDesc =
         tileType === Tile.WATER
-          ? 'Air Dalam / Sungai'
+          ? 'Deep Water / River'
           : tileType === Tile.SHALLOW_WATER
-            ? 'Perairan Dangkal'
+            ? 'Shallow Water'
             : tileType === Tile.WATERFALL
-              ? 'Air Terjun Deras'
+              ? 'Roaring Waterfall'
               : tileType === Tile.CLIFF
-                ? 'Tebing Batu Tinggi'
+                ? 'High Stone Cliff'
                 : tileType === Tile.LEDGE
-                  ? 'Gundukan Lompat Satu Arah (Tekan ↓ dari atas)'
+                  ? 'One-Way Jump Ledge (Press ↓ from top)'
                   : tileType === Tile.FENCE
-                    ? 'Pagar Pembatas'
+                    ? 'Boundary Fence'
                     : tileType === Tile.TREE
-                      ? 'Pohon Rindang'
-                      : 'Tembok / Batas Medan Asli';
+                      ? 'Leafy Tree'
+                      : 'Original Wall / Terrain Barrier';
       return { walkable: false, reason: groundDesc, isBaseBlocked: true };
     }
 
-    return { walkable: true, reason: 'Bisa Dilewati (Lantai / Jalan Bersih)' };
+    return { walkable: true, reason: 'Walkable (Clean Floor / Road)' };
   }
 
 export function handleXrayClickHelper(engine: TownEngine, tileX: number, tileY: number, forceDelete = false): void {
@@ -166,7 +166,7 @@ export function handleXrayClickHelper(engine: TownEngine, tileX: number, tileY: 
         sfx.confirm();
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: `🗑️ Objek tersembunyi "${b.name || b.id}" berhasil dihapus permanen!`,
+            detail: `🗑️ Hidden object "${b.name || b.id}" permanently deleted!`,
           })
         );
         engine.wake();
@@ -198,7 +198,7 @@ export function handleXrayClickHelper(engine: TownEngine, tileX: number, tileY: 
         sfx.confirm();
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: `🗑️ Rintangan "${obstacleEntity.name || obstacleEntity.id}" berhasil dihapus & jalan dibuka!`,
+            detail: `🗑️ Obstacle "${obstacleEntity.name || obstacleEntity.id}" removed & path cleared!`,
           })
         );
         engine.wake();
@@ -211,7 +211,7 @@ export function handleXrayClickHelper(engine: TownEngine, tileX: number, tileY: 
         sfx.confirm();
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: `🟢 Dinding "${obstacleEntity.name || obstacleEntity.id}" di (${tileX}, ${tileY}) dibuka! Sekarang dapat dilewati.`,
+            detail: `🟢 Wall "${obstacleEntity.name || obstacleEntity.id}" at (${tileX}, ${tileY}) opened! Now passable.`,
           })
         );
         engine.wake();
@@ -227,7 +227,7 @@ export function handleXrayClickHelper(engine: TownEngine, tileX: number, tileY: 
       sfx.select();
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: `🔄 Koordinat (${tileX}, ${tileY}) dikembalikan ke kondisi awal.`,
+          detail: `🔄 Tile (${tileX}, ${tileY}) restored to original state.`,
         })
       );
       engine.wake();
@@ -242,7 +242,7 @@ export function handleXrayClickHelper(engine: TownEngine, tileX: number, tileY: 
       sfx.confirm();
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: `🟢 Koordinat (${tileX}, ${tileY}) dibuka! Sekarang dapat dilewati.`,
+          detail: `🟢 Tile (${tileX}, ${tileY}) opened! Now walkable.`,
         })
       );
       engine.wake();
@@ -254,7 +254,7 @@ export function handleXrayClickHelper(engine: TownEngine, tileX: number, tileY: 
     sfx.select();
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
-        detail: `✅ Koordinat (${tileX}, ${tileY}) ditandai selalu bisa dilewati (Walkable Override).`,
+        detail: `✅ Tile (${tileX}, ${tileY}) marked always passable (Walkable Override).`,
       })
     );
     engine.wake();
@@ -467,7 +467,7 @@ export function renderXrayOverlayHelper(engine: TownEngine, ctx: CanvasRendering
       ctx.fillStyle = info.isHidden ? '#c084fc' : info.walkable ? '#34d399' : '#f87171';
       ctx.font = `bold ${Math.round(10 * dpr)}px sans-serif`;
       ctx.fillText(
-        info.isHidden ? '👻 TERSEMBUNYI' : info.walkable ? '🟢 BISA DILEWATI' : '⛔ TERHALANG',
+        info.isHidden ? '👻 HIDDEN' : info.walkable ? '🟢 PASSABLE' : '⛔ BLOCKED',
         cardX + cardW - 10 * dpr,
         cardY + 9 * dpr
       );
@@ -477,18 +477,18 @@ export function renderXrayOverlayHelper(engine: TownEngine, ctx: CanvasRendering
       ctx.fillStyle = '#f1f5f9';
       ctx.font = `${Math.round(10.5 * dpr)}px sans-serif`;
       const truncatedReason = info.reason.length > 28 ? info.reason.slice(0, 26) + '...' : info.reason;
-      ctx.fillText(`Objek: ${truncatedReason}`, cardX + 10 * dpr, cardY + 28 * dpr);
+      ctx.fillText(`Object: ${truncatedReason}`, cardX + 10 * dpr, cardY + 28 * dpr);
 
       // Line 3: Action hint
       ctx.fillStyle = '#94a3b8';
       ctx.font = `${Math.round(9.5 * dpr)}px sans-serif`;
       const hint = info.isHidden
-        ? '👉 Klik untuk HAPUS PERMANEN objek ini'
+        ? '👉 Click to DELETE Permanently'
         : !info.walkable
-          ? '👉 Klik untuk HAPUS / BUKA JALAN'
+          ? '👉 Click to REMOVE / OPEN PATH'
           : info.override === 'walkable_override'
-            ? '👉 Klik untuk reset kondisi asli'
-            : '👉 Koordinat bebas halangan';
+            ? '👉 Click to reset to default'
+            : '👉 Tile is free of obstacles';
       ctx.fillText(hint, cardX + 10 * dpr, cardY + 48 * dpr);
     }
 

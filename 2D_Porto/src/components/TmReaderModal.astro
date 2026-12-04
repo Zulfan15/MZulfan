@@ -81,7 +81,7 @@
         data-tm="tm-04"
       >
         <span>💿</span>
-        <span>TM 04: TensorRT CUDA</span>
+        <span>TM 04: TensorRT ONNX</span>
       </button>
     </nav>
 
@@ -207,7 +207,7 @@
             <div class="p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/50 flex items-center justify-between text-xs font-mono">
               <span class="text-emerald-300 font-bold flex items-center gap-1.5">
                 <span>⚡</span>
-                <span id="stat-benchmark">120+ FPS Edge Inference · 4.8x Speedup</span>
+                <span id="stat-benchmark">~1.8 ms/frame (&gt;500 FPS) · RTX 4060 FP16</span>
               </span>
               <span class="text-[10px] text-emerald-400/80 uppercase">VERIFIED BENCHMARK</span>
             </div>
@@ -220,7 +220,7 @@
               <span>Technical Move Effect &amp; Implementation:</span>
             </h4>
             <p id="tm-description" class="text-xs text-slate-200 leading-relaxed bg-slate-950/50 p-3 rounded-lg border border-slate-800">
-              Compiles customized PyTorch deep neural networks (CNNs, Vision Transformers) into quantized inference engines for embedded edge hardware and robotics cameras with low latency and real-time tracking.
+              Trains custom YOLOv11s &amp; InceptionV3 deep-learning vision models with AMP FP16 and cosine-annealing LR alongside classical ML classifiers validated via stratified k-fold CV.
             </p>
           </div>
 
@@ -231,11 +231,11 @@
               <span>Integrated Tech Stack &amp; Libraries:</span>
             </h4>
             <div id="tm-tags-container" class="flex flex-wrap gap-1.5">
-              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">PyTorch 2.5</span>
-              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">Torchvision</span>
-              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">OpenCV 4</span>
-              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">Weights &amp; Biases</span>
-              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">Edge AI</span>
+              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">PyTorch 2.6</span>
+              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">YOLOv11</span>
+              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">OpenCV</span>
+              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">scikit-learn</span>
+              <span class="chip bg-slate-800 text-slate-200 border-slate-700 text-[10px]">ONNX</span>
             </div>
           </div>
 
@@ -360,15 +360,15 @@ print("✨ TM 01: Edge Vision Engine Exported Successfully!")</code></pre>
       id: 'tm-01',
       tmNum: 'TM 01',
       name: 'EDGE-VISION BLAST',
-      subtitle: 'PyTorch & Deep Convolutional Neural Networks',
+      subtitle: 'PyTorch 2.6 & Deep Convolutional Neural Networks',
       categoryChip: 'AI / COMPUTER VISION',
       categoryClass: 'bg-orange-950 text-orange-300 border-orange-700',
       power: 125,
       accuracy: 99,
       pp: '15 / 15',
-      benchmark: '120+ FPS Edge Inference · 4.8x Speedup',
-      description: 'Compiles customized PyTorch deep neural networks (CNNs, Vision Transformers) into quantized inference engines for embedded edge hardware and robotics cameras with low latency and real-time tracking.',
-      tags: ['PyTorch 2.5', 'Torchvision', 'OpenCV 4', 'Weights & Biases', 'Edge AI', 'Model Pruning'],
+      benchmark: '~1.8 ms/frame (>500 FPS) · RTX 4060 FP16',
+      description: 'Trains custom YOLOv11s & InceptionV3 deep-learning vision models with AMP FP16 and cosine-annealing LR alongside classical ML classifiers validated via stratified k-fold CV.',
+      tags: ['PyTorch 2.6', 'YOLOv11', 'OpenCV', 'scikit-learn', 'TF-IDF', 'ONNX'],
       codeLang: 'python',
       codeSnippet: `import torch\nimport torchvision.models as models\n\n# Initialize custom deep learning architecture\nmodel = models.yolo_custom(pretrained=True).eval()\ntorch.onnx.export(model, dummy_input, "edge_vision.onnx", opset_version=17)\nprint("✨ TM 01: Edge Vision Engine Exported Successfully!")`,
       linkHref: '/lab',
@@ -388,9 +388,9 @@ print("✨ TM 01: Edge Vision Engine Exported Successfully!")</code></pre>
       power: 110,
       accuracy: 100,
       pp: '20 / 20',
-      benchmark: '0kb JS Baseline Payload · 100 Lighthouse Score',
-      description: 'Ships ultra-fast static HTML with zero JavaScript by default, dynamically hydrating interactive islands (HTML5 Canvas 2D game loops, reactive widgets, and Tailwind styling) only when visible in the viewport.',
-      tags: ['TypeScript 5', 'Astro 5', 'HTML5 Canvas', 'Tailwind CSS', 'Component Islands', 'Vite'],
+      benchmark: 'Static Islands · 60 FPS Canvas 2D Loop',
+      description: 'Ships ultra-fast static HTML with zero JavaScript by default, dynamically hydrating interactive islands (HTML5 Canvas 2D game loops, reactive widgets, and Tailwind styling) only when needed.',
+      tags: ['TypeScript 5', 'Astro 7', 'HTML5 Canvas', 'Tailwind CSS', 'Component Islands', 'Vite'],
       codeLang: 'astro',
       codeSnippet: `--- \n// Astro Server-Side Component Island\nimport TownEngine from '../game/TownEngine';\n---\n<canvas id="town-canvas" class="pixel-crisp"></canvas>\n<script>\n  const engine = new TownEngine(document.getElementById('town-canvas'));\n  engine.start(); // 60 FPS deterministic game loop\n<\/script>`,
       linkHref: '/dev',
@@ -410,9 +410,9 @@ print("✨ TM 01: Edge Vision Engine Exported Successfully!")</code></pre>
       power: 115,
       accuracy: 100,
       pp: '15 / 15',
-      benchmark: 'Sub-10ms Queue Latency · 98% Test Coverage',
-      description: 'Enterprise-grade backend architecture powered by Laravel 12, Apache Kafka event streaming, Redis caching, PostGIS spatial geospatial indexing, and robust domain-driven design verified via Pest PHP unit testing.',
-      tags: ['Laravel 12', 'Apache Kafka', 'PostGIS', 'Redis', 'Pest PHP', 'Docker', 'MySQL'],
+      benchmark: 'FOR UPDATE + Redis Mutex · 32/32 Tests Green',
+      description: 'Enterprise-grade backend architecture powered by Laravel 12 / PHP 8.3, PostgreSQL 16 + PostGIS spatial GIST indexing, Redis 7 Lua distributed mutexes, Apache Kafka transactional outbox, and Docker + Kubernetes orchestration.',
+      tags: ['Laravel 12', 'PostgreSQL 16', 'PostGIS', 'Redis 7', 'Apache Kafka', 'Docker', 'Kubernetes'],
       codeLang: 'php',
       codeSnippet: `class TelemetryStreamProducer {\n    public function dispatch(FoodLinkSurplusEvent $event): void {\n        Kafka::publish('foodlink.surplus.created')\n            ->withBody($event->toPayload())\n            ->withHeaders(['geo' => $event->postgis_point])\n            ->send();\n    }\n}`,
       linkHref: '/dev',
@@ -425,16 +425,16 @@ print("✨ TM 01: Edge Vision Engine Exported Successfully!")</code></pre>
     'tm-04': {
       id: 'tm-04',
       tmNum: 'TM 04',
-      name: 'CUDA-TENSOR BEAM',
-      subtitle: 'NVIDIA TensorRT & High-Throughput CUDA Engines',
-      categoryChip: 'GPU / HPC ACCELERATION',
+      name: 'TENSORRT ENGINE BEAM',
+      subtitle: 'TensorRT 10 FP16 & ONNX Edge Inference',
+      categoryChip: 'GPU / EDGE INFERENCE',
       categoryClass: 'bg-emerald-950 text-emerald-300 border-emerald-700',
       power: 135,
       accuracy: 95,
       pp: '10 / 10',
-      benchmark: 'FP16 Calibration · Multi-Stream Parallel Execution',
-      description: 'High-performance computing kernel acceleration utilizing NVIDIA TensorRT, CUDA 12 streams, memory coalescing, and INT8/FP16 quantization for mission-critical video analysis pipelines.',
-      tags: ['NVIDIA TensorRT', 'CUDA 12', 'C++20', 'ONNX Runtime', 'GPU Cores', 'Tensor Cores'],
+      benchmark: 'TensorRT 10 FP16 Engine · 22.1 MB Weights',
+      description: 'Compiles ONNX models into optimized TensorRT 10 FP16 execution engines (~1.8 ms/frame on RTX 4060, up to 87.9% mAP@50 on AeroScan) with Streamlit + OpenCV telemetry dashboards.',
+      tags: ['TensorRT 10', 'ONNX', 'FP16', 'PyTorch 2.6', 'OpenCV', 'Streamlit'],
       codeLang: 'cpp',
       codeSnippet: `cudaStream_t stream;\ncudaStreamCreate(&stream);\nIExecutionContext* context = engine->createExecutionContext();\ncontext->enqueueV3(stream);\ncudaStreamSynchronize(stream);\n// High-Throughput Parallel Inference Complete`,
       linkHref: '/lab',

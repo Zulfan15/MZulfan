@@ -1,1651 +1,1486 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
-import { profile } from '../lib/profile';
-
-const linkedinUrl =
-  profile.socials.find((s) => s.label === 'LinkedIn')?.url ||
-  'https://www.linkedin.com/in/muhammad-zulfan-anggadhiputra';
+import { BGM_TRACKS } from '../game/sfx';
 
 interface CafeMenuItem {
   id: string;
   name: string;
-  category: 'espresso' | 'pastry' | 'elixir';
-  categoryLabel: string;
-  price: string;
-  calories: string;
-  buff: string;
-  icon: string;
-  accent: string;
-  tastingNotes: string[];
-  description: string;
-  devPairing: string;
-  propTarget: string;
+  iconKey: string;
+  price: number;
+  tag: string;
+  desc: string;
+  needsParty: boolean;
 }
 
-const cafeMenu: CafeMenuItem[] = [
-  {
-    id: 'dark-ts-roast',
-    name: 'Dark Roasted TypeScript Espresso',
-    category: 'espresso',
-    categoryLabel: 'Specialty Roast',
-    price: '₽ 450',
-    calories: 'Strict-Mode · 9 Bar',
-    buff: '+100% Type-Safety & Focus',
-    icon: '☕',
-    accent: 'amber',
-    tastingNotes: ['Dark Cacao', 'Zero Runtime Bugs', 'Crisp Finish'],
-    description:
-      'Double-shot West Java Arabica pulled at 9 bars of pressure. Strictly typed from bean to cup so you never encounter an undefined reference at 2 AM.',
-    devPairing: 'Paired with this 60 FPS Astro + TypeScript 2D Canvas Engine',
-    propTarget: 'roast-board',
-  },
-  {
-    id: 'tensorrt-cortado',
-    name: 'YOLOv11 TensorRT Cortado',
-    category: 'espresso',
-    categoryLabel: 'Specialty Roast',
-    price: '₽ 550',
-    calories: '1.8 ms Extraction · 75 FPS',
-    buff: '+50% Turbo Inference Speed',
-    icon: '⚡',
-    accent: 'orange',
-    tastingNotes: ['Caramelized Hazelnut', 'FP16 Precision', 'Velvet Microfoam'],
-    description:
-      'Quantized espresso cut with warm steamed oat milk. Extracted in sub-2 milliseconds to mirror Zulfan’s real-time drone object detection pipeline.',
-    devPairing: 'Paired with AeroScan AI (YOLOv11 + TensorRT 10)',
-    propTarget: 'roast-board',
-  },
-  {
-    id: 'laravel-v60',
-    name: 'Artisan V60 Clean-Arch Pour-Over',
-    category: 'espresso',
-    categoryLabel: 'Specialty Roast',
-    price: '₽ 480',
-    calories: 'Single-Origin · Hand Drip',
-    buff: '+100% Modular Clarity',
-    icon: '🫖',
-    accent: 'amber',
-    tastingNotes: ['Floral Jasmine', 'Bergamot', 'Clean Service Layer'],
-    description:
-      'Slow-bloomed through a conical V60 filter in three decoupled stages: Controller bloom, Service infusion, and Repository drawdown.',
-    devPairing: 'Paired with FoodLink Laravel 12 + PostGIS Platform',
-    propTarget: 'roast-board',
-  },
+const CAFE_MENU: CafeMenuItem[] = [
   {
     id: 'castelia-cone',
-    name: 'Unova Artisan Castelia Cone',
-    category: 'pastry',
-    categoryLabel: 'Castelia Sweet',
-    price: '₽ 500',
-    calories: 'Chilled Swirl · Classic',
-    buff: '+25s Movement Speed & Cure Status',
-    icon: '🍦',
-    accent: 'pink',
-    tastingNotes: ['Madagascar Vanilla', 'Waffle Crunch', 'Alcremie Charm'],
-    description:
-      'The legendary soft-serve spiral from Castelia City, topped by Alcremie with a ruby strawberry and zero-bug sugar crystals. Heals all burnout status conditions.',
-    devPairing: 'Paired with 6x ITENAS Laboratory Assistant Mentorship',
-    propTarget: 'pastry-case',
+    name: 'Castelia Cone',
+    iconKey: 'castelia_cone',
+    price: 180,
+    tag: 'HEAL & +25 BOND',
+    desc: 'Unova signature ice cream! Restores 100% HP for your entire Party & boosts Lead Friendship +25.',
+    needsParty: true,
   },
   {
-    id: 'kalos-poke-puff',
-    name: 'Supreme Mocha Poké Puff',
-    category: 'pastry',
-    categoryLabel: 'Castelia Sweet',
-    price: '₽ 420',
-    calories: 'Baked Fresh · Choux Pastry',
-    buff: '+100% Team Morale & Friendship',
-    icon: '🧁',
-    accent: 'rose',
-    tastingNotes: ['Espresso Ganache', 'Whipped Mascarpone', 'Cocoa Dust'],
-    description:
-      'Delicate Kalos-style choux pastry filled with whipped espresso cream and topped with a caramelized coffee bean. A favorite among pair-programming partners.',
-    devPairing: 'Paired with IDEA FEST 3 Bronze Medal Innovation',
-    propTarget: 'pastry-case',
+    id: 'moomoo-latte',
+    name: 'Moomoo Milk Latte',
+    iconKey: 'moomoo_latte',
+    price: 260,
+    tag: '+35% XP (+10M)',
+    desc: 'Warm creamy Moomoo Milk! Extends +35% Battle XP buff by +10m (stacks to 30m) + Lead Bond +12.',
+    needsParty: true,
   },
   {
-    id: 'lumiose-galette',
-    name: 'Lumiose Almond Butter Galette',
-    category: 'pastry',
-    categoryLabel: 'Castelia Sweet',
-    price: '₽ 390',
-    calories: 'Flaky Crust · Golden',
-    buff: '+80% Algorithmic Stamina',
-    icon: '🥐',
-    accent: 'amber',
-    tastingNotes: ['Toasted Almond', 'Salted Honey Butter', 'Caramel Crust'],
-    description:
-      'Crisp French-style laminated pastry baked until golden-brown. Ideal brain fuel before challenging Deoxys at the Retro Arcade.',
-    devPairing: 'Paired with Kalah Alpha-Beta Pruning AI Engine',
-    propTarget: 'pastry-case',
+    id: 'starlight-espresso',
+    name: 'Starlight Berry Espresso',
+    iconKey: 'starlight_espresso',
+    price: 340,
+    tag: '2× SHINY & SPEED',
+    desc: 'Sparkling star-berry roast! Extends 2× Shiny Pokémon odds & Overworld Speed Aura by +10m (stacks to 30m).',
+    needsParty: false,
   },
   {
-    id: 'kafka-nitro-tonic',
-    name: 'Kafka Event-Stream Nitro Tonic',
-    category: 'elixir',
-    categoryLabel: 'Night Bar Elixir',
-    price: '₽ 600',
-    calories: 'Nitrogen Infused · Zero Lag',
-    buff: '+100% High-Throughput Focus',
-    icon: '🍹',
-    accent: 'cyan',
-    tastingNotes: ['Yuzu Botanical', 'Cascading Nitro Foam', 'Cold-Extracted'],
-    description:
-      '20-hour cold brew charged with nitrogen gas and layered over sparkling yuzu tonic. Built to sustain high-throughput distributed architecture sessions.',
-    devPairing: 'Paired with Distributed Kafka + Redis Lua Microservices',
-    propTarget: 'craft-tap',
+    id: 'honey-tea',
+    name: 'Honey Chamomile Tea',
+    iconKey: 'honey_tea',
+    price: 220,
+    tag: '+3 BERRY & BOND',
+    desc: 'Fragrant Combee honey tea! Grants +2 Oran Berries, +1 Sitrus Berry, & Lead Friendship +15.',
+    needsParty: false,
   },
   {
-    id: 'berry-matcha-cloud',
-    name: 'Oran Berry & Uji Matcha Cloud',
-    category: 'elixir',
-    categoryLabel: 'Night Bar Elixir',
-    price: '₽ 520',
-    calories: 'Ceremonial Grade · Iced',
-    buff: '+100 HP & Calm Debugging Aura',
-    icon: '🍵',
-    accent: 'emerald',
-    tastingNotes: ['Uji First-Harvest Matcha', 'Sweet Oran Berry', 'Velvet Cloud'],
-    description:
-      'Whisked ceremonial Uji matcha poured over crushed Town Square Oran berries and cold sweet cream. Keeps your heartbeat steady during production deployments.',
-    devPairing: 'Paired with Huawei HCIA-Security V4.0 Network Engineering',
-    propTarget: 'craft-tap',
+    id: 'alcremie-parfait',
+    name: 'Alcremie Whipped Parfait',
+    iconKey: 'alcremie_parfait',
+    price: 420,
+    tag: '+35 BOND & CUTE',
+    desc: "Alcremie's specialty dessert! Full Party Heal, Lead Friendship +35, & +15 Cute Contest condition.",
+    needsParty: true,
+  },
+  {
+    id: 'camp-curry',
+    name: 'Galar Camp Curry',
+    iconKey: 'camp_curry',
+    price: 380,
+    tag: 'HEAL & +45 XP',
+    desc: 'Charizard-class hearty curry! Full Heal, +45 XP for your Lead, & +6 to all 5 Contest conditions.',
+    needsParty: true,
   },
 ];
 ---
 
 <TownLayout
-  title={`Poké-Café & Developer Roastery Bar — ${profile.person.name}`}
-  description="Step inside Zulfan's Poké-Café & Bar: brew custom developer coffee blends, taste Unova Castelia Cones with Alcremie, spin lo-fi vinyl records, and book a VIP Coffee Chat."
   place="cafe"
+  title="Pokémon Café · Treats, Pour-Over Brew Lab, VIP Lounge & Vinyl Jukebox — Zulfan's Town"
+  description="Nintendo DS Gen 4/5 Pokémon Café: stackable +35% XP & 2× Shiny buffs, 5-Stamp Barista Loyalty Card, interactive 3-stage Pour-Over Brew Lab with Garden Berries, VIP Friendship Evolution Tracker, and live 8-bit Lo-Fi Vinyl Spectrum Jukebox!"
 >
-  <article class="cafe-page space-y-6 pb-10">
-    <!-- 1. HERO BANNER & BARISTA RIO + ALCREMIE CONCIERGE -->
-    <header class="cafe-hero relative overflow-hidden rounded-2xl border-2 border-amber-500/40 bg-gradient-to-br from-[#23140d] via-[#1b110c] to-[#120b08] p-5 shadow-2xl">
-      <div class="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-amber-500/10 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-12 -left-12 h-44 w-44 rounded-full bg-rose-500/10 blur-3xl"></div>
-
-      <!-- Top Status Ribbon -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-            <span class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
-            OPEN · ROASTERY & LO-FI BAR
-          </span>
-          <span class="rounded-full border border-pink-400/30 bg-pink-500/10 px-2.5 py-0.5 font-mono text-[10px] text-pink-300">
-            🍓 Alcremie Pastry Stand
-          </span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <div class="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-950/50 px-2.5 py-1 font-mono text-[11px] text-emerald-300" title="Your Developer Focus & Caffeine Level">
-            <span>⚡ Focus:</span>
-            <strong id="cafe-focus-pct" class="text-emerald-400">100%</strong>
-          </div>
-          <div class="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-950/60 px-2.5 py-1 font-mono text-[11px] text-amber-200" title="Earn 5 stamps by ordering or brewing drinks to unlock VIP Golden Cup">
-            <span>🎟️ Stamps:</span>
-            <strong id="cafe-stamp-counter" class="text-amber-400">1 / 5</strong>
-          </div>
+  <div class="pkm-ds pkm-ds--amber pb-6" id="pokecafe-root">
+    <!-- ═══════════════ 1. CARAMEL-AMBER POKÉMON CAFÉ DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--amber">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="22" height="22" data-item-icon="moomoo_latte"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Pokémon Café</h1>
+          <span class="pkm-header__sub">MENU · BREW LAB · VIP LOUNGE · JUKEBOX</span>
         </div>
       </div>
 
-      <!-- Main Title & Subtitle -->
-      <div class="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div class="space-y-1.5">
-          <p class="font-mono text-[11px] uppercase tracking-widest text-amber-400/90">
-            TOWN SQUARE SOUTH-EAST PLAZA · ARTISAN ESPRESSO & NIGHT LOUNGE
-          </p>
-          <h1 id="panel-title" class="font-pixel text-xl sm:text-2xl tracking-tight text-amber-100 flex items-center gap-2.5">
-            <span>☕</span>
-            <span>POKÉ-CAFÉ & DEV ROASTERY BAR</span>
-          </h1>
-          <p class="text-xs sm:text-sm text-amber-100/80 leading-relaxed max-w-2xl">
-            Welcome inside! Pull up a stool at Master Barista Rio’s mahogany counter, sample <strong class="text-pink-300">Alcremie’s Castelia Cones</strong>, spin warm analog synthwaves on the <strong class="text-amber-300">Vinyl Jukebox</strong>, or reserve the <strong class="text-emerald-300">VIP Booth</strong> for a 1-on-1 engineering coffee chat with <strong class="text-white">{profile.person.name}</strong>.
-          </p>
-        </div>
-
-        <!-- Loyalty Stamp Visual Pill -->
-        <div class="shrink-0 rounded-xl border border-amber-400/30 bg-black/35 p-3 backdrop-blur-sm">
-          <div class="flex items-center justify-between gap-3 mb-1.5">
-            <span class="font-pixel text-[9px] uppercase tracking-wider text-amber-300">☕ Barista Loyalty Card</span>
-            <span id="cafe-vip-badge" class="hidden rounded bg-amber-400/20 border border-amber-300/50 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-200">
-              👑 VIP GOLDEN CUP
-            </span>
-          </div>
-          <div id="cafe-stamp-slots" class="flex items-center gap-1.5">
-            <span class="cafe-stamp-slot is-filled" data-slot="0" title="Stamp 1">☕</span>
-            <span class="cafe-stamp-slot" data-slot="1" title="Stamp 2">○</span>
-            <span class="cafe-stamp-slot" data-slot="2" title="Stamp 3">○</span>
-            <span class="cafe-stamp-slot" data-slot="3" title="Stamp 4">○</span>
-            <span class="cafe-stamp-slot" data-slot="4" title="Stamp 5 (VIP Reward)">👑</span>
-          </div>
-          <p id="cafe-stamp-hint" class="mt-1.5 font-mono text-[10px] text-amber-200/70">
-            Sip or brew 4 more creations for the Golden Roaster Badge!
-          </p>
-        </div>
-      </div>
-
-      <!-- Interactive Barista Rio & Alcremie Dialogue Box -->
-      <div class="mt-4 rounded-xl border border-amber-500/30 bg-black/40 p-3.5">
-        <div class="flex flex-col sm:flex-row sm:items-start gap-3">
-          <div class="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              id="btn-walk-barista"
-              class="flex h-11 w-11 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/20 text-xl shadow-inner hover:scale-105 transition-transform"
-              title="Walk to Master Barista Rio in 2D Canvas"
-            >
-              ☕
-            </button>
-            <button
-              type="button"
-              id="btn-walk-alcremie"
-              class="flex h-11 w-11 items-center justify-center rounded-xl border border-pink-400/40 bg-pink-500/20 text-xl shadow-inner hover:scale-105 transition-transform"
-              title="Walk to Alcremie in 2D Canvas"
-            >
-              🍓
-            </button>
-          </div>
-
-          <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="cafe-dialogue-speaker" class="font-pixel text-[10px] uppercase tracking-wider text-amber-300">
-                Master Barista Rio & Alcremie
-              </span>
-              <span class="font-mono text-[10px] text-amber-200/60">· Behind the Espresso Counter</span>
-            </div>
-            <p id="cafe-dialogue-text" class="mt-1 text-xs sm:text-sm text-amber-50/95 italic leading-relaxed">
-              "Today's signature pour is Dark Roasted TypeScript with notes of React, Laravel 12, and zero runtime bugs! Click any station below to walk your character around the café, or craft your own custom developer blend!"
-            </p>
-
-            <!-- Interactive Dialogue Topic Chips -->
-            <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                class="cafe-topic-btn is-active rounded-lg border border-amber-400/40 bg-amber-500/20 px-2.5 py-1 font-mono text-[10px] text-amber-200 hover:bg-amber-500/30 transition"
-                data-speaker="Master Barista Rio · Head Roaster ☕"
-                data-quote="Today's signature pour is Dark Roasted TypeScript with notes of React, Laravel 12, and zero runtime bugs! Every cup is dialed in at 9 bars of pressure—just like Zulfan's production code."
-                data-prop="barista"
-              >
-                ☕ Today's Dev Blend
-              </button>
-              <button
-                type="button"
-                class="cafe-topic-btn rounded-lg border border-pink-400/30 bg-pink-500/10 px-2.5 py-1 font-mono text-[10px] text-pink-200 hover:bg-pink-500/25 transition"
-                data-speaker="Alcremie · Pastry Mascot 🍓✨"
-                data-quote="Alcre-cremie~! 🍓 Our Unova Castelia Cones and Kalos Poké Puffs are whipped fresh every morning! Take a bite to trigger a +25s Turbo Speed Boost on the 2D Town map!"
-                data-prop="alcremie"
-              >
-                🍦 Castelia Cone Secret
-              </button>
-              <button
-                type="button"
-                class="cafe-topic-btn rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-1 font-mono text-[10px] text-cyan-200 hover:bg-cyan-500/25 transition"
-                data-speaker="Master Barista Rio · Architecture Sommelier 🫘"
-                data-quote="Curious how Zulfan pairs coffee with code? High-concurrency systems get our Nitro Kafka Tonic, while real-time YOLOv11 TensorRT vision pipelines pair best with a 1.8ms Cortado shot!"
-                data-prop="roast-board"
-              >
-                ⚡ Code & Roast Pairing
-              </button>
-              <button
-                type="button"
-                class="cafe-topic-btn rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] text-emerald-200 hover:bg-emerald-500/25 transition"
-                data-speaker="Master Barista Rio · VIP Host 💬"
-                data-quote="Hiring or looking to collaborate? Zulfan graduated from ITENAS Bandung (Informatics, GPA 3.49/4.00) with 6x Lab Assistantship experience. Head over to the VIP Booth at the bottom-right to schedule a chat!"
-                data-prop="vip-booth"
-              >
-                💼 Recruiter Intel
-              </button>
-            </div>
-          </div>
-        </div>
+      <div class="pkm-header__stats">
+        <button type="button" class="pkm-stat-chip" id="cafe-rank-chip" style="cursor: pointer;" title="Barista Rank — Order treats & craft brews to rank up!">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="cafe-rank-pill">REGULAR</span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="cafe-stamp-chip" style="cursor: pointer;" title="5-Stamp Barista Loyalty Card — Every 5 orders = 1 FREE Drink Voucher!">
+          <span class="pkm-stat-chip__label">STAMPS</span>
+          <span id="cafe-stamp-pill">0/5</span>
+        </button>
+        <span class="pkm-stat-chip" title="Active Stackable Café Buffs">
+          <span class="pkm-stat-chip__label">BUFFS</span>
+          <span id="cafe-buff-count">0/3</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="cafe-wallet-val">₽650</span>
+        </span>
       </div>
     </header>
 
-    <!-- 2. 2D CAFÉ FLOOR STATION NAVIGATOR & HOTKEYS -->
-    <section aria-label="2D Café Interactive Stations" class="rounded-xl border border-amber-500/25 bg-[#19110c]/90 p-3.5 shadow-lg">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-        <div class="flex items-center gap-2">
-          <span class="font-pixel text-[10px] uppercase tracking-wider text-amber-300">
-            🗺️ Walk to Café Station (2D Sync)
-          </span>
-          <span class="text-[11px] text-amber-200/60 hidden sm:inline">
-            — Click any prop to walk your character there in the 2D room
-          </span>
-        </div>
-        <div class="hidden md:flex items-center gap-1.5 font-mono text-[10px] text-amber-200/70">
-          <span>Hotkeys:</span>
-          <kbd class="rounded border border-amber-500/40 bg-black/50 px-1.5 py-0.5 text-amber-300">B</kbd><span>Brew</span>
-          <kbd class="rounded border border-amber-500/40 bg-black/50 px-1.5 py-0.5 text-amber-300">M</kbd><span>Menu</span>
-          <kbd class="rounded border border-amber-500/40 bg-black/50 px-1.5 py-0.5 text-amber-300">J</kbd><span>Jukebox</span>
-          <kbd class="rounded border border-amber-500/40 bg-black/50 px-1.5 py-0.5 text-amber-300">C</kbd><span>VIP Chat</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-        <button
-          type="button"
-          class="cafe-station-btn flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-left hover:border-amber-400 hover:bg-amber-500/20 transition"
-          data-locate="barista"
-        >
-          <span class="text-base">☕</span>
-          <div class="min-w-0">
-            <div class="font-pixel text-[9px] text-amber-200 truncate">Barista Rio</div>
-            <div class="font-mono text-[9px] text-amber-300/70 truncate">Espresso Bar</div>
-          </div>
+    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Pokémon Café Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-cafe-tab="menu" aria-selected="true">
+          <span>◈</span><span>Café Menu</span>
         </button>
-
-        <button
-          type="button"
-          class="cafe-station-btn flex items-center gap-2 rounded-lg border border-pink-500/30 bg-pink-500/10 px-2.5 py-2 text-left hover:border-pink-400 hover:bg-pink-500/20 transition"
-          data-locate="alcremie"
-        >
-          <span class="text-base">🍓</span>
-          <div class="min-w-0">
-            <div class="font-pixel text-[9px] text-pink-200 truncate">Alcremie</div>
-            <div class="font-mono text-[9px] text-pink-300/70 truncate">Sweet Mascot</div>
-          </div>
+        <button type="button" role="tab" class="pkm-tab" data-cafe-tab="brew" aria-selected="false">
+          <span>☕</span><span>Brew Lab</span>
         </button>
-
-        <button
-          type="button"
-          class="cafe-station-btn flex items-center gap-2 rounded-lg border border-orange-500/30 bg-orange-500/10 px-2.5 py-2 text-left hover:border-orange-400 hover:bg-orange-500/20 transition"
-          data-locate="roast-board"
-        >
-          <span class="text-base">🫘</span>
-          <div class="min-w-0">
-            <div class="font-pixel text-[9px] text-orange-200 truncate">Roast Lab</div>
-            <div class="font-mono text-[9px] text-orange-300/70 truncate">V60 & Copper</div>
-          </div>
+        <button type="button" role="tab" class="pkm-tab" data-cafe-tab="lounge" aria-selected="false">
+          <span>★</span><span>VIP Lounge</span>
         </button>
-
-        <button
-          type="button"
-          class="cafe-station-btn flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-2 text-left hover:border-rose-400 hover:bg-rose-500/20 transition"
-          data-locate="pastry-case"
-        >
-          <span class="text-base">🍦</span>
-          <div class="min-w-0">
-            <div class="font-pixel text-[9px] text-rose-200 truncate">Pastry Case</div>
-            <div class="font-mono text-[9px] text-rose-300/70 truncate">Castelia Cones</div>
-          </div>
+        <button type="button" role="tab" class="pkm-tab" data-cafe-tab="jukebox" aria-selected="false">
+          <span>▣</span><span>Jukebox</span>
         </button>
+      </nav>
 
-        <button
-          type="button"
-          class="cafe-station-btn flex items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-2 text-left hover:border-cyan-400 hover:bg-cyan-500/20 transition"
-          data-locate="craft-tap"
-        >
-          <span class="text-base">🍹</span>
-          <div class="min-w-0">
-            <div class="font-pixel text-[9px] text-cyan-200 truncate">Craft Tap</div>
-            <div class="font-mono text-[9px] text-cyan-300/70 truncate">Nitro & Tonic</div>
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: CAFÉ MENU, LIVE BUFFS & LOYALTY CARD ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-cafe-pane="menu" id="cafe-menu-section">
+          <!-- Live Real-Time Countdown Buffs Strip -->
+          <div class="pkm-buff-strip" id="cafe-active-buffs">
+            <span style="font-size: 0.62rem; font-weight: 900; color: #9a3412;">LIVE BUFFS (MAX 30M):</span>
+            <span id="cafe-buff-xp" class="pkm-buff-pill">XP +35%: OFF</span>
+            <span id="cafe-buff-shiny" class="pkm-buff-pill">2× SHINY: OFF</span>
+            <span id="cafe-buff-speed" class="pkm-buff-pill">SPEED: OFF</span>
           </div>
-        </button>
 
-        <button
-          type="button"
-          class="cafe-station-btn flex items-center gap-2 rounded-lg border border-purple-500/30 bg-purple-500/10 px-2.5 py-2 text-left hover:border-purple-400 hover:bg-purple-500/20 transition"
-          data-locate="vinyl-jukebox"
-        >
-          <span class="text-base">🎵</span>
-          <div class="min-w-0">
-            <div class="font-pixel text-[9px] text-purple-200 truncate">Jukebox</div>
-            <div class="font-mono text-[9px] text-purple-300/70 truncate">Lo-Fi Vinyl</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          class="cafe-station-btn flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-left hover:border-emerald-400 hover:bg-emerald-500/20 transition"
-          data-locate="vip-booth"
-        >
-          <span class="text-base">💬</span>
-          <div class="min-w-0">
-            <div class="font-pixel text-[9px] text-emerald-200 truncate">VIP Booth</div>
-            <div class="font-mono text-[9px] text-emerald-300/70 truncate">Coffee Chat</div>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- 3. INTERACTIVE "BUILD YOUR DEV BLEND" CUSTOM ESPRESSO & CONE BREWER -->
-    <section
-      id="cafe-custom-brewer"
-      aria-labelledby="brewer-heading"
-      class="rounded-2xl border-2 border-amber-500/35 bg-gradient-to-b from-[#1e130d] to-[#140d09] p-5 shadow-xl"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-3">
-        <div>
-          <span class="font-mono text-[10px] uppercase tracking-widest text-amber-400">
-            INTERACTIVE BARISTA SYNTHESIZER · 64 COMBINATIONS
-          </span>
-          <h2 id="brewer-heading" class="font-pixel text-base sm:text-lg text-amber-100 flex items-center gap-2 mt-0.5">
-            <span>⚗️</span>
-            <span>BUILD YOUR CUSTOM DEV BLEND</span>
-          </h2>
-        </div>
-        <span class="rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] text-amber-200">
-          Triggers 2D Espresso Steam & +100% Stamina
-        </span>
-      </div>
-
-      <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Left 7 Cols: 3-Step Selector -->
-        <div class="lg:col-span-7 space-y-4">
-          <!-- Step 1: Base Bean -->
-          <div>
-            <label class="block font-pixel text-[10px] uppercase tracking-wider text-amber-300 mb-2">
-              1. Select Base Bean / Stack Origin
-            </label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="brew-step-base">
-              <button
-                type="button"
-                class="brew-opt-btn is-selected flex items-center gap-2.5 rounded-xl border border-amber-400 bg-amber-500/20 p-2.5 text-left transition"
-                data-group="base"
-                data-val="Dark TypeScript Arabica"
-                data-icon="☕"
-                data-focus="98"
-                data-speed="90"
-                data-sweet="65"
-                data-note="Strict-typed dark cacao & zero runtime bugs"
-              >
-                <span class="text-xl">☕</span>
-                <div>
-                  <div class="font-mono text-xs font-bold text-amber-100">Dark TypeScript Arabica</div>
-                  <div class="font-mono text-[10px] text-amber-200/75">Strict-mode · Full-bodied</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="brew-opt-btn flex items-center gap-2.5 rounded-xl border border-amber-500/25 bg-black/30 p-2.5 text-left hover:border-amber-400/60 transition"
-                data-group="base"
-                data-val="YOLOv11 TensorRT Roast"
-                data-icon="⚡"
-                data-focus="96"
-                data-speed="100"
-                data-sweet="70"
-                data-note="1.8ms quantized extraction at 75+ FPS"
-              >
-                <span class="text-xl">⚡</span>
-                <div>
-                  <div class="font-mono text-xs font-bold text-amber-100">YOLOv11 TensorRT Roast</div>
-                  <div class="font-mono text-[10px] text-amber-200/75">Sub-2ms latency · High voltage</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="brew-opt-btn flex items-center gap-2.5 rounded-xl border border-amber-500/25 bg-black/30 p-2.5 text-left hover:border-amber-400/60 transition"
-                data-group="base"
-                data-val="Laravel 12 Velvet Blend"
-                data-icon="🫖"
-                data-focus="94"
-                data-speed="88"
-                data-sweet="82"
-                data-note="Clean-architecture floral & PostGIS spice"
-              >
-                <span class="text-xl">🫖</span>
-                <div>
-                  <div class="font-mono text-xs font-bold text-amber-100">Laravel 12 Velvet Blend</div>
-                  <div class="font-mono text-[10px] text-amber-200/75">Artisan MVC · Smooth finish</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="brew-opt-btn flex items-center gap-2.5 rounded-xl border border-amber-500/25 bg-black/30 p-2.5 text-left hover:border-amber-400/60 transition"
-                data-group="base"
-                data-val="Castelia Sweet Cream Base"
-                data-icon="🍦"
-                data-focus="92"
-                data-speed="95"
-                data-sweet="98"
-                data-note="Unova vanilla bean & chilled soft-serve swirl"
-              >
-                <span class="text-xl">🍦</span>
-                <div>
-                  <div class="font-mono text-xs font-bold text-amber-100">Castelia Sweet Cream Base</div>
-                  <div class="font-mono text-[10px] text-amber-200/75">Unova specialty · Dessert base</div>
-                </div>
-              </button>
+          <!-- 5-Stamp Barista Loyalty Card + Active Treat Lead Strip -->
+          <div class="pkm-loyalty-bar" id="cafe-loyalty-bar">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-size: 0.65rem; font-weight: 900; color: #9a3412;">LOYALTY CARD:</span>
+              <div class="pkm-loyalty-pips" id="cafe-loyalty-pips">
+                <span class="pkm-loyalty-pip">☕</span>
+                <span class="pkm-loyalty-pip">☕</span>
+                <span class="pkm-loyalty-pip">☕</span>
+                <span class="pkm-loyalty-pip">☕</span>
+                <span class="pkm-loyalty-pip">★</span>
+              </div>
+              <span id="cafe-loyalty-status" style="font-family: var(--font-mono, monospace); font-size: 0.6rem; font-weight: 800; color: #78350f;">
+                0/5 stamps to FREE Drink!
+              </span>
             </div>
+            <span id="cafe-menu-lead-tag" class="pkm-stock-pill" style="background: #fff7ed; border-color: #c2591a; color: #9a3412;">
+              TREAT LEAD: —
+            </span>
           </div>
 
-          <!-- Step 2: Extraction Method -->
-          <div>
-            <label class="block font-pixel text-[10px] uppercase tracking-wider text-amber-300 mb-2">
-              2. Select Extraction Architecture
-            </label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="brew-step-method">
-              <button
-                type="button"
-                class="brew-opt-btn is-selected flex items-center gap-2.5 rounded-xl border border-amber-400 bg-amber-500/20 p-2.5 text-left transition"
-                data-group="method"
-                data-val="9-Bar Double Ristretto"
-                data-temp="HOT · 93°C"
-              >
-                <span class="text-lg">🔥</span>
-                <div>
-                  <div class="font-mono text-xs font-bold text-amber-100">9-Bar Double Ristretto</div>
-                  <div class="font-mono text-[10px] text-amber-200/75">Concentrated crema · Zero bloat</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="brew-opt-btn flex items-center gap-2.5 rounded-xl border border-amber-500/25 bg-black/30 p-2.5 text-left hover:border-amber-400/60 transition"
-                data-group="method"
-                data-val="V60 Pour-Over Pipeline"
-                data-temp="HOT · 91°C"
-              >
-                <span class="text-lg">⏳</span>
-                <div>
-                  <div class="font-mono text-xs font-bold text-amber-100">V60 Pour-Over Pipeline</div>
-                  <div class="font-mono text-[10px] text-amber-200/75">3-stage clean filter · Crystal clear</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="brew-opt-btn flex items-center gap-2.5 rounded-xl border border-amber-500/25 bg-black/30 p-2.5 text-left hover:border-amber-400/60 transition"
-                data-group="method"
-                data-val="Nitro Edge-Cache Cold Brew"
-                data-temp="ICED · 4°C"
-              >
-                <span class="text-lg">❄️</span>
-                <div>
-                  <div class="font-mono text-xs font-bold text-amber-100">Nitro Edge-Cache Cold Brew</div>
-                  <div class="font-mono text-[10px] text-amber-200/75">Sub-millisecond cascade · Chilled</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="brew-opt-btn flex items-center gap-2.5 rounded-xl border border-amber-500/25 bg-black/30 p-2.5 text-left hover:border-amber-400/60 transition"
-                data-group="method"
-                data-val="Castelia Cone Affogato Float"
-                data-temp="FLOAT · CHILLED"
-              >
-                <span class="text-lg">🍨</span>
-                <div>
-                  <div class="font-mono text-xs font-bold text-amber-100">Castelia Cone Affogato Float</div>
-                  <div class="font-mono text-[10px] text-amber-200/75">Hot espresso over Unova soft-serve</div>
-                </div>
-              </button>
+          <!-- Quick Party Lead Strip inside Menu -->
+          <div class="pkm-win space-y-1.5" style="background: #fffbeb; padding: 7px 9px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+              <span style="font-size: 0.63rem; font-weight: 900; color: #9a3412;">
+                SELECT TREAT RECIPIENT (LEAD RECEIVES BOND, XP &amp; CONTEST STATS)
+              </span>
+              <span id="cafe-deal-banner" class="pkm-stock-pill is-owned">★ 25% OFF DAILY SPECIAL</span>
             </div>
+            <div id="cafe-menu-party-strip" class="pkm-pk-strip"></div>
           </div>
 
-          <!-- Step 3: Finishing Topping -->
-          <div>
-            <label class="block font-pixel text-[10px] uppercase tracking-wider text-amber-300 mb-2">
-              3. Select Alcremie Finishing Garnish
-            </label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="brew-step-topping">
-              <button
-                type="button"
-                class="brew-opt-btn is-selected rounded-xl border border-amber-400 bg-amber-500/20 p-2 text-left transition"
-                data-group="topping"
-                data-val="Alcremie Strawberry Whip 🍓"
-              >
-                <div class="font-mono text-xs font-bold text-amber-100">🍓 Strawberry Whip</div>
-                <div class="font-mono text-[10px] text-amber-200/70">+Sweetness & Charm</div>
-              </button>
-
-              <button
-                type="button"
-                class="brew-opt-btn rounded-xl border border-amber-500/25 bg-black/30 p-2 text-left hover:border-amber-400/60 transition"
-                data-group="topping"
-                data-val="Redis Caramel Mutex Drizzle 🍯"
-              >
-                <div class="font-mono text-xs font-bold text-amber-100">🍯 Caramel Mutex</div>
-                <div class="font-mono text-[10px] text-amber-200/70">Zero Race-Conditions</div>
-              </button>
-
-              <button
-                type="button"
-                class="brew-opt-btn rounded-xl border border-amber-500/25 bg-black/30 p-2 text-left hover:border-amber-400/60 transition"
-                data-group="topping"
-                data-val="24K Gold Leaf Amulet Flakes ✨"
-              >
-                <div class="font-mono text-xs font-bold text-amber-100">✨ 24K Gold Leaf</div>
-                <div class="font-mono text-[10px] text-amber-200/70">Executive VIP Finish</div>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right 5 Cols: Live Cup Ticket & Brew Trigger -->
-        <div class="lg:col-span-5 flex flex-col justify-between rounded-xl border-2 border-amber-400/40 bg-[#120b07] p-4 shadow-inner">
-          <div>
-            <div class="flex items-center justify-between border-b border-dashed border-amber-500/30 pb-2.5">
-              <div>
-                <span class="font-mono text-[10px] uppercase tracking-widest text-amber-400">ORDER TICKET #0349</span>
-                <h3 id="brew-preview-title" class="font-pixel text-sm text-amber-100 mt-0.5">
-                  Dark TypeScript Arabica
-                </h3>
-              </div>
-              <div
-                id="brew-preview-icon"
-                class="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15 text-2xl shadow-md"
-              >
-                ☕
-              </div>
-            </div>
-
-            <!-- Cup Details -->
-            <dl class="mt-3 space-y-1.5 font-mono text-xs">
-              <div class="flex justify-between gap-2">
-                <dt class="text-amber-200/60">Extraction:</dt>
-                <dd id="brew-preview-method" class="text-amber-100 font-semibold text-right">9-Bar Double Ristretto</dd>
-              </div>
-              <div class="flex justify-between gap-2">
-                <dt class="text-amber-200/60">Garnish:</dt>
-                <dd id="brew-preview-topping" class="text-pink-300 font-semibold text-right">Alcremie Strawberry Whip 🍓</dd>
-              </div>
-              <div class="flex justify-between gap-2">
-                <dt class="text-amber-200/60">Serving Temp:</dt>
-                <dd id="brew-preview-temp" class="text-amber-300 text-right">HOT · 93°C</dd>
-              </div>
-            </dl>
-
-            <p id="brew-preview-note" class="mt-2.5 rounded-lg border border-amber-500/20 bg-amber-950/30 px-2.5 py-1.5 font-mono text-[11px] italic text-amber-200/90">
-              "Strict-typed dark cacao & zero runtime bugs"
-            </p>
-
-            <!-- Telemetry Flavor Bars -->
-            <div class="mt-3 space-y-2">
-              <div>
-                <div class="flex justify-between font-mono text-[10px] text-amber-200/80 mb-0.5">
-                  <span>Coding Focus & Type Safety</span>
-                  <span id="brew-bar-focus-val">98%</span>
-                </div>
-                <div class="h-1.5 w-full rounded-full bg-amber-950 overflow-hidden">
-                  <div id="brew-bar-focus" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-300" style="width: 98%"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="flex justify-between font-mono text-[10px] text-amber-200/80 mb-0.5">
-                  <span>Inference Speed / Throughput</span>
-                  <span id="brew-bar-speed-val">90%</span>
-                </div>
-                <div class="h-1.5 w-full rounded-full bg-amber-950 overflow-hidden">
-                  <div id="brew-bar-speed" class="h-full bg-gradient-to-r from-orange-500 to-amber-300 transition-all duration-300" style="width: 90%"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="flex justify-between font-mono text-[10px] text-amber-200/80 mb-0.5">
-                  <span>Alcremie Sweetness Balance</span>
-                  <span id="brew-bar-sweet-val">65%</span>
-                </div>
-                <div class="h-1.5 w-full rounded-full bg-amber-950 overflow-hidden">
-                  <div id="brew-bar-sweet" class="h-full bg-gradient-to-r from-pink-500 to-rose-300 transition-all duration-300" style="width: 65%"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="mt-4 pt-3 border-t border-amber-500/20 space-y-2">
-            <button
-              type="button"
-              id="btn-brew-custom"
-              class="w-full rounded-xl border border-amber-300 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 px-4 py-2.5 font-pixel text-xs uppercase tracking-wider text-slate-950 font-bold shadow-lg hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2"
-            >
-              <span>☕</span>
-              <span>Brew & Sip Creation (+100 Energy)</span>
-            </button>
-
-            <div class="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                id="btn-copy-receipt"
-                class="flex-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 font-mono text-[11px] text-amber-200 hover:bg-amber-500/20 transition"
-              >
-                🧾 Copy Cup Receipt
-              </button>
-              <button
-                type="button"
-                id="btn-surprise-blend"
-                class="rounded-lg border border-pink-500/30 bg-pink-500/10 px-3 py-1.5 font-mono text-[11px] text-pink-200 hover:bg-pink-500/20 transition"
-              >
-                🎲 Barista's Choice
-              </button>
-            </div>
-
-            <div
-              id="cafe-brew-toast"
-              class="hidden rounded-lg border border-emerald-400/40 bg-emerald-950/80 px-3 py-2 font-mono text-[11px] text-emerald-200 text-center"
-              role="status"
-            ></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. ARTISANAL CAFÉ & NIGHT BAR MENU GRID -->
-    <section id="cafe-menu-grid" aria-labelledby="menu-heading" class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-amber-500/25 pb-3">
-        <div>
-          <span class="font-mono text-[10px] uppercase tracking-widest text-amber-400">
-            CRAFTED FOR ENGINEERS & TRAINERS · COMPLIMENTARY HOUSE REFILLS
-          </span>
-          <h2 id="menu-heading" class="font-pixel text-base sm:text-lg text-amber-100 flex items-center gap-2 mt-0.5">
-            <span>📋</span>
-            <span>SIGNATURE ROASTS, CASTELIA CONES & ELIXIRS</span>
-          </h2>
-        </div>
-
-        <!-- Category Filter Tabs -->
-        <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter Café Menu">
-          <button
-            type="button"
-            class="cafe-filter-tab is-active rounded-lg border border-amber-400 bg-amber-500/25 px-3 py-1.5 font-mono text-xs font-semibold text-amber-100 transition"
-            data-filter="all"
-          >
-            All (8)
-          </button>
-          <button
-            type="button"
-            class="cafe-filter-tab rounded-lg border border-amber-500/30 bg-black/30 px-3 py-1.5 font-mono text-xs text-amber-200/80 hover:border-amber-400/50 transition"
-            data-filter="espresso"
-          >
-            ☕ Roasts (3)
-          </button>
-          <button
-            type="button"
-            class="cafe-filter-tab rounded-lg border border-pink-500/30 bg-black/30 px-3 py-1.5 font-mono text-xs text-pink-200/80 hover:border-pink-400/50 transition"
-            data-filter="pastry"
-          >
-            🍦 Sweets (3)
-          </button>
-          <button
-            type="button"
-            class="cafe-filter-tab rounded-lg border border-cyan-500/30 bg-black/30 px-3 py-1.5 font-mono text-xs text-cyan-200/80 hover:border-cyan-400/50 transition"
-            data-filter="elixir"
-          >
-            🍹 Night Bar (2)
-          </button>
-        </div>
-      </div>
-
-      <!-- Menu Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {cafeMenu.map((item) => (
-          <article
-            class="cafe-menu-card group relative flex flex-col justify-between rounded-xl border border-amber-500/25 bg-[#1a110b]/90 p-4 shadow-md hover:border-amber-400/60 transition-all"
-            data-category={item.category}
-            data-item-id={item.id}
-          >
-            <div>
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-amber-500/10 text-2xl group-hover:scale-105 transition-transform">
-                    {item.icon}
+          <!-- Scrollable DS Café Menu List -->
+          <div class="pkm-shop-list" id="cafe-menu-list">
+            {CAFE_MENU.map((item) => (
+              <article class="pkm-shop-row cafe-menu-row" data-menu-id={item.id}>
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style="background: #fff7ed;">
+                    <canvas width="26" height="26" data-item-icon={item.iconKey}></canvas>
                   </div>
-                  <div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="rounded bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-amber-300">
-                        {item.categoryLabel}
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-shop-row__name">{item.name}</span>
+                      <span class="pkm-stock-pill" style="background:#fef3c7;border-color:#d97706;color:#92400e;">
+                        {item.tag}
                       </span>
-                      <span class="font-mono text-[10px] text-amber-200/60">{item.calories}</span>
+                      <span class="pkm-stock-pill is-owned cafe-deal-tag" data-deal-tag={item.id} hidden>
+                        ★ 25% OFF
+                      </span>
                     </div>
-                    <h3 class="font-pixel text-xs sm:text-sm text-amber-100 mt-1">{item.name}</h3>
+                    <p class="pkm-shop-row__desc">{item.desc}</p>
                   </div>
                 </div>
-                <span class="shrink-0 rounded-lg border border-amber-400/40 bg-black/50 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">
-                  {item.price}
-                </span>
-              </div>
 
-              <p class="mt-3 text-xs text-amber-100/80 leading-relaxed">{item.description}</p>
+                <div class="pkm-shop-row__actions">
+                  <button
+                    type="button"
+                    class="pkm-btn pkm-btn--sm pkm-btn--green cafe-voucher-btn"
+                    data-voucher-id={item.id}
+                    data-order-name={item.name}
+                    data-needs-party={item.needsParty ? '1' : '0'}
+                    hidden
+                  >
+                    ★ FREE
+                  </button>
+                  <button
+                    type="button"
+                    class="pkm-btn pkm-btn--sm pkm-btn--gold cafe-order-btn"
+                    data-order-id={item.id}
+                    data-base-price={item.price}
+                    data-order-name={item.name}
+                    data-needs-party={item.needsParty ? '1' : '0'}
+                  >
+                    ₽{item.price}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
-              <!-- Tasting Notes Pills -->
-              <div class="mt-3 flex flex-wrap items-center gap-1.5">
-                {item.tastingNotes.map((note) => (
-                  <span class="rounded-full border border-amber-500/25 bg-black/40 px-2.5 py-0.5 font-mono text-[10px] text-amber-200/90">
-                    ✦ {note}
-                  </span>
-                ))}
-              </div>
+        <!-- ─────────── TAB 2: ARTISAN POUR-OVER BREW LAB MINI-GAME ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-cafe-pane="brew" id="cafe-brew-section" hidden>
+          <!-- Recipe Selector -->
+          <div class="pkm-win space-y-2" style="background: #fff7ed;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
+              <span style="font-size: 0.7rem; font-weight: 900; color: #9a3412;">
+                1. CHOOSE POUR-OVER RECIPE (USE GARDEN BERRIES OR FREE DAILY BREW!)
+              </span>
+              <span id="cafe-brew-daily-pill" class="pkm-stock-pill is-owned">FREE BREWS: 5/5 TODAY</span>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-amber-500/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-              <div class="min-w-0">
-                <div class="font-mono text-[10px] text-emerald-300 font-semibold truncate">
-                  ⚡ Buff: {item.buff}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px;" id="cafe-brew-recipes">
+              <button type="button" class="pkm-shop-row cafe-recipe-btn is-selected" data-recipe="house-pourover" style="cursor:pointer;text-align:left;padding:6px 8px;">
+                <div class="pkm-shop-row__left" style="gap:7px;">
+                  <div class="pkm-item-icon-box" style="width:30px;height:30px;background:#fef3c7;">
+                    <canvas width="22" height="22" data-item-icon="moomoo_latte"></canvas>
+                  </div>
+                  <div style="min-width:0;">
+                    <div style="font-size:0.68rem;font-weight:900;color:#291407;">House Pour-Over</div>
+                    <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#15803d;font-weight:800;">FREE (5×/DAY)</div>
+                    <div style="font-size:0.58rem;color:#475569;">Speed + Bond + ₽ Tip</div>
+                  </div>
                 </div>
-                <div class="font-mono text-[10px] text-amber-200/60 truncate" title={item.devPairing}>
-                  🔗 {item.devPairing}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                class="cafe-order-btn shrink-0 rounded-lg border border-amber-400/50 bg-amber-500/20 px-3 py-1.5 font-pixel text-[10px] uppercase tracking-wider text-amber-100 hover:bg-amber-500 hover:text-slate-950 transition"
-                data-order-name={item.name}
-                data-order-icon={item.icon}
-                data-order-prop={item.propTarget}
-              >
-                {item.icon} Order & Sip
               </button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
 
-    <!-- 5. WURLITZER LO-FI VINYL JUKEBOX & AMBIANCE CONTROLLER -->
-    <section
-      id="cafe-jukebox-section"
-      aria-labelledby="jukebox-heading"
-      class="rounded-2xl border-2 border-purple-500/35 bg-gradient-to-br from-[#1b1124] via-[#150f1d] to-[#120b18] p-5 shadow-xl"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-500/25 pb-3">
-        <div>
-          <span class="font-mono text-[10px] uppercase tracking-widest text-purple-300">
-            ANALOG SYNTHWAVE & ACOUSTIC LOUNGE · 33⅓ RPM TURNTABLE
-          </span>
-          <h2 id="jukebox-heading" class="font-pixel text-base sm:text-lg text-purple-100 flex items-center gap-2 mt-0.5">
-            <span>🎵</span>
-            <span>LO-FI VINYL JUKEBOX & CODING SOUNDSCAPE</span>
-          </h2>
-        </div>
+              <button type="button" class="pkm-shop-row cafe-recipe-btn" data-recipe="oran-tonic" style="cursor:pointer;text-align:left;padding:6px 8px;">
+                <div class="pkm-shop-row__left" style="gap:7px;">
+                  <div class="pkm-item-icon-box" style="width:30px;height:30px;background:#dbeafe;">
+                    <canvas width="22" height="22" data-item-icon="oran_berry"></canvas>
+                  </div>
+                  <div style="min-width:0;">
+                    <div style="font-size:0.68rem;font-weight:900;color:#291407;">Oran Berry Tonic</div>
+                    <div id="brew-stock-oran" style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#1d4ed8;font-weight:800;">1× ORAN (BAG: 0)</div>
+                    <div style="font-size:0.58rem;color:#475569;">Heal +30 Bond +10m XP</div>
+                  </div>
+                </div>
+              </button>
 
-        <button
-          type="button"
-          id="btn-locate-jukebox"
-          class="rounded-lg border border-purple-400/40 bg-purple-500/15 px-3 py-1.5 font-mono text-xs text-purple-200 hover:bg-purple-500/30 transition"
-        >
-          🚶 Walk to Jukebox in 2D
-        </button>
-      </div>
-
-      <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <!-- Spinning Vinyl Disc Visual (4 Cols) -->
-        <div class="lg:col-span-4 flex flex-col items-center justify-center rounded-xl border border-purple-500/30 bg-black/40 p-4">
-          <div
-            id="cafe-vinyl-disc"
-            class="cafe-vinyl-disc relative flex h-32 w-32 items-center justify-center rounded-full border-4 border-purple-400/40 bg-gradient-to-tr from-slate-950 via-slate-800 to-slate-950 shadow-2xl is-spinning"
-          >
-            <div class="absolute inset-3 rounded-full border border-slate-600/40"></div>
-            <div class="absolute inset-6 rounded-full border border-slate-500/30"></div>
-            <div
-              id="cafe-vinyl-label"
-              class="flex h-12 w-12 items-center justify-center rounded-full border-2 border-amber-300 bg-gradient-to-br from-amber-500 to-pink-500 text-lg shadow-inner"
-            >
-              🎵
+              <button type="button" class="pkm-shop-row cafe-recipe-btn" data-recipe="sitrus-starlight" style="cursor:pointer;text-align:left;padding:6px 8px;">
+                <div class="pkm-shop-row__left" style="gap:7px;">
+                  <div class="pkm-item-icon-box" style="width:30px;height:30px;background:#fef9c3;">
+                    <canvas width="22" height="22" data-item-icon="sitrus_berry"></canvas>
+                  </div>
+                  <div style="min-width:0;">
+                    <div style="font-size:0.68rem;font-weight:900;color:#291407;">Sitrus Starlight</div>
+                    <div id="brew-stock-sitrus" style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#b45309;font-weight:800;">1× SITRUS (BAG: 0)</div>
+                    <div style="font-size:0.58rem;color:#475569;">+15m 2× Shiny &amp; Bond</div>
+                  </div>
+                </div>
+              </button>
             </div>
           </div>
 
-          <div class="mt-3 text-center">
-            <div id="jukebox-now-playing" class="font-pixel text-xs text-purple-200">
-              Track 01 · Castelia Morning Acoustic
+          <!-- Interactive 3-Stage Pour-Over Extraction Bar -->
+          <div class="pkm-win space-y-2.5">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: 900; color: #291407;" id="brew-stage-title">
+                  2. ARTISAN POUR-OVER EXTRACTION · 3 STAGES
+                </div>
+                <div style="font-family: var(--font-mono, monospace); font-size: 0.6rem; color: #78350f;" id="brew-recipe-brief">
+                  Stop inside the GREEN Golden Extraction center during Bloom → Pour → Swirl!
+                </div>
+              </div>
+              <div class="pkm-spar-pips" id="brew-stage-pips">
+                <span class="pkm-spar-pip" data-brew-pip="0">1. BLOOM</span>
+                <span class="pkm-spar-pip" data-brew-pip="1">2. POUR</span>
+                <span class="pkm-spar-pip" data-brew-pip="2">3. SWIRL</span>
+              </div>
             </div>
-            <div id="jukebox-now-sub" class="font-mono text-[10px] text-purple-300/75 mt-0.5">
-              112 BPM · Warm Chiptune & Espresso Steam
+
+            <div class="pkm-brew-track" aria-label="Pour-Over Extraction Meter">
+              <div class="pkm-brew-cursor" id="cafe-brew-cursor" style="left: 50%;"></div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+              <span id="brew-live-feedback" style="font-family: var(--font-mono, monospace); font-size: 0.64rem; font-weight: 800; color: #9a3412;">
+                Ready at the Copper Roast Lab!
+              </span>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" id="btn-cafe-brew-start" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                  ▶ START BREW
+                </button>
+                <button type="button" id="btn-cafe-brew-stop" class="pkm-btn pkm-btn--sm pkm-btn--green" disabled>
+                  ⏹ STOP POUR!
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Live 16-Bar Pixel Spectrum Visualizer -->
-          <div class="mt-3 w-full rounded-lg border border-purple-500/35 bg-[#070b18] p-2">
-            <div class="mb-1 flex items-center justify-between font-mono text-[9px] text-purple-300/80">
-              <span>16-BAR SPECTRUM</span>
-              <button
-                type="button"
-                id="btn-cafe-open-jukebox"
-                class="rounded bg-purple-600/30 px-1.5 py-0.5 text-[9px] text-purple-200 hover:bg-purple-600/50"
-              >
-                🎹 Mini Player
+          <!-- Barista Career Card -->
+          <div class="pkm-win" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #fffbeb;">
+            <div>
+              <div style="font-size: 0.68rem; font-weight: 900; color: #9a3412;" id="cafe-career-title">
+                BARISTA CAREER · CAFÉ REGULAR
+              </div>
+              <div style="font-family: var(--font-mono, monospace); font-size: 0.6rem; color: #78350f;" id="cafe-career-stats">
+                Orders Served: 0 · Pour-Overs Crafted: 0 · Need Berries? Visit /garden!
+              </div>
+            </div>
+            <a href="/garden" class="pkm-btn pkm-btn--sm pkm-btn--green">🌿 Harvest Berries</a>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: VIP PARTNER LOUNGE & FRIENDSHIP EVO TRACKER ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-cafe-pane="lounge" id="cafe-lounge-section" hidden>
+          <!-- Dual Daily Free Services: Alcremie Sweet Treat + VIP Booth Cozy Rest -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 7px;">
+            <div class="pkm-win" style="display: flex; flex-direction: column; justify-content: space-between; gap: 8px; background: #fff1f2;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div class="pkm-item-icon-box" style="background: #ffe4e6;">
+                  <canvas width="26" height="26" data-item-icon="alcremie_parfait"></canvas>
+                </div>
+                <div>
+                  <div style="font-size: 0.7rem; font-weight: 900; color: #9f1239;">
+                    ALCREMIE DAILY TREAT
+                  </div>
+                  <div style="font-family: var(--font-mono, monospace); font-size: 0.59rem; color: #881337;">
+                    Free 1×/day · Full Heal &amp; Lead Bond +15!
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="btn-cafe-alcremie-treat" class="pkm-btn pkm-btn--sm pkm-btn--red" style="width: 100%;">
+                ▶ CLAIM FREE TREAT
               </button>
+            </div>
+
+            <div class="pkm-win" style="display: flex; flex-direction: column; justify-content: space-between; gap: 8px; background: #fffbeb;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div class="pkm-item-icon-box" style="background: #fef3c7;">
+                  <canvas width="26" height="26" data-item-icon="honey_tea"></canvas>
+                </div>
+                <div>
+                  <div style="font-size: 0.7rem; font-weight: 900; color: #9a3412;">
+                    VIP BOOTH COZY REST
+                  </div>
+                  <div style="font-family: var(--font-mono, monospace); font-size: 0.59rem; color: #78350f;">
+                    Free 1×/day · +10 Bond to ENTIRE Party!
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="btn-cafe-vip-rest" class="pkm-btn pkm-btn--sm pkm-btn--gold" style="width: 100%;">
+                ▶ RELAX AT VIP BOOTH
+              </button>
+            </div>
+          </div>
+
+          <!-- Party Friendship & Dynamic 6-Species Evolution Tracker -->
+          <div class="pkm-win space-y-2">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.65rem; font-weight: 900; color: #9a3412;">
+                PARTY FRIENDSHIP &amp; EVO MONITOR · CLICK TO SET AS TREAT LEAD
+              </span>
+              <span id="cafe-soothe-tag" class="pkm-stock-pill">SOOTHE BELL: OFF</span>
+            </div>
+            <div id="cafe-party-bond-list" class="space-y-1.5" style="max-height: 270px; overflow-y: auto; padding-right: 3px;"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: LO-FI VINYL JUKEBOX & LIVE SPECTRUM ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-cafe-pane="jukebox" id="cafe-jukebox-section" hidden>
+          <!-- Live Web Audio 16-Bar Pixel Spectrum Deck -->
+          <div class="pkm-cafe-spectrum-box">
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 0.62rem; font-weight: 900; color: #fde047; letter-spacing: 0.04em;" id="cafe-jb-status">
+                ● 33⅓ RPM TURNTABLE · PAUSED
+              </div>
+              <div style="font-size: 0.78rem; font-weight: 900; color: #fffbeb; margin-top: 2px;" id="cafe-jb-now-title">
+                Littleroot Breeze (Day Theme)
+              </div>
+              <div style="font-family: var(--font-mono, monospace); font-size: 0.59rem; color: #fed7aa;" id="cafe-jb-now-sub">
+                104 BPM · Click any record or Play below
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px;">
+                <button type="button" id="btn-cafe-bgm-toggle" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                  ▶ PLAY BGM
+                </button>
+                <button type="button" id="cafe-open-jukebox" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                  ▣ FULL MODAL
+                </button>
+              </div>
             </div>
             <canvas
               id="cafe-spectrum-canvas"
-              width="256"
+              class="pkm-cafe-spectrum-canvas"
+              width="240"
               height="44"
-              class="h-11 w-full block"
-              style="image-rendering: pixelated;"
+              aria-label="Live 8-Bit Audio Spectrum Visualizer"
             ></canvas>
           </div>
-        </div>
 
-        <!-- Tracklist Selector (8 Cols) -->
-        <div class="lg:col-span-8 space-y-2.5">
-          <button
-            type="button"
-            class="cafe-track-btn is-active w-full flex items-center justify-between gap-3 rounded-xl border border-purple-400 bg-purple-500/20 p-3 text-left transition"
-            data-track-title="Track 01 · Castelia Morning Acoustic"
-            data-track-sub="112 BPM · Sunny Town Square Guitar & Pour-Over Drip"
-            data-track-mood="day"
-            data-track-icon="☀️"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 border border-amber-400/40 text-base">
-                ☀️
-              </span>
-              <div class="min-w-0">
-                <div class="font-pixel text-xs text-purple-100 truncate">Track 01 · Castelia Morning Acoustic</div>
-                <div class="font-mono text-[10px] text-purple-200/75 truncate">
-                  Sunny Town Square Guitar · Ideal for Frontend Architecture & UI Polish
+          <!-- Official 6-Track Vinyl Rack (Synced with sfx.ts BGM_TRACKS) -->
+          <div class="pkm-vinyl-grid" id="cafe-vinyl-grid">
+            {BGM_TRACKS.map((rec) => (
+              <button
+                type="button"
+                class="pkm-vinyl-card cafe-vinyl-btn"
+                data-vinyl-track={rec.id}
+                data-vinyl-title={rec.title}
+              >
+                <canvas width="28" height="28" data-item-icon="vinyl_disc" style="width:28px;height:28px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+                <div style="min-width: 0; flex: 1; text-align: left;">
+                  <div style="font-size: 0.69rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    {rec.icon} {rec.title}
+                  </div>
+                  <div style="font-family: var(--font-sans, sans-serif); font-size: 0.61rem; color: #4b5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    {rec.sub}
+                  </div>
                 </div>
-              </div>
-            </div>
-            <span class="shrink-0 rounded bg-purple-400/20 px-2 py-0.5 font-mono text-[10px] text-purple-200">
-              SPINNING
-            </span>
-          </button>
-
-          <button
-            type="button"
-            class="cafe-track-btn w-full flex items-center justify-between gap-3 rounded-xl border border-purple-500/25 bg-black/30 p-3 text-left hover:border-purple-400/60 transition"
-            data-track-title="Track 02 · Golden Sunset Lo-Fi Beats"
-            data-track-sub="88 BPM · Warm Rhodes Piano & Vinyl Crackle"
-            data-track-mood="sunset"
-            data-track-icon="🌇"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-500/20 border border-orange-400/40 text-base">
-                🌇
-              </span>
-              <div class="min-w-0">
-                <div class="font-pixel text-xs text-purple-100 truncate">Track 02 · Golden Sunset Lo-Fi Beats</div>
-                <div class="font-mono text-[10px] text-purple-200/75 truncate">
-                  Warm Rhodes Chords · Ideal for Code Reviews & System Documentation
-                </div>
-              </div>
-            </div>
-            <span class="shrink-0 rounded bg-black/40 px-2 py-0.5 font-mono text-[10px] text-purple-300/70">
-              PLAY ▶
-            </span>
-          </button>
-
-          <button
-            type="button"
-            class="cafe-track-btn w-full flex items-center justify-between gap-3 rounded-xl border border-purple-500/25 bg-black/30 p-3 text-left hover:border-purple-400/60 transition"
-            data-track-title="Track 03 · Lumiose Midnight Blue Note Jazz"
-            data-track-sub="76 BPM · Late-Night Upright Bass & Rain on Cafe Glass"
-            data-track-mood="night"
-            data-track-icon="🌙"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-base">
-                🌙
-              </span>
-              <div class="min-w-0">
-                <div class="font-pixel text-xs text-purple-100 truncate">Track 03 · Lumiose Midnight Blue Note Jazz</div>
-                <div class="font-mono text-[10px] text-purple-200/75 truncate">
-                  Deep Nocturne Synth · Ideal for Deep-Focus Debugging & AI Training
-                </div>
-              </div>
-            </div>
-            <span class="shrink-0 rounded bg-black/40 px-2 py-0.5 font-mono text-[10px] text-purple-300/70">
-              PLAY ▶
-            </span>
-          </button>
-
-          <button
-            type="button"
-            class="cafe-track-btn w-full flex items-center justify-between gap-3 rounded-xl border border-purple-500/25 bg-black/30 p-3 text-left hover:border-purple-400/60 transition"
-            data-track-title="Track 04 · Hall of Legends (Epic Legendary)"
-            data-track-sub="124 BPM · D-Minor Heroic Square Lead & Brass Fanfare"
-            data-track-mood="legends"
-            data-track-icon="⚔️"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-500/20 border border-rose-400/40 text-base">
-                ⚔️
-              </span>
-              <div class="min-w-0">
-                <div class="font-pixel text-xs text-purple-100 truncate">Track 04 · Hall of Legends (Epic Legendary)</div>
-                <div class="font-mono text-[10px] text-purple-200/75 truncate">
-                  Heroic Battle Fanfare · Ideal for High-Stakes Architecture Sprints
-                </div>
-              </div>
-            </div>
-            <span class="shrink-0 rounded bg-black/40 px-2 py-0.5 font-mono text-[10px] text-purple-300/70">
-              PLAY ▶
-            </span>
-          </button>
-
-          <button
-            type="button"
-            class="cafe-track-btn w-full flex items-center justify-between gap-3 rounded-xl border border-purple-500/25 bg-black/30 p-3 text-left hover:border-purple-400/60 transition"
-            data-track-title="Track 05 · Digi-Sanctuary Cyber Pulse"
-            data-track-sub="128 BPM · Digital Synth Arpeggio 16-Bit"
-            data-track-mood="cyber"
-            data-track-icon="🌐"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-base">
-                🌐
-              </span>
-              <div class="min-w-0">
-                <div class="font-pixel text-xs text-purple-100 truncate">Track 05 · Digi-Sanctuary Cyber Pulse</div>
-                <div class="font-mono text-[10px] text-purple-200/75 truncate">
-                  Fast Synthwave Arpeggios · Ideal for Cloud Pipelines & Systems Coding
-                </div>
-              </div>
-            </div>
-            <span class="shrink-0 rounded bg-black/40 px-2 py-0.5 font-mono text-[10px] text-purple-300/70">
-              PLAY ▶
-            </span>
-          </button>
-
-          <button
-            type="button"
-            class="cafe-track-btn w-full flex items-center justify-between gap-3 rounded-xl border border-purple-500/25 bg-black/30 p-3 text-left hover:border-purple-400/60 transition"
-            data-track-title="Track 06 · Lo-Fi Café Beats (Chill Study)"
-            data-track-sub="78 BPM · Mellow Maj9 Rhodes Groove"
-            data-track-mood="lofi"
-            data-track-icon="☕"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-base">
-                ☕
-              </span>
-              <div class="min-w-0">
-                <div class="font-pixel text-xs text-purple-100 truncate">Track 06 · Lo-Fi Café Beats (Chill Study)</div>
-                <div class="font-mono text-[10px] text-purple-200/75 truncate">
-                  Relaxed Jazz Chords · Ideal for Reading Thesis & Deep Research
-                </div>
-              </div>
-            </div>
-            <span class="shrink-0 rounded bg-black/40 px-2 py-0.5 font-mono text-[10px] text-purple-300/70">
-              PLAY ▶
-            </span>
-          </button>
-        </div>
+              </button>
+            ))}
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
 
-    <!-- 6. VIP COFFEE CHAT & PAIRING BOOTH -->
-    <section
-      id="cafe-vip-lounge"
-      aria-labelledby="vip-heading"
-      class="rounded-2xl border-2 border-emerald-500/35 bg-gradient-to-br from-[#0d1f18] via-[#0b1713] to-[#08110e] p-5 shadow-xl"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/25 pb-3">
-        <div>
-          <span class="font-mono text-[10px] uppercase tracking-widest text-emerald-400">
-            RESERVED LEATHER BOOTH · DIRECT ENGINEER CONNECTION
-          </span>
-          <h2 id="vip-heading" class="font-pixel text-base sm:text-lg text-emerald-100 flex items-center gap-2 mt-0.5">
-            <span>💬</span>
-            <span>VIP COFFEE CHAT & PAIR-PROGRAMMING LOUNGE</span>
-          </h2>
-        </div>
-
-        <span class="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-          ● Open to Full-Time & Freelance Roles
-        </span>
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--amber" role="status" aria-live="polite">
+      <canvas width="24" height="24" data-item-icon="castelia_cone" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+      <div id="cafe-dialog-text">
+        <strong>Barista Rio &amp; Alcremie:</strong> Welcome to the Pokémon Café! Stack buffs up to 30m, collect 5 Loyalty Stamps for a FREE drink, craft Garden Berry pour-overs, or spin 8-bit Lo-Fi Vinyl!
       </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
 
-      <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 space-y-3">
-          <p class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
-            Enjoyed your virtual espresso? Pull up a seat at the VIP Booth across from <strong class="text-white">{profile.person.name}</strong> (B.Comp.Sc. / Informatics Graduate at <strong class="text-emerald-300">ITENAS Bandung, GPA 3.49 / 4.00</strong>). Select a conversation topic below to generate a ready-to-send Coffee Chat invitation:
-          </p>
-
-          <!-- Topic Selector Buttons -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="vip-topic-selector">
-            <button
-              type="button"
-              class="vip-chat-topic is-selected rounded-xl border border-emerald-400 bg-emerald-500/20 p-2.5 text-left transition"
-              data-subject="Coffee Chat: Full-Stack / Backend Engineering Role"
-              data-body="Hi Zulfan, I just visited your Poké-Café & Bar portfolio! I'd love to schedule a quick 15-minute coffee chat to discuss a Full-Stack / Software Engineering opportunity with our team."
-            >
-              <div class="font-pixel text-[10px] text-emerald-200">🚀 Full-Stack / Backend Role</div>
-              <div class="font-mono text-[10px] text-emerald-300/75 mt-0.5">Laravel 12, TypeScript, Distributed APIs</div>
-            </button>
-
-            <button
-              type="button"
-              class="vip-chat-topic rounded-xl border border-emerald-500/25 bg-black/30 p-2.5 text-left hover:border-emerald-400/60 transition"
-              data-subject="Coffee Chat: AI / Computer Vision Engineering"
-              data-body="Hi Zulfan, I explored your AeroScan YOLOv11 + TensorRT work and stopped by the Poké-Café! Would love to connect for a coffee chat regarding AI / Computer Vision engineering."
-            >
-              <div class="font-pixel text-[10px] text-emerald-200">🔬 Edge AI & Computer Vision</div>
-              <div class="font-mono text-[10px] text-emerald-300/75 mt-0.5">YOLOv11, TensorRT, PyTorch, Robotics</div>
-            </button>
-
-            <button
-              type="button"
-              class="vip-chat-topic rounded-xl border border-emerald-500/25 bg-black/30 p-2.5 text-left hover:border-emerald-400/60 transition"
-              data-subject="Project Collaboration & Architecture Inquiry"
-              data-body="Hi Zulfan, I'm reaching out from your Poké-Café VIP Booth! We have an upcoming web/AI project and would love to discuss scope, architecture, and availability over a virtual coffee."
-            >
-              <div class="font-pixel text-[10px] text-emerald-200">🛠️ Freelance & Custom Build</div>
-              <div class="font-mono text-[10px] text-emerald-300/75 mt-0.5">Custom Web Platform or AI Prototype</div>
-            </button>
-
-            <button
-              type="button"
-              class="vip-chat-topic rounded-xl border border-emerald-500/25 bg-black/30 p-2.5 text-left hover:border-emerald-400/60 transition"
-              data-subject="Fellow Developer Virtual Espresso Chat ☕"
-              data-body="Hey Zulfan! Loved the interactive 2D Poké-Café & Developer Roastery Bar. Would be awesome to connect and chat about game engines, Astro, and software engineering!"
-            >
-              <div class="font-pixel text-[10px] text-emerald-200">☕ Casual Dev Networking</div>
-              <div class="font-mono text-[10px] text-emerald-300/75 mt-0.5">2D Web Engines, Open Source & Tech</div>
-            </button>
-          </div>
-
-          <!-- Preview Box -->
-          <div class="rounded-xl border border-emerald-500/30 bg-black/40 p-3 font-mono text-xs text-emerald-100/90">
-            <div class="text-[10px] uppercase tracking-wider text-emerald-400 mb-1">
-              ✉️ Prepared Invitation Note:
-            </div>
-            <p id="vip-message-preview" class="italic text-emerald-100/90">
-              "Hi Zulfan, I just visited your Poké-Café & Bar portfolio! I'd love to schedule a quick 15-minute coffee chat to discuss a Full-Stack / Software Engineering opportunity with our team."
-            </p>
-          </div>
-        </div>
-
-        <!-- Right 5 Cols: Direct Contact & Credentials Card -->
-        <div class="lg:col-span-5 flex flex-col justify-between rounded-xl border border-emerald-400/35 bg-black/45 p-4">
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-3">
-              <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-500/20 text-xl">
-                👨‍💻
-              </div>
-              <div>
-                <h3 class="font-pixel text-xs text-emerald-100">{profile.person.name}</h3>
-                <p class="font-mono text-[11px] text-emerald-300/80">
-                  Software & AI Engineer · Bandung, Indonesia
-                </p>
-              </div>
-            </div>
-
-            <ul class="space-y-1.5 pt-2 border-t border-emerald-500/20 font-mono text-[11px] text-emerald-100/85">
-              <li>🎓 <strong>Education:</strong> B.Comp.Sc. ITENAS (GPA 3.49 / 4.00)</li>
-              <li>🏅 <strong>Track Record:</strong> 6x Lab Assistant & IDEA FEST 3 Medalist</li>
-              <li>🛡️ <strong>Certification:</strong> Huawei HCIA-Security V4.0</li>
-              <li>📬 <strong>Direct Email:</strong> {profile.person.email}</li>
-            </ul>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-emerald-500/20 space-y-2">
-            <a
-              id="vip-mailto-link"
-              href={`mailto:${profile.person.email}?subject=${encodeURIComponent('Coffee Chat: Full-Stack / Backend Engineering Role')}&body=${encodeURIComponent("Hi Zulfan, I just visited your Poké-Café & Bar portfolio! I'd love to schedule a quick 15-minute coffee chat to discuss a Full-Stack / Software Engineering opportunity with our team.")}`}
-              class="w-full rounded-xl border border-emerald-300 bg-emerald-500 px-4 py-2.5 font-pixel text-xs uppercase tracking-wider text-slate-950 font-bold shadow-lg hover:brightness-110 transition flex items-center justify-center gap-2"
-            >
-              <span>✉️</span>
-              <span>Send Coffee Chat Invite</span>
-            </a>
-
-            <div class="grid grid-cols-2 gap-2">
-              <a
-                href={linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-mono text-[11px] text-emerald-200 hover:bg-emerald-500/25 text-center transition"
-              >
-                💼 LinkedIn
-              </a>
-              <a
-                href="/cv/CV_Zulfan.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 font-mono text-[11px] text-amber-200 hover:bg-amber-500/25 text-center transition"
-              >
-                📄 Official CV
-              </a>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <a
-                href="/mart"
-                class="rounded-lg border border-slate-600/50 bg-slate-800/50 px-3 py-1.5 font-mono text-[10px] text-slate-200 hover:border-amber-400/50 text-center transition"
-              >
-                🏪 Visit Poké Mart
-              </a>
-              <a
-                href="/"
-                class="rounded-lg border border-slate-600/50 bg-slate-800/50 px-3 py-1.5 font-mono text-[10px] text-slate-200 hover:border-amber-400/50 text-center transition"
-              >
-                🚪 Exit to Town Square
-              </a>
-            </div>
-          </div>
-        </div>
+    <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
+    <footer class="pkm-footer-nav">
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="barista">Rio</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="alcremie">Alcremie</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="vinyl-jukebox">Jukebox</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="pastry-case">Pastry</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="roast-board">Roast</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="craft-tap">Tap</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="chalkboard-menu">Board</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="vip-booth">VIP</button>
       </div>
-    </section>
-  </article>
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/garden" class="pkm-btn pkm-btn--sm pkm-btn--gold">Garden</a>
+        <a href="/lab" class="pkm-btn pkm-btn--sm pkm-btn--blue">Lab</a>
+        <a href="/contest" class="pkm-btn pkm-btn--sm pkm-btn--red">Contest</a>
+      </div>
+    </footer>
+  </div>
 </TownLayout>
 
-<style>
-  .cafe-stamp-slot {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.65rem;
-    height: 1.65rem;
-    border-radius: 0.5rem;
-    border: 1px dashed rgba(251, 191, 36, 0.45);
-    background: rgba(0, 0, 0, 0.35);
-    font-size: 0.8rem;
-    color: rgba(251, 191, 36, 0.55);
-    transition: all 0.25s ease;
-  }
-  .cafe-stamp-slot.is-filled {
-    border-style: solid;
-    border-color: rgba(251, 191, 36, 0.9);
-    background: rgba(245, 158, 11, 0.25);
-    color: #fde68a;
-    transform: scale(1.05);
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
-  }
-  @keyframes vinylSpin {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  .cafe-vinyl-disc.is-spinning {
-    animation: vinylSpin 7s linear infinite;
-  }
-</style>
-
 <script>
-  import { renderPixelSpectrum, sfx } from '../game/sfx';
+  import { gameStore, type GameState } from '../game/store';
+  import { EVOLUTION_RULES } from '../game/pokemonRpgData';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { BGM_TRACKS, renderPixelSpectrum, sfx, type BgmTheme } from '../game/sfx';
 
-  function initCafePage() {
-    const STORAGE_KEY = 'town:cafe-loyalty-stamps';
-    let stamps = 1;
+  type CafeTabId = 'menu' | 'brew' | 'lounge' | 'jukebox';
+  type BrewRecipeId = 'house-pourover' | 'oran-tonic' | 'sitrus-starlight';
+
+  const MENU_IDS = [
+    'castelia-cone',
+    'moomoo-latte',
+    'starlight-espresso',
+    'honey-tea',
+    'alcremie-parfait',
+    'camp-curry',
+  ];
+
+  const MAX_FREE_BREWS_PER_DAY = 5;
+
+  function escHtml(raw: string): string {
+    return String(raw)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getTodayKey(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function getDailySpecialId(today = getTodayKey()): string {
+    let hash = 0;
+    for (let i = 0; i < today.length; i++) {
+      hash = (hash * 31 + today.charCodeAt(i)) % 997;
+    }
+    return MENU_IDS[hash % MENU_IDS.length];
+  }
+
+  function isDailyClaimed(key: string): boolean {
     try {
-      const saved = Number(localStorage.getItem(STORAGE_KEY));
-      if (!Number.isNaN(saved) && saved >= 1 && saved <= 5) {
-        stamps = saved;
-      }
+      return localStorage.getItem(key) === getTodayKey();
     } catch {
-      stamps = 1;
+      return false;
     }
+  }
 
-    const stampCounterEl = document.getElementById('cafe-stamp-counter');
-    const stampHintEl = document.getElementById('cafe-stamp-hint');
-    const vipBadgeEl = document.getElementById('cafe-vip-badge');
-    const stampSlots = document.querySelectorAll<HTMLElement>('#cafe-stamp-slots .cafe-stamp-slot');
-    const focusPctEl = document.getElementById('cafe-focus-pct');
-
-    function renderStamps() {
-      if (stampCounterEl) stampCounterEl.textContent = `${stamps} / 5`;
-      stampSlots.forEach((slot, idx) => {
-        if (idx < stamps) {
-          slot.classList.add('is-filled');
-          slot.textContent = idx === 4 ? '👑' : '☕';
-        } else {
-          slot.classList.remove('is-filled');
-          slot.textContent = idx === 4 ? '👑' : '○';
-        }
-      });
-      if (stamps >= 5) {
-        vipBadgeEl?.classList.remove('hidden');
-        if (stampHintEl) {
-          stampHintEl.textContent = '🎉 VIP Golden Roaster unlocked! Unlimited espresso refills active!';
-        }
-      } else if (stampHintEl) {
-        const rem = 5 - stamps;
-        stampHintEl.textContent = `Sip or brew ${rem} more creation${rem === 1 ? '' : 's'} for the VIP Golden Cup!`;
-      }
+  function markDailyClaimed(key: string) {
+    try {
+      localStorage.setItem(key, getTodayKey());
+    } catch {
+      // ignore storage quota
     }
+  }
 
-    function addLoyaltyStamp(toastMessage?: string) {
-      if (stamps < 5) {
-        stamps += 1;
-        try {
-          localStorage.setItem(STORAGE_KEY, String(stamps));
-        } catch {
-          // ignore storage quota errors
-        }
-      }
-      renderStamps();
-      if (focusPctEl) {
-        focusPctEl.textContent = '100% MAX';
-      }
-      if (toastMessage) {
-        const toast = document.getElementById('cafe-brew-toast');
-        if (toast) {
-          toast.textContent = toastMessage;
-          toast.classList.remove('hidden');
-          setTimeout(() => {
-            toast.classList.add('hidden');
-          }, 4200);
-        }
-      }
+  function getDailyFreeBrewCount(): number {
+    try {
+      const val = Number(localStorage.getItem(`pokecafe_brew_daily:${getTodayKey()}`) || '0');
+      return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+    } catch {
+      return 0;
     }
+  }
 
-    renderStamps();
+  function incrementDailyFreeBrewCount(): number {
+    const next = getDailyFreeBrewCount() + 1;
+    try {
+      localStorage.setItem(`pokecafe_brew_daily:${getTodayKey()}`, String(next));
+    } catch {
+      // ignore storage quota
+    }
+    return next;
+  }
 
-    // 1. Barista Rio & Alcremie Dialogue Switcher
-    const speakerEl = document.getElementById('cafe-dialogue-speaker');
-    const quoteEl = document.getElementById('cafe-dialogue-text');
-    const topicBtns = document.querySelectorAll<HTMLButtonElement>('.cafe-topic-btn');
+  function getBaristaRank(totalActivity: number): { label: string; title: string } {
+    if (totalActivity >= 15) return { label: 'GRAND', title: 'GRAND BARISTA' };
+    if (totalActivity >= 8) return { label: 'ARTISAN', title: 'ROAST ARTISAN' };
+    if (totalActivity >= 3) return { label: 'LOVER', title: 'LATTE LOVER' };
+    return { label: 'REGULAR', title: 'CAFÉ REGULAR' };
+  }
 
-    topicBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        sfx.select();
-        topicBtns.forEach((b) => {
-          b.classList.remove('is-active', 'border-amber-400/40', 'bg-amber-500/20');
-        });
-        btn.classList.add('is-active', 'border-amber-400/40', 'bg-amber-500/20');
-        if (speakerEl && btn.dataset.speaker) speakerEl.textContent = btn.dataset.speaker;
-        if (quoteEl && btn.dataset.quote) quoteEl.textContent = `"${btn.dataset.quote}"`;
-        if (btn.dataset.prop) {
-          window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: btn.dataset.prop } }));
-        }
-      });
-    });
+  function getFriendshipEvoRule(speciesId: string) {
+    const id = (speciesId || '').toLowerCase();
+    return EVOLUTION_RULES.find((r) => r.speciesId === id && typeof r.reqFriendship === 'number') || null;
+  }
 
-    document.getElementById('btn-walk-barista')?.addEventListener('click', () => {
-      sfx.espressoBrew();
-      window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: 'barista' } }));
-    });
+  function formatCountdown(until?: number): string | null {
+    if (!until) return null;
+    const remMs = until - Date.now();
+    if (remMs <= 0) return null;
+    const totalSec = Math.ceil(remMs / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
 
-    document.getElementById('btn-walk-alcremie')?.addEventListener('click', () => {
-      sfx.heal();
-      window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: 'alcremie' } }));
-    });
+  function initPokeCafe() {
+    const root = document.getElementById('pokecafe-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
 
-    // 2. 2D Station Walk Buttons
-    const stationBtns = document.querySelectorAll<HTMLButtonElement>('.cafe-station-btn');
-    stationBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.locate;
-        if (!id) return;
-        sfx.select();
-        window.dispatchEvent(new CustomEvent('town:locate', { detail: { id } }));
-      });
-    });
+    const walletEl = document.getElementById('cafe-wallet-val');
+    const rankPillEl = document.getElementById('cafe-rank-pill');
+    const stampPillEl = document.getElementById('cafe-stamp-pill');
+    const buffCountEl = document.getElementById('cafe-buff-count');
+    const buffXpEl = document.getElementById('cafe-buff-xp');
+    const buffShinyEl = document.getElementById('cafe-buff-shiny');
+    const buffSpeedEl = document.getElementById('cafe-buff-speed');
+    const dialogTextEl = document.getElementById('cafe-dialog-text');
+    const sootheTagEl = document.getElementById('cafe-soothe-tag');
+    const partyBondListEl = document.getElementById('cafe-party-bond-list');
+    const menuPartyStripEl = document.getElementById('cafe-menu-party-strip');
+    const menuLeadTagEl = document.getElementById('cafe-menu-lead-tag');
+    const loyaltyBarEl = document.getElementById('cafe-loyalty-bar');
+    const loyaltyPipsEl = document.getElementById('cafe-loyalty-pips');
+    const loyaltyStatusEl = document.getElementById('cafe-loyalty-status');
+    const dealBannerEl = document.getElementById('cafe-deal-banner');
 
-    // 3. Custom Dev Blend Synthesizer
-    let selectedBase = {
-      val: 'Dark TypeScript Arabica',
-      icon: '☕',
-      focus: 98,
-      speed: 90,
-      sweet: 65,
-      note: 'Strict-typed dark cacao & zero runtime bugs',
+    const treatBtn = document.getElementById('btn-cafe-alcremie-treat') as HTMLButtonElement | null;
+    const vipRestBtn = document.getElementById('btn-cafe-vip-rest') as HTMLButtonElement | null;
+
+    // Brew Lab elements
+    const brewDailyPillEl = document.getElementById('cafe-brew-daily-pill');
+    const brewStockOranEl = document.getElementById('brew-stock-oran');
+    const brewStockSitrusEl = document.getElementById('brew-stock-sitrus');
+    const brewStageTitleEl = document.getElementById('brew-stage-title');
+    const brewRecipeBriefEl = document.getElementById('brew-recipe-brief');
+    const brewCursorEl = document.getElementById('cafe-brew-cursor');
+    const brewFeedbackEl = document.getElementById('brew-live-feedback');
+    const brewStartBtn = document.getElementById('btn-cafe-brew-start') as HTMLButtonElement | null;
+    const brewStopBtn = document.getElementById('btn-cafe-brew-stop') as HTMLButtonElement | null;
+    const careerTitleEl = document.getElementById('cafe-career-title');
+    const careerStatsEl = document.getElementById('cafe-career-stats');
+    const brewPipEls = Array.from(root.querySelectorAll<HTMLElement>('[data-brew-pip]'));
+    const recipeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.cafe-recipe-btn'));
+
+    // Jukebox elements
+    const jbStatusEl = document.getElementById('cafe-jb-status');
+    const jbNowTitleEl = document.getElementById('cafe-jb-now-title');
+    const jbNowSubEl = document.getElementById('cafe-jb-now-sub');
+    const bgmToggleBtn = document.getElementById('btn-cafe-bgm-toggle') as HTMLButtonElement | null;
+    const spectrumCanvas = document.getElementById('cafe-spectrum-canvas') as HTMLCanvasElement | null;
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cafe-tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-cafe-pane]'));
+    const orderBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.cafe-order-btn'));
+    const voucherBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.cafe-voucher-btn'));
+    const vinylBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.cafe-vinyl-btn'));
+
+    const dailySpecialId = getDailySpecialId();
+    let activeTab: CafeTabId = 'menu';
+
+    // Pour-Over Mini-Game state
+    let selectedRecipe: BrewRecipeId = 'house-pourover';
+    let brewActive = false;
+    let brewStage = 0; // 0: Bloom, 1: Pour, 2: Swirl
+    let brewResults: Array<'gold' | 'good' | 'miss'> = [];
+    let brewCursorPos = 50;
+    let brewCursorDir = 1;
+    let brewLastTs = 0;
+    let brewRafId = 0;
+    let brewIsPractice = false;
+
+    // Spectrum visualizer RAF
+    let spectrumRafId = 0;
+
+    const say = (speaker: string, msg: string) => {
+      if (dialogTextEl) {
+        dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
+      }
     };
-    let selectedMethod = {
-      val: '9-Bar Double Ristretto',
-      temp: 'HOT · 93°C',
+
+    const triggerCafeFx = (text: string, station: 'espresso' | 'alcremie' | 'vinyl' | 'roast' | 'lounge' = 'espresso') => {
+      window.dispatchEvent(new CustomEvent('town:cafe-brew-anim', { detail: { text, station } }));
     };
-    let selectedTopping = 'Alcremie Strawberry Whip 🍓';
 
-    const titleEl = document.getElementById('brew-preview-title');
-    const iconEl = document.getElementById('brew-preview-icon');
-    const methodEl = document.getElementById('brew-preview-method');
-    const toppingEl = document.getElementById('brew-preview-topping');
-    const tempEl = document.getElementById('brew-preview-temp');
-    const noteEl = document.getElementById('brew-preview-note');
-    const barFocus = document.getElementById('brew-bar-focus');
-    const barFocusVal = document.getElementById('brew-bar-focus-val');
-    const barSpeed = document.getElementById('brew-bar-speed');
-    const barSpeedVal = document.getElementById('brew-bar-speed-val');
-    const barSweet = document.getElementById('brew-bar-sweet');
-    const barSweetVal = document.getElementById('brew-bar-sweet-val');
+    const highlightStationForTab = (tabId: CafeTabId) => {
+      const map: Record<CafeTabId, string> = {
+        menu: 'barista',
+        brew: 'roast-board',
+        lounge: 'vip-booth',
+        jukebox: 'vinyl-jukebox',
+      };
+      window.dispatchEvent(new CustomEvent('cafe:highlight-station', { detail: { propId: map[tabId] } }));
+    };
 
-    function updateBlendPreview() {
-      if (titleEl) titleEl.textContent = selectedBase.val;
-      if (iconEl) iconEl.textContent = selectedBase.icon;
-      if (methodEl) methodEl.textContent = selectedMethod.val;
-      if (toppingEl) toppingEl.textContent = selectedTopping;
-      if (tempEl) tempEl.textContent = selectedMethod.temp;
-      if (noteEl) noteEl.textContent = `"${selectedBase.note}"`;
-
-      if (barFocus) barFocus.style.width = `${selectedBase.focus}%`;
-      if (barFocusVal) barFocusVal.textContent = `${selectedBase.focus}%`;
-      if (barSpeed) barSpeed.style.width = `${selectedBase.speed}%`;
-      if (barSpeedVal) barSpeedVal.textContent = `${selectedBase.speed}%`;
-      if (barSweet) barSweet.style.width = `${selectedBase.sweet}%`;
-      if (barSweetVal) barSweetVal.textContent = `${selectedBase.sweet}%`;
-    }
-
-    const optBtns = document.querySelectorAll<HTMLButtonElement>('.brew-opt-btn');
-    optBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        sfx.select();
-        const grp = btn.dataset.group;
-        if (!grp) return;
-        document.querySelectorAll<HTMLButtonElement>(`.brew-opt-btn[data-group="${grp}"]`).forEach((b) => {
-          b.classList.remove('is-selected', 'border-amber-400', 'bg-amber-500/20');
-          b.classList.add('border-amber-500/25', 'bg-black/30');
-        });
-        btn.classList.remove('border-amber-500/25', 'bg-black/30');
-        btn.classList.add('is-selected', 'border-amber-400', 'bg-amber-500/20');
-
-        if (grp === 'base') {
-          selectedBase = {
-            val: btn.dataset.val || 'Dark TypeScript Arabica',
-            icon: btn.dataset.icon || '☕',
-            focus: Number(btn.dataset.focus || 95),
-            speed: Number(btn.dataset.speed || 90),
-            sweet: Number(btn.dataset.sweet || 75),
-            note: btn.dataset.note || 'Freshly roasted developer blend',
-          };
-        } else if (grp === 'method') {
-          selectedMethod = {
-            val: btn.dataset.val || '9-Bar Double Ristretto',
-            temp: btn.dataset.temp || 'HOT · 93°C',
-          };
-        } else if (grp === 'topping') {
-          selectedTopping = btn.dataset.val || 'Alcremie Strawberry Whip 🍓';
-        }
-        updateBlendPreview();
-      });
-    });
-
-    document.getElementById('btn-brew-custom')?.addEventListener('click', () => {
-      sfx.espressoBrew();
-      const shortLabel = `${selectedBase.icon} ${selectedBase.val.toUpperCase()}! +100%`;
-      window.dispatchEvent(new CustomEvent('town:cafe-brew-anim', { detail: { text: shortLabel } }));
-      window.dispatchEvent(new CustomEvent('town:coffee-boost'));
-      document.dispatchEvent(new CustomEvent('town:refill-balls'));
-      addLoyaltyStamp(
-        `☕ Freshly brewed "${selectedBase.val}" (${selectedMethod.val}) topped with ${selectedTopping}! +100% Focus & Speed Boost active!`
-      );
-    });
-
-    document.getElementById('btn-surprise-blend')?.addEventListener('click', () => {
-      const bases = Array.from(document.querySelectorAll<HTMLButtonElement>('.brew-opt-btn[data-group="base"]'));
-      const methods = Array.from(document.querySelectorAll<HTMLButtonElement>('.brew-opt-btn[data-group="method"]'));
-      const toppings = Array.from(document.querySelectorAll<HTMLButtonElement>('.brew-opt-btn[data-group="topping"]'));
-      bases[Math.floor(Math.random() * bases.length)]?.click();
-      methods[Math.floor(Math.random() * methods.length)]?.click();
-      toppings[Math.floor(Math.random() * toppings.length)]?.click();
-      sfx.martChime();
-    });
-
-    document.getElementById('btn-copy-receipt')?.addEventListener('click', async () => {
-      sfx.cashRegister();
-      const receipt = [
-        '╔══════════════════════════════════════════╗',
-        "║   ☕ ZULFAN'S POKÉ-CAFÉ & ROASTERY BAR   ║",
-        '╠══════════════════════════════════════════╣',
-        `║ Blend   : ${selectedBase.val}`,
-        `║ Method  : ${selectedMethod.val} (${selectedMethod.temp})`,
-        `║ Garnish : ${selectedTopping}`,
-        `║ Focus   : ${selectedBase.focus}% | Throughput: ${selectedBase.speed}%`,
-        '║ Buff    : +100% Coding Stamina & Zero Bugs',
-        '╚══════════════════════════════════════════╝',
-      ].join('\n');
-      try {
-        await navigator.clipboard.writeText(receipt);
-        addLoyaltyStamp('🧾 Custom Cup Receipt copied to clipboard!');
-      } catch {
-        addLoyaltyStamp('🧾 Receipt ready! Enjoy your custom blend!');
-      }
-    });
-
-    // 4. Menu Filtering & Ordering
-    const filterTabs = document.querySelectorAll<HTMLButtonElement>('.cafe-filter-tab');
-    const menuCards = document.querySelectorAll<HTMLElement>('.cafe-menu-card');
-
-    function applyMenuFilter(category: string) {
-      filterTabs.forEach((tab) => {
-        const active = tab.dataset.filter === category;
-        tab.classList.toggle('is-active', active);
-        tab.classList.toggle('border-amber-400', active);
-        tab.classList.toggle('bg-amber-500/25', active);
-      });
-      menuCards.forEach((card) => {
-        const match = category === 'all' || card.dataset.category === category;
-        card.style.display = match ? '' : 'none';
-      });
-    }
-
-    filterTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        sfx.select();
-        applyMenuFilter(tab.dataset.filter || 'all');
-      });
-    });
-
-    window.addEventListener('town:cafe-filter', (e: Event) => {
-      const ce = e as CustomEvent<{ category?: string }>;
-      if (ce.detail?.category) {
-        applyMenuFilter(ce.detail.category);
-      }
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('.cafe-order-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const name = btn.dataset.orderName || 'Dev Roast';
-        const icon = btn.dataset.orderIcon || '☕';
-        const prop = btn.dataset.orderProp || 'barista';
-        sfx.espressoBrew();
-        window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: prop } }));
-        window.dispatchEvent(
-          new CustomEvent('town:cafe-brew-anim', {
-            detail: { text: `${icon} ${name.toUpperCase().slice(0, 22)}!` },
-          })
-        );
-        window.dispatchEvent(new CustomEvent('town:coffee-boost'));
-        document.dispatchEvent(new CustomEvent('town:refill-balls'));
-        const originalText = btn.textContent;
-        btn.textContent = '✨ Served (+100%)';
-        addLoyaltyStamp(`${icon} Served fresh: ${name}! Stamina & Poké Balls restored to 100%!`);
-        setTimeout(() => {
-          btn.textContent = originalText;
-        }, 2000);
-      });
-    });
-
-    // 5. Lo-Fi Vinyl Jukebox Controller
-    const trackBtns = document.querySelectorAll<HTMLButtonElement>('.cafe-track-btn');
-    const nowPlayingEl = document.getElementById('jukebox-now-playing');
-    const nowSubEl = document.getElementById('jukebox-now-sub');
-    const vinylLabelEl = document.getElementById('cafe-vinyl-label');
-
-    function selectJukeboxTrack(btn: HTMLButtonElement) {
-      sfx.discSpin();
-      trackBtns.forEach((b) => {
-        b.classList.remove('is-active', 'border-purple-400', 'bg-purple-500/20');
-        b.classList.add('border-purple-500/25', 'bg-black/30');
-        const badge = b.querySelector('span:last-child');
-        if (badge) badge.textContent = 'PLAY ▶';
-      });
-      btn.classList.remove('border-purple-500/25', 'bg-black/30');
-      btn.classList.add('is-active', 'border-purple-400', 'bg-purple-500/20');
-      const activeBadge = btn.querySelector('span:last-child');
-      if (activeBadge) activeBadge.textContent = 'SPINNING';
-
-      if (nowPlayingEl && btn.dataset.trackTitle) nowPlayingEl.textContent = btn.dataset.trackTitle;
-      if (nowSubEl && btn.dataset.trackSub) nowSubEl.textContent = btn.dataset.trackSub;
-      if (vinylLabelEl && btn.dataset.trackIcon) vinylLabelEl.textContent = btn.dataset.trackIcon;
-
-      const mood = (btn.dataset.trackMood || 'day') as 'day' | 'sunset' | 'night' | 'legends' | 'cyber' | 'lofi';
-      sfx.playTrack(mood);
-      if (mood === 'day' || mood === 'sunset' || mood === 'night') {
-        window.dispatchEvent(new CustomEvent('town:set-atmosphere', { detail: { atmosphere: mood } }));
-      }
+    const syncCafeCanvasVisual = (s: GameState) => {
+      const now = Date.now();
+      const activeBuffCount = [
+        s.activeBuffs.xpBoostUntil,
+        s.activeBuffs.shinyBoostUntil,
+        s.activeBuffs.speedBoostUntil,
+      ].filter((t) => Boolean(t && t > now)).length;
       window.dispatchEvent(
-        new CustomEvent('town:cafe-brew-anim', {
-          detail: { text: `🎵 ${btn.dataset.trackTitle?.toUpperCase().slice(0, 24) || 'LO-FI VINYL'}` },
+        new CustomEvent('cafe:sync-visual', {
+          detail: {
+            activeBuffCount,
+            bgmPlaying: sfx.isBgmEnabled(),
+            voucherReady: (s.cafeLoyaltyStamps || 0) >= 5,
+          },
         })
       );
-    }
+    };
 
-    trackBtns.forEach((btn) => {
-      btn.addEventListener('click', () => selectJukeboxTrack(btn));
+    const paintAllCanvases = (container: HTMLElement) => {
+      container.querySelectorAll<HTMLCanvasElement>('canvas[data-item-icon]').forEach((cv) => {
+        renderPokemonItemIcon(cv, cv.getAttribute('data-item-icon') || 'moomoo_latte');
+      });
+      container.querySelectorAll<HTMLCanvasElement>('canvas[data-pkm-species]').forEach((cv) => {
+        renderPokemonMiniSprite(cv, {
+          speciesId: cv.getAttribute('data-pkm-species') || '',
+          name: cv.getAttribute('data-pkm-name') || '',
+          type: cv.getAttribute('data-pkm-type') || 'Normal',
+          color: cv.getAttribute('data-pkm-color') || '#c2591a',
+          isShiny: cv.getAttribute('data-pkm-shiny') === '1',
+        });
+      });
+    };
+
+    const stopBrewLoop = () => {
+      if (brewRafId) {
+        cancelAnimationFrame(brewRafId);
+        brewRafId = 0;
+      }
+    };
+
+    const stopSpectrumLoop = () => {
+      if (spectrumRafId) {
+        cancelAnimationFrame(spectrumRafId);
+        spectrumRafId = 0;
+      }
+    };
+
+    const startSpectrumLoop = () => {
+      stopSpectrumLoop();
+      if (!spectrumCanvas) return;
+      const tick = () => {
+        if (activeTab !== 'jukebox') {
+          spectrumRafId = 0;
+          return;
+        }
+        renderPixelSpectrum(spectrumCanvas, {
+          rows: 7,
+          segH: 4,
+          gap: 2,
+          lowColor: '#f59e0b',
+        });
+        spectrumRafId = requestAnimationFrame(tick);
+      };
+      spectrumRafId = requestAnimationFrame(tick);
+    };
+
+    const syncJukeboxUI = () => {
+      const theme = sfx.getBgmTheme();
+      const enabled = sfx.isBgmEnabled();
+      const meta = BGM_TRACKS.find((t) => t.id === theme) || BGM_TRACKS[0];
+
+      if (jbStatusEl) {
+        jbStatusEl.textContent = enabled ? '● 33⅓ RPM TURNTABLE · NOW SPINNING' : '○ 33⅓ RPM TURNTABLE · PAUSED';
+        jbStatusEl.style.color = enabled ? '#4ade80' : '#fde047';
+      }
+      if (jbNowTitleEl) jbNowTitleEl.textContent = `${meta.icon} ${meta.title}`;
+      if (jbNowSubEl) jbNowSubEl.textContent = `${meta.sub}`;
+      if (bgmToggleBtn) {
+        bgmToggleBtn.textContent = enabled ? '⏸ PAUSE BGM' : '▶ PLAY BGM';
+      }
+      vinylBtns.forEach((v) => {
+        const isThis = v.getAttribute('data-vinyl-track') === theme;
+        v.classList.toggle('is-playing', enabled && isThis);
+      });
+      syncCafeCanvasVisual(gameStore.getState());
+    };
+
+    const switchTab = (tabId: CafeTabId) => {
+      activeTab = tabId;
+      tabs.forEach((t) => {
+        const on = t.getAttribute('data-cafe-tab') === tabId;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      panes.forEach((p) => {
+        p.hidden = p.getAttribute('data-cafe-pane') !== tabId;
+      });
+      highlightStationForTab(tabId);
+      if (tabId === 'jukebox') {
+        syncJukeboxUI();
+        startSpectrumLoop();
+      } else {
+        stopSpectrumLoop();
+      }
+      if (tabId !== 'brew' && brewActive) {
+        brewActive = false;
+        stopBrewLoop();
+        if (brewStartBtn) brewStartBtn.disabled = false;
+        if (brewStopBtn) brewStopBtn.disabled = true;
+      }
+    };
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        const id = t.getAttribute('data-cafe-tab') as CafeTabId | null;
+        if (!id) return;
+        sfx.blip();
+        switchTab(id);
+        renderState(gameStore.getState());
+      });
     });
 
-    window.addEventListener('town:cafe-jukebox-track', (e: Event) => {
-      const ce = e as CustomEvent<{ mood?: string }>;
-      const targetBtn = document.querySelector<HTMLButtonElement>(
-        `.cafe-track-btn[data-track-mood="${ce.detail?.mood || 'night'}"]`
-      );
-      if (targetBtn) selectJukeboxTrack(targetBtn);
+    // Header chip quick jumps
+    document.getElementById('cafe-rank-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('brew');
+      renderState(gameStore.getState());
+    });
+    document.getElementById('cafe-stamp-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('menu');
+      renderState(gameStore.getState());
     });
 
-    document.getElementById('btn-locate-jukebox')?.addEventListener('click', () => {
-      sfx.discSpin();
-      window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: 'vinyl-jukebox' } }));
+    // Listen to 2D Canvas prop jumps
+    const onFocusSection = ((e: CustomEvent<{ tab?: CafeTabId }>) => {
+      window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
+      if (e.detail?.tab) switchTab(e.detail.tab);
+      renderState(gameStore.getState());
+    }) as EventListener;
+    window.addEventListener('cafe:focus-section', onFocusSection);
+
+    const onBgmChanged = () => syncJukeboxUI();
+    window.addEventListener('town:bgm-theme-changed', onBgmChanged);
+    window.addEventListener('town:bgm-toggled', onBgmChanged);
+
+    // Quick Canvas Walk-To buttons
+    root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const propId = btn.getAttribute('data-quick');
+        if (!propId) return;
+        sfx.select();
+        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId } }));
+      });
     });
 
-    document.getElementById('btn-cafe-open-jukebox')?.addEventListener('click', () => {
+    // ── Serve Menu Item Effect (Shared by Paid Order & 5-Stamp Free Voucher) ──
+    const applyCafeMenuOrder = (id: string, name: string, usedVoucher: boolean, paidPrice: number) => {
+      const tenMinMs = 10 * 60 * 1000;
+      const gsBefore = gameStore.getState();
+      const mult = gsBefore.keyItems.includes('soothe_bell') ? 2 : 1;
+      let msg = '';
+      let fxStation: 'espresso' | 'alcremie' = 'espresso';
+
+      if (id === 'castelia-cone') {
+        gameStore.healAllParty();
+        gameStore.boostLeadFriendship(25);
+        msg = `Delicious Castelia Cone! Full Party HP restored & Lead Friendship +${25 * mult}!`;
+      } else if (id === 'moomoo-latte') {
+        gameStore.extendBuff('xpBoostUntil', tenMinMs);
+        gameStore.boostLeadFriendship(12);
+        msg = `Moomoo Milk Latte served! +35% Battle XP extended by +10m (stacks up to 30m) & Lead Bond +${12 * mult}!`;
+      } else if (id === 'starlight-espresso') {
+        gameStore.extendBuff('shinyBoostUntil', tenMinMs);
+        gameStore.extendBuff('speedBoostUntil', tenMinMs);
+        window.dispatchEvent(new CustomEvent('town:coffee-boost'));
+        msg = 'Starlight Berry Espresso! 2× Shiny Luck & Overworld Speed Aura extended by +10m (stacks up to 30m)!';
+      } else if (id === 'honey-tea') {
+        gameStore.addBagItem('oran_berry', 2);
+        gameStore.addBagItem('sitrus_berry', 1);
+        if (gsBefore.party.length > 0) gameStore.boostLeadFriendship(15);
+        msg = `Honey Chamomile Tea! Received +2 Oran Berries, +1 Sitrus Berry${gsBefore.party.length > 0 ? `, & Lead Bond +${15 * mult}` : ''}!`;
+      } else if (id === 'alcremie-parfait') {
+        gameStore.healAllParty();
+        gameStore.boostLeadFriendship(35);
+        gameStore.boostContestStat(0, 'cute', 15, false);
+        fxStation = 'alcremie';
+        msg = `Alcremie Whipped Parfait! Full Heal, Lead Bond +${35 * mult}, & +15 Cute Contest condition!`;
+      } else if (id === 'camp-curry') {
+        gameStore.healAllParty();
+        const xpRes = gameStore.awardXpToLead(45);
+        gameStore.boostAllContestStats(0, 6, false);
+        msg = `Galar Camp Curry! Full Heal, +45 XP${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}, & +6 to all 5 Contest conditions!`;
+      }
+
+      if (usedVoucher) {
+        msg = `[FREE VOUCHER] ${msg}`;
+      } else {
+        const res = gameStore.recordCafeOrder(true);
+        const mod = res.stamps % 5;
+        msg = `${msg} (Paid ₽${paidPrice} · Loyalty ${res.stamps >= 5 ? '★ VOUCHER READY!' : `${mod}/5`})`;
+      }
+
+      sfx.catchSuccess();
+      triggerCafeFx(usedVoucher ? `FREE ${name.toUpperCase()}!` : name.toUpperCase(), fxStation);
+      say('Barista Rio', msg);
+    };
+
+    // Paid Order Buttons (Pre-validated BEFORE spendMoney!)
+    orderBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-order-id') || '';
+        const basePrice = Number(btn.getAttribute('data-base-price') || '0');
+        const name = btn.getAttribute('data-order-name') || id;
+        const needsParty = btn.getAttribute('data-needs-party') === '1';
+        const price = id === dailySpecialId ? Math.round(basePrice * 0.75) : basePrice;
+
+        const gs = gameStore.getState();
+        if (needsParty && gs.party.length === 0) {
+          sfx.bump();
+          say('Barista Rio', `You need at least 1 Pokémon in your Party before ordering ${name}! Visit Professor Zulfan at /lab first.`);
+          return;
+        }
+        if (gs.pokedollars < price) {
+          sfx.bump();
+          say('Barista Rio', `Not enough Pokédollars for ${name} (need ₽${price}). Craft a House Pour-Over in the Brew Lab or battle Route Trainers!`);
+          return;
+        }
+        if (!gameStore.spendMoney(price)) {
+          sfx.bump();
+          return;
+        }
+        applyCafeMenuOrder(id, name, false, price);
+      });
+    });
+
+    // 5-Stamp Loyalty Voucher Redeem Buttons
+    voucherBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-voucher-id') || '';
+        const name = btn.getAttribute('data-order-name') || id;
+        const needsParty = btn.getAttribute('data-needs-party') === '1';
+        const gs = gameStore.getState();
+        if (needsParty && gs.party.length === 0) {
+          sfx.bump();
+          say('Barista Rio', `Pick a starter Pokémon at /lab before redeeming your free ${name} voucher!`);
+          return;
+        }
+        if (!gameStore.redeemCafeVoucher()) {
+          sfx.bump();
+          say('Barista Rio', 'Collect 5 Loyalty Stamps first to unlock a FREE Barista Drink Voucher!');
+          return;
+        }
+        applyCafeMenuOrder(id, name, true, 0);
+      });
+    });
+
+    // ── TAB 2: ARTISAN POUR-OVER BREW LAB MINI-GAME ──
+    const updateRecipeSelectionUI = () => {
+      recipeBtns.forEach((b) => {
+        const on = b.getAttribute('data-recipe') === selectedRecipe;
+        b.style.background = on ? '#fef3c7' : '#ffffff';
+        b.style.borderColor = on ? '#c2591a' : '';
+      });
+      if (brewRecipeBriefEl) {
+        if (selectedRecipe === 'house-pourover') {
+          brewRecipeBriefEl.textContent = 'House Pour-Over: Master Brew = +5m Speed Aura + Bond +10 + ₽80 Tip! (5×/day, then Practice Mode)';
+        } else if (selectedRecipe === 'oran-tonic') {
+          brewRecipeBriefEl.textContent = 'Oran Berry Tonic (1× Oran): Master Brew = Full Heal + Bond +30 + 10m XP +35%!';
+        } else {
+          brewRecipeBriefEl.textContent = 'Sitrus Starlight (1× Sitrus): Master Brew = +15m 2× Shiny & Speed Aura + Bond +25!';
+        }
+      }
+    };
+
+    recipeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        if (brewActive) return;
+        const rec = b.getAttribute('data-recipe') as BrewRecipeId | null;
+        if (!rec) return;
+        selectedRecipe = rec;
+        sfx.blip();
+        updateRecipeSelectionUI();
+        renderState(gameStore.getState());
+      });
+    });
+
+    const resetBrewPips = () => {
+      const labels = ['1. BLOOM', '2. POUR', '3. SWIRL'];
+      brewPipEls.forEach((pip, idx) => {
+        pip.className = 'pkm-spar-pip';
+        pip.textContent = labels[idx];
+      });
+    };
+
+    const runBrewCursorLoop = (ts: number) => {
+      if (!brewActive) return;
+      if (!brewLastTs) brewLastTs = ts;
+      const dt = Math.min(0.05, (ts - brewLastTs) / 1000);
+      brewLastTs = ts;
+      const speed = 78 + brewStage * 22; // progressively livelier across Bloom -> Pour -> Swirl
+      brewCursorPos += brewCursorDir * speed * dt;
+      if (brewCursorPos >= 98) {
+        brewCursorPos = 98;
+        brewCursorDir = -1;
+      } else if (brewCursorPos <= 2) {
+        brewCursorPos = 2;
+        brewCursorDir = 1;
+      }
+      if (brewCursorEl) brewCursorEl.style.left = `${brewCursorPos.toFixed(1)}%`;
+      brewRafId = requestAnimationFrame(runBrewCursorLoop);
+    };
+
+    const finishBrewSession = () => {
+      brewActive = false;
+      stopBrewLoop();
+      if (brewStartBtn) brewStartBtn.disabled = false;
+      if (brewStopBtn) brewStopBtn.disabled = true;
+
+      const goldCount = brewResults.filter((r) => r === 'gold').length;
+      const goodCount = brewResults.filter((r) => r === 'good').length;
+      const tier: 'master' | 'great' | 'warm' =
+        goldCount >= 2 ? 'master' : goldCount + goodCount >= 2 ? 'great' : 'warm';
+
+      const gs = gameStore.getState();
+      const mult = gs.keyItems.includes('soothe_bell') ? 2 : 1;
+
+      if (selectedRecipe === 'house-pourover') {
+        if (brewIsPractice) {
+          sfx.select();
+          const label = tier === 'master' ? 'MASTER PRACTICE!' : tier === 'great' ? 'GREAT PRACTICE!' : 'WARM PRACTICE';
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `${label} (Daily 5/5 House Brew rewards already claimed today)`;
+          triggerCafeFx('PRACTICE POUR!', 'roast');
+          say('Roast Lab', `${label} Clean pour-over technique! Come back tomorrow for 5 more rewarded House Pour-Overs, or brew with Oran/Sitrus Berries now!`);
+          return;
+        }
+        incrementDailyFreeBrewCount();
+        gameStore.recordCafeBrew();
+        if (tier === 'master') {
+          gameStore.extendBuff('speedBoostUntil', 5 * 60 * 1000);
+          if (gs.party.length > 0) gameStore.boostLeadFriendship(10);
+          gameStore.addMoney(80);
+          sfx.catchSuccess();
+          triggerCafeFx('MASTER POUR-OVER!', 'roast');
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `★ MASTER BREW! +5m Speed · +${10 * mult} Bond · +₽80 Tip!`;
+          say('Barista Rio', `Sublime Golden Extraction! You brewed a Master House Pour-Over (+5m Speed Aura, +${10 * mult} Lead Bond, & +₽80 Barista Tip)!`);
+        } else if (tier === 'great') {
+          gameStore.extendBuff('speedBoostUntil', 3 * 60 * 1000);
+          if (gs.party.length > 0) gameStore.boostLeadFriendship(6);
+          gameStore.addMoney(40);
+          sfx.heal();
+          triggerCafeFx('GREAT POUR-OVER!', 'roast');
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `GREAT BREW! +3m Speed · +${6 * mult} Bond · +₽40 Tip!`;
+          say('Barista Rio', `Smooth extraction! Great House Pour-Over (+3m Speed Aura, +${6 * mult} Lead Bond, & +₽40 Tip)!`);
+        } else {
+          gameStore.extendBuff('speedBoostUntil', 2 * 60 * 1000);
+          if (gs.party.length > 0) gameStore.boostLeadFriendship(3);
+          sfx.select();
+          triggerCafeFx('WARM POUR-OVER!', 'roast');
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `WARM CUP! +2m Speed · +${3 * mult} Bond.`;
+          say('Barista Rio', `A cozy Warm Cup (+2m Speed Aura & +${3 * mult} Lead Bond). Aim for the green center on Bloom, Pour, & Swirl!`);
+        }
+      } else if (selectedRecipe === 'oran-tonic') {
+        gameStore.recordCafeBrew();
+        gameStore.healAllParty();
+        if (tier === 'master') {
+          gameStore.boostLeadFriendship(30);
+          gameStore.extendBuff('xpBoostUntil', 10 * 60 * 1000);
+          sfx.catchSuccess();
+          triggerCafeFx('MASTER ORAN TONIC!', 'roast');
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `★ MASTER TONIC! Full Heal · +${30 * mult} Bond · +10m XP +35%!`;
+          say('Barista Rio', `Master Oran Berry Tonic! Full Party Heal, Lead Bond +${30 * mult}, & +10m Battle XP +35% buff!`);
+        } else if (tier === 'great') {
+          gameStore.boostLeadFriendship(20);
+          gameStore.extendBuff('xpBoostUntil', 5 * 60 * 1000);
+          sfx.heal();
+          triggerCafeFx('GREAT ORAN TONIC!', 'roast');
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `GREAT TONIC! Full Heal · +${20 * mult} Bond · +5m XP +35%!`;
+          say('Barista Rio', `Great Oran Berry Tonic! Full Party Heal, Lead Bond +${20 * mult}, & +5m Battle XP +35%!`);
+        } else {
+          gameStore.boostLeadFriendship(12);
+          sfx.select();
+          triggerCafeFx('ORAN TONIC!', 'roast');
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `WARM TONIC! Full Heal · +${12 * mult} Bond.`;
+          say('Barista Rio', `Oran Berry Tonic complete! Full Party Heal & Lead Bond +${12 * mult}!`);
+        }
+      } else {
+        gameStore.recordCafeBrew();
+        if (tier === 'master') {
+          gameStore.extendBuff('shinyBoostUntil', 15 * 60 * 1000);
+          gameStore.extendBuff('speedBoostUntil', 15 * 60 * 1000);
+          if (gs.party.length > 0) gameStore.boostLeadFriendship(25);
+          window.dispatchEvent(new CustomEvent('town:coffee-boost'));
+          sfx.catchSuccess();
+          triggerCafeFx('MASTER STARLIGHT!', 'roast');
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `★ MASTER STARLIGHT! +15m 2× Shiny & Speed · +${25 * mult} Bond!`;
+          say('Barista Rio', `Radiant Master Sitrus Starlight Blend! +15m 2× Shiny Luck & Speed Aura${gs.party.length > 0 ? ` + Lead Bond +${25 * mult}` : ''}!`);
+        } else if (tier === 'great') {
+          gameStore.extendBuff('shinyBoostUntil', 10 * 60 * 1000);
+          gameStore.extendBuff('speedBoostUntil', 10 * 60 * 1000);
+          if (gs.party.length > 0) gameStore.boostLeadFriendship(15);
+          window.dispatchEvent(new CustomEvent('town:coffee-boost'));
+          sfx.heal();
+          triggerCafeFx('GREAT STARLIGHT!', 'roast');
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `GREAT STARLIGHT! +10m 2× Shiny & Speed · +${15 * mult} Bond!`;
+          say('Barista Rio', `Great Sitrus Starlight Blend! +10m 2× Shiny Luck & Speed Aura${gs.party.length > 0 ? ` + Lead Bond +${15 * mult}` : ''}!`);
+        } else {
+          gameStore.extendBuff('shinyBoostUntil', 6 * 60 * 1000);
+          gameStore.extendBuff('speedBoostUntil', 6 * 60 * 1000);
+          if (gs.party.length > 0) gameStore.boostLeadFriendship(8);
+          sfx.select();
+          triggerCafeFx('STARLIGHT BLEND!', 'roast');
+          if (brewFeedbackEl) brewFeedbackEl.textContent = `WARM STARLIGHT! +6m 2× Shiny & Speed · +${8 * mult} Bond.`;
+          say('Barista Rio', `Sitrus Starlight Blend brewed! +6m 2× Shiny Luck & Speed Aura!`);
+        }
+      }
+      renderState(gameStore.getState());
+    };
+
+    brewStartBtn?.addEventListener('click', () => {
+      if (brewActive) return;
+      const gs = gameStore.getState();
+
+      if (selectedRecipe === 'oran-tonic') {
+        if (gs.party.length === 0) {
+          sfx.bump();
+          say('Roast Lab', 'Pick a Pokémon at /lab first before brewing Oran Berry Tonic for your Party!');
+          return;
+        }
+        if ((gs.bag.oran_berry || 0) < 1) {
+          sfx.bump();
+          say('Roast Lab', 'You need 1× Oran Berry to craft Oran Berry Tonic! Harvest some at /garden or order Honey Chamomile Tea.');
+          return;
+        }
+        if (!gameStore.useBagItem('oran_berry')) return;
+        brewIsPractice = false;
+      } else if (selectedRecipe === 'sitrus-starlight') {
+        if ((gs.bag.sitrus_berry || 0) < 1) {
+          sfx.bump();
+          say('Roast Lab', 'You need 1× Sitrus Berry to craft Sitrus Starlight Blend! Harvest some at /garden or order Honey Chamomile Tea.');
+          return;
+        }
+        if (!gameStore.useBagItem('sitrus_berry')) return;
+        brewIsPractice = false;
+      } else {
+        brewIsPractice = getDailyFreeBrewCount() >= MAX_FREE_BREWS_PER_DAY;
+      }
+
+      brewActive = true;
+      brewStage = 0;
+      brewResults = [];
+      brewCursorPos = 10;
+      brewCursorDir = 1;
+      brewLastTs = 0;
+      resetBrewPips();
+      if (brewStartBtn) brewStartBtn.disabled = true;
+      if (brewStopBtn) brewStopBtn.disabled = false;
+      if (brewStageTitleEl) brewStageTitleEl.textContent = 'STAGE 1/3 · BLOOM THE GROUNDS!';
+      if (brewFeedbackEl) brewFeedbackEl.textContent = brewIsPractice ? 'Practice Mode active — hit the green center!' : 'Press STOP POUR in the green Golden Extraction zone!';
+      sfx.espressoBrew();
+      brewRafId = requestAnimationFrame(runBrewCursorLoop);
+    });
+
+    brewStopBtn?.addEventListener('click', () => {
+      if (!brewActive) return;
+      const pos = brewCursorPos;
+      let grade: 'gold' | 'good' | 'miss' = 'miss';
+      if (pos >= 41 && pos <= 59) grade = 'gold';
+      else if (pos >= 25 && pos <= 75) grade = 'good';
+
+      brewResults.push(grade);
+      const pip = brewPipEls[brewStage];
+      if (pip) {
+        pip.classList.add(grade === 'gold' ? 'is-gold' : grade === 'good' ? 'is-good' : 'is-miss');
+        pip.textContent = grade === 'gold' ? '★ PERFECT' : grade === 'good' ? '✓ GOOD' : '· OK';
+      }
+
+      if (grade === 'gold') sfx.catchSuccess();
+      else if (grade === 'good') sfx.select();
+      else sfx.bump();
+
+      brewStage += 1;
+      if (brewStage >= 3) {
+        finishBrewSession();
+      } else {
+        const stageNames = ['STAGE 1/3 · BLOOM THE GROUNDS!', 'STAGE 2/3 · STEADY POUR!', 'STAGE 3/3 · FINAL SWIRL!'];
+        if (brewStageTitleEl) brewStageTitleEl.textContent = stageNames[brewStage];
+        if (brewFeedbackEl) {
+          brewFeedbackEl.textContent =
+            grade === 'gold' ? '★ Golden Extraction! Keep going!' : grade === 'good' ? '✓ Smooth pour! Next stage!' : 'A bit fast — steady your hand!';
+        }
+      }
+    });
+
+    // ── TAB 3: ALCREMIE DAILY TREAT & VIP BOOTH COZY REST ──
+    treatBtn?.addEventListener('click', () => {
+      const gs = gameStore.getState();
+      if (gs.party.length === 0) {
+        sfx.bump();
+        say('Alcremie', 'Alcre-cremie! You need a Pokémon in your Party before enjoying my Sweet Treat. Pick your starter at /lab first!');
+        return;
+      }
+      if (isDailyClaimed('pokecafe_alcremie_treat')) {
+        sfx.blip();
+        say('Alcremie', "Alcre-cremie~! Today's free strawberry whip treat was already claimed. Come back tomorrow!");
+        return;
+      }
+      markDailyClaimed('pokecafe_alcremie_treat');
+      gameStore.healAllParty();
+      const mult = gs.keyItems.includes('soothe_bell') ? 2 : 1;
+      const bond = gameStore.boostLeadFriendship(15);
+      sfx.heal();
+      triggerCafeFx(`ALCREMIE +${15 * mult} BOND!`, 'alcremie');
+      say('Alcremie', `Alcre-cremie~! Entire Party healed to 100% HP & Lead Friendship rose by +${15 * mult} (now ${bond}/255)!`);
+      renderState(gameStore.getState());
+    });
+
+    vipRestBtn?.addEventListener('click', () => {
+      const gs = gameStore.getState();
+      if (gs.party.length === 0) {
+        sfx.bump();
+        say('VIP Lounge', 'Bring at least 1 Pokémon in your Party to relax at the VIP Coffee Booth!');
+        return;
+      }
+      if (isDailyClaimed('pokecafe_vip_rest')) {
+        sfx.blip();
+        say('VIP Lounge', "Today's VIP Booth Cozy Rest session is complete. Come back tomorrow to bond with your whole Party again!");
+        return;
+      }
+      markDailyClaimed('pokecafe_vip_rest');
+      const mult = gs.keyItems.includes('soothe_bell') ? 2 : 1;
+      const count = gameStore.boostAllPartyFriendship(10);
+      sfx.heal();
+      triggerCafeFx(`VIP REST +${10 * mult} ALL!`, 'lounge');
+      say('VIP Lounge', `Cozy espresso aroma filled the VIP Booth! All ${count} Party Pokémon gained +${10 * mult} Friendship!`);
+      renderState(gameStore.getState());
+    });
+
+    // ── TAB 4: JUKEBOX CONTROLS ──
+    bgmToggleBtn?.addEventListener('click', () => {
+      const nowOn = sfx.toggleBgm();
       sfx.select();
+      syncJukeboxUI();
+      if (nowOn) {
+        triggerCafeFx('VINYL SPINNING!', 'vinyl');
+        say('Vinyl Jukebox', `Turntable spinning "${BGM_TRACKS.find((t) => t.id === sfx.getBgmTheme())?.title || 'Lo-Fi'}" at 33⅓ RPM!`);
+      } else {
+        say('Vinyl Jukebox', 'Turntable needle lifted — Town BGM paused.');
+      }
+    });
+
+    document.getElementById('cafe-open-jukebox')?.addEventListener('click', () => {
+      sfx.select();
+      window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: 'vinyl-jukebox' } }));
       window.dispatchEvent(new CustomEvent('town:open-jukebox'));
     });
 
-    // Live 16-bar Pixel Spectrum Visualizer in Café
-    const cafeSpectrum = document.getElementById('cafe-spectrum-canvas') as HTMLCanvasElement | null;
-    if (cafeSpectrum) {
-      const renderCafeSpectrum = () => {
-        if (!document.body.contains(cafeSpectrum)) return;
-        renderPixelSpectrum(cafeSpectrum, { rows: 7, segH: 4, gap: 1, lowColor: '#a855f7' });
-        requestAnimationFrame(renderCafeSpectrum);
-      };
-      requestAnimationFrame(renderCafeSpectrum);
-    }
-
-    // 6. VIP Coffee Chat Topic Switcher
-    const vipTopics = document.querySelectorAll<HTMLButtonElement>('.vip-chat-topic');
-    const vipPreview = document.getElementById('vip-message-preview');
-    const vipMailto = document.getElementById('vip-mailto-link') as HTMLAnchorElement | null;
-
-    vipTopics.forEach((btn) => {
+    vinylBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        sfx.select();
-        vipTopics.forEach((b) => {
-          b.classList.remove('is-selected', 'border-emerald-400', 'bg-emerald-500/20');
-          b.classList.add('border-emerald-500/25', 'bg-black/30');
-        });
-        btn.classList.remove('border-emerald-500/25', 'bg-black/30');
-        btn.classList.add('is-selected', 'border-emerald-400', 'bg-emerald-500/20');
-
-        const subj = btn.dataset.subject || 'Coffee Chat with Zulfan';
-        const body = btn.dataset.body || '';
-        if (vipPreview) vipPreview.textContent = `"${body}"`;
-        if (vipMailto) {
-          const baseEmail = vipMailto.href.split('?')[0];
-          vipMailto.href = `${baseEmail}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
-        }
-        window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: 'vip-booth' } }));
+        const track = btn.getAttribute('data-vinyl-track') as BgmTheme | null;
+        const title = btn.getAttribute('data-vinyl-title') || track || 'Vinyl';
+        if (!track) return;
+        sfx.playTrack(track);
+        sfx.discSpin();
+        syncJukeboxUI();
+        triggerCafeFx(`SPINNING ${track.toUpperCase()}!`, 'vinyl');
+        say('Vinyl Jukebox', `Now spinning "${title}" at 33⅓ RPM! Town BGM & spectrum synced instantly.`);
       });
     });
 
-    // 7. Global Keyboard Shortcuts on /cafe
-    window.addEventListener('keydown', (e) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
-      const key = e.key.toLowerCase();
-      if (key === 'b') {
-        document.getElementById('cafe-custom-brewer')?.scrollIntoView({ behavior: 'smooth' });
-      } else if (key === 'm') {
-        document.getElementById('cafe-menu-grid')?.scrollIntoView({ behavior: 'smooth' });
-      } else if (key === 'j') {
-        document.getElementById('cafe-jukebox-section')?.scrollIntoView({ behavior: 'smooth' });
-      } else if (key === 'c') {
-        document.getElementById('cafe-vip-lounge')?.scrollIntoView({ behavior: 'smooth' });
+    // ── LIVE 1-SECOND BUFF COUNTDOWN UPDATER ──
+    const updateLiveBuffStrip = (s: GameState) => {
+      const xpRem = formatCountdown(s.activeBuffs.xpBoostUntil);
+      const shinyRem = formatCountdown(s.activeBuffs.shinyBoostUntil);
+      const speedRem = formatCountdown(s.activeBuffs.speedBoostUntil);
+      const activeCount = [xpRem, shinyRem, speedRem].filter(Boolean).length;
+
+      if (buffCountEl) buffCountEl.textContent = `${activeCount}/3`;
+
+      if (buffXpEl) {
+        buffXpEl.textContent = xpRem ? `XP +35%: ${xpRem}` : 'XP +35%: OFF';
+        buffXpEl.classList.toggle('is-active', Boolean(xpRem));
       }
-    });
+      if (buffShinyEl) {
+        buffShinyEl.textContent = shinyRem ? `2× SHINY: ${shinyRem}` : '2× SHINY: OFF';
+        buffShinyEl.classList.toggle('is-active', Boolean(shinyRem));
+      }
+      if (buffSpeedEl) {
+        buffSpeedEl.textContent = speedRem ? `SPEED: ${speedRem}` : 'SPEED: OFF';
+        buffSpeedEl.classList.toggle('is-active', Boolean(speedRem));
+      }
+      return activeCount;
+    };
+
+    let lastSyncedBuffCount = -1;
+    const buffIntervalId = window.setInterval(() => {
+      const st = gameStore.getState();
+      const count = updateLiveBuffStrip(st);
+      if (count !== lastSyncedBuffCount) {
+        lastSyncedBuffCount = count;
+        syncCafeCanvasVisual(st);
+      }
+    }, 1000);
+
+    // ── MAIN STATE RENDERER ──
+    const renderState = (s: GameState) => {
+      if (walletEl) walletEl.textContent = `₽${s.pokedollars}`;
+      const totalActivity = (s.cafeOrdersCount || 0) + (s.cafeBrewsCrafted || 0);
+      const rank = getBaristaRank(totalActivity);
+      if (rankPillEl) rankPillEl.textContent = rank.label;
+
+      const stamps = s.cafeLoyaltyStamps || 0;
+      const vouchers = Math.floor(stamps / 5);
+      const modStamps = stamps % 5;
+      const voucherReady = vouchers > 0;
+
+      if (stampPillEl) {
+        stampPillEl.textContent = voucherReady ? `★ FREE ×${vouchers}` : `${modStamps}/5`;
+      }
+
+      if (loyaltyBarEl) loyaltyBarEl.classList.toggle('is-ready', voucherReady);
+      if (loyaltyPipsEl) {
+        const filled = voucherReady ? 5 : modStamps;
+        Array.from(loyaltyPipsEl.children).forEach((pip, idx) => {
+          pip.classList.toggle('is-filled', idx < filled);
+        });
+      }
+      if (loyaltyStatusEl) {
+        loyaltyStatusEl.textContent = voucherReady
+          ? `★ ${vouchers} FREE DRINK VOUCHER READY! Click ★ FREE on any item!`
+          : `${modStamps}/5 stamps — ${5 - modStamps} more order${5 - modStamps === 1 ? '' : 's'} for a FREE Drink!`;
+      }
+
+      const lead = s.party[0];
+      if (menuLeadTagEl) {
+        menuLeadTagEl.textContent = lead ? `TREAT LEAD: ${lead.nickname || lead.name} (♥${lead.friendship})` : 'TREAT LEAD: NO PARTY';
+      }
+
+      // Daily 25% OFF banner & prices
+      if (dealBannerEl) {
+        const specialBtn = orderBtns.find((b) => b.getAttribute('data-order-id') === dailySpecialId);
+        const specialName = specialBtn?.getAttribute('data-order-name') || 'Daily Special';
+        dealBannerEl.textContent = `★ 25% OFF: ${specialName}`;
+      }
+
+      root.querySelectorAll<HTMLElement>('[data-deal-tag]').forEach((tag) => {
+        tag.hidden = tag.getAttribute('data-deal-tag') !== dailySpecialId;
+      });
+
+      orderBtns.forEach((btn) => {
+        const id = btn.getAttribute('data-order-id') || '';
+        const basePrice = Number(btn.getAttribute('data-base-price') || '0');
+        const needsParty = btn.getAttribute('data-needs-party') === '1';
+        const finalPrice = id === dailySpecialId ? Math.round(basePrice * 0.75) : basePrice;
+        btn.textContent = id === dailySpecialId ? `₽${finalPrice} (-25%)` : `₽${finalPrice}`;
+        btn.disabled = s.pokedollars < finalPrice || (needsParty && s.party.length === 0);
+      });
+
+      voucherBtns.forEach((btn) => {
+        const needsParty = btn.getAttribute('data-needs-party') === '1';
+        btn.hidden = !voucherReady;
+        btn.disabled = !voucherReady || (needsParty && s.party.length === 0);
+      });
+
+      // Quick Party Strip in Tab 1 (Café Menu)
+      if (menuPartyStripEl) {
+        if (s.party.length === 0) {
+          menuPartyStripEl.innerHTML =
+            '<span style="font-size:0.65rem;color:#9a3412;">No Party Pokémon yet — visit <a href="/lab" style="text-decoration:underline;font-weight:900;">/lab</a> to choose your Starter!</span>';
+        } else {
+          menuPartyStripEl.innerHTML = s.party
+            .map((p, idx) => {
+              const nm = escHtml(p.nickname || p.name);
+              return `
+                <button type="button" class="pkm-pk-chip ${idx === 0 ? 'is-selected' : ''}" data-menu-lead="${idx}">
+                  <canvas width="22" height="22" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:22px;height:22px;image-rendering:pixelated;"></canvas>
+                  <span>${idx === 0 ? '★ ' : ''}${nm}</span>
+                  <span style="opacity:0.75;">♥${p.friendship}</span>
+                </button>
+              `;
+            })
+            .join('');
+          paintAllCanvases(menuPartyStripEl);
+          menuPartyStripEl.querySelectorAll<HTMLButtonElement>('[data-menu-lead]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const idx = Number(b.getAttribute('data-menu-lead'));
+              if (idx > 0) {
+                const nm = gameStore.getState().party[idx]?.name || 'Pokémon';
+                gameStore.setLeadPartyMember(idx);
+                sfx.select();
+                say('Barista Rio', `${nm} is now seated in the Lead spot for Café Treats & Bond bonuses!`);
+              }
+            });
+          });
+        }
+      }
+
+      // Live Buffs & Canvas Sync
+      lastSyncedBuffCount = updateLiveBuffStrip(s);
+      syncCafeCanvasVisual(s);
+
+      // Tab 2 Brew Lab stock & daily count
+      const usedFreeBrews = getDailyFreeBrewCount();
+      const remFreeBrews = Math.max(0, MAX_FREE_BREWS_PER_DAY - usedFreeBrews);
+      if (brewDailyPillEl) {
+        brewDailyPillEl.textContent = remFreeBrews > 0 ? `FREE BREWS: ${remFreeBrews}/${MAX_FREE_BREWS_PER_DAY} TODAY` : 'HOUSE BREW: PRACTICE MODE';
+        brewDailyPillEl.classList.toggle('is-owned', remFreeBrews > 0);
+      }
+      if (brewStockOranEl) brewStockOranEl.textContent = `1× ORAN (BAG: ${s.bag.oran_berry || 0})`;
+      if (brewStockSitrusEl) brewStockSitrusEl.textContent = `1× SITRUS (BAG: ${s.bag.sitrus_berry || 0})`;
+      if (careerTitleEl) careerTitleEl.textContent = `BARISTA CAREER · ${rank.title}`;
+      if (careerStatsEl) {
+        careerStatsEl.textContent = `Orders Served: ${s.cafeOrdersCount || 0} · Pour-Overs Crafted: ${s.cafeBrewsCrafted || 0} · Vouchers Held: ${vouchers}`;
+      }
+
+      // Tab 3 Daily Free Buttons
+      if (treatBtn) {
+        const claimed = isDailyClaimed('pokecafe_alcremie_treat');
+        treatBtn.disabled = claimed || s.party.length === 0;
+        treatBtn.textContent = claimed ? '✓ CLAIMED TODAY' : s.party.length === 0 ? 'NEED PARTY FIRST' : '▶ CLAIM FREE TREAT';
+      }
+      if (vipRestBtn) {
+        const rested = isDailyClaimed('pokecafe_vip_rest');
+        vipRestBtn.disabled = rested || s.party.length === 0;
+        vipRestBtn.textContent = rested ? '✓ RESTED TODAY' : s.party.length === 0 ? 'NEED PARTY FIRST' : '▶ RELAX AT VIP BOOTH';
+      }
+
+      if (sootheTagEl) {
+        const hasBell = s.keyItems.includes('soothe_bell');
+        sootheTagEl.textContent = hasBell ? 'SOOTHE BELL: ×2 BOND!' : 'SOOTHE BELL: OFF';
+        sootheTagEl.classList.toggle('is-owned', hasBell);
+      }
+
+      // Tab 3 Party Bond & Dynamic 6-Species Friendship Evolution Monitor
+      if (partyBondListEl) {
+        if (s.party.length === 0) {
+          partyBondListEl.innerHTML =
+            '<span style="font-size:0.7rem;color:#475569;">No Pokémon in your Party yet. Pick your starter at <a href="/lab" style="text-decoration:underline;font-weight:900;">Professor\'s Lab</a>!</span>';
+        } else {
+          partyBondListEl.innerHTML = s.party
+            .map((p, idx) => {
+              const pct = Math.min(100, Math.round((p.friendship / 255) * 100));
+              const evoRule = !p.evolved ? getFriendshipEvoRule(p.speciesId) : null;
+              const reqBond = evoRule?.reqFriendship ?? 0;
+              const evoReady = Boolean(evoRule && p.friendship >= reqBond);
+              const evoChip = evoRule
+                ? evoReady
+                  ? `<a href="/lab" class="pkm-stock-pill is-owned cafe-lab-link" style="text-decoration:none;">★ EVO READY → ${escHtml(evoRule.evolvedName)}</a>`
+                  : `<span class="pkm-stock-pill" style="background:#fffbeb;border-color:#d97706;color:#92400e;">EVO ${p.friendship}/${reqBond} → ${escHtml(evoRule.evolvedName)}</span>`
+                : '';
+              const cs = p.contestStats || { cool: 10, beauty: 10, cute: 10, smart: 10, tough: 10 };
+              const nm = escHtml(p.nickname || p.name);
+              return `
+                <div role="button" tabindex="0" data-cafe-lead="${idx}" class="pkm-shop-row" style="width:100%;text-align:left;cursor:pointer;${idx === 0 ? 'background:#fffbeb;border-color:#c2591a;' : ''}">
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box" style="width:38px;height:38px;background:#fef3c7;">
+                      <canvas width="32" height="32" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:32px;height:32px;image-rendering:pixelated;"></canvas>
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">${idx === 0 ? '★ ' : ''}${nm}</span>
+                        <span class="pkm-stock-pill">Lv.${p.level}</span>
+                        <span class="pkm-stock-pill">HP ${p.hp}/${p.maxHp}</span>
+                        ${evoChip}
+                      </div>
+                      <div class="pkm-stat-row" style="grid-template-columns: 44px 1fr 48px; margin-top: 4px;">
+                        <span style="color:#be123c;">BOND</span>
+                        <div class="pkm-stat-bar-track">
+                          <div class="pkm-stat-bar-fill" style="width:${pct}%;background:#f43f5e;"></div>
+                        </div>
+                        <span style="text-align:right;">${p.friendship}/255</span>
+                      </div>
+                      <div style="font-family:var(--font-mono,monospace);font-size:0.55rem;color:#64748b;margin-top:3px;">
+                        CONTEST: Cool ${cs.cool} · Beauty ${cs.beauty} · Cute ${cs.cute} · Smart ${cs.smart} · Tough ${cs.tough}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+          paintAllCanvases(partyBondListEl);
+          partyBondListEl.querySelectorAll<HTMLElement>('[data-cafe-lead]').forEach((row) => {
+            const promote = (ev: Event) => {
+              if ((ev.target as HTMLElement | null)?.closest('.cafe-lab-link')) return;
+              const idx = Number(row.getAttribute('data-cafe-lead'));
+              if (idx > 0) {
+                const nm = gameStore.getState().party[idx]?.name || 'Pokémon';
+                gameStore.setLeadPartyMember(idx);
+                sfx.select();
+                say('VIP Lounge', `${nm} moved into the Lead seat and will receive all Café Treats & Bond bonuses!`);
+              }
+            };
+            row.addEventListener('click', promote);
+            row.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                promote(e);
+              }
+            });
+          });
+        }
+      }
+    };
+
+    paintAllCanvases(root);
+    updateRecipeSelectionUI();
+    syncJukeboxUI();
+    switchTab('menu');
+    const unsub = gameStore.subscribe(renderState);
+
+    // Full Cleanup on Astro View Transition Swap
+    const onBeforeSwap = () => {
+      stopBrewLoop();
+      stopSpectrumLoop();
+      clearInterval(buffIntervalId);
+      unsub();
+      window.removeEventListener('cafe:focus-section', onFocusSection);
+      window.removeEventListener('town:bgm-theme-changed', onBgmChanged);
+      window.removeEventListener('town:bgm-toggled', onBgmChanged);
+      window.dispatchEvent(new CustomEvent('cafe:highlight-station', { detail: { propId: null } }));
+      document.removeEventListener('astro:before-swap', onBeforeSwap);
+    };
+    document.addEventListener('astro:before-swap', onBeforeSwap);
   }
 
-  initCafePage();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPokeCafe);
+  } else {
+    initPokeCafe();
+  }
+  document.addEventListener('astro:page-load', initPokeCafe);
 </script>

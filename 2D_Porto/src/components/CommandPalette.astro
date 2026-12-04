@@ -34,7 +34,7 @@
       <input
         id="pokenav-search-input"
         type="search"
-        placeholder="Ketik keahlian (Rust, Vision), proyek, aksi cepat (CV, Email), atau lokasi..."
+        placeholder="Type skills (Rust, Vision), projects, quick actions (CV, Email), or locations..."
         class="w-full pl-9 pr-16 py-2.5 bg-slate-900/90 border border-emerald-500/50 rounded-lg font-mono text-xs text-emerald-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/50 transition-all"
         autocomplete="off"
         spellcheck="false"
@@ -46,11 +46,11 @@
 
     <!-- Category Filter Chips -->
     <div class="flex items-center gap-1.5 overflow-x-auto pb-2 text-[10px] font-mono scrollbar-none">
-      <button type="button" class="pokenav-chip active" data-filter="all">Semua</button>
-      <button type="button" class="pokenav-chip" data-filter="action">⚡ Aksi</button>
-      <button type="button" class="pokenav-chip" data-filter="skill">💻 Skill</button>
-      <button type="button" class="pokenav-chip" data-filter="project">🚀 Proyek</button>
-      <button type="button" class="pokenav-chip" data-filter="place">📍 Navigasi</button>
+      <button type="button" class="pokenav-chip active" data-filter="all">All</button>
+      <button type="button" class="pokenav-chip" data-filter="action">⚡ Actions</button>
+      <button type="button" class="pokenav-chip" data-filter="skill">💻 Skills</button>
+      <button type="button" class="pokenav-chip" data-filter="project">🚀 Projects</button>
+      <button type="button" class="pokenav-chip" data-filter="place">📍 Places</button>
       <button type="button" class="pokenav-chip" data-filter="pokemon">🐾 Pokémon</button>
     </div>
 
@@ -60,17 +60,17 @@
     <!-- Empty State -->
     <div id="pokenav-empty-state" class="hidden py-8 text-center text-slate-400 font-mono text-xs">
       <span class="text-2xl block mb-2">📡</span>
-      Tidak ada hasil yang cocok dengan kata kunci Anda.
+      No matching results found for your query.
     </div>
 
     <!-- Palette Keyboard Footer Hints -->
     <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-500">
       <div class="flex items-center gap-2">
-        <span><kbd class="pokenav-kbd">↑</kbd><kbd class="pokenav-kbd">↓</kbd> Pilih</span>
-        <span><kbd class="pokenav-kbd">↵</kbd> Buka</span>
-        <span><kbd class="pokenav-kbd">ESC</kbd> Tutup</span>
+        <span><kbd class="pokenav-kbd">↑</kbd><kbd class="pokenav-kbd">↓</kbd> Select</span>
+        <span><kbd class="pokenav-kbd">↵</kbd> Open</span>
+        <span><kbd class="pokenav-kbd">ESC</kbd> Close</span>
       </div>
-      <span class="text-emerald-500/80">⚡ Instan Recruiter Access</span>
+      <span class="text-emerald-500/80">⚡ Instant Recruiter Access</span>
     </div>
   </div>
 </dialog>
@@ -144,13 +144,13 @@
   }
 
   function actionLabelFor(actionType: PaletteItem['actionType']): string {
-    if (actionType === 'download') return 'Unduh ↗';
-    if (actionType === 'copy') return 'Salin 📋';
-    if (actionType === 'fly') return 'Terbang 🦅';
+    if (actionType === 'download') return 'Download ↗';
+    if (actionType === 'copy') return 'Copy 📋';
+    if (actionType === 'fly') return 'Fly 🦅';
     if (actionType === 'toggle-bike') return 'Toggle 🚲';
     if (actionType === 'toggle-minimap') return 'Radar 🧭';
     if (actionType === 'toggle-editor') return 'Editor 🛠️';
-    return 'Buka ↵';
+    return 'Open ↵';
   }
 
   function initCommandPalette() {
@@ -308,7 +308,7 @@
           navigator.clipboard?.writeText(target).then(() => {
             window.dispatchEvent(
               new CustomEvent('town:editor-toast', {
-                detail: `📋 Berhasil menyalin ke clipboard: ${target}`,
+                detail: `📋 Copied to clipboard: ${target}`,
               })
             );
           });
@@ -364,8 +364,6 @@
         window.dispatchEvent(new CustomEvent('town:trigger-resonance'));
       } else if (actionType === 'open-guestbook') {
         window.dispatchEvent(new CustomEvent('town:open-guestbook'));
-      } else if (actionType === 'toggle-ghosts') {
-        window.dispatchEvent(new CustomEvent('town:toggle-ghosts'));
       } else if (actionType === 'open-jukebox') {
         window.dispatchEvent(new CustomEvent('town:open-jukebox'));
       }

@@ -1,2394 +1,1613 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
-import WhereTo from '../components/WhereTo.astro';
-import TmReaderModal from '../components/TmReaderModal.astro';
-import { profile } from '../lib/profile';
-
-const githubUrl = profile.socials.find((s) => s.label === 'GitHub')?.url || 'https://github.com/Zulfan15';
-const linkedinUrl = profile.socials.find((s) => s.label === 'LinkedIn')?.url || 'https://www.linkedin.com/in/muhammad-zulfan-anggadhiputra';
-const emailUrl = `mailto:${profile.person.email}`;
-const cvUrl = profile.person.cv || '/cv/CV_Zulfan.pdf';
-
-type Category = 'services' | 'tms' | 'potions' | 'key';
-
-interface MartItem {
-  id: string;
-  category: Category;
-  icon: string;
-  badge: string;
-  title: string;
-  subtitle: string;
-  desc: string;
-  tags: string[];
-  /** Playful in-game scope indicator (₽). null = not purchasable. */
-  price: number | null;
-  unit?: 'sprint' | 'project' | 'session';
-  featured: number;
-  iconBox: string;
-  badgeClass: string;
-  subtitleClass: string;
-  tmId?: string;
-  potion?: 'coffee' | 'ether';
-  link?: { href: string; label: string; external?: boolean };
-  cv?: boolean;
-}
-
-const items: MartItem[] = [
-  {
-    id: 'srv-ai',
-    category: 'services',
-    icon: '🦅',
-    badge: 'AI / ML SERVICE',
-    title: 'Edge AI & Computer Vision',
-    subtitle: 'AeroScan YOLOv11 + TensorRT',
-    desc: 'Ultra-fast object detection and tracking optimized for edge computing (~1.8 ms/frame). Custom dataset annotation, model pruning, and FP16/INT8 TensorRT engine build.',
-    tags: ['YOLOv11', 'TensorRT', 'PyTorch', 'OpenCV', 'CUDA'],
-    price: 1500,
-    unit: 'sprint',
-    featured: 1,
-    iconBox: 'bg-blue-100 border-blue-300',
-    badgeClass: 'bg-blue-600 border-blue-800',
-    subtitleClass: 'text-blue-700',
-  },
-  {
-    id: 'srv-web',
-    category: 'services',
-    icon: '🌐',
-    badge: 'FULL-STACK WEB',
-    title: 'Cloud-Native Web Systems',
-    subtitle: 'FoodLink & Modern Web Apps',
-    desc: 'Scalable web architectures with clean domain design, spatial PostGIS queries, real-time event streaming via Kafka & Redis, and automated containerized CI/CD.',
-    tags: ['Laravel 12', 'TypeScript', 'Astro', 'PostGIS', 'Redis', 'Kafka'],
-    price: 1200,
-    unit: 'sprint',
-    featured: 2,
-    iconBox: 'bg-emerald-100 border-emerald-300',
-    badgeClass: 'bg-emerald-600 border-emerald-800',
-    subtitleClass: 'text-emerald-700',
-  },
-  {
-    id: 'srv-iot',
-    category: 'services',
-    icon: '🤖',
-    badge: 'EMBEDDED / IOT',
-    title: 'IoT & Robotics Integration',
-    subtitle: 'ITENAS Robotics Coordinator',
-    desc: 'Hardware microcontroller prototyping, sensor fusion, MQTT telemetry, ROS robotics control, and end-to-end device-to-dashboard communication pipelines.',
-    tags: ['ESP32', 'STM32', 'ROS', 'MQTT', 'C++ / MicroPython'],
-    price: 1000,
-    unit: 'project',
-    featured: 3,
-    iconBox: 'bg-purple-100 border-purple-300',
-    badgeClass: 'bg-purple-600 border-purple-800',
-    subtitleClass: 'text-purple-700',
-  },
-  {
-    id: 'srv-advisory',
-    category: 'services',
-    icon: '🧠',
-    badge: 'ADVISORY & AUDIT',
-    title: 'System Architecture Advisory',
-    subtitle: 'Code Review & Security Audit',
-    desc: 'Comprehensive architectural audits, database indexing optimization, HCIA-certified network security review, Docker orchestration, and performance tuning.',
-    tags: ['Docker', 'HCIA-Security', 'MySQL', 'PostgreSQL', 'Linux'],
-    price: 800,
-    unit: 'session',
-    featured: 4,
-    iconBox: 'bg-amber-100 border-amber-300',
-    badgeClass: 'bg-amber-600 border-amber-800',
-    subtitleClass: 'text-amber-800',
-  },
-  {
-    id: 'tm-01',
-    category: 'tms',
-    icon: '💿',
-    badge: 'TM 01 · ML',
-    title: 'TM 01: PyTorch & Deep Learning',
-    subtitle: 'Model Architecture & Training',
-    desc: 'Deep convolutional neural networks, vision transformers, transfer learning workflows, and data augmentation pipelines.',
-    tags: ['PyTorch', 'Torchvision', 'Weights & Biases'],
-    price: 0,
-    featured: 5,
-    iconBox: 'bg-orange-100 border-orange-300',
-    badgeClass: 'bg-orange-600 border-orange-800',
-    subtitleClass: 'text-orange-700',
-    tmId: 'tm-01',
-    link: { href: '/lab', label: '🔬 Lab R&D' },
-  },
-  {
-    id: 'tm-02',
-    category: 'tms',
-    icon: '💿',
-    badge: 'TM 02 · FRONTEND',
-    title: 'TM 02: TypeScript & Astro Islands',
-    subtitle: 'Zero-JS Runtime & Canvas 2D',
-    desc: 'Type-safe full-stack web development with component islands, HTML5 Canvas game engines, and pixel-perfect responsive layouts.',
-    tags: ['TypeScript 5', 'Astro 7', 'HTML5 Canvas'],
-    price: 0,
-    featured: 6,
-    iconBox: 'bg-cyan-100 border-cyan-300',
-    badgeClass: 'bg-cyan-600 border-cyan-800',
-    subtitleClass: 'text-cyan-700',
-    tmId: 'tm-02',
-    link: { href: githubUrl, label: '💻 GitHub', external: true },
-  },
-  {
-    id: 'tm-03',
-    category: 'tms',
-    icon: '💿',
-    badge: 'TM 03 · BACKEND',
-    title: 'TM 03: Laravel 12 & Microservices',
-    subtitle: 'Event-Driven Architecture',
-    desc: 'Enterprise PHP/Laravel with PostGIS spatial data, Kafka streaming, Redis cache invalidation, and automated Pest unit tests.',
-    tags: ['Laravel 12', 'Kafka', 'PostGIS', 'Pest PHP'],
-    price: 0,
-    featured: 7,
-    iconBox: 'bg-red-100 border-red-300',
-    badgeClass: 'bg-red-600 border-red-800',
-    subtitleClass: 'text-red-700',
-    tmId: 'tm-03',
-    link: { href: '/dev', label: '🚀 Dev Center' },
-  },
-  {
-    id: 'tm-04',
-    category: 'tms',
-    icon: '💿',
-    badge: 'TM 04 · GPU / HPC',
-    title: 'TM 04: TensorRT & CUDA Engines',
-    subtitle: 'High-Throughput Inference',
-    desc: 'Low-level GPU acceleration, FP16 quantization calibration, multi-stream parallel inference, and memory bandwidth optimization.',
-    tags: ['NVIDIA TensorRT', 'CUDA 12', 'ONNX Runtime'],
-    price: 0,
-    featured: 8,
-    iconBox: 'bg-emerald-100 border-emerald-300',
-    badgeClass: 'bg-emerald-600 border-emerald-800',
-    subtitleClass: 'text-emerald-700',
-    tmId: 'tm-04',
-    link: { href: '/lab', label: '🔬 Model Specs' },
-  },
-  {
-    id: 'potion-espresso',
-    category: 'potions',
-    icon: '☕',
-    badge: 'POTION · FOCUS',
-    title: 'Bandung Specialty Espresso',
-    subtitle: 'Developer Caffeine Fuel',
-    desc: 'Single-origin West Java Arabica roast. Cures developer fatigue and grants a real +50% walking-speed boost to your trainer in the 2D mart for a short while.',
-    tags: ['+50% Speed', '+100% Focus', '0 Syntax Errors'],
-    price: 50,
-    featured: 9,
-    iconBox: 'bg-amber-100 border-amber-300',
-    badgeClass: 'bg-amber-800 border-amber-950',
-    subtitleClass: 'text-amber-900',
-    potion: 'coffee',
-  },
-  {
-    id: 'potion-ether',
-    category: 'potions',
-    icon: '🧪',
-    badge: 'POTION · REFACTOR',
-    title: 'Clean Architecture Max Ether',
-    subtitle: 'Technical Debt Cleanser',
-    desc: 'Purges spaghetti code, restores SOLID design principles, and increases automated test coverage metrics above 95%.',
-    tags: ['SOLID Principles', '95% Test Coverage'],
-    price: 100,
-    featured: 10,
-    iconBox: 'bg-teal-100 border-teal-300',
-    badgeClass: 'bg-teal-700 border-teal-900',
-    subtitleClass: 'text-teal-800',
-    potion: 'ether',
-  },
-  {
-    id: 'key-cv',
-    category: 'key',
-    icon: '📄',
-    badge: 'KEY ITEM · RESUME',
-    title: "Zulfan's Official CV (PDF)",
-    subtitle: 'Curriculum Vitae Document',
-    desc: 'Complete professional curriculum vitae featuring technical projects, ITENAS lab assistant coordinator experience, honors, and verified contact links.',
-    tags: ['PDF Format', 'Verified 2026', 'Full Experience'],
-    price: null,
-    featured: 11,
-    iconBox: 'bg-blue-200 border-blue-400',
-    badgeClass: 'bg-blue-700 border-blue-900',
-    subtitleClass: 'text-blue-800',
-    cv: true,
-  },
-  {
-    id: 'key-degree',
-    category: 'key',
-    icon: '🎓',
-    badge: 'KEY ITEM · DEGREE',
-    title: 'Bachelor of Informatics',
-    subtitle: 'ITENAS Bandung (GPA 3.49)',
-    desc: 'Informatics Degree (S.Kom.), HCIA-Security Certified, IDEA FEST 3 Bronze Medalist, and 6-time computer science lab assistant.',
-    tags: ['GPA 3.49', 'HCIA-Security', 'Idea Fest Bronze'],
-    price: null,
-    featured: 12,
-    iconBox: 'bg-blue-200 border-blue-400',
-    badgeClass: 'bg-blue-700 border-blue-900',
-    subtitleClass: 'text-blue-800',
-    link: { href: '/dev', label: '🎖️ Track Record' },
-  },
-];
-
-const bundles = [
-  {
-    id: 'pack-vision',
-    icon: '🦅',
-    name: 'Edge Vision Starter Pack',
-    blurb: 'Detection model + training know-how + GPU inference tuning, end to end.',
-    items: ['srv-ai', 'tm-01', 'tm-04'],
-    accent: 'border-blue-400 bg-blue-50',
-  },
-  {
-    id: 'pack-fullstack',
-    icon: '🌐',
-    name: 'Full-Stack Launch Pack',
-    blurb: 'Cloud-native platform with a typed Astro frontend and event-driven Laravel backend.',
-    items: ['srv-web', 'tm-02', 'tm-03'],
-    accent: 'border-emerald-400 bg-emerald-50',
-  },
-  {
-    id: 'pack-secure',
-    icon: '🛡️',
-    name: 'Secure & Ship Pack',
-    blurb: 'Build the product, then harden it with an HCIA-certified architecture audit.',
-    items: ['srv-web', 'srv-advisory'],
-    accent: 'border-amber-400 bg-amber-50',
-  },
-  {
-    id: 'pack-robotics',
-    icon: '🤖',
-    name: 'Robotics Field Kit',
-    blurb: 'Embedded telemetry pipelines paired with on-device computer vision.',
-    items: ['srv-iot', 'srv-ai'],
-    accent: 'border-purple-400 bg-purple-50',
-  },
-];
-
-const stamps = [
-  { id: 'bag', icon: '🎒', label: 'Pack a brief' },
-  { id: 'tm', icon: '💿', label: 'Inspect a TM' },
-  { id: 'potion', icon: '☕', label: 'Drink a potion' },
-  { id: 'meowth', icon: '🪙', label: 'Chat with Meowth ×3' },
-  { id: 'cv', icon: '📄', label: 'Grab the CV' },
-  { id: 'brief', icon: '🧾', label: 'Checkout a brief' },
-];
-
-const categories: { id: 'all' | Category; label: string }[] = [
-  { id: 'all', label: '🌟 All' },
-  { id: 'services', label: '🎒 Services & Solutions' },
-  { id: 'tms', label: '💿 Technical TMs' },
-  { id: 'potions', label: '🧪 Dev Potions' },
-  { id: 'key', label: '🔑 Key Items & CV' },
-];
-const countFor = (id: 'all' | Category) => (id === 'all' ? items.length : items.filter((i) => i.category === id).length);
-
-const itemName = (id: string) => items.find((i) => i.id === id)?.title ?? id;
-
-const formatPrice = (item: MartItem) => {
-  if (item.price === null) return 'KEY ITEM';
-  if (item.price === 0) return 'FREE · OPEN';
-  return `₽ ${item.price.toLocaleString('en-US')}`;
-};
-
-const clientData = {
-  email: profile.person.email,
-  cvUrl,
-  items: items.map(({ id, category, title, price, unit }) => ({ id, category, title, price, unit: unit ?? null })),
-  bundles: bundles.map(({ id, name, items: ids }) => ({ id, name, items: ids })),
-  stamps: stamps.map(({ id, label }) => ({ id, label })),
-};
 ---
 
-<TownLayout place="mart" title="Poké Mart · Tech Services & Inventory — Muhammad Zulfan">
-  <script type="application/json" id="mart-data" set:html={JSON.stringify(clientData)} />
-
-  <div class="space-y-8" id="mart-root">
-    <!-- ═══════════════ Header Hero Banner ═══════════════ -->
-    <header class="window p-4 md:p-5 bg-gradient-to-br from-cream via-paper to-cream border-2">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-2 border-ink/15 pb-4 mb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-blue-500/10 border-2 border-blue-600 flex items-center justify-center text-2xl shadow-sm" aria-hidden="true">
-            🏪
-          </div>
-          <div>
-            <div class="eyebrow text-blue-600 flex items-center gap-1.5 font-bold">
-              <span>TOWN COMMERCIAL DISTRICT</span>
-              <span aria-hidden="true">•</span>
-              <span>POKÉ MART STORE #01</span>
-            </div>
-            <h1 class="font-pixel text-base md:text-lg text-ink mt-0.5">
-              Poké Mart · Tech Services &amp; Inventory
-            </h1>
-          </div>
+<TownLayout
+  place="mart"
+  title="Poké Mart · Store #01 · Zulfan's Town"
+  description="Official Pokémon RPG Poké Mart — buy Poké Balls (10+1 Premier Ball promo), Medicine, Fresh Drinks, TMs, Evolution Stones & Key Gear, use Bag items on your Party, sell loot, and collect VIP Stamps."
+>
+  <div class="pkm-ds pkm-ds--blue pb-6" id="pokemart-root">
+    <!-- DS Header -->
+    <header class="pkm-header pkm-header--blue">
+      <div class="pkm-header__brand">
+        <div class="pkm-item-icon-box" style="width:32px;height:32px;" aria-hidden="true">
+          <canvas data-item-icon="pokeball" width="24" height="24" style="width:22px;height:22px;image-rendering:pixelated;"></canvas>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="pm-vip-badge" class="hidden chip bg-amber-300 text-amber-950 border-amber-600 font-mono text-[10px] font-bold">
-            ⭐ VIP TRAINER
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-100 border border-blue-400 text-blue-900 font-mono text-[10px] font-bold">
-            <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse" aria-hidden="true"></span>
-            CLERK KEVIN ON DUTY
-          </span>
-          <button
-            type="button"
-            id="wallet-badge-btn"
-            class="chip bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-400 font-mono text-xs px-2.5 py-1 font-bold cursor-pointer transition-colors"
-            title="Open wallet ledger (G)"
-            aria-haspopup="dialog"
-          >
-            💰 ₽ 9,999
-          </button>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">POKÉ MART</h1>
+          <span class="pkm-header__sub">STORE #01 · BALLS · MEDICINE · DRINKS · TMs · VIP</span>
         </div>
       </div>
-
-      <!-- Live store stats strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4" aria-label="Your Poké Mart session">
-        <button type="button" class="pm-stat" data-jump="inquiry-bag-section" title="Jump to Project Inquiry Bag (Q)">
-          <span class="pm-stat__label">🎒 Inquiry Bag</span>
-          <span class="pm-stat__value" id="stat-bag-count">0 items</span>
-          <span class="pm-stat__sub" id="stat-bag-total">Open discussion</span>
-        </button>
-        <button type="button" class="pm-stat" data-open-wallet title="Open wallet ledger (G)">
-          <span class="pm-stat__label">💰 Wallet</span>
-          <span class="pm-stat__value" id="stat-wallet">₽ 9,999</span>
-          <span class="pm-stat__sub">Spend on potions</span>
-        </button>
-        <button type="button" class="pm-stat" data-jump="pm-stamp-card" title="Jump to Mart Stamp Card">
-          <span class="pm-stat__label">🎫 Stamp Card</span>
-          <span class="pm-stat__value" id="stat-stamps">0 / 6</span>
-          <span class="pm-stat__sub" id="stat-stamps-sub">Collect all for VIP</span>
-        </button>
-        <div class="pm-stat" role="status">
-          <span class="pm-stat__label">⚡ Active Buff</span>
-          <span class="pm-stat__value" id="stat-buff">None</span>
-          <span class="pm-stat__sub" id="stat-buff-sub">Drink a potion</span>
-        </div>
-      </div>
-
-      <!-- Daily deal banner (filled client-side so the date is always current) -->
-      <div id="pm-deal-banner" class="hidden mb-4 p-3 rounded-xl border-2 border-dashed border-ball/70 bg-red-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div class="flex items-start gap-2.5">
-          <span class="text-2xl" aria-hidden="true">🏷️</span>
-          <div>
-            <div class="font-pixel text-[10px] text-ball uppercase tracking-wide">Meowth's Daily Deal · <span id="pm-deal-date"></span></div>
-            <p class="text-xs text-ink mt-0.5">
-              <strong id="pm-deal-name">—</strong> is <strong class="text-ball">15% off</strong> today. Discount is applied automatically in your Inquiry Bag.
-            </p>
-          </div>
-        </div>
-        <button type="button" id="pm-deal-claim" class="btn btn-sm btn-primary text-[10px] font-pixel shrink-0">
-          🏷️ Claim Deal
-        </button>
-      </div>
-
-      <!-- Clerk Kevin & Meowth Dialogue Box -->
-      <div class="p-3.5 rounded-lg bg-paper border border-ink/20 text-xs leading-relaxed text-ink-soft space-y-2.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ink/10 pb-2">
-          <p class="font-medium text-ink flex items-center gap-1.5">
-            <span aria-hidden="true">👨‍💼</span>
-            <strong>Clerk Kevin:</strong>
-            <span class="text-[11px] font-mono text-blue-600 font-semibold">"Welcome to Zulfan's Poké Mart!"</span>
-          </p>
-          <div class="flex items-center gap-1.5">
-            <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d" data-prop="clerk" title="Walk to Clerk Kevin on the 2D canvas">
-              📍 Kevin
-            </button>
-            <button type="button" class="btn btn-sm btn-paper text-[10px] font-pixel text-amber-700 font-bold border-amber-400 btn-inspect-2d" data-prop="meowth" title="Walk to Meowth on the 2D canvas">
-              🪙 Meowth
-            </button>
-          </div>
-        </div>
-        <p>
-          Looking to commission a high-speed Edge AI system? Need full-stack web engineering, custom IoT integrations, or want to pick up Zulfan's official credentials? Browse the catalog, pack services into your <strong>Project Inquiry Bag</strong>, then <strong>check out</strong> at the counter to get a ready-to-send project brief.
-        </p>
-
-        <!-- Meowth Mascot Voice Box -->
-        <div class="p-3 rounded-xl bg-gradient-to-r from-amber-50 via-cream to-amber-100/90 border-2 border-amber-400/80 text-amber-950 text-xs shadow-xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="flex items-start gap-2.5">
-              <span class="text-2xl p-1 bg-amber-200 rounded-lg border border-amber-400 shadow-inner shrink-0" aria-hidden="true">🪙</span>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="chip bg-amber-800 text-paper border-amber-950 font-mono text-[9px] px-1.5 font-bold uppercase">CASHIER MASCOT</span>
-                  <strong class="font-pixel text-[11px] text-amber-900">Meowth's Recruiter Intel</strong>
-                  <span id="meowth-pat-counter" class="chip bg-amber-200 text-amber-900 font-mono text-[9px] px-1.5 border border-amber-400 font-bold hidden">
-                    🪙 Luck x1
-                  </span>
-                </div>
-                <p id="meowth-speech-bubble" class="font-sans text-xs italic text-amber-900 mt-1 transition-opacity" aria-live="polite">
-                  "That's right! Zulfan's edge AI vision pipelines run at 120 FPS on Jetson hardware without breaking a sweat!"
-                </p>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="btn-meowth-quote" class="btn btn-sm btn-paper text-[10px] font-pixel text-amber-900 border-amber-400 shadow-sm" title="Ask Meowth for another tip">
-                💬 Another Quote
-              </button>
-              <button type="button" id="btn-toss-coin-2d" class="btn btn-sm btn-gold text-[10px] font-pixel shrink-0 shadow-sm" title="Play the cash-register animation on the 2D canvas">
-                Pay Day FX ✨
-              </button>
-            </div>
-          </div>
-        </div>
+      <div class="pkm-header__stats">
+        <span class="pkm-stat-chip" id="mart-wallet-chip">₽0</span>
+        <span class="pkm-stat-chip" id="mart-vip-chip">VIP 0%</span>
+        <span class="pkm-stat-chip" id="mart-tm-chip">TM 0/8</span>
+        <span class="pkm-stat-chip" id="mart-stamp-chip">STAMP 0/5</span>
       </div>
     </header>
 
-    <!-- ═══════════════ Quick Action Bar ═══════════════ -->
-    <nav class="window p-2.5 md:p-3 bg-slate-900/90 border-2 border-blue-500/50 flex flex-wrap items-center justify-between gap-2.5 shadow-md text-white" aria-label="Walk to a spot in the 2D mart">
-      <div class="flex items-center gap-2 text-xs font-mono text-blue-300 font-bold">
-        <span class="text-base" aria-hidden="true">🚶</span>
-        <span>WALK IN 2D MART:</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-1.5" id="mart-quick-bar">
-        <button type="button" class="mart-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="clerk">👨‍💼 Clerk Kevin</button>
-        <button type="button" class="mart-quick-btn btn btn-sm btn-paper font-pixel text-[10px] text-amber-700 font-bold border-amber-400" data-quick="meowth">🪙 Meowth</button>
-        <button type="button" class="mart-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="services-shelf" data-tab="services">🎒 Services</button>
-        <button type="button" class="mart-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="tech-tms" data-tab="tms">💿 Tech TMs</button>
-        <button type="button" class="mart-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="potions-shelf" data-tab="potions">🧪 Potions</button>
-        <button type="button" class="mart-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="key-showcase" data-tab="key">🔑 Key Items</button>
-        <button type="button" class="mart-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="drink-cooler">🥤 Drink Cooler</button>
-      </div>
-    </nav>
-
-    <!-- Hotkeys reference (chosen to avoid global town hotkeys B / M / P / X …) -->
-    <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-paper border-2 border-ink/15 text-[10px] font-mono text-ink-soft shadow-xs">
-      <div class="flex items-center gap-2">
-        <span class="text-sm" aria-hidden="true">⌨️</span>
-        <span class="font-bold uppercase tracking-wider text-ink font-pixel text-[10px]">Mart Hotkeys:</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span><kbd class="kbd">/</kbd> Search</span>
-        <span class="text-ink/30" aria-hidden="true">•</span>
-        <span><kbd class="kbd">G</kbd> Wallet</span>
-        <span class="text-ink/30" aria-hidden="true">•</span>
-        <span><kbd class="kbd">T</kbd> TM Reader</span>
-        <span class="text-ink/30" aria-hidden="true">•</span>
-        <span><kbd class="kbd">Q</kbd> Inquiry Bag</span>
-        <span class="text-ink/30" aria-hidden="true">•</span>
-        <span><kbd class="kbd">R</kbd> Checkout</span>
-        <span class="text-ink/30" aria-hidden="true">•</span>
-        <span><kbd class="kbd">Esc</kbd> Close</span>
-      </div>
-    </div>
-
-    <!-- ═══════════════ Catalog ═══════════════ -->
-    <section class="window p-4 md:p-5 bg-paper border-2 space-y-4" id="mart-catalog" aria-labelledby="mart-catalog-title">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b-2 border-ink/15 pb-4">
-        <div>
-          <h2 id="mart-catalog-title" class="font-pixel text-xs text-ink uppercase tracking-wide flex items-center gap-2">
-            <span aria-hidden="true">📦</span>
-            <span>Store Shelves &amp; Technical Inventory</span>
-          </h2>
-          <p class="font-sans text-[11px] text-ink-soft mt-0.5">
-            Filter by department, search any tech, or sort by price. Click a tag to search for it.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Department categories">
-          {categories.map((c, i) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={i === 0 ? 'true' : 'false'}
-              aria-controls="mart-grid"
-              class={`mart-tab-btn btn btn-sm font-pixel text-[10px] ${i === 0 ? 'btn-ball active' : 'btn-paper'}`}
-              data-mart-tab={c.id}
-            >
-              {c.label} ({countFor(c.id)})
-            </button>
-          ))}
-        </div>
+    <!-- 4 Main DS Tabs + Handheld Pixel Grid Screen -->
+    <div class="pkm-ds-deck">
+      <div class="pkm-tabs" id="mart-tabs" role="tablist">
+        <button type="button" class="pkm-tab is-active" data-mart-main-tab="buy" role="tab" aria-selected="true">BUY</button>
+        <button type="button" class="pkm-tab" data-mart-main-tab="sell" role="tab" aria-selected="false">SELL</button>
+        <button type="button" class="pkm-tab" data-mart-main-tab="bag" role="tab" aria-selected="false">BAG</button>
+        <button type="button" class="pkm-tab" data-mart-main-tab="vip" role="tab" aria-selected="false">VIP</button>
       </div>
 
-      <!-- Search & sort toolbar -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-        <label class="relative flex-1">
-          <span class="sr-only">Search the catalog</span>
-          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true">🔍</span>
-          <input
-            id="mart-search"
-            type="search"
-            autocomplete="off"
-            placeholder="Search services, TMs, tech (e.g. TensorRT, Laravel, MQTT)…  press /"
-            class="w-full pl-8 pr-3 py-2 rounded-lg border-2 border-ink/25 bg-cream/40 text-xs font-sans text-ink placeholder:text-ink-soft/60 focus:border-blue-500 focus:outline-none"
-          />
-        </label>
-        <div class="flex items-center gap-2">
-          <label for="mart-sort" class="font-mono text-[10px] text-ink-soft uppercase font-bold">Sort</label>
-          <select id="mart-sort" class="py-2 px-2 rounded-lg border-2 border-ink/25 bg-cream/40 text-xs font-sans text-ink focus:border-blue-500 focus:outline-none">
-            <option value="featured">Featured</option>
-            <option value="price-asc">Price: low → high</option>
-            <option value="price-desc">Price: high → low</option>
-            <option value="az">Name: A → Z</option>
-          </select>
-        </div>
-      </div>
-      <p class="font-mono text-[10px] text-ink-soft" id="mart-result-count" aria-live="polite">Showing 12 of 12 items</p>
-
-      <!-- Item Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="mart-grid">
-        {items.map((item) => (
-          <article
-            class={`mart-card pm-card relative p-4 rounded-xl border-2 flex flex-col justify-between transition-all ${item.category === 'key' ? 'bg-blue-50/80 border-blue-400 shadow-md' : 'bg-cream/50 border-ink/20 shadow-sm'}`}
-            data-category={item.category}
-            data-id={item.id}
-            data-title={item.title}
-            data-price={item.price === null ? '' : String(item.price)}
-            data-featured={String(item.featured)}
-            data-search={[item.title, item.subtitle, item.desc, item.badge, ...item.tags].join(' ').toLowerCase()}
-          >
-            <span class="pm-deal-ribbon hidden" aria-hidden="true">🏷️ −15% TODAY</span>
-            <div>
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <span class={`text-2xl p-1.5 rounded-lg border ${item.iconBox}`} aria-hidden="true">{item.icon}</span>
-                <div class="flex flex-col items-end gap-1">
-                  <span class={`chip text-paper font-mono font-bold text-[10px] px-2 py-0.5 uppercase ${item.badgeClass}`}>{item.badge}</span>
-                  <span class="pm-inbag-chip hidden chip bg-emerald-100 text-emerald-800 border-emerald-500 font-mono text-[9px] font-bold">🎒 IN BRIEF</span>
-                </div>
-              </div>
-              <h3 class="font-pixel text-xs text-ink">{item.title}</h3>
-              <p class={`font-mono text-[11px] font-bold mb-2 ${item.subtitleClass}`}>{item.subtitle}</p>
-              <p class="text-xs text-ink-soft leading-relaxed mb-3">{item.desc}</p>
-              <div class="flex flex-wrap gap-1 mb-4">
-                {item.tags.map((tag) => (
-                  <button type="button" class="chip text-[10px] pm-tag hover:bg-gold/60 cursor-pointer" data-tag={tag} title={`Search for ${tag}`}>
-                    {tag}
-                  </button>
-                ))}
-              </div>
+      <div class="pkm-screen">
+        <!-- ════════════ TAB 1: BUY ════════════ -->
+        <section class="pkm-pane" id="mart-tab-buy" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="pkm-toolbar">
+            <div class="pkm-subpills" id="mart-cat-pills">
+              <button type="button" class="pkm-subpill is-active" data-mart-cat="balls">Balls</button>
+              <button type="button" class="pkm-subpill" data-mart-cat="medicine">Medicine</button>
+              <button type="button" class="pkm-subpill" data-mart-cat="drinks">Drinks</button>
+              <button type="button" class="pkm-subpill" data-mart-cat="tms">TM Discs</button>
+              <button type="button" class="pkm-subpill" data-mart-cat="gear">Stones &amp; Gear</button>
             </div>
-
-            <div class={`pt-3 border-t flex items-center justify-between gap-2 ${item.category === 'key' ? 'border-blue-200' : 'border-ink/10'}`}>
-              <span class={`font-pixel text-xs font-bold ${item.price === 0 ? 'text-emerald-700' : item.price === null ? 'text-blue-900' : 'text-amber-700'}`}>
-                {formatPrice(item)}
-                {item.unit && <span class="font-sans text-[10px] text-ink-soft font-normal"> / {item.unit}</span>}
-              </span>
-
-              <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                {item.category === 'services' && (
-                  <button type="button" class="btn btn-sm btn-ball pm-bag-toggle text-[10px] font-pixel" data-item-id={item.id} aria-pressed="false">
-                    ➕ Add to Brief
-                  </button>
-                )}
-
-                {item.category === 'tms' && (
-                  <>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-paper text-[10px] font-pixel text-blue-700 border-blue-400 inspect-tm-btn"
-                      data-tm-id={item.tmId}
-                      title={`Inspect ${item.badge.split(' ·')[0]} in the optical reader`}
-                    >
-                      💿 Inspect
-                    </button>
-                    <button type="button" class="btn btn-sm btn-paper pm-bag-toggle text-[10px] font-pixel" data-item-id={item.id} aria-pressed="false" title="Add this TM to your brief">
-                      ➕ Brief
-                    </button>
-                    {item.link && (
-                      <a
-                        href={item.link.href}
-                        class="btn btn-sm btn-paper text-[10px] font-pixel"
-                        {...(item.link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      >
-                        {item.link.label}
-                      </a>
-                    )}
-                  </>
-                )}
-
-                {item.potion && (
-                  <button
-                    type="button"
-                    id={item.potion === 'coffee' ? 'drink-coffee-btn' : 'drink-ether-btn'}
-                    class={`btn btn-sm font-pixel text-[10px] pm-potion-btn ${item.potion === 'coffee' ? 'btn-gold' : 'btn-paper'}`}
-                    data-potion={item.potion}
-                  >
-                    {item.potion === 'coffee' ? '☕ Drink Now' : '🧪 Use Ether'}
-                  </button>
-                )}
-
-                {item.cv && (
-                  <a
-                    href={cvUrl}
-                    download="CV_Muhammad_Zulfan.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-sm btn-gold font-pixel text-[10px] flex items-center gap-1.5 shadow-sm pm-cv-link"
-                  >
-                    📥 Download CV
-                  </a>
-                )}
-
-                {item.category === 'key' && item.link && (
-                  <a href={item.link.href} class="btn btn-sm btn-paper font-pixel text-[10px]">{item.link.label}</a>
-                )}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div id="mart-empty" class="hidden text-center py-8 px-4 rounded-xl border-2 border-dashed border-ink/20 bg-cream/40">
-        <div class="text-3xl mb-2" aria-hidden="true">🪙</div>
-        <p class="font-pixel text-[11px] text-ink">Meowth searched every shelf… nothing matched.</p>
-        <p class="text-xs text-ink-soft mt-1">Try another keyword or reset the filters.</p>
-        <button type="button" id="mart-reset-filters" class="btn btn-sm btn-paper font-pixel text-[10px] mt-3">↺ Reset filters</button>
-      </div>
-    </section>
-
-    <!-- ═══════════════ Bundles ═══════════════ -->
-    <section class="window p-4 md:p-5 bg-paper border-2 space-y-4" aria-labelledby="pm-bundles-title">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-ink/15 pb-3">
-        <div>
-          <h2 id="pm-bundles-title" class="font-pixel text-xs text-ink uppercase tracking-wide flex items-center gap-2">
-            <span aria-hidden="true">🎁</span>
-            <span>Trainer Starter Packs</span>
-          </h2>
-          <p class="font-sans text-[11px] text-ink-soft mt-0.5">
-            One click packs a curated combo. Complete any pack in your bag to unlock <strong class="text-ball">10% bundle savings</strong> on its priced services.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-        {bundles.map((b) => (
-          <article class={`pm-bundle p-3.5 rounded-xl border-2 flex flex-col justify-between gap-3 ${b.accent}`} data-bundle-id={b.id}>
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-2xl" aria-hidden="true">{b.icon}</span>
-                <span class="pm-bundle-status chip font-mono text-[9px] font-bold bg-paper">0 / {b.items.length}</span>
-              </div>
-              <h3 class="font-pixel text-[11px] text-ink mt-1.5">{b.name}</h3>
-              <p class="text-[11px] text-ink-soft leading-relaxed mt-1">{b.blurb}</p>
-              <ul class="mt-2 space-y-0.5">
-                {b.items.map((id) => (
-                  <li class="text-[10px] font-mono text-ink flex items-center gap-1.5" data-bundle-item={id}>
-                    <span class="pm-bundle-check" aria-hidden="true">○</span>
-                    <span>{itemName(id)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <button type="button" class="btn btn-sm btn-paper font-pixel text-[10px] pm-bundle-btn" data-bundle-id={b.id}>
-              🎁 Pack This Bundle
-            </button>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <!-- ═══════════════ Project Inquiry Bag ═══════════════ -->
-    <section
-      class="window p-4 md:p-5 bg-gradient-to-r from-blue-900 via-slate-900 to-blue-950 text-paper border-2 space-y-4 shadow-lg"
-      id="inquiry-bag-section"
-      aria-labelledby="pm-bag-title"
-    >
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/20 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl p-1.5 rounded-lg bg-blue-800/60 border border-blue-400" aria-hidden="true">🎒</span>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 id="pm-bag-title" class="font-pixel text-xs text-white uppercase tracking-wide">Project Inquiry Bag</h2>
-              <span class="chip bg-blue-500 text-white border-white/40 font-mono font-bold text-[9px] px-1.5">SMART BRIEF</span>
-            </div>
-            <p class="font-sans text-[11px] text-blue-200">
-              Pack services, adjust sprint counts, add your project details, then check out for a formatted brief.
-            </p>
           </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="bag-count-badge" class="chip bg-blue-500 text-white border-white/40 font-mono font-bold text-xs px-2.5 py-1" aria-live="polite">
-            0 Items Selected
-          </span>
-          <button type="button" id="clear-bag-btn" class="btn btn-sm btn-paper text-[10px] font-pixel text-ink hidden">Clear Bag</button>
-        </div>
-      </div>
 
-      <!-- Collaboration Track Selector -->
-      <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-          <span class="font-mono text-[10px] text-blue-300 uppercase font-bold flex items-center gap-1.5">
-            <span aria-hidden="true">🎯</span>
-            <span>Engagement / Collaboration Model:</span>
-          </span>
-          <span id="track-indicator" class="font-mono text-[10px] text-amber-300 font-semibold">Track: Full-Time / Hybrid Role</span>
-        </div>
+          <!-- Daily Flash Deal Strip -->
+          <div class="pkm-deal-strip" id="mart-daily-deal-strip"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="collab-track-selector" role="radiogroup" aria-label="Collaboration model">
-          <button type="button" role="radio" aria-checked="true" class="collab-track-btn pm-track" data-track="fulltime">
-            <div class="font-pixel text-[11px] flex items-center gap-1.5"><span aria-hidden="true">💼</span><span>Full-Time Role</span></div>
-            <div class="font-sans text-[10px] text-blue-200 mt-0.5">Software / AI Engineer hire</div>
-          </button>
-          <button type="button" role="radio" aria-checked="false" class="collab-track-btn pm-track" data-track="sprint">
-            <div class="font-pixel text-[11px] flex items-center gap-1.5"><span aria-hidden="true">🚀</span><span>Fixed MVP Sprint</span></div>
-            <div class="font-sans text-[10px] text-blue-200 mt-0.5">2–4 week scoped build</div>
-          </button>
-          <button type="button" role="radio" aria-checked="false" class="collab-track-btn pm-track" data-track="advisory">
-            <div class="font-pixel text-[11px] flex items-center gap-1.5"><span aria-hidden="true">🛡️</span><span>Security &amp; Audit</span></div>
-            <div class="font-sans text-[10px] text-blue-200 mt-0.5">HCIA Security &amp; code review</div>
-          </button>
-        </div>
-      </div>
+          <!-- 10+1 Promo Banner (visible on Balls shelf) -->
+          <div class="pkm-promo-strip" id="mart-promo-strip">
+            <canvas data-item-icon="premierball" width="24" height="24" style="width:18px;height:18px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+            <span><strong>10+1 PROMO:</strong> Buy <strong>10× Poké Balls</strong> in one checkout to get <strong>+1 FREE Premier Ball</strong>!</span>
+          </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-        <!-- Bag Items List -->
-        <div class="lg:col-span-3 space-y-2">
-          <div class="font-mono text-[10px] text-blue-300 uppercase font-bold">🧾 Selected items</div>
-          <div id="bag-items-list" class="space-y-2 text-xs"></div>
-          <p class="text-blue-300 italic py-4 text-center text-xs rounded-lg border border-dashed border-white/15" id="empty-bag-message">
-            No services added yet. Click <strong>"➕ Add to Brief"</strong> on any item or pack a Starter Pack.
-          </p>
+          <!-- Selectable Shop List -->
+          <div class="pkm-shop-list pkm-shop-list--mart" id="mart-buy-list"></div>
 
-          <!-- Totals -->
-          <dl class="mt-3 p-3 rounded-lg bg-black/25 border border-white/10 font-mono text-[11px] space-y-1">
-            <div class="flex justify-between text-blue-200"><dt>Subtotal</dt><dd id="bag-subtotal">₽ 0</dd></div>
-            <div class="flex justify-between text-rose-300 hidden" id="bag-deal-row"><dt>🏷️ Daily deal (−15%)</dt><dd id="bag-deal-amount">−₽ 0</dd></div>
-            <div class="flex justify-between text-emerald-300 hidden" id="bag-bundle-row"><dt id="bag-bundle-label">🎁 Bundle savings (−10%)</dt><dd id="bag-bundle-amount">−₽ 0</dd></div>
-            <div class="flex justify-between text-white font-bold border-t border-white/15 pt-1.5 mt-1.5">
-              <dt>Estimated scope budget</dt><dd id="bag-estimated-total" class="text-amber-300">Free / Open Discussion</dd>
+          <!-- Gen 4/5 Checkout Confirmation Drawer -->
+          <div class="pkm-checkout-bar" id="mart-checkout-bar"></div>
+        </section>
+
+        <!-- ════════════ TAB 2: SELL ════════════ -->
+        <section class="pkm-pane" id="mart-tab-sell" hidden style="display:flex;flex-direction:column;gap:8px;">
+          <div class="pkm-promo-strip" id="mart-meowth-banner" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <canvas data-item-icon="nugget" width="24" height="24" style="width:20px;height:20px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+              <span id="mart-meowth-banner-text">Meowth buys Fishing, Dowsing &amp; Arena treasures at full value, or excess supplies at 50%!</span>
             </div>
-            <div class="flex justify-between text-blue-200"><dt>Estimated timeline</dt><dd id="bag-duration">—</dd></div>
-          </dl>
-          <p class="text-[10px] text-blue-300/80 font-sans">
-            ₽ values are playful in-game scope indicators — real rates and timelines are agreed per project.
-          </p>
-        </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" id="mart-payday-btn">PAY DAY +₽150</button>
+              <button type="button" class="pkm-btn pkm-btn--green pkm-btn--sm" id="mart-sell-all-treasures-btn">SELL ALL TREASURES</button>
+            </div>
+          </div>
 
-        <!-- Project details form -->
-        <form id="pm-details-form" class="lg:col-span-2 p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2.5" autocomplete="on">
-          <div class="font-mono text-[10px] text-blue-300 uppercase font-bold">📝 Your project details (optional)</div>
-          <label class="block">
-            <span class="text-[10px] text-blue-200 font-mono">Your name</span>
-            <input name="name" type="text" maxlength="80" autocomplete="name" class="pm-input" placeholder="e.g. Ayu Lestari" />
-          </label>
-          <label class="block">
-            <span class="text-[10px] text-blue-200 font-mono">Company / team</span>
-            <input name="company" type="text" maxlength="80" autocomplete="organization" class="pm-input" placeholder="e.g. Silph Co. Engineering" />
-          </label>
-          <label class="block">
-            <span class="text-[10px] text-blue-200 font-mono">Preferred start</span>
-            <select name="timeline" class="pm-input">
-              <option value="Flexible">Flexible</option>
-              <option value="ASAP (within 2 weeks)">ASAP (within 2 weeks)</option>
-              <option value="Within 1 month">Within 1 month</option>
-              <option value="1–3 months">1–3 months</option>
-            </select>
-          </label>
-          <label class="block">
-            <span class="text-[10px] text-blue-200 font-mono">Short message</span>
-            <textarea name="message" rows="3" maxlength="600" class="pm-input resize-y" placeholder="What are you building? Any constraints, stack, or goals?"></textarea>
-          </label>
-          <p class="text-[10px] text-blue-300/70">Saved only in this browser tab — nothing is sent until you choose to email it.</p>
-        </form>
+          <div class="pkm-toolbar">
+            <div class="pkm-subpills" id="mart-sell-pills">
+              <button type="button" class="pkm-subpill is-active" data-mart-sell-mode="treasures">Treasures (100%)</button>
+              <button type="button" class="pkm-subpill" data-mart-sell-mode="supplies">Excess Supplies (50%)</button>
+            </div>
+            <span class="pkm-stock-pill" id="mart-sell-count-chip">0 SELLABLE</span>
+          </div>
+
+          <div class="pkm-shop-list" id="mart-sell-list"></div>
+        </section>
+
+        <!-- ════════════ TAB 3: INTERACTIVE BAG ════════════ -->
+        <section class="pkm-pane" id="mart-tab-bag" hidden style="display:flex;flex-direction:column;gap:8px;">
+          <div class="pkm-toolbar">
+            <div class="pkm-subpills" id="mart-bag-pills">
+              <button type="button" class="pkm-subpill is-active" data-mart-bag-pocket="medicine">Medicine &amp; Drinks</button>
+              <button type="button" class="pkm-subpill" data-mart-bag-pocket="balls">Poké Balls</button>
+              <button type="button" class="pkm-subpill" data-mart-bag-pocket="stones">Stones &amp; Loot</button>
+              <button type="button" class="pkm-subpill" data-mart-bag-pocket="key">Key Items &amp; TMs</button>
+            </div>
+            <span class="pkm-stock-pill" id="mart-repel-status-chip">REPEL OFF</span>
+          </div>
+
+          <!-- Live Party HP Target Strip (shown on Medicine & Drinks pocket) -->
+          <div id="mart-bag-party-wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+              <span class="pkm-field-label" style="margin:0;">TARGET PARTY POKÉMON (CLICK TO SELECT)</span>
+              <span class="pkm-stock-pill" id="mart-bag-target-chip">SLOT 1</span>
+            </div>
+            <div class="pkm-mart-party-strip" id="mart-bag-party"></div>
+          </div>
+
+          <div class="pkm-shop-list" id="mart-bag-content"></div>
+        </section>
+
+        <!-- ════════════ TAB 4: VIP CARD & STAMPS ════════════ -->
+        <section class="pkm-pane" id="mart-tab-vip" hidden style="display:flex;flex-direction:column;gap:10px;">
+          <!-- Poké Mart Member Stamp Card -->
+          <div class="pkm-stamp-card" id="mart-stamp-card"></div>
+
+          <!-- Gym Badge VIP Discount Ladder -->
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="pkm-field-label" style="margin:0;">GYM BADGE VIP DISCOUNT TIERS</span>
+              <span class="pkm-stock-pill" id="mart-badge-count-chip">0 / 8 BADGES</span>
+            </div>
+            <div class="pkm-vip-ladder" id="mart-vip-ladder"></div>
+          </div>
+
+          <!-- Mart Ledger -->
+          <div class="pkm-bag-grid" id="mart-vip-stats"></div>
+        </section>
       </div>
-
-      <!-- Action Toolbar -->
-      <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-white/10">
-        <div class="text-[10px] text-blue-300/80 font-sans">
-          Recipient: <strong class="text-white underline">{profile.person.email}</strong>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="copy-brief-btn" class="btn btn-sm btn-paper text-ink font-pixel text-xs flex items-center gap-1.5 shadow-sm" title="Copy brief as Markdown">
-            <span aria-hidden="true">📋</span><span id="copy-brief-label">Copy Brief</span>
-          </button>
-          <button type="button" id="download-brief-btn" class="btn btn-sm btn-paper text-ink font-pixel text-xs flex items-center gap-1.5 shadow-sm" title="Download brief as a .md file">
-            <span aria-hidden="true">💾</span><span>Download .md</span>
-          </button>
-          <button type="button" id="checkout-btn" class="btn btn-sm btn-gold font-pixel text-xs flex items-center gap-1.5 shadow-md" title="Check out at the counter (R)">
-            <span aria-hidden="true">🧾</span><span>Checkout at Counter</span>
-          </button>
-          <a href={emailUrl} id="send-inquiry-email-btn" class="btn btn-sm btn-primary font-pixel text-xs flex items-center gap-1.5 shadow-md">
-            <span aria-hidden="true">📨</span><span>Draft Email</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════ Stamp Card + FAQ ═══════════════ -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <section id="pm-stamp-card" class="window p-4 md:p-5 bg-gradient-to-br from-amber-50 to-cream border-2 space-y-3" aria-labelledby="pm-stamp-title">
-        <div class="flex items-center justify-between gap-2 border-b-2 border-ink/15 pb-2.5">
-          <h2 id="pm-stamp-title" class="font-pixel text-xs text-ink uppercase tracking-wide flex items-center gap-2">
-            <span aria-hidden="true">🎫</span><span>Mart Stamp Card</span>
-          </h2>
-          <span id="pm-stamp-count" class="chip font-mono text-[10px] font-bold bg-paper">0 / 6</span>
-        </div>
-        <p class="text-[11px] text-ink-soft">Explore the mart to collect stamps. Fill the card to become a <strong>VIP Trainer</strong> and receive a one-time ₽ 2,000 bonus from Meowth.</p>
-        <ul class="grid grid-cols-3 gap-2">
-          {stamps.map((s) => (
-            <li class="pm-stamp" data-stamp={s.id} title={s.label}>
-              <span class="pm-stamp__icon" aria-hidden="true">{s.icon}</span>
-              <span class="pm-stamp__label">{s.label}</span>
-            </li>
-          ))}
-        </ul>
-        <button type="button" id="pm-stamp-reset" class="text-[10px] font-mono text-ink-soft underline hover:text-ink">Reset stamp card</button>
-      </section>
-
-      <section class="window p-4 md:p-5 bg-paper border-2 space-y-3 lg:col-span-2" aria-labelledby="pm-faq-title">
-        <div class="flex items-center gap-2 border-b-2 border-ink/15 pb-2.5">
-          <span class="text-xl" aria-hidden="true">💬</span>
-          <h2 id="pm-faq-title" class="font-pixel text-xs text-ink uppercase tracking-wide">Clerk Kevin's Ordering &amp; Hiring Guide</h2>
-        </div>
-
-        <div class="space-y-2 text-xs">
-          <details class="pm-faq" open>
-            <summary>💼 What collaboration and hiring models are available?</summary>
-            <p>
-              Zulfan is open to <strong>Full-Time Software Engineer / AI Developer</strong> roles, <strong>Project-Based Contracts</strong>, and <strong>Independent Technical Advisory</strong> — available both Remotely and Hybrid (Bandung/Jakarta).
-            </p>
-          </details>
-          <details class="pm-faq">
-            <summary>⏱️ What is the estimated project turnaround time?</summary>
-            <p>
-              For Edge AI and Full-Stack Web MVPs/prototypes, timelines typically range between 2–4 weeks per sprint, accompanied by regular demos, unit tests, and thorough documentation. The bag shows a rough timeline as you add sprints.
-            </p>
-          </details>
-          <details class="pm-faq">
-            <summary>🪙 Are the ₽ prices real?</summary>
-            <p>
-              No — Poké-Dollars are a playful way to compare the relative size of each engagement. Actual rates depend on scope and are discussed directly. Technical TMs and the CV are always free.
-            </p>
-          </details>
-          <details class="pm-faq">
-            <summary>📑 How can I download Zulfan's CV and portfolio?</summary>
-            <p>
-              Click <a href={cvUrl} download class="font-semibold text-blue-600 underline pm-cv-link">Download CV (PDF)</a> on the Key Items shelf, or explore his research track record in the <a href="/lab" class="font-semibold text-blue-600 underline">Research Lab</a>.
-            </p>
-          </details>
-          <details class="pm-faq">
-            <summary>⚡ What is the quickest way to reach Zulfan?</summary>
-            <p>
-              Check out your brief and send it to <a href={emailUrl} class="font-semibold text-blue-600 underline">{profile.person.email}</a>, or connect on <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 underline">LinkedIn</a>.
-            </p>
-          </details>
-        </div>
-      </section>
     </div>
 
-    <WhereTo currentPath="/mart" />
+    <!-- Authentic Clerk Dialogue Box -->
+    <div class="pkm-dialog pkm-dialog--blue" id="mart-dialogue">
+      <canvas data-item-icon="pokeball" width="24" height="24" style="width:20px;height:20px;image-rendering:pixelated;flex-shrink:0;" aria-hidden="true"></canvas>
+      <span id="mart-dialogue-text">
+        Clerk Kevin: Welcome to the Poké Mart! Pick an item below, choose your quantity with -/+ or arrow keys, then confirm checkout!
+      </span>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- DS Footer -->
+    <div class="pkm-footer-nav">
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="clerk">Kevin</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="meowth">Meowth</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="services-shelf">Balls</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="potions-shelf">Medicine</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="drink-cooler">Drinks</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="tech-tms">TMs</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="key-showcase">Stones</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="shopper">Tim</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <a href="/" class="pkm-btn pkm-btn--green pkm-btn--sm">← Town</a>
+        <a href="/reception" class="pkm-btn pkm-btn--red pkm-btn--sm">Poké Center</a>
+        <a href="/lab" class="pkm-btn pkm-btn--gold pkm-btn--sm">Lab</a>
+      </div>
+    </div>
   </div>
 
-  <!-- ═══════════════ Wallet Modal ═══════════════ -->
-  <dialog id="wallet-modal" aria-labelledby="pm-wallet-title" class="backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm">
-    <div class="window p-0 overflow-hidden bg-slate-900 border-2 border-amber-400 shadow-2xl text-slate-100 max-w-md w-[92vw]">
-      <div class="bg-slate-950 px-4 py-3 border-b border-amber-400/40 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-xl" aria-hidden="true">💰</span>
-          <div>
-            <span class="chip bg-amber-950 text-amber-300 border border-amber-600 font-mono text-[9px] px-1.5 font-bold uppercase">POKÉ MART DIGITAL WALLET</span>
-            <h3 id="pm-wallet-title" class="font-pixel text-xs text-white mt-0.5">Trainer Poké-Dollar Ledger</h3>
-          </div>
-        </div>
-        <button type="button" id="btn-close-wallet-modal" aria-label="Close wallet" class="btn btn-sm bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-xs font-pixel px-2 py-0.5">✕</button>
-      </div>
+  <script>
+    import { gameStore, type RpgBag } from '../game/store';
+    import {
+      MART_DEPARTMENT_CATALOG,
+      SELLABLE_LOOT_CATALOG,
+      MOVES_DB,
+      getDailyMartDealKey,
+      type MartDepartmentItem,
+    } from '../game/pokemonRpgData';
+    import { sfx } from '../game/sfx';
+    import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+    import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
 
-      <div class="p-5 space-y-3 bg-gradient-to-b from-slate-900 to-slate-950">
-        <div class="text-center space-y-2">
-          <div class="font-mono text-xs text-slate-400 uppercase tracking-widest">Available Balance</div>
-          <div class="font-pixel text-3xl text-amber-400 tracking-wider flex items-center justify-center gap-2">
-            <span>₽</span><span id="wallet-modal-balance">9,999</span>
-          </div>
-        </div>
+    const TM_ITEMS = MART_DEPARTMENT_CATALOG.filter((i) => Boolean(i.tmMoveId));
+    const isStackableBagItem = (item: MartDepartmentItem) => !item.tmMoveId && !item.isKeyItem;
 
-        <div>
-          <div class="font-mono text-[10px] text-slate-400 uppercase tracking-wider mb-1.5">Recent transactions</div>
-          <ul id="wallet-ledger" class="max-h-40 overflow-y-auto space-y-1 font-mono text-[11px]"></ul>
-        </div>
+    type MartMainTab = 'buy' | 'sell' | 'bag' | 'vip';
+    type MartBuyCategory = 'balls' | 'medicine' | 'drinks' | 'tms' | 'gear';
+    type MartSellMode = 'treasures' | 'supplies';
+    type MartBagPocket = 'medicine' | 'balls' | 'stones' | 'key';
 
-        <p class="font-sans text-xs text-slate-300 leading-relaxed bg-slate-950/80 p-3 rounded-lg border border-slate-800">
-          💡 All Technical TMs and the official CV are <strong>100% free</strong>. Spend Poké-Dollars on developer potions — they only exist for fun.
-        </p>
+    const DAILY_DEAL_LIMIT = 3;
+    const DAILY_DEAL_DISCOUNT_PCT = 25;
+    // Only pure cash treasures are bulk-sold (Heart Scales, Berries & Fossils stay protected!)
+    const SAFE_TREASURE_KEYS: Array<keyof RpgBag> = ['nugget', 'star_piece', 'pearl'];
+    const FOSSIL_KEYS = new Set<keyof RpgBag>(['helix_fossil', 'dome_fossil', 'old_amber']);
 
-        <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2">
-          <button type="button" id="btn-meowth-payday" class="btn btn-sm bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-300 font-pixel text-xs px-4 py-2 flex items-center gap-2 font-bold w-full sm:w-auto justify-center shadow-md">
-            <span aria-hidden="true">🪙</span><span>Meowth's Pay Day (+₽ 1,000)</span>
-          </button>
-          <button type="button" id="btn-reset-wallet" class="btn btn-sm bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 font-mono text-xs px-3 py-2 w-full sm:w-auto">
-            Reset to ₽ 9,999
-          </button>
-        </div>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- ═══════════════ Checkout Receipt Modal ═══════════════ -->
-  <dialog id="receipt-modal" aria-labelledby="pm-receipt-title" class="backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm">
-    <div class="pm-receipt-wrap max-w-md w-[92vw]">
-      <div class="pm-receipt">
-        <div class="text-center">
-          <div class="text-2xl" aria-hidden="true">🏪</div>
-          <h3 id="pm-receipt-title" class="font-pixel text-xs text-ink mt-1">POKÉ MART · STORE #01</h3>
-          <p class="font-mono text-[10px] text-ink-soft">Project Brief Receipt</p>
-        </div>
-        <pre id="receipt-body" class="pm-receipt__body"></pre>
-        <div class="pm-receipt__barcode" aria-hidden="true"></div>
-        <p class="text-center font-mono text-[10px] text-ink-soft">Thank you for shopping! — Kevin &amp; Meowth 🪙</p>
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
-        <button type="button" id="receipt-copy" class="btn btn-sm btn-paper font-pixel text-[10px]">📋 Copy</button>
-        <button type="button" id="receipt-download" class="btn btn-sm btn-paper font-pixel text-[10px]">💾 Download .md</button>
-        <a id="receipt-email" href={emailUrl} class="btn btn-sm btn-gold font-pixel text-[10px]">📨 Send by Email</a>
-        <button type="button" id="receipt-close" class="btn btn-sm btn-paper font-pixel text-[10px]">✕ Close</button>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- Toast region -->
-  <div id="pm-toast-region" class="pm-toast-region" aria-live="polite" aria-atomic="false"></div>
-
-  <TmReaderModal />
-</TownLayout>
-
-<script>
-  import { sfx } from '../game/sfx';
-
-  type Category = 'services' | 'tms' | 'potions' | 'key';
-  type Unit = 'sprint' | 'project' | 'session' | null;
-  type CollabTrack = 'fulltime' | 'sprint' | 'advisory';
-
-  interface CatalogItem {
-    id: string;
-    category: Category;
-    title: string;
-    price: number | null;
-    unit: Unit;
-  }
-  interface Bundle {
-    id: string;
-    name: string;
-    items: string[];
-  }
-  interface MartData {
-    email: string;
-    cvUrl: string;
-    items: CatalogItem[];
-    bundles: Bundle[];
-    stamps: { id: string; label: string }[];
-  }
-  interface BagItem {
-    id: string;
-    name: string;
-    price: number | null;
-    unit: Unit;
-    qty: number;
-  }
-  interface LedgerEntry {
-    t: number;
-    label: string;
-    delta: number;
-  }
-
-  // ── Storage keys ──────────────────────────────────────────────
-  const BAG_KEY = 'mart_inquiry_bag_v2';
-  const LEGACY_BAG_KEY = 'mart_inquiry_bag';
-  const TRACK_KEY = 'mart_collab_track';
-  const DETAILS_KEY = 'mart_brief_details';
-  const WALLET_KEY = 'pokemart_wallet_balance';
-  const LEDGER_KEY = 'pokemart_wallet_ledger';
-  const STAMPS_KEY = 'pokemart_stamps';
-  const VIP_KEY = 'pokemart_vip_claimed';
-  const DEFAULT_BALANCE = 9999;
-  const MAX_QTY = 6;
-  const DEAL_RATE = 0.15;
-  const BUNDLE_RATE = 0.1;
-
-  const TRACK_LABELS: Record<CollabTrack, string> = {
-    fulltime: 'Full-Time Role',
-    sprint: 'Fixed MVP Sprint',
-    advisory: 'Security & Architecture Audit',
-  };
-  const TRACK_DESCRIPTIONS: Record<CollabTrack, string> = {
-    fulltime: 'Track: Full-Time / Hybrid Role (Software & AI Engineer)',
-    sprint: 'Track: Fixed MVP Sprint (2–4 Week Scoped Build)',
-    advisory: 'Track: Security & Architecture Audit (HCIA Security)',
-  };
-  /** Rough calendar weeks per unit — [min, max]. */
-  const UNIT_WEEKS: Record<Exclude<Unit, null>, [number, number]> = {
-    sprint: [2, 4],
-    project: [4, 8],
-    session: [0.5, 1],
-  };
-
-  const MEOWTH_QUOTES = [
-    "That's right! Zulfan's edge AI vision pipelines run at 120 FPS on Jetson hardware without breaking a sweat!",
-    'Recruiters who hire Zulfan get double sprint velocity and 100% clean git commits!',
-    'Looking for a verified full-stack engineer? Zulfan graduated from ITENAS with a 3.49 GPA and served as a lab assistant 6 times!',
-    'Psst! All Technical TMs and the official CV here are 100% free! Keep your Poké-Dollars for coffee!',
-    'IDEA FEST 3 Bronze Medalist and HCIA-Security Certified... this engineer is ready for high-impact production roles!',
-    'Complete a Starter Pack in your bag and I knock 10% off. Meowth is generous today… nya!',
-    "Kevin says: fill in your project details before checkout — Zulfan loves a clear brief!",
-  ];
-
-  // ── Small utilities ───────────────────────────────────────────
-  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
-  const fmt = (n: number) => `₽ ${Math.round(n).toLocaleString('en-US')}`;
-  const escapeHtml = (s: string) =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  const readJson = <T,>(storage: Storage, key: string, fallback: T): T => {
-    try {
-      const raw = storage.getItem(key);
-      return raw ? (JSON.parse(raw) as T) : fallback;
-    } catch {
-      return fallback;
-    }
-  };
-  const writeJson = (storage: Storage, key: string, value: unknown) => {
-    try {
-      storage.setItem(key, JSON.stringify(value));
-    } catch {
-      /* storage unavailable */
-    }
-  };
-  const cashFx = (text: string) => window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text } }));
-  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const scrollToId = (id: string) =>
-    $(id)?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
-
-  function toast(message: string, tone: 'info' | 'success' | 'warn' = 'info', action?: { label: string; onClick: () => void }) {
-    const region = $('pm-toast-region');
-    if (!region) return;
-    const el = document.createElement('div');
-    el.className = `pm-toast pm-toast--${tone}`;
-    el.setAttribute('role', tone === 'warn' ? 'alert' : 'status');
-    const text = document.createElement('span');
-    text.textContent = message;
-    el.appendChild(text);
-    if (action) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'pm-toast__action';
-      btn.textContent = action.label;
-      btn.addEventListener('click', () => {
-        action.onClick();
-        el.remove();
-      });
-      el.appendChild(btn);
-    }
-    region.appendChild(el);
-    while (region.children.length > 3) region.firstElementChild?.remove();
-    window.setTimeout(() => {
-      el.classList.add('is-leaving');
-      window.setTimeout(() => el.remove(), 250);
-    }, 3200);
-  }
-
-  // Window-level listeners must only be registered once, even if init runs again.
-  let windowListenersBound = false;
-
-  function initMartPage() {
-    const root = $('mart-root');
-    const dataEl = $('mart-data');
-    if (!root || !dataEl || root.dataset.pmInit === '1') return;
-    root.dataset.pmInit = '1';
-
-    let data: MartData;
-    try {
-      data = JSON.parse(dataEl.textContent || '{}') as MartData;
-    } catch {
-      return;
-    }
-    const catalog = new Map(data.items.map((i) => [i.id, i]));
-
-    // ═════════ Daily deal (date-seeded, priced services only) ═════════
-    const dealPool = data.items.filter((i) => i.category === 'services' && (i.price ?? 0) > 0);
-    const dayIndex = Math.floor(Date.now() / 86_400_000);
-    const dealItem = dealPool.length ? dealPool[dayIndex % dealPool.length] : null;
-
-    if (dealItem) {
-      const banner = $('pm-deal-banner');
-      const nameEl = $('pm-deal-name');
-      const dateEl = $('pm-deal-date');
-      if (nameEl) nameEl.textContent = dealItem.title;
-      if (dateEl) dateEl.textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-      banner?.classList.remove('hidden');
-      document.querySelector(`.mart-card[data-id="${dealItem.id}"] .pm-deal-ribbon`)?.classList.remove('hidden');
+    function escHtml(s: string): string {
+      return (s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    // ═════════ Bag state ═════════
-    let bag: BagItem[] = readJson<BagItem[]>(sessionStorage, BAG_KEY, []);
-    // Migrate the legacy bag format (duplicate rows + string prices) once.
-    if (!bag.length) {
-      const legacy = readJson<{ id: string; name: string; price: string }[]>(sessionStorage, LEGACY_BAG_KEY, []);
-      for (const old of legacy) addToBag(old.id, old.name, false);
-      try {
-        sessionStorage.removeItem(LEGACY_BAG_KEY);
-      } catch {
-        /* ignore */
-      }
-    }
-    bag = bag.filter((b) => b && typeof b.id === 'string');
-
-    let currentTrack: CollabTrack = (() => {
-      try {
-        const t = sessionStorage.getItem(TRACK_KEY);
-        return t === 'sprint' || t === 'advisory' || t === 'fulltime' ? t : 'fulltime';
-      } catch {
-        return 'fulltime';
-      }
-    })();
-
-    function addToBag(id: string, fallbackName?: string, announce = true): boolean {
-      if (bag.some((b) => b.id === id)) return false;
-      const meta = catalog.get(id);
-      bag.push({
-        id,
-        name: meta?.title ?? fallbackName ?? id,
-        price: meta ? meta.price : 0,
-        unit: meta ? meta.unit : null,
-        qty: 1,
-      });
-      if (announce) {
-        sfx.select();
-        cashFx('CHA-CHING! +1 BRIEF');
-        stamp('bag');
-      }
-      return true;
-    }
-
-    function removeFromBag(id: string) {
-      bag = bag.filter((b) => b.id !== id);
-    }
-
-    function lineBase(b: BagItem) {
-      return (b.price ?? 0) * b.qty;
-    }
-
-    function computeTotals() {
-      const subtotal = bag.reduce((s, b) => s + lineBase(b), 0);
-      const dealLine = dealItem ? bag.find((b) => b.id === dealItem.id) : undefined;
-      const dealDiscount = dealLine ? lineBase(dealLine) * DEAL_RATE : 0;
-
-      const bagIds = new Set(bag.map((b) => b.id));
-      const completed = data.bundles.filter((bd) => bd.items.every((id) => bagIds.has(id)));
-      const discountedIds = new Set(completed.flatMap((bd) => bd.items));
-      let bundleDiscount = 0;
-      for (const b of bag) {
-        if (!discountedIds.has(b.id)) continue;
-        const afterDeal = lineBase(b) * (dealItem && b.id === dealItem.id ? 1 - DEAL_RATE : 1);
-        bundleDiscount += afterDeal * BUNDLE_RATE;
-      }
-
-      let minW = 0;
-      let maxW = 0;
-      for (const b of bag) {
-        if (!b.unit) continue;
-        const [lo, hi] = UNIT_WEEKS[b.unit];
-        minW += lo * b.qty;
-        maxW += hi * b.qty;
-      }
-
-      return {
-        subtotal,
-        dealDiscount,
-        bundleDiscount,
-        total: Math.max(0, subtotal - dealDiscount - bundleDiscount),
-        completed,
-        minW,
-        maxW,
-      };
-    }
-
-    function durationText(minW: number, maxW: number) {
-      if (maxW <= 0) return '—';
-      if (maxW < 1.5) return '≈ 1 week';
-      return `≈ ${Math.max(1, Math.round(minW))}–${Math.round(maxW)} weeks`;
-    }
-
-    // ═════════ Project details form ═════════
-    const form = $<HTMLFormElement>('pm-details-form');
-    const details: Record<string, string> = readJson(sessionStorage, DETAILS_KEY, {});
-    if (form) {
-      for (const [k, v] of Object.entries(details)) {
-        const field = form.elements.namedItem(k) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
-        if (field && typeof v === 'string') field.value = v;
-      }
-      form.addEventListener('input', () => {
-        const fd = new FormData(form);
-        for (const [k, v] of fd.entries()) details[k] = String(v).trim();
-        writeJson(sessionStorage, DETAILS_KEY, details);
-        updateEmailLink();
-      });
-      form.addEventListener('submit', (e) => e.preventDefault());
-    }
-
-    // ═════════ Brief generation ═════════
-    function briefLines(): { md: string; plain: string; subject: string } {
-      const t = computeTotals();
-      const track = TRACK_LABELS[currentTrack];
-      const budget = t.total > 0 ? `${fmt(t.total)} (estimated)` : 'Free / Open Discussion';
-      const who = [details.name, details.company].filter(Boolean).join(' · ');
-
-      const itemLines = bag.length
-        ? bag.map((b, i) => {
-            const price = b.price === null ? 'Key item' : b.price === 0 ? 'Free' : `${fmt(b.price)}${b.unit ? ` / ${b.unit}` : ''}`;
-            const qty = b.unit && b.qty > 1 ? ` × ${b.qty}` : '';
-            return `${i + 1}. ${b.name}${qty} — ${price}`;
-          })
-        : [`No specific items — general inquiry for a ${track}.`];
-
-      const md = [
-        '# Muhammad Zulfan — Project Inquiry & Engineering Brief',
-        '',
-        `**Collaboration track:** ${TRACK_DESCRIPTIONS[currentTrack].replace('Track: ', '')}`,
-        who ? `**From:** ${who}` : '',
-        `**Preferred start:** ${details.timeline || 'Flexible'}`,
-        `**Estimated scope budget:** ${budget}`,
-        `**Estimated timeline:** ${durationText(t.minW, t.maxW)}`,
-        t.completed.length ? `**Starter packs:** ${t.completed.map((c) => c.name).join(', ')}` : '',
-        '',
-        '## Selected services & items',
-        ...itemLines,
-        details.message ? `\n## Message\n${details.message}` : '',
-        '',
-        '---',
-        `_Generated at Poké Mart — Muhammad Zulfan's 2D portfolio · CV: ${location.origin}${data.cvUrl}_`,
-        '_₽ values are playful scope indicators; real rates are agreed per project._',
-      ]
-        .filter((l) => l !== '')
-        .join('\n');
-
-      const plain = [
-        'Hi Muhammad Zulfan,',
-        '',
-        `I visited your Poké Mart and assembled this brief for a ${track}:`,
-        '',
-        who ? `• From: ${who}` : '',
-        `• Preferred start: ${details.timeline || 'Flexible'}`,
-        `• Estimated scope budget: ${budget}`,
-        `• Estimated timeline: ${durationText(t.minW, t.maxW)}`,
-        '• Selected services & items:',
-        ...itemLines.map((l) => `   ${l}`),
-        details.message ? `\nMessage:\n${details.message}` : '',
-        '',
-        'Could we schedule a call to discuss scope and timeline?',
-        '',
-        'Best regards,',
-        details.name || '',
-      ]
-        .filter((l, i, arr) => !(l === '' && arr[i - 1] === ''))
-        .join('\n');
-
-      const subject = `[${track}] Portfolio Inquiry — Muhammad Zulfan${bag.length ? ` (${bag.length} item${bag.length > 1 ? 's' : ''})` : ''}`;
-      return { md, plain, subject };
-    }
-
-    function mailtoHref() {
-      const { plain, subject } = briefLines();
-      return `mailto:${data.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plain)}`;
-    }
-
-    function updateEmailLink() {
-      const href = mailtoHref();
-      const a = $<HTMLAnchorElement>('send-inquiry-email-btn');
-      const b = $<HTMLAnchorElement>('receipt-email');
-      if (a) a.href = href;
-      if (b) b.href = href;
-    }
-
-    async function copyText(text: string): Promise<boolean> {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch {
-        return false;
-      }
-    }
-
-    function downloadBrief() {
-      const { md } = briefLines();
-      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Zulfan_Project_Brief_${new Date().toISOString().slice(0, 10)}.md`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      sfx.confirm();
-      stamp('brief');
-      toast('💾 Brief downloaded as Markdown.', 'success');
-    }
-
-    // ═════════ Rendering ═════════
-    function renderBag() {
-      const list = $('bag-items-list');
-      const empty = $('empty-bag-message');
-      const t = computeTotals();
-      const count = bag.length;
-
-      const badge = $('bag-count-badge');
-      if (badge) badge.textContent = `${count} ${count === 1 ? 'Item' : 'Items'} Selected`;
-      $('clear-bag-btn')?.classList.toggle('hidden', count === 0);
-      empty?.classList.toggle('hidden', count > 0);
-
-      if (list) {
-        list.innerHTML = bag
-          .map((b, i) => {
-            const isDeal = dealItem?.id === b.id;
-            const unitPrice = b.price === null ? 'KEY' : b.price === 0 ? 'FREE' : fmt(b.price);
-            const stepper = b.unit
-              ? `<div class="flex items-center gap-1" role="group" aria-label="Quantity for ${escapeHtml(b.name)}">
-                   <button type="button" class="pm-qty" data-qty="-1" data-id="${escapeHtml(b.id)}" aria-label="Decrease" ${b.qty <= 1 ? 'disabled' : ''}>−</button>
-                   <span class="font-mono text-[11px] w-12 text-center text-white">${b.qty} ${escapeHtml(b.unit)}${b.qty > 1 ? 's' : ''}</span>
-                   <button type="button" class="pm-qty" data-qty="1" data-id="${escapeHtml(b.id)}" aria-label="Increase" ${b.qty >= MAX_QTY ? 'disabled' : ''}>+</button>
-                 </div>`
-              : '';
-            return `
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-white/10 border border-white/15 text-white hover:bg-white/15 transition-colors">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="text-blue-300 font-mono font-bold text-xs">#${i + 1}</span>
-                  <span class="font-medium text-xs text-white truncate">${escapeHtml(b.name)}</span>
-                  <span class="text-amber-300 font-mono text-[11px] font-bold shrink-0">${unitPrice}</span>
-                  ${isDeal ? '<span class="chip bg-rose-500 text-white border-rose-300 font-mono text-[9px] font-bold shrink-0">−15%</span>' : ''}
-                </div>
-                <div class="flex items-center gap-2 justify-end">
-                  ${stepper}
-                  <button type="button" class="text-red-300 hover:text-red-200 px-2 py-0.5 rounded font-mono font-bold text-xs pm-remove" data-id="${escapeHtml(b.id)}" aria-label="Remove ${escapeHtml(b.name)}">✕</button>
-                </div>
-              </div>`;
-          })
-          .join('');
-      }
-
-      const set = (id: string, text: string) => {
-        const el = $(id);
-        if (el) el.textContent = text;
-      };
-      set('bag-subtotal', fmt(t.subtotal));
-      $('bag-deal-row')?.classList.toggle('hidden', t.dealDiscount <= 0);
-      set('bag-deal-amount', `−${fmt(t.dealDiscount)}`);
-      $('bag-bundle-row')?.classList.toggle('hidden', t.bundleDiscount <= 0);
-      set('bag-bundle-amount', `−${fmt(t.bundleDiscount)}`);
-      set('bag-bundle-label', `🎁 Bundle savings (−10% · ${t.completed.length} pack${t.completed.length === 1 ? '' : 's'})`);
-      set('bag-estimated-total', t.total > 0 ? `${fmt(t.total)} (est.)` : 'Free / Open Discussion');
-      set('bag-duration', durationText(t.minW, t.maxW));
-
-      // Hero stats
-      set('stat-bag-count', `${count} item${count === 1 ? '' : 's'}`);
-      set('stat-bag-total', t.total > 0 ? fmt(t.total) : 'Open discussion');
-
-      // Card states
-      const bagIds = new Set(bag.map((b) => b.id));
-      document.querySelectorAll<HTMLElement>('.mart-card').forEach((card) => {
-        const inBag = bagIds.has(card.dataset.id || '');
-        card.classList.toggle('pm-card--inbag', inBag);
-        card.querySelector('.pm-inbag-chip')?.classList.toggle('hidden', !inBag);
-      });
-      document.querySelectorAll<HTMLButtonElement>('.pm-bag-toggle').forEach((btn) => {
-        const id = btn.dataset.itemId || '';
-        const inBag = bagIds.has(id);
-        const isTm = catalog.get(id)?.category === 'tms';
-        btn.setAttribute('aria-pressed', String(inBag));
-        btn.textContent = inBag ? (isTm ? '✓ In Brief' : '✓ In Brief — Remove') : isTm ? '➕ Brief' : '➕ Add to Brief';
-        btn.classList.toggle('pm-btn-inbag', inBag);
-      });
-
-      // Bundles progress
-      document.querySelectorAll<HTMLElement>('.pm-bundle').forEach((el) => {
-        const bd = data.bundles.find((b) => b.id === el.dataset.bundleId);
-        if (!bd) return;
-        const have = bd.items.filter((id) => bagIds.has(id)).length;
-        const done = have === bd.items.length;
-        const status = el.querySelector('.pm-bundle-status');
-        if (status) status.textContent = done ? '✓ COMPLETE −10%' : `${have} / ${bd.items.length}`;
-        el.classList.toggle('pm-bundle--done', done);
-        el.querySelectorAll<HTMLElement>('[data-bundle-item]').forEach((li) => {
-          const check = li.querySelector('.pm-bundle-check');
-          if (check) check.textContent = bagIds.has(li.dataset.bundleItem || '') ? '●' : '○';
-        });
-        const btn = el.querySelector<HTMLButtonElement>('.pm-bundle-btn');
-        if (btn) {
-          btn.textContent = done ? '✓ Packed' : '🎁 Pack This Bundle';
-          btn.disabled = done;
-        }
-      });
-
-      updateEmailLink();
-    }
-
-    function saveAndRender() {
-      writeJson(sessionStorage, BAG_KEY, bag);
-      try {
-        sessionStorage.setItem(TRACK_KEY, currentTrack);
-      } catch {
-        /* ignore */
-      }
-      renderBag();
-    }
-
-    // Bag list (event delegation)
-    $('bag-items-list')?.addEventListener('click', (e) => {
-      const target = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
-      if (!target) return;
-      const id = target.dataset.id || '';
-      if (target.classList.contains('pm-remove')) {
-        removeFromBag(id);
-        sfx.select();
-        saveAndRender();
-      } else if (target.classList.contains('pm-qty')) {
-        const line = bag.find((b) => b.id === id);
-        if (!line) return;
-        line.qty = Math.min(MAX_QTY, Math.max(1, line.qty + Number(target.dataset.qty || 0)));
-        sfx.blip();
-        saveAndRender();
-      }
-    });
-
-    $('clear-bag-btn')?.addEventListener('click', () => {
-      if (!bag.length) return;
-      const snapshot = bag.slice();
-      bag = [];
-      sfx.select();
-      saveAndRender();
-      toast('🎒 Bag cleared.', 'info', {
-        label: 'Undo',
-        onClick: () => {
-          bag = snapshot;
-          saveAndRender();
-        },
-      });
-    });
-
-    // Add / remove toggles on cards
-    document.querySelectorAll<HTMLButtonElement>('.pm-bag-toggle').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.itemId || '';
-        if (bag.some((b) => b.id === id)) {
-          removeFromBag(id);
-          sfx.select();
-          toast(`Removed ${catalog.get(id)?.title ?? 'item'} from your brief.`);
-        } else {
-          addToBag(id);
-          toast(`🎒 ${catalog.get(id)?.title ?? 'Item'} added to your brief.`, 'success', {
-            label: 'View bag',
-            onClick: () => scrollToId('inquiry-bag-section'),
-          });
-        }
-        saveAndRender();
-      });
-    });
-
-    // Bundles
-    document.querySelectorAll<HTMLButtonElement>('.pm-bundle-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const bd = data.bundles.find((b) => b.id === btn.dataset.bundleId);
-        if (!bd) return;
-        let added = 0;
-        for (const id of bd.items) if (addToBag(id, undefined, false)) added++;
-        sfx.cashRegister();
-        cashFx('STARTER PACK! −10%');
-        stamp('bag');
-        saveAndRender();
-        toast(`🎁 ${bd.name} packed (${added} new item${added === 1 ? '' : 's'}). Bundle savings unlocked!`, 'success', {
-          label: 'View bag',
-          onClick: () => scrollToId('inquiry-bag-section'),
-        });
-      });
-    });
-
-    // Daily deal claim
-    $('pm-deal-claim')?.addEventListener('click', () => {
-      if (!dealItem) return;
-      const added = addToBag(dealItem.id);
-      saveAndRender();
-      toast(added ? `🏷️ ${dealItem.title} added with today's 15% deal!` : `🏷️ ${dealItem.title} is already in your bag — deal applied.`, 'success');
-    });
-
-    // Collaboration track
-    const trackButtons = document.querySelectorAll<HTMLButtonElement>('.collab-track-btn');
-    function setTrack(track: CollabTrack) {
-      currentTrack = track;
-      const ind = $('track-indicator');
-      if (ind) ind.textContent = TRACK_DESCRIPTIONS[track];
-      trackButtons.forEach((btn) => {
-        const active = btn.dataset.track === track;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-checked', String(active));
-      });
-      saveAndRender();
-    }
-    trackButtons.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        const t = btn.dataset.track as CollabTrack;
-        if (t && t !== currentTrack) {
-          sfx.select();
-          setTrack(t);
-        }
-      })
-    );
-
-    // Copy / download / checkout
-    $('copy-brief-btn')?.addEventListener('click', async () => {
-      const ok = await copyText(briefLines().md);
-      if (ok) {
-        sfx.confirm();
-        cashFx('BRIEF COPIED! 📋');
-        stamp('brief');
-        const label = $('copy-brief-label');
-        if (label) {
-          label.textContent = '✨ Copied!';
-          window.setTimeout(() => (label.textContent = 'Copy Brief'), 1800);
-        }
-        toast('📋 Brief copied as Markdown.', 'success');
-      } else {
-        sfx.bump();
-        toast('Clipboard blocked — use “Download .md” instead.', 'warn');
-      }
-    });
-    $('download-brief-btn')?.addEventListener('click', downloadBrief);
-    $('send-inquiry-email-btn')?.addEventListener('click', () => stamp('brief'));
-
-    // ═════════ Receipt modal ═════════
-    const receiptModal = $<HTMLDialogElement>('receipt-modal');
-
-    function openReceipt() {
-      if (!receiptModal) return;
-      const t = computeTotals();
-      const now = new Date();
-      const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
-      const order = `PM-${ymd}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`;
-      const W = 34;
-      const row = (l: string, r: string) => {
-        const left = l.length + r.length + 1 > W ? `${l.slice(0, W - r.length - 2)}…` : l;
-        return `${left}${' '.repeat(Math.max(1, W - left.length - r.length))}${r}`;
-      };
-      const rule = '-'.repeat(W);
-      const who = [details.name, details.company].filter(Boolean).join(' · ');
-
-      const lines = [
-        row('ORDER', order),
-        row('DATE', now.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })),
-        row('TRACK', TRACK_LABELS[currentTrack]),
-        who ? row('FOR', who) : '',
-        rule,
-        ...(bag.length
-          ? bag.map((b) => {
-              const qty = b.unit && b.qty > 1 ? ` x${b.qty}` : '';
-              const price = b.price === null ? 'KEY' : b.price === 0 ? 'FREE' : fmt(lineBase(b));
-              return row(`${b.name}${qty}`, price);
-            })
-          : ['(general inquiry — no items)']),
-        rule,
-        row('SUBTOTAL', fmt(t.subtotal)),
-        t.dealDiscount > 0 ? row('DAILY DEAL -15%', `-${fmt(t.dealDiscount)}`) : '',
-        t.bundleDiscount > 0 ? row('BUNDLE -10%', `-${fmt(t.bundleDiscount)}`) : '',
-        row('EST. SCOPE', t.total > 0 ? fmt(t.total) : 'OPEN'),
-        row('EST. TIMELINE', durationText(t.minW, t.maxW)),
-        row('START', details.timeline || 'Flexible'),
-        rule,
-        `SEND TO: ${data.email}`,
-      ].filter(Boolean);
-
-      const body = $('receipt-body');
-      if (body) body.textContent = lines.join('\n');
-      updateEmailLink();
-      sfx.cashRegister();
-      cashFx('CHECKOUT! 🧾');
-      stamp('brief');
-      receiptModal.showModal();
-    }
-
-    $('checkout-btn')?.addEventListener('click', openReceipt);
-    $('receipt-close')?.addEventListener('click', () => receiptModal?.close());
-    $('receipt-download')?.addEventListener('click', downloadBrief);
-    $('receipt-copy')?.addEventListener('click', async () => {
-      const ok = await copyText(briefLines().md);
-      toast(ok ? '📋 Brief copied as Markdown.' : 'Clipboard blocked — try Download.', ok ? 'success' : 'warn');
-      if (ok) sfx.confirm();
-    });
-
-    // ═════════ Wallet + ledger ═════════
-    const walletModal = $<HTMLDialogElement>('wallet-modal');
-
-    function getBalance(): number {
-      try {
-        const v = parseInt(localStorage.getItem(WALLET_KEY) ?? '', 10);
-        return Number.isFinite(v) ? v : DEFAULT_BALANCE;
-      } catch {
-        return DEFAULT_BALANCE;
-      }
-    }
-
-    function renderLedger() {
-      const ul = $('wallet-ledger');
-      if (!ul) return;
-      const entries = readJson<LedgerEntry[]>(localStorage, LEDGER_KEY, []);
-      ul.innerHTML = entries.length
-        ? entries
-            .map(
-              (e) => `<li class="flex justify-between gap-2 px-2 py-1 rounded bg-slate-950/60 border border-slate-800">
-                <span class="truncate text-slate-300">${escapeHtml(e.label)}</span>
-                <span class="${e.delta >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold shrink-0">${e.delta >= 0 ? '+' : '−'}${fmt(Math.abs(e.delta))}</span>
-              </li>`
-            )
-            .join('')
-        : '<li class="text-slate-500 italic px-2">No transactions yet.</li>';
-    }
-
-    function renderWallet() {
-      const bal = getBalance();
-      const badge = $('wallet-badge-btn');
-      if (badge) badge.textContent = `💰 ${fmt(bal)}`;
-      const modalBal = $('wallet-modal-balance');
-      if (modalBal) modalBal.textContent = bal.toLocaleString('en-US');
-      const stat = $('stat-wallet');
-      if (stat) stat.textContent = fmt(bal);
-      renderLedger();
-    }
-
-    function transact(delta: number, label: string) {
-      const next = Math.max(0, getBalance() + delta);
-      try {
-        localStorage.setItem(WALLET_KEY, String(next));
-      } catch {
-        /* ignore */
-      }
-      const entries = readJson<LedgerEntry[]>(localStorage, LEDGER_KEY, []);
-      entries.unshift({ t: Date.now(), label, delta });
-      writeJson(localStorage, LEDGER_KEY, entries.slice(0, 12));
-      renderWallet();
-    }
-
-    function openWallet() {
-      if (!walletModal || walletModal.open) return;
-      sfx.select();
-      renderWallet();
-      walletModal.showModal();
-    }
-
-    $('wallet-badge-btn')?.addEventListener('click', openWallet);
-    document.querySelectorAll('[data-open-wallet]').forEach((el) => el.addEventListener('click', openWallet));
-    $('btn-close-wallet-modal')?.addEventListener('click', () => walletModal?.close());
-
-    $('btn-meowth-payday')?.addEventListener('click', () => {
-      transact(1000, "Meowth's Pay Day");
-      sfx.confirm();
-      cashFx('PAY DAY! +₽1,000');
-      toast('🪙 Pay Day! Meowth showered the register with ₽ 1,000.', 'success');
-    });
-    $('btn-reset-wallet')?.addEventListener('click', () => {
-      try {
-        localStorage.setItem(WALLET_KEY, String(DEFAULT_BALANCE));
-        localStorage.removeItem(LEDGER_KEY);
-      } catch {
-        /* ignore */
-      }
-      sfx.select();
-      renderWallet();
-    });
-
-    // Close any dialog on backdrop click
-    [walletModal, receiptModal].forEach((dlg) =>
-      dlg?.addEventListener('click', (e) => {
-        if (e.target === dlg) dlg.close();
-      })
-    );
-
-    // ═════════ Potions + buffs ═════════
-    let buffTimer: number | undefined;
-    let buffEnds = 0;
-
-    function setBuff(name: string, sub: string, seconds: number) {
-      buffEnds = Date.now() + seconds * 1000;
-      const nameEl = $('stat-buff');
-      const subEl = $('stat-buff-sub');
-      if (nameEl) nameEl.textContent = name;
-      window.clearInterval(buffTimer);
-      const tick = () => {
-        const left = Math.max(0, Math.ceil((buffEnds - Date.now()) / 1000));
-        if (subEl) subEl.textContent = left > 0 ? `${sub} · ${left}s` : 'Drink a potion';
-        if (left <= 0) {
-          if (nameEl) nameEl.textContent = 'None';
-          window.clearInterval(buffTimer);
-        }
-      };
-      tick();
-      buffTimer = window.setInterval(tick, 1000);
-    }
-
-    const POTIONS = {
-      coffee: { cost: 50, label: 'Bandung Specialty Espresso', fx: 'SIP! -₽50 (+50% SPEED)', busy: '✨ Max Stamina!' },
-      ether: { cost: 100, label: 'Clean Architecture Max Ether', fx: 'ETHER! -₽100 (CLEAN ARCH)', busy: '⚡ Refactored!' },
-    } as const;
-
-    document.querySelectorAll<HTMLButtonElement>('.pm-potion-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const kind = btn.dataset.potion as keyof typeof POTIONS;
-        const p = POTIONS[kind];
-        if (!p) return;
-        if (getBalance() < p.cost) {
-          sfx.bump();
-          toast(`Not enough Poké-Dollars for ${p.label}.`, 'warn', { label: 'Open wallet', onClick: openWallet });
-          return;
-        }
-        transact(-p.cost, p.label);
-        if (kind === 'coffee') {
-          sfx.espressoBrew();
-          window.setTimeout(() => sfx.heal(), 180);
-          window.dispatchEvent(new CustomEvent('town:coffee-boost'));
-          setBuff('☕ Caffeinated', '+50% walk speed', 30);
-        } else {
-          sfx.confirm();
-          window.setTimeout(() => sfx.heal(), 140);
-          setBuff('🧪 Clean Arch', 'SOLID +95% coverage', 30);
-        }
-        cashFx(p.fx);
-        stamp('potion');
-        const orig = btn.textContent;
-        btn.textContent = p.busy;
-        btn.disabled = true;
-        window.setTimeout(() => {
-          btn.textContent = orig;
-          btn.disabled = false;
-        }, 1500);
-      });
-    });
-
-    // ═════════ Stamp card ═════════
-    function getStamps(): string[] {
-      return readJson<string[]>(localStorage, STAMPS_KEY, []);
-    }
-
-    function renderStamps() {
-      const owned = new Set(getStamps());
-      const total = data.stamps.length;
-      const have = data.stamps.filter((s) => owned.has(s.id)).length;
-      document.querySelectorAll<HTMLElement>('.pm-stamp').forEach((el) => {
-        el.classList.toggle('is-stamped', owned.has(el.dataset.stamp || ''));
-      });
-      const text = `${have} / ${total}`;
-      const c1 = $('pm-stamp-count');
-      const c2 = $('stat-stamps');
-      if (c1) c1.textContent = text;
-      if (c2) c2.textContent = text;
-      const vip = have >= total;
-      const sub = $('stat-stamps-sub');
-      if (sub) sub.textContent = vip ? '⭐ VIP Trainer' : 'Collect all for VIP';
-      $('pm-vip-badge')?.classList.toggle('hidden', !vip);
-    }
-
-    function stamp(id: string) {
-      const owned = getStamps();
-      if (owned.includes(id) || !data.stamps.some((s) => s.id === id)) return;
-      owned.push(id);
-      writeJson(localStorage, STAMPS_KEY, owned);
-      renderStamps();
-      const label = data.stamps.find((s) => s.id === id)?.label ?? id;
-      toast(`🎫 Stamp collected: ${label}`, 'success');
-
-      if (owned.length >= data.stamps.length) {
-        let claimed = false;
-        try {
-          claimed = localStorage.getItem(VIP_KEY) === '1';
-          localStorage.setItem(VIP_KEY, '1');
-        } catch {
-          /* ignore */
-        }
-        if (!claimed) {
-          transact(2000, 'VIP Trainer bonus');
-          sfx.catchSuccess();
-          cashFx('VIP TRAINER! +₽2,000');
-          toast('⭐ Stamp card complete! You are now a VIP Trainer (+₽ 2,000).', 'success');
-        }
-      }
-    }
-
-    $('pm-stamp-reset')?.addEventListener('click', () => {
-      try {
-        localStorage.removeItem(STAMPS_KEY);
-      } catch {
-        /* ignore */
-      }
-      sfx.select();
-      renderStamps();
-    });
-
-    document.querySelectorAll('.pm-cv-link').forEach((a) => a.addEventListener('click', () => stamp('cv')));
-
-    // ═════════ Catalog: tabs, search, sort ═════════
-    const tabs = document.querySelectorAll<HTMLButtonElement>('.mart-tab-btn');
-    const grid = $('mart-grid');
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('.mart-card'));
-    const search = $<HTMLInputElement>('mart-search');
-    const sortSel = $<HTMLSelectElement>('mart-sort');
-    let activeCat = 'all';
-
-    function applyFilters() {
-      const q = (search?.value || '').trim().toLowerCase();
-      const terms = q.split(/\s+/).filter(Boolean);
-      let shown = 0;
-      for (const card of cards) {
-        const catOk = activeCat === 'all' || card.dataset.category === activeCat;
-        const hay = card.dataset.search || '';
-        const qOk = terms.every((t) => hay.includes(t));
-        const visible = catOk && qOk;
-        card.hidden = !visible;
-        if (visible) shown++;
-      }
-      const countEl = $('mart-result-count');
-      if (countEl) countEl.textContent = `Showing ${shown} of ${cards.length} items${q ? ` for “${q}”` : ''}`;
-      $('mart-empty')?.classList.toggle('hidden', shown > 0);
-    }
-
-    function applySort() {
-      if (!grid) return;
-      const mode = sortSel?.value || 'featured';
-      const price = (c: HTMLElement, dir: 1 | -1) => {
-        const raw = c.dataset.price;
-        return raw === '' || raw === undefined ? (dir === 1 ? Infinity : -Infinity) : Number(raw);
-      };
-      const sorted = cards.slice().sort((a, b) => {
-        switch (mode) {
-          case 'price-asc':
-            return price(a, 1) - price(b, 1);
-          case 'price-desc':
-            return price(b, -1) - price(a, -1);
-          case 'az':
-            return (a.dataset.title || '').localeCompare(b.dataset.title || '');
-          default:
-            return Number(a.dataset.featured) - Number(b.dataset.featured);
-        }
-      });
-      sorted.forEach((c) => grid.appendChild(c));
-    }
-
-    function setTab(cat: string) {
-      activeCat = cat;
-      tabs.forEach((t) => {
-        const active = t.dataset.martTab === cat;
-        t.classList.toggle('active', active);
-        t.classList.toggle('btn-ball', active);
-        t.classList.toggle('btn-paper', !active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      applyFilters();
-    }
-
-    tabs.forEach((tab) =>
-      tab.addEventListener('click', () => {
-        sfx.select();
-        setTab(tab.dataset.martTab || 'all');
-      })
-    );
-
-    let searchDebounce: number | undefined;
-    search?.addEventListener('input', () => {
-      window.clearTimeout(searchDebounce);
-      searchDebounce = window.setTimeout(applyFilters, 90);
-    });
-    sortSel?.addEventListener('change', () => {
-      sfx.select();
-      applySort();
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('.pm-tag').forEach((tag) =>
-      tag.addEventListener('click', () => {
-        if (!search) return;
-        search.value = tag.dataset.tag || '';
-        sfx.blip();
-        setTab('all');
-        search.focus({ preventScroll: true });
-      })
-    );
-
-    $('mart-reset-filters')?.addEventListener('click', () => {
-      if (search) search.value = '';
-      if (sortSel) sortSel.value = 'featured';
-      applySort();
-      setTab('all');
-    });
-
-    // ═════════ 2D canvas hooks ═════════
-    const scrollCanvas = (mobileOnly: boolean) => {
-      const town = document.querySelector('.town');
-      if (town && (!mobileOnly || window.innerWidth < 768)) {
-        town.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' });
-      }
+    const SHELF_PROP_MAP: Record<MartBuyCategory, string> = {
+      balls: 'services-shelf',
+      medicine: 'potions-shelf',
+      drinks: 'drink-cooler',
+      tms: 'tech-tms',
+      gear: 'key-showcase',
     };
 
-    document.querySelectorAll<HTMLButtonElement>('.mart-quick-btn').forEach((btn) =>
-      btn.addEventListener('click', () => {
-        const propId = btn.dataset.quick;
-        if (!propId) return;
-        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId } }));
-        if (btn.dataset.tab) setTab(btn.dataset.tab);
-        scrollCanvas(true);
-      })
-    );
+    const KEY_ITEM_META: Record<string, { name: string; desc: string }> = {
+      town_map: { name: 'Town Map', desc: 'Shows every landmark, building, and Roaming Legendary location in Zulfan’s Town.' },
+      mach_bike: { name: 'Mach Bike', desc: 'Press B outdoors to cruise at high speed across town paths.' },
+      good_rod: { name: 'Good Rod', desc: 'Press F near water tiles to fish for Magikarp, Gyarados, and sunken pearls.' },
+      dowsing_radar: { name: 'Dowsing Radar', desc: 'Press G outdoors to scan for hidden Nuggets, Berries, and Fossils.' },
+      super_rod: { name: 'Super Rod', desc: 'Upgrades fishing hotspots to hook rare Gyarados, Lapras, and Starmie!' },
+      soothe_bell: { name: 'Soothe Bell', desc: 'Doubles all Partner Pokémon Friendship gains from battles, drinks, and grooming.' },
+      amulet_coin: { name: 'Amulet Coin', desc: 'Boosts battle, Pay Day, and quest Pokédollar payouts by +50%!' },
+      exp_share: { name: 'Exp. Share', desc: 'Automatically shares 50% of earned battle XP with your entire benched Party.' },
+    };
 
-    document.querySelectorAll<HTMLButtonElement>('.btn-inspect-2d').forEach((btn) =>
-      btn.addEventListener('click', () => {
-        const propId = btn.dataset.prop;
-        if (!propId) return;
-        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId } }));
-        scrollCanvas(false);
-      })
-    );
+    const BALL_BAG_SPEC: Array<{ key: keyof RpgBag; name: string; desc: string; hideWhenZero?: boolean; noBuy?: boolean }> = [
+      { key: 'pokeball', name: 'Poké Ball', desc: 'Standard catch rate (1.0×). Buy 10× at once for +1 Free Premier Ball!' },
+      { key: 'greatball', name: 'Great Ball', desc: 'Enhanced catch rate (1.5×) for mid-level wild encounters.' },
+      { key: 'ultraball', name: 'Ultra Ball', desc: 'High-performance catch rate (2.0×) for rare & Legendary Pokémon.' },
+      { key: 'premierball', name: 'Premier Ball', desc: 'Sleek white commemorative ball (1.3× catch rate).' },
+      { key: 'netball', name: 'Net Ball', desc: 'Specialized 2.8× catch rate on Water & Bug Pokémon.' },
+      { key: 'quickball', name: 'Quick Ball', desc: '4.0× catch bonus if thrown on Turn 1 of a wild encounter!' },
+      { key: 'duskball', name: 'Dusk Ball', desc: '3.2× catch bonus during Night or Dusk atmosphere.' },
+      { key: 'luxuryball', name: 'Luxury Ball', desc: 'Cozy ball (2.1× catch) — caught Pokémon start with 120 Friendship!' },
+      { key: 'masterball', name: 'Master Ball', desc: 'Ultimate Ball — catches ANY wild Pokémon with 100% certainty!', hideWhenZero: true, noBuy: true },
+    ];
 
-    $('btn-toss-coin-2d')?.addEventListener('click', () => {
-      sfx.cashRegister();
-      cashFx('PAY DAY! +₽999');
-      scrollCanvas(true);
-    });
+    const MEDICINE_USE_SPEC: Array<{
+      key: keyof RpgBag;
+      name: string;
+      desc: string;
+      action: 'heal' | 'revive' | 'repel' | 'info';
+      healAmt?: number;
+      bondBonus?: number;
+    }> = [
+      { key: 'potion', name: 'Potion', desc: 'Restores +30 HP to a living Party Pokémon.', action: 'heal', healAmt: 30 },
+      { key: 'super_potion', name: 'Super Potion', desc: 'Restores +70 HP to a living Party Pokémon.', action: 'heal', healAmt: 70 },
+      { key: 'hyper_potion', name: 'Hyper Potion', desc: 'Restores +150 HP to a living Party Pokémon.', action: 'heal', healAmt: 150 },
+      { key: 'full_restore', name: 'Full Restore', desc: 'Completely restores 100% Max HP to a living Party Pokémon.', action: 'heal', healAmt: 9999 },
+      { key: 'fresh_water', name: 'Fresh Water', desc: 'Cool vending drink — restores +50 HP for great value.', action: 'heal', healAmt: 50 },
+      { key: 'soda_pop', name: 'Soda Pop', desc: 'Fizzy vending drink — restores +60 HP.', action: 'heal', healAmt: 60 },
+      { key: 'lemonade', name: 'Lemonade', desc: 'Sweet citrus drink — restores +80 HP & +6 Friendship!', action: 'heal', healAmt: 80, bondBonus: 6 },
+      { key: 'oran_berry', name: 'Oran Berry', desc: 'Garden Berry — restores +25 HP.', action: 'heal', healAmt: 25 },
+      { key: 'sitrus_berry', name: 'Sitrus Berry', desc: 'Rich Garden Berry — restores +60 HP.', action: 'heal', healAmt: 60 },
+      { key: 'revive', name: 'Revive', desc: 'Revives a fainted Party Pokémon with 50% Max HP.', action: 'revive' },
+      { key: 'repel', name: 'Max Repel', desc: 'Prevents wild tall-grass encounters for 60 steps outdoors.', action: 'repel' },
+      { key: 'heart_scale', name: 'Heart Scale', desc: 'Bring to the Poké Center Move Relearner to teach signature moves.', action: 'info' },
+    ];
 
-    document.querySelectorAll<HTMLButtonElement>('.inspect-tm-btn').forEach((btn) =>
-      btn.addEventListener('click', () => {
-        window.dispatchEvent(new CustomEvent('town:open-tm-reader', { detail: { tmId: btn.dataset.tmId || 'tm-01' } }));
-        stamp('tm');
-      })
-    );
+    const STONE_LOOT_SPEC: Array<{ key: keyof RpgBag; name: string; desc: string; labLink?: boolean; gardenLink?: boolean }> = [
+      { key: 'fire_stone', name: 'Fire Stone', desc: 'Evolves Eevee → Flareon or Charizard → Mega Charizard X at the Lab.', labLink: true },
+      { key: 'water_stone', name: 'Water Stone', desc: 'Evolves Samurott or Omanyte at Professor’s Lab.', labLink: true },
+      { key: 'thunder_stone', name: 'Thunder Stone', desc: 'Electric Evolution Stone for special evolutions at the Lab.', labLink: true },
+      { key: 'dawn_stone', name: 'Dawn Stone', desc: 'Radiant stone for Mega Lucario, Espeon & Kabutops at the Lab.', labLink: true },
+      { key: 'helix_fossil', name: 'Helix Fossil', desc: 'Revive into ancient Omanyte at Professor’s Lab!', labLink: true },
+      { key: 'dome_fossil', name: 'Dome Fossil', desc: 'Revive into ancient Kabuto at Professor’s Lab!', labLink: true },
+      { key: 'old_amber', name: 'Old Amber', desc: 'Revive into ancient Aerodactyl at Professor’s Lab!', labLink: true },
+      { key: 'nugget', name: 'Gold Nugget', desc: 'Sell to Meowth for ₽1,000!' },
+      { key: 'star_piece', name: 'Star Piece', desc: 'Sell to Meowth for ₽1,200!' },
+      { key: 'pearl', name: 'Sea Pearl', desc: 'Sell to Meowth for ₽500!' },
+      { key: 'poffin_spicy', name: 'Spicy Poffin', desc: 'Contest treat — feed at the Berry Garden Poffin Table for Cool & Tough!', gardenLink: true },
+      { key: 'poffin_sweet', name: 'Sweet Poffin', desc: 'Contest treat — feed at the Berry Garden Poffin Table for Cute & Beauty!', gardenLink: true },
+      { key: 'poffin_dry', name: 'Dry Poffin', desc: 'Contest treat — feed at the Berry Garden Poffin Table for Smart & Beauty!', gardenLink: true },
+    ];
 
-    // Jump buttons in the stats strip
-    document.querySelectorAll<HTMLElement>('[data-jump]').forEach((el) =>
-      el.addEventListener('click', () => {
-        sfx.select();
-        scrollToId(el.dataset.jump || '');
-      })
-    );
+    // Exact 50% resale of Mart Department Catalog prices (zero duplicates with Treasures tab!)
+    const EXCESS_SUPPLY_SELL_SPEC: Array<{ key: keyof RpgBag; name: string; sellPrice: number; desc: string }> = [
+      { key: 'pokeball', name: 'Poké Ball', sellPrice: 75, desc: 'Resell surplus Poké Balls at 50% Mart rate.' },
+      { key: 'greatball', name: 'Great Ball', sellPrice: 200, desc: 'Resell surplus Great Balls at 50% Mart rate.' },
+      { key: 'ultraball', name: 'Ultra Ball', sellPrice: 400, desc: 'Resell surplus Ultra Balls at 50% Mart rate.' },
+      { key: 'premierball', name: 'Premier Ball', sellPrice: 100, desc: 'Commemorative white ball resale value.' },
+      { key: 'netball', name: 'Net Ball', sellPrice: 250, desc: 'Resell surplus Net Balls at 50% Mart rate.' },
+      { key: 'quickball', name: 'Quick Ball', sellPrice: 350, desc: 'Resell surplus Quick Balls at 50% Mart rate.' },
+      { key: 'duskball', name: 'Dusk Ball', sellPrice: 325, desc: 'Resell surplus Dusk Balls at 50% Mart rate.' },
+      { key: 'luxuryball', name: 'Luxury Ball', sellPrice: 500, desc: 'Resell surplus Luxury Balls at 50% Mart rate.' },
+      { key: 'potion', name: 'Potion', sellPrice: 100, desc: 'Resell surplus Potions at 50% Mart rate.' },
+      { key: 'super_potion', name: 'Super Potion', sellPrice: 250, desc: 'Resell surplus Super Potions at 50% Mart rate.' },
+      { key: 'hyper_potion', name: 'Hyper Potion', sellPrice: 500, desc: 'Resell surplus Hyper Potions at 50% Mart rate.' },
+      { key: 'full_restore', name: 'Full Restore', sellPrice: 900, desc: 'Resell surplus Full Restores at 50% Mart rate.' },
+      { key: 'revive', name: 'Revive', sellPrice: 375, desc: 'Resell surplus Revives at 50% Mart rate.' },
+      { key: 'repel', name: 'Max Repel', sellPrice: 125, desc: 'Resell surplus Max Repels at 50% Mart rate.' },
+      { key: 'fresh_water', name: 'Fresh Water', sellPrice: 50, desc: 'Resell surplus Fresh Water at 50% Mart rate.' },
+      { key: 'soda_pop', name: 'Soda Pop', sellPrice: 75, desc: 'Resell surplus Soda Pop at 50% Mart rate.' },
+      { key: 'lemonade', name: 'Lemonade', sellPrice: 100, desc: 'Resell surplus Lemonade at 50% Mart rate.' },
+      { key: 'fire_stone', name: 'Fire Stone', sellPrice: 500, desc: 'Resell surplus Fire Stones at 50% Mart rate.' },
+      { key: 'water_stone', name: 'Water Stone', sellPrice: 500, desc: 'Resell surplus Water Stones at 50% Mart rate.' },
+      { key: 'thunder_stone', name: 'Thunder Stone', sellPrice: 500, desc: 'Resell surplus Thunder Stones at 50% Mart rate.' },
+      { key: 'dawn_stone', name: 'Dawn Stone', sellPrice: 550, desc: 'Resell surplus Dawn Stones at 50% Mart rate.' },
+    ];
 
-    // ═════════ Meowth quotes ═════════
-    let quoteIndex = 0;
-    let pats = 0;
-    $('btn-meowth-quote')?.addEventListener('click', () => {
-      quoteIndex = (quoteIndex + 1) % MEOWTH_QUOTES.length;
-      pats++;
-      sfx.cashRegister();
-      cashFx(`LUCK +${pats}! 🪙`);
-      const bubble = $('meowth-speech-bubble');
-      if (bubble) {
-        bubble.style.opacity = '0';
-        window.setTimeout(() => {
-          bubble.textContent = `"${MEOWTH_QUOTES[quoteIndex]}"`;
-          bubble.style.opacity = '1';
-        }, 150);
-      }
-      const counter = $('meowth-pat-counter');
-      if (counter) {
-        counter.classList.remove('hidden');
-        counter.textContent = pats >= 3 ? `✨ AMULET VIP (${pats}x Luck)` : `🪙 Luck x${pats}`;
-        if (pats >= 3) counter.classList.add('animate-pulse');
-      }
-      if (pats >= 3) stamp('meowth');
-    });
+    function initPokeMart() {
+      const root = document.getElementById('pokemart-root');
+      if (!root || root.dataset.bound === '1') return;
+      root.dataset.bound = '1';
 
-    // ═════════ Ambient hover sounds (throttled, mouse only) ═════════
-    let lastHover = 0;
-    cards.forEach((card) =>
-      card.addEventListener('pointerenter', (e) => {
-        if ((e as PointerEvent).pointerType !== 'mouse') return;
-        const now = Date.now();
-        if (now - lastHover < 600) return;
-        lastHover = now;
-        if (card.dataset.category === 'potions') sfx.espressoBrew();
-        else if (card.dataset.category === 'tms') sfx.discSpin();
-      })
-    );
+      let activeTab: MartMainTab = 'buy';
+      let activeCategory: MartBuyCategory = 'balls';
+      let selectedItemKey: string = 'pokeball';
+      let checkoutQty: number = 1;
+      let activeSellMode: MartSellMode = 'treasures';
+      let activeBagPocket: MartBagPocket = 'medicine';
+      let selectedPartyIndex: number = 0;
 
-    // ═════════ Window-level listeners (bound once) ═════════
-    if (!windowListenersBound) {
-      windowListenersBound = true;
+      const walletChip = document.getElementById('mart-wallet-chip');
+      const vipChip = document.getElementById('mart-vip-chip');
+      const tmChip = document.getElementById('mart-tm-chip');
+      const stampChip = document.getElementById('mart-stamp-chip');
+      const dailyDealStrip = document.getElementById('mart-daily-deal-strip');
+      const promoStrip = document.getElementById('mart-promo-strip');
+      const buyList = document.getElementById('mart-buy-list');
+      const checkoutBar = document.getElementById('mart-checkout-bar');
+      const sellList = document.getElementById('mart-sell-list');
+      const sellCountChip = document.getElementById('mart-sell-count-chip');
+      const bagPartyWrap = document.getElementById('mart-bag-party-wrap');
+      const bagParty = document.getElementById('mart-bag-party');
+      const bagTargetChip = document.getElementById('mart-bag-target-chip');
+      const repelStatusChip = document.getElementById('mart-repel-status-chip');
+      const bagContent = document.getElementById('mart-bag-content');
+      const stampCardEl = document.getElementById('mart-stamp-card');
+      const vipLadderEl = document.getElementById('mart-vip-ladder');
+      const vipStatsEl = document.getElementById('mart-vip-stats');
+      const badgeCountChip = document.getElementById('mart-badge-count-chip');
+      const dialogueText = document.getElementById('mart-dialogue-text');
+      const paydayBtn = document.getElementById('mart-payday-btn') as HTMLButtonElement | null;
+      const sellAllTreasuresBtn = document.getElementById('mart-sell-all-treasures-btn') as HTMLButtonElement | null;
+      const meowthBannerText = document.getElementById('mart-meowth-banner-text');
 
-      // TM taught from the optical reader → add (deduped) to the bag
-      window.addEventListener('town:add-tm-to-bag', (e: Event) => {
-        const detail = (e as CustomEvent<{ id: string; name: string }>).detail;
-        if (!detail || !document.getElementById('mart-root')) return;
-        window.dispatchEvent(new CustomEvent('pm:add-to-bag', { detail }));
-      });
+      const todayStr = () => new Date().toISOString().slice(0, 10);
+      const currentDailyDealKey = () => getDailyMartDealKey(todayStr());
 
-      // Hotkeys — G / T / Q / R / "/" (B, M, P, X… are reserved by the town engine)
-      window.addEventListener('keydown', (e: KeyboardEvent) => {
-        if (!document.getElementById('mart-root')) return;
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-        const el = e.target as HTMLElement | null;
-        const tag = el?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return;
-        if (document.querySelector('dialog[open]')) return;
-
-        const key = e.key.toLowerCase();
-        if (key === '/') {
-          e.preventDefault();
-          const s = document.getElementById('mart-search') as HTMLInputElement | null;
-          s?.focus();
-          s?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else if (key === 'g') {
-          e.preventDefault();
-          window.dispatchEvent(new CustomEvent('pm:hotkey', { detail: 'wallet' }));
-        } else if (key === 't') {
-          e.preventDefault();
-          window.dispatchEvent(new CustomEvent('town:open-tm-reader', { detail: { tmId: 'tm-01' } }));
-        } else if (key === 'q') {
-          e.preventDefault();
-          window.dispatchEvent(new CustomEvent('pm:hotkey', { detail: 'bag' }));
-        } else if (key === 'r') {
-          e.preventDefault();
-          window.dispatchEvent(new CustomEvent('pm:hotkey', { detail: 'checkout' }));
+      function getDailyDealUses(): number {
+        try {
+          const raw = localStorage.getItem(`pokemart_daily_deal_uses:${todayStr()}`);
+          return Math.max(0, Math.min(DAILY_DEAL_LIMIT, parseInt(raw || '0', 10) || 0));
+        } catch {
+          return 0;
         }
-      });
-    }
+      }
 
-    window.addEventListener('pm:add-to-bag', (e: Event) => {
-      const d = (e as CustomEvent<{ id: string; name: string }>).detail;
-      const added = addToBag(d.id, d.name, false);
-      stamp('bag');
-      saveAndRender();
-      toast(added ? `💿 ${catalog.get(d.id)?.title ?? d.name} taught to your project brief.` : 'That TM is already in your brief.', added ? 'success' : 'info', {
-        label: 'View bag',
-        onClick: () => scrollToId('inquiry-bag-section'),
-      });
-    });
+      function addDailyDealUses(count: number) {
+        try {
+          const next = Math.min(DAILY_DEAL_LIMIT, getDailyDealUses() + count);
+          localStorage.setItem(`pokemart_daily_deal_uses:${todayStr()}`, String(next));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
 
-    window.addEventListener('pm:hotkey', (e: Event) => {
-      const action = (e as CustomEvent<string>).detail;
-      if (action === 'wallet') openWallet();
-      else if (action === 'bag') {
+      function getDailyDealRemaining(): number {
+        return Math.max(0, DAILY_DEAL_LIMIT - getDailyDealUses());
+      }
+
+      function isPaydayClaimedToday(): boolean {
+        try {
+          return localStorage.getItem('pokemart_meowth_payday') === todayStr();
+        } catch {
+          return false;
+        }
+      }
+
+      function paintIcons(scope: ParentNode = root!) {
+        scope.querySelectorAll<HTMLCanvasElement>('canvas[data-item-icon]').forEach((cv) => {
+          renderPokemonItemIcon(cv, cv.dataset.itemIcon || 'pokeball');
+        });
+      }
+
+      function syncCanvasShelfHighlight() {
+        let propId: string | null = 'services-shelf';
+        if (activeTab === 'buy') propId = SHELF_PROP_MAP[activeCategory] || 'services-shelf';
+        else if (activeTab === 'sell') propId = 'meowth';
+        else if (activeTab === 'vip') propId = 'clerk';
+        else propId = null;
+        window.dispatchEvent(new CustomEvent('mart:highlight-shelf', { detail: { propId } }));
+      }
+
+      function setDialogue(msg: string) {
+        if (dialogueText) dialogueText.textContent = msg;
+      }
+
+      function getEffectiveUnitPrice(item: MartDepartmentItem): {
+        unitPrice: number;
+        discountPct: number;
+        isDailyDeal: boolean;
+      } {
+        const vipPct = gameStore.getMartDiscountPct();
+        const isDeal = item.key === currentDailyDealKey() && getDailyDealRemaining() > 0 && isStackableBagItem(item);
+        const discountPct = isDeal ? Math.max(vipPct, DAILY_DEAL_DISCOUNT_PCT) : vipPct;
+        const unitPrice = Math.max(10, Math.round((item.price * (100 - discountPct)) / 100));
+        return { unitPrice, discountPct, isDailyDeal: isDeal };
+      }
+
+      function getCheckoutTotal(item: MartDepartmentItem, qty: number): {
+        totalCost: number;
+        dealUnitsUsed: number;
+        vipPct: number;
+      } {
+        const vipPct = gameStore.getMartDiscountPct();
+        const regularUnit = Math.max(10, Math.round((item.price * (100 - vipPct)) / 100));
+        if (!isStackableBagItem(item)) {
+          return { totalCost: regularUnit, dealUnitsUsed: 0, vipPct };
+        }
+        const remDeal = item.key === currentDailyDealKey() ? getDailyDealRemaining() : 0;
+        const dealUnits = Math.min(qty, remDeal);
+        const normalUnits = Math.max(0, qty - dealUnits);
+        const dealPct = Math.max(vipPct, DAILY_DEAL_DISCOUNT_PCT);
+        const dealUnit = Math.max(10, Math.round((item.price * (100 - dealPct)) / 100));
+        return {
+          totalCost: dealUnits * dealUnit + normalUnits * regularUnit,
+          dealUnitsUsed: dealUnits,
+          vipPct,
+        };
+      }
+
+      function getOwnedStatus(item: MartDepartmentItem, state: ReturnType<typeof gameStore.getState>): {
+        ownedUnique: boolean;
+        stockQty: number;
+      } {
+        if (item.tmMoveId) {
+          return { ownedUnique: state.ownedTms.includes(item.tmMoveId), stockQty: 0 };
+        }
+        if (item.isKeyItem) {
+          return { ownedUnique: state.keyItems.includes(item.key), stockQty: 0 };
+        }
+        return { ownedUnique: false, stockQty: state.bag[item.key as keyof RpgBag] || 0 };
+      }
+
+      function getCategoryItems(cat: MartBuyCategory): MartDepartmentItem[] {
+        return MART_DEPARTMENT_CATALOG.filter((i) => i.category === cat);
+      }
+
+      function ensureValidSelection() {
+        const items = getCategoryItems(activeCategory);
+        if (!items.some((i) => i.key === selectedItemKey)) {
+          selectedItemKey = items[0]?.key || 'pokeball';
+          checkoutQty = 1;
+        }
+        const cur = items.find((i) => i.key === selectedItemKey);
+        if (cur && !isStackableBagItem(cur)) {
+          checkoutQty = 1;
+        }
+      }
+
+      function renderHeader(state: ReturnType<typeof gameStore.getState>) {
+        const disc = gameStore.getMartDiscountPct();
+        const readyGifts = gameStore.getMartAvailableGifts();
+        const stamps = Math.floor((state.martSpentTotal || 0) / 1000) % 5;
+
+        if (walletChip) walletChip.textContent = `₽${state.pokedollars.toLocaleString()}`;
+        if (vipChip) {
+          vipChip.textContent = disc > 0 ? `VIP -${disc}%` : 'VIP 0%';
+          vipChip.classList.toggle('pkm-chip--gold', disc > 0);
+        }
+        if (tmChip) tmChip.textContent = `TM ${state.ownedTms.length}/${TM_ITEMS.length}`;
+        if (stampChip) {
+          stampChip.textContent = readyGifts > 0 ? `GIFT ×${readyGifts}!` : `STAMP ${stamps}/5`;
+          stampChip.classList.toggle('pkm-chip--gold', readyGifts > 0);
+        }
+      }
+
+      function renderDailyDealStrip() {
+        if (!dailyDealStrip) return;
+        const dealItem = MART_DEPARTMENT_CATALOG.find((i) => i.key === currentDailyDealKey());
+        if (!dealItem) {
+          dailyDealStrip.style.display = 'none';
+          return;
+        }
+        const rem = getDailyDealRemaining();
+        const vipPct = gameStore.getMartDiscountPct();
+        const dealPct = Math.max(vipPct, DAILY_DEAL_DISCOUNT_PCT);
+        const dealUnit = Math.max(10, Math.round((dealItem.price * (100 - dealPct)) / 100));
+
+        dailyDealStrip.style.display = 'flex';
+        dailyDealStrip.innerHTML = `
+          <div class="pkm-deal-strip__left">
+            <canvas data-item-icon="${dealItem.key}" width="24" height="24" style="width:20px;height:20px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+            <span class="pkm-deal-tag">-${dealPct}% TODAY</span>
+            <span class="pkm-deal-text">
+              <strong>${dealItem.name}</strong> · ₽${dealUnit.toLocaleString()}
+              <span class="pkm-price-strike">₽${dealItem.price.toLocaleString()}</span>
+              (${rem > 0 ? `${rem}/${DAILY_DEAL_LIMIT} left` : 'SOLD OUT TODAY'})
+            </span>
+          </div>
+          <button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" id="mart-jump-deal-btn" ${rem <= 0 ? 'disabled' : ''}>
+            ${rem > 0 ? '▶ SELECT DEAL' : 'CLAIMED'}
+          </button>
+        `;
+        paintIcons(dailyDealStrip);
+
+        dailyDealStrip.querySelector('#mart-jump-deal-btn')?.addEventListener('click', () => {
+          activeCategory = dealItem.category;
+          selectedItemKey = dealItem.key;
+          checkoutQty = 1;
+          sfx.select();
+          updateCategoryPills();
+          syncCanvasShelfHighlight();
+          renderAll();
+          buyList?.querySelector<HTMLElement>('.pkm-shop-row.is-selected')?.scrollIntoView({ block: 'nearest' });
+          setDialogue(`Clerk Kevin: Today's Daily Flash Deal is ${dealItem.name} at -${dealPct}% OFF! Up to ${getDailyDealRemaining()} left today.`);
+        });
+      }
+
+      function renderBuyList(state: ReturnType<typeof gameStore.getState>) {
+        if (!buyList) return;
+        const prevScroll = buyList.scrollTop;
+        ensureValidSelection();
+        const items = getCategoryItems(activeCategory);
+
+        if (promoStrip) {
+          promoStrip.style.display = activeCategory === 'balls' ? 'flex' : 'none';
+        }
+
+        buyList.innerHTML = items
+          .map((item) => {
+            const { ownedUnique, stockQty } = getOwnedStatus(item, state);
+            const { unitPrice, discountPct, isDailyDeal } = getEffectiveUnitPrice(item);
+            const isSelected = item.key === selectedItemKey;
+            const canAffordOne = state.pokedollars >= unitPrice;
+
+            const stockPill = ownedUnique
+              ? '<span class="pkm-stock-pill is-owned">OWNED</span>'
+              : isStackableBagItem(item)
+                ? `<span class="pkm-stock-pill">BAG ×${stockQty}</span>`
+                : '<span class="pkm-stock-pill">UNIQUE</span>';
+
+            const promoTag = isDailyDeal
+              ? '<span class="pkm-deal-tag" style="padding:1px 4px;font-size:0.54rem;">DEAL -25%</span>'
+              : discountPct > 0
+                ? `<span class="pkm-stock-pill is-owned">VIP -${discountPct}%</span>`
+                : '';
+
+            const priceClass = ownedUnique
+              ? 'pkm-price-main'
+              : !canAffordOne
+                ? 'pkm-price-main is-cant-afford'
+                : discountPct > 0
+                  ? 'pkm-price-main is-discount'
+                  : 'pkm-price-main';
+
+            return `
+              <div class="pkm-shop-row is-selectable ${isSelected ? 'is-selected' : ''}" data-select-item="${item.key}" role="option" aria-selected="${isSelected ? 'true' : 'false'}" tabindex="0">
+                <div class="pkm-shop-row__left">
+                  <span class="pkm-shop-cursor" aria-hidden="true">▶</span>
+                  <div class="pkm-item-icon-box">
+                    <canvas data-item-icon="${item.key}" width="32" height="32"></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-shop-row__name">${item.name}</span>
+                      ${stockPill}
+                      ${promoTag}
+                    </div>
+                    <p class="pkm-shop-row__desc">${item.desc}</p>
+                  </div>
+                </div>
+                <div class="pkm-shop-price-col">
+                  <span class="${priceClass}">${ownedUnique ? 'OWNED' : `₽${unitPrice.toLocaleString()}`}</span>
+                  ${!ownedUnique && discountPct > 0 ? `<span class="pkm-price-strike">₽${item.price.toLocaleString()}</span>` : ''}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        buyList.scrollTop = prevScroll;
+        paintIcons(buyList);
+
+        buyList.querySelectorAll<HTMLElement>('[data-select-item]').forEach((row) => {
+          row.addEventListener('click', () => {
+            const key = row.dataset.selectItem || '';
+            if (!key) return;
+            if (selectedItemKey !== key) {
+              selectedItemKey = key;
+              checkoutQty = 1;
+              sfx.blip();
+              renderBuyList(gameStore.getState());
+              buyList.querySelector<HTMLElement>('.pkm-shop-row.is-selected')?.focus({ preventScroll: true });
+            }
+          });
+        });
+
+        renderCheckoutDrawer(state);
+      }
+
+      function computeMaxAffordableQty(item: MartDepartmentItem, wallet: number): number {
+        if (!isStackableBagItem(item)) return 1;
+        let maxQ = 0;
+        for (let q = 1; q <= 99; q++) {
+          if (getCheckoutTotal(item, q).totalCost <= wallet) {
+            maxQ = q;
+          } else {
+            break;
+          }
+        }
+        return maxQ;
+      }
+
+      function executePurchase() {
+        const state = gameStore.getState();
+        const item = MART_DEPARTMENT_CATALOG.find((i) => i.key === selectedItemKey);
+        if (!item) return;
+
+        const { ownedUnique } = getOwnedStatus(item, state);
+        if (ownedUnique) {
+          sfx.bump();
+          setDialogue(`Clerk Kevin: You already own ${item.name}!`);
+          return;
+        }
+
+        const stackable = isStackableBagItem(item);
+        const qty = stackable ? Math.max(1, Math.min(99, checkoutQty)) : 1;
+        const { totalCost, dealUnitsUsed } = getCheckoutTotal(item, qty);
+
+        if (!gameStore.spendMoney(totalCost)) {
+          sfx.bump();
+          setDialogue(
+            `Clerk Kevin: Not enough Pokédollars! You need ₽${totalCost.toLocaleString()} (you have ₽${state.pokedollars.toLocaleString()}). Sell treasures to Meowth or battle Route Trainers!`
+          );
+          return;
+        }
+
+        const giftsBefore = gameStore.getMartAvailableGifts();
+        gameStore.recordMartSpend(totalCost);
+        const giftsAfter = gameStore.getMartAvailableGifts();
+
+        if (dealUnitsUsed > 0) {
+          addDailyDealUses(dealUnitsUsed);
+        }
+
+        let extraMsg = '';
+        if (item.tmMoveId) {
+          gameStore.unlockTm(item.tmMoveId);
+          extraMsg = ' Teach it FREE anytime at the Poké Center Move Tutor!';
+        } else if (item.isKeyItem) {
+          gameStore.addKeyItem(item.key);
+          extraMsg = ' Stored permanently in your Key Items pocket!';
+        } else {
+          const bagKey = item.key as keyof RpgBag;
+          gameStore.addBagItem(bagKey, qty);
+          if (bagKey === 'pokeball' && qty >= 10) {
+            const freePremiers = Math.floor(qty / 10);
+            gameStore.addBagItem('premierball', freePremiers);
+            extraMsg = ` Plus +${freePremiers}× FREE Premier Ball (10+1 Promo)!`;
+          }
+        }
+
+        const stampNotice =
+          giftsAfter > giftsBefore
+            ? ' ★ Your VIP Stamp Card is FULL — claim a FREE Mystery Gift Pack in the VIP tab!'
+            : '';
+
+        sfx.cashRegister();
+        window.dispatchEvent(
+          new CustomEvent('town:mart-cash-anim', {
+            detail: { text: qty > 1 ? `×${qty} ${item.name.toUpperCase()}` : `${item.name.toUpperCase()}!` },
+          })
+        );
+        // Keep checkout quantity cleanly clamped to what the player can still afford (min 1)
+        const maxAfter = computeMaxAffordableQty(item, gameStore.getState().pokedollars);
+        if (stackable && checkoutQty > maxAfter) {
+          checkoutQty = Math.max(1, maxAfter);
+        }
+        setDialogue(
+          `Clerk Kevin: Thank you! Bought ${qty}× ${item.name} for ₽${totalCost.toLocaleString()}.${extraMsg}${stampNotice}`
+        );
+        renderAll();
+      }
+
+      function renderCheckoutDrawer(state: ReturnType<typeof gameStore.getState>) {
+        if (!checkoutBar) return;
+        const item = MART_DEPARTMENT_CATALOG.find((i) => i.key === selectedItemKey);
+        if (!item) return;
+
+        const { ownedUnique, stockQty } = getOwnedStatus(item, state);
+        const isStackable = isStackableBagItem(item);
+        const qty = isStackable ? Math.max(1, Math.min(99, checkoutQty)) : 1;
+        const { totalCost, dealUnitsUsed } = getCheckoutTotal(item, qty);
+        const afterWallet = state.pokedollars - totalCost;
+        const canAfford = afterWallet >= 0 && !ownedUnique;
+        const premierBonus = item.key === 'pokeball' && qty >= 10 ? Math.floor(qty / 10) : 0;
+
+        checkoutBar.innerHTML = `
+          <div class="pkm-checkout-top">
+            <div class="pkm-checkout-item">
+              <div class="pkm-item-icon-box">
+                <canvas data-item-icon="${item.key}" width="32" height="32"></canvas>
+              </div>
+              <div style="min-width:0;flex:1;">
+                <div class="pkm-checkout-title">
+                  ${item.name}
+                  ${isStackable ? `<span class="pkm-stock-pill" style="margin-left:5px;">IN BAG: ×${stockQty}</span>` : ''}
+                  ${dealUnitsUsed > 0 ? `<span class="pkm-deal-tag" style="margin-left:4px;">DEAL APPLIED ×${dealUnitsUsed}</span>` : ''}
+                </div>
+                <div class="pkm-checkout-sub">${item.desc}</div>
+              </div>
+            </div>
+            ${premierBonus > 0 ? `<span class="pkm-bonus-pill">+${premierBonus} FREE PREMIER!</span>` : ''}
+          </div>
+          <div class="pkm-checkout-controls">
+            ${
+              isStackable
+                ? `
+                  <div class="pkm-stepper" aria-label="Choose quantity">
+                    <button type="button" class="pkm-stepper-btn" id="mart-qty-dec" ${qty <= 1 ? 'disabled' : ''}>-</button>
+                    <span class="pkm-stepper-qty">×${qty}</span>
+                    <button type="button" class="pkm-stepper-btn" id="mart-qty-inc" ${qty >= 99 ? 'disabled' : ''}>+</button>
+                    <button type="button" class="pkm-stepper-btn" data-qty-jump="5">×5</button>
+                    <button type="button" class="pkm-stepper-btn" data-qty-jump="10">×10</button>
+                    <button type="button" class="pkm-stepper-btn" id="mart-qty-max">MAX</button>
+                  </div>
+                `
+                : `<span class="pkm-stock-pill">${ownedUnique ? 'ALREADY UNLOCKED' : 'ONE-TIME UNLOCK'}</span>`
+            }
+            <div class="pkm-checkout-summary">
+              <div class="pkm-wallet-math">
+                <strong>TOTAL: ₽${totalCost.toLocaleString()}</strong>
+                <span class="${afterWallet < 0 ? 'is-deficit' : ''}">
+                  ${ownedUnique ? 'In Collection' : afterWallet >= 0 ? `After: ₽${afterWallet.toLocaleString()}` : `Need +₽${Math.abs(afterWallet).toLocaleString()}`}
+                </span>
+              </div>
+              <button type="button" class="pkm-btn pkm-btn--gold" id="mart-confirm-buy-btn" ${canAfford ? '' : 'disabled'}>
+                ${ownedUnique ? 'OWNED' : `▶ BUY ×${qty}`}
+              </button>
+            </div>
+          </div>
+        `;
+        paintIcons(checkoutBar);
+
+        checkoutBar.querySelector('#mart-qty-dec')?.addEventListener('click', () => {
+          checkoutQty = Math.max(1, checkoutQty - 1);
+          sfx.blip();
+          renderCheckoutDrawer(gameStore.getState());
+        });
+        checkoutBar.querySelector('#mart-qty-inc')?.addEventListener('click', () => {
+          checkoutQty = Math.min(99, checkoutQty + 1);
+          sfx.blip();
+          renderCheckoutDrawer(gameStore.getState());
+        });
+        checkoutBar.querySelectorAll<HTMLButtonElement>('[data-qty-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            checkoutQty = Math.max(1, Math.min(99, parseInt(btn.dataset.qtyJump || '1', 10) || 1));
+            sfx.blip();
+            renderCheckoutDrawer(gameStore.getState());
+          });
+        });
+        checkoutBar.querySelector('#mart-qty-max')?.addEventListener('click', () => {
+          const cur = gameStore.getState();
+          const maxQ = computeMaxAffordableQty(item, cur.pokedollars);
+          if (maxQ <= 0) {
+            checkoutQty = 1;
+            sfx.bump();
+            setDialogue(
+              `Clerk Kevin: You need at least ₽${getEffectiveUnitPrice(item).unitPrice.toLocaleString()} for 1× ${item.name}! Sell treasures to Meowth or battle Route Trainers.`
+            );
+            renderCheckoutDrawer(cur);
+            return;
+          }
+          checkoutQty = maxQ;
+          sfx.select();
+          renderCheckoutDrawer(cur);
+        });
+        checkoutBar.querySelector('#mart-confirm-buy-btn')?.addEventListener('click', executePurchase);
+      }
+
+      function renderSell(state: ReturnType<typeof gameStore.getState>) {
+        if (!sellList) return;
+        const prevScroll = sellList.scrollTop;
+
+        const claimed = isPaydayClaimedToday();
+        const hasAmulet = state.keyItems.includes('amulet_coin');
+        const paydayBonus = hasAmulet ? 225 : 150;
+
+        if (paydayBtn) {
+          paydayBtn.disabled = claimed;
+          paydayBtn.textContent = claimed ? 'PAY DAY CLAIMED' : `PAY DAY +₽${paydayBonus}`;
+        }
+
+        // Count sellable pure cash treasures (Heart Scales, Berries & Fossils stay protected!)
+        let safeTreasureCount = 0;
+        let safeTreasureValue = 0;
+        for (const key of SAFE_TREASURE_KEYS) {
+          const qty = state.bag[key] || 0;
+          const spec = SELLABLE_LOOT_CATALOG.find((s) => s.key === key);
+          if (qty > 0 && spec) {
+            safeTreasureCount += qty;
+            safeTreasureValue += qty * spec.sellPrice;
+          }
+        }
+        if (sellAllTreasuresBtn) {
+          sellAllTreasuresBtn.disabled = safeTreasureCount <= 0;
+          sellAllTreasuresBtn.textContent =
+            safeTreasureCount > 0 ? `SELL TREASURES (+₽${safeTreasureValue.toLocaleString()})` : 'NO TREASURES';
+        }
+        if (meowthBannerText) {
+          meowthBannerText.textContent = hasAmulet
+            ? 'Meowth (Amulet Coin Active +50% Pay Day!): Bulk-sell Nuggets, Pearls & Star Pieces safely while keeping Fossils & Heart Scales!'
+            : 'Meowth buys Treasures at 100% or surplus Mart supplies at 50% (Bulk-sell protects Fossils, Berries & Heart Scales)!';
+        }
+
+        if (activeSellMode === 'treasures') {
+          const sellable = SELLABLE_LOOT_CATALOG.filter((item) => (state.bag[item.key as keyof RpgBag] || 0) > 0);
+          if (sellCountChip) sellCountChip.textContent = `${sellable.length} ITEMS`;
+
+          if (sellable.length === 0) {
+            sellList.innerHTML = `
+              <div class="pkm-empty">
+                No treasures in your Bag yet! Fish by town water (press <strong>F</strong>), use your <strong>Dowsing Radar (G)</strong>, or win Arena battles to earn Gold Nuggets, Sea Pearls &amp; Star Pieces.
+              </div>
+            `;
+            return;
+          }
+
+          sellList.innerHTML = sellable
+            .map((item) => {
+              const bagKey = item.key as keyof RpgBag;
+              const count = state.bag[bagKey] || 0;
+              const isFossil = FOSSIL_KEYS.has(bagKey);
+              return `
+                <div class="pkm-shop-row">
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box">
+                      <canvas data-item-icon="${item.key}" width="32" height="32"></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">${item.name}</span>
+                        <span class="pkm-stock-pill">BAG ×${count}</span>
+                        ${isFossil ? '<span class="pkm-deal-tag" style="padding:1px 4px;font-size:0.54rem;">REVIVE AT LAB</span>' : ''}
+                      </div>
+                      <p class="pkm-shop-row__desc">${item.desc}</p>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions">
+                    <button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" data-sell-one="${item.key}" data-sell-price="${item.sellPrice}">
+                      SELL 1 · +₽${item.sellPrice.toLocaleString()}
+                    </button>
+                    ${
+                      count > 1
+                        ? `<button type="button" class="pkm-btn pkm-btn--green pkm-btn--sm" data-sell-all="${item.key}" data-sell-price="${item.sellPrice}">
+                            ALL · +₽${(item.sellPrice * count).toLocaleString()}
+                          </button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        } else {
+          const supplies = EXCESS_SUPPLY_SELL_SPEC.filter((item) => (state.bag[item.key] || 0) > 0);
+          if (sellCountChip) sellCountChip.textContent = `${supplies.length} SUPPLIES`;
+
+          if (supplies.length === 0) {
+            sellList.innerHTML = `<div class="pkm-empty">No excess supplies in your Bag right now.</div>`;
+            return;
+          }
+
+          sellList.innerHTML = supplies
+            .map((item) => {
+              const count = state.bag[item.key] || 0;
+              return `
+                <div class="pkm-shop-row">
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box">
+                      <canvas data-item-icon="${item.key}" width="32" height="32"></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">${item.name}</span>
+                        <span class="pkm-stock-pill">BAG ×${count}</span>
+                        <span class="pkm-stock-pill">50% RESALE</span>
+                      </div>
+                      <p class="pkm-shop-row__desc">${item.desc}</p>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions">
+                    <button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" data-sell-one="${item.key}" data-sell-price="${item.sellPrice}">
+                      SELL 1 · +₽${item.sellPrice.toLocaleString()}
+                    </button>
+                    ${
+                      count > 1
+                        ? `<button type="button" class="pkm-btn pkm-btn--sm" data-sell-all="${item.key}" data-sell-price="${item.sellPrice}">
+                            ALL · +₽${(item.sellPrice * count).toLocaleString()}
+                          </button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        sellList.scrollTop = prevScroll;
+        paintIcons(sellList);
+
+        sellList.querySelectorAll<HTMLButtonElement>('[data-sell-one]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.sellOne as keyof RpgBag;
+            const price = parseInt(btn.dataset.sellPrice || '0', 10) || 1;
+            if (!gameStore.sellBagItem(key, price)) return;
+            sfx.cashRegister();
+            window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: `+₽${price}` } }));
+            setDialogue(`Meowth: Nyaha! Bought 1× ${key.replace(/_/g, ' ')} for +₽${price.toLocaleString()}!`);
+          });
+        });
+
+        sellList.querySelectorAll<HTMLButtonElement>('[data-sell-all]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.sellAll as keyof RpgBag;
+            const price = parseInt(btn.dataset.sellPrice || '0', 10) || 1;
+            const qty = gameStore.getState().bag[key] || 0;
+            if (qty <= 0) return;
+            const { totalEarned, totalSold } = gameStore.sellBagItemsBulk([{ key, qty, unitPrice: price }]);
+            if (totalSold <= 0) return;
+            sfx.cashRegister();
+            window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: `+₽${totalEarned}` } }));
+            setDialogue(`Meowth: Jackpot! Sold all ${totalSold}× ${key.replace(/_/g, ' ')} for +₽${totalEarned.toLocaleString()}!`);
+          });
+        });
+      }
+
+      function renderBag(state: ReturnType<typeof gameStore.getState>) {
+        if (!bagContent) return;
+        const prevBagScroll = bagContent.scrollTop;
+
+        if (repelStatusChip) {
+          repelStatusChip.textContent = state.repelSteps > 0 ? `REPEL: ${state.repelSteps} STEPS` : 'REPEL OFF';
+          repelStatusChip.classList.toggle('is-owned', state.repelSteps > 0);
+        }
+
+        // Party target selector strip (only on medicine pocket)
+        if (bagPartyWrap && bagParty) {
+          const showParty = activeBagPocket === 'medicine';
+          bagPartyWrap.style.display = showParty ? 'block' : 'none';
+          if (showParty) {
+            if (selectedPartyIndex >= state.party.length) selectedPartyIndex = 0;
+            if (state.party.length === 0) {
+              bagParty.innerHTML = `<div class="pkm-empty" style="grid-column:1/-1;">No Pokémon in your Party yet! Visit Professor’s Lab to pick your Starter.</div>`;
+              if (bagTargetChip) bagTargetChip.textContent = 'NO PARTY';
+            } else {
+              const target = state.party[selectedPartyIndex];
+              const targetDisplayName = target ? target.nickname || target.name : '';
+              if (bagTargetChip) bagTargetChip.textContent = target ? `TARGET: ${targetDisplayName.toUpperCase()}` : 'SLOT 1';
+
+              bagParty.innerHTML = state.party
+                .map((p, idx) => {
+                  const pct = p.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((p.hp / p.maxHp) * 100))) : 0;
+                  const barCls = pct <= 25 ? 'is-low' : pct <= 55 ? 'is-mid' : '';
+                  const isFainted = p.hp <= 0;
+                  const displayName = escHtml(p.nickname || p.name);
+                  return `
+                    <button type="button" class="pkm-mart-party-chip ${idx === selectedPartyIndex ? 'is-selected' : ''} ${isFainted ? 'is-fainted' : ''}" data-pick-party="${idx}">
+                      <div class="pkm-mart-party-chip__sprite">
+                        <canvas data-party-sprite-idx="${idx}" width="30" height="30" style="width:28px;height:28px;image-rendering:pixelated;"></canvas>
+                      </div>
+                      <div class="pkm-mart-party-chip__meta">
+                        <span class="pkm-mart-party-chip__name">${displayName}</span>
+                        <span class="pkm-mart-party-chip__hp">Lv.${p.level} · ${isFainted ? 'FAINTED' : `${p.hp}/${p.maxHp} HP`}</span>
+                        <div class="pkm-mart-hpbar"><div class="pkm-mart-hpbar__fill ${barCls}" style="width:${pct}%"></div></div>
+                      </div>
+                    </button>
+                  `;
+                })
+                .join('');
+
+              // Paint real PMD/companion sprites for every party chip
+              bagParty.querySelectorAll<HTMLCanvasElement>('canvas[data-party-sprite-idx]').forEach((cv) => {
+                const idx = parseInt(cv.dataset.partySpriteIdx || '0', 10);
+                const mon = state.party[idx];
+                if (!mon) return;
+                renderPokemonMiniSprite(cv, {
+                  speciesId: mon.speciesId,
+                  name: mon.name,
+                  type: mon.type,
+                  color: mon.color,
+                  isShiny: mon.isShiny,
+                });
+              });
+
+              bagParty.querySelectorAll<HTMLButtonElement>('[data-pick-party]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                  selectedPartyIndex = parseInt(btn.dataset.pickParty || '0', 10) || 0;
+                  sfx.blip();
+                  renderBag(gameStore.getState());
+                });
+              });
+            }
+          }
+        }
+
+        if (activeBagPocket === 'medicine') {
+          const owned = MEDICINE_USE_SPEC.filter((m) => (state.bag[m.key] || 0) > 0);
+          if (owned.length === 0) {
+            bagContent.innerHTML = `<div class="pkm-empty">No Medicine or Fresh Drinks in your Bag. Visit the <strong>BUY</strong> tab to stock up!</div>`;
+            return;
+          }
+
+          const target = state.party[selectedPartyIndex];
+          const targetShort = target ? escHtml((target.nickname || target.name).slice(0, 8).toUpperCase()) : '';
+          bagContent.innerHTML = owned
+            .map((m) => {
+              const qty = state.bag[m.key] || 0;
+              let actionBtn = '';
+              if (m.action === 'heal') {
+                const needsHeal = target && target.hp > 0 && target.hp < target.maxHp;
+                const label = !target
+                  ? 'NO PARTY'
+                  : target.hp <= 0
+                    ? 'USE REVIVE'
+                    : target.hp >= target.maxHp
+                      ? 'FULL HP'
+                      : `▶ USE ON ${targetShort}`;
+                actionBtn = `<button type="button" class="pkm-btn pkm-btn--green pkm-btn--sm" data-use-item="${m.key}" ${needsHeal ? '' : 'disabled'}>${label}</button>`;
+              } else if (m.action === 'revive') {
+                const isFainted = target && target.hp <= 0;
+                actionBtn = `<button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" data-use-item="${m.key}" ${isFainted ? '' : 'disabled'}>${isFainted ? `▶ REVIVE ${targetShort}` : 'NOT FAINTED'}</button>`;
+              } else if (m.action === 'repel') {
+                const repelActive = state.repelSteps > 0;
+                actionBtn = `<button type="button" class="pkm-btn pkm-btn--blue pkm-btn--sm" data-use-item="repel" ${repelActive ? 'disabled' : ''}>${repelActive ? `ACTIVE (${state.repelSteps} STEPS)` : '▶ ACTIVATE (60 STEPS)'}</button>`;
+              } else {
+                actionBtn = `<a href="/reception" class="pkm-btn pkm-btn--sm">POKÉ CENTER →</a>`;
+              }
+
+              return `
+                <div class="pkm-shop-row">
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box">
+                      <canvas data-item-icon="${m.key}" width="32" height="32"></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">${m.name}</span>
+                        <span class="pkm-stock-pill">×${qty}</span>
+                      </div>
+                      <p class="pkm-shop-row__desc">${m.desc}</p>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions">${actionBtn}</div>
+                </div>
+              `;
+            })
+            .join('');
+
+          bagContent.scrollTop = prevBagScroll;
+          paintIcons(bagContent);
+
+          bagContent.querySelectorAll<HTMLButtonElement>('[data-use-item]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const key = btn.dataset.useItem as keyof RpgBag;
+              const spec = MEDICINE_USE_SPEC.find((x) => x.key === key);
+              if (!spec) return;
+              const cur = gameStore.getState();
+
+              if (spec.action === 'repel') {
+                if (cur.repelSteps > 0) {
+                  sfx.bump();
+                  setDialogue(`Max Repel's effect is still active (${cur.repelSteps} steps left)!`);
+                  return;
+                }
+                if (gameStore.useBagItem('repel')) {
+                  sfx.confirm();
+                  setDialogue('Max Repel sprayed! Wild tall-grass Pokémon will stay away for 60 steps.');
+                }
+                return;
+              }
+
+              const mon = cur.party[selectedPartyIndex];
+              if (!mon) {
+                sfx.bump();
+                setDialogue('You need a Party Pokémon first! Visit Professor’s Lab to pick your Starter.');
+                return;
+              }
+              const monLabel = mon.nickname || mon.name;
+
+              if (spec.action === 'revive') {
+                if (mon.hp > 0) {
+                  sfx.bump();
+                  setDialogue(`${monLabel} is still conscious! Revive only works on fainted Pokémon.`);
+                  return;
+                }
+                if (gameStore.useBagItem('revive') && gameStore.revivePartyMember(selectedPartyIndex)) {
+                  sfx.heal();
+                  setDialogue(`${monLabel} regained consciousness with 50% HP!`);
+                }
+                return;
+              }
+
+              if (spec.action === 'heal') {
+                if (mon.hp <= 0) {
+                  sfx.bump();
+                  setDialogue(`${monLabel} has fainted! Use a Revive first before giving ${spec.name}.`);
+                  return;
+                }
+                if (mon.hp >= mon.maxHp) {
+                  sfx.bump();
+                  setDialogue(`${monLabel} is already at full HP!`);
+                  return;
+                }
+                if (gameStore.useBagItem(key) && gameStore.healPartyMember(selectedPartyIndex, spec.healAmt || 30)) {
+                  let bondMsg = '';
+                  if (spec.bondBonus) {
+                    const newBond = gameStore.boostPartyFriendship(selectedPartyIndex, spec.bondBonus);
+                    bondMsg = ` Friendship rose to ${newBond}/255!`;
+                  }
+                  const updated = gameStore.getState().party[selectedPartyIndex];
+                  sfx.heal();
+                  setDialogue(`Used ${spec.name} on ${monLabel}! HP is now ${updated?.hp ?? mon.maxHp}/${mon.maxHp}.${bondMsg}`);
+                }
+              }
+            });
+          });
+        } else if (activeBagPocket === 'balls') {
+          const visibleBalls = BALL_BAG_SPEC.filter((b) => !b.hideWhenZero || (state.bag[b.key] || 0) > 0);
+          bagContent.innerHTML = visibleBalls
+            .map((b) => {
+              const qty = state.bag[b.key] || 0;
+              return `
+                <div class="pkm-shop-row" style="${qty === 0 ? 'opacity:0.6;' : ''}">
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box">
+                      <canvas data-item-icon="${b.key}" width="32" height="32"></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">${b.name}</span>
+                        <span class="pkm-stock-pill ${qty > 0 ? 'is-owned' : ''}">×${qty}</span>
+                      </div>
+                      <p class="pkm-shop-row__desc">${b.desc}</p>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions">
+                    ${b.noBuy ? '<span class="pkm-stock-pill is-owned">PRICELESS</span>' : `<button type="button" class="pkm-btn pkm-btn--sm" data-restock-ball="${b.key}">BUY MORE</button>`}
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+          bagContent.scrollTop = prevBagScroll;
+          paintIcons(bagContent);
+          bagContent.querySelectorAll<HTMLButtonElement>('[data-restock-ball]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const key = btn.dataset.restockBall || 'pokeball';
+              const inCatalog = MART_DEPARTMENT_CATALOG.some((i) => i.key === key);
+              activeTab = 'buy';
+              activeCategory = 'balls';
+              selectedItemKey = inCatalog ? key : 'pokeball';
+              checkoutQty = key === 'premierball' ? 10 : 1;
+              updateMainTabs();
+              updateCategoryPills();
+              syncCanvasShelfHighlight();
+              sfx.select();
+              renderAll();
+              if (key === 'premierball') {
+                setDialogue('Clerk Kevin: Premier Balls are FREE bonuses — buy 10× Poké Balls in one checkout to receive +1 Premier Ball!');
+              }
+            });
+          });
+        } else if (activeBagPocket === 'stones') {
+          const owned = STONE_LOOT_SPEC.filter((s) => (state.bag[s.key] || 0) > 0);
+          if (owned.length === 0) {
+            bagContent.innerHTML = `<div class="pkm-empty">No Evolution Stones, Fossils, or Treasures in your Bag yet.</div>`;
+            return;
+          }
+          bagContent.innerHTML = owned
+            .map((s) => {
+              const qty = state.bag[s.key] || 0;
+              return `
+                <div class="pkm-shop-row">
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box">
+                      <canvas data-item-icon="${s.key}" width="32" height="32"></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head">
+                        <span class="pkm-shop-row__name">${s.name}</span>
+                        <span class="pkm-stock-pill is-owned">×${qty}</span>
+                      </div>
+                      <p class="pkm-shop-row__desc">${s.desc}</p>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions">
+                    ${s.labLink ? `<a href="/lab" class="pkm-btn pkm-btn--gold pkm-btn--sm">USE AT LAB →</a>` : ''}
+                    ${s.gardenLink ? `<a href="/garden" class="pkm-btn pkm-btn--green pkm-btn--sm">FEED AT GARDEN →</a>` : ''}
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+          bagContent.scrollTop = prevBagScroll;
+          paintIcons(bagContent);
+        } else {
+          // Key Items & TMs
+          const keyRows = state.keyItems.map((k) => {
+            const meta = KEY_ITEM_META[k] || {
+              name: k.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+              desc: 'Permanent Trainer Key Item.',
+            };
+            return `
+              <div class="pkm-shop-row">
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box">
+                    <canvas data-item-icon="${k}" width="32" height="32"></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-shop-row__name">${meta.name}</span>
+                      <span class="pkm-stock-pill is-owned">KEY ITEM</span>
+                    </div>
+                    <p class="pkm-shop-row__desc">${meta.desc}</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+
+          const tmRows = state.ownedTms.map((tmId) => {
+            const tmItem = TM_ITEMS.find((t) => t.tmMoveId === tmId);
+            const moveMeta = MOVES_DB[tmId];
+            const label = tmItem ? tmItem.name : moveMeta ? `TM ${moveMeta.name}` : tmId;
+            return `
+              <div class="pkm-shop-row">
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box">
+                    <canvas data-item-icon="tm_${tmId}" width="32" height="32"></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-shop-row__name">${label}</span>
+                      <span class="pkm-stock-pill is-owned">${moveMeta?.type || 'TM'}</span>
+                    </div>
+                    <p class="pkm-shop-row__desc">Unlimited use — teach FREE at the Poké Center Move Tutor!</p>
+                  </div>
+                </div>
+                <div class="pkm-shop-row__actions">
+                  <a href="/reception" class="pkm-btn pkm-btn--red pkm-btn--sm">TEACH →</a>
+                </div>
+              </div>
+            `;
+          });
+
+          bagContent.innerHTML =
+            keyRows.length + tmRows.length > 0
+              ? [...keyRows, ...tmRows].join('')
+              : `<div class="pkm-empty">No Key Items or TMs unlocked yet.</div>`;
+          bagContent.scrollTop = prevBagScroll;
+          paintIcons(bagContent);
+        }
+      }
+
+      function renderVip(state: ReturnType<typeof gameStore.getState>) {
+        const spent = state.martSpentTotal || 0;
+        const readyGifts = gameStore.getMartAvailableGifts();
+        const stampsInCard = readyGifts > 0 ? 5 : Math.floor(spent / 1000) % 5;
+        const nextStampNeed = 1000 - (spent % 1000);
+        const badgesCount = state.badges.length;
+        const disc = gameStore.getMartDiscountPct();
+
+        if (stampCardEl) {
+          const slotsHtml = [0, 1, 2, 3, 4]
+            .map((i) => {
+              const stamped = i < stampsInCard;
+              return `
+                <div class="pkm-stamp-slot ${stamped ? 'is-stamped' : ''}">
+                  <canvas data-item-icon="${stamped ? 'mart_stamp' : 'pokeball'}" width="24" height="24" style="width:20px;height:20px;image-rendering:pixelated;${stamped ? '' : 'opacity:0.35;'}"></canvas>
+                  <span>${stamped ? 'STAMPED' : `₽${(i + 1) * 1000}`}</span>
+                </div>
+              `;
+            })
+            .join('');
+
+          stampCardEl.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:0.84rem;font-weight:900;letter-spacing:0.04em;">POKÉ MART MEMBER STAMP CARD</div>
+                <div style="font-size:0.7rem;color:#bfdbfe;">
+                  Earn 1 Stamp per ₽1,000 spent · 5 Stamps = FREE Mystery Gift Pack (2× Ultra Ball, 1× Premier, 1× Heart Scale, 1× Lemonade)
+                </div>
+              </div>
+              <button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" id="mart-claim-gift-btn" ${readyGifts > 0 ? '' : 'disabled'}>
+                ${readyGifts > 0 ? `▶ CLAIM GIFT PACK (×${readyGifts})` : `₽${nextStampNeed.toLocaleString()} TO NEXT STAMP`}
+              </button>
+            </div>
+            <div class="pkm-stamp-row">${slotsHtml}</div>
+          `;
+          paintIcons(stampCardEl);
+
+          stampCardEl.querySelector('#mart-claim-gift-btn')?.addEventListener('click', () => {
+            if (!gameStore.claimMartStampGift()) return;
+            sfx.confirm();
+            window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: 'VIP GIFT PACK!' } }));
+            setDialogue(
+              'Clerk Kevin: Congratulations, VIP Trainer! Received 2× Ultra Ball, 1× Premier Ball, 1× Heart Scale, and 1× Lemonade!'
+            );
+            renderAll();
+          });
+        }
+
+        if (badgeCountChip) badgeCountChip.textContent = `${badgesCount} / 8 BADGES`;
+
+        if (vipLadderEl) {
+          const tiers = [
+            { min: 0, label: '0–1 Badges', pct: 0, rank: 'REGULAR' },
+            { min: 2, label: '2–3 Badges', pct: 5, rank: 'BRONZE VIP' },
+            { min: 4, label: '4–5 Badges', pct: 10, rank: 'SILVER VIP' },
+            { min: 6, label: '6–7 Badges', pct: 15, rank: 'GOLD VIP' },
+            { min: 8, label: '8 Badges', pct: 20, rank: 'CHAMPION VIP' },
+          ];
+          vipLadderEl.innerHTML = tiers
+            .map((t) => {
+              const unlocked = badgesCount >= t.min;
+              const isCurrent = disc === t.pct;
+              return `
+                <div class="pkm-vip-tier ${unlocked ? 'is-unlocked' : ''} ${isCurrent ? 'is-current' : ''}">
+                  <div style="font-weight:900;font-size:0.74rem;">${t.pct}% OFF</div>
+                  <div style="font-weight:800;">${t.rank}</div>
+                  <div>${t.label}</div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        if (vipStatsEl) {
+          vipStatsEl.innerHTML = `
+            <div class="pkm-bag-tile">
+              <div class="pkm-bag-tile__icon"><canvas data-item-icon="nugget" width="24" height="24"></canvas></div>
+              <span class="pkm-bag-tile__name">Total Spent</span>
+              <span class="pkm-bag-tile__qty">₽${spent.toLocaleString()}</span>
+            </div>
+            <div class="pkm-bag-tile">
+              <div class="pkm-bag-tile__icon"><canvas data-item-icon="mart_stamp" width="24" height="24"></canvas></div>
+              <span class="pkm-bag-tile__name">Gifts Claimed</span>
+              <span class="pkm-bag-tile__qty">×${state.martGiftsClaimed || 0}</span>
+            </div>
+            <div class="pkm-bag-tile">
+              <div class="pkm-bag-tile__icon"><canvas data-item-icon="amulet_coin" width="24" height="24"></canvas></div>
+              <span class="pkm-bag-tile__name">Amulet Coin</span>
+              <span class="pkm-bag-tile__qty">${state.keyItems.includes('amulet_coin') ? 'ACTIVE +50%' : 'NOT OWNED'}</span>
+            </div>
+            <div class="pkm-bag-tile">
+              <div class="pkm-bag-tile__icon"><canvas data-item-icon="repel" width="24" height="24"></canvas></div>
+              <span class="pkm-bag-tile__name">Active Repel</span>
+              <span class="pkm-bag-tile__qty">${state.repelSteps > 0 ? `${state.repelSteps} STEPS` : 'OFF'}</span>
+            </div>
+          `;
+          paintIcons(vipStatsEl);
+        }
+      }
+
+      function updateMainTabs() {
+        root!.querySelectorAll<HTMLButtonElement>('[data-mart-main-tab]').forEach((btn) => {
+          const isAct = btn.dataset.martMainTab === activeTab;
+          btn.classList.toggle('is-active', isAct);
+          btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        (['buy', 'sell', 'bag', 'vip'] as const).forEach((t) => {
+          const pane = document.getElementById(`mart-tab-${t}`);
+          if (pane) {
+            pane.hidden = t !== activeTab;
+            pane.style.display = t === activeTab ? 'flex' : 'none';
+          }
+        });
+      }
+
+      function updateCategoryPills() {
+        root!.querySelectorAll<HTMLButtonElement>('[data-mart-cat]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.martCat === activeCategory);
+        });
+      }
+
+      function updateSellPills() {
+        root!.querySelectorAll<HTMLButtonElement>('[data-mart-sell-mode]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.martSellMode === activeSellMode);
+        });
+      }
+
+      function updateBagPills() {
+        root!.querySelectorAll<HTMLButtonElement>('[data-mart-bag-pocket]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.martBagPocket === activeBagPocket);
+        });
+      }
+
+      function renderAll() {
+        const state = gameStore.getState();
+        renderHeader(state);
+        renderDailyDealStrip();
+        renderBuyList(state);
+        renderSell(state);
+        renderBag(state);
+        renderVip(state);
+      }
+
+      // Main Tab Switcher
+      root.querySelectorAll<HTMLButtonElement>('[data-mart-main-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = (btn.dataset.martMainTab as MartMainTab) || 'buy';
+          sfx.select();
+          updateMainTabs();
+          syncCanvasShelfHighlight();
+          renderAll();
+        });
+      });
+
+      // Buy Shelf Switcher
+      root.querySelectorAll<HTMLButtonElement>('[data-mart-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = (btn.dataset.martCat as MartBuyCategory) || 'balls';
+          const first = getCategoryItems(activeCategory)[0];
+          selectedItemKey = first?.key || 'pokeball';
+          checkoutQty = 1;
+          sfx.blip();
+          updateCategoryPills();
+          syncCanvasShelfHighlight();
+          if (buyList) buyList.scrollTop = 0;
+          renderBuyList(gameStore.getState());
+        });
+      });
+
+      // Sell Mode Switcher
+      root.querySelectorAll<HTMLButtonElement>('[data-mart-sell-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeSellMode = (btn.dataset.martSellMode as MartSellMode) || 'treasures';
+          sfx.blip();
+          updateSellPills();
+          if (sellList) sellList.scrollTop = 0;
+          renderSell(gameStore.getState());
+        });
+      });
+
+      // Bag Pocket Switcher
+      root.querySelectorAll<HTMLButtonElement>('[data-mart-bag-pocket]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeBagPocket = (btn.dataset.martBagPocket as MartBagPocket) || 'medicine';
+          sfx.blip();
+          updateBagPills();
+          if (bagContent) bagContent.scrollTop = 0;
+          renderBag(gameStore.getState());
+        });
+      });
+
+      // Daily Meowth Pay Day
+      paydayBtn?.addEventListener('click', () => {
+        if (isPaydayClaimedToday()) {
+          sfx.bump();
+          setDialogue("Meowth: Today's Pay Day coins were already claimed! Come back tomorrow!");
+          return;
+        }
+        try {
+          localStorage.setItem('pokemart_meowth_payday', todayStr());
+        } catch {
+          // ignore
+        }
+        const bonus = gameStore.getState().keyItems.includes('amulet_coin') ? 225 : 150;
+        gameStore.addMoney(150);
+        sfx.cashRegister();
+        window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: `PAY DAY +₽${bonus}` } }));
+        setDialogue(`Meowth: Ching-ching! Lucky Pay Day coins scattered — you received +₽${bonus}!`);
+        renderAll();
+      });
+
+      // Bulk Sell Pure Treasures (Protects Fossils, Berries & Heart Scales!)
+      sellAllTreasuresBtn?.addEventListener('click', () => {
+        const cur = gameStore.getState();
+        const entries: Array<{ key: keyof RpgBag; qty: number; unitPrice: number }> = [];
+        for (const key of SAFE_TREASURE_KEYS) {
+          const qty = cur.bag[key] || 0;
+          const spec = SELLABLE_LOOT_CATALOG.find((s) => s.key === key);
+          if (qty > 0 && spec) {
+            entries.push({ key, qty, unitPrice: spec.sellPrice });
+          }
+        }
+        const { totalEarned, totalSold } = gameStore.sellBagItemsBulk(entries);
+        if (totalSold <= 0) {
+          sfx.bump();
+          setDialogue('Meowth: No Gold Nuggets, Pearls, or Star Pieces to sell right now! (Fossils & Heart Scales stay safe.)');
+          return;
+        }
+        sfx.cashRegister();
+        window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: `+₽${totalEarned}` } }));
+        setDialogue(
+          `Meowth: Purr-fect haul! Sold ${totalSold} treasure item(s) for +₽${totalEarned.toLocaleString()}! (Fossils & Heart Scales stayed safe in your Bag.)`
+        );
+      });
+
+      // Header VIP / Stamp chip quick-jump to VIP Tab
+      const jumpToVip = () => {
+        activeTab = 'vip';
         sfx.select();
-        scrollToId('inquiry-bag-section');
-      } else if (action === 'checkout') openReceipt();
-    });
+        updateMainTabs();
+        syncCanvasShelfHighlight();
+        renderAll();
+      };
+      if (vipChip) {
+        vipChip.style.cursor = 'pointer';
+        vipChip.title = 'Open VIP Card & Badge Discount Tiers';
+        vipChip.addEventListener('click', jumpToVip);
+      }
+      if (stampChip) {
+        stampChip.style.cursor = 'pointer';
+        stampChip.title = 'Open Poké Mart Stamp Card';
+        stampChip.addEventListener('click', jumpToVip);
+      }
 
-    // ═════════ Initial render ═════════
-    applySort();
-    setTab('all');
-    renderWallet();
-    renderStamps();
-    setTrack(currentTrack);
-  }
+      // Quick Walk Footer Buttons
+      root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.quick;
+          if (!targetId) return;
+          sfx.blip();
+          window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: targetId } }));
+        });
+      });
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMartPage, { once: true });
-  } else {
-    initMartPage();
-  }
-  document.addEventListener('astro:page-load', initMartPage);
-</script>
+      // Keyboard Navigation for Authentic Gen 4/5 Shop Control (only when panel has focus)
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (activeTab !== 'buy') return;
+        const activeEl = document.activeElement;
+        if (!activeEl || !root.contains(activeEl)) return;
+        if (activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement) return;
 
-<style is:global>
-  /* ── Stats strip ── */
-  .pm-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.1rem;
-    padding: 0.55rem 0.7rem;
-    border-radius: 0.75rem;
-    border: 2px solid rgb(28 23 38 / 0.15);
-    background: rgb(255 250 240 / 0.85);
-    text-align: left;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-  button.pm-stat:hover {
-    transform: translateY(-1px);
-    border-color: #3b82f6;
-  }
-  .pm-stat__label {
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-ink-soft);
-  }
-  .pm-stat__value {
-    font-family: var(--font-pixel, inherit);
-    font-size: 12px;
-    color: var(--color-ink);
-  }
-  .pm-stat__sub {
-    font-size: 10px;
-    color: var(--color-ink-soft);
-  }
+        const items = getCategoryItems(activeCategory);
+        if (items.length === 0) return;
+        const idx = Math.max(0, items.findIndex((i) => i.key === selectedItemKey));
+        const curItem = items[idx];
 
-  /* ── Cards ── */
-  .pm-card:hover {
-    border-color: #3b82f6;
-    transform: translateY(-2px);
-  }
-  .pm-card--inbag {
-    border-color: #10b981 !important;
-    box-shadow: 0 0 0 3px rgb(16 185 129 / 0.18), 0 4px 0 rgb(28 23 38 / 0.2);
-  }
-  .pm-card[hidden] {
-    display: none !important;
-  }
-  .pm-deal-ribbon {
-    position: absolute;
-    top: -0.55rem;
-    left: 0.75rem;
-    padding: 0.1rem 0.45rem;
-    border-radius: 0.35rem;
-    border: 1.5px solid var(--color-ink);
-    background: var(--color-ball);
-    color: #fff;
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    box-shadow: 0 2px 0 var(--color-ink);
-  }
-  .pm-btn-inbag {
-    background: #10b981 !important;
-    color: #fff !important;
-  }
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          selectedItemKey = items[(idx + 1) % items.length].key;
+          checkoutQty = 1;
+          sfx.blip();
+          renderBuyList(gameStore.getState());
+          const selEl = buyList?.querySelector<HTMLElement>('.pkm-shop-row.is-selected');
+          selEl?.scrollIntoView({ block: 'nearest' });
+          selEl?.focus({ preventScroll: true });
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          selectedItemKey = items[(idx - 1 + items.length) % items.length].key;
+          checkoutQty = 1;
+          sfx.blip();
+          renderBuyList(gameStore.getState());
+          const selEl = buyList?.querySelector<HTMLElement>('.pkm-shop-row.is-selected');
+          selEl?.scrollIntoView({ block: 'nearest' });
+          selEl?.focus({ preventScroll: true });
+        } else if (e.key === 'ArrowRight' && curItem && isStackableBagItem(curItem)) {
+          e.preventDefault();
+          checkoutQty = Math.min(99, checkoutQty + 1);
+          sfx.blip();
+          renderCheckoutDrawer(gameStore.getState());
+        } else if (e.key === 'ArrowLeft' && curItem && isStackableBagItem(curItem)) {
+          e.preventDefault();
+          checkoutQty = Math.max(1, checkoutQty - 1);
+          sfx.blip();
+          renderCheckoutDrawer(gameStore.getState());
+        } else if (e.key === 'Enter' && !(activeEl instanceof HTMLButtonElement && activeEl.id !== 'mart-confirm-buy-btn')) {
+          e.preventDefault();
+          executePurchase();
+        }
+      };
+      root.addEventListener('keydown', onKeyDown);
 
-  /* ── Bundles ── */
-  .pm-bundle--done {
-    border-color: #10b981 !important;
-    background: #ecfdf5 !important;
-  }
-  .pm-bundle--done .pm-bundle-status {
-    background: #10b981;
-    color: #fff;
-    border-color: #047857;
-  }
+      // Sync from 2D Poké Mart canvas shelf interactions
+      const onFocusSection = (e: Event) => {
+        window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
+        const detail = (e as CustomEvent<{ tab?: MartMainTab; category?: MartBuyCategory; qty?: number }>).detail || {};
+        if (detail.tab) {
+          activeTab = detail.tab;
+          updateMainTabs();
+        }
+        if (detail.category) {
+          activeCategory = detail.category;
+          const first = getCategoryItems(activeCategory)[0];
+          selectedItemKey = first?.key || 'pokeball';
+          updateCategoryPills();
+          if (buyList) buyList.scrollTop = 0;
+        }
+        if (detail.qty && detail.qty > 0) {
+          checkoutQty = Math.min(99, detail.qty);
+        }
+        syncCanvasShelfHighlight();
+        renderAll();
+      };
+      window.addEventListener('mart:focus-section', onFocusSection);
 
-  /* ── Track selector ── */
-  .pm-track {
-    padding: 0.625rem;
-    border-radius: 0.5rem;
-    border: 1px solid rgb(255 255 255 / 0.15);
-    background: rgb(255 255 255 / 0.05);
-    color: rgb(203 213 225);
-    text-align: left;
-    transition: all 0.15s ease;
-  }
-  .pm-track:hover {
-    border-color: rgb(255 255 255 / 0.4);
-  }
-  .pm-track.is-active {
-    border: 2px solid #fbbf24;
-    background: rgb(245 158 11 / 0.2);
-    color: #fff;
-  }
-  .pm-track.is-active .font-pixel {
-    color: #fcd34d;
-  }
+      const unsub = gameStore.subscribe(() => renderAll());
+      updateMainTabs();
+      paintIcons(root);
+      syncCanvasShelfHighlight();
+      renderAll();
 
-  /* ── Bag ── */
-  .pm-qty {
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 0.35rem;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    background: rgb(255 255 255 / 0.1);
-    color: #fff;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .pm-qty:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.25);
-  }
-  .pm-qty:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-  .pm-input {
-    display: block;
-    width: 100%;
-    margin-top: 0.2rem;
-    padding: 0.4rem 0.55rem;
-    border-radius: 0.45rem;
-    border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(2 6 23 / 0.55);
-    color: #fff;
-    font-size: 12px;
-  }
-  .pm-input::placeholder {
-    color: rgb(148 163 184 / 0.7);
-  }
-  .pm-input:focus {
-    outline: none;
-    border-color: #fbbf24;
-  }
-  .pm-input option {
-    color: #0f172a;
-  }
-
-  /* ── Stamp card ── */
-  .pm-stamp {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.2rem;
-    padding: 0.5rem 0.25rem;
-    border-radius: 0.75rem;
-    border: 2px dashed rgb(28 23 38 / 0.25);
-    background: rgb(255 250 240 / 0.6);
-    text-align: center;
-    transition: all 0.2s ease;
-  }
-  .pm-stamp__icon {
-    font-size: 1.35rem;
-    filter: grayscale(1);
-    opacity: 0.35;
-    transition: all 0.25s ease;
-  }
-  .pm-stamp__label {
-    font-size: 9px;
-    line-height: 1.2;
-    color: var(--color-ink-soft);
-  }
-  .pm-stamp.is-stamped {
-    border-style: solid;
-    border-color: var(--color-ball);
-    background: #fff1f0;
-  }
-  .pm-stamp.is-stamped .pm-stamp__icon {
-    filter: none;
-    opacity: 1;
-    transform: rotate(-8deg) scale(1.08);
-  }
-
-  /* ── FAQ ── */
-  .pm-faq {
-    border-radius: 0.6rem;
-    border: 1px solid rgb(28 23 38 / 0.15);
-    background: rgb(246 236 210 / 0.6);
-    padding: 0.6rem 0.75rem;
-  }
-  .pm-faq summary {
-    cursor: pointer;
-    font-weight: 700;
-    color: var(--color-ink);
-    list-style: none;
-  }
-  .pm-faq summary::-webkit-details-marker {
-    display: none;
-  }
-  .pm-faq summary::after {
-    content: '＋';
-    float: right;
-    color: var(--color-ink-soft);
-  }
-  .pm-faq[open] summary::after {
-    content: '－';
-  }
-  .pm-faq p {
-    margin-top: 0.4rem;
-    color: var(--color-ink-soft);
-    line-height: 1.6;
-  }
-
-  /* ── Receipt ── */
-  #receipt-modal {
-    background: transparent;
-    padding: 0;
-    border: none;
-  }
-  .pm-receipt {
-    position: relative;
-    padding: 1.1rem 1.1rem 1.4rem;
-    background: #fffdf6;
-    color: var(--color-ink);
-    border: 2px solid var(--color-ink);
-    box-shadow: 0 6px 0 var(--color-ink), 0 24px 50px rgb(0 0 0 / 0.4);
-    -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x;
-    mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x;
-  }
-  .pm-receipt__body {
-    margin: 0.8rem 0;
-    padding-top: 0.6rem;
-    border-top: 2px dashed rgb(28 23 38 / 0.3);
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 11px;
-    line-height: 1.55;
-    white-space: pre;
-    overflow-x: auto;
-  }
-  .pm-receipt__barcode {
-    height: 34px;
-    margin: 0.5rem auto 0.4rem;
-    width: 75%;
-    background: repeating-linear-gradient(90deg, var(--color-ink) 0 2px, transparent 2px 4px, var(--color-ink) 4px 5px, transparent 5px 8px, var(--color-ink) 8px 11px, transparent 11px 12px);
-  }
-  .pm-receipt-wrap {
-    animation: pm-print 0.45s ease-out;
-  }
-  @keyframes pm-print {
-    from {
-      transform: translateY(-24px);
-      opacity: 0;
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          unsub();
+          root.removeEventListener('keydown', onKeyDown);
+          window.removeEventListener('mart:focus-section', onFocusSection);
+          window.dispatchEvent(new CustomEvent('mart:highlight-shelf', { detail: { propId: null } }));
+        },
+        { once: true }
+      );
     }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
 
-  /* ── Toasts ── */
-  .pm-toast-region {
-    position: fixed;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 80;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    max-width: min(22rem, calc(100vw - 2rem));
-    pointer-events: none;
-  }
-  .pm-toast {
-    pointer-events: auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.6rem 0.8rem;
-    border-radius: 0.6rem;
-    border: 2px solid var(--color-ink);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    font-size: 12px;
-    box-shadow: 0 3px 0 var(--color-ink), 0 10px 24px rgb(0 0 0 / 0.2);
-    animation: pm-toast-in 0.22s ease-out;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-  }
-  .pm-toast--success {
-    background: #ecfdf5;
-  }
-  .pm-toast--warn {
-    background: #fff1f2;
-  }
-  .pm-toast.is-leaving {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  .pm-toast__action {
-    flex-shrink: 0;
-    padding: 0.15rem 0.5rem;
-    border-radius: 0.35rem;
-    border: 1.5px solid var(--color-ink);
-    background: var(--color-gold);
-    font-family: var(--font-pixel, inherit);
-    font-size: 9px;
-  }
-  @keyframes pm-toast-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPokeMart);
+    } else {
+      initPokeMart();
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pm-card,
-    .pm-stat,
-    .pm-toast,
-    .pm-receipt-wrap,
-    .pm-stamp__icon {
-      animation: none !important;
-      transition: none !important;
-    }
-    .pm-card:hover,
-    button.pm-stat:hover {
-      transform: none;
-    }
-  }
-</style>
+    document.addEventListener('astro:page-load', initPokeMart);
+  </script>
+</TownLayout>

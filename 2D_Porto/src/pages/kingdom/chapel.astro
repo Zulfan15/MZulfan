@@ -46,8 +46,8 @@ const stainedGlassValues = [
             ⛪ Saint Avalon Abbey &amp; Bell Carillon
           </h1>
           <p class="max-w-2xl text-sm leading-relaxed text-[#1e293b]">
-            Dengarkan harmoni empat lonceng perunggu bersama <strong class="text-[#0369a1]">Guardian Lugia</strong>, <strong class="text-[#b45309]">Seraphimon</strong>, &amp;
-            <strong class="text-[#1d4ed8]">GuardiAngemon</strong> selama 3 ronde untuk meraih <strong class="text-[#0284c7]">Crest of Grace</strong>.
+            Listen to the harmony of the four bronze bells with <strong class="text-[#0369a1]">Guardian Lugia</strong>, <strong class="text-[#b45309]">Seraphimon</strong>, &amp;
+            <strong class="text-[#1d4ed8]">GuardiAngemon</strong> across 3 rounds to claim the <strong class="text-[#0284c7]">Crest of Grace</strong>.
           </p>
         </div>
 
@@ -90,7 +90,7 @@ const stainedGlassValues = [
             🕊️ Guardian Lugia · Choir Warden
           </div>
           <p id="cha-dialogue" class="mt-0.5 text-xs italic leading-relaxed text-[#1e293b]">
-            “Klik ‘Start Bell Hymn’ lalu ulangi urutan dentingan lonceng selama 3 ronde (panjang 3, 4, dan 5 nada) untuk mengklaim Crest of Grace!”
+            “Click ‘Start Bell Hymn’ and repeat the bell chime sequence across 3 rounds (3, 4, and 5 notes) to claim the Crest of Grace!”
           </p>
         </div>
       </div>
@@ -138,7 +138,7 @@ const stainedGlassValues = [
             🔔 3-Round Sanctuary Bell Hymn (Keys 1 – 4)
           </h2>
           <p class="mt-1 text-xs text-[#334155]">
-            Tekan <strong class="text-[#0284c7]">Play Hymn Sequence</strong> lalu tirukan dentingannya (Ronde 1: 3 nada, Ronde 2: 4 nada, Ronde 3: 5 nada) untuk meraih <strong class="text-[#0369a1]">⛪ Crest of Grace</strong>.
+            Press <strong class="text-[#0284c7]">Play Hymn Sequence</strong> and echo its chimes (Round 1: 3 notes, Round 2: 4 notes, Round 3: 5 notes) to earn the <strong class="text-[#0369a1]">⛪ Crest of Grace</strong>.
           </p>
         </div>
 
@@ -163,7 +163,7 @@ const stainedGlassValues = [
       </div>
 
       <p id="cha-bell-status" class="mt-4 rounded-lg border border-[#0284c7]/30 bg-white px-3 py-2 font-mono text-xs font-bold text-[#0c4a6e]">
-        🕊️ Lugia: Tekan "Start Bell Hymn" untuk mendengarkan melodi pertama, atau bunyikan lonceng 1–4 secara bebas!
+        🕊️ Lugia: Press "Start Bell Hymn" to hear the first melody, or freely ring bells 1–4!
       </p>
     </section>
 
@@ -225,7 +225,7 @@ const stainedGlassValues = [
         <div>
           <div class="font-mono text-[10px] font-bold uppercase text-[#15803d]">RELIC I · SANCTUARY GRACE BLESSING</div>
           <h3 class="mt-0.5 font-display text-base font-black text-[#0f172a]">🕊️ Feather of Lugia (+50% Speed)</h3>
-          <p class="mt-1 text-xs text-[#475569]">Pulihkan semangat dan berlari +50% lebih cepat selama 25 detik!</p>
+          <p class="mt-1 text-xs text-[#475569]">Restore your spirits and sprint +50% faster for 25 seconds!</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="cha-speed-btn" type="button" class="cursor-pointer rounded-xl border-2 border-[#15803d] bg-[#15803d] px-4 py-2 font-mono text-xs font-black text-white shadow-[0_3px_0_#14532d]">
@@ -377,14 +377,14 @@ const stainedGlassValues = [
     async function playSeq() {
       playing = true;
       step = 0;
-      if (statusEl) statusEl.textContent = `🔔 Mendengarkan melodi Ronde ${round} (${seq.length} nada)...`;
+      if (statusEl) statusEl.textContent = `🔔 Listening to Round ${round} melody (${seq.length} notes)...`;
       for (const idx of seq) {
         if (cancelled) return;
         flashBell(idx);
         await new Promise((r) => setTimeout(r, 420));
       }
       playing = false;
-      if (statusEl) statusEl.textContent = `🎵 Giliran Anda! Bunyikan ${seq.length} lonceng berurutan (tombol 1–4).`;
+      if (statusEl) statusEl.textContent = `🎵 Your turn! Ring ${seq.length} bells in order (keys 1–4).`;
     }
 
     function beginRound(r: number) {
@@ -410,22 +410,22 @@ const stainedGlassValues = [
         step += 1;
         if (step >= seq.length) {
           if (round < 3) {
-            if (statusEl) statusEl.textContent = `✅ Ronde ${round} harmonis! Mempersiapkan Ronde ${round + 1}...`;
+            if (statusEl) statusEl.textContent = `✅ Round ${round} harmonious! Preparing Round ${round + 1}...`;
             setTimeout(() => { if (!cancelled) beginRound(round + 1); }, 650);
           } else {
             gameActive = false;
             awardRoyalCrest('grace');
             emitChaWave('CREST OF GRACE CLAIMED!', '#4ade80');
-            if (statusEl) statusEl.textContent = '⛪ SEMPURNA! Ketiga himne lonceng berpadu — Crest of Grace diraih!';
+            if (statusEl) statusEl.textContent = '⛪ PERFECT! All three bell hymns aligned — Crest of Grace claimed!';
             refreshCrests();
           }
         } else if (statusEl) {
-          statusEl.textContent = `🎶 Tepat (${step}/${seq.length})...`;
+          statusEl.textContent = `🎶 Exact (${step}/${seq.length})...`;
         }
       } else {
         ringBellTone(146.83, 0.25, 'sawtooth');
         emitChaWave('DISCORDANT BELL!', '#ef4444');
-        if (statusEl) statusEl.textContent = `⚠️ Nada meleset pada Ronde ${round}! Mengulang melodi...`;
+        if (statusEl) statusEl.textContent = `⚠️ Missed note on Round ${round}! Replaying melody...`;
         setTimeout(() => { if (!cancelled && gameActive) void playSeq(); }, 700);
       }
     }

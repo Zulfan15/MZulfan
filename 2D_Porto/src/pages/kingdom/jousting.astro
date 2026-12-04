@@ -6,10 +6,10 @@ import { ROYAL_CRESTS_META } from '../../engine/kingdomInteriorShared';
 const allCrests = Object.values(ROYAL_CRESTS_META);
 
 const interactiveBuilds = [
-  { href: '/digimon', icon: '👾', title: 'Digi-Sanctuary Island', badge: 'MULTI-WORLD ENGINE', desc: 'Pulau 4 elemen dengan patroli spritesheet Digimon World DS & 3 portal dunia.' },
-  { href: '/dark-castle', icon: '🌑', title: 'Dark Castle Citadel', badge: '4 BOSS SANCTUMS', desc: '4 bangunan interaktif dengan puzzle WebAudio, Reactor Stabilizer, Logical Duel & Gear Sync.' },
-  { href: '/arcade', icon: '🕹️', title: 'Kalah Alpha-Beta Bot', badge: 'MINIMAX AI', desc: 'Pertarungan papan strategi melawan algoritma Alpha-Beta Pruning.' },
-  { href: '/tower', icon: '🏢', title: 'Tech Tower Telemetry HQ', badge: 'IOT & CLOUD NOC', desc: 'Sandbox prototipe ESP32 Tank & arsitektur jaringan Huawei HCIA-Security.' },
+  { href: '/digimon', icon: '👾', title: 'Digi-Sanctuary Island', badge: 'MULTI-WORLD ENGINE', desc: '4-element island with Digimon World DS sprite patrols & 3 world portals.' },
+  { href: '/dark-castle', icon: '🌑', title: 'Dark Castle Citadel', badge: '4 BOSS SANCTUMS', desc: '4 interactive buildings with WebAudio puzzles, Reactor Stabilizer, Logical Duel & Gear Sync.' },
+  { href: '/arcade', icon: '🕹️', title: 'Kalah Alpha-Beta Bot', badge: 'MINIMAX AI', desc: 'Strategy board duel against the Alpha-Beta Pruning algorithm.' },
+  { href: '/tower', icon: '🏢', title: 'Tech Tower Telemetry HQ', badge: 'IOT & CLOUD NOC', desc: 'ESP32 Tank prototype sandbox & Huawei HCIA-Security network architecture.' },
 ];
 ---
 
@@ -38,8 +38,8 @@ const interactiveBuilds = [
             🐎 Royal Jousting Arena &amp; Sand Lists
           </h1>
           <p class="max-w-2xl text-sm leading-relaxed text-[#44403c]">
-            Koloseum dinding batu kapur dengan <strong>arena pasir turnamen di tengah</strong>! Adu ketepatan tombak bersama <strong class="text-[#b91c1c]">Knight Koraidon</strong>,
-            <strong class="text-[#334155]">BlackWarGreymon</strong>, &amp; <strong class="text-[#1d4ed8]">Imperialdramon FM</strong> untuk meraih <strong class="text-[#991b1b]">Crest of Chivalry</strong>.
+            A limestone fortress colosseum with a <strong>tournament sand arena at its heart</strong>! Test your lance precision alongside <strong class="text-[#b91c1c]">Knight Koraidon</strong>,
+            <strong class="text-[#334155]">BlackWarGreymon</strong>, &amp; <strong class="text-[#1d4ed8]">Imperialdramon FM</strong> to claim the <strong class="text-[#991b1b]">Crest of Chivalry</strong>.
           </p>
         </div>
 
@@ -82,7 +82,7 @@ const interactiveBuilds = [
             🐎 Steed Knight Koraidon · Winged King
           </div>
           <p id="jou-dialogue" class="mt-0.5 text-xs italic leading-relaxed text-[#44403c]">
-            “Klik ‘Couch Lance!’ saat benturan ksatria tepat di zona emas tengah arena pasir untuk memenangkan Crest of Chivalry!”
+            “Click ‘Couch Lance!’ right when the knights clash inside the center gold zone of the sand arena to win the Crest of Chivalry!”
           </p>
         </div>
       </div>
@@ -130,7 +130,7 @@ const interactiveBuilds = [
             🐎 Joust Against Knight Koraidon (3 Perfect Passes)
           </h2>
           <p class="mt-1 text-xs text-[#44403c]">
-            Arahkan tombak saat dua penanda ksatria bertemu tepat di titik benturan emas tengah (<strong>39% – 61%</strong>) sebanyak <strong>3 kali</strong> untuk mengklaim <strong class="text-[#b91c1c]">🐎 Crest of Chivalry</strong>!
+            Strike with your lance right as both knight markers collide in the center gold clash zone (<strong>39% – 61%</strong>) <strong>3 times</strong> to claim the <strong class="text-[#b91c1c]">🐎 Crest of Chivalry</strong>!
           </p>
         </div>
 
@@ -165,7 +165,7 @@ const interactiveBuilds = [
           🔱 Couch Lance! [Space]
         </button>
         <span id="jou-feedback" class="font-mono text-xs font-bold text-[#991b1b]">
-          Siapkan tombak dan klik "Couch Lance!" saat Koraidon melintasi zona benturan emas!
+          Ready your lance and click "Couch Lance!" as Koraidon charges through the gold clash zone!
         </span>
       </div>
     </section>
@@ -219,7 +219,7 @@ const interactiveBuilds = [
         <div>
           <div class="font-mono text-[10px] font-bold uppercase text-[#ea580c]">RELIC I · WAR DRUM CAVALRY GALLOP</div>
           <h3 class="mt-0.5 font-display text-base font-black text-[#1e293b]">🐎 Koraidon Gallop (+50% Speed)</h3>
-          <p class="mt-1 text-xs text-[#44403c]">Genderang perang memacu kecepatan langkah sebesar +50% selama 25 detik!</p>
+          <p class="mt-1 text-xs text-[#44403c]">War drums surge your stride speed by +50% for 25 seconds!</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="jou-speed-btn" type="button" class="cursor-pointer rounded-xl border-2 border-[#ea580c] bg-[#ea580c] px-4 py-2 font-mono text-xs font-black text-white shadow-[0_3px_0_#9a3412]">
@@ -373,7 +373,7 @@ const interactiveBuilds = [
 
     function couchLance() {
       if (passes >= 3) {
-        if (feedbackEl) feedbackEl.textContent = '✅ Anda sudah menyandang Crest of Chivalry! Klik Remount Steed untuk bertanding lagi.';
+        if (feedbackEl) feedbackEl.textContent = '✅ You already hold the Crest of Chivalry! Click Remount Steed to joust again.';
         return;
       }
       const inZone = riderPct >= 39 && riderPct <= 61;
@@ -385,14 +385,14 @@ const interactiveBuilds = [
         if (passes >= 3) {
           awardRoyalCrest('chivalry');
           emitJouWave('CREST OF CHIVALRY!', '#4ade80');
-          if (feedbackEl) feedbackEl.textContent = '🏆 KEMENANGAN TURNAMENT! Koraidon memberi hormat — Crest of Chivalry diraih!';
+          if (feedbackEl) feedbackEl.textContent = '🏆 TOURNAMENT VICTORY! Koraidon salutes you — Crest of Chivalry claimed!';
         } else if (feedbackEl) {
-          feedbackEl.textContent = `🔱 Benturan tombak telak (${Math.round(riderPct)}%)! Butuh ${3 - passes} pass lagi.`;
+          feedbackEl.textContent = `🔱 Direct lance impact (${Math.round(riderPct)}%)! ${3 - passes} more pass${3 - passes === 1 ? '' : 'es'} needed.`;
         }
       } else {
         playJoustTone(174.61, 0.18, 'sawtooth');
         emitJouWave('GLANCING MISS!', '#ef4444');
-        if (feedbackEl) feedbackEl.textContent = `💨 Tergelincir di pasir (${Math.round(riderPct)}%) — targetkan 39%–61%!`;
+        if (feedbackEl) feedbackEl.textContent = `💨 Slipped on the sand (${Math.round(riderPct)}%) — aim for 39%–61%!`;
       }
       refreshCrests();
     }
@@ -400,7 +400,7 @@ const interactiveBuilds = [
     document.getElementById('jou-strike-btn')?.addEventListener('click', couchLance);
     document.getElementById('jou-reset-btn')?.addEventListener('click', () => {
       passes = 0;
-      if (feedbackEl) feedbackEl.textContent = '🐎 Koraidon bersiap di ujung jalur pasir — bidik zona emas!';
+      if (feedbackEl) feedbackEl.textContent = '🐎 Koraidon readies at the end of the sand tilt — aim for the gold zone!';
       refreshCrests();
     });
 

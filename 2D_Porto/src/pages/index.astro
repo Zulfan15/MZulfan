@@ -1,445 +1,565 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
-import { profile } from '../lib/profile';
+import PoketchPanel from '../components/PoketchPanel.astro';
+import { profile, featured, fmtRange } from '../lib/profile';
+
+const verifiedToolbelt: Array<{ name: string; color: string; short: string }> = [
+  { name: 'Python', color: '#3776AB', short: 'PY' },
+  { name: 'TypeScript', color: '#3178C6', short: 'TS' },
+  { name: 'Java', color: '#E76F00', short: 'JV' },
+  { name: 'PHP / Laravel', color: '#FF2D20', short: 'LV' },
+  { name: 'PyTorch / YOLOv11', color: '#EE4C2C', short: 'PT' },
+  { name: 'TensorRT', color: '#76B900', short: 'RT' },
+  { name: 'OpenCV', color: '#5C3EE8', short: 'CV' },
+  { name: 'PostgreSQL / PostGIS', color: '#4169E1', short: 'PG' },
+  { name: 'Redis / Kafka', color: '#DC382D', short: 'RK' },
+  { name: 'Docker / K8s', color: '#2496ED', short: 'DK' },
+  { name: 'ESP32 / IoT', color: '#059669', short: 'IO' },
+];
+
+type DirCategory = 'core' | 'rpg' | 'worlds';
+interface WorldDirItem {
+  cat: DirCategory;
+  href: string;
+  icon: string;
+  name: string;
+  blurb: string;
+}
+
+const WORLD_DIRECTORY: WorldDirItem[] = [
+  // Core Town & Portfolio
+  { cat: 'core', href: '/about', icon: '🏠', name: 'Home & Studio', blurb: '1F DJ Booth & 2F Loft + Lucario Twin' },
+  { cat: 'core', href: '/dev', icon: '🥋', name: 'Cascade Dojo', blurb: 'Projects, Stack Radar, EV Drills & Gym' },
+  { cat: 'core', href: '/lab', icon: '🔬', name: "Professor's Lab", blurb: 'Applied AI, Fossil Reviver & Evo Lab' },
+  { cat: 'core', href: '/tower', icon: '🗼', name: 'Silph Spire HQ', blurb: '5F Boss Climb, Swarms & 6F Sky Lounge' },
+  { cat: 'core', href: '/twin', icon: '🤖', name: 'Digital Twin AI', blurb: 'Interactive Q&A grounded in profile.yaml' },
+  // Pokémon Facilities & RPG
+  { cat: 'rpg', href: '/reception', icon: '🏥', name: 'Poké Center', blurb: "Free Heal, Latias, Bill's PC & Move Pod" },
+  { cat: 'rpg', href: '/mart', icon: '🏪', name: 'Poké Mart', blurb: 'Poké Balls, TMs, Evo Stones & Loot' },
+  { cat: 'rpg', href: '/cafe', icon: '☕', name: 'Pokémon Café', blurb: 'XP/Shiny Brews, Alcremie & Vinyl Deck' },
+  { cat: 'rpg', href: '/arena', icon: '⚔️', name: 'Battle Colosseum', blurb: 'Champion Mewtwo Gauntlet & BP Shop' },
+  { cat: 'rpg', href: '/garden', icon: '🌸', name: 'Berry Garden', blurb: '6-Bed Berry Farm, Gardevoir & Poffins' },
+  { cat: 'rpg', href: '/contest', icon: '🎪', name: 'Contest Hall', blurb: '5-Category Super Contest & Ribbons' },
+  { cat: 'rpg', href: '/arcade', icon: '🕹️', name: 'Neon Game Corner', blurb: 'Deoxys Mancala AI, Voltorb Flip & Claw' },
+  { cat: 'rpg', href: '/neighbour', icon: '🥚', name: 'Pokémon Day Care', blurb: 'Rival Maya, Mystery Eggs & Shiny Trade' },
+  // 5 Grand Worlds
+  { cat: 'worlds', href: '/digimon', icon: '👾', name: 'Digi-Sanctuary', blurb: '4 Elemental Habitats & DigiDex Console' },
+  { cat: 'worlds', href: '/kingdom', icon: '🏰', name: 'Royal Kingdom', blurb: 'Avalon Citadel, 7 Medieval Interiors' },
+  { cat: 'worlds', href: '/harbour', icon: '⚓', name: 'Harbour Town', blurb: 'Lighthouse, Brigantine & 5 Port Halls' },
+  { cat: 'worlds', href: '/sky-castle', icon: '☁️', name: 'Sky Castle', blurb: 'Floating Cloud Citadel & 6 Sanctums' },
+  { cat: 'worlds', href: '/dark-castle', icon: '🌑', name: 'Dark Castle', blurb: 'Abyssal Citadel & 4 Shadow Dungeons' },
+];
 ---
 
-<TownLayout place="town" title={`${profile.person.name} — Town Square`}>
-  <section class="board" aria-labelledby="panel-title">
-    <p class="board__plank" aria-hidden="true">Town Hall · Notice board</p>
-    <div class="cork">
-      <!-- NOTE 1: MAYOR / PROFILE -->
-      <article class="note note--mayor">
-        <svg class="mayor__avatar portrait portrait--idle" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Zulfan's pixel character" style="--skin: #efc19c">
-          <rect width="16" height="16" fill="#7cc8f2"></rect>
-          <g class="sprite">
-            <rect x="5" y="3" width="1" height="1" fill="#141218"></rect>
-            <rect x="6" y="3" width="1" height="1" fill="#141218"></rect>
-            <rect x="7" y="3" width="1" height="1" fill="#141218"></rect>
-            <rect x="8" y="3" width="1" height="1" fill="#141218"></rect>
-            <rect x="9" y="3" width="1" height="1" fill="#141218"></rect>
-            <rect x="10" y="3" width="1" height="1" fill="#141218"></rect>
-            <rect x="4" y="4" width="1" height="1" fill="#141218"></rect>
-            <rect x="5" y="4" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="6" y="4" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="7" y="4" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="8" y="4" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="9" y="4" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="10" y="4" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="11" y="4" width="1" height="1" fill="#141218"></rect>
-            <rect x="3" y="5" width="1" height="1" fill="#141218"></rect>
-            <rect x="4" y="5" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="5" y="5" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="6" y="5" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="7" y="5" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="8" y="5" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="9" y="5" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="10" y="5" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="11" y="5" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="12" y="5" width="1" height="1" fill="#141218"></rect>
-            <rect x="2" y="6" width="1" height="1" fill="#141218"></rect>
-            <rect x="3" y="6" width="1" height="1" fill="#141218"></rect>
-            <rect x="4" y="6" width="1" height="1" fill="#141218"></rect>
-            <rect x="5" y="6" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="6" y="6" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="7" y="6" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="8" y="6" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="9" y="6" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="10" y="6" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="11" y="6" width="1" height="1" fill="#141218"></rect>
-            <rect x="12" y="6" width="1" height="1" fill="#141218"></rect>
-            <rect x="13" y="6" width="1" height="1" fill="#141218"></rect>
-            <rect x="2" y="7" width="1" height="1" fill="#141218"></rect>
-            <rect x="3" y="7" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="4" y="7" width="1" height="1" fill="#141218"></rect>
-            <rect x="5" y="7" width="1" height="1" fill="#1f1a24"></rect>
-            <rect x="6" y="7" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="7" y="7" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="8" y="7" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="9" y="7" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="10" y="7" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="11" y="7" width="1" height="1" fill="#141218"></rect>
-            <rect x="12" y="7" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="13" y="7" width="1" height="1" fill="#141218"></rect>
-            <rect x="2" y="8" width="1" height="1" fill="#141218"></rect>
-            <rect x="3" y="8" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="4" y="8" width="1" height="1" fill="#141218"></rect>
-            <rect x="5" y="8" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="6" y="8" width="1" height="1" fill="#1f1a24" class="eye"></rect>
-            <rect x="7" y="8" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="8" y="8" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="9" y="8" width="1" height="1" fill="#1f1a24" class="eye"></rect>
-            <rect x="10" y="8" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="11" y="8" width="1" height="1" fill="#141218"></rect>
-            <rect x="12" y="8" width="1" height="1" fill="#6b6878"></rect>
-            <rect x="13" y="8" width="1" height="1" fill="#141218"></rect>
-            <rect x="2" y="9" width="1" height="1" fill="#141218"></rect>
-            <rect x="3" y="9" width="1" height="1" fill="#141218"></rect>
-            <rect x="4" y="9" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="5" y="9" width="1" height="1" fill="#f59e9e"></rect>
-            <rect x="6" y="9" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="7" y="9" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="8" y="9" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="9" y="9" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="10" y="9" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="11" y="9" width="1" height="1" fill="#f59e9e"></rect>
-            <rect x="12" y="9" width="1" height="1" fill="#141218"></rect>
-            <rect x="13" y="9" width="1" height="1" fill="#141218"></rect>
-            <rect x="4" y="10" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="5" y="10" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="6" y="10" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="7" y="10" width="1" height="1" fill="#b3544f"></rect>
-            <rect x="8" y="10" width="1" height="1" fill="#b3544f"></rect>
-            <rect x="9" y="10" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="10" y="10" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="11" y="10" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="5" y="11" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="6" y="11" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="7" y="11" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="8" y="11" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="9" y="11" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="10" y="11" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="4" y="12" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="5" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="6" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="7" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="8" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="9" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="10" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="11" y="12" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="3" y="13" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="4" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="5" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="6" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="7" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="8" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="9" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="10" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="11" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="12" y="13" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="2" y="14" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="3" y="14" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="4" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="5" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="6" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="7" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="8" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="9" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="10" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="11" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="12" y="14" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="13" y="14" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="2" y="15" width="1" height="1" fill="#2b2233"></rect>
-            <rect x="3" y="15" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="4" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="5" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="6" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="7" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="8" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="9" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="10" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="11" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-            <rect x="12" y="15" width="1" height="1" fill="#efc19c"></rect>
-            <rect x="13" y="15" width="1" height="1" fill="#2b2233"></rect>
-          </g>
-        </svg>
-        <div class="mayor__text">
-          <h1 id="panel-title" class="mayor__name" tabindex="-1">{profile.person.name}</h1>
-          <p class="mayor__role">{profile.person.title}</p>
+<TownLayout place="town" title={`${profile.person.name} — Pokémon Overworld RPG`}>
+  <PoketchPanel>
+    <Fragment slot="info">
+      <section class="board" aria-labelledby="panel-title">
+        <p class="board__plank" aria-hidden="true">Town Hall · Trainer &amp; Portfolio Hub</p>
+        <div class="cork">
+          <!-- NOTE 1: MAYOR / TRAINER PROFILE -->
+          <article class="note note--mayor">
+            <canvas
+              id="mayor-hero-canvas"
+              class="mayor__avatar"
+              width="48"
+              height="48"
+              role="img"
+              aria-label="Zulfan's Hero Trainer pixel portrait"
+            ></canvas>
+            <div class="mayor__text">
+              <h1 id="panel-title" class="mayor__name" tabindex="-1">{profile.person.name}</h1>
+              <p class="mayor__role">{profile.person.title}</p>
+            </div>
+            <p class="mayor__tagline">{profile.person.tagline}</p>
+            <p class="mayor__origin">{profile.person.summary}</p>
+            <p class="mayor__credits">
+              B.S. INFORMATICS · GPA 3.49 / 4.00 · ITENAS BANDUNG · CLASS OF 2026
+            </p>
+            <div class="home-quick-links">
+              <a href={profile.person.cv} target="_blank" rel="noopener noreferrer" class="home-pill home-pill--primary">
+                📄 Download CV
+              </a>
+              <a href="/twin" class="home-pill">🤖 Ask Digital Twin</a>
+              <a href={`mailto:${profile.person.email}`} class="home-pill">✉️ Email</a>
+              {profile.socials.find((s) => s.icon === 'github') && (
+                <a
+                  href={profile.socials.find((s) => s.icon === 'github')!.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="home-pill"
+                >
+                  🐙 GitHub
+                </a>
+              )}
+            </div>
+          </article>
+
+          <!-- NOTE 2: LIVE RPG ADVENTURE SNAPSHOT -->
+          <article class="note note--rpg-live" aria-label="Live RPG Progress">
+            <div class="home-live-head">
+              <p class="note__label">Live RPG Progress</p>
+              <a href="/tower?room=lounge" class="home-live-cta">🛗 6F Sky Lounge →</a>
+            </div>
+            <div class="home-live-grid">
+              <div class="home-live-stat">
+                <span class="home-live-stat__icon" aria-hidden="true">🏅</span>
+                <strong id="home-stat-badges">0 / 8</strong>
+                <span>Badges</span>
+              </div>
+              <div class="home-live-stat">
+                <span class="home-live-stat__icon" aria-hidden="true">🐾</span>
+                <strong id="home-stat-party">0 / 6</strong>
+                <span>Party</span>
+              </div>
+              <div class="home-live-stat">
+                <span class="home-live-stat__icon" aria-hidden="true">🗼</span>
+                <strong id="home-stat-spire">0 / 5F</strong>
+                <span>Silph Spire</span>
+              </div>
+              <div class="home-live-stat">
+                <span class="home-live-stat__icon" aria-hidden="true">🌿</span>
+                <strong id="home-stat-dex">0 / 12</strong>
+                <span>Critterdex</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- NOTE 3: NOW -->
+          <article class="note note--now">
+            <p class="note__label">Now</p>
+            <p class="now__role"><strong>{profile.person.now.role}</strong> @ {profile.person.now.org}</p>
+            <p class="note__small">{profile.person.now.blurb}</p>
+            <p class="note__small note__open">{profile.person.open_to}</p>
+          </article>
+
+          <!-- NOTE 4: FEATURED BUILDS (100% DRIVEN BY profile.yaml) -->
+          <article class="note note--builds">
+            <p class="note__label">Featured builds</p>
+            <ul class="clean builds">
+              {featured.map((m) => (
+                <li>
+                  <a href={m.research && m.id === 'thesis-gambling-spam' ? '/lab' : '/dev'}>
+                    {m.title}
+                  </a>
+                  <span class="home-build-meta">{m.org} · {fmtRange(m.start, m.end)}</span>
+                  <span class="note__small">{m.summary}</span>
+                  <span class="home-build-tags">
+                    {m.payload.slice(0, 4).map((tag) => (
+                      <span class="home-build-tag">{tag}</span>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <a class="note__more" href="/dev">Explore all 13 missions at Cascade Dojo →</a>
+          </article>
+
+          <!-- NOTE 5: VERIFIED TOOLBELT (SYNCED WITH profile.yaml) -->
+          <article class="note note--stack">
+            <p class="note__label">Verified Toolbelt</p>
+            <ul class="stack-chips">
+              {verifiedToolbelt.map((tech) => (
+                <li class="stack-chip" style={`--brand: ${tech.color}`}>
+                  <span class="home-stack-badge" style={`background:${tech.color}`} aria-hidden="true">
+                    {tech.short}
+                  </span>
+                  <span class="stack-chip__name">{tech.name}</span>
+                </li>
+              ))}
+            </ul>
+            <a class="note__more" href="/dev">Full Stack Radar at Cascade Dojo →</a>
+          </article>
+
+          <!-- NOTE 6: STUDIO & SOUNDTRACK -->
+          <article class="note note--music" data-on-repeat="" data-rendered="1">
+            <p class="note__label">Studio &amp; Sound</p>
+            <p class="note__small">
+              Spin 8-bit chiptune tracks, test beat pads in the <strong>1F DJ Booth</strong>, or talk to Lucario in the <strong>2F Loft</strong>.
+            </p>
+            <div class="home-music-links">
+              <a class="note__more" href="/about">🏠 Visit Home &amp; DJ Studio →</a>
+              <a class="note__more" href="/cafe">☕ Pokémon Café Vinyl Deck →</a>
+            </div>
+          </article>
         </div>
-        <p class="mayor__tagline">{profile.person.tagline}</p>
-        <p class="mayor__origin">
-          {profile.person.summary}
-        </p>
-        <p class="mayor__credits">
-          B.S. INFORMATICS · GPA 3.49 / 4.00 · ITENAS BANDUNG · CLASS OF 2026
-        </p>
-      </article>
+      </section>
 
-      <!-- NOTE 2: NOW -->
-      <article class="note note--now">
-        <p class="note__label">Now</p>
-        <p class="now__role"><strong>{profile.person.now.role}</strong> @ {profile.person.now.org}</p>
-        <p class="note__small">
-          {profile.person.now.blurb}
-        </p>
-        <p class="note__small note__open">{profile.person.open_to}</p>
-      </article>
-
-      <!-- NOTE 3: FEATURED BUILDS -->
-      <article class="note note--builds">
-        <p class="note__label">Featured builds</p>
-        <ul class="clean builds">
-          <li>
-            <a href="/dev">AeroScan Aerial AI</a>
-            <span class="note__small">Tactical edge-AI platform that detects, classifies and tracks 15 military aircraft with YOLOv11 &amp; TensorRT (~1.8 ms/frame).</span>
-          </li>
-          <li>
-            <a href="/dev">FoodLink Platform</a>
-            <span class="note__small">Cloud-native food rescue &amp; redistribution logistics platform on Laravel 12, PostGIS, Redis, Kafka, and Kubernetes.</span>
-          </li>
-          <li>
-            <a href="/dev">Neural Spam Sentinel</a>
-            <span class="note__small">Undergraduate thesis: high-precision automated spam classification on YouTube comments (99.56% F1 score).</span>
-          </li>
-        </ul>
-        <a class="note__more" href="/dev">All projects at the Dev Center →</a>
-      </article>
-
-      <!-- NOTE 4: TOOLBELT -->
-      <article class="note note--stack">
-        <p class="note__label">Toolbelt</p>
-        <ul class="stack-chips">
-          <!-- Python -->
-          <li class="stack-chip" style="--brand: #3776AB">
-            <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-              <rect x="3" y="0" width="5" height="1" fill="#3776AB"></rect>
-              <rect x="3" y="1" width="1" height="1" fill="#3776AB"></rect>
-              <rect x="5" y="1" width="4" height="1" fill="#3776AB"></rect>
-              <rect x="3" y="2" width="6" height="1" fill="#3776AB"></rect>
-              <rect x="1" y="3" width="10" height="1" fill="#3776AB"></rect>
-              <rect x="0" y="4" width="12" height="1" fill="#3776AB"></rect>
-              <rect x="0" y="5" width="12" height="1" fill="#3776AB"></rect>
-              <rect x="0" y="6" width="12" height="1" fill="#3776AB"></rect>
-              <rect x="0" y="7" width="12" height="1" fill="#3776AB"></rect>
-              <rect x="1" y="8" width="10" height="1" fill="#3776AB"></rect>
-              <rect x="3" y="9" width="6" height="1" fill="#3776AB"></rect>
-              <rect x="3" y="10" width="4" height="1" fill="#3776AB"></rect>
-              <rect x="8" y="10" width="1" height="1" fill="#3776AB"></rect>
-              <rect x="4" y="11" width="5" height="1" fill="#3776AB"></rect>
-            </svg>
-            <span class="stack-chip__name">Python</span>
-          </li>
-
-          <!-- TypeScript -->
-          <li class="stack-chip" style="--brand: #3178C6">
-            <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-              <rect x="0" y="0" width="12" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="1" width="12" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="2" width="12" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="3" width="12" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="4" width="12" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="5" width="2" height="1" fill="#3178C6"></rect>
-              <rect x="6" y="5" width="2" height="1" fill="#3178C6"></rect>
-              <rect x="11" y="5" width="1" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="6" width="3" height="1" fill="#3178C6"></rect>
-              <rect x="5" y="6" width="2" height="1" fill="#3178C6"></rect>
-              <rect x="8" y="6" width="4" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="7" width="3" height="1" fill="#3178C6"></rect>
-              <rect x="5" y="7" width="2" height="1" fill="#3178C6"></rect>
-              <rect x="9" y="7" width="3" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="8" width="3" height="1" fill="#3178C6"></rect>
-              <rect x="5" y="8" width="4" height="1" fill="#3178C6"></rect>
-              <rect x="11" y="8" width="1" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="9" width="3" height="1" fill="#3178C6"></rect>
-              <rect x="5" y="9" width="4" height="1" fill="#3178C6"></rect>
-              <rect x="11" y="9" width="1" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="10" width="4" height="1" fill="#3178C6"></rect>
-              <rect x="5" y="10" width="2" height="1" fill="#3178C6"></rect>
-              <rect x="10" y="10" width="2" height="1" fill="#3178C6"></rect>
-              <rect x="0" y="11" width="12" height="1" fill="#3178C6"></rect>
-            </svg>
-            <span class="stack-chip__name">TypeScript</span>
-          </li>
-
-          <!-- Go -->
-          <li class="stack-chip" style="--brand: #00ADD8">
-            <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-              <rect x="5" y="3" width="1" height="1" fill="#00ADD8"></rect>
-              <rect x="4" y="4" width="8" height="1" fill="#00ADD8"></rect>
-              <rect x="0" y="5" width="9" height="1" fill="#00ADD8"></rect>
-              <rect x="10" y="5" width="2" height="1" fill="#00ADD8"></rect>
-              <rect x="3" y="6" width="6" height="1" fill="#00ADD8"></rect>
-              <rect x="10" y="6" width="2" height="1" fill="#00ADD8"></rect>
-              <rect x="3" y="7" width="9" height="1" fill="#00ADD8"></rect>
-              <rect x="5" y="8" width="1" height="1" fill="#00ADD8"></rect>
-              <rect x="9" y="8" width="1" height="1" fill="#00ADD8"></rect>
-            </svg>
-            <span class="stack-chip__name">Go</span>
-          </li>
-
-          <!-- PHP / Laravel -->
-          <li class="stack-chip" style="--brand: #FF2D20">
-            <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-              <rect x="1" y="2" width="2" height="8" fill="#FF2D20"></rect>
-              <rect x="1" y="8" width="8" height="2" fill="#FF2D20"></rect>
-              <rect x="5" y="3" width="5" height="5" fill="#FF2D20"></rect>
-              <rect x="7" y="4" width="2" height="3" fill="#f4efe2"></rect>
-            </svg>
-            <span class="stack-chip__name">PHP / Laravel</span>
-          </li>
-
-          <!-- PyTorch -->
-          <li class="stack-chip" style="--brand: #EE4C2C">
-            <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-              <circle cx="6" cy="6" r="4" fill="#EE4C2C"></circle>
-              <circle cx="8" cy="3" r="1.5" fill="#EE4C2C"></circle>
-            </svg>
-            <span class="stack-chip__name">PyTorch</span>
-          </li>
-
-          <!-- TensorRT -->
-          <li class="stack-chip" style="--brand: #76B900">
-            <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="-1" y="-1" width="14" height="14" fill="#1b1b2a"></rect>
-              <rect x="1" y="1" width="10" height="10" fill="#76B900"></rect>
-              <rect x="3" y="3" width="6" height="6" fill="#1b1b2a"></rect>
-            </svg>
-            <span class="stack-chip__name">TensorRT</span>
-          </li>
-
-          <!-- OpenCV -->
-          <li class="stack-chip" style="--brand: #5C3EE8">
-            <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-              <circle cx="6" cy="3" r="2.5" fill="#FF0000"></circle>
-              <circle cx="3" cy="8" r="2.5" fill="#00FF00"></circle>
-              <circle cx="9" cy="8" r="2.5" fill="#0000FF"></circle>
-            </svg>
-            <span class="stack-chip__name">OpenCV</span>
-          </li>
-
-          <!-- PostgreSQL -->
-          <li class="stack-chip" style="--brand: #4169E1">
-            <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-              <rect x="1" y="0" width="10" height="1" fill="#4169E1"></rect>
-              <rect x="0" y="1" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="4" y="1" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="8" y="1" width="2" height="1" fill="#4169E1"></rect>
-              <rect x="11" y="1" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="0" y="2" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="3" y="2" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="9" y="2" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="11" y="2" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="0" y="3" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="3" y="3" width="3" height="1" fill="#4169E1"></rect>
-              <rect x="8" y="3" width="2" height="1" fill="#4169E1"></rect>
-              <rect x="11" y="3" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="0" y="4" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="3" y="4" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="5" y="4" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="8" y="4" width="2" height="1" fill="#4169E1"></rect>
-              <rect x="11" y="4" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="0" y="5" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="3" y="5" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="5" y="5" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="8" y="5" width="3" height="1" fill="#4169E1"></rect>
-              <rect x="1" y="6" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="3" y="6" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="5" y="6" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="9" y="6" width="2" height="1" fill="#4169E1"></rect>
-              <rect x="1" y="7" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="3" y="7" width="3" height="1" fill="#4169E1"></rect>
-              <rect x="9" y="7" width="3" height="1" fill="#4169E1"></rect>
-              <rect x="2" y="8" width="5" height="1" fill="#4169E1"></rect>
-              <rect x="9" y="8" width="2" height="1" fill="#4169E1"></rect>
-              <rect x="5" y="9" width="2" height="1" fill="#4169E1"></rect>
-              <rect x="8" y="9" width="2" height="1" fill="#4169E1"></rect>
-              <rect x="6" y="10" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="8" y="10" width="1" height="1" fill="#4169E1"></rect>
-              <rect x="6" y="11" width="3" height="1" fill="#4169E1"></rect>
-            </svg>
-            <span class="stack-chip__name">PostgreSQL</span>
-          </li>
-
-          <!-- Docker -->
-          <li class="stack-chip" style="--brand: #2496ED">
-            <svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect>
-              <rect x="5" y="2" width="2" height="1" fill="#2496ED"></rect>
-              <rect x="2" y="3" width="5" height="1" fill="#2496ED"></rect>
-              <rect x="1" y="4" width="7" height="1" fill="#2496ED"></rect>
-              <rect x="9" y="4" width="2" height="1" fill="#2496ED"></rect>
-              <rect x="1" y="5" width="7" height="1" fill="#2496ED"></rect>
-              <rect x="9" y="5" width="3" height="1" fill="#2496ED"></rect>
-              <rect x="0" y="6" width="10" height="1" fill="#2496ED"></rect>
-              <rect x="0" y="7" width="10" height="1" fill="#2496ED"></rect>
-              <rect x="0" y="8" width="9" height="1" fill="#2496ED"></rect>
-              <rect x="1" y="9" width="7" height="1" fill="#2496ED"></rect>
-            </svg>
-            <span class="stack-chip__name">Docker</span>
-          </li>
-        </ul>
-      </article>
-
-      <!-- NOTE 5: ON REPEAT -->
-      <article class="note note--music" data-on-repeat="" data-rendered="1">
-        <p class="note__label">On repeat</p>
-        <dl class="repeat" data-repeat-list="">
-          <div>
-            <dt>Top song</dt>
-            <dd data-top-song="">
-              <a href="https://open.spotify.com/track/4IAWZw00ZI9DLKDjesx86u" target="_blank" rel="noopener noreferrer">
-                <strong>Solar Eclipse (feat. Don Toliver)</strong> by Drake, Don Toliver
-              </a>
-            </dd>
+      <!-- CATEGORIZED WORLD DIRECTORY (18 DESTINATIONS) -->
+      <section class="home-dir" aria-labelledby="where-title">
+        <div class="home-dir__head">
+          <h2 id="where-title" class="home-dir__title">🗺️ Where to? · World Directory</h2>
+          <div class="home-dir__tabs" role="tablist" aria-label="Filter destinations by category">
+            <button type="button" class="home-dir__tab is-active" data-dir-filter="all" aria-selected="true">
+              All ({WORLD_DIRECTORY.length})
+            </button>
+            <button type="button" class="home-dir__tab" data-dir-filter="core" aria-selected="false">
+              🏘️ Core (5)
+            </button>
+            <button type="button" class="home-dir__tab" data-dir-filter="rpg" aria-selected="false">
+              🎮 RPG (8)
+            </button>
+            <button type="button" class="home-dir__tab" data-dir-filter="worlds" aria-selected="false">
+              🌍 Worlds (5)
+            </button>
           </div>
-          <div>
-            <dt>Top artist</dt>
-            <dd data-top-artist="">
-              <a href="https://open.spotify.com/artist/3TVXtAsR1Inumwj472S9r4" target="_blank" rel="noopener noreferrer">
-                <strong>Drake, Don Toliver</strong>
+        </div>
+
+        <ul class="home-dir__grid" id="home-dir-grid">
+          {WORLD_DIRECTORY.map((dest) => (
+            <li data-dir-cat={dest.cat}>
+              <a href={dest.href} class={`home-dir__card home-dir__card--${dest.cat}`}>
+                <span class="home-dir__icon" aria-hidden="true">{dest.icon}</span>
+                <span class="home-dir__copy">
+                  <strong class="home-dir__name">{dest.name}</strong>
+                  <span class="home-dir__blurb">{dest.blurb}</span>
+                </span>
               </a>
-            </dd>
-          </div>
-        </dl>
-        <a class="note__more" href="/about">More in Home's record shop →</a>
-      </article>
-    </div>
-  </section>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-  <!-- SIGNPOST: WHERE TO? -->
-  <nav class="signpost" aria-labelledby="where-title">
-    <h2 id="where-title" class="signpost__title">Where to?</h2>
-    <ul class="clean signpost__list">
-      <li>
-        <a href="/about" class="plank plank--left">
-          <span class="plank__emoji" aria-hidden="true">🏠</span>
-          <span class="plank__text">
-            <span class="plank__name">Home</span>
-            <span class="plank__blurb">Who I am, plus records and the vintage closet</span>
-          </span>
-        </a>
-      </li>
-      <li>
-        <a href="/dev" class="plank">
-          <span class="plank__emoji" aria-hidden="true">💻</span>
-          <span class="plank__text">
-            <span class="plank__name">Dev Center</span>
-            <span class="plank__blurb">Projects, experience, and credentials</span>
-          </span>
-        </a>
-      </li>
-      <li>
-        <a href="/lab" class="plank plank--left">
-          <span class="plank__emoji" aria-hidden="true">🔬</span>
-          <span class="plank__text">
-            <span class="plank__name">Research Lab</span>
-            <span class="plank__blurb">Research, methods, and what I want to study next</span>
-          </span>
-        </a>
-      </li>
-      <li>
-        <a href="/arcade" class="plank">
-          <span class="plank__emoji" aria-hidden="true">🕹️</span>
-          <span class="plank__text">
-            <span class="plank__name">Arcade</span>
-            <span class="plank__blurb">Play my Mancala bot</span>
-          </span>
-        </a>
-      </li>
-    </ul>
-    <span class="signpost__ground" aria-hidden="true"></span>
-  </nav>
-
-  <!-- HINT -->
-  <p class="hint">
-    <span class="only-wide">Walk with WASD or the arrow keys, or click anywhere.</span>
-    <span class="only-narrow">Tap the town to walk, or pick a sign.</span>
-  </p>
+      <!-- CONTROLS HINT -->
+      <p class="hint">
+        <span class="only-wide">Walk with WASD/Arrows or click · F Fish · G Radar · B Bike · R Poké Ride · Alt+F Fullscreen</span>
+        <span class="only-narrow">Tap the town to walk, or pick any destination above.</span>
+      </p>
+    </Fragment>
+  </PoketchPanel>
 </TownLayout>
+
+<style>
+  .mayor__avatar {
+    image-rendering: pixelated;
+    background: linear-gradient(180deg, #60a5fa 0%, #bae6fd 62%, #4ade80 62%, #16a34a 100%);
+  }
+  .home-quick-links {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+  }
+  .home-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid #1c1726;
+    border-radius: 6px;
+    background: #fefcf7;
+    color: #1c1726;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 2px 0 #1c1726;
+    transition: transform 0.1s ease, background 0.12s ease;
+  }
+  .home-pill:hover {
+    background: #fef08a;
+    transform: translateY(-1px);
+  }
+  .home-pill--primary {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+  .home-pill--primary:hover {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .note--rpg-live {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+  }
+  .note--rpg-live .note__label {
+    color: #86efac !important;
+    margin: 0;
+  }
+  .home-live-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.55rem;
+  }
+  .home-live-cta {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #fde047;
+    text-decoration: none;
+    padding: 0.2rem 0.5rem;
+    border: 1.5px solid rgba(253, 224, 71, 0.55);
+    border-radius: 999px;
+    background: rgba(234, 179, 8, 0.14);
+  }
+  .home-live-cta:hover {
+    background: rgba(234, 179, 8, 0.28);
+  }
+  .home-live-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  @media (max-width: 520px) {
+    .home-live-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .home-live-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.35rem;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1.5px solid rgba(148, 163, 184, 0.3);
+    text-align: center;
+  }
+  .home-live-stat__icon {
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .home-live-stat strong {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    color: #ffffff;
+    margin-top: 0.2rem;
+  }
+  .home-live-stat span:last-child {
+    font-size: 0.6rem;
+    color: #94a3b8;
+  }
+
+  .home-build-meta {
+    display: block;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    color: #475569;
+    margin: 0.1rem 0 0.2rem;
+  }
+  .home-build-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.3rem;
+  }
+  .home-build-tag {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  .home-stack-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 900;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .home-music-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-top: 0.45rem;
+  }
+
+  .home-dir {
+    margin-top: 1.25rem;
+    padding: 0.85rem;
+    border: 3px solid #1c1726;
+    border-radius: 12px;
+    background: #fcf8ef;
+    color: #1c1726;
+    box-shadow: 0 4px 0 #1c1726;
+  }
+  .home-dir__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .home-dir__title {
+    margin: 0;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #1c1726;
+  }
+  .home-dir__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .home-dir__tab {
+    padding: 0.25rem 0.5rem;
+    border: 2px solid #1c1726;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1c1726;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.58rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .home-dir__tab.is-active {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+  .home-dir__grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  @media (max-width: 520px) {
+    .home-dir__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .home-dir__grid li[hidden] {
+    display: none;
+  }
+  .home-dir__card {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.48rem 0.55rem;
+    border: 2px solid #1c1726;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1c1726;
+    text-decoration: none;
+    box-shadow: 0 2px 0 #1c1726;
+    transition: transform 0.1s ease, background 0.12s ease;
+  }
+  .home-dir__card:hover {
+    background: #eff6ff;
+    transform: translateY(-1px);
+  }
+  .home-dir__card--worlds {
+    background: #f5f3ff;
+  }
+  .home-dir__card--worlds:hover {
+    background: #ede9fe;
+  }
+  .home-dir__icon {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+  .home-dir__copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .home-dir__name {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.64rem;
+    line-height: 1.2;
+    color: #0f172a;
+  }
+  .home-dir__blurb {
+    font-size: 0.62rem;
+    color: #475569;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+
+<script>
+  import { gameStore } from '../game/store';
+  import { drawHeroOverworld, ensureHeroSpriteLoaded } from '../engine/heroSprite';
+
+  function initHomeInfoHub() {
+    // 1. Render authentic Hero Male sprite portrait on Mayor Canvas
+    const canvas = document.getElementById('mayor-hero-canvas') as HTMLCanvasElement | null;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const paintPortrait = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          // Sky & meadow pixel backdrop
+          ctx.fillStyle = '#60a5fa';
+          ctx.fillRect(0, 0, 48, 18);
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillRect(0, 18, 48, 14);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(6, 7, 10, 3);
+          ctx.fillRect(32, 11, 11, 3);
+          ctx.fillStyle = '#4ade80';
+          ctx.fillRect(0, 32, 48, 16);
+          ctx.fillStyle = '#16a34a';
+          ctx.fillRect(0, 42, 48, 6);
+          // Ground shadow under Hero
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+          ctx.beginPath();
+          ctx.ellipse(24, 39, 10, 3.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Real Hero Male sprite centered cleanly (destX=4..44, destY=4..44 on 48x48)
+          ctx.imageSmoothingEnabled = false;
+          drawHeroOverworld(ctx, 'down', 0, 14, 22, 1.25);
+        };
+        paintPortrait();
+        ensureHeroSpriteLoaded(paintPortrait);
+      }
+    }
+
+    // 2. Sync live RPG Adventure Snapshot with gameStore
+    const badgesEl = document.getElementById('home-stat-badges');
+    const partyEl = document.getElementById('home-stat-party');
+    const spireEl = document.getElementById('home-stat-spire');
+    const dexEl = document.getElementById('home-stat-dex');
+    const renderStats = () => {
+      const s = gameStore.getState();
+      if (badgesEl) badgesEl.textContent = `${s.badges.length} / 8`;
+      if (partyEl) partyEl.textContent = `${s.party.length} / 6`;
+      if (spireEl) spireEl.textContent = `${s.towerFloorCleared} / 5F`;
+      if (dexEl) dexEl.textContent = `${s.caught.length} / 12`;
+    };
+    renderStats();
+    gameStore.subscribe(renderStats);
+
+    // 3. Categorized World Directory Filter Tabs
+    const tabs = document.querySelectorAll<HTMLButtonElement>('[data-dir-filter]');
+    const items = document.querySelectorAll<HTMLLIElement>('#home-dir-grid > li[data-dir-cat]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const filter = tab.getAttribute('data-dir-filter') || 'all';
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        items.forEach((li) => {
+          const cat = li.getAttribute('data-dir-cat');
+          li.hidden = filter !== 'all' && cat !== filter;
+        });
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initHomeInfoHub);
+  document.addEventListener('astro:page-load', initHomeInfoHub);
+</script>

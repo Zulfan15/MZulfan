@@ -41,7 +41,7 @@
   }
   .town-labels .town-label {
     pointer-events: auto;
-    font-family: var(--font-pixel, monospace);
+    font-family: var(--font-sans, system-ui, sans-serif);
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
@@ -51,17 +51,20 @@
     cursor: pointer;
     min-height: 22px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 0 var(--color-ink, #1c1726), 0 4px 10px rgba(0, 0, 0, 0.16);
-    background: rgba(255, 253, 248, 0.94);
+    background: rgba(255, 253, 248, 0.96);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-radius: 9999px;
-    padding: 2.5px 8px;
-    font-size: .68rem;
+    padding: 3px 8px;
+    font-size: .72rem;
     font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0.02em;
+    line-height: 1.15;
+    letter-spacing: 0.015em;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
     position: absolute;
-    transform: translate(-50%, -100%);
+    transform-origin: 50% 100%;
+    transform: translate(-50%, -100%) scale(var(--label-scale, 1));
     will-change: left, top, transform;
     transition: background-color .15s, transform .12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow .15s, border-color .15s;
     user-select: none;
@@ -85,9 +88,9 @@
   .town-labels .town-label[aria-current] {
     background: #ffffff;
     border-color: #b45309;
-    transform: translate(-50%, -108%) scale(1.05);
+    transform: translate(-50%, -108%) scale(calc(var(--label-scale, 1) * 1.06));
     box-shadow: inset 0 1px 0 #fef08a, 0 3px 0 #b45309, 0 8px 18px rgba(180, 83, 9, 0.28);
-    z-index: 35;
+    z-index: 35 !important;
   }
   .town-labels .town-label:hover::after,
   .town-labels .town-label[aria-current]::after {
@@ -100,6 +103,24 @@
   }
   .town-labels .town-label__text {
     line-height: 1;
+  }
+  /* Adaptive Zoom-Out Tier Hierarchy (Mid & Full-Map Overview) */
+  .town-labels[data-zoom-tier="mid"] .town-label {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1.5px 0 var(--color-ink, #1c1726), 0 3px 8px rgba(0, 0, 0, 0.14);
+  }
+  .town-labels[data-zoom-tier="overview"] .town-label {
+    min-height: 19px;
+    padding: 2px 6.5px;
+    gap: 3px;
+    border-width: 1px;
+    opacity: 0.94;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 1px 0 var(--color-ink, #1c1726), 0 2px 6px rgba(0, 0, 0, 0.14);
+  }
+  .town-labels[data-zoom-tier="overview"] .town-label::after {
+    bottom: -3px;
+    border-left-width: 2.5px;
+    border-right-width: 2.5px;
+    border-top-width: 3px;
   }
 
   /* Specific Badge Types */
@@ -348,6 +369,22 @@
     border-color: #fbbf24;
     box-shadow: inset 0 1px 0 #fde68a, 0 3px 0 #b45309, 0 0 18px rgba(0, 240, 255, 0.72);
   }
+  /* Bright sunlit Pokémon-harmony styling for the Town overworld Digi-Sanctuary gate badge */
+  .town-labels .town-label--portal[data-id="digi-gate"] {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 58%, #fef9c3 100%);
+    color: #0c4a6e;
+    border-color: #0284c7;
+    box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #0369a1, 0 4px 12px rgba(14, 165, 233, 0.34);
+  }
+  .town-labels .town-label--portal[data-id="digi-gate"]::after {
+    border-top-color: #0284c7;
+  }
+  .town-labels .town-label--portal[data-id="digi-gate"]:hover {
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 55%, #fbbf24 100%);
+    color: #ffffff;
+    border-color: #d97706;
+    box-shadow: inset 0 1px 0 #fef9c3, 0 3px 0 #b45309, 0 6px 16px rgba(14, 165, 233, 0.45);
+  }
   .town-labels .town-label--board,
   .town-labels .town-label--signpost,
   .town-labels .town-label--mailbox,
@@ -368,7 +405,7 @@
     right: 12px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 8px;
     pointer-events: none;
     z-index: 25;
@@ -412,11 +449,11 @@
     box-shadow: 0 1px 0 var(--color-ink, #1c1726);
   }
 
-  /* Floating Minimized Restore Pill */
+  /* Floating Minimized Restore Pill (Right-aligned where Menu lives) */
   .town-hud-restore-pill {
     position: absolute;
     top: 12px;
-    left: 12px;
+    right: 12px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -494,7 +531,7 @@
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
   }
   .town-hud-badge {
-    font-size: 0.62rem;
+    font-size: 0.68rem;
     background: var(--color-sun, #f8d030);
     color: var(--color-ink, #1c1726);
     border: 1px solid var(--color-ink, #1c1726);
@@ -757,8 +794,8 @@
   }
   @container town (max-width: 440px) {
     .town-hud-pill {
-      padding: 3px 6px;
-      font-size: 0.62rem;
+      padding: 3px 7px;
+      font-size: 0.7rem;
       gap: 4px;
     }
     .town-hud-badge {
@@ -767,8 +804,8 @@
   }
   @media (max-width: 440px) {
     .town-hud-pill {
-      padding: 3px 6px;
-      font-size: 0.62rem;
+      padding: 3px 7px;
+      font-size: 0.7rem;
       gap: 4px;
     }
     .town-hud-badge {
@@ -796,7 +833,7 @@
       display: none;
     }
     .town-hud-title {
-      font-size: 0.68rem;
+      font-size: 0.72rem;
     }
   }
 
@@ -810,14 +847,15 @@
     gap: 7px;
     padding: 5px 10px;
     border-radius: 7px;
-    background: rgba(28, 23, 38, 0.85);
+    background: rgba(28, 23, 38, 0.88);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     color: #fcfbf7;
-    font-family: var(--font-pixel, monospace);
-    font-size: 0.68rem;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    font-size: 0.74rem;
+    font-weight: 600;
     z-index: 20;
     pointer-events: none;
     user-select: none;
@@ -826,14 +864,16 @@
     background: rgba(255, 255, 255, 0.22);
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 3px;
-    padding: 1px 4px;
-    font-size: 0.65rem;
+    padding: 1px 5px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.7rem;
+    font-weight: 700;
     color: #ffffff;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
   }
   .town-legend-sep {
-    color: rgba(255, 255, 255, 0.4);
-    font-size: 0.6rem;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.7rem;
   }
 
   /* ───────────────────────── Floating Zoom Level Indicator Pill ───────────────────────── */
@@ -1258,31 +1298,17 @@
     @apply flex-1 overflow-y-auto px-3 sm:px-6 py-4;
     background: transparent;
   }
-  html:not([data-place="home"]):not(:has(.mcp)):not([data-place="dev"]):not([data-place="arcade"]):not([data-place^="dark-"]) .panel__body {
+  html:not([data-place="home"]):not(:has(.mcp)):not([data-place^="dark-"]) .panel__body {
     background: #fcf8ef;
   }
   html[data-place^="dark-"] .panel__body {
     background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.08), transparent 45%), #090910 !important;
     color: #e2e8f0 !important;
   }
-  html[data-place="home"] .panel__body,
   html:has(.mcp--shop) .panel__body {
     background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), #1d1414 !important;
     color: var(--mcp-text, #f6e7c8);
   }
-  html[data-place="arcade"] .panel__body {
-    background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), #0d0a1a !important;
-    color: #f8fafc !important;
-  }
-  html[data-place="dev"] .panel__body {
-    @apply text-mc-text;
-    background-color: var(--color-mc-bg);
-    background-image:
-      linear-gradient(var(--color-mc-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-mc-line) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
 }
 
 /* ─── 🔬 X-Ray Collision & Obstacle Inspector HUD & Banner ─── */
@@ -1722,7 +1748,8 @@
   padding: 5px 8px;
   background: rgba(30, 41, 59, 0.85);
   border-bottom: 1px solid rgba(56, 189, 248, 0.3);
-  font-size: 0.58rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.68rem;
   font-weight: 700;
   color: #38bdf8;
   letter-spacing: 0.5px;
@@ -1774,17 +1801,204 @@
   }
 }
 
+/* ───────────────────────── Poké Ride Compact Draggable HUD (Cream-Paper Pixel Theme) ───────────────────────── */
+.town-pokeride-hud {
+  position: absolute;
+  top: 12px;
+  right: 102px; /* Cleanly docked beside top-right ☰ Menu, leaving top-left 100% clear for Area Banner */
+  z-index: 18; /* Safely below .town-bubble (z-index: 20) & .town-hud-bar dropdowns */
+  max-width: calc(100% - 116px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 6px;
+  border-radius: 9999px;
+  background: rgba(255, 252, 245, 0.96);
+  border: 2px solid var(--color-ink, #1c1726);
+  box-shadow: 0 3px 0 var(--color-ink, #1c1726), 0 6px 16px rgba(28, 23, 38, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--color-ink, #1c1726);
+  user-select: none;
+  touch-action: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.town-pokeride-hud.is-dragging {
+  transition: none !important;
+  cursor: grabbing;
+  background: #ffffff;
+  box-shadow: 0 5px 0 var(--color-ink, #1c1726), 0 12px 24px rgba(28, 23, 38, 0.24);
+}
+
+.pokeride-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 22px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 0;
+  color: #7c728d;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: -1px;
+  cursor: grab;
+  padding: 0;
+  flex-shrink: 0;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.pokeride-drag-handle:hover {
+  color: var(--color-ink, #1c1726);
+  background: #efe7d6;
+}
+
+.town-pokeride-hud.is-dragging .pokeride-drag-handle {
+  cursor: grabbing;
+  color: var(--color-ink, #1c1726);
+  background: #fef08a;
+}
+
+.pokeride-hud-name {
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--color-ink, #1c1726);
+  white-space: nowrap;
+}
+
+.pokeride-hud-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1.5px solid var(--color-ink, #1c1726);
+  box-shadow: 0 1.5px 0 var(--color-ink, #1c1726);
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  background: var(--color-sun, #f8d030);
+  color: var(--color-ink, #1c1726);
+}
+
+.pokeride-hud-badge--sky {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.pokeride-hud-badge--surf {
+  background: #cffafe;
+  color: #155e75;
+}
+
+.pokeride-hud-badge--charge {
+  background: var(--color-sun, #f8d030);
+  color: var(--color-ink, #1c1726);
+}
+
+.pokeride-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-ink, #1c1726);
+  box-shadow: 0 2px 0 var(--color-ink, #1c1726);
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.14s ease;
+}
+
+.pokeride-hud-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--color-ink, #1c1726);
+}
+
+.pokeride-hud-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--color-ink, #1c1726);
+}
+
+.pokeride-hud-btn--skill {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+
+.pokeride-hud-btn--skill:hover {
+  background: #bae6fd;
+}
+
+.pokeride-hud-btn--dismount {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.pokeride-hud-btn--dismount:hover {
+  background: #fecaca;
+}
+
+.pokeride-hud-toggle {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #f5efe0;
+  color: var(--color-ink, #1c1726);
+  border: 1.5px solid var(--color-ink, #1c1726);
+  box-shadow: 0 1.5px 0 var(--color-ink, #1c1726);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, background 0.14s ease;
+}
+
+.pokeride-hud-toggle:hover {
+  background: #fef08a;
+}
+
+.pokeride-hud-toggle:active {
+  transform: translateY(1px);
+  box-shadow: 0 0.5px 0 var(--color-ink, #1c1726);
+}
+
+/* Auto-Yield softly when a Pokémon RPG dialogue box is open */
+.town[data-bubble-open="true"] #town-pokeride-hud {
+  opacity: 0.45;
+  transform: scale(0.95);
+}
+
+.town[data-bubble-open="true"] #town-pokeride-hud:hover,
+.town[data-bubble-open="true"] #town-pokeride-hud.is-dragging {
+  opacity: 1;
+  transform: scale(1);
+}
+
 /* Poké Ride Floating HUD Minimized State */
 #town-pokeride-hud.is-minimized {
-  gap: 0.35rem;
-  padding: 0.3rem 0.6rem;
+  gap: 5px;
+  padding: 4px 7px 4px 5px;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.22);
+  box-shadow: 0 2.5px 0 var(--color-ink, #1c1726), 0 5px 12px rgba(28, 23, 38, 0.14);
 }
 
 #town-pokeride-hud.is-minimized:hover {
-  background: rgba(15, 23, 42, 0.98);
-  border-color: rgba(245, 158, 11, 0.75);
+  background: #ffffff;
+  transform: translateY(-1px);
 }
 
 #town-pokeride-hud.is-minimized #pokeride-hud-details,
@@ -1792,13 +2006,281 @@
   display: none !important;
 }
 
+@container town (max-width: 640px) {
+  .town-pokeride-hud .pokeride-btn-word {
+    display: none;
+  }
+}
+
+@container town (max-width: 560px) {
+  .town-pokeride-hud {
+    right: 92px;
+    max-width: calc(100% - 104px);
+    gap: 4px;
+    padding: 4px 6px 4px 4px;
+  }
+  .pokeride-hud-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .town-pokeride-hud {
+    top: 8px;
+    right: 60px;
+    max-width: calc(100% - 72px);
+    gap: 4px;
+    padding: 4px 6px 4px 4px;
+  }
+  .pokeride-hud-badge {
+    display: none;
+  }
+}
+
 /* PokéSnap Studio Clean Canvas Framing */
 .town[data-pokesnap="true"] .town-hud-bar,
 .town[data-pokesnap="true"] .town-desktop-legend,
 .town[data-pokesnap="true"] .town-mobile-controls,
 .town[data-pokesnap="true"] .town-zoom-indicator,
-.town[data-pokesnap="true"] #town-pokeride-hud {
+.town[data-pokesnap="true"] #town-pokeride-hud,
+.town[data-pokesnap="true"] .town-area-banner {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* ───────────────────────── Pokémon Gen 4/5 Sliding Area Banner ───────────────────────── */
+.town-area-banner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 252, 244, 0.97), rgba(244, 238, 222, 0.96));
+  border: 2.5px solid #1c1726;
+  box-shadow: 0 4px 0 #1c1726, 0 10px 24px rgba(15, 23, 42, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform: translateY(-20px) scale(0.96);
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  max-width: min(320px, calc(100% - 28px));
+}
+@container town (max-width: 720px) {
+  .town-area-banner {
+    top: 56px;
+    left: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .town-area-banner {
+    top: 52px;
+    left: 8px;
+  }
+}
+.town-area-banner.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.town-area-banner__accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 6px;
+  background: #10b981;
+}
+.town-area-banner__icon {
+  font-size: 1.3rem;
+  line-height: 1;
+  margin-left: 4px;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.15));
+}
+.town-area-banner__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.town-area-banner__name {
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #1c1726;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+.town-area-banner__sub {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  color: #475569;
+  line-height: 1.2;
+}
+
+/* ───────────────────────── Classic Pokémon Battle Wipe Overlay ───────────────────────── */
+.battle-wipe-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.battle-wipe-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+.battle-wipe-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+}
+.battle-wipe-overlay.is-active .battle-wipe-flash {
+  animation: pokemonBattleFlash 0.32s ease-out forwards;
+}
+.battle-wipe-bars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+}
+.battle-wipe-bars span {
+  display: block;
+  background: #0b0d17;
+  transform: scaleX(0);
+}
+.battle-wipe-bars span:nth-child(odd) {
+  transform-origin: left center;
+}
+.battle-wipe-bars span:nth-child(even) {
+  transform-origin: right center;
+}
+.battle-wipe-overlay.is-active .battle-wipe-bars span {
+  animation: pokemonVenetianWipe 0.42s 0.14s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+@keyframes pokemonBattleFlash {
+  0% { opacity: 0; }
+  25% { opacity: 0.92; }
+  50% { opacity: 0.12; }
+  75% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+@keyframes pokemonVenetianWipe {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+/* ───────────────────────── Upgraded Pokémon RPG Bottom Dialogue Box ───────────────────────── */
+.town-bubble {
+  width: min(640px, calc(100% - 28px));
+  background: linear-gradient(180deg, #fffdf7 0%, #f5efe0 100%);
+  border: 3px solid #1c1726;
+  outline: 2px solid #ffffff;
+  outline-offset: -5px;
+  box-shadow: 0 5px 0 #1c1726, 0 12px 28px rgba(15, 23, 42, 0.36);
+  border-radius: 14px;
+  padding: 1.05rem 2.75rem 0.9rem 1.15rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+.town-bubble__speaker {
+  position: absolute;
+  top: -14px;
+  left: 16px;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: #1c1726;
+  color: #fde047 !important;
+  border: 2px solid #fffdf7;
+  box-shadow: 0 2px 0 rgba(28, 23, 38, 0.45);
+  font-size: 0.74rem !important;
+  letter-spacing: 0.04em;
+}
+.town-bubble__body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 2.3rem;
+}
+.town-bubble__text {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.48;
+  color: #1e293b !important;
+}
+.town-bubble__next {
+  color: #ef4444;
+  font-size: 0.78rem;
+  line-height: 1;
+  opacity: 0;
+  flex-shrink: 0;
+}
+.town-bubble__next.is-ready {
+  opacity: 1;
+  animation: pokeDialogBounce 0.7s infinite ease-in-out;
+}
+@keyframes pokeDialogBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+.town-bubble__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+  padding-top: 0.45rem;
+  border-top: 1.5px dashed rgba(28, 23, 38, 0.16);
+}
+.town-bubble .town-bubble__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1.5px solid #1c1726;
+  background: #ffffff;
+  color: #1c1726;
+  text-decoration: none;
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 2px 0 #1c1726;
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+.town-bubble .town-bubble__action .town-bubble__cursor {
+  opacity: 0;
+  color: #ef4444;
+  font-size: 0.65rem;
+}
+.town-bubble .town-bubble__action.is-selected,
+.town-bubble .town-bubble__action:hover {
+  background: #fef08a;
+  transform: translateY(-1px);
+}
+.town-bubble .town-bubble__action.is-selected .town-bubble__cursor,
+.town-bubble .town-bubble__action:hover .town-bubble__cursor {
+  opacity: 1;
+}
+.town-bubble .town-bubble__hint {
+  top: auto;
+  bottom: calc(100% + 12px);
+  right: 12px;
+  left: auto;
+  transform: none;
+  font-size: 0.65rem;
+}
+
 

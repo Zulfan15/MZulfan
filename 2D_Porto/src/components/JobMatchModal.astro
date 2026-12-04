@@ -55,7 +55,7 @@ const profileSummaryPayload = {
             AI Recruiter Co-Pilot · Job-Fit Analyzer
           </h2>
           <p class="font-sans text-[11px] text-slate-300 m-0">
-            Analisis kecocokan kebutuhan role/JD Anda dengan data terverifikasi <code class="text-emerald-300">profile.yaml</code> Zulfan
+            Analyze role/JD compatibility against Zulfan's verified <code class="text-emerald-300">profile.yaml</code>
           </p>
         </div>
       </div>
@@ -63,7 +63,7 @@ const profileSummaryPayload = {
         id="jobfit-close-btn"
         type="button"
         class="w-8 h-8 rounded-lg border-2 border-slate-500 bg-slate-800 hover:bg-rose-600 hover:border-rose-400 text-white font-bold text-sm cursor-pointer transition-colors"
-        aria-label="Tutup Job-Fit Analyzer"
+        aria-label="Close Job-Fit Analyzer"
       >
         ✕
       </button>
@@ -74,9 +74,9 @@ const profileSummaryPayload = {
       <!-- Role Presets -->
       <div class="space-y-1.5">
         <span class="font-pixel text-[10px] uppercase tracking-wider text-[#4a4160] font-bold block">
-          1. Pilih Preset Role atau Tempel Job Description (JD)
+          1. Select a Role Preset or Paste a Job Description (JD)
         </span>
-        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Preset Role Engineering">
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Engineering Role Presets">
           <button type="button" class="jobfit-preset-btn px-2.5 py-1.5 rounded-lg border-2 border-[#1c1726] bg-white hover:bg-amber-100 font-pixel text-[10px] font-bold cursor-pointer transition-all" data-preset="ai-cv">
             🤖 AI / Computer Vision
           </button>
@@ -98,7 +98,7 @@ const profileSummaryPayload = {
           id="jobfit-jd-input"
           rows="3"
           class="w-full rounded-xl border-2 border-[#1c1726] bg-white px-3 py-2 font-sans text-xs sm:text-[13px] text-[#1c1726] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          placeholder="Tempel teks Job Description atau kata kunci teknologi (contoh: Python, PyTorch, YOLOv11, TensorRT, Laravel, PostgreSQL, Docker, Kubernetes, ESP32)..."
+          placeholder="Paste Job Description text or tech keywords (e.g. Python, PyTorch, YOLOv11, TensorRT, Laravel, PostgreSQL, Docker, Kubernetes, ESP32)..."
         ></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <button
@@ -106,10 +106,10 @@ const profileSummaryPayload = {
             type="button"
             class="px-3.5 py-1.5 rounded-xl border-2 border-[#1c1726] bg-emerald-500 hover:bg-emerald-600 text-white font-pixel text-xs font-bold shadow-[0_2px_0_0_#1c1726] active:translate-y-0.5 cursor-pointer transition-all"
           >
-            🔍 Analisis Kecocokan
+            🔍 Analyze Match
           </button>
           <span class="font-mono text-[10px] text-slate-500">
-            100% Client-Side Scoring · Sumber: profile.yaml ({missions.length} Misi, {skills.length} Tech)
+            100% Client-Side Scoring · Source: profile.yaml ({missions.length} Missions, {skills.length} Tech)
           </span>
         </div>
       </div>
@@ -157,7 +157,7 @@ const profileSummaryPayload = {
         <!-- Top 3 Relevant Missions -->
         <div class="space-y-2">
           <h3 class="font-pixel text-xs font-bold text-[#1c1726] m-0 flex items-center gap-1.5">
-            <span>🚀</span> Top 3 Bukti Proyek &amp; Pengalaman Paling Relevan
+            <span>🚀</span> Top 3 Most Relevant Projects &amp; Experience
           </h3>
           <div id="jobfit-top-missions" class="grid grid-cols-1 gap-2.5"></div>
         </div>
@@ -169,14 +169,14 @@ const profileSummaryPayload = {
             type="button"
             class="px-3 py-2 rounded-xl border-2 border-[#1c1726] bg-amber-300 hover:bg-amber-400 text-[#1c1726] font-pixel text-[11px] font-bold shadow-[0_2px_0_0_#1c1726] cursor-pointer transition-all"
           >
-            📋 Salin Executive Brief (Markdown)
+            📋 Copy Executive Brief (Markdown)
           </button>
           <button
             id="jobfit-start-tour-btn"
             type="button"
             class="px-3 py-2 rounded-xl border-2 border-[#1c1726] bg-sky-500 hover:bg-sky-600 text-white font-pixel text-[11px] font-bold shadow-[0_2px_0_0_#1c1726] cursor-pointer transition-all"
           >
-            🎬 Tur Otomatis 2D (60 Detik)
+            🎬 2D Auto-Tour (60 Seconds)
           </button>
           <a
             href={profile.person.cv}
@@ -184,7 +184,7 @@ const profileSummaryPayload = {
             rel="noopener noreferrer"
             class="px-3 py-2 rounded-xl border-2 border-[#1c1726] bg-white hover:bg-slate-100 text-[#1c1726] font-pixel text-[11px] font-bold shadow-[0_2px_0_0_#1c1726] no-underline transition-all"
           >
-            📄 Unduh CV (PDF)
+            📄 Download CV (PDF)
           </a>
         </div>
       </div>
@@ -392,8 +392,8 @@ const profileSummaryPayload = {
       if (summaryTextEl) {
         summaryTextEl.textContent =
           matchedSkills.length > 0
-            ? `Ditemukan ${matchedSkills.length} kecocokan skill langsung dari profil Zulfan (${dataset.person.education}). Kekuatan utama terbukti pada ${top3[0].mission.title}.`
-            : `Profil Zulfan memiliki fondasi kuat di AI/CV, Full-Stack Laravel/TypeScript, dan IoT. Coba masukkan kata kunci stack teknis untuk pencocokan lebih spesifik.`;
+            ? `Found ${matchedSkills.length} direct skill match(es) from Zulfan's verified profile (${dataset.person.education}). Top proof of impact: ${top3[0].mission.title}.`
+            : `Zulfan has strong foundations across AI/CV, Full-Stack Laravel/TypeScript, and IoT. Enter specific stack keywords for a closer match.`;
       }
 
       if (matchedChipsEl) {
@@ -433,7 +433,7 @@ const profileSummaryPayload = {
           const link = document.createElement('a');
           link.href = mission.route;
           link.className = 'shrink-0 px-2 py-1 rounded-lg border border-[#1c1726] bg-amber-100 hover:bg-amber-200 font-pixel text-[9px] font-bold text-[#1c1726] no-underline';
-          link.textContent = `Buka ${mission.route} →`;
+          link.textContent = `Open ${mission.route} →`;
 
           header.appendChild(titleWrap);
           header.appendChild(link);
@@ -511,7 +511,7 @@ const profileSummaryPayload = {
         sfx.catchSuccess();
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: '📋 Executive Brief Markdown berhasil disalin ke clipboard!',
+            detail: '📋 Executive Brief Markdown copied to clipboard!',
           })
         );
       });

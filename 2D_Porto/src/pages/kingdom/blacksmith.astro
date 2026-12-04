@@ -54,8 +54,8 @@ const forgeWeapons = [
             ⚒️ Dragonflame Blacksmith &amp; Tech Armory
           </h1>
           <p class="max-w-2xl text-sm leading-relaxed text-[#44403c]">
-            Tempa baja rekayasa bersama pandai besi <strong class="text-[#b45309]">Archaludon</strong>, <strong class="text-[#3f6212]">Tyranitar</strong>, dan
-            <strong class="text-[#c2410c]">Cannondramon</strong>. Hentikan ayunan palu tepat di zona emas 3× untuk menambang <strong class="text-[#9a3412]">Crest of Steel</strong>!
+            Forge engineered steel alongside master smiths <strong class="text-[#b45309]">Archaludon</strong>, <strong class="text-[#3f6212]">Tyranitar</strong>, and
+            <strong class="text-[#c2410c]">Cannondramon</strong>. Stop the hammer inside the gold zone 3× to mint the <strong class="text-[#9a3412]">Crest of Steel</strong>!
           </p>
         </div>
 
@@ -185,7 +185,7 @@ const forgeWeapons = [
             🔨 Temper the Valyrian Blade (3 Golden Strikes)
           </h2>
           <p class="mt-1 text-xs text-[#44403c]">
-            Pilih blueprint senjata lalu tekan <strong class="text-[#b45309]">Strike Anvil</strong> tepat saat jarum bergerak melewati pita emas tengah (<strong>38% – 62%</strong>).
+            Choose a weapon blueprint and click <strong class="text-[#b45309]">Strike Anvil</strong> right as the needle passes across the center gold band (<strong>38% – 62%</strong>).
           </p>
         </div>
 
@@ -247,7 +247,7 @@ const forgeWeapons = [
           🔨 Strike Anvil! [Space]
         </button>
         <span id="bs-strike-feedback" class="font-mono text-xs font-bold text-[#78350f]">
-          Menunggu 3 pukulan tepat sasaran di zona emas...
+          Awaiting 3 dead-on strikes in the gold sweet spot...
         </span>
       </div>
     </section>
@@ -316,7 +316,7 @@ const forgeWeapons = [
           <div class="font-mono text-[10px] font-bold uppercase text-[#0284c7]">RELIC I · QUENCH STEAM BOOST</div>
           <h3 class="mt-0.5 font-display text-base font-black text-[#1e293b]">⚡ Forge Overclock (+50% Speed)</h3>
           <p class="mt-2 text-xs text-[#44403c]">
-            Celupkan baja panas ke bak pendingin untuk memicu dorongan uap +50% kecepatan lari selama 25 detik.
+            Quench hot steel in the cooling bath to unleash a +50% steam speed surge for 25 seconds.
           </p>
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <button id="bs-speed-btn" type="button" class="cursor-pointer rounded-xl border-2 border-[#0284c7] bg-[#0284c7] px-4 py-2 font-mono text-xs font-black text-white shadow-[0_3px_0_#075985]">
@@ -330,7 +330,7 @@ const forgeWeapons = [
           <div class="font-mono text-[10px] font-bold uppercase text-[#b45309]">RELIC II · FORGED BLADE CERTIFICATE</div>
           <h3 class="mt-0.5 font-display text-base font-black text-[#1e293b]">🗡️ Masterwork Alloy Ledger</h3>
           <div id="bs-locked-box" class="mt-2 rounded-lg border border-[#b91c1c]/30 bg-[#fef2f2] p-3 text-xs text-[#991b1b]">
-            Terkunci. Raih 3 pukulan zona emas di <strong>Anvil Hammer Timing</strong> untuk menambang Crest of Steel.
+            Locked. Land 3 golden-zone strikes in <strong>Anvil Hammer Timing</strong> to mint the Crest of Steel.
           </div>
           <div id="bs-unlocked-box" class="mt-2 hidden rounded-lg border border-[#15803d]/40 bg-[#f0fdf4] p-3 text-xs text-[#14532d]">
             <div class="font-mono text-[10px] font-bold uppercase text-[#15803d]">✅ CREST OF STEEL MINTED!</div>
@@ -499,7 +499,7 @@ const forgeWeapons = [
 
     function performStrike() {
       if (strikes >= 3) {
-        if (feedbackEl) feedbackEl.textContent = '✅ Pedang sudah selesai ditempa! Klik Reheat Ingot untuk mencoba lagi.';
+        if (feedbackEl) feedbackEl.textContent = '✅ Blade already finished forging! Click Reheat Ingot to try again.';
         return;
       }
       const inGold = needlePct >= 38 && needlePct <= 62;
@@ -514,15 +514,15 @@ const forgeWeapons = [
           const optText = sel?.options[sel.selectedIndex]?.text || 'Valyrian Blade';
           const summaryP = document.getElementById('bs-forged-blade-summary');
           if (summaryP) summaryP.textContent = `Tempered "${optText}" sealed with Master Smith Archaludon!`;
-          if (feedbackEl) feedbackEl.textContent = `🔥 SEMPURNA! ${optText} berhasil ditempa — Crest of Steel diraih!`;
+          if (feedbackEl) feedbackEl.textContent = `🔥 PERFECT! ${optText} forged — Crest of Steel claimed!`;
           emitBsWave('CREST OF STEEL CLAIMED!', '#4ade80');
         } else if (feedbackEl) {
-          feedbackEl.textContent = `⚒️ Tepat di zona emas (${Math.round(needlePct)}%)! Butuh ${3 - strikes} pukulan lagi.`;
+          feedbackEl.textContent = `⚒️ Clean hit in the gold zone (${Math.round(needlePct)}%)! ${3 - strikes} more strike${3 - strikes === 1 ? '' : 's'} needed.`;
         }
       } else {
         playAnvilTone(146.83, 0.18, 'sawtooth', 0.08);
         emitBsWave('OFF TARGET!', '#ef4444');
-        if (feedbackEl) feedbackEl.textContent = `💨 Meleset (${Math.round(needlePct)}%) — targetkan di antara 38%–62%!`;
+        if (feedbackEl) feedbackEl.textContent = `💨 Missed (${Math.round(needlePct)}%) — aim between 38%–62%!`;
       }
       refreshCrests();
     }
@@ -530,7 +530,7 @@ const forgeWeapons = [
     document.getElementById('bs-strike-btn')?.addEventListener('click', performStrike);
     document.getElementById('bs-reset-forge')?.addEventListener('click', () => {
       strikes = 0;
-      if (feedbackEl) feedbackEl.textContent = '🔥 Ingot dipanaskan ulang — bidik 3 pukulan di zona emas!';
+      if (feedbackEl) feedbackEl.textContent = '🔥 Ingot reheated — land 3 strikes in the gold zone!';
       refreshCrests();
     });
 

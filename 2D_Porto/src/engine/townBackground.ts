@@ -2,7 +2,13 @@ import { Tile, type TownMap } from './types';
 import { TILE_SIZE, drawPikachu } from './sprites';
 export { drawPikachu };
 import { MAP_W, MAP_H, TOWN_OFFSET_X, DIGI_GATE_PORTAL } from './map';
-import { townConfig, type SpawnableTemplate, type TileTypeKey } from './townConfig';
+import {
+  getExplicitStairsDirFromTileKey,
+  isCliffStairsTileKey,
+  townConfig,
+  type SpawnableTemplate,
+  type TileTypeKey,
+} from './townConfig';
 import {
   renderCastleFlagstoneTile,
   renderDrawbridgeWoodTile,
@@ -17,18 +23,40 @@ import {
   renderCliffStairsTile,
   renderFlowerMeadowTile,
   renderLedgeTile,
+  renderNaturalDirtTrailTile,
+  renderOrganicTallGrassTile,
   renderPlazaRuinsTile,
   renderSandBeachTile,
   renderShallowWaterTile,
+  renderTerrainSmoothTransitions,
+  renderWaterbankRims,
   renderWaterfallChuteTile,
   renderWorldBiomeDecorations,
 } from './world/townBiomeRenderer';
+import { renderTownPocketLandmarksStatic } from './world/townPocketLandmarks';
 import {
   getPlateauGrassColor,
   getTownElevationAt,
   prepareTownCliffs,
   renderCliffCastShadows,
 } from './world/townCliffRenderer';
+import { getWestCoastWaterEdgeX } from './world/townGeography';
+import {
+  renderPokemonBattleCourt,
+  renderPokemonCafeKiosk,
+  renderPokemonCenterHQ,
+  renderPokemonDevManor,
+  renderPokemonGameCornerArcade,
+  renderPokemonMartShop,
+  renderPokemonNeighbourCottage,
+  renderPokemonObservatoryAnnex,
+  renderPokemonPlayerHomeManor,
+  renderPokemonPlazaFountain,
+  renderPokemonRangerTent,
+  renderPokemonResearchLab,
+  renderPokemonSeasideGazebo,
+  renderPokemonTechTower,
+} from './world/townPokemonBuildings';
 
 let activeTownMapRef: TownMap | null = null;
 
@@ -68,11 +96,17 @@ export function createTownBackgroundCanvas(map: TownMap): HTMLCanvasElement {
   // Custom painted tiles (Floor brush overrides painted by user in editor)
   renderCustomTileOverrides(ctx);
 
+  // 2a-0. 3D Recessed Earth/Stone Waterbank Rims along inland rivers, ponds & Mirror Lake
+  renderWaterbankRims(ctx, map);
+
   // 2a. 3D Cliff Cast Shadows & Fallen Rubble onto lower ground & roads
   renderCliffCastShadows(ctx, map);
 
   // 2b. 3D Beveled Stone Curbs & Organic Grass Fringe (Run AFTER custom tile overrides so zero ghost/cut curbs occur!)
   renderPathCurbsAndGrassFringe(ctx, map);
+
+  // 2c. Sub-tile Rounded Street Corners & 45° Diagonal Trail Fillets (eliminates 16x16 staircase jaggies!)
+  renderTerrainSmoothTransitions(ctx, map);
 
   // 3. BOUNDARY FOREST (Lush boundary canopy trees drawn on top of Tile.TREE border surfaces)
   renderLushBoundaryForest(ctx, map);
@@ -88,6 +122,9 @@ export function createTownBackgroundCanvas(map: TownMap): HTMLCanvasElement {
 
   // 7. DECORATIVE PROPS, BIOME TREES & ACCESSORIES
   renderPropsAndStreetware(ctx, map);
+
+  // 8. INTERACTIVE POCKET LANDMARKS (Yatai Stall, Alolan Surf Hut, Sakura Tea Pavilion, Apricorn Workshop, Poké-Balloon Pad, Twinleaf Wishing Well)
+  renderTownPocketLandmarksStatic(ctx);
 
   return canvas;
 }
@@ -110,24 +147,34 @@ function renderBaseTerrain(ctx: CanvasRenderingContext2D, map: TownMap) {
       switch (tile) {
         case Tile.GRASS:
         case Tile.FENCE: {
-          // Vibrant 2-tone Pokémon grass with subtle alpine elevation brightening on plateaus!
+          // Rich multi-layered HGSS meadow grass with clover cushions & dainty blossoms!
           const elev = getTownElevationAt(map, x, y);
           ctx.fillStyle = getPlateauGrassColor(elev, x, y);
           ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
-          // Subtle grass blade tufts
-          if ((x * 7 + y * 13) % 5 === 0) {
-            ctx.fillStyle = '#4f9432';
-            ctx.fillRect(px + 4, py + 5, 2, 3);
-            ctx.fillStyle = '#78c755';
-            ctx.fillRect(px + 6, py + 3, 1, 3);
+          const gh = Math.abs(x * 19 + y * 37);
+          if (gh % 4 === 0) {
+            ctx.fillStyle = '#4f9934';
+            ctx.fillRect(px + 3 + (gh % 6), py + 5 + ((gh >> 2) % 5), 2, 3);
+            ctx.fillStyle = '#84d65c';
+            ctx.fillRect(px + 5 + (gh % 6), py + 4 + ((gh >> 2) % 5), 1, 3);
+          } else if (gh % 7 === 0) {
+            // 3-leaf clover patch
+            const cx = px + 4 + (gh % 7);
+            const cy = py + 6 + (gh % 5);
+            ctx.fillStyle = '#488f2e';
+            ctx.fillRect(cx, cy + 1, 4, 2);
+            ctx.fillRect(cx + 1, cy, 2, 3);
+            ctx.fillStyle = '#7ed156';
+            ctx.fillRect(cx + 1, cy, 1, 1);
           }
-          // Organic wildflowers & clover dots
-          if ((x * 11 + y * 17) % 19 === 0) {
-            ctx.fillStyle = (x + y) % 3 === 0 ? '#ffea75' : (x + y) % 3 === 1 ? '#ff6b6b' : '#ffffff';
-            ctx.fillRect(px + 5, py + 8, 2, 2);
-            ctx.fillStyle = '#529b35';
-            ctx.fillRect(px + 4, py + 10, 1, 1);
+          if ((x * 11 + y * 17) % 13 === 0) {
+            const fc = (x + y) % 4;
+            ctx.fillStyle =
+              fc === 0 ? '#fef08a' : fc === 1 ? '#fda4af' : fc === 2 ? '#ffffff' : '#93c5fd';
+            ctx.fillRect(px + 5 + (gh % 5), py + 7 + (gh % 4), 2, 2);
+            ctx.fillStyle = '#4d9632';
+            ctx.fillRect(px + 5 + (gh % 5), py + 9 + (gh % 4), 1, 1);
           }
           break;
         }
@@ -151,33 +198,7 @@ function renderBaseTerrain(ctx: CanvasRenderingContext2D, map: TownMap) {
         }
 
         case Tile.TALL: {
-          // Authentic Pokémon Sinnoh/Unova swaying tall grass
-          ctx.fillStyle = '#458f2f';
-          ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-
-          // Deep blade shadows
-          ctx.fillStyle = '#2b651b';
-          ctx.fillRect(px + 1, py + 3, 3, 13);
-          ctx.fillRect(px + 6, py + 2, 3, 14);
-          ctx.fillRect(px + 11, py + 4, 3, 12);
-
-          // Vibrant midtone emerald blades
-          ctx.fillStyle = '#55a437';
-          ctx.fillRect(px + 2, py + 2, 2, 11);
-          ctx.fillRect(px + 7, py + 1, 2, 12);
-          ctx.fillRect(px + 12, py + 3, 2, 10);
-
-          // Golden-green sunlit blade tips
-          ctx.fillStyle = '#8ce458';
-          ctx.fillRect(px + 2, py + 1, 2, 2);
-          ctx.fillRect(px + 7, py, 2, 2);
-          ctx.fillRect(px + 12, py + 2, 2, 2);
-
-          // Subtle wild flower/clover speck
-          if ((x * 5 + y * 11) % 7 === 0) {
-            ctx.fillStyle = (x + y) % 2 === 0 ? '#ffea75' : '#ff6b6b';
-            ctx.fillRect(px + 4, py + 6, 2, 2);
-          }
+          renderOrganicTallGrassTile(ctx, map, px, py, x, y);
           break;
         }
 
@@ -197,13 +218,18 @@ function renderBaseTerrain(ctx: CanvasRenderingContext2D, map: TownMap) {
           break;
         }
 
+        case Tile.DIRT_PATH: {
+          renderNaturalDirtTrailTile(ctx, map, px, py, x, y);
+          break;
+        }
+
         case Tile.FLOWER: {
           renderFlowerMeadowTile(ctx, px, py, x, y);
           break;
         }
 
         case Tile.PLAZA: {
-          renderPlazaRuinsTile(ctx, px, py, x, y);
+          renderPlazaRuinsTile(ctx, px, py, x, y, map);
           break;
         }
 
@@ -250,8 +276,186 @@ function renderRoadsAndPlazas(ctx: CanvasRenderingContext2D, map: TownMap) {
     }
   }
 
-  // B. Specialized District Ground Surfaces (Note: BerryGardenGround renders in Step 5 beneath its foliage)
+  // B. Specialized District Ground Surfaces & Building Doorstep Stepping-Stone Mats
+  renderTownPriorityPlazas(ctx);
   renderContestStageGround(ctx);
+  renderBuildingDoorstepMats(ctx, map);
+}
+
+function renderTownPriorityPlazas(ctx: CanvasRenderingContext2D) {
+  ctx.save();
+  // 1. Solgaleo Radiant Sunburst Marble Belvedere (64..68, 20..23) centered beneath Solgaleo (66, 21)
+  const sbX = 64 * TILE_SIZE;
+  const sbY = 20 * TILE_SIZE;
+  const sbW = 5 * TILE_SIZE;
+  const sbH = 4 * TILE_SIZE;
+  ctx.fillStyle = '#9a7b4f';
+  ctx.fillRect(sbX, sbY, sbW, sbH);
+  ctx.fillStyle = '#f5efe2';
+  ctx.fillRect(sbX + 2, sbY + 2, sbW - 4, sbH - 4);
+  ctx.strokeStyle = '#eab308';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(sbX + 4, sbY + 4, sbW - 8, sbH - 8);
+
+  // 12-Ray Golden Sunsteel Medallion centered beneath Solgaleo (66.5, 22.0)
+  const sunX = sbX + sbW / 2;
+  const sunY = sbY + sbH / 2 + 2;
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+  ctx.fill();
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    ctx.strokeStyle = i % 2 === 0 ? '#f59e0b' : '#fde047';
+    ctx.lineWidth = i % 2 === 0 ? 2 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(sunX + Math.cos(a) * 9, sunY + Math.sin(a) * 9);
+    ctx.lineTo(sunX + Math.cos(a) * 20, sunY + Math.sin(a) * 20);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#b45309';
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ea580c';
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mossy rock-spring spout feeding Central Park Koi Lagoon at (41..42, 28) + Lagoon Lily Pads & Crimson Bridge Rails!
+  for (const rx of [40.8 * TILE_SIZE, 42.6 * TILE_SIZE]) {
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.arc(rx + 4, 28 * TILE_SIZE + 6, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#65a30d';
+    ctx.fillRect(rx + 2, 28 * TILE_SIZE + 2, 4, 2);
+  }
+  ctx.fillStyle = '#bae6fd';
+  ctx.fillRect(41.5 * TILE_SIZE - 4, 28 * TILE_SIZE, 8, 12);
+  // Park Koi Lagoon Lily Pads & Crimson Bridge Balustrades (39..42, 35)
+  for (const [lx, ly] of [
+    [41.2, 30.8],
+    [43.1, 32.2],
+    [38.3, 39.2],
+    [41.2, 40.5],
+  ]) {
+    ctx.fillStyle = '#15803d';
+    ctx.beginPath();
+    ctx.arc(lx * TILE_SIZE, ly * TILE_SIZE, 4.2, 0.3, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f472b6';
+    ctx.fillRect(lx * TILE_SIZE - 1, ly * TILE_SIZE - 2, 2.5, 2.5);
+  }
+  const brX = 39 * TILE_SIZE;
+  const brY = 35 * TILE_SIZE;
+  const brW = 4 * TILE_SIZE;
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(brX, brY, brW, 3);
+  ctx.fillRect(brX, brY + 13, brW, 3);
+  ctx.fillStyle = '#facc15';
+  for (const postX of [brX, brX + 21, brX + 42, brX + brW - 3]) {
+    ctx.fillRect(postX, brY - 1, 3, 4);
+    ctx.fillRect(postX, brY + 12, 3, 4);
+  }
+
+  // 2. Wishing-Bell Floral Rotunda Mosaic (29..35, 51..56 around Fountain center 32, 54)
+  const fountain = townConfig.getBuilding('fountain');
+  if (!fountain || !fountain.hidden) {
+    const fcx = ((fountain ? fountain.x : 30) + 2) * TILE_SIZE;
+    const fcy = ((fountain ? fountain.y : 52) + 2) * TILE_SIZE;
+    // Outer Circular Rose-Travertine & Gold Compass Rotunda Pavement (eliminates raw boxy grey square!)
+    ctx.fillStyle = '#854d0e';
+    ctx.beginPath();
+    ctx.arc(fcx, fcy, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f5ebe0';
+    ctx.beginPath();
+    ctx.arc(fcx, fcy, 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(fcx, fcy, 40, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#fce7f3';
+    ctx.beginPath();
+    ctx.arc(fcx, fcy, 36, 0, Math.PI * 2);
+    ctx.fill();
+    // 8 Radial Rose-Gold Mosaic Petals around the Fountain Basin
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4;
+      const px = fcx + Math.cos(ang) * 37;
+      const py = fcy + Math.sin(ang) * 37;
+      ctx.fillStyle = i % 2 === 0 ? '#f43f5e' : '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(px, py, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Starlight Floral Promenade Runner linking East to Celestial Sundial Bridge (35..37, 53)
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(35 * TILE_SIZE - 4, 53 * TILE_SIZE + 2, 3 * TILE_SIZE + 4, 12);
+    ctx.fillStyle = '#fdf2f8';
+    ctx.fillRect(35 * TILE_SIZE - 4, 53 * TILE_SIZE + 4, 3 * TILE_SIZE + 4, 8);
+  }
+
+  // 3. Castelia Café Barista Terracotta & Honey-Cedar Sidewalk Terrace (52..59, 28..32)
+  const kiosk = townConfig.getBuilding('kiosk');
+  if (!kiosk || !kiosk.hidden) {
+    const tx0 = 52 * TILE_SIZE + 2;
+    const ty0 = 28 * TILE_SIZE + 6;
+    const tw = 8 * TILE_SIZE - 4;
+    const th = 4.6 * TILE_SIZE;
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(tx0, ty0, tw, th);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(tx0 + 1, ty0 + 1, tw - 2, th - 2);
+    for (let ry = 0; ry < Math.floor(th - 6); ry += 8) {
+      for (let rx = 0; rx < Math.floor(tw - 6); rx += 8) {
+        ctx.fillStyle = ((rx + ry) / 8) % 2 === 0 ? '#fff7ed' : '#fed7aa';
+        ctx.fillRect(tx0 + 3 + rx, ty0 + 3 + ry, 8, 8);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function renderBuildingDoorstepMats(ctx: CanvasRenderingContext2D, map: TownMap) {
+  // Grounds every Town Core building with warm carved flagstones & floral planters at its doorway!
+  const doorIds = ['lab', 'annex', 'office', 'arcade', 'reception', 'villa', 'home', 'shop'];
+  const isStairsTile = (tx: number, ty: number) => {
+    if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return false;
+    const ov = townConfig.getTileOverride(tx, ty);
+    if (ov) return isCliffStairsTileKey(ov);
+    return map.ground[ty * map.w + tx] === Tile.CLIFF_STAIRS;
+  };
+  ctx.save();
+  for (const id of doorIds) {
+    const b = townConfig.getBuilding(id);
+    if (!b || b.hidden) continue;
+    const dx = b.doorX ?? b.x + Math.floor(b.w / 2);
+    const dy = b.doorY ?? b.y + b.h - 1;
+    // Never paint the doorstep apron over a staircase (it hid the Lab-side stair treads!)
+    if (isStairsTile(dx - 1, dy + 1) || isStairsTile(dx, dy + 1) || isStairsTile(dx + 1, dy + 1)) {
+      continue;
+    }
+    const matX = (dx - 1) * TILE_SIZE + 2;
+    const matY = (dy + 1) * TILE_SIZE;
+    // Stepping-stone welcome apron linking door to cobblestone street
+    ctx.fillStyle = '#9c9283';
+    ctx.fillRect(matX, matY, 44, 12);
+    ctx.fillStyle = '#ebe5da';
+    ctx.fillRect(matX + 1, matY + 1, 20, 9);
+    ctx.fillRect(matX + 23, matY + 1, 20, 9);
+    ctx.fillStyle = '#faf8f4';
+    ctx.fillRect(matX + 2, matY + 1, 18, 2);
+    ctx.fillRect(matX + 24, matY + 1, 18, 2);
+  }
+  ctx.restore();
 }
 
 // ───────────────────────── Cobblestones & Specialized Plazas ─────────────────────────
@@ -264,109 +468,18 @@ function renderCobbleTile(ctx: CanvasRenderingContext2D, px: number, py: number,
     return;
   }
 
-  // 2. East Promenade (local X: 34..35, Y: 6..54 - Unbroken straight 2-tile wide stone promenade)
-  if (lx >= 34 && lx <= 35 && y >= 6 && y <= 54) {
-    const isAlt = (x + y) % 2 === 0;
-    ctx.fillStyle = isAlt ? '#e2e8f0' : '#cbd5e1';
-    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(px, py + TILE_SIZE - 1, TILE_SIZE, 1);
-    ctx.fillRect(px + TILE_SIZE - 1, py, 1, TILE_SIZE);
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(px, py, TILE_SIZE, 1);
-    return;
-  }
-
-  // 3. Grand Fountain Plaza (local X: 24..33, Y: 25..35)
-  if (lx >= 24 && lx <= 33 && y >= 25 && y <= 35) {
-    renderFountainPlazaTile(ctx, px, py, x, y);
-    return;
-  }
-
-  // 4. Dev Center Stone Apron & Ceremonial Manor Courtyard (local X: 9..21, Y: 1..17)
-  if (lx >= 9 && lx <= 21 && y >= 1 && y <= 17) {
+  // 2. Dev Center Ceremonial Manor Courtyard (local X: 11..20, Y: 11..16)
+  if (lx >= 11 && lx <= 20 && y >= 11 && y <= 16) {
     renderDevCourtyardTile(ctx, px, py, x, y);
     return;
   }
 
-  // 4.5. Research Lab Stone Apron & Campus Courtyard (local X: 23..34, Y: 1..12)
-  if (lx >= 23 && lx <= 34 && y >= 1 && y <= 12) {
-    renderLabCampusTile(ctx, px, py, x, y);
-    return;
-  }
-
-  // 4.5. South Civic Plaza & Barista Forecourt Pavers (local X: 24..33, Y: 46..55)
-  if (lx >= 24 && lx <= 33 && y >= 46 && y <= 55) {
-    renderDevCourtyardTile(ctx, px, py, x, y);
-    return;
-  }
-
-  // 5. West Commercial & Tech Tower Plaza (local X: 2..19, Y: 43..55)
-  if (lx >= 2 && lx <= 19 && y >= 43 && y <= 55) {
-    renderWestPlazaTile(ctx, px, py, x, y);
-    return;
-  }
-
-  // 6. Standard Streets & Boulevard (Running-bond staggered authentic cobblestone)
+  // 3. Authentic HGSS/BW Warm Cream-Limestone Rounded Cobblestone Streets (Reference 2 style!)
   renderStreetCobbleTile(ctx, px, py, x, y);
 }
 
-function renderFountainPlazaTile(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number) {
-  const cx = (29.0 + TOWN_OFFSET_X) * TILE_SIZE;
-  const cy = 31.0 * TILE_SIZE;
-  const midX = px + 8;
-  const midY = py + 8;
-  const dist = Math.hypot(midX - cx, midY - cy);
-
-  // Concentric radial bands around the Fountain
-  if (dist < 38) {
-    // Inner terracotta promenade ring circling the fountain water
-    ctx.fillStyle = (x + y) % 2 === 0 ? '#cb7b55' : '#be6e48';
-    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-    ctx.fillStyle = '#df936e';
-    ctx.fillRect(px + 1, py + 1, 14, 14);
-    ctx.fillStyle = '#b05e38';
-    ctx.fillRect(px + 2, py + 2, 12, 12);
-  } else if (dist < 72 && y <= 35) {
-    // Grand radial ring of light limestone flagstones in fountain rotunda
-    const angle = Math.atan2(midY - cy, midX - cx);
-    const sector = Math.floor((angle + Math.PI) / (Math.PI / 8));
-    ctx.fillStyle = sector % 2 === 0 ? '#f5eee3' : '#e8dece';
-    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-
-    // Warm soft mortar joints
-    ctx.fillStyle = '#c5b8a5';
-    ctx.fillRect(px, py + 15, TILE_SIZE, 1);
-    ctx.fillRect(px + 15, py, 1, TILE_SIZE);
-
-    // Center rosette dot
-    if ((x + y) % 3 === 0) {
-      ctx.fillStyle = '#c27d53';
-      ctx.fillRect(px + 6, py + 6, 4, 4);
-    }
-  } else {
-    // Outer civic plaza warm flagstones & Arcade forecourt
-    const isAlt = (x + y) % 2 === 0;
-    ctx.fillStyle = isAlt ? '#eae3d5' : '#dfd7c7';
-    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-    ctx.fillRect(px, py, TILE_SIZE, 1);
-    ctx.fillRect(px, py, 1, TILE_SIZE);
-    ctx.fillStyle = '#c8bcab';
-    ctx.fillRect(px, py + 15, TILE_SIZE, 1);
-    ctx.fillRect(px + 15, py, 1, TILE_SIZE);
-
-    // Subtle diamond paver accents in Arcade forecourt
-    if (y >= 37 && (x * 7 + y * 13) % 4 === 0) {
-      ctx.fillStyle = '#cfa276';
-      ctx.fillRect(px + 6, py + 6, 4, 4);
-    }
-  }
-}
-
 function renderMeadowGrassTile(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number) {
-  const isAlt = (x + y) % 2 === 0;
-  ctx.fillStyle = isAlt ? '#67b346' : '#5da83e';
+  ctx.fillStyle = getPlateauGrassColor(1, x, y);
   ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
   if ((x * 7 + y * 13) % 5 === 0) {
@@ -475,9 +588,22 @@ function renderLabCampusTile(ctx: CanvasRenderingContext2D, px: number, py: numb
 }
 
 function renderCafePatioTile(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number) {
-  // Symmetrical French Café bistro terracotta & porcelain tiles
+  // Framed Tuscan Terracotta, Cream-Porcelain & Sandstone Patio Courtyard (60..68, 48..55)
+  const lx = x - TOWN_OFFSET_X;
+  const isBorder = lx === 34 || lx === 42 || y === 48 || y === 55;
+  if (isBorder) {
+    ctx.fillStyle = (x + y) % 2 === 0 ? '#9a5b3c' : '#854a2e';
+    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+    ctx.fillStyle = '#fde68a';
+    if (y === 48) ctx.fillRect(px, py + 1, TILE_SIZE, 1);
+    if (y === 55) ctx.fillRect(px, py + 14, TILE_SIZE, 1);
+    if (lx === 34) ctx.fillRect(px + 1, py, 1, TILE_SIZE);
+    if (lx === 42) ctx.fillRect(px + 14, py, 1, TILE_SIZE);
+    return;
+  }
+
   const isTileA = (x + y) % 2 === 0;
-  ctx.fillStyle = isTileA ? '#e08f6b' : '#f7f0e4';
+  ctx.fillStyle = isTileA ? '#e29572' : '#fbf5ea';
   ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
   ctx.fillStyle = isTileA ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.6)';
@@ -489,56 +615,41 @@ function renderCafePatioTile(ctx: CanvasRenderingContext2D, px: number, py: numb
   ctx.fillRect(px + 15, py, 1, TILE_SIZE);
 }
 
-function renderWestPlazaTile(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number) {
-  // Mediterranean fan cobblestone around the botanical garden
-  const isAlt = (x + y) % 2 === 0;
-  ctx.fillStyle = isAlt ? '#e8dfd1' : '#dfd5c5';
-  ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-  ctx.fillRect(px, py, TILE_SIZE, 1);
-  ctx.fillRect(px, py, 1, TILE_SIZE);
-
-  ctx.fillStyle = '#c2b6a3';
-  ctx.fillRect(px, py + 15, TILE_SIZE, 1);
-  ctx.fillRect(px + 15, py, 1, TILE_SIZE);
-}
-
 function renderStreetCobbleTile(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number) {
-  // Authentic running-bond cobblestone street with natural stone hue variations!
-  const isRowEven = y % 2 === 0;
-  const hash = x * 17 + y * 31;
-  const palette = ['#eee6d8', '#e5dcce', '#dad1c2', '#cfc6b5'];
-  ctx.fillStyle = palette[Math.abs(hash) % palette.length];
+  // Reference 2 style: bright, warm cream-limestone irregular rounded cobbles!
+  const h = Math.abs(x * 19 + y * 31);
+  ctx.fillStyle = h % 3 === 0 ? '#ebe6dc' : h % 3 === 1 ? '#e5dfd4' : '#ded7ca';
   ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
-  // Stone highlight top/left
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-  ctx.fillRect(px, py, TILE_SIZE, 1);
-  ctx.fillRect(px, py + 8, TILE_SIZE, 1);
+  // Draw 4 rounded organic stone cobbles per 16x16 tile
+  const stones: readonly [number, number, number, number][] =
+    y % 2 === 0
+      ? [
+          [1, 1, 7, 6],
+          [9, 1, 6, 6],
+          [0, 9, 5, 6],
+          [6, 9, 9, 6],
+        ]
+      : [
+          [0, 1, 5, 6],
+          [6, 1, 9, 6],
+          [2, 9, 7, 6],
+          [10, 9, 5, 6],
+        ];
 
-  // Soft warm mortar lines (NO BLACK STROKES!)
-  ctx.fillStyle = '#baa997';
-  ctx.fillRect(px, py + 7, TILE_SIZE, 1);
-  ctx.fillRect(px, py + 15, TILE_SIZE, 1);
-
-  // Staggered vertical joints
-  if (isRowEven) {
-    ctx.fillRect(px + 7, py, 1, 7);
-    ctx.fillRect(px + 15, py + 8, 1, 7);
-  } else {
-    ctx.fillRect(px + 15, py, 1, 7);
-    ctx.fillRect(px + 7, py + 8, 1, 7);
-  }
-
-  // Stone surface texture
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-  if (isRowEven) {
-    ctx.fillRect(px + 1, py + 1, 6, 1);
-    ctx.fillRect(px + 9, py + 9, 6, 1);
-  } else {
-    ctx.fillRect(px + 9, py + 1, 6, 1);
-    ctx.fillRect(px + 1, py + 9, 6, 1);
+  for (let i = 0; i < stones.length; i++) {
+    const [sx, sy, sw, sh] = stones[i];
+    // Soft warm stone mortar outline around rounded corners
+    ctx.fillStyle = '#c4bbb0';
+    ctx.fillRect(px + sx, py + sy + sh, sw, 1);
+    ctx.fillRect(px + sx + sw - 1, py + sy + 1, 1, sh - 1);
+    // Bright sunlit limestone face
+    ctx.fillStyle = (h + i) % 2 === 0 ? '#f4f0e8' : '#ece6db';
+    ctx.fillRect(px + sx + 1, py + sy, sw - 2, sh);
+    ctx.fillRect(px + sx, py + sy + 1, sw - 1, sh - 2);
+    // Top specular stone highlight
+    ctx.fillStyle = '#faf8f4';
+    ctx.fillRect(px + sx + 1, py + sy, Math.max(2, sw - 3), 1);
   }
 }
 
@@ -552,10 +663,6 @@ export function isTilePaved(map: TownMap, x: number, y: number): boolean {
   }
   // Outdoor Café Bistro Patio is always paved (shifted by TOWN_OFFSET_X)
   if (x >= 34 + TOWN_OFFSET_X && x <= 42 + TOWN_OFFSET_X && y >= 48 && y <= 55) {
-    return true;
-  }
-  // South Civic Plaza & Barista grounds are always paved (shifted by TOWN_OFFSET_X)
-  if (x >= 24 + TOWN_OFFSET_X && x <= 33 + TOWN_OFFSET_X && y >= 46 && y <= 55) {
     return true;
   }
   // Custom tile overrides from editor
@@ -576,10 +683,6 @@ export function isTileGrass(map: TownMap, x: number, y: number): boolean {
   }
   // Outdoor Café Bistro Patio is paved (never grass)
   if (x >= 34 + TOWN_OFFSET_X && x <= 42 + TOWN_OFFSET_X && y >= 48 && y <= 55) {
-    return false;
-  }
-  // South Civic Plaza & Barista grounds are paved (never grass)
-  if (x >= 24 + TOWN_OFFSET_X && x <= 33 + TOWN_OFFSET_X && y >= 46 && y <= 55) {
     return false;
   }
   // Custom tile overrides from editor
@@ -684,14 +787,61 @@ function renderPathCurbsAndGrassFringe(ctx: CanvasRenderingContext2D, map: TownM
 
 // ───────────────────────── Ocean & Coastal Promenade ─────────────────────────
 function renderOceanTile(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number) {
-  // Depth gradient: deep coastal abyss on far West, rich sapphire in highland springs/lake/river
-  const depth = x < 3 ? 0 : x < 6 ? 1 : x < 9 ? 2 : 3;
-  const colors = ['#0e385d', '#154c79', '#1e6498', '#2274a8'];
-  ctx.fillStyle = colors[depth] || '#1e6498';
+  // Inland rivers, lakes & town reflection ponds (`x >= 16`) use bright HGSS crystal turquoise!
+  if (x >= 16) {
+    const wave = Math.sin(x * 0.5 + y * 0.35);
+    ctx.fillStyle = wave > 0.2 ? '#43bced' : wave < -0.2 ? '#31a3d6' : '#3ab0e2';
+    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+
+    // Subtle submerged river pebble or sunlit ripple
+    const h = Math.abs(x * 17 + y * 29);
+    if (h % 6 === 0) {
+      ctx.fillStyle = 'rgba(26, 98, 138, 0.35)';
+      ctx.fillRect(px + 5 + (h % 5), py + 7 + (h % 4), 4, 3);
+    }
+    if ((x * 3 + y * 7) % 4 === 0) {
+      ctx.fillStyle = 'rgba(235, 252, 255, 0.5)';
+      ctx.fillRect(px + 2, py + 4, 7, 1);
+      ctx.fillRect(px + 7, py + 11, 5, 1);
+    }
+    return;
+  }
+
+  // Far-West Crescent Coral Bay 5-Layer Curved Bathymetric Ocean Depth Gradient!
+  const coastEdgeX = getWestCoastWaterEdgeX(y);
+  const effectiveEdge = coastEdgeX >= 0 ? coastEdgeX : 10;
+  const swellCurve = Math.sin(y * 0.21 + x * 0.33) * 0.9 + Math.cos(y * 0.11 - x * 0.22) * 0.45;
+  const distFromShallows = Math.max(0, effectiveEdge - x + swellCurve);
+
+  const depthPalette = [
+    '#3299dc', // 0: Sunlit Reef Azure (blends smoothly into #4ec4eb SHALLOW_WATER!)
+    '#2479b8', // 1: Vibrant Cerulean Sea
+    '#195c94', // 2: Rich Cobalt Ocean Swell
+    '#104170', // 3: Deep Pelagic Sapphire
+    '#082847', // 4: Abyssal Western Trench (X = 0..2)
+  ];
+  const band =
+    distFromShallows < 1.5
+      ? 0
+      : distFromShallows < 3.4
+        ? 1
+        : distFromShallows < 5.7
+          ? 2
+          : distFromShallows < 8.2
+            ? 3
+            : 4;
+  ctx.fillStyle = depthPalette[band];
   ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
-  // Layered shimmering wave crests
-  ctx.fillStyle = 'rgba(230, 250, 255, 0.28)';
+  //Subtle submerged coral/kelp reef silhouette in outer reef bands
+  const h = Math.abs(x * 19 + y * 31);
+  if (band <= 1 && h % 7 === 0) {
+    ctx.fillStyle = 'rgba(12, 64, 108, 0.28)';
+    ctx.fillRect(px + 3 + (h % 6), py + 6 + (h % 5), 5, 3);
+  }
+
+  // Sunlit wave crests & deep swell troughs
+  ctx.fillStyle = band >= 3 ? 'rgba(186, 230, 253, 0.22)' : 'rgba(235, 252, 255, 0.38)';
   if ((x * 3 + y * 7) % 4 === 0) {
     ctx.fillRect(px + 2, py + 4, 8, 1);
     ctx.fillRect(px + 4, py + 5, 5, 1);
@@ -739,41 +889,73 @@ export function drawMaritimeSeaRailing(
 }
 
 // ==========================================
-// 2. LUSH INTERLOCKING BOUNDARY FORESTS (Authentic Pokémon Gen 4/5 Canopy Wall)
+// 2. LUSH INTERLOCKING BOUNDARY & WOODLAND FORESTS (HGSS/BW Tight Honeycomb Canopy Sea!)
 // ==========================================
 function renderLushBoundaryForest(ctx: CanvasRenderingContext2D, map: TownMap) {
-  // A. Eastern Boundary — Forest Canopy Wall (X: MAP_W - 2 .. MAP_W - 1, Y: 0..MAP_H - 1)
-  for (let y = 0; y <= MAP_H - 1; y += 2) {
-    drawPokemonForestCanopyTree(ctx, (MAP_W - 2) * TILE_SIZE - 6, y * TILE_SIZE - 6, true);
-    drawPokemonForestCanopyTree(ctx, (MAP_W - 1) * TILE_SIZE - 6, y * TILE_SIZE + 2, true);
-  }
+  const isEffectiveTree = (tx: number, ty: number): boolean => {
+    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return false;
+    if (townConfig.getTileOverride(tx, ty)) return false;
+    return map.ground[ty * MAP_W + tx] === Tile.TREE;
+  };
 
-  // B. Unified North Boundary Forest Row (Only where base ground is Tile.TREE, keeping Bay & Town Civic Fence open!)
-  for (let x = 14; x <= MAP_W - 3; x += 2) {
-    if (x >= 9 + TOWN_OFFSET_X && x <= 43 + TOWN_OFFSET_X) continue;
-    if (map.ground[x] !== Tile.TREE) continue;
-    drawPokemonForestCanopyTree(ctx, Math.max(0, x * TILE_SIZE - 4), 0, true);
-  }
-
-  // D. Western Boundary Forest Ridge (South of Crescent Coral Bay, Y: 63..MAP_H - 4)
-  for (let y = 63; y <= MAP_H - 4; y += 2) {
-    if (map.ground[y * MAP_W] !== Tile.TREE) continue;
-    const isAlt = Math.floor(y / 2) % 2 === 1;
-    const startX = isAlt ? 1 : 0;
-    for (let x = startX; x <= 1; x += 2) {
-      drawPokemonForestCanopyTree(ctx, Math.max(0, x * TILE_SIZE - 4), y * TILE_SIZE - 6, true);
+  // Pre-shade dense interior Tile.TREE clusters so zero bright grass peeks between overlapping round crowns,
+  // while skipping lone/edge 1-tile trees so no stray dark square sticks out beside single trees!
+  ctx.fillStyle = '#183d13';
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (
+        isEffectiveTree(x, y) &&
+        (isEffectiveTree(x - 1, y) || isEffectiveTree(x + 1, y)) &&
+        (isEffectiveTree(x, y - 1) || isEffectiveTree(x, y + 1))
+      ) {
+        ctx.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+      }
     }
   }
 
-  // E. Unbroken Double-Layer South Boundary Forest Wall (Y: MAP_H - 3 .. MAP_H - 1, keeping clean gate alcove for Digital Warp Pad!)
-  const southY = MAP_H - 3;
-  for (let x = 0; x <= MAP_W - 1; x += 2) {
-    if (x >= DIGI_GATE_PORTAL.xMin - 1 && x <= DIGI_GATE_PORTAL.xMax) continue;
-    drawPokemonForestCanopyTree(ctx, x * TILE_SIZE - 4, southY * TILE_SIZE - 4, true);
-  }
-  for (let x = 1; x <= MAP_W - 2; x += 2) {
-    if (x >= DIGI_GATE_PORTAL.xMin - 1 && x <= DIGI_GATE_PORTAL.xMax) continue;
-    drawPokemonForestCanopyTree(ctx, x * TILE_SIZE - 4, (southY + 0.5) * TILE_SIZE, true);
+  // Tight HGSS/BW Honeycomb Packing: every 1 tile vertically (16px!) on staggered (x + y) % 2 === 0!
+  // Interior trunks are 100% hidden under the billowing round canopy of the tree in front!
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = y & 1; x < MAP_W; x += 2) {
+      if (y <= 1 && x >= 10 + TOWN_OFFSET_X && x <= 42 + TOWN_OFFSET_X) continue;
+      if (y >= MAP_H - 4 && x >= DIGI_GATE_PORTAL.xMin - 1 && x <= DIGI_GATE_PORTAL.xMax) continue;
+
+      if (!isEffectiveTree(x, y) && !isEffectiveTree(x + 1, y)) continue;
+
+      // Only draw trunk if the space directly south of this tree is open non-forest ground!
+      const southHasForest =
+        isEffectiveTree(x, y + 1) ||
+        isEffectiveTree(x - 1, y + 1) ||
+        isEffectiveTree(x + 1, y + 1) ||
+        isEffectiveTree(x, y + 2);
+      const showTrunk = !southHasForest && y < MAP_H - 1;
+
+      const jitterX = ((x * 7 + y * 13) % 5) - 2;
+      const jitterY = ((x * 13 + y * 7) % 5) - 2;
+      const drawX = x * TILE_SIZE - 11 + jitterX;
+      const drawY = y * TILE_SIZE - 16 + jitterY;
+      const hsh = Math.abs(x * 17 + y * 31);
+      const isHighlandZone = x >= 69 && y <= 46;
+      const isAutumnLakesideOrSouth = y >= 52 || x >= 92;
+
+      // Biome-aware multi-species forest crowns (Alpine Spruce, Autumn Maple, Golden Oak, Wild Sakura & Lush Emerald)!
+      let variant: number;
+      if (isHighlandZone && hsh % 3 === 0) {
+        variant = 5; // Deep Alpine Blue-Spruce Conifer!
+      } else if (isAutumnLakesideOrSouth && hsh % 7 === 0) {
+        variant = 6; // Russet-Orange Autumn Maple!
+      } else if (showTrunk && hsh % 11 === 0) {
+        variant = 4; // Wild Sakura Blossom Crown!
+      } else if (hsh % 8 === 0) {
+        variant = 3; // Sunlit Golden-Olive Maple!
+      } else if (hsh % 10 === 0) {
+        variant = 5; // Scattered Dark Evergreen Pine!
+      } else {
+        variant = (x * 11 + y * 5) % 3;
+      }
+
+      drawPokemonForestCanopyTree(ctx, drawX, drawY, showTrunk, variant);
+    }
   }
 }
 
@@ -1240,189 +1422,107 @@ function drawHedgeTerminalFinial(ctx: CanvasRenderingContext2D, fx: number, fy: 
  * sturdy oak trunk, organic berry shrubs on edge trees, and soft ground contact shadow.
  * Size: 32px wide x 36px tall (occupies 2x2 tiles).
  */
-function drawPokemonForestCanopyTree(ctx: CanvasRenderingContext2D, x: number, y: number, isEdge: boolean) {
-  // 1. Soft Oval Ground Contact Shadow
-  ctx.fillStyle = 'rgba(20, 50, 18, 0.28)';
+function drawPokemonForestCanopyTree(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  showTrunk: boolean,
+  variant = 0
+) {
+  // Authentic HGSS/BW Plump Spherical 3-Dome Forest Crown (38px wide x 40px tall)!
+  const pals = [
+    { out: '#0e290c', deep: '#1c5216', mid: '#318224', lit: '#58b838', hl: '#8ae055', spec: '#baf57d' },
+    { out: '#0d260c', deep: '#184a16', mid: '#2a7822', lit: '#4ead34', hl: '#7cd64b', spec: '#b0f075' },
+    { out: '#112b0d', deep: '#215718', mid: '#3a8c28', lit: '#64c23e', hl: '#96e65c', spec: '#c6f788' },
+    // Variant 3: Sunlit Golden-Olive Maple Crown
+    { out: '#24290c', deep: '#455714', mid: '#6f8c1f', lit: '#9ec22f', hl: '#cbe650', spec: '#eef788' },
+    // Variant 4: Wild Mountain Sakura-Blossom Edge Crown
+    { out: '#4a1228', deep: '#8f244e', mid: '#c94076', lit: '#ee6fa0', hl: '#f9a8ca', spec: '#fdf2f8' },
+    // Variant 5: Deep Highland Blue-Spruce / Evergreen Pine Crown
+    { out: '#071f1c', deep: '#0f3f38', mid: '#186356', lit: '#278c78', hl: '#4fb89e', spec: '#99f6e4' },
+    // Variant 6: Warm Lakeside Russet-Amber Autumn Maple Crown
+    { out: '#2e1007', deep: '#7c2d12', mid: '#b45309', lit: '#ea580c', hl: '#fb923c', spec: '#fde047' },
+  ];
+  const p = pals[Math.abs(variant) % pals.length];
+
+  ctx.save();
+  if (showTrunk) {
+    // Ground contact oval shadow on front edge of forest
+    ctx.fillStyle = 'rgba(12, 34, 10, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(x + 19, y + 36, 15, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sturdy dark-outlined oak trunk (ONLY visible on front edge of forest!)
+    ctx.fillStyle = '#1f1006';
+    ctx.fillRect(x + 14, y + 25, 10, 12);
+    ctx.fillStyle = '#5c3318';
+    ctx.fillRect(x + 15, y + 25, 8, 11);
+    ctx.fillStyle = '#874f28';
+    ctx.fillRect(x + 15, y + 26, 3, 9);
+  }
+
+  // 1. Crisp Dark Forest-Ink Outer Silhouette around all 3 billowing spherical lobes!
+  ctx.fillStyle = p.out;
   ctx.beginPath();
-  ctx.ellipse(x + 16, y + 31, 13, 5, 0, 0, Math.PI * 2);
+  ctx.arc(x + 11, y + 20, 10.5, 0, Math.PI * 2);
+  ctx.arc(x + 27, y + 20, 10.5, 0, Math.PI * 2);
+  ctx.arc(x + 19, y + 22, 12, 0, Math.PI * 2);
+  ctx.arc(x + 19, y + 11, 11.5, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. Sturdy Oak Trunk (visible on edge or lower trees)
-  // Shadow side (right)
-  ctx.fillStyle = '#381e0e';
-  ctx.fillRect(x + 12, y + 20, 8, 12);
-  // Mid bark tone
-  ctx.fillStyle = '#563017';
-  ctx.fillRect(x + 12, y + 20, 5, 12);
-  // Sunlit bark ridge (left)
-  ctx.fillStyle = '#784624';
-  ctx.fillRect(x + 12, y + 21, 2, 10);
-  // Root flares
-  ctx.fillStyle = '#381e0e';
-  ctx.fillRect(x + 10, y + 30, 3, 3);
-  ctx.fillRect(x + 19, y + 30, 3, 3);
-  ctx.fillStyle = '#563017';
-  ctx.fillRect(x + 10, y + 30, 2, 2);
+  // 2. Deep Shaded Foliage Base (Bottom & Lower-Right)
+  ctx.fillStyle = p.deep;
+  ctx.beginPath();
+  ctx.arc(x + 11, y + 19.5, 9.2, 0, Math.PI * 2);
+  ctx.arc(x + 27, y + 19.5, 9.2, 0, Math.PI * 2);
+  ctx.arc(x + 19, y + 21, 10.6, 0, Math.PI * 2);
+  ctx.arc(x + 19, y + 11, 10.2, 0, Math.PI * 2);
+  ctx.fill();
 
-  // 3. Multi-Lobed Scalloped Canopy (Classic Pokémon Gen 4/5 style)
-  // Layer A: Deep Silhouette & Underbelly Shadow (#184513)
-  ctx.fillStyle = '#184513';
-  ctx.fillRect(x + 2, y + 14, 14, 12);
-  ctx.fillRect(x + 16, y + 14, 14, 12);
-  ctx.fillRect(x + 1, y + 16, 30, 9);
-  ctx.fillRect(x + 8, y + 3, 16, 14);
-  ctx.fillRect(x + 6, y + 5, 20, 11);
-  ctx.fillRect(x + 11, y + 1, 10, 4);
+  // Internal lobe separation crease so each spherical puff has 3D depth!
+  ctx.fillStyle = p.out;
+  ctx.fillRect(x + 10, y + 15, 2, 2);
+  ctx.fillRect(x + 26, y + 15, 2, 2);
 
-  // Layer B: Core Woodland Emerald Body (#2b6e1e)
-  ctx.fillStyle = '#2b6e1e';
-  ctx.fillRect(x + 3, y + 14, 12, 10);
-  ctx.fillRect(x + 17, y + 14, 12, 10);
-  ctx.fillRect(x + 2, y + 16, 28, 7);
-  ctx.fillRect(x + 9, y + 4, 14, 12);
-  ctx.fillRect(x + 7, y + 6, 18, 9);
-  ctx.fillRect(x + 12, y + 2, 8, 3);
+  // 3. Rich Mid-Green Rounded Domes
+  ctx.fillStyle = p.mid;
+  ctx.beginPath();
+  ctx.arc(x + 10.5, y + 18, 7.8, 0, Math.PI * 2);
+  ctx.arc(x + 26.5, y + 18, 7.5, 0, Math.PI * 2);
+  ctx.arc(x + 18.5, y + 19, 8.8, 0, Math.PI * 2);
+  ctx.arc(x + 18.5, y + 10, 9.0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Layer C: Mid-Tone Warm Pokémon Green (#3f8e29)
-  ctx.fillStyle = '#3f8e29';
-  ctx.fillRect(x + 3, y + 14, 11, 9);
-  ctx.fillRect(x + 5, y + 12, 8, 4);
-  ctx.fillRect(x + 17, y + 14, 10, 8);
-  ctx.fillRect(x + 9, y + 4, 13, 10);
-  ctx.fillRect(x + 12, y + 3, 7, 3);
+  // 4. Sunlit Upper-Left Foliage Clusters
+  ctx.fillStyle = p.lit;
+  ctx.beginPath();
+  ctx.arc(x + 9.5, y + 16.5, 5.8, 0, Math.PI * 2);
+  ctx.arc(x + 25.5, y + 16.8, 5.0, 0, Math.PI * 2);
+  ctx.arc(x + 17.5, y + 8.8, 7.2, 0, Math.PI * 2);
+  ctx.arc(x + 17.5, y + 17, 6.2, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Layer D: Sunlit Foliage Clusters (#59b53a) - Facing top-left sun
-  ctx.fillStyle = '#59b53a';
-  ctx.fillRect(x + 10, y + 3, 8, 6);
-  ctx.fillRect(x + 8, y + 5, 10, 5);
-  ctx.fillRect(x + 12, y + 2, 5, 2);
-  ctx.fillRect(x + 4, y + 13, 8, 6);
-  ctx.fillRect(x + 3, y + 15, 6, 4);
-  ctx.fillRect(x + 18, y + 13, 6, 4);
+  // 5. Vibrant Lime-Green Crown Highlights (Signature HGSS/BW bright rounded tops!)
+  ctx.fillStyle = p.hl;
+  ctx.beginPath();
+  ctx.arc(x + 16.5, y + 7.2, 4.8, 0, Math.PI * 2);
+  ctx.arc(x + 8.8, y + 15.2, 3.6, 0, Math.PI * 2);
+  ctx.arc(x + 24.8, y + 15.6, 3.0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Layer E: Bright Sunlit Crest Highlights (#7cd94c)
-  ctx.fillStyle = '#7cd94c';
-  ctx.fillRect(x + 11, y + 2, 6, 2);
-  ctx.fillRect(x + 9, y + 4, 5, 3);
-  ctx.fillRect(x + 4, y + 13, 5, 3);
-  ctx.fillRect(x + 6, y + 12, 4, 2);
-  ctx.fillRect(x + 19, y + 13, 4, 2);
-
-  // Layer F: Specular Golden-Green Dapples (#b4f78d)
-  ctx.fillStyle = '#b4f78d';
-  ctx.fillRect(x + 13, y + 2, 3, 1);
-  ctx.fillRect(x + 11, y + 3, 2, 1);
-  ctx.fillRect(x + 5, y + 13, 3, 1);
-  ctx.fillRect(x + 20, y + 13, 2, 1);
-
-  // Layer G: Organic Edge Underbrush (Only for trees on town boundary)
-  if (isEdge) {
-    // Underbrush bush at tree base left
-    ctx.fillStyle = '#1c4a16';
-    ctx.fillRect(x + 1, y + 26, 8, 6);
-    ctx.fillRect(x + 2, y + 25, 6, 8);
-    ctx.fillStyle = '#3f8e29';
-    ctx.fillRect(x + 2, y + 26, 6, 5);
-    ctx.fillStyle = '#67c94a';
-    ctx.fillRect(x + 3, y + 25, 4, 3);
-    ctx.fillStyle = '#9ef56b';
-    ctx.fillRect(x + 4, y + 25, 2, 1);
-    // Wild red berries
-    ctx.fillStyle = '#f44336';
-    ctx.fillRect(x + 3, y + 27, 2, 2);
-    ctx.fillRect(x + 6, y + 29, 2, 2);
-    ctx.fillStyle = '#ffcdd2';
-    ctx.fillRect(x + 3, y + 27, 1, 1);
-
-    // Underbrush bush at tree base right
-    ctx.fillStyle = '#1c4a16';
-    ctx.fillRect(x + 23, y + 27, 8, 5);
-    ctx.fillRect(x + 24, y + 26, 6, 7);
-    ctx.fillStyle = '#3f8e29';
-    ctx.fillRect(x + 24, y + 27, 6, 4);
-    ctx.fillStyle = '#67c94a';
-    ctx.fillRect(x + 25, y + 26, 4, 3);
-    ctx.fillStyle = '#9ef56b';
-    ctx.fillRect(x + 26, y + 26, 2, 1);
-    // Wild golden berries
-    ctx.fillStyle = '#ffb300';
-    ctx.fillRect(x + 25, y + 28, 2, 2);
-    ctx.fillRect(x + 28, y + 29, 2, 2);
-    ctx.fillStyle = '#fff9c4';
-    ctx.fillRect(x + 25, y + 28, 1, 1);
-  }
+  // 6. Crisp Pixel Leaf Specular Clusters
+  ctx.fillStyle = p.spec;
+  ctx.fillRect(x + 14, y + 4, 5, 2);
+  ctx.fillRect(x + 13, y + 6, 3, 2);
+  ctx.fillRect(x + 7, y + 13, 4, 2);
+  ctx.fillRect(x + 23, y + 14, 3, 2);
+  ctx.restore();
 }
 
-/**
- * Authentic Pokémon Gen 4/5 Manicured Deciduous Town Tree
- * Features multi-lobed spherical canopy with organic dapple highlights,
- * deep shade underbelly, and a sturdy grounded wooden trunk.
- * Harmonized with warm town grass and hedge palette!
- * Size: 24px wide, 28px tall.
- */
 function drawPokemonTownTree(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  // Ground Shadow (oval on ground)
-  ctx.fillStyle = 'rgba(20, 50, 15, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse(x + 12, y + 24, 11, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Sturdy Wooden Trunk with root flare
-  ctx.fillStyle = '#3a2010'; // Shadow bark
-  ctx.fillRect(x + 9, y + 16, 6, 9);
-  ctx.fillRect(x + 8, y + 22, 8, 3); // Root base
-  ctx.fillStyle = '#5c381f'; // Mid bark
-  ctx.fillRect(x + 9, y + 16, 4, 9);
-  ctx.fillRect(x + 8, y + 22, 5, 2);
-  ctx.fillStyle = '#784c2a'; // Sunlit bark ridge
-  ctx.fillRect(x + 9, y + 17, 2, 8);
-
-  // --- Canopy Multi-Lobed Sphere ---
-  // 1. Deep Outline & Underbelly Shadow
-  ctx.fillStyle = '#1d4a19';
-  ctx.fillRect(x + 4, y + 1, 16, 19);
-  ctx.fillRect(x + 2, y + 4, 20, 14);
-  ctx.fillRect(x + 1, y + 6, 22, 10);
-  ctx.fillRect(x, y + 8, 24, 6);
-
-  // 2. Primary Leaf Green Body
-  ctx.fillStyle = '#337e24';
-  ctx.fillRect(x + 4, y + 2, 15, 17);
-  ctx.fillRect(x + 2, y + 5, 19, 12);
-  ctx.fillRect(x + 1, y + 7, 21, 8);
-
-  // 3. Lower Shaded Clump (Bottom-Right Sphere)
-  ctx.fillStyle = '#246119';
-  ctx.fillRect(x + 11, y + 11, 10, 7);
-  ctx.fillRect(x + 13, y + 9, 8, 8);
-  ctx.fillRect(x + 10, y + 14, 8, 4);
-
-  // 4. Mid-Tone Emerald Leaf Clumps (Center & Left)
-  ctx.fillStyle = '#4aa634';
-  ctx.fillRect(x + 3, y + 4, 14, 12);
-  ctx.fillRect(x + 5, y + 2, 12, 13);
-  ctx.fillRect(x + 8, y + 5, 10, 8);
-  ctx.fillRect(x + 2, y + 8, 8, 7);
-
-  // 5. Sunlit Foliage (Top-Left & Crown Lobes)
-  ctx.fillStyle = '#67c94a';
-  ctx.fillRect(x + 4, y + 3, 9, 8);
-  ctx.fillRect(x + 3, y + 5, 8, 6);
-  ctx.fillRect(x + 6, y + 2, 7, 4);
-  ctx.fillRect(x + 8, y + 4, 6, 5);
-
-  // 6. Specular Sunlight Highlights (Top-Left Rim)
-  ctx.fillStyle = '#92e86d';
-  ctx.fillRect(x + 5, y + 4, 5, 4);
-  ctx.fillRect(x + 6, y + 3, 4, 2);
-  ctx.fillRect(x + 4, y + 6, 3, 3);
-  ctx.fillRect(x + 9, y + 4, 3, 2);
-
-  // 7. Bright Golden Sunlight Dapple
-  ctx.fillStyle = '#bbf69b';
-  ctx.fillRect(x + 6, y + 4, 2, 2);
-  ctx.fillRect(x + 7, y + 3, 1, 1);
-  ctx.fillRect(x + 5, y + 7, 1, 1);
+  // Plump 34x36px HGSS Spherical Town & Route Deciduous Tree (matches forest canopies seamlessly!)
+  drawPokemonForestCanopyTree(ctx, x - 4, y - 4, true, (x + y) % 3);
 }
 
 function drawFlowerBed(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
@@ -1646,8 +1746,15 @@ export function renderTileOverrideByKey(
     renderSandBeachTile(ctx, activeTownMapRef, px, py, x, y);
   } else if (tileKey === 'cliff') {
     renderAutoCliffTile(ctx, activeTownMapRef, px, py, x, y);
-  } else if (tileKey === 'cliff_stairs') {
-    renderCliffStairsTile(ctx, px, py, x, y);
+  } else if (isCliffStairsTileKey(tileKey)) {
+    renderCliffStairsTile(
+      ctx,
+      px,
+      py,
+      x,
+      y,
+      getExplicitStairsDirFromTileKey(tileKey) ?? undefined
+    );
   } else if (tileKey === 'bridge_wood') {
     renderBridgeTile(ctx, activeTownMapRef, px, py, x, y);
   } else if (tileKey === 'ledge') {
@@ -1659,15 +1766,7 @@ export function renderTileOverrideByKey(
   } else if (tileKey === 'fence_water') {
     drawMaritimeSeaRailing(ctx, px, py, 'N');
   } else if (tileKey === 'tall_grass') {
-    ctx.fillStyle = '#458f2f';
-    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-    ctx.fillStyle = '#2b651b';
-    ctx.fillRect(px + 2, py + 8, 3, 6);
-    ctx.fillRect(px + 8, py + 6, 3, 8);
-    ctx.fillRect(px + 12, py + 9, 2, 5);
-    ctx.fillStyle = '#6ab84b';
-    ctx.fillRect(px + 3, py + 6, 2, 3);
-    ctx.fillRect(px + 9, py + 4, 2, 3);
+    renderOrganicTallGrassTile(ctx, activeTownMapRef, px, py, x, y);
   } else if (tileKey === 'cyber_grid') {
     renderCyberGridTile(ctx, px, py, x, y);
   } else if (tileKey === 'lava_rock') {
@@ -1746,1633 +1845,36 @@ function renderHolyMarbleTile(ctx: CanvasRenderingContext2D, px: number, py: num
 
 function renderAllBuildings(ctx: CanvasRenderingContext2D) {
   const dev = townConfig.getBuilding('dev');
-  if (dev && !dev.hidden) renderDevCenterManor(ctx, dev.x * TILE_SIZE, dev.y * TILE_SIZE);
+  if (dev && !dev.hidden) renderPokemonDevManor(ctx, dev.x * TILE_SIZE, dev.y * TILE_SIZE);
 
   const lab = townConfig.getBuilding('lab');
-  if (lab && !lab.hidden) renderResearchLab(ctx, lab.x * TILE_SIZE, lab.y * TILE_SIZE);
+  if (lab && !lab.hidden) renderPokemonResearchLab(ctx, lab.x * TILE_SIZE, lab.y * TILE_SIZE);
 
   const annex = townConfig.getBuilding('annex');
-  if (annex && !annex.hidden) renderLabObservatoryAnnex(ctx, annex.x * TILE_SIZE, annex.y * TILE_SIZE);
+  if (annex && !annex.hidden) renderPokemonObservatoryAnnex(ctx, annex.x * TILE_SIZE, annex.y * TILE_SIZE);
 
   const home = townConfig.getBuilding('home');
-  if (home && !home.hidden) renderHomeManor(ctx, home.x * TILE_SIZE, home.y * TILE_SIZE);
+  if (home && !home.hidden) renderPokemonPlayerHomeManor(ctx, home.x * TILE_SIZE, home.y * TILE_SIZE);
 
   const reception = townConfig.getBuilding('reception');
-  if (reception && !reception.hidden) renderPokemonCenter(ctx, reception.x * TILE_SIZE, reception.y * TILE_SIZE);
+  if (reception && !reception.hidden) renderPokemonCenterHQ(ctx, reception.x * TILE_SIZE, reception.y * TILE_SIZE);
 
   const shop = townConfig.getBuilding('shop');
-  if (shop && !shop.hidden) renderPokeMart(ctx, shop.x * TILE_SIZE, shop.y * TILE_SIZE);
+  if (shop && !shop.hidden) renderPokemonMartShop(ctx, shop.x * TILE_SIZE, shop.y * TILE_SIZE);
 
   const villa = townConfig.getBuilding('villa');
-  if (villa && !villa.hidden) renderPokemonCottage(ctx, villa.x * TILE_SIZE, villa.y * TILE_SIZE);
+  if (villa && !villa.hidden) renderPokemonNeighbourCottage(ctx, villa.x * TILE_SIZE, villa.y * TILE_SIZE);
 
   const arcade = townConfig.getBuilding('arcade');
-  if (arcade && !arcade.hidden) renderArcadeBuilding(ctx, arcade.x * TILE_SIZE, arcade.y * TILE_SIZE);
+  if (arcade && !arcade.hidden) renderPokemonGameCornerArcade(ctx, arcade.x * TILE_SIZE, arcade.y * TILE_SIZE);
 
   const office = townConfig.getBuilding('office');
-  if (office && !office.hidden) renderTallOfficeBuilding(ctx, office.x * TILE_SIZE, office.y * TILE_SIZE);
-
-  renderDevCafeBaristaKiosk(ctx);
-  renderWestSeasideGazebo(ctx);
-  renderRangerShelter(ctx);
-
-  // Battle Arena — Dynamic Stadium Building
-  renderTrainingField(ctx);
-}
-
-/**
- * 1. Dev Center — Grand Neo-Classical Executive Palace
- * Studio-Grade 2.5D Architecture:
- * - Multi-tiered mansard slate roof with gilded copper cresting, finials & dormer windows
- * - Grand neoclassical pediment with gold-rimmed clock tower and illuminated < DEV /> marquee
- * - Fluted marble pilasters, rusticated stone quoins, and ashlar masonry
- * - Arched double mahogany entryway with glowing amber fanlight, brass hardware & crimson velvet runner
- * - Multi-pane baroque windows with alternating pediments and warm interior chandelier reflections
- */
-function renderDevCenterManor(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 12 * TILE_SIZE; // 192px
-  const h = 11 * TILE_SIZE; // 176px
-
-  // Ground Ambient Drop Shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-  ctx.beginPath();
-  ctx.ellipse(x + w / 2, y + h + 2, w / 2 + 8, 8, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Foundation Plinth (Dressed Sandstone & Polished Granite)
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(x - 2, y + h - 10, w + 4, 10);
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillRect(x - 2, y + h - 10, w + 4, 2);
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x - 2, y + h - 1, w + 4, 1);
-
-  // Main Ashlar Sandstone Wall Body
-  ctx.fillStyle = '#d8cbba';
-  ctx.fillRect(x, y + 40, w, h - 50);
-
-  // Ashlar masonry block joints
-  ctx.fillStyle = 'rgba(120, 104, 82, 0.25)';
-  for (let gy = y + 48; gy < y + h - 12; gy += 12) {
-    ctx.fillRect(x, gy, w, 1);
-    const rowIdx = Math.floor((gy - y) / 12);
-    const offset = rowIdx % 2 === 0 ? 0 : 16;
-    for (let gx = x + offset; gx < x + w; gx += 32) {
-      ctx.fillRect(gx, gy, 1, 12);
-    }
-  }
-
-  // Rusticated Corner Quoins
-  drawQuoins(ctx, x, y + 40, 12, h - 50);
-  drawQuoins(ctx, x + w - 12, y + 40, 12, h - 50);
-
-  // Architectural Cornice band under the roof
-  ctx.fillStyle = '#bfae9c';
-  ctx.fillRect(x - 4, y + 36, w + 8, 5);
-  ctx.fillStyle = '#f5ede2';
-  ctx.fillRect(x - 4, y + 36, w + 8, 1.5);
-  ctx.fillStyle = '#786852';
-  ctx.fillRect(x - 4, y + 40, w + 8, 1);
-
-  // Mansard Slate Roof with 3D depth
-  ctx.fillStyle = '#1e293b'; // Deep slate shadow
-  ctx.fillRect(x - 6, y + 14, w + 12, 24);
-  ctx.fillStyle = '#334155'; // Main slate body
-  ctx.fillRect(x - 4, y + 16, w + 8, 20);
-
-  // Slate Shingle texture
-  ctx.fillStyle = '#475569';
-  for (let row = 0; row < 3; row++) {
-    const ry = y + 18 + row * 6;
-    ctx.fillRect(x - 4, ry, w + 8, 1);
-    const xShift = row % 2 === 0 ? 0 : 8;
-    for (let sx = x - 2 + xShift; sx < x + w + 4; sx += 16) {
-      ctx.fillRect(sx, ry, 1, 5);
-    }
-  }
-
-  // Gilded Copper Cresting & Finials along the roof ridge
-  ctx.fillStyle = '#eab308';
-  ctx.fillRect(x - 4, y + 13, w + 8, 2);
-  for (let fx = x; fx <= x + w - 4; fx += 12) {
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(fx + 1, y + 9, 2, 4);
-    ctx.fillRect(fx, y + 8, 4, 1.5);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(fx + 1.5, y + 7, 1, 1);
-  }
-
-  // Central Grand Pediment & Clock Tower
-  const twX = x + Math.floor(w / 2) - 34;
-  const twW = 68;
-  // Tower body
-  ctx.fillStyle = '#d8cbba';
-  ctx.fillRect(twX, y - 2, twW, 38);
-  ctx.fillStyle = '#bfae9c';
-  ctx.strokeRect(twX + 0.5, y - 1.5, twW - 1, 37);
-
-  // Tower classical pediment (triangular gable)
-  ctx.fillStyle = '#786852';
-  ctx.beginPath();
-  ctx.moveTo(twX - 4, y + 6);
-  ctx.lineTo(twX + twW / 2, y - 10);
-  ctx.lineTo(twX + twW + 4, y + 6);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#d8cbba';
-  ctx.beginPath();
-  ctx.moveTo(twX - 2, y + 5);
-  ctx.lineTo(twX + twW / 2, y - 8);
-  ctx.lineTo(twX + twW + 2, y + 5);
-  ctx.closePath();
-  ctx.fill();
-
-  // Gilded pediment cornices
-  ctx.fillStyle = '#eab308';
-  ctx.fillRect(twX - 3, y + 5, twW + 6, 2);
-  ctx.fillRect(twX + twW / 2 - 2, y - 13, 4, 4);
-
-  // Gilded Clock Bezel
-  const clockX = twX + twW / 2;
-  const clockY = y + 7;
-  ctx.fillStyle = '#b45309';
-  ctx.beginPath();
-  ctx.arc(clockX, clockY, 9, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#facc15';
-  ctx.beginPath();
-  ctx.arc(clockX, clockY, 8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#fffbeb';
-  ctx.beginPath();
-  ctx.arc(clockX, clockY, 6.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Clock hands & hour marks
-  ctx.fillStyle = '#1c1917';
-  ctx.fillRect(clockX, clockY - 4, 1.5, 4.5);
-  ctx.fillRect(clockX, clockY - 0.5, 3.5, 1.5);
-  ctx.fillRect(clockX - 0.5, clockY - 5.5, 1, 1);
-  ctx.fillRect(clockX + 4.5, clockY - 0.5, 1, 1);
-  ctx.fillRect(clockX - 0.5, clockY + 4.5, 1, 1);
-  ctx.fillRect(clockX - 5.5, clockY - 0.5, 1, 1);
-
-  // Center Dev Monogram Banner with Golden Studs
-  const bannerW = 60;
-  const bannerH = 14;
-  const bannerX = x + Math.floor(w / 2) - bannerW / 2;
-  const bannerY = y + 42;
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(bannerX - 1, bannerY - 1, bannerW + 2, bannerH + 2);
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(bannerX, bannerY, bannerW, bannerH);
-  ctx.strokeStyle = '#facc15';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(bannerX + 0.5, bannerY + 0.5, bannerW - 1, bannerH - 1);
-
-  // Illuminated studs
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(bannerX + 2, bannerY + 2, 2, 2);
-  ctx.fillRect(bannerX + bannerW - 4, bannerY + 2, 2, 2);
-  ctx.fillRect(bannerX + 2, bannerY + bannerH - 4, 2, 2);
-  ctx.fillRect(bannerX + bannerW - 4, bannerY + bannerH - 4, 2, 2);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 8px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('< DEV />', x + w / 2, bannerY + bannerH / 2);
-
-  // Fluted Classical Pilasters flanking the facade
-  const pilasters = [x + 14, x + 46, x + w - 48, x + w - 16];
-  for (const px of pilasters) {
-    // Capital
-    ctx.fillStyle = '#f5ede2';
-    ctx.fillRect(px - 2, y + 40, 8, 3);
-    // Shaft with vertical fluting
-    ctx.fillStyle = '#e8decb';
-    ctx.fillRect(px, y + 43, 4, h - 54);
-    ctx.fillStyle = '#c5b6a0';
-    ctx.fillRect(px + 1, y + 43, 1, h - 54);
-    ctx.fillRect(px + 3, y + 43, 1, h - 54);
-    // Base plinth
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(px - 2, y + h - 12, 8, 3);
-  }
-
-  // Baroque Windows (Upper Floor: Y+62, Ground Floor: Y+96)
-  const winCols = [x + 24, x + 58, x + 82, x + 106, x + 130, x + 158];
-  for (const wx of winCols) {
-    drawLuxuryBaroqueWindow(ctx, wx - 6, y + 62, 14, 20, true);
-    drawLuxuryBaroqueWindow(ctx, wx - 6, y + 96, 14, 22, false);
-  }
-
-  // Grand Arched Portico & Double Mahogany Doors
-  const doorW = 44;
-  const doorH = 50;
-  const doorX = x + Math.floor(w / 2) - doorW / 2;
-  const doorY = y + h - 54;
-
-  // Portico outer stone archway
-  ctx.fillStyle = '#786852';
-  ctx.fillRect(doorX - 4, doorY - 4, doorW + 8, doorH + 4);
-  ctx.fillStyle = '#bfae9c';
-  ctx.fillRect(doorX - 2, doorY - 2, doorW + 4, doorH + 2);
-
-  // Door recess shadow
-  ctx.fillStyle = '#1c1917';
-  ctx.beginPath();
-  ctx.arc(doorX + doorW / 2, doorY + 16, 16, Math.PI, 0);
-  ctx.lineTo(doorX + doorW - 4, doorY + doorH);
-  ctx.lineTo(doorX + 4, doorY + doorH);
-  ctx.closePath();
-  ctx.fill();
-
-  // Amber Transom Fanlight (Stained Glass)
-  ctx.fillStyle = '#fef08a';
-  ctx.beginPath();
-  ctx.arc(doorX + doorW / 2, doorY + 16, 14, Math.PI, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(doorX + doorW / 2 - 1, doorY + 2, 2, 14);
-  ctx.fillRect(doorX + doorW / 2 - 10, doorY + 14, 20, 2);
-
-  // Mahogany Double Doors
-  const leafW = 16;
-  const leafH = 34;
-  const leafY = doorY + 16;
-
-  // Left leaf
-  ctx.fillStyle = '#5c3a21';
-  ctx.fillRect(doorX + 5, leafY, leafW, leafH);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(doorX + 7, leafY + 3, leafW - 4, 12);
-  ctx.fillRect(doorX + 7, leafY + 18, leafW - 4, 13);
-  // Right leaf
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(doorX + 5 + leafW + 2, leafY, leafW, leafH);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(doorX + 7 + leafW + 2, leafY + 3, leafW - 4, 12);
-  ctx.fillRect(doorX + 7 + leafW + 2, leafY + 18, leafW - 4, 13);
-
-  // Polished Brass Door Pull Handles
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(doorX + 5 + leafW - 3, leafY + 16, 2, 6);
-  ctx.fillRect(doorX + 5 + leafW + 3, leafY + 16, 2, 6);
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(doorX + 5 + leafW - 3, leafY + 17, 1, 2);
-  ctx.fillRect(doorX + 5 + leafW + 3, leafY + 17, 1, 2);
-
-  // Polished Brass Carriage Sconces flanking the entryway
-  const sconces = [doorX - 6, doorX + doorW + 2];
-  for (const sx of sconces) {
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(sx, doorY + 18, 3, 8);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(sx - 1, doorY + 14, 5, 5);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(sx, doorY + 15, 3, 3);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(sx + 1, doorY + 16, 1, 1);
-  }
-
-  // Grand Velvet Entrance Runner (Crimson with Gold Border)
-  const runnerW = 22;
-  const runnerX = x + Math.floor(w / 2) - runnerW / 2;
-  const runnerY = doorY + doorH - 4;
-  ctx.fillStyle = '#b45309'; // Gold fringe
-  ctx.fillRect(runnerX - 1, runnerY, runnerW + 2, 10);
-  ctx.fillStyle = '#991b1b'; // Crimson carpet
-  ctx.fillRect(runnerX, runnerY, runnerW, 10);
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(runnerX + 2, runnerY, runnerW - 4, 9);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(runnerX + 1, runnerY, 1, 9);
-  ctx.fillRect(runnerX + runnerW - 2, runnerY, 1, 9);
-}
-
-function drawLuxuryBaroqueWindow(
-  ctx: CanvasRenderingContext2D,
-  wx: number,
-  wy: number,
-  ww: number,
-  wh: number,
-  triangularPediment: boolean
-) {
-  // Pediment above window
-  ctx.fillStyle = '#bfae9c';
-  if (triangularPediment) {
-    ctx.beginPath();
-    ctx.moveTo(wx - 2, wy);
-    ctx.lineTo(wx + ww / 2, wy - 4);
-    ctx.lineTo(wx + ww + 2, wy);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    // Segmental curved pediment
-    ctx.fillRect(wx - 2, wy - 3, ww + 4, 3);
-    ctx.fillStyle = '#f5ede2';
-    ctx.fillRect(wx - 1, wy - 3, ww + 2, 1);
-  }
-
-  // Deep window sill
-  ctx.fillStyle = '#9c8b75';
-  ctx.fillRect(wx - 2, wy + wh, ww + 4, 3);
-  ctx.fillStyle = '#f5ede2';
-  ctx.fillRect(wx - 2, wy + wh, ww + 4, 1);
-
-  // Outer stone frame
-  ctx.fillStyle = '#332314';
-  ctx.fillRect(wx, wy, ww, wh);
-
-  // Warm interior chandelier light & curtains
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(wx + 1, wy + 1, ww - 2, wh - 2);
-
-  // Velvet drapery on window sides
-  ctx.fillStyle = '#9a3412';
-  ctx.fillRect(wx + 1, wy + 1, 2.5, wh - 2);
-  ctx.fillRect(wx + ww - 3.5, wy + 1, 2.5, wh - 2);
-
-  // White glazing bars (mullions)
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(wx + Math.floor(ww / 2), wy + 1, 1, wh - 2);
-  ctx.fillRect(wx + 1, wy + Math.floor(wh / 2), ww - 2, 1);
-
-  // Diagonal Specular Reflection (Glass Glint)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-  ctx.beginPath();
-  ctx.moveTo(wx + 3, wy + 2);
-  ctx.lineTo(wx + ww - 3, wy + wh - 4);
-  ctx.lineTo(wx + ww - 3, wy + wh - 7);
-  ctx.lineTo(wx + 5, wy + 2);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawQuoins(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  ctx.fillStyle = '#bfae9c';
-  let isWide = true;
-  for (let gy = y; gy < y + h - 8; gy += 10) {
-    const qW = isWide ? w : w - 4;
-    ctx.fillRect(x, gy, qW, 8);
-    ctx.fillStyle = '#f5ede2';
-    ctx.fillRect(x, gy, qW, 1.5);
-    ctx.fillStyle = '#786852';
-    ctx.fillRect(x, gy + 7, qW, 1);
-    ctx.fillStyle = '#bfae9c';
-    isWide = !isWide;
-  }
-}
-
-/**
- * 2. Research Lab — High-Tech AI & Robotics Campus
- * 2.5D Futuristic Pixel-Art:
- * - Clean titanium white facade with slate chamfers and emerald reveals
- * - Aerodynamic hip roof with multi-tone emerald shingles & solar photovoltaic array
- * - Glowing green telemetry beacon & high-gain satellite dish
- * - Illuminated neon < RESEARCH LAB > acrylic fascia sign
- * - Panoramic observation windows with diagonal glass reflections and server rack silhouettes
- * - Dual cyan sliding security doors with digital biometric panel
- */
-function renderResearchLab(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 7 * TILE_SIZE; // 112px
-  const h = 6 * TILE_SIZE; // 96px
-
-  // Ground drop shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-  ctx.fillRect(x + 2, y + h - 4, w + 8, 8);
-
-  // Foundation Plinth (Brushed Dark Steel)
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x, y + h - 6, w, 6);
-  ctx.fillStyle = '#06b6d4';
-  ctx.fillRect(x, y + h - 6, w, 1); // Neon cyan baseline strip
-
-  // Titanium Composite Wall Facade
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(x, y + 34, w, h - 40);
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(x, y + 34, w, h - 40);
-
-  // Panel seam grooves (Modern architectural cladding)
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(x + 28, y + 34, 1, h - 40);
-  ctx.fillRect(x + w - 28, y + 34, 1, h - 40);
-  ctx.fillRect(x, y + 54, w, 1);
-
-  // Aerodynamic Emerald Green Hip Roof
-  ctx.fillStyle = '#064e3b'; // Under-eave shadow
-  ctx.beginPath();
-  ctx.moveTo(x - 6, y + 34);
-  ctx.lineTo(x + 16, y + 6);
-  ctx.lineTo(x + w - 16, y + 6);
-  ctx.lineTo(x + w + 6, y + 34);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#047857'; // Main emerald roof plane
-  ctx.beginPath();
-  ctx.moveTo(x - 4, y + 32);
-  ctx.lineTo(x + 18, y + 8);
-  ctx.lineTo(x + w - 18, y + 8);
-  ctx.lineTo(x + w + 4, y + 32);
-  ctx.closePath();
-  ctx.fill();
-
-  // Roof Shading & Solar Photovoltaic Panels
-  ctx.fillStyle = '#059669';
-  ctx.beginPath();
-  ctx.moveTo(x - 2, y + 30);
-  ctx.lineTo(x + 20, y + 10);
-  ctx.lineTo(x + w - 20, y + 10);
-  ctx.lineTo(x + w + 2, y + 30);
-  ctx.closePath();
-  ctx.fill();
-
-  // Dark Blue Photovoltaic Solar Arrays on roof
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x + 24, y + 12, w - 48, 14);
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(x + 25, y + 13, w - 50, 12);
-  // Grid lines on solar cells
-  ctx.fillStyle = '#38bdf8';
-  for (let sx = x + 33; sx < x + w - 26; sx += 9) {
-    ctx.fillRect(sx, y + 13, 1, 12);
-  }
-  ctx.fillRect(x + 25, y + 18, w - 50, 1);
-
-  // Roof Ridge Cap (Metallic emerald highlight)
-  ctx.fillStyle = '#34d399';
-  ctx.fillRect(x + 18, y + 6, w - 36, 3);
-  ctx.fillStyle = '#a7f3d0';
-  ctx.fillRect(x + 20, y + 6, w - 40, 1);
-
-  // High-Gain Satellite Dish on Left
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x + 12, y - 6, 3, 14);
-  ctx.fillStyle = '#94a3b8';
-  ctx.beginPath();
-  ctx.arc(x + 13, y - 8, 8, 0, Math.PI, true);
-  ctx.fill();
-  ctx.strokeStyle = '#334155';
-  ctx.stroke();
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(x + 12.5, y - 10, 1.5, 3);
-
-  // Telemetry Beacon Antenna on Right with Pulsing Red Beacon
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(x + w - 15, y - 4, 2, 12);
-  ctx.fillStyle = '#ef4444';
-  ctx.fillRect(x + w - 16, y - 7, 4, 3);
-  ctx.fillStyle = '#fca5a5';
-  ctx.fillRect(x + w - 15, y - 6, 2, 1);
-
-  // Center Fascia Signboard: < RESEARCH LAB >
-  const signW = 84;
-  const signH = 13;
-  const signX = x + Math.floor((w - signW) / 2);
-  const signY = y + 36;
-  ctx.fillStyle = '#022c22';
-  ctx.fillRect(signX - 1, signY - 1, signW + 2, signH + 2);
-  ctx.fillStyle = '#065f46';
-  ctx.fillRect(signX, signY, signW, signH);
-  ctx.strokeStyle = '#34d399';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(signX + 0.5, signY + 0.5, signW - 1, signH - 1);
-
-  ctx.fillStyle = '#ecfdf5';
-  ctx.font = 'bold 7px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('< RESEARCH LAB >', x + w / 2, signY + signH / 2);
-
-  // Panoramic Observation Windows (Left & Right)
-  const winW = 28;
-  const winH = 20;
-  const winY = y + 54;
-  const winPositions = [x + 8, x + w - 36];
-  for (const wx of winPositions) {
-    // Window frame
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(wx - 1, winY - 1, winW + 2, winH + 2);
-    // Interior cyber cyan ambience
-    ctx.fillStyle = '#0284c7';
-    ctx.fillRect(wx, winY, winW, winH);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(wx + 1, winY + 1, winW - 2, winH - 2);
-
-    // Computer racks / terminal silhouettes inside
-    ctx.fillStyle = '#082f49';
-    ctx.fillRect(wx + 3, winY + 6, 8, winH - 6);
-    ctx.fillStyle = '#10b981';
-    ctx.fillRect(wx + 5, winY + 9, 2, 2);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(wx + 5, winY + 13, 2, 2);
-
-    // Diagonal Glass Specular Reflection
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.beginPath();
-    ctx.moveTo(wx + 4, winY + 1);
-    ctx.lineTo(wx + winW - 2, winY + winH - 3);
-    ctx.lineTo(wx + winW - 5, winY + winH - 1);
-    ctx.lineTo(wx + 1, winY + 3);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Automatic Cyan Glass Sliding Doors (Center)
-  const doorW = 28;
-  const doorH = 34;
-  const doorX = x + Math.floor((w - doorW) / 2);
-  const doorY = y + h - doorH - 4;
-
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX - 2, doorY - 2, doorW + 4, doorH + 2);
-
-  // Glass panels
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(doorX, doorY, doorW, doorH);
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillRect(doorX + 2, doorY + 2, doorW / 2 - 3, doorH - 3);
-  ctx.fillRect(doorX + doorW / 2 + 1, doorY + 2, doorW / 2 - 3, doorH - 3);
-
-  // Center vertical seam & handle bars
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX + doorW / 2 - 1, doorY, 2, doorH);
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(doorX + doorW / 2 - 4, doorY + 14, 2, 10);
-  ctx.fillRect(doorX + doorW / 2 + 2, doorY + 14, 2, 10);
-
-  // Keypad terminal on right wall
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX + doorW + 3, doorY + 12, 4, 8);
-  ctx.fillStyle = '#10b981';
-  ctx.fillRect(doorX + doorW + 4, doorY + 13, 2, 2);
-}
-
-/**
- * 3. Home Manor — Boutique Tudor / Modern Luxury Residence
- * 2.5D Architecture:
- * - Steep textured slate shingle gable roof with dual dormer windows
- * - Fieldstone chimney with red brick cap & animated smoke puffs
- * - Dark chocolate oak timber framing over warm ivory stucco
- * - 2nd-floor wrought-iron Juliet balcony with blooming flower boxes & French doors
- * - Deep arched front door with brass carriage lantern & leaded glass windows with flower boxes
- */
-function renderHomeManor(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 10 * TILE_SIZE; // 160px
-  const h = 7 * TILE_SIZE; // 112px
-
-  // Ground drop shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-  ctx.fillRect(x + 4, y + h - 4, w + 6, 8);
-
-  // Foundation Plinth (Cobblestone / Fieldstone)
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(x, y + h - 12, w, 12);
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x, y + h - 12, w, 2);
-  for (let cx = x + 8; cx < x + w; cx += 16) {
-    ctx.fillStyle = '#64748b';
-    ctx.fillRect(cx, y + h - 10, 1, 8);
-  }
-
-  // Warm Ivory / Cream Stucco Wall Base
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(x, y + 36, w, h - 48);
-
-  // Half-Timber Dark Oak Framing (Tudor Style)
-  ctx.fillStyle = '#451a03';
-  // Vertical corner posts
-  ctx.fillRect(x, y + 36, 4, h - 48);
-  ctx.fillRect(x + w - 4, y + 36, 4, h - 48);
-  // Horizontal dividing band between floors
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(x, y + 60, w, 4);
-  // Diagonal braces
-  ctx.fillRect(x + 4, y + 64, 12, 2);
-  ctx.fillRect(x + w - 16, y + 64, 12, 2);
-
-  // Fieldstone & Brick Chimney on Left
-  const chX = x + 16;
-  const chY = y + 2;
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(chX, chY + 8, 12, 26);
-  ctx.fillStyle = '#991b1b'; // Red brick upper section
-  ctx.fillRect(chX - 1, chY, 14, 8);
-  ctx.fillStyle = '#1e293b'; // Chimney cap
-  ctx.fillRect(chX - 2, chY - 2, 16, 2);
-
-  // Chimney smoke puffs (pixel-art)
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.7)';
-  ctx.fillRect(chX + 2, chY - 6, 5, 4);
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
-  ctx.fillRect(chX + 5, chY - 12, 7, 5);
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.25)';
-  ctx.fillRect(chX + 9, chY - 18, 8, 5);
-
-  // Steep Mansard Slate Roof
-  ctx.fillStyle = '#1e1b2e'; // Deep roof under-shadow
-  ctx.fillRect(x - 5, y + 16, w + 10, 24);
-  ctx.fillStyle = '#2b2d42'; // Slate roof body
-  ctx.fillRect(x - 4, y + 18, w + 8, 20);
-
-  // Shingles texture
-  ctx.fillStyle = '#3a3d54';
-  ctx.fillRect(x - 4, y + 18, w + 8, 2);
-  for (let row = 0; row < 3; row++) {
-    const sy = y + 22 + row * 6;
-    ctx.fillStyle = '#1c1726';
-    ctx.fillRect(x - 4, sy, w + 8, 1);
-    const xShift = row % 2 === 0 ? 0 : 8;
-    for (let sx = x - 2 + xShift; sx < x + w + 4; sx += 14) {
-      ctx.fillRect(sx, sy, 1, 5);
-    }
-  }
-
-  // Roof Eaves Fascia & Gutter
-  ctx.fillStyle = '#1d1e2c';
-  ctx.fillRect(x - 6, y + 36, w + 12, 4);
-  ctx.fillStyle = '#d4af37'; // Subtle gold gutter trim
-  ctx.fillRect(x - 6, y + 36, w + 12, 1);
-
-  // Dual Roof Dormer Windows
-  const dormers = [x + 28, x + w - 44];
-  for (const dx of dormers) {
-    // Dormer peak
-    ctx.fillStyle = '#451a03';
-    ctx.beginPath();
-    ctx.moveTo(dx - 1, y + 18);
-    ctx.lineTo(dx + 7, y + 8);
-    ctx.lineTo(dx + 15, y + 18);
-    ctx.closePath();
-    ctx.fill();
-
-    // Dormer body
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(dx, y + 18, 14, 16);
-    // Lit glass
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(dx + 2, y + 14, 10, 10);
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(dx + 6, y + 14, 2, 10);
-    ctx.fillRect(dx + 2, y + 18, 10, 1.5);
-  }
-
-  // 2nd-Floor Wrought-Iron Juliet Balcony (Center)
-  const balW = 44;
-  const balX = x + Math.floor(w / 2) - balW / 2;
-  const balY = y + 40;
-
-  // Glazed French Doors behind balcony
-  ctx.fillStyle = '#331e0f';
-  ctx.fillRect(balX + 8, balY - 4, balW - 16, 22);
-  ctx.fillStyle = '#fef08a'; // Warm interior light
-  ctx.fillRect(balX + 10, balY - 2, balW - 20, 18);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(balX + balW / 2 - 1, balY - 2, 2, 18);
-  ctx.fillRect(balX + 10, balY + 6, balW - 20, 1.5);
-
-  // Wrought-iron railing
-  ctx.fillStyle = '#1c1726';
-  ctx.fillRect(balX, balY + 12, balW, 8);
-  ctx.fillStyle = '#fbbf24'; // Brass railing handrail
-  ctx.fillRect(balX - 1, balY + 11, balW + 2, 2);
-  // Railing balusters
-  for (let bx = balX + 2; bx < balX + balW - 2; bx += 4) {
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(bx, balY + 13, 1.5, 7);
-  }
-
-  // Blooming Balcony Flower Box (Roses & Geraniums)
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(balX + 2, balY + 18, balW - 4, 4);
-  // Flowers
-  const flColors = ['#ef4444', '#f43f5e', '#fbbf24', '#a855f7'];
-  for (let fx = balX + 4; fx < balX + balW - 4; fx += 5) {
-    ctx.fillStyle = flColors[(fx * 7) % flColors.length];
-    ctx.fillRect(fx, balY + 16, 3, 3);
-    ctx.fillStyle = '#22c55e';
-    ctx.fillRect(fx + 1, balY + 18, 2, 2);
-  }
-
-  // Front Door aligned at X: 15 (x + 76)
-  const doorW = 20;
-  const doorH = 34;
-  const doorX = x + 76;
-  const doorY = y + h - doorH - 4;
-
-  // Arched Stone Portal
-  ctx.fillStyle = '#64748b';
-  ctx.beginPath();
-  ctx.arc(doorX + doorW / 2, doorY + 8, 12, Math.PI, 0);
-  ctx.lineTo(doorX + doorW + 2, doorY + doorH);
-  ctx.lineTo(doorX - 2, doorY + doorH);
-  ctx.closePath();
-  ctx.fill();
-
-  // Solid Oak Door Body
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(doorX, doorY + 6, doorW, doorH - 6);
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(doorX + 2, doorY + 8, doorW - 4, 10);
-  ctx.fillRect(doorX + 2, doorY + 20, doorW - 4, 11);
-
-  // Polished Brass Door Knocker & Handle
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(doorX + doorW - 5, doorY + 18, 2, 4);
-  ctx.beginPath();
-  ctx.arc(doorX + doorW / 2, doorY + 13, 2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Brass Welcome Lantern on Left
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(doorX - 7, doorY + 12, 3, 6);
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(doorX - 6, doorY + 13, 2, 3);
-
-  // Ground floor windows with shutters & flower boxes
-  drawLuxuryWindowWithBox(ctx, x + 16, y + 68);
-  drawLuxuryWindowWithBox(ctx, x + w - 40, y + 68);
-}
-
-function drawLuxuryWindowWithBox(ctx: CanvasRenderingContext2D, wx: number, wy: number) {
-  const winW = 22;
-  const winH = 20;
-
-  // Shutters (Deep navy/slate)
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(wx - 5, wy, 4, winH);
-  ctx.fillRect(wx + winW + 1, wy, 4, winH);
-
-  // Outer frame
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(wx - 1, wy - 1, winW + 2, winH + 2);
-
-  // Warm interior light
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(wx, wy, winW, winH);
-
-  // Curtains
-  ctx.fillStyle = '#c2410c';
-  ctx.fillRect(wx, wy, 3, winH);
-  ctx.fillRect(wx + winW - 3, wy, 3, winH);
-
-  // Leaded glass cross mullions
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(wx + Math.floor(winW / 2), wy, 1.5, winH);
-  ctx.fillRect(wx, wy + Math.floor(winH / 2), winW, 1.5);
-
-  // Flower Box
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(wx - 3, wy + winH, winW + 6, 5);
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(wx - 3, wy + winH + 4, winW + 6, 1);
-
-  // Blooming flowers
-  const colors = ['#ef4444', '#ec4899', '#f59e0b', '#3b82f6'];
-  for (let i = 0; i < 4; i++) {
-    ctx.fillStyle = colors[i];
-    ctx.fillRect(wx + i * 5 + 1, wy + winH - 2, 3, 3);
-    ctx.fillStyle = '#22c55e';
-    ctx.fillRect(wx + i * 5 + 2, wy + winH - 1, 2, 2);
-  }
-}
-
-/**
- * 4. Pokémon Center — Flagship Curved Crimson Medical Hub
- * Gen 5 Castelia / Jubilife Luxury Aesthetic:
- * - Curved 3D metallic crimson roof with specular highlight band
- * - Recessed glowing 3D Poké Ball crest at the center
- * - Composite white facade with horizontal aluminum seams & polished granite plinth
- * - Automatic cyan energy glass sliding doors with crimson canopy
- * - Waiting room showcase windows & manicured topiary planters
- */
-function renderPokemonCenter(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 7 * TILE_SIZE; // 112px
-  const h = 6 * TILE_SIZE; // 96px
-
-  // Ground drop shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-  ctx.fillRect(x + 2, y + h - 4, w + 8, 8);
-
-  // Granite Foundation Plinth
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(x, y + h - 6, w, 6);
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(x, y + h - 6, w, 1);
-
-  // Clean Composite White Wall Facade
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(x, y + 36, w, h - 42);
-  ctx.strokeStyle = '#1e293b';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(x, y + 36, w, h - 42);
-
-  // Aluminum panel reveal lines
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(x, y + 54, w, 1);
-  ctx.fillRect(x + 24, y + 36, 1, h - 42);
-  ctx.fillRect(x + w - 24, y + 36, 1, h - 42);
-
-  // Curved Metallic Crimson Roof (3D Aerodynamic Dome)
-  ctx.fillStyle = '#7f1d1d'; // Under-roof shadow
-  ctx.beginPath();
-  ctx.roundRect(x - 5, y + 8, w + 10, 32, [14, 14, 2, 2]);
-  ctx.fill();
-
-  ctx.fillStyle = '#b91c1c'; // Main crimson roof body
-  ctx.beginPath();
-  ctx.roundRect(x - 4, y + 8, w + 8, 30, [12, 12, 2, 2]);
-  ctx.fill();
-
-  ctx.fillStyle = '#dc2626'; // Vibrant upper curve
-  ctx.beginPath();
-  ctx.roundRect(x - 3, y + 9, w + 6, 22, [10, 10, 2, 2]);
-  ctx.fill();
-
-  // Specular Highlight Curved Band (Glass/Metallic Shine)
-  ctx.fillStyle = '#fca5a5';
-  ctx.beginPath();
-  ctx.roundRect(x + 2, y + 10, w - 4, 6, [6, 6, 0, 0]);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(x + 8, y + 11, w - 24, 2);
-
-  // Roof Eaves Trim
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x - 5, y + 36, w + 10, 3);
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(x - 4, y + 36, w + 8, 1);
-
-  // Iconic 3D Glowing Poké Ball Crest (Centered)
-  const pbx = x + Math.floor(w / 2);
-  const pby = y + 23;
-  const pbr = 12;
-
-  // Chrome outer bezel
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath();
-  ctx.arc(pbx, pby, pbr + 2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#e2e8f0';
-  ctx.beginPath();
-  ctx.arc(pbx, pby, pbr + 1, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Top half: Brilliant Red
-  ctx.fillStyle = '#dc2626';
-  ctx.beginPath();
-  ctx.arc(pbx, pby, pbr, Math.PI, 0);
-  ctx.fill();
-
-  // Bottom half: Pure White
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(pbx, pby, pbr, 0, Math.PI);
-  ctx.fill();
-
-  // Dividing Black Belt
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(pbx - pbr, pby - 1.5, pbr * 2, 3);
-
-  // Center Button
-  ctx.beginPath();
-  ctx.arc(pbx, pby, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(pbx, pby, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#38bdf8'; // Glowing center LED
-  ctx.beginPath();
-  ctx.arc(pbx, pby, 1.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Automatic Cyan Glass Sliding Doors (Center, aligned at X: 17)
-  const doorW = 28;
-  const doorH = 34;
-  const doorX = x + Math.floor((w - doorW) / 2);
-  const doorY = y + h - doorH - 4;
-
-  // Door canopy
-  ctx.fillStyle = '#b91c1c';
-  ctx.fillRect(doorX - 2, doorY - 3, doorW + 4, 4);
-  ctx.fillStyle = '#fca5a5';
-  ctx.fillRect(doorX - 2, doorY - 3, doorW + 4, 1);
-
-  // Door surround
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX - 1, doorY, doorW + 2, doorH);
-
-  // Energy cyan glass
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(doorX, doorY + 1, doorW, doorH - 1);
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillRect(doorX + 2, doorY + 3, doorW / 2 - 3, doorH - 4);
-  ctx.fillRect(doorX + doorW / 2 + 1, doorY + 3, doorW / 2 - 3, doorH - 4);
-
-  // Vertical center divide & red cross/heal emblem
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX + doorW / 2 - 1, doorY + 1, 2, doorH - 1);
-  ctx.fillStyle = '#ef233c';
-  ctx.fillRect(doorX + doorW / 2 - 3, doorY + 10, 6, 2);
-  ctx.fillRect(doorX + doorW / 2 - 1, doorY + 8, 2, 6);
-
-  // Waiting Room Windows (Left & Right)
-  const winW = 24;
-  const winH = 22;
-  const winY = y + 46;
-  const winPositions = [x + 6, x + w - 30];
-  for (const wx of winPositions) {
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(wx - 1, winY - 1, winW + 2, winH + 2);
-    ctx.fillStyle = '#ffea75'; // Warm interior lobby illumination
-    ctx.fillRect(wx, winY, winW, winH);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(wx + Math.floor(winW / 2), winY, 1.5, winH);
-    ctx.fillRect(wx, winY + Math.floor(winH / 2), winW, 1.5);
-
-    // Specular diagonal glare
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.beginPath();
-    ctx.moveTo(wx + 3, winY + 2);
-    ctx.lineTo(wx + winW - 3, winY + winH - 4);
-    ctx.lineTo(wx + winW - 6, winY + winH - 2);
-    ctx.lineTo(wx + 1, winY + 4);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Potted Topiary Plants flanking the entrance
-  drawTopiaryPot(ctx, doorX - 8, y + h - 16);
-  drawTopiaryPot(ctx, doorX + doorW + 2, y + h - 16);
-}
-
-function drawTopiaryPot(ctx: CanvasRenderingContext2D, px: number, py: number) {
-  // Ceramic pot
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(px, py + 6, 6, 8);
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(px + 1, py + 7, 4, 6);
-  // Spherical clipped green bush
-  ctx.fillStyle = '#14532d';
-  ctx.beginPath();
-  ctx.arc(px + 3, py + 4, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#22c55e';
-  ctx.beginPath();
-  ctx.arc(px + 2.5, py + 3, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#86efac';
-  ctx.fillRect(px + 1.5, py + 2, 2, 2);
-}
-
-/**
- * 5. Poké Mart / Depop — Boutique Cobalt & Gold Commercial Emporium
- * 2.5D Architecture:
- * - Multi-tiered royal cobalt blue roof with polished gold trim
- * - Striped boutique retractable fabric awning (navy & ivory)
- * - Large showcase bay window displaying potions, Poké Balls & TMs on lit shelves
- * - Illuminated gold POKÉ MART marquee
- * - Welcoming glazed shop door with polished brass handle
- */
-function renderPokeMart(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 6 * TILE_SIZE; // 96px
-  const h = 6 * TILE_SIZE; // 96px
-
-  // Ground drop shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-  ctx.fillRect(x + 2, y + h - 4, w + 8, 8);
-
-  // Foundation Plinth
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x, y + h - 6, w, 6);
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(x, y + h - 6, w, 1);
-
-  // Clean White / Ivory Wall Facade
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(x, y + 30, w, h - 36);
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(x, y + 30, w, h - 36);
-
-  // Tiered Royal Cobalt Roof
-  ctx.fillStyle = '#0f172a'; // Under-roof shadow
-  ctx.fillRect(x - 5, y + 6, w + 10, 24);
-  ctx.fillStyle = '#1e3a8a'; // Main cobalt body
-  ctx.fillRect(x - 4, y + 6, w + 8, 22);
-  ctx.fillStyle = '#2563eb'; // Upper highlight plane
-  ctx.fillRect(x - 4, y + 6, w + 8, 8);
-
-  // Gold Coping & Ridge Trim
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(x - 5, y + 5, w + 10, 2);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(x - 4, y + 5, w + 8, 1);
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(x - 5, y + 28, w + 10, 2);
-
-  // Illuminated POKÉ MART Marquee Signboard
-  const signW = 54;
-  const signH = 13;
-  const signX = x + Math.floor((w - signW) / 2);
-  const signY = y + 11;
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(signX - 1, signY - 1, signW + 2, signH + 2);
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(signX, signY, signW, signH);
-  ctx.strokeStyle = '#fef08a';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(signX + 0.5, signY + 0.5, signW - 1, signH - 1);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 7px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('POKÉ MART', x + w / 2, signY + signH / 2);
-
-  // Striped Boutique Awning over Showcase Window (Left)
-  const awnW = 44;
-  const awnX = x + 6;
-  const awnY = y + 32;
-  const awnH = 8;
-  const stripeW = 6;
-  for (let i = 0; i < Math.floor(awnW / stripeW); i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#1e3a8a' : '#f8fafc';
-    ctx.fillRect(awnX + i * stripeW, awnY, stripeW, awnH);
-  }
-  // Awning scalloped valence fringe
-  for (let i = 0; i < Math.floor(awnW / stripeW); i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#1e3a8a' : '#f8fafc';
-    ctx.beginPath();
-    ctx.arc(awnX + i * stripeW + stripeW / 2, awnY + awnH, stripeW / 2, 0, Math.PI);
-    ctx.fill();
-  }
-
-  // Showcase Bay Display Window (under awning)
-  const winX = x + 6;
-  const winY = awnY + awnH + 2;
-  const winW = 44;
-  const winH = 34;
-
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(winX - 1, winY - 1, winW + 2, winH + 2);
-  ctx.fillStyle = '#0284c7'; // Illuminated store interior
-  ctx.fillRect(winX, winY, winW, winH);
-  ctx.fillStyle = '#e0f2fe';
-  ctx.fillRect(winX + 1, winY + 1, winW - 2, winH - 2);
-
-  // Illuminated merchandise display shelves
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillRect(winX + 2, winY + 12, winW - 4, 2);
-  ctx.fillRect(winX + 2, winY + 23, winW - 4, 2);
-
-  // Products on shelf:
-  // Top shelf: Potions & Pokéballs
-  ctx.fillStyle = '#a855f7'; // Potion
-  ctx.fillRect(winX + 5, winY + 5, 4, 7);
-  ctx.fillStyle = '#ef4444'; // Pokéball
-  ctx.fillRect(winX + 13, winY + 6, 5, 5);
-  ctx.fillStyle = '#3b82f6'; // Super Potion
-  ctx.fillRect(winX + 22, winY + 5, 4, 7);
-  ctx.fillStyle = '#f59e0b'; // Ultra Ball
-  ctx.fillRect(winX + 30, winY + 6, 5, 5);
-
-  // Bottom shelf: TM Discs & Revival Herb
-  ctx.fillStyle = '#10b981'; // Green TM
-  ctx.fillRect(winX + 6, winY + 16, 6, 6);
-  ctx.fillStyle = '#e11d48'; // Red TM
-  ctx.fillRect(winX + 16, winY + 16, 6, 6);
-  ctx.fillStyle = '#6366f1'; // Purple TM
-  ctx.fillRect(winX + 26, winY + 16, 6, 6);
-
-  // Diagonal Specular Reflection (Glass Glint)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-  ctx.beginPath();
-  ctx.moveTo(winX + 4, winY + 2);
-  ctx.lineTo(winX + winW - 4, winY + winH - 6);
-  ctx.lineTo(winX + winW - 8, winY + winH - 2);
-  ctx.lineTo(winX + 1, winY + 5);
-  ctx.closePath();
-  ctx.fill();
-
-  // Entrance Door (aligned at X = 15, doorX: x + 56)
-  const doorX = x + 56;
-  const doorY = y + h - 38;
-  const doorW = 22;
-  const doorH = 32;
-
-  // Door surround
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX - 1, doorY - 1, doorW + 2, doorH + 2);
-
-  // Glazed door with teak frame
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(doorX, doorY, doorW, doorH);
-  ctx.fillStyle = '#bae6fd'; // Window on door
-  ctx.fillRect(doorX + 3, doorY + 3, doorW - 6, 16);
-
-  // Polished brass handle
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(doorX + doorW - 4, doorY + 16, 2, 5);
-
-  // Welcome Doormat
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(doorX - 2, doorY + doorH - 2, doorW + 4, 4);
-}
-
-/**
- * 6. Retro Arcade — Cyberpunk Neon Entertainment Center
- * 2.5D Architecture:
- * - Matte obsidian-anthracite facade with structural chamfered corner pilasters
- * - Multi-colored neon edge strips (magenta, electric cyan, gold) along roof and portals
- * - 3D pixel-art golden arcade crown & joystick rooftop marquee
- * - Tinted panoramic floor-to-ceiling windows with retro arcade cabinet silhouettes and glowing CRT screens
- * - Illuminated turquoise neon floor entrance runner & polished chrome bollards
- */
-function renderArcadeBuilding(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 8 * TILE_SIZE; // 128px
-  const h = 7 * TILE_SIZE; // 112px
-
-  // Ground drop shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-  ctx.fillRect(x + 4, y + h - 4, w + 8, 8);
-
-  // Obsidian Facade Body
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x, y + 22, w, h - 22);
-  ctx.strokeStyle = '#020617';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(x, y + 22, w, h - 22);
-
-  // Parapet Roof with Cyberpunk Chamfered Corners
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x - 3, y + 6, w + 6, 18);
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x - 3, y + 6, w + 6, 3);
-
-  // Multi-Color Neon Roof Edge Strips (Electric Cyan & Magenta)
-  ctx.fillStyle = '#06b6d4';
-  ctx.fillRect(x - 3, y + 8, w + 6, 1.5);
-  ctx.fillStyle = '#f43f5e';
-  ctx.fillRect(x - 3, y + 22, w + 6, 1.5);
-
-  // Rooftop Golden Arcade Crown & Pixel Joystick Sculptures
-  const jX = x + 14;
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(jX, y - 4, 12, 10);
-  ctx.fillStyle = '#ef4444'; // Red joystick ball
-  ctx.beginPath();
-  ctx.arc(jX + 6, y - 6, 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  const jX2 = x + w - 26;
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(jX2, y - 4, 12, 10);
-  ctx.fillStyle = '#3b82f6'; // Blue joystick ball
-  ctx.beginPath();
-  ctx.arc(jX2 + 6, y - 6, 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Glowing Neon ARCADE Marquee Signboard
-  const signW = 74;
-  const signH = 16;
-  const signX = x + Math.floor((w - signW) / 2);
-  const signY = y + 26;
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(signX - 1, signY - 1, signW + 2, signH + 2);
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(signX, signY, signW, signH);
-
-  // Dual Neon Border (Turquoise & Magenta)
-  ctx.strokeStyle = '#06d6a0';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(signX + 0.5, signY + 0.5, signW - 1, signH - 1);
-  ctx.strokeStyle = '#f43f5e';
-  ctx.lineWidth = 0.5;
-  ctx.strokeRect(signX + 2, signY + 2, signW - 4, signH - 4);
-
-  ctx.fillStyle = '#ffd166';
-  ctx.font = 'bold 9px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('⚡ ARCADE ⚡', x + w / 2, signY + signH / 2);
-
-  // Floor-to-Ceiling Tinted Glass Windows with Arcade Cabinet Silhouettes
-  const winCols = [x + 10, x + 38, x + 72, x + 100];
-  for (const wx of winCols) {
-    ctx.fillStyle = '#020617';
-    ctx.fillRect(wx - 1, y + 50, 20, 20);
-    // Dark glass
-    ctx.fillStyle = '#1e1b4b';
-    ctx.fillRect(wx, y + 51, 18, 18);
-
-    // Glowing arcade cabinet CRT monitor inside
-    ctx.fillStyle = (wx % 2 === 0) ? '#06b6d4' : '#f43f5e';
-    ctx.fillRect(wx + 3, y + 55, 12, 8);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(wx + 5, y + 57, 4, 4);
-
-    // Diagonal glass glare
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-    ctx.beginPath();
-    ctx.moveTo(wx + 2, y + 52);
-    ctx.lineTo(wx + 16, y + 66);
-    ctx.lineTo(wx + 13, y + 68);
-    ctx.lineTo(wx + 1, y + 55);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Double Glass Doors facing the Fountain Plaza (Center)
-  const doorW = 38;
-  const doorH = 38;
-  const doorX = x + Math.floor((w - doorW) / 2);
-  const doorY = y + h - doorH - 4;
-
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(doorX - 2, doorY - 2, doorW + 4, doorH + 2);
-
-  // Cyan tinted glass
-  ctx.fillStyle = '#06b6d4';
-  ctx.fillRect(doorX, doorY, doorW, doorH);
-  ctx.fillStyle = '#67e8f9';
-  ctx.fillRect(doorX + 2, doorY + 2, doorW / 2 - 3, doorH - 4);
-  ctx.fillRect(doorX + doorW / 2 + 1, doorY + 2, doorW / 2 - 3, doorH - 4);
-
-  // Vertical center divide & chrome vertical handles
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(doorX + doorW / 2 - 1, doorY, 2, doorH);
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(doorX + doorW / 2 - 4, doorY + 14, 2, 10);
-  ctx.fillRect(doorX + doorW / 2 + 2, doorY + 14, 2, 10);
-
-  // Illuminated Turquoise Neon Floor Apron & Runner
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX - 4, doorY + doorH - 2, doorW + 8, 8);
-  ctx.fillStyle = '#06d6a0'; // Glowing runner
-  ctx.fillRect(doorX - 2, doorY + doorH, doorW + 4, 3);
-
-  // Chrome Entryway Bollards flanking the entrance
-  const bollards = [doorX - 6, doorX + doorW + 3];
-  for (const bx of bollards) {
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(bx, doorY + doorH - 6, 3, 10);
-    ctx.fillStyle = '#38bdf8'; // Glowing LED tip
-    ctx.fillRect(bx, doorY + doorH - 8, 3, 2);
-  }
-}
-
-/**
- * 7. Tech Tower — Executive Glass Curtain-Wall Skyscraper
- * Modern Corporate Architecture:
- * - Rooftop communication mast, satellite antenna & red aviation beacon
- * - Multi-story blue curtain-wall glass facade with structural vertical steel mullions
- * - Realistic illuminated office floor variations with diagonal sky specular reflections
- * - Double-height ground floor executive lobby with modern entrance canopy & reception
- */
-function renderTallOfficeBuilding(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 6 * TILE_SIZE; // 96px
-  const h = 8 * TILE_SIZE; // 128px
-
-  // Ground drop shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-  ctx.fillRect(x + 2, y + h - 4, w + 6, 8);
-
-  // Structural Steel Building Core
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x, y + 16, w, h - 16);
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(x, y + 16, w, h - 16);
-
-  // Multi-Tiered Rooftop Parapet
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x - 3, y + 8, w + 6, 12);
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(x - 3, y + 8, w + 6, 2);
-
-  // Communications Spire with Aviation Warning Beacon
-  const spireX = x + Math.floor(w / 2);
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(spireX - 1, y - 10, 2, 18);
-  ctx.fillStyle = '#ef4444'; // Flashing red beacon
-  ctx.fillRect(spireX - 2, y - 13, 4, 3);
-  ctx.fillStyle = '#fca5a5';
-  ctx.fillRect(spireX - 1, y - 12, 2, 1);
-
-  // Rooftop Satellite Dish
-  ctx.fillStyle = '#94a3b8';
-  ctx.beginPath();
-  ctx.arc(x + 14, y + 4, 5, Math.PI * 0.7, Math.PI * 1.8);
-  ctx.stroke();
-
-  // 4 Floors of Curtain-Wall Office Windows
-  for (let floor = 0; floor < 4; floor++) {
-    const fy = y + 22 + floor * 22;
-
-    // Horizontal Spandrel Beam (Dark Steel)
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(x + 4, fy + 15, w - 8, 3);
-
-    // Office window banks across the floor
-    for (let wx = x + 8; wx < x + w - 12; wx += 20) {
-      // Window frame
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(wx - 1, fy - 1, 18, 15);
-
-      // Lit Office Window (Alternating between cyan executive daylight and warm desk lamp)
-      const isWarm = (floor + wx) % 2 === 0;
-      ctx.fillStyle = isWarm ? '#fef08a' : '#93c5fd';
-      ctx.fillRect(wx, fy, 16, 13);
-
-      // Steel mullion in center
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(wx + 7.5, fy, 1, 13);
-
-      // Office desk silhouette inside
-      ctx.fillStyle = isWarm ? '#78350f' : '#1e3a8a';
-      ctx.fillRect(wx + 2, fy + 8, 12, 5);
-
-      // Diagonal Sky Specular Glass Reflection
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-      ctx.beginPath();
-      ctx.moveTo(wx + 2, fy + 1);
-      ctx.lineTo(wx + 14, fy + 10);
-      ctx.lineTo(wx + 11, fy + 12);
-      ctx.lineTo(wx + 1, fy + 3);
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
-
-  // Double-Height Ground Floor Executive Lobby
-  const doorW = 28;
-  const doorH = 26;
-  const doorX = x + Math.floor((w - doorW) / 2);
-  const doorY = y + h - doorH - 2;
-
-  // Modern Cantilevered Entrance Canopy
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX - 4, doorY - 4, doorW + 8, 4);
-  ctx.fillStyle = '#38bdf8'; // Glowing cyan LED edge line
-  ctx.fillRect(doorX - 4, doorY - 1, doorW + 8, 1);
-
-  // Lobby Glass Vestibule
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX - 1, doorY, doorW + 2, doorH);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(doorX, doorY + 1, doorW, doorH - 1);
-  ctx.fillStyle = '#e0f2fe';
-  ctx.fillRect(doorX + 2, doorY + 2, doorW - 4, doorH - 3);
-
-  // Revolving Door Central Axis
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX + doorW / 2 - 1, doorY + 2, 2, doorH - 3);
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(doorX + doorW / 2 - 6, doorY + 6, 12, 1);
-  ctx.fillRect(doorX + doorW / 2 - 6, doorY + 16, 12, 1);
-}
-
-/**
- * 7. Storybook Pokémon Villa (East Residential Garden)
- * Authentic Gen 4/5 aesthetic: steep terracotta shingled roof, cobblestone chimney,
- * half-timbered stucco walls, dormer window, shutters, flower boxes, and brass-lantern entry.
- */
-function renderPokemonCottage(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 6 * TILE_SIZE; // 96px (X: 36..41)
-  const h = 5 * TILE_SIZE; // 80px (Y: 9..13)
-
-  // Ground drop shadow
-  ctx.fillStyle = 'rgba(20, 25, 20, 0.4)';
-  ctx.fillRect(x + 4, y + h - 6, w + 6, 8);
-
-  // Cobblestone foundation plinth
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(x, y + h - 14, w, 14);
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(x, y + h - 14, w, 2);
-  for (let sx = x + 8; sx < x + w; sx += 16) {
-    ctx.fillRect(sx, y + h - 12, 1, 10);
-  }
-
-  // Warm stucco facade
-  ctx.fillStyle = '#fef3c7'; // warm cream ivory
-  ctx.fillRect(x + 2, y + 26, w - 4, h - 40);
-
-  // Half-timbered Tudor/Pokemon wood framing
-  ctx.fillStyle = '#78350f';
-  // Vertical corner posts
-  ctx.fillRect(x + 2, y + 26, 4, h - 40);
-  ctx.fillRect(x + w - 6, y + 26, 4, h - 40);
-  // Horizontal band
-  ctx.fillRect(x + 2, y + 42, w - 4, 3);
-
-  // Cobblestone Chimney (Right side)
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(x + w - 18, y + 4, 12, 26);
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x + w - 20, y + 2, 16, 4);
-  // Chimney smoke puffs (pixel art)
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
-  ctx.fillRect(x + w - 14, y - 4, 6, 5);
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.5)';
-  ctx.fillRect(x + w - 10, y - 10, 8, 5);
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.3)';
-  ctx.fillRect(x + w - 6, y - 16, 6, 4);
-
-  // Steep Terracotta Gable Roof
-  ctx.fillStyle = '#c2410c'; // rich terracotta
-  ctx.beginPath();
-  ctx.moveTo(x - 4, y + 28);
-  ctx.lineTo(x + w / 2, y + 2);
-  ctx.lineTo(x + w + 4, y + 28);
-  ctx.closePath();
-  ctx.fill();
-
-  // Roof eaves shadow & ridge trim
-  ctx.fillStyle = '#9a3412';
-  ctx.beginPath();
-  ctx.moveTo(x - 4, y + 28);
-  ctx.lineTo(x + w / 2, y + 5);
-  ctx.lineTo(x + w + 4, y + 28);
-  ctx.lineTo(x + w + 4, y + 31);
-  ctx.lineTo(x - 4, y + 31);
-  ctx.closePath();
-  ctx.fill();
-
-  // Roof shingles texture
-  ctx.fillStyle = '#ea580c';
-  for (let row = 0; row < 4; row++) {
-    const ry = y + 8 + row * 5;
-    const rSpread = (row + 1) * 8;
-    ctx.fillRect(x + w / 2 - rSpread, ry, rSpread * 2, 1);
-  }
-
-  // Roof Dormer Window (Centered)
-  const dX = x + w / 2 - 8;
-  const dY = y + 10;
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(dX, dY, 16, 14);
-  ctx.fillStyle = '#9a3412';
-  ctx.fillRect(dX - 2, dY - 2, 20, 3);
-  ctx.fillStyle = '#fef08a'; // illuminated glass
-  ctx.fillRect(dX + 2, dY + 2, 12, 10);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(dX + 7, dY + 2, 2, 10);
-  ctx.fillRect(dX + 2, dY + 6, 12, 1);
-
-  // Arched Front Door at (38, 13)
-  const doorX = x + 32;
-  const doorY = y + h - 34;
-  ctx.fillStyle = '#92400e';
-  ctx.beginPath();
-  ctx.arc(doorX + 9, doorY + 8, 9, Math.PI, 0);
-  ctx.lineTo(doorX + 18, doorY + 34);
-  ctx.lineTo(doorX, doorY + 34);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#451a03';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // Door vertical planks & brass handle
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(doorX + 8, doorY + 6, 2, 28);
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(doorX + 13, doorY + 20, 2, 3);
-
-  // Left Ground Floor Window with shutters & flower box
-  const winLX = x + 10;
-  const winY = y + 48;
-  // Shutters (Deep blue/teal)
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(winLX - 5, winY, 4, 16);
-  ctx.fillRect(winLX + 15, winY, 4, 16);
-  // Glass
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillRect(winLX, winY, 14, 15);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(winLX + 6, winY, 2, 15);
-  ctx.fillRect(winLX, winY + 7, 14, 1);
-  // Flower box
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(winLX - 2, winY + 14, 18, 4);
-  // Blooming flowers (Red & pink geraniums)
-  ctx.fillStyle = '#ef4444';
-  ctx.fillRect(winLX, winY + 12, 3, 3);
-  ctx.fillRect(winLX + 7, winY + 12, 3, 3);
-  ctx.fillStyle = '#ec4899';
-  ctx.fillRect(winLX + 13, winY + 12, 3, 3);
-  ctx.fillStyle = '#22c55e';
-  ctx.fillRect(winLX + 3, winY + 13, 2, 2);
-  ctx.fillRect(winLX + 10, winY + 13, 2, 2);
-
-  // Right Ground Floor Window with shutters & flower box
-  const winRX = x + w - 24;
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(winRX - 5, winY, 4, 16);
-  ctx.fillRect(winRX + 15, winY, 4, 16);
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillRect(winRX, winY, 14, 15);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(winRX + 6, winY, 2, 15);
-  ctx.fillRect(winRX, winY + 7, 14, 1);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(winRX - 2, winY + 14, 18, 4);
-  ctx.fillStyle = '#ec4899';
-  ctx.fillRect(winRX, winY + 12, 3, 3);
-  ctx.fillStyle = '#ef4444';
-  ctx.fillRect(winRX + 8, winY + 12, 3, 3);
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(winRX + 13, winY + 12, 3, 3);
-  ctx.fillStyle = '#22c55e';
-  ctx.fillRect(winRX + 4, winY + 13, 2, 2);
-
-  // Welcome brass lantern
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(doorX - 5, doorY + 10, 3, 4);
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(doorX - 4, doorY + 11, 2, 2);
-}
-
-/**
- * 3. High-Tech AI & Satellite Observatory Annex (Lab Compound)
- */
-function renderLabObservatoryAnnex(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 3 * TILE_SIZE; // 48px (X: 31..33)
-  const h = 5 * TILE_SIZE; // 80px (Y: 6..10)
-
-  // Shadow
-  ctx.fillStyle = 'rgba(20, 25, 20, 0.4)';
-  ctx.fillRect(x + 4, y + h - 4, w + 4, 6);
-
-  // Clean titanium body
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x, y + 20, w, h - 20);
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x, y + 20, w, h - 20);
-
-  // Brushed steel panels
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x + 3, y + 24, w - 6, h - 28);
-
-  // Observatory Dome on roof
-  ctx.fillStyle = '#475569';
-  ctx.beginPath();
-  ctx.arc(x + w / 2, y + 20, 14, Math.PI, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#0f172a';
-  ctx.stroke();
-
-  // Dome observation slit
-  ctx.fillStyle = '#06b6d4';
-  ctx.fillRect(x + w / 2 - 2, y + 7, 4, 13);
-  ctx.fillStyle = '#67e8f9';
-  ctx.fillRect(x + w / 2 - 1, y + 8, 2, 11);
-
-  // AI Satellite Communications Mast
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(x + 6, y - 6, 2, 26);
-  // Blinking green LED beacon
-  ctx.fillStyle = '#10b981';
-  ctx.fillRect(x + 5, y - 8, 4, 3);
-  // Parabolic dish
-  ctx.fillStyle = '#94a3b8';
-  ctx.beginPath();
-  ctx.arc(x + 7, y - 2, 5, Math.PI * 0.7, Math.PI * 1.8);
-  ctx.stroke();
-
-  // Cyan fiber-optic server ventilation louvers
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x + 4, y + 28, 10, 16);
-  for (let i = 0; i < 4; i++) {
-    ctx.fillStyle = '#06b6d4';
-    ctx.fillRect(x + 5, y + 30 + i * 3.5, 8, 2);
-  }
-
-  // High-tech glass sliding door at (32, 10)
-  const doorX = x + 16;
-  const doorY = y + h - 24;
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(doorX, doorY, 16, 24);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(doorX + 2, doorY + 2, 5, 20);
-  ctx.fillRect(doorX + 9, doorY + 2, 5, 20);
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorX + 7, doorY, 2, 24);
-
-  // Digital status terminal light
-  ctx.fillStyle = '#a855f7';
-  ctx.fillRect(doorX - 4, doorY + 8, 2, 4);
+  if (office && !office.hidden) renderPokemonTechTower(ctx, office.x * TILE_SIZE, office.y * TILE_SIZE);
+
+  renderPokemonCafeKiosk(ctx, drawFlowerBed);
+  renderPokemonSeasideGazebo(ctx);
+  renderPokemonRangerTent(ctx);
+  renderPokemonBattleCourt(ctx);
 }
 
 // ==========================================
@@ -3399,7 +1901,7 @@ function renderPropsAndStreetware(ctx: CanvasRenderingContext2D, map: TownMap) {
   // A. Plaza Circular Water Fountain
   const fountain = townConfig.getBuilding('fountain');
   if (fountain && !fountain.hidden) {
-    renderPlazaFountain(ctx, (fountain.x + 2) * TILE_SIZE, (fountain.y + 2) * TILE_SIZE);
+    renderPokemonPlazaFountain(ctx, (fountain.x + 2) * TILE_SIZE, (fountain.y + 2) * TILE_SIZE);
   }
 
   // B. Grand Manor Courtyard Basin
@@ -3412,12 +1914,26 @@ function renderPropsAndStreetware(ctx: CanvasRenderingContext2D, map: TownMap) {
   renderCafePatio(ctx);
 
   // D. Street Lamp Posts & Park Benches
-  renderStreetLampsAndBenches(ctx);
+  renderStreetLampsAndBenches(ctx, map);
 
-  // E. Lookout Telescope & Direction Plaque
+  // E. Sea-Cliff Lookout Brass Telescope (facing West over the Ocean!) & Compass Stand Tile
   const telescope = townConfig.getBuilding('telescope');
   if (telescope && !telescope.hidden) {
-    drawNorthFacingTelescope(ctx, telescope.x * TILE_SIZE + 4, telescope.y * TILE_SIZE + 4);
+    const standPx = (telescope.x + 1) * TILE_SIZE;
+    const standPy = telescope.y * TILE_SIZE;
+    ctx.save();
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(standPx + 2, standPy + 2, 12, 12);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(standPx + 3, standPy + 3, 10, 10);
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(standPx + 5, standPy + 5, 6, 6);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(standPx + 7, standPy + 3, 2, 10);
+    ctx.fillRect(standPx + 3, standPy + 7, 10, 2);
+    ctx.restore();
+
+    drawHarborTelescope(ctx, telescope.x * TILE_SIZE + 2, telescope.y * TILE_SIZE + 2);
     drawLookoutPlaque(ctx);
   }
 
@@ -3436,102 +1952,202 @@ function renderPropsAndStreetware(ctx: CanvasRenderingContext2D, map: TownMap) {
     drawHeroStatue(ctx, statue.x * TILE_SIZE, statue.y * TILE_SIZE);
   }
 
-  // H2. Digital World Gate Warp Pad at South Boulevard (X: 21..23, Y: 59..60)
-  drawDigitalWarpPad(ctx, DIGI_GATE_PORTAL.xMin, DIGI_GATE_PORTAL.yMin, 'DIGI-GATE');
+  // H2. Digital World Gate Warp Pad at South Boulevard (X: 21..23, Y: 59..60 -> Town Sunlit Marble Archway)
+  drawDigitalWarpPad(ctx, DIGI_GATE_PORTAL.xMin, DIGI_GATE_PORTAL.yMin, 'DIGI-GATE', 'pokemon');
 
   // I. Dynamically Spawned Extra Entities (Objects, Signs, NPCs)
   renderConfiguredExtraEntities(ctx);
 }
 
 /**
- * Draws the 3x2 Hexagonal Cyber Digital Warp Pad with cyan/gold crest and flanking energy pillars.
- * Used at Town South Gate (21..23, 59..60) and Digi-Sanctuary North Return Gate (19..21, 3..4).
+ * Draws the 3x2 Dimensional Warp Pad with flanking energy pillars and arched lintel.
+ * Supports bright sunlit Pokémon marble ('pokemon') for Town South Gate and dark cyber ('cyber') for Digi-Sanctuary.
  */
 export function drawDigitalWarpPad(
   ctx: CanvasRenderingContext2D,
   startTileX: number = DIGI_GATE_PORTAL.xMin,
   startTileY: number = DIGI_GATE_PORTAL.yMin,
-  label: string = 'DIGI-GATE'
+  _label: string = 'DIGI-GATE',
+  variant: 'cyber' | 'pokemon' = 'cyber'
 ) {
   const px = startTileX * TILE_SIZE;
   const py = startTileY * TILE_SIZE;
   const w = 3 * TILE_SIZE; // 48px
   const h = 2 * TILE_SIZE; // 32px
   const cx = px + w / 2;
-  const cy = py + h / 2;
+  const cy = py + h / 2 + 2;
 
   ctx.save();
 
-  ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-  ctx.fillRect(px + 2, py + 2, w - 4, h - 2);
+  if (variant === 'pokemon') {
+    // Sunlit Sinnoh Alabaster-Marble & Royal-Gold Dimensional Gate Archway
+    ctx.fillStyle = 'rgba(51, 65, 85, 0.24)';
+    ctx.fillRect(px - 2, py + 2, w + 4, h);
 
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(px, py, w, h);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(px + 1, py + 1, w - 2, h - 2);
+    ctx.fillStyle = '#f8f5ec';
+    ctx.fillRect(px + 2, py + 2, w - 4, h - 4);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillRect(px + 4, py + 4, w - 8, h - 8);
+
+    // Luminous Sky-Cerulean & Gold Dimensional Vortex Pool
+    ctx.fillStyle = 'rgba(14, 165, 233, 0.26)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 16.5, 9.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 14, 8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#bae6fd';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 11.5, 6.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 9, 5.2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 5, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 2, cy - 1, 4, 2);
+
+    // Twin Carved White-Marble & Gold Stargate Columns
+    for (const pillarX of [px - 4, px + w - 4]) {
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(pillarX, py - 8, 8, 36);
+      ctx.fillStyle = '#f8f5ec';
+      ctx.fillRect(pillarX + 1, py - 7, 6, 33);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(pillarX + 1, py - 7, 2, 33);
+      ctx.fillStyle = '#d6cebc';
+      ctx.fillRect(pillarX + 6, py - 7, 1, 33);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(pillarX, py - 8, 8, 3);
+      ctx.fillRect(pillarX, py + 23, 8, 3);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(pillarX + 1, py - 7, 6, 1);
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(pillarX + 3, py - 2, 2, 22);
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(pillarX + 3, py, 1, 18);
+    }
+
+    // Grand Alabaster-Marble & Gold Arch Lintel + Sun-Sapphire Crest Emblem
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(px - 5, py - 14, w + 10, 8);
+    ctx.fillStyle = '#f8f5ec';
+    ctx.fillRect(px - 4, py - 13, w + 8, 6);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(px - 4, py - 13, w + 8, 1.5);
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fillRect(px + 2, py - 10, w - 4, 2);
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillRect(px + 3, py - 10, w - 6, 1);
+
+    // Center Golden Crest Medallion & Sky-Sapphire Gem on Arch Crown
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.arc(cx, py - 10, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(cx, py - 10, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath();
+    ctx.arc(cx, py - 10, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 1, py - 11.5, 2, 2);
+
+    ctx.restore();
+    return;
+  }
+
+  // Stepped Titanium-Obsidian & Royal-Gold Dimensional Stargate Platform (Digi-Sanctuary cyber theme)
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
+  ctx.fillRect(px - 2, py + 2, w + 4, h);
+
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(px, py, w, h);
+  ctx.fillStyle = '#eab308';
+  ctx.fillRect(px + 1, py + 1, w - 2, h - 2);
   ctx.fillStyle = '#0f172a';
-  ctx.fillRect(px + 4, py + 1, w - 8, h - 2);
-  ctx.fillRect(px + 2, py + 4, w - 4, h - 8);
-  ctx.fillRect(px + 1, py + 8, w - 2, h - 16);
+  ctx.fillRect(px + 3, py + 3, w - 6, h - 6);
 
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(px + 5, py + 2, w - 10, 2);
-  ctx.fillRect(px + 5, py + h - 4, w - 10, 2);
-  ctx.fillRect(px + 2, py + 6, 2, h - 12);
-  ctx.fillRect(px + w - 4, py + 6, 2, h - 12);
-
-  ctx.fillStyle = '#091122';
-  ctx.fillRect(px + 6, py + 5, w - 12, h - 10);
-
-  ctx.fillStyle = 'rgba(0, 240, 255, 0.45)';
-  ctx.fillRect(px + 6, cy, 8, 1);
-  ctx.fillRect(px + w - 14, cy, 8, 1);
-  ctx.fillRect(cx - 1, py + 5, 2, 4);
-  ctx.fillRect(cx - 1, py + h - 9, 2, 4);
-
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(px + 6, py + 5, 2, 2);
-  ctx.fillRect(px + w - 8, py + 5, 2, 2);
-  ctx.fillRect(px + 6, py + h - 7, 2, 2);
-  ctx.fillRect(px + w - 8, py + h - 7, 2, 2);
-
-  ctx.strokeStyle = '#00f0ff';
-  ctx.lineWidth = 1.5;
+  // Glowing Quantum Portal Vortex Rings
+  ctx.fillStyle = 'rgba(6, 182, 212, 0.28)';
   ctx.beginPath();
-  ctx.ellipse(cx, cy, 12, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy, 16, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#22d3ee';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, 14, 8, 0, 0, Math.PI * 2);
   ctx.stroke();
 
   ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.ellipse(cx, cy, 7.5, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy, 9, 5.2, 0, 0, Math.PI * 2);
   ctx.stroke();
 
   ctx.fillStyle = '#67e8f9';
-  ctx.fillRect(cx - 2, cy - 2, 4, 4);
-  ctx.fillStyle = '#fde68a';
-  ctx.fillRect(cx - 1, cy - 1, 2, 2);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, 4.5, 2.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(cx - 1.5, cy - 1, 3, 2);
 
-  for (const pillarX of [px - 3, px + w - 3]) {
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(pillarX, py + 6, 6, 22);
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(pillarX + 1, py + 7, 4, 18);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(pillarX - 1, py + 24, 8, 4);
-    ctx.fillStyle = '#00f0ff';
-    ctx.fillRect(pillarX + 1, py + 4, 4, 3);
-    ctx.fillStyle = '#fbbf24';
-    ctx.fillRect(pillarX + 2, py + 5, 2, 1);
-    ctx.fillStyle = 'rgba(0, 240, 255, 0.7)';
-    ctx.fillRect(pillarX + 2, py + 11, 2, 10);
+  // Overarching Cyber-Runic Dimensional Stargate Archway + Twin Digivice Pillars!
+  for (const pillarX of [px - 4, px + w - 4]) {
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(pillarX, py - 8, 8, 36);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(pillarX + 1, py - 7, 6, 33);
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(pillarX, py - 8, 8, 3);
+    ctx.fillRect(pillarX, py + 23, 8, 3);
+    ctx.fillStyle = '#22d3ee';
+    ctx.fillRect(pillarX + 3, py - 2, 2, 22);
   }
 
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-  ctx.fillRect(cx - 17, py - 5, 34, 7);
-  ctx.strokeStyle = '#00f0ff';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(cx - 17, py - 5, 34, 7);
-  ctx.fillStyle = '#67e8f9';
-  ctx.font = 'bold 5px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(label, cx, py);
+  // Top Quantum Arch Lintel & Golden Digivice Crest Emblem (crisp pixel art, zero raw monospace text!)
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(px - 5, py - 14, w + 10, 8);
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(px - 4, py - 13, w + 8, 6);
+  ctx.fillStyle = '#eab308';
+  ctx.fillRect(px - 4, py - 13, w + 8, 1.5);
+  ctx.fillStyle = '#22d3ee';
+  ctx.fillRect(px + 2, py - 10, w - 4, 2);
+
+  // Center Digivice Diamond Crest on Arch Crown
+  ctx.fillStyle = '#090d16';
+  ctx.beginPath();
+  ctx.arc(cx, py - 10, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath();
+  ctx.arc(cx, py - 10, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#06b6d4';
+  ctx.beginPath();
+  ctx.arc(cx, py - 10, 2.8, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.restore();
 }
@@ -3752,85 +2368,141 @@ function renderCourtyardBasin(ctx: CanvasRenderingContext2D, cx: number, cy: num
   ctx.fill();
 }
 
-function renderPlazaFountain(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
-  const radius = 28;
-
-  ctx.fillStyle = 'rgba(20, 25, 20, 0.45)';
-  ctx.beginPath();
-  ctx.arc(cx, cy + 3, radius + 3, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#9ca3af';
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#d1d5db';
-  ctx.beginPath();
-  ctx.arc(cx - 2, cy - 2, radius - 2, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#6b7280';
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius - 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#0284c7';
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius - 5, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#38bdf8';
-  ctx.beginPath();
-  ctx.arc(cx - 2, cy - 2, radius - 8, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 2-tier center fountain pillar
-  ctx.fillStyle = '#9ca3af';
-  ctx.beginPath();
-  ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#e5e7eb';
-  ctx.beginPath();
-  ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-  ctx.fill();
-}
-
 function renderCafePatio(ctx: CanvasRenderingContext2D) {
   const ox = TOWN_OFFSET_X;
-  // 4 Symmetrical Café Tables with Green & White striped canvas umbrellas:
-  drawCafeTable(ctx, (36.5 + ox) * TILE_SIZE, 49.5 * TILE_SIZE);
-  drawCafeTable(ctx, (40.5 + ox) * TILE_SIZE, 49.5 * TILE_SIZE);
-  drawCafeTable(ctx, (36.5 + ox) * TILE_SIZE, 53.5 * TILE_SIZE);
-  drawCafeTable(ctx, (40.5 + ox) * TILE_SIZE, 53.5 * TILE_SIZE);
+  const px0 = (34 + ox) * TILE_SIZE; // 60 * 16
+  const py0 = 48 * TILE_SIZE;        // 48 * 16
+  const pw = 9 * TILE_SIZE;          // 144px
+  const ph = 8 * TILE_SIZE;          // 128px
+  const midX = px0 + pw / 2;
+  const midY = py0 + ph / 2;
+
+  ctx.save();
+  // 1. Carved Honey-Cedar & Blooming Purple Wisteria Pergola Trellis across North Arch (60..68, 48)!
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(px0 + 2, py0 - 4, pw - 4, 7);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(px0 + 3, py0 - 3, pw - 6, 4);
+  for (let rx = px0 + 8; rx < px0 + pw - 8; rx += 10) {
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(rx, py0 - 6, 3, 10);
+  }
+  // Cascading green vine & purple wisteria flower clusters along pergola beam!
+  for (let vx = px0 + 10; vx < px0 + pw - 14; vx += 14) {
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(vx, py0 - 3, 10, 4);
+    ctx.fillStyle = '#a855f7';
+    ctx.fillRect(vx + 2, py0 + 1, 4, 5);
+    ctx.fillStyle = '#e9d5ff';
+    ctx.fillRect(vx + 3, py0 + 1, 2, 2);
+  }
+
+  // Pergola timber corner posts + blooming terracotta corner urns
+  for (const [cx, cy] of [
+    [px0 + 3, py0 + 3],
+    [px0 + pw - 11, py0 + 3],
+    [px0 + 3, py0 + ph - 11],
+    [px0 + pw - 11, py0 + ph - 11],
+  ]) {
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(cx, cy, 8, 8);
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(cx + 1, cy - 2, 6, 6);
+    ctx.fillStyle = '#fb7185';
+    ctx.fillRect(cx + 2, cy - 1, 2, 2);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(cx + 4, cy + 1, 2, 2);
+  }
+
+  // 2. Warm Glowing Bistro String-Light Garlands converging on Central Tiered Floral Urn!
+  const corners: ReadonlyArray<[number, number]> = [
+    [px0 + 7, py0 + 4],
+    [px0 + pw - 7, py0 + 4],
+    [px0 + 7, py0 + ph - 6],
+    [px0 + pw - 7, py0 + ph - 6],
+  ];
+  for (const [x1, y1] of corners) {
+    ctx.strokeStyle = 'rgba(69, 26, 3, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(midX, midY - 6);
+    ctx.stroke();
+    for (let s = 1; s <= 3; s++) {
+      const lx = x1 + ((midX - x1) * s) / 4;
+      const ly = y1 + ((midY - 6 - y1) * s) / 4;
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.45)';
+      ctx.beginPath();
+      ctx.arc(lx, ly + 1, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef9c3';
+      ctx.fillRect(lx - 1, ly, 2, 2);
+    }
+  }
+
+  // Central Sandstone & Rose-Blossom Bistro Medallion Planter (64.5, 52.0)
+  ctx.fillStyle = '#78350f';
+  ctx.beginPath();
+  ctx.arc(midX, midY, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f5ebe0';
+  ctx.beginPath();
+  ctx.arc(midX, midY, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#16a34a';
+  ctx.beginPath();
+  ctx.arc(midX, midY - 1, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f43f5e';
+  ctx.fillRect(midX - 3, midY - 4, 3, 3);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(midX + 1, midY - 2, 3, 3);
+  ctx.restore();
+
+  // 3. 4 Thematic Artisan Contact Bistro Tables (LinkedIn Sapphire, CV Gold, GitHub Amethyst, Email Coral)
+  drawCafeTable(ctx, (36.5 + ox) * TILE_SIZE, 49.5 * TILE_SIZE, '#1d4ed8', '#dbeafe'); // LinkedIn
+  drawCafeTable(ctx, (40.5 + ox) * TILE_SIZE, 49.5 * TILE_SIZE, '#b45309', '#fef3c7'); // CV / Résumé
+  drawCafeTable(ctx, (36.5 + ox) * TILE_SIZE, 53.5 * TILE_SIZE, '#6d28d9', '#f3e8ff'); // GitHub
+  drawCafeTable(ctx, (40.5 + ox) * TILE_SIZE, 53.5 * TILE_SIZE, '#be123c', '#ffe4e6'); // Direct Email
 }
 
-function drawCafeTable(ctx: CanvasRenderingContext2D, tx: number, ty: number) {
-  ctx.fillStyle = 'rgba(20, 25, 20, 0.4)';
+function drawCafeTable(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  ty: number,
+  umbrellaMain = '#166534',
+  umbrellaAlt = '#f8fafc'
+) {
+  ctx.fillStyle = 'rgba(20, 25, 20, 0.38)';
   ctx.beginPath();
   ctx.arc(tx, ty + 12, 14, 0, Math.PI * 2);
   ctx.fill();
 
-  // 4 Wooden Chairs around table
-  ctx.fillStyle = '#8a5a34';
+  // 4 Carved Teak Chairs around table
+  ctx.fillStyle = '#78350f';
   ctx.fillRect(tx - 12, ty - 2, 5, 5);
   ctx.fillRect(tx + 8, ty - 2, 5, 5);
   ctx.fillRect(tx - 2, ty - 12, 5, 5);
   ctx.fillRect(tx - 2, ty + 8, 5, 5);
 
-  // Pole & Table Top
+  // Brass Pole & Cream Marble Table Top
   ctx.fillStyle = '#334155';
   ctx.fillRect(tx - 1, ty - 6, 2, 18);
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#fffbeb';
   ctx.beginPath();
-  ctx.arc(tx, ty + 2, 7, 0, Math.PI * 2);
+  ctx.arc(tx, ty + 2, 7.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#94a3b8';
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Striped Parasol (Green & White)
+  // Artisanal Striped Parasol with Gold Finial
   const uRadius = 14;
-  ctx.fillStyle = '#166534';
+  ctx.fillStyle = '#1b1f2b';
+  ctx.beginPath();
+  ctx.arc(tx, ty - 6, uRadius + 1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = umbrellaMain;
   ctx.beginPath();
   ctx.arc(tx, ty - 6, uRadius, 0, Math.PI * 2);
   ctx.fill();
@@ -3838,7 +2510,7 @@ function drawCafeTable(ctx: CanvasRenderingContext2D, tx: number, ty: number) {
   const wedges = 8;
   for (let i = 0; i < wedges; i++) {
     if (i % 2 === 0) {
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = umbrellaAlt;
       ctx.beginPath();
       ctx.moveTo(tx, ty - 6);
       ctx.arc(tx, ty - 6, uRadius, (i * Math.PI * 2) / wedges, ((i + 1) * Math.PI * 2) / wedges);
@@ -3847,20 +2519,72 @@ function drawCafeTable(ctx: CanvasRenderingContext2D, tx: number, ty: number) {
     }
   }
 
-  ctx.fillStyle = '#f59e0b';
+  ctx.fillStyle = '#facc15';
   ctx.beginPath();
-  ctx.arc(tx, ty - 6, 2.5, 0, Math.PI * 2);
+  ctx.arc(tx, ty - 6, 3, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function renderStreetLampsAndBenches(ctx: CanvasRenderingContext2D) {
-  // A. Sunset Pier Observation Telescope overlooking Crescent Coral Bay
-  drawHarborTelescope(ctx, 7.5 * TILE_SIZE, 36 * TILE_SIZE);
+function renderStreetLampsAndBenches(ctx: CanvasRenderingContext2D, map?: TownMap) {
+  // A. Sunset T-Head Marina Observation Telescope overlooking Crescent Coral Bay, Kyogre & Lugia!
+  drawHarborTelescope(ctx, 5.4 * TILE_SIZE, 36.2 * TILE_SIZE);
 
   // B. Retro Pokémon Drink Vending Machine
   const vm = townConfig.getBuilding('vending');
   if (vm && !vm.hidden) {
     drawArcadeVendingMachine(ctx, vm.x * TILE_SIZE, vm.y * TILE_SIZE);
+  }
+
+  // C. Physical Ornate Twin-Globe Streetlamps (Town Core) & Rustic Cedar Lanterns (Outer Trails)
+  if (map && map.lamps) {
+    const buildings = townConfig.getBuildings();
+    for (const lp of map.lamps) {
+      if (lp.x < 1 || lp.y < 1 || lp.x >= map.w - 1 || lp.y >= map.h - 1) continue;
+      // Spear Pillar summit & Dragon's Den Glacier Pavilion use custom stone/crystal temple lanterns instead of iron streetlamps!
+      if (lp.x >= 82 && lp.x <= 92 && lp.y >= 6 && lp.y <= 18) continue;
+      if (lp.x >= 87 && lp.x <= 93 && lp.y >= 25 && lp.y <= 31) continue;
+      if (lp.x >= 72 && lp.x <= 78 && lp.y >= 14 && lp.y <= 20) continue;
+      if (lp.x >= 80 && lp.x <= 88 && lp.y >= 56 && lp.y <= 65) continue;
+      // Sacred Ilex Shrine, Lakeside Tea Gazebo, Day Care Ranch & Apricorn Orchard use traditional stone/cottage lanterns!
+      if (lp.x >= 60 && lp.x <= 76 && lp.y >= 87 && lp.y <= 96) continue;
+      if (lp.x >= 68 && lp.x <= 80 && lp.y >= 72 && lp.y <= 91) continue;
+      if (lp.x >= 24 && lp.x <= 33 && lp.y >= 38 && lp.y <= 47) continue;
+      if (lp.x >= 8 && lp.x <= 19 && lp.y >= 58 && lp.y <= 64) continue;
+      if (lp.x >= 49 && lp.x <= 62 && lp.y >= 76 && lp.y <= 89) continue;
+      if (lp.x >= 42 && lp.x <= 53 && lp.y >= 90 && lp.y <= 97) continue;
+      if (lp.x >= 21 && lp.x <= 33 && lp.y >= 90 && lp.y <= 97) continue;
+      if (lp.x <= 21 && lp.y <= 50) continue;
+      if (lp.x >= 24 && lp.x <= 31 && lp.y >= 64 && lp.y <= 68) continue;
+      if (lp.x >= 85 && lp.x <= 92 && lp.y >= 32 && lp.y <= 39) continue;
+      // Custom stone lanterns, Harvest Cart lantern & Twinleaf Wishing Well provide their own physical fixtures!
+      if (
+        (lp.x === 64 && lp.y === 80) ||
+        (lp.x === 85 && lp.y === 84) ||
+        (lp.x === 93 && lp.y === 85) ||
+        (lp.x === 92 && lp.y === 91) ||
+        (lp.x === 34 && lp.y === 92) ||
+        (lp.x === 41 && lp.y === 92) ||
+        (lp.x === 26 && lp.y === 52)
+      ) {
+        continue;
+      }
+      const g = map.ground[lp.y * map.w + lp.x];
+      if (
+        g === Tile.WATER ||
+        g === Tile.SHALLOW_WATER ||
+        g === Tile.WATERFALL ||
+        g === Tile.CLIFF ||
+        g === Tile.CLIFF_STAIRS ||
+        g === Tile.TREE
+      ) {
+        continue;
+      }
+      const overlapsEntity = buildings.some(
+        (b) => !b.hidden && lp.x >= b.x && lp.x < b.x + b.w && lp.y >= b.y && lp.y < b.y + b.h
+      );
+      if (overlapsEntity) continue;
+      drawSingleStreetLamp(ctx, lp.x * TILE_SIZE, lp.y * TILE_SIZE);
+    }
   }
 
   renderConfiguredBenchesAndLamps(ctx, true);
@@ -3966,25 +2690,58 @@ export function renderConfiguredBenchesAndLamps(ctx: CanvasRenderingContext2D, u
 }
 
 function drawSingleStreetLamp(ctx: CanvasRenderingContext2D, lx: number, ly: number) {
-  // Ground glow and post shadow
-  ctx.fillStyle = 'rgba(20, 25, 20, 0.4)';
-  ctx.fillRect(lx + 8, ly + 14, 4, 2);
+  // Reference 2 Ornate Twin-Globe Wrought-Iron Floral Streetlamp!
+  ctx.save();
+  // Soft warm ambient pool & contact shadow at post base
+  ctx.fillStyle = 'rgba(18, 28, 18, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(lx + 8, ly + 15, 5, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Cast-iron pole
+  // Molded cast-iron plinth & slender fluted column (26px tall, rising above tile!)
   ctx.fillStyle = '#1e293b';
-  ctx.fillRect(lx + 7, ly + 5, 2, 11);
-  ctx.fillRect(lx + 6, ly + 14, 4, 2);
+  ctx.fillRect(lx + 5, ly + 13, 6, 3);
+  ctx.fillRect(lx + 6, ly + 10, 4, 3);
+  ctx.fillRect(lx + 7, ly - 9, 2, 20);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(lx + 7, ly - 8, 1, 18);
 
-  // Lantern fixture
+  // Scrolled Twin Iron Crossarms & Center Finial Spire
   ctx.fillStyle = '#1e293b';
-  ctx.fillRect(lx + 5, ly, 6, 2);
-  ctx.fillRect(lx + 5, ly + 5, 6, 1);
+  ctx.fillRect(lx + 1, ly - 8, 14, 2);
+  ctx.fillRect(lx + 2, ly - 6, 2, 2);
+  ctx.fillRect(lx + 12, ly - 6, 2, 2);
+  ctx.fillRect(lx + 7, ly - 12, 2, 4);
 
-  // Warm luminescent core
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(lx + 6, ly + 2, 4, 3);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(lx + 7, ly + 2, 2, 2);
+  // Tiny hanging flower basket accents under crossarms!
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(lx + 4, ly - 6, 2, 2);
+  ctx.fillRect(lx + 10, ly - 6, 2, 2);
+  ctx.fillStyle = '#fb7185';
+  ctx.fillRect(lx + 4, ly - 5, 1, 1);
+  ctx.fillRect(lx + 11, ly - 5, 1, 1);
+
+  // Twin Frosted-Ivory Glowing Glass Globes (Left & Right) + Soft Golden Halos
+  for (const gx of [lx + 2, lx + 14]) {
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
+    ctx.beginPath();
+    ctx.arc(gx, ly - 10, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.arc(gx, ly - 10, 3.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.arc(gx, ly - 10, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(gx - 1, ly - 11, 1.5, 1.5);
+  }
+  ctx.restore();
 }
 
 function drawParkBench(
@@ -3996,42 +2753,48 @@ function drawParkBench(
   h = 1
 ) {
   const isVertical = orientation === 'E' || orientation === 'W' || (w === 1 && h === 2);
+  ctx.save();
   if (isVertical) {
-    // Vertical bench (1x2 tiles = 16x32px)
     const px = bx + 2;
-    const py = by + 4;
-    // Shadow
-    ctx.fillStyle = 'rgba(20, 25, 20, 0.35)';
-    ctx.fillRect(px + 1, py + 21, 10, 4);
-
-    // Cast iron legs / crossbeams
+    const py = by + 2;
+    ctx.fillStyle = 'rgba(15, 25, 15, 0.35)';
+    ctx.fillRect(px + 1, py + 24, 12, 4);
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(px + 1, py + 3, 10, 3);
-    ctx.fillRect(px + 1, py + 17, 10, 3);
-
-    // Polished teak wood slats (vertical)
-    ctx.fillStyle = '#b45309';
-    ctx.fillRect(px + 1, py, 3, 22);
-    ctx.fillRect(px + 8, py, 3, 22);
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(px + 4, py, 3, 22);
+    ctx.fillRect(px, py, 12, 26);
+    ctx.fillStyle = '#d99b52';
+    ctx.fillRect(px + 2, py + 2, 3, 22);
+    ctx.fillStyle = '#f3d098';
+    ctx.fillRect(px + 6, py + 2, 4, 22);
   } else {
-    // Shadow
-    ctx.fillStyle = 'rgba(20, 25, 20, 0.35)';
-    ctx.fillRect(bx - 10, by + 10, 22, 3);
+    // Crisp 3D HGSS Slatted Cream-Oak & Wrought-Iron Park Bench (Reference 2 style!)
+    const px = bx + 2;
+    const py = by + 1;
+    ctx.fillStyle = 'rgba(15, 25, 15, 0.35)';
+    ctx.fillRect(px + 1, py + 12, 26, 4);
 
-    // Cast iron legs
+    // Dark iron frame & scrolled armrests
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(bx - 8, by + 4, 3, 8);
-    ctx.fillRect(bx + 6, by + 4, 3, 8);
+    ctx.fillRect(px, py + 1, 28, 12);
+    ctx.fillRect(px + 2, py + 12, 3, 3);
+    ctx.fillRect(px + 23, py + 12, 3, 3);
 
-    // Polished teak wood slats
-    ctx.fillStyle = '#b45309';
-    ctx.fillRect(bx - 10, by, 22, 4);
-    ctx.fillRect(bx - 10, by + 6, 22, 4);
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(bx - 10, by + 4, 22, 1);
+    // Warm sunlit backrest slats
+    ctx.fillStyle = '#f5dfb5';
+    ctx.fillRect(px + 2, py + 2, 24, 2);
+    ctx.fillStyle = '#e0b879';
+    ctx.fillRect(px + 2, py + 5, 24, 2);
+
+    // Seat slats with highlight bevel
+    ctx.fillStyle = '#f7e6c4';
+    ctx.fillRect(px + 1, py + 8, 26, 2);
+    ctx.fillStyle = '#cfa05e';
+    ctx.fillRect(px + 1, py + 10, 26, 2);
+    // Iron armrests on left & right ends
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(px, py + 5, 2, 7);
+    ctx.fillRect(px + 26, py + 5, 2, 7);
   }
+  ctx.restore();
 }
 
 function drawArcadeVendingMachine(ctx: CanvasRenderingContext2D, px: number, py: number) {
@@ -4164,196 +2927,204 @@ function drawNorthFacingTelescope(ctx: CanvasRenderingContext2D, px: number, py:
   ctx.fillRect(px + 3, py + 4, 2, 2);
 }
 
-function renderTrainingField(ctx: CanvasRenderingContext2D) {
-  const arena = townConfig.getBuilding('arena');
-  if (arena?.hidden) return;
-  const ax = (arena ? arena.x : 24) * TILE_SIZE;
-  const ay = (arena ? arena.y : 16) * TILE_SIZE;
-  const aw = (arena ? arena.w : 10) * TILE_SIZE;
-  const ah = (arena ? arena.h : 9) * TILE_SIZE;
-
-  // Clay / Sand ground base
-  ctx.fillStyle = '#dfb48c';
-  ctx.fillRect(ax, ay, aw, ah);
-
-  // Stippled sand grain texture
-  ctx.fillStyle = '#cca078';
-  for (let dy = 2; dy < ah - 2; dy += 4) {
-    for (let dx = 2; dx < aw - 2; dx += 4) {
-      if ((dx * 3 + dy * 7) % 5 === 0) {
-        ctx.fillRect(ax + dx, ay + dy, 2, 1);
-      }
-    }
-  }
-
-  // Arena curb border
-  ctx.fillStyle = '#785338';
-  ctx.strokeRect(ax + 0.5, ay + 0.5, aw - 1, ah - 1);
-
-  // Bold & Crisp White Regulation Boundary Lines (2px thick, inset 5px from curb!)
-  const inset = 5;
-  ctx.fillStyle = '#ffffff';
-  // Top regulation line
-  ctx.fillRect(ax + inset, ay + inset, aw - inset * 2, 2);
-  // Bottom regulation line
-  ctx.fillRect(ax + inset, ay + ah - inset - 2, aw - inset * 2, 2);
-  // Left regulation line
-  ctx.fillRect(ax + inset, ay + inset, 2, ah - inset * 2);
-  // Right regulation line
-  ctx.fillRect(ax + aw - inset - 2, ay + inset, 2, ah - inset * 2);
-
-  // Center dividing line (2px thick)
-  const midY = ay + Math.floor(ah / 2);
-  ctx.fillRect(ax + inset, midY - 1, aw - inset * 2, 2);
-
-  // Center Poké Ball Emblem
-  const centerX = ax + Math.floor(aw / 2);
-  const radius = 10;
-
-  // Outer dark ring
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath();
-  ctx.arc(centerX, midY, radius + 1, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Top half: Red
-  ctx.fillStyle = '#dc2626';
-  ctx.beginPath();
-  ctx.arc(centerX, midY, radius, Math.PI, 0);
-  ctx.fill();
-
-  // Bottom half: White
-  ctx.fillStyle = '#f8fafc';
-  ctx.beginPath();
-  ctx.arc(centerX, midY, radius, 0, Math.PI);
-  ctx.fill();
-
-  // Center black horizontal line
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(centerX - radius, midY - 1, radius * 2, 2);
-
-  // Center button: black ring + white circle
-  ctx.beginPath();
-  ctx.arc(centerX, midY, 4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#f8fafc';
-  ctx.beginPath();
-  ctx.arc(centerX, midY, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // North Player Standing Pad (Blue) - Ace Trainer Ray stands here
-  const padW = 20;
-  const padH = 8;
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(centerX - padW / 2 - 1, ay + 10 - 1, padW + 2, padH + 2);
-  ctx.fillStyle = '#2563eb';
-  ctx.fillRect(centerX - padW / 2, ay + 10, padW, padH);
-  ctx.fillStyle = '#60a5fa';
-  ctx.fillRect(centerX - padW / 2 + 1, ay + 11, padW - 2, 1);
-
-  // South Player Standing Pad (Red) - Challenger standing pad
-  ctx.fillStyle = '#7f1d1d';
-  ctx.fillRect(centerX - padW / 2 - 1, ay + ah - 18 - 1, padW + 2, padH + 2);
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(centerX - padW / 2, ay + ah - 18, padW, padH);
-  ctx.fillStyle = '#f87171';
-  ctx.fillRect(centerX - padW / 2 + 1, ay + ah - 17, padW - 2, 1);
-
-  // Corner Stadium Pylons with glow tops
-  const corners = [
-    { x: ax + 1, y: ay + 1 },
-    { x: ax + aw - 5, y: ay + 1 },
-    { x: ax + 1, y: ay + ah - 5 },
-    { x: ax + aw - 5, y: ay + ah - 5 },
-  ];
-  for (const c of corners) {
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(c.x, c.y + 1, 4, 3);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(c.x + 1, c.y, 2, 2);
-  }
-}
-
 function renderBerryGardenGround(ctx: CanvasRenderingContext2D) {
   const garden = townConfig.getBuilding('garden') || townConfig.getBuilding('berry');
   if (garden?.hidden) return;
-  const bx = (garden ? garden.x : 36) * TILE_SIZE;
-  const by = (garden ? garden.y : 17) * TILE_SIZE;
+  const bx = (garden ? garden.x : 51) * TILE_SIZE;
+  const by = (garden ? garden.y : 35) * TILE_SIZE;
   const bw = (garden ? garden.w : 7) * TILE_SIZE;
   const bh = (garden ? garden.h : 9) * TILE_SIZE;
+  ctx.save();
 
-  // 1. Flush Full-Footprint Dressed Sandstone Planter Retaining Rim (Zero stone floor peeking underneath!)
-  ctx.fillStyle = '#786852';
+  // 1. Chamfered Cream-Limestone & Boxwood Hedge Botanical Enclosure (Breaks boxy silhouette!)
+  ctx.fillStyle = '#65b543';
   ctx.fillRect(bx, by, bw, bh);
-  ctx.fillStyle = '#bfae9c';
-  ctx.fillRect(bx, by, bw - 1, bh - 1);
-  ctx.fillStyle = '#ede4d3';
-  ctx.fillRect(bx, by, bw, 2);
-  ctx.fillRect(bx, by, 2, bh);
 
-  // 2. Rich Warm Tilled Botanical Garden Loam filling the entire planter bed
-  ctx.fillStyle = '#854d0e';
-  ctx.fillRect(bx + 3, by + 3, bw - 6, bh - 6);
+  // Chamfered sandstone border rim
+  ctx.fillStyle = '#3f2e1e';
+  ctx.beginPath();
+  ctx.moveTo(bx + 10, by);
+  ctx.lineTo(bx + bw - 10, by);
+  ctx.lineTo(bx + bw, by + 10);
+  ctx.lineTo(bx + bw, by + bh - 10);
+  ctx.lineTo(bx + bw - 10, by + bh);
+  ctx.lineTo(bx + 10, by + bh);
+  ctx.lineTo(bx, by + bh - 10);
+  ctx.lineTo(bx, by + 10);
+  ctx.closePath();
+  ctx.fill();
 
-  // Warm tilled soil furrows with moisture depth
-  for (let y = by + 18; y < by + bh - 16; y += 8) {
-    ctx.fillStyle = '#5c3315';
-    ctx.fillRect(bx + 4, y, bw - 8, 1);
-    ctx.fillStyle = '#a16207';
-    ctx.fillRect(bx + 4, y + 1, bw - 8, 1);
-  }
+  ctx.fillStyle = '#e7decb';
+  ctx.beginPath();
+  ctx.moveTo(bx + 11, by + 1.5);
+  ctx.lineTo(bx + bw - 11, by + 1.5);
+  ctx.lineTo(bx + bw - 1.5, by + 11);
+  ctx.lineTo(bx + bw - 1.5, by + bh - 11);
+  ctx.lineTo(bx + bw - 11, by + bh - 1.5);
+  ctx.lineTo(bx + 11, by + bh - 1.5);
+  ctx.lineTo(bx + 1.5, by + bh - 11);
+  ctx.lineTo(bx + 1.5, by + 11);
+  ctx.closePath();
+  ctx.fill();
 
-  // Sprouting green berry runners and seedlings
-  for (let x = bx + 6; x < bx + bw - 14; x += 10) {
-    for (let y = by + 18; y < by + bh - 16; y += 8) {
-      if ((x * 5 + y * 11) % 3 === 0) {
-        ctx.fillStyle = '#4d7c0f';
-        ctx.fillRect(x, y, 3, 2);
-        ctx.fillStyle = '#84cc16';
-        ctx.fillRect(x + 1, y - 1, 2, 2);
-      }
+  // Lush Emerald Clover Orchard Turf inside enclosure (Replaces flat brown mud rectangle!)
+  ctx.fillStyle = '#5fb03d';
+  ctx.fillRect(bx + 5, by + 5, bw - 10, bh - 10);
+  ctx.fillStyle = '#75c950';
+  for (let ty = by + 10; ty < by + bh - 10; ty += 12) {
+    for (let tx = bx + 10; tx < bx + bw - 10; tx += 14) {
+      if ((tx + ty) % 3 === 0) ctx.fillRect(tx, ty, 3, 2);
     }
   }
 
-  // 3. Flagstone Garden Stepping Path (from entrance on left at bx, by + 4 tiles)
-  for (let dx = 2; dx <= 30; dx += 14) {
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(bx + dx, by + 4 * TILE_SIZE + 4, 12, 8);
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(bx + dx, by + 4 * TILE_SIZE + 11, 12, 1);
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(bx + dx, by + 4 * TILE_SIZE + 4, 12, 1);
+  // 2. Cross-Shaped Warm Limestone Garden Promenade & Central Sun Medallion
+  const midX = bx + Math.floor(bw / 2);
+  const midY = by + 4 * TILE_SIZE + 8;
+  ctx.fillStyle = '#a89f91';
+  ctx.fillRect(bx + 2, midY - 8, bw - 4, 16);
+  ctx.fillRect(midX - 9, by + 6, 18, bh - 8);
+  ctx.fillStyle = '#ede6d8';
+  ctx.fillRect(bx + 2, midY - 7, bw - 4, 14);
+  ctx.fillRect(midX - 8, by + 6, 16, bh - 8);
+
+  // Stepping stone joints
+  ctx.fillStyle = '#cfc5b4';
+  for (let sx = bx + 8; sx < bx + bw - 8; sx += 12) {
+    ctx.fillRect(sx, midY - 7, 1, 14);
   }
+  for (let sy = by + 12; sy < by + bh - 8; sy += 12) {
+    ctx.fillRect(midX - 8, sy, 16, 1);
+  }
+
+  // Central Golden Floral Sun Medallion
+  ctx.fillStyle = '#b45309';
+  ctx.beginPath();
+  ctx.arc(midX, midY, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fef3c7';
+  ctx.beginPath();
+  ctx.arc(midX, midY, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath();
+  ctx.arc(midX, midY, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Four Framed Honey-Cedar Raised Planter Beds (NW, NE, SW, SE Quadrants!)
+  const drawRaisedSoilBed = (px: number, py: number, pw: number, ph: number) => {
+    ctx.fillStyle = '#3b1d0a';
+    ctx.fillRect(px, py, pw, ph);
+    ctx.fillStyle = '#b4692c';
+    ctx.fillRect(px + 1, py + 1, pw - 2, ph - 2);
+    ctx.fillStyle = '#e09850';
+    ctx.fillRect(px + 1, py + 1, pw - 2, 2);
+    ctx.fillStyle = '#5c3315';
+    ctx.fillRect(px + 3, py + 3, pw - 6, ph - 6);
+    for (let fy = py + 7; fy < py + ph - 5; fy += 6) {
+      ctx.fillStyle = '#3e210c';
+      ctx.fillRect(px + 4, fy, pw - 8, 2);
+      ctx.fillStyle = '#78441e';
+      ctx.fillRect(px + 4, fy + 2, pw - 8, 1);
+    }
+  };
+
+  drawRaisedSoilBed(bx + 8, by + 16, 36, 40);           // NW Oran Bed
+  drawRaisedSoilBed(bx + bw - 44, by + 16, 36, 40);     // NE Pecha Bed
+  drawRaisedSoilBed(bx + 8, midY + 12, 36, 44);         // SW Cheri Bed
+  drawRaisedSoilBed(bx + bw - 44, midY + 12, 36, 44);   // SE Sitrus & Apiary Bed
+  ctx.restore();
 }
 
 function renderBerryGardenFoliage(ctx: CanvasRenderingContext2D) {
   const garden = townConfig.getBuilding('garden') || townConfig.getBuilding('berry');
   if (garden?.hidden) return;
-  const bx = (garden ? garden.x : 36) * TILE_SIZE;
-  const by = (garden ? garden.y : 17) * TILE_SIZE;
+  const bx = (garden ? garden.x : 51) * TILE_SIZE;
+  const by = (garden ? garden.y : 35) * TILE_SIZE;
   const bw = (garden ? garden.w : 7) * TILE_SIZE;
   const bh = (garden ? garden.h : 9) * TILE_SIZE;
+  const midX = bx + Math.floor(bw / 2);
+  const midY = by + 4 * TILE_SIZE + 8;
+  ctx.save();
 
-  // 1. Majestic East Sakura Cherry Tree in Botanical Grove
+  // 1. Lush Boxwood & Blossom Borders along North/South Walls (leaving South Archway clear!)
+  drawFlowerBed(ctx, bx + 8, by + 2, midX - bx - 18, 11);
+  drawFlowerBed(ctx, midX + 10, by + 2, bw - (midX - bx) - 18, 11);
+  drawFlowerBed(ctx, bx + 8, by + bh - 13, midX - bx - 18, 11);
+  drawFlowerBed(ctx, midX + 10, by + bh - 13, bw - (midX - bx) - 18, 11);
+
+  // 2. Dense, Colorful Multi-Bush Berry Rows in All 4 Raised Beds!
+  // NW Bed: Cobalt Oran & Bluk Berry Bushes
+  drawBerryPot(ctx, bx + 11, by + 21, '#3b82f6', '#1d4ed8');
+  drawBerryPot(ctx, bx + 27, by + 21, '#38bdf8', '#0284c7');
+  drawBerryPot(ctx, bx + 19, by + 37, '#3b82f6', '#1d4ed8');
+
+  // NE Bed: Pink Pecha Berry Trellis & Blossoms
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(bx + bw - 41, by + 17, 30, 3);
+  ctx.fillRect(bx + bw - 39, by + 14, 2, 8);
+  ctx.fillRect(bx + bw - 17, by + 14, 2, 8);
+  drawBerryPot(ctx, bx + bw - 41, by + 22, '#f472b6', '#be185d');
+  drawBerryPot(ctx, bx + bw - 25, by + 22, '#fb7185', '#e11d48');
+  drawBerryPot(ctx, bx + bw - 33, by + 38, '#ec4899', '#9d174d');
+
+  // SW Bed: Ruby Cheri & Leppa Berry Orchard + Yellow Sprayduck Watering Can!
+  drawBerryPot(ctx, bx + 11, midY + 16, '#ef4444', '#b91c1c');
+  drawBerryPot(ctx, bx + 27, midY + 16, '#f97316', '#c2410c');
+  drawBerryPot(ctx, bx + 11, midY + 35, '#ef4444', '#b91c1c');
+  // Cute Golden Sprayduck Watering Can
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(bx + 29, midY + 39, 9, 7);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(bx + 30, midY + 40, 7, 5);
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(bx + 37, midY + 41, 3, 2);
+
+  // SE Bed: Golden Sitrus Berries + Combee Honey-Beehive Apiary + Copper Berry Blender!
+  drawBerryPot(ctx, bx + bw - 41, midY + 16, '#eab308', '#ca8a04');
+  drawBerryPot(ctx, bx + bw - 41, midY + 35, '#a3e635', '#4d7c0f');
+  // Tiered Golden Honey-Beehive (Combee Apiary)
+  const hx = bx + bw - 23;
+  const hy = midY + 17;
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(hx + 3, hy + 10, 6, 5);
+  ctx.beginPath();
+  ctx.arc(hx + 6, hy + 7, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(hx + 1, hy + 6, 10, 3);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(hx + 2, hy + 3, 8, 3);
+  ctx.fillRect(hx + 3, hy + 1, 6, 2);
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(hx + 5, hy + 7, 2, 2); // Hive entrance hole
+
+  // Copper Berry-Blender Barrel below Apiary
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(hx, midY + 36, 11, 11);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(hx + 1, midY + 37, 9, 9);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(hx + 1, midY + 39, 9, 1.5);
+  ctx.fillRect(hx + 1, midY + 43, 9, 1.5);
+
+  // 3. Majestic Sakura Cherry Tree (if default/hidden fallback)
   const sakura = townConfig.getBuilding('tree_sakura');
   if (!sakura || sakura.hidden) {
     drawSakuraCherryTree(ctx, bx + 3 * TILE_SIZE - 4, by + 1.5 * TILE_SIZE);
   }
 
-  // 2. Flush flower planter borders framing top and bottom edges cleanly
-  drawFlowerBed(ctx, bx, by, bw, 14);
-  drawFlowerBed(ctx, bx, by + bh - 14, bw, 14);
-
-  // 3. Four Master Artisan Ceramic Berry Planters in 2x2 symmetrical grid
-  // (bx + 2, by + 5), (bx + 5, by + 5), (bx + 2, by + 7), (bx + 5, by + 7)
-  // 1. Oran Berry Pot (Blue - Restores HP)
-  drawBerryPot(ctx, bx + 2 * TILE_SIZE + 2, by + 5 * TILE_SIZE + 2, '#3b82f6', '#1d4ed8');
-  // 2. Sitrus Berry Pot (Yellow - Restores 25% HP)
-  drawBerryPot(ctx, bx + 5 * TILE_SIZE + 2, by + 5 * TILE_SIZE + 2, '#eab308', '#ca8a04');
-  // 3. Cheri Berry Pot (Red - Cures Paralysis)
-  drawBerryPot(ctx, bx + 2 * TILE_SIZE + 2, by + 7 * TILE_SIZE + 2, '#ef4444', '#b91c1c');
-  // 4. Pecha Berry Pot (Pink - Cures Poison)
-  drawBerryPot(ctx, bx + 5 * TILE_SIZE + 2, by + 7 * TILE_SIZE + 2, '#ec4899', '#be185d');
+  // 4. Rose-Vine Wooden Garden Archway over South Entrance!
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(midX - 11, by + bh - 12, 3, 11);
+  ctx.fillRect(midX + 8, by + bh - 12, 3, 11);
+  ctx.fillRect(midX - 12, by + bh - 14, 24, 4);
+  ctx.fillStyle = '#16a34a';
+  ctx.fillRect(midX - 11, by + bh - 15, 22, 3);
+  ctx.fillStyle = '#f472b6';
+  ctx.fillRect(midX - 8, by + bh - 15, 3, 2);
+  ctx.fillRect(midX - 1, by + bh - 16, 3, 2);
+  ctx.fillRect(midX + 6, by + bh - 15, 3, 2);
+  ctx.restore();
 }
 
 function drawBerryPot(
@@ -4471,78 +3242,89 @@ function renderContestStageGround(ctx: CanvasRenderingContext2D) {
   if (!contest || contest.hidden) return;
   const cx = contest.x * TILE_SIZE;
   const cy = contest.y * TILE_SIZE;
-  const cw = contest.w * TILE_SIZE;
+  const cw = contest.w * TILE_SIZE; // 112px (7 tiles)
+  const ch = contest.h * TILE_SIZE; // 128px (8 tiles)
+  const midX = cx + cw / 2;
+  ctx.save();
 
-  // Tile full 7x8 Contest footprint with matching palace pavers first so audience seating forecourt blends seamlessly
-  for (let ty = contest.y; ty < contest.y + contest.h; ty++) {
-    for (let tx = contest.x; tx < contest.x + contest.w; tx++) {
-      renderDevCourtyardTile(ctx, tx * TILE_SIZE, ty * TILE_SIZE, tx, ty);
+  // 1. Chamfered Rose-Marble & Champagne Grand Contest Courtyard (51..57, 48..55)
+  ctx.fillStyle = '#500724';
+  ctx.fillRect(cx, cy, cw, ch);
+  ctx.fillStyle = '#eab308';
+  ctx.fillRect(cx + 1, cy + 1, cw - 2, ch - 2);
+  for (let ty = 0; ty < contest.h; ty++) {
+    for (let tx = 0; tx < contest.w; tx++) {
+      const px = cx + tx * TILE_SIZE;
+      const py = cy + ty * TILE_SIZE;
+      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#fff5f7' : '#fce7f3';
+      ctx.fillRect(px + 2, py + 2, TILE_SIZE - 3, TILE_SIZE - 3);
     }
   }
 
-  // Polished Stage Wood Decking (Y: cy..cy + 4.5 tiles)
-  const stageH = 4.5 * TILE_SIZE;
-  // Stage Drop Shadow & Elevated Riser Step
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-  ctx.fillRect(cx, cy + stageH + 1, cw, 3);
+  // Grand Crimson-Velvet & Gold VIP Walk-Up Carpet from South Street (cy + 66 .. cy + ch)
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(midX - 18, cy + 64, 36, ch - 65);
+  ctx.fillStyle = '#e11d48';
+  ctx.fillRect(midX - 15, cy + 64, 30, ch - 65);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(midX - 16, cy + 64, 2, ch - 65);
+  ctx.fillRect(midX + 14, cy + 64, 2, ch - 65);
 
-  // Outer polished mahogany stage border (flush to tile bounds!)
+  // 2. Curved Semi-Circular Rosewood & Gold Starlight Stage Deck (cy + 24 .. cy + 72)
+  const stageTop = cy + 26;
+  const stageH = 44;
+  ctx.fillStyle = 'rgba(24, 10, 28, 0.36)';
+  ctx.fillRect(cx + 4, stageTop + stageH, cw - 8, 4);
+  ctx.beginPath();
+  ctx.ellipse(midX, stageTop + stageH, 48, 9, 0, 0, Math.PI);
+  ctx.fill();
+
+  // Gold-rimmed stage platform + curved front apron!
   ctx.fillStyle = '#451a03';
-  ctx.fillRect(cx, cy, cw, stageH + 1);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(cx + 1, cy + 1, cw - 2, stageH - 1);
+  ctx.fillRect(cx + 3, stageTop, cw - 6, stageH);
+  ctx.beginPath();
+  ctx.ellipse(midX, stageTop + stageH - 2, 48, 8, 0, 0, Math.PI);
+  ctx.fill();
 
-  // Horizontal polished wood floorboards
-  for (let dy = 0; dy < stageH; dy += 4) {
-    const isAlt = (dy / 4) % 2 === 0;
-    ctx.fillStyle = isAlt ? '#b45309' : '#d97706';
-    ctx.fillRect(cx + 1, cy + dy + 1, cw - 2, 3);
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(cx + 1, cy + dy + 3, cw - 2, 1); // Plank groove
-  }
-
-  // Brass corner protector caps
   ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(cx - 1, cy, 3, 3);
-  ctx.fillRect(cx + cw - 2, cy, 3, 3);
-  ctx.fillRect(cx - 1, cy + stageH - 2, 3, 3);
-  ctx.fillRect(cx + cw - 2, cy + stageH - 2, 3, 3);
+  ctx.fillRect(cx + 4, stageTop + 1, cw - 8, stageH - 2);
+  ctx.beginPath();
+  ctx.ellipse(midX, stageTop + stageH - 3, 46, 7, 0, 0, Math.PI);
+  ctx.fill();
 
-  // Red Runner Carpet down center (centered on stage: cx + 2 tiles)
-  const carpetX = cx + 2 * TILE_SIZE;
-  const carpetW = 3 * TILE_SIZE;
-  ctx.fillStyle = '#7f1d1d'; // Deep shadow border
-  ctx.fillRect(carpetX - 1, cy, carpetW + 2, stageH);
-  ctx.fillStyle = '#dc2626'; // Vivid red velvet
-  ctx.fillRect(carpetX, cy, carpetW, stageH);
-  // Gold braided trim on runner edges
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(carpetX, cy, 1, stageH);
-  ctx.fillRect(carpetX + carpetW - 1, cy, 1, stageH);
-  // Gold embroidery fleur patterns along runner edges
-  for (let ey = cy + 6; ey < cy + stageH - 4; ey += 10) {
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(carpetX + 2, ey, 2, 2);
-    ctx.fillRect(carpetX + carpetW - 4, ey, 2, 2);
-  }
+  ctx.fillStyle = '#881337';
+  ctx.fillRect(cx + 6, stageTop + 3, cw - 12, stageH - 6);
+  ctx.beginPath();
+  ctx.ellipse(midX, stageTop + stageH - 4, 44, 5.5, 0, 0, Math.PI);
+  ctx.fill();
 
-  // Stage Footlights (sparkling spotlights along front lip at cy + stageH - 2)
-  const lipY = cy + stageH - 2;
-  const lightColors = ['#f43f5e', '#06b6d4', '#eab308', '#a855f7', '#10b981', '#f97316', '#38bdf8'];
+  // Warm honey-cherry parquet stage inlay + Central Golden Contest Star!
+  ctx.fillStyle = '#be185d';
+  ctx.fillRect(cx + 10, stageTop + 6, cw - 20, stageH - 12);
+  const starY = stageTop + 26;
+  ctx.fillStyle = '#fde047';
+  ctx.beginPath();
+  ctx.arc(midX, starY, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#db2777';
+  ctx.beginPath();
+  ctx.arc(midX, starY, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fef9c3';
+  ctx.fillRect(midX - 7, starY - 1.5, 14, 3);
+  ctx.fillRect(midX - 1.5, starY - 7, 3, 14);
+
+  // 7 Jewel-Toned Rainbow Footlights along curved stage lip
+  const lightColors = ['#f43f5e', '#06b6d4', '#fde047', '#a855f7', '#10b981', '#f97316', '#38bdf8'];
   for (let i = 0; i < 7; i++) {
-    const lx = cx + 8 + i * 14;
-    // Fixture base
+    const lx = cx + 14 + i * 14;
+    const ly = stageTop + stageH - 3 + Math.round(Math.sin(((i + 0.5) / 7) * Math.PI) * 3);
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(lx - 2, lipY - 1, 5, 4);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(lx - 1, lipY, 3, 2);
-    // Glowing lamp jewel
-    ctx.fillStyle = lightColors[i % lightColors.length];
-    ctx.fillRect(lx, lipY, 2, 2);
-    // Upward beam aura
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.fillRect(lx, lipY - 3, 2, 3);
+    ctx.fillRect(lx - 2, ly - 1, 5, 4);
+    ctx.fillStyle = lightColors[i];
+    ctx.fillRect(lx - 1, ly, 3, 2);
   }
+  ctx.restore();
 }
 
 function renderContestProps(ctx: CanvasRenderingContext2D) {
@@ -4552,112 +3334,141 @@ function renderContestProps(ctx: CanvasRenderingContext2D) {
   const cx = contest.x * TILE_SIZE;
   const cy = contest.y * TILE_SIZE;
   const cw = contest.w * TILE_SIZE;
-
-  // 1. Festive Pokémon Contest Stage Drapery Backdrop / Canopy Arch
-  // Left Gilded Pillar
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(cx + 2, cy - 2, 6, 26);
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(cx + 3, cy - 1, 4, 24);
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(cx + 1, cy - 4, 8, 3); // Capital
-  ctx.fillRect(cx + 1, cy + 22, 8, 3); // Base
-
-  // Right Gilded Pillar
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(cx + cw - 8, cy - 2, 6, 26);
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(cx + cw - 7, cy - 1, 4, 24);
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(cx + cw - 9, cy - 4, 8, 3); // Capital
-  ctx.fillRect(cx + cw - 9, cy + 22, 8, 3); // Base
-
-  // Velvet Scalloped Arch Valance across back of stage
-  ctx.fillStyle = '#991b1b';
-  ctx.fillRect(cx + 8, cy - 3, cw - 16, 12);
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(cx + 9, cy - 2, cw - 18, 9);
-  // Gold bullion fringe along bottom of valance
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(cx + 8, cy + 8, cw - 16, 2);
-  for (let fx = cx + 10; fx < cx + cw - 10; fx += 5) {
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(fx, cy + 9, 2, 2);
-  }
-
-  // Grand Contest Star Medallion in center of valance
   const midX = cx + cw / 2;
-  ctx.fillStyle = '#f59e0b';
+  ctx.save();
+
+  // 1. Hearthome Grand Crystalline Rose-Quartz & Gilded Glass Contest Dome Canopy (cy - 8 .. cy + 32)!
+  const domeBaseY = cy + 28;
+  // Flanking Pearl-Marble & Gold Colonnade Wings
+  ctx.fillStyle = '#3b0724';
+  ctx.fillRect(cx + 2, cy + 8, cw - 4, 22);
+  ctx.fillStyle = '#fdf2f8';
+  ctx.fillRect(cx + 3, cy + 9, cw - 6, 20);
+  ctx.fillStyle = '#db2777';
+  ctx.fillRect(cx + 3, cy + 9, cw - 6, 5);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(cx + 2, cy + 14, cw - 4, 2);
+
+  // Hemispherical Faceted Rose-Crystal Rotunda Dome (arc guarantees zero floating finial!)
+  ctx.fillStyle = '#500724';
   ctx.beginPath();
-  ctx.arc(midX, cy + 3, 7, 0, Math.PI * 2);
+  ctx.arc(midX, cy + 14, 28, Math.PI, 0);
+  ctx.closePath();
   ctx.fill();
+
+  ctx.fillStyle = '#ec4899';
+  ctx.beginPath();
+  ctx.arc(midX, cy + 14, 26, Math.PI, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#f9a8d4';
+  ctx.beginPath();
+  ctx.arc(midX - 3, cy + 14, 19, Math.PI, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sparkling crystal glass ribs & golden finial crown on dome apex (cy + 14 - 28 = cy - 14)
+  ctx.strokeStyle = '#fdf2f8';
+  ctx.lineWidth = 1.2;
+  for (const rx of [-12, 0, 12]) {
+    ctx.beginPath();
+    ctx.moveTo(midX + rx * 0.4, cy - 12);
+    ctx.lineTo(midX + rx * 1.4, cy + 13);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(midX - 5, cy - 16, 10, 3);
   ctx.fillStyle = '#fde047';
+  ctx.fillRect(midX - 1.5, cy - 21, 3, 6);
+  ctx.fillRect(midX - 4, cy - 19, 8, 2);
+
+  // Iconic 3D Pokémon Contest Master-Ribbon Bow Emblem on Dome Front!
+  const ribY = cy + 12;
+  ctx.fillStyle = '#831843';
+  ctx.fillRect(midX - 13, ribY - 5, 26, 10);
+  // Left & Right Ribbon Loops + Fluttering Tails
+  ctx.fillStyle = '#f43f5e';
+  ctx.fillRect(midX - 12, ribY - 4, 10, 8);
+  ctx.fillRect(midX + 2, ribY - 4, 10, 8);
+  ctx.fillRect(midX - 8, ribY + 4, 5, 6);
+  ctx.fillRect(midX + 3, ribY + 4, 5, 6);
+  // Golden Center Knot
+  ctx.fillStyle = '#facc15';
   ctx.beginPath();
-  ctx.arc(midX, cy + 3, 5, 0, Math.PI * 2);
+  ctx.arc(midX, ribY, 4.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#ef4444'; // Ruby center jewel
-  ctx.fillRect(midX - 1.5, cy + 1.5, 3, 3);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(midX - 1, ribY - 1, 2, 2);
+
+  // 5 Master-Rank Contest Category Pennant Banners (Cool, Beauty, Cute, Smart, Tough)
+  const bannerCols = ['#ef4444', '#3b82f6', '#f472b6', '#22c55e', '#eab308'];
+  for (let b = 0; b < 5; b++) {
+    const bx = cx + 10 + (b < 2 ? b * 12 : 52 + (b - 2) * 12);
+    if (b === 2) continue; // Center occupied by Master Ribbon!
+    ctx.fillStyle = bannerCols[b];
+    ctx.fillRect(bx, cy + 16, 7, 10);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(bx, cy + 16, 7, 2);
+  }
+  // Rightmost Tough & Smart banners symmetrical on right wing
+  ctx.fillStyle = '#22c55e';
+  ctx.fillRect(cx + cw - 29, cy + 16, 7, 10);
+  ctx.fillStyle = '#eab308';
+  ctx.fillRect(cx + cw - 17, cy + 16, 7, 10);
+
+  // Twin Golden Spotlight Truss Towers on Left & Right Stage Corners!
+  for (const spX of [cx + 3, cx + cw - 9]) {
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(spX, cy + 2, 6, domeBaseY - cy);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(spX + 1, cy + 3, 4, domeBaseY - cy - 2);
+    ctx.fillStyle = '#fef9c3';
+    ctx.beginPath();
+    ctx.arc(spX + 3, cy + 2, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // 2. Center Gold Star Podium & Vintage Chrome Microphone
   const pod = townConfig.getBuilding('podium');
-  const podX = pod ? pod.x * TILE_SIZE : (contest.x + 3) * TILE_SIZE - 2;
-  const podY = pod ? pod.y * TILE_SIZE : (contest.y + 2) * TILE_SIZE;
+  const podX = pod ? pod.x * TILE_SIZE : midX - 8;
+  const podY = pod ? pod.y * TILE_SIZE : cy + 2.2 * TILE_SIZE;
 
-  // Podium base shadow
-  ctx.fillStyle = 'rgba(20, 25, 20, 0.45)';
-  ctx.fillRect(podX - 3, podY + 12, 22, 4);
-  // Tiered gold pedestal
+  ctx.fillStyle = 'rgba(20, 25, 20, 0.42)';
+  ctx.fillRect(podX - 2, podY + 12, 20, 3);
   ctx.fillStyle = '#b45309';
   ctx.fillRect(podX - 1, podY + 6, 18, 7);
-  ctx.fillStyle = '#f59e0b';
+  ctx.fillStyle = '#facc15';
   ctx.fillRect(podX, podY + 7, 16, 5);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(podX + 1, podY + 7, 14, 2); // Highlight
-  // Star emblem on podium front
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(podX + 7, podY + 8, 2, 3);
   ctx.fillRect(podX + 6, podY + 9, 4, 1);
 
-  // Vintage Stage Chrome Microphone
   const micX = podX + 8;
   const micY = podY + 3;
   ctx.fillStyle = '#64748b';
-  ctx.fillRect(micX - 0.5, micY - 7, 1, 8); // Stand pole
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(micX - 1.5, micY - 10, 3, 3); // Chrome mic head
+  ctx.fillRect(micX - 0.5, micY - 7, 1, 8);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(micX - 1.5, micY - 10, 3, 3);
   ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(micX - 0.5, micY - 9, 1, 1); // Blue indicator light
+  ctx.fillRect(micX - 0.5, micY - 9, 1, 1);
 
-  // 3. Symmetrical Amphitheater Audience Benches (facing stage)
-  drawParkBench(ctx, cx + 1.2 * TILE_SIZE, cy + 5.5 * TILE_SIZE);
-  drawParkBench(ctx, cx + 4.2 * TILE_SIZE, cy + 5.5 * TILE_SIZE);
-}
-
-function renderRangerShelter(ctx: CanvasRenderingContext2D) {
-  const shelter = townConfig.getBuilding('camp');
-  if (!shelter || shelter.hidden) return;
-  const kx = shelter.x * TILE_SIZE;
-  const ky = shelter.y * TILE_SIZE;
-  const kw = 3.5 * TILE_SIZE;
-  // Wooden support posts
-  ctx.fillStyle = '#3a2010';
-  ctx.fillRect(kx + 2, ky + 4, 2, 14);
-  ctx.fillRect(kx + kw - 4, ky + 4, 2, 14);
-  // Forest Ranger Green Canopy (angled striped awning)
-  ctx.fillStyle = '#1b4332';
-  ctx.fillRect(kx, ky, kw, 8);
-  ctx.fillStyle = '#2d6a4f';
-  ctx.fillRect(kx + 1, ky + 1, kw - 2, 4);
-  // Khaki accent stripe
-  ctx.fillStyle = '#d4c79e';
-  ctx.fillRect(kx + 4, ky + 1, 4, 6);
-  ctx.fillRect(kx + 16, ky + 1, 4, 6);
-  ctx.fillRect(kx + 28, ky + 1, 4, 6);
-  // Scalloped bottom fringe
-  ctx.fillStyle = '#1b4332';
-  for (let fx = 0; fx < kw; fx += 4) {
-    ctx.fillRect(kx + fx, ky + 8, 3, 2);
+  // 3. Plush Crimson-Velvet Theatre Audience Benches & Brass Stanchions (leaving center carpet open!)
+  for (const bx of [cx + 6, cx + cw - 36]) {
+    const by = cy + 5.6 * TILE_SIZE;
+    ctx.fillStyle = 'rgba(24, 10, 28, 0.35)';
+    ctx.fillRect(bx + 1, by + 12, 28, 3);
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(bx, by + 1, 30, 12);
+    ctx.fillStyle = '#be123c';
+    ctx.fillRect(bx + 2, by + 2, 26, 4);
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(bx + 2, by + 7, 26, 4);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(bx, by + 1, 2, 11);
+    ctx.fillRect(bx + 28, by + 1, 2, 11);
   }
+  ctx.restore();
 }
 
 function renderRangerCampfireAndBenches(ctx: CanvasRenderingContext2D) {
@@ -4706,182 +3517,6 @@ function renderRangerCampfireAndBenches(ctx: CanvasRenderingContext2D) {
   // Split-Log Benches around campfire
   drawLogBench(ctx, fireX - 10, fireY + 9, 16, true);  // South bench
   drawLogBench(ctx, fireX + 14, fireY - 2, 14, false); // East bench
-}
-
-function renderDevCafeBaristaKiosk(ctx: CanvasRenderingContext2D) {
-  const kiosk = townConfig.getBuilding('kiosk');
-  if (!kiosk || kiosk.hidden) return;
-  ctx.save();
-  const kx = kiosk.x * TILE_SIZE;
-  const ky = kiosk.y * TILE_SIZE;
-  const kw = 4.5 * TILE_SIZE;
-  const kh = 3.5 * TILE_SIZE;
-
-  // 1. Drop shadow under kiosk
-  ctx.fillStyle = 'rgba(20, 25, 20, 0.4)';
-  ctx.fillRect(kx - 2, ky + kh - 4, kw + 4, 8);
-
-  // 2. Warm Cedar Timber Wall Body
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(kx, ky + 12, kw, kh - 12);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(kx + 1, ky + 13, kw - 2, kh - 14);
-
-  // Staggered vertical timber siding planks
-  ctx.fillStyle = '#92400e';
-  for (let px = kx + 4; px < kx + kw - 4; px += 8) {
-    ctx.fillRect(px, ky + 14, 6, kh - 16);
-    ctx.fillStyle = '#b45309';
-    ctx.fillRect(px + 1, ky + 14, 2, kh - 16);
-    ctx.fillStyle = '#92400e';
-  }
-
-  // 3. Polished Oak Service Counter
-  const cy = ky + 30;
-  ctx.fillStyle = '#3a2010';
-  ctx.fillRect(kx + 2, cy + 8, kw - 4, 4);
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(kx + 1, cy, kw - 2, 8);
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(kx + 1, cy, kw - 2, 2);
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(kx + 2, cy + 1, kw - 4, 1);
-
-  // 4. Equipment on Counter
-  // Chrome & Brass Espresso Machine (Left)
-  const emX = kx + 8;
-  const emY = cy - 10;
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(emX, emY, 12, 10);
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillRect(emX + 1, emY + 1, 10, 8);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.fillRect(emX + 2, emY + 1, 3, 7);
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(emX + 7, emY + 3, 2, 2);
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(emX + 7, emY + 6, 2, 2);
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(emX + 11, emY + 5, 3, 2);
-
-  // Glass Display Cloche with Pastries / Castelia Cones (Right)
-  const dcX = kx + kw - 20;
-  const dcY = cy - 9;
-  ctx.fillStyle = 'rgba(200, 240, 255, 0.45)';
-  ctx.beginPath();
-  ctx.arc(dcX + 6, dcY + 4, 6, Math.PI, 0);
-  ctx.fill();
-  ctx.strokeStyle = '#bae6fd';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(dcX + 3, dcY + 5, 2, 3);
-  ctx.fillStyle = '#f472b6';
-  ctx.fillRect(dcX + 6, dcY + 4, 2, 4);
-
-  // 5. Scalloped Striped Awning Canopy (Mocha / Terracotta & Cream stripes)
-  const ay = ky;
-  const aw = kw + 8;
-  const ax = kx - 4;
-  const ah = 18;
-
-  ctx.fillStyle = 'rgba(25, 20, 15, 0.35)';
-  ctx.fillRect(ax - 1, ay + ah - 2, aw + 2, 4);
-
-  const stripeW = 8;
-  for (let sx = 0; sx < aw; sx += stripeW) {
-    const isCream = (sx / stripeW) % 2 === 1;
-    ctx.fillStyle = isCream ? '#fef3c7' : '#9a3412';
-    ctx.fillRect(ax + sx, ay, stripeW, ah);
-    ctx.fillStyle = isCream ? '#ffffff' : '#b45309';
-    ctx.fillRect(ax + sx, ay, stripeW, 3);
-    ctx.fillStyle = isCream ? '#fde68a' : '#78350f';
-    ctx.fillRect(ax + sx, ay + ah - 3, stripeW, 3);
-  }
-
-  // Scalloped decorative fringe valance at awning edge
-  for (let sx = 0; sx < aw; sx += 8) {
-    const isCream = (sx / 8) % 2 === 1;
-    ctx.fillStyle = isCream ? '#fef3c7' : '#9a3412';
-    ctx.beginPath();
-    ctx.arc(ax + sx + 4, ay + ah, 4, 0, Math.PI);
-    ctx.fill();
-    ctx.fillStyle = isCream ? '#fde68a' : '#78350f';
-    ctx.fillRect(ax + sx + 3, ay + ah + 2, 2, 2);
-  }
-
-  // 6. Hanging Warm Glowing Lantern under awning center
-  const lx = kx + kw / 2;
-  const ly = ay + ah + 3;
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(lx - 0.5, ay + ah, 1, 4);
-  ctx.fillStyle = '#fbbf24';
-  ctx.beginPath();
-  ctx.arc(lx, ly + 3, 3, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 7. Chalkboard Menu Easel beside counter
-  const mx = kx - 0.8 * TILE_SIZE;
-  const my = ky + kh - 1.5 * TILE_SIZE;
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(mx + 1, my, 2, 16);
-  ctx.fillRect(mx + 11, my, 2, 16);
-  ctx.fillRect(mx + 6, my - 2, 2, 4);
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(mx + 2, my + 2, 10, 11);
-  ctx.strokeStyle = '#92400e';
-  ctx.strokeRect(mx + 1.5, my + 1.5, 11, 12);
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(mx + 4, my + 4, 6, 1);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(mx + 4, my + 7, 5, 1);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(mx + 4, my + 10, 4, 1);
-
-  // 8. Flanking Planter Box at East side of Kiosk
-  drawFlowerBed(ctx, kx + kw + 0.1 * TILE_SIZE, ky + kh - 1.8 * TILE_SIZE, 1.8 * TILE_SIZE, 1.5 * TILE_SIZE);
-
-  ctx.restore();
-}
-
-function renderWestSeasideGazebo(ctx: CanvasRenderingContext2D) {
-  const gazebo = townConfig.getBuilding('gazebo');
-  if (!gazebo || gazebo.hidden) return;
-  const gx = gazebo.x * TILE_SIZE;
-  const gy = gazebo.y * TILE_SIZE;
-  const gw = 2.5 * TILE_SIZE;
-  const gh = 2.5 * TILE_SIZE;
-
-  // Pergola stone base platform
-  ctx.fillStyle = 'rgba(20, 25, 20, 0.35)';
-  ctx.fillRect(gx - 2, gy + gh - 4, gw + 4, 6);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.fillRect(gx, gy, gw, gh);
-  ctx.fillStyle = '#94a3b8';
-  ctx.strokeRect(gx + 0.5, gy + 0.5, gw - 1, gh - 1);
-
-  // Timber corner posts
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(gx + 2, gy + 2, 3, gh - 4);
-  ctx.fillRect(gx + gw - 5, gy + 2, 3, gh - 4);
-
-  // Slate-blue Pergola Shingle Roof
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(gx - 3, gy - 4, gw + 6, 8);
-  ctx.fillStyle = '#2563eb';
-  ctx.fillRect(gx - 2, gy - 3, gw + 4, 5);
-  ctx.fillStyle = '#60a5fa';
-  ctx.fillRect(gx - 1, gy - 3, gw + 2, 1);
-
-  // Notice board inside gazebo
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(gx + 8, gy + 6, 16, 12);
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(gx + 9, gy + 7, 14, 10);
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(gx + 11, gy + 9, 10, 1);
-  ctx.fillRect(gx + 11, gy + 11, 8, 1);
-  ctx.fillRect(gx + 11, gy + 13, 9, 1);
 }
 
 function drawLogBench(ctx: CanvasRenderingContext2D, px: number, py: number, len: number, horizontal: boolean) {
@@ -5230,56 +3865,88 @@ export function drawLilyPond(ctx: CanvasRenderingContext2D, px: number, py: numb
 }
 
 export function drawPalmTree(ctx: CanvasRenderingContext2D, px: number, py: number) {
+  // Authentic HGSS/BW 38x38px Radial Star-Frond Tropical Coconut Palm (Reference 1 & 2!)
   ctx.save();
-  ctx.fillStyle = 'rgba(10, 24, 12, 0.36)';
+  ctx.fillStyle = 'rgba(12, 30, 14, 0.34)';
   ctx.beginPath();
-  ctx.ellipse(px + 15, py + 29, 11, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(px + 16, py + 31, 14, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // Gently curving ringed coconut trunk
   const segs: readonly [number, number, number][] = [
-    [13, 25, 6],
-    [13, 22, 5],
-    [14, 19, 5],
-    [14, 16, 4],
-    [15, 13, 4],
-    [15, 10, 4],
+    [13, 26, 7],
+    [13.5, 22, 6],
+    [14, 18, 5.5],
+    [15, 14, 5],
+    [15.5, 10, 4.5],
   ];
   for (const [sx, sy, sw] of segs) {
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(px + sx - 1, sy + py, sw + 2, 4);
-    ctx.fillStyle = '#92400e';
-    ctx.fillRect(px + sx, sy + py, sw, 3);
-    ctx.fillStyle = '#d97706';
-    ctx.fillRect(px + sx + 1, sy + py, Math.max(1, sw - 2), 2);
+    ctx.fillStyle = '#2e1606';
+    ctx.fillRect(px + sx - 1, py + sy, sw + 2, 5);
+    ctx.fillStyle = '#8c5327';
+    ctx.fillRect(px + sx, py + sy + 1, sw, 3);
+    ctx.fillStyle = '#c47e44';
+    ctx.fillRect(px + sx, py + sy + 1, 2, 3);
   }
 
-  // Three coconuts clustered beneath fronds
-  for (const [cx, cy] of [[14, 10], [18, 10], [16, 11]]) {
-    ctx.fillStyle = '#291509';
-    ctx.fillRect(px + cx - 1, py + cy - 1, 4, 4);
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(px + cx, py + cy, 3, 3);
+  // Cluster of 3 glossy brown coconuts under crown
+  for (const [cx, cy] of [[14, 10], [19, 10], [16.5, 12]]) {
+    ctx.fillStyle = '#241105';
+    ctx.beginPath();
+    ctx.arc(px + cx, py + cy, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7c4319';
+    ctx.beginPath();
+    ctx.arc(px + cx - 0.3, py + cy - 0.3, 1.7, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Sweeping palm fronds
-  const fronds: readonly [number, number, number, number, string, string][] = [
-    [3, 7, 13, 4, '#15803d', '#4ade80'],
-    [17, 7, 13, 4, '#15803d', '#4ade80'],
-    [5, 11, 10, 3, '#166534', '#22c55e'],
-    [18, 11, 10, 3, '#166534', '#22c55e'],
-    [9, 3, 7, 5, '#16a34a', '#86efac'],
-    [17, 3, 7, 5, '#16a34a', '#86efac'],
+  // 8 Sweeping Arched Star Fronds radiating from crown center (px+17, py+8)
+  const cx = px + 17;
+  const cy = py + 8;
+  const frondSpecs: readonly [number, number, number, number, boolean][] = [
+    [-16, 4, -9, -3, false],   // West-Lower
+    [16, 4, 9, -3, false],     // East-Lower
+    [-14, 11, -7, 3, false],   // SW Drooping
+    [14, 11, 7, 3, false],     // SE Drooping
+    [-15, -4, -8, -8, true],   // NW Upper
+    [15, -4, 8, -8, true],     // NE Upper
+    [-6, -11, -3, -8, true],   // North-Left Crown
+    [6, -11, 3, -8, true],     // North-Right Crown
   ];
-  for (const [fx, fy, fw, fh, dark, light] of fronds) {
-    ctx.fillStyle = '#0f3319';
-    ctx.fillRect(px + fx - 1, py + fy, fw + 2, fh + 1);
-    ctx.fillStyle = dark;
-    ctx.fillRect(px + fx, py + fy, fw, fh);
-    ctx.fillStyle = light;
-    ctx.fillRect(px + fx + 1, py + fy, Math.max(2, fw - 2), 2);
+
+  for (const [ex, ey, qx, qy, sunlit] of frondSpecs) {
+    // Dark outline & leaf blade fan
+    ctx.strokeStyle = '#0d2b10';
+    ctx.lineWidth = 6.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.quadraticCurveTo(cx + qx, cy + qy, cx + ex, cy + ey);
+    ctx.stroke();
+
+    // Rich palm emerald leaf body
+    ctx.strokeStyle = sunlit ? '#3ea638' : '#247826';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.quadraticCurveTo(cx + qx, cy + qy, cx + ex, cy + ey);
+    ctx.stroke();
+
+    // Bright lime sunlit midrib spine
+    ctx.strokeStyle = sunlit ? '#94eb60' : '#65cc47';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.quadraticCurveTo(cx + qx, cy + qy, cx + ex * 0.9, cy + ey * 0.9);
+    ctx.stroke();
   }
-  ctx.fillStyle = '#14532d';
-  ctx.fillRect(px + 13, py + 5, 6, 5);
+
+  // Central palm crown rosette
+  ctx.fillStyle = '#a8f272';
+  ctx.beginPath();
+  ctx.arc(cx, cy - 1, 2.5, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
@@ -6295,50 +4962,52 @@ export function drawPCTerminal(ctx: CanvasRenderingContext2D, px: number, py: nu
 
 export function drawPokeHouse(ctx: CanvasRenderingContext2D, px: number, py: number) {
   ctx.save();
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
-  ctx.fillRect(px + 3, py + 24, 26, 6);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+  ctx.fillRect(px + 2, py + 25, 28, 5);
 
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(px + 4, py + 12, 24, 16);
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(px + 5, py + 13, 22, 14);
+  // Cream clapboard Pokémon cottage walls
+  ctx.fillStyle = '#1b1f2b';
+  ctx.fillRect(px + 3, py + 13, 26, 15);
+  ctx.fillStyle = '#fbf7ec';
+  ctx.fillRect(px + 4, py + 14, 24, 11);
+  ctx.fillStyle = '#78716c';
+  ctx.fillRect(px + 4, py + 25, 24, 2);
+  ctx.fillStyle = '#e5dec9';
+  ctx.fillRect(px + 5, py + 18, 22, 1);
+  ctx.fillRect(px + 5, py + 22, 22, 1);
 
-  ctx.fillStyle = '#92400e';
-  ctx.fillRect(px + 5, py + 17, 22, 1);
-  ctx.fillRect(px + 5, py + 21, 22, 1);
-
+  // Door + Sky-blue DS window
   ctx.fillStyle = '#78350f';
-  ctx.fillRect(px + 12, py + 17, 8, 10);
+  ctx.fillRect(px + 17, py + 17, 7, 10);
   ctx.fillStyle = '#facc15';
-  ctx.fillRect(px + 18, py + 22, 1, 1);
+  ctx.fillRect(px + 22, py + 22, 1, 1);
+  ctx.fillStyle = '#2563eb';
+  ctx.fillRect(px + 6, py + 17, 8, 6);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.fillRect(px + 7, py + 18, 6, 4);
 
-  ctx.fillStyle = '#991b1b';
+  // Ribbed HGSS Vermilion Pitched Roof + Cream Fascia
+  ctx.fillStyle = '#361006';
   ctx.beginPath();
-  ctx.moveTo(px + 16, py + 1);
-  ctx.lineTo(px + 31, py + 13);
-  ctx.lineTo(px + 1, py + 13);
+  ctx.moveTo(px, py + 14);
+  ctx.lineTo(px + 16, py + 1);
+  ctx.lineTo(px + 32, py + 14);
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = '#dc2626';
+  ctx.fillStyle = '#e0522b';
   ctx.beginPath();
-  ctx.moveTo(px + 16, py + 2);
-  ctx.lineTo(px + 29, py + 12);
-  ctx.lineTo(px + 3, py + 12);
+  ctx.moveTo(px + 2, py + 13);
+  ctx.lineTo(px + 16, py + 2);
+  ctx.lineTo(px + 30, py + 13);
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(px + 15, py + 1, 2, 2);
-  ctx.fillRect(px + 1, py + 12, 30, 2);
-
-  ctx.fillStyle = '#0284c7';
-  ctx.beginPath();
-  ctx.arc(px + 16, py + 8, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#f8fafc';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  ctx.fillStyle = '#f47449';
+  ctx.fillRect(px + 11, py + 6, 3, 7);
+  ctx.fillRect(px + 18, py + 6, 3, 7);
+  ctx.fillStyle = '#fffbeb';
+  ctx.fillRect(px + 1, py + 13, 30, 2);
   ctx.restore();
 }
 

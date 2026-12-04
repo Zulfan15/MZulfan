@@ -1,6 +1,8 @@
 import { TILE_SIZE, drawPixelMatrix } from './sprites';
+import { drawNpcCharacterOverworld } from './npcCharacterSprites';
 import { drawPixelText } from './devScene';
 import type { Dir } from './types';
+import type { PokemonPMDAnimator } from './pokemonPMDAnimator';
 
 export const NEIGHBOUR_COLS = 15;
 export const NEIGHBOUR_ROWS = 12;
@@ -29,36 +31,36 @@ export interface NeighbourProp {
 // 15x12 Collision Grid (1 = solid, 0 = walkable)
 export const NEIGHBOUR_COLLISION: number[] = [
   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // Y=0: North Cottage Timber & Hearth Wall
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // Y=1: North Wall Windows & Fireplace Chimney
-  1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, // Y=2: Hearth Apron & Upper Wall Shelves
-  1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, // Y=3: Guestbook Board (1..3), Maya (6,3), Eevee (8,3), Co-Op Desk (11..13)
-  1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, // Y=4: Guestbook (1..3), Walkable Rug, Co-Op Desk (11..13)
-  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=5: Open Cottage Living Room Walkway
-  1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=6: Fireside Tea Table (4,6) & Open Rug
-  1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, // Y=7: Retro Co-Op Console (1..3), Mentorship Shelf (11..13)
-  1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, // Y=8: Retro Co-Op Console (1..3), Mentorship Shelf (11..13)
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // Y=1: Windows & DAY CARE Fireplace Chimney
+  1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, // Y=2: Hearth Apron & Upper Tops
+  1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, // Y=3: Egg Incubator(1..3), Maya(5,3), Open Hearth(6..8), Eevee(9,3), Link-Trade(11..13)
+  1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, // Y=4: Egg Incubator(1..3), Wide Sunlit Walkway, Link-Trade(11..13)
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=5: Open Cottage Living Room Promenade
+  1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, // Y=6: Fireside Oolong Tea(6,6) + Animated PMD Gardevoir(9,6) on Hearth Rug
+  1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, // Y=7: Sparring Battle TV(1..3), Open Rug, Name Rater & Grooming Shelf(11..13)
+  1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, // Y=8: Sparring Battle TV(1..3), Open Rug, Name Rater & Grooming Shelf(11..13)
   1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=9: South Cottage Walkway
-  1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, // Y=10: Potted Hydrangeas (1,10 & 13,10) + Spawn (7,10)
+  1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, // Y=10: Hydrangea Planters(1,10 & 13,10) + Spawn(7,10)
   1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, // Y=11: South Wall & Cottage Exit Mat at (7,11)
 ];
 
 export const NEIGHBOUR_PROPS: NeighbourProp[] = [
   {
     id: 'neighbour-maya',
-    x: 6,
+    x: 5,
     y: 3,
     w: 1,
     h: 1,
-    label: 'Neighbour Maya · Fellow Dev 👋',
+    label: 'Rival Maya · Day Care Co-Host 👋',
     target: { type: 'event', name: 'neighbour-maya' },
   },
   {
     id: 'eevee-companion',
-    x: 8,
+    x: 9,
     y: 3,
     w: 1,
     h: 1,
-    label: 'Eevee · Cottage Mascot 🦊',
+    label: 'Eevee · Day Care Mascot 🦊',
     target: { type: 'event', name: 'eevee-companion' },
   },
   {
@@ -67,7 +69,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 3,
     w: 3,
     h: 2,
-    label: 'Neighbour Guestbook & Corkboard 📌',
+    label: 'Mystery Egg Incubator Pods 🥚',
     target: { type: 'event', name: 'guestbook-board' },
   },
   {
@@ -76,12 +78,12 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 3,
     w: 3,
     h: 2,
-    label: 'Co-Op Pair-Programming Desk 🤝',
+    label: 'Poké-Link Trade Machine ✨',
     target: { type: 'event', name: 'coop-table' },
   },
   {
     id: 'fireplace-hearth',
-    x: 4,
+    x: 6,
     y: 6,
     w: 1,
     h: 1,
@@ -89,12 +91,21 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     target: { type: 'event', name: 'fireplace-hearth' },
   },
   {
+    id: 'daycare-gardevoir',
+    x: 9,
+    y: 6,
+    w: 1,
+    h: 1,
+    label: 'Gardevoir · Day Care Guardian 🧚',
+    target: { type: 'event', name: 'daycare-gardevoir' },
+  },
+  {
     id: 'retro-console',
     x: 1,
     y: 7,
     w: 3,
     h: 2,
-    label: 'Co-Op Game & PR Ping-Pong Corner 🎮',
+    label: 'Rival Sparring Battle TV 🎮',
     target: { type: 'event', name: 'retro-console' },
   },
   {
@@ -103,7 +114,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 7,
     w: 3,
     h: 2,
-    label: '6× Lab Mentorship & Guild Shelf 📚',
+    label: 'Name Rater & Grooming Shelf 📚',
     target: { type: 'event', name: 'mentorship-shelf' },
   },
   {
@@ -117,20 +128,124 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
   },
 ];
 
+export type NeighbourEffectKind = 'heart' | 'egg' | 'warm' | 'spar' | 'trade' | 'rater';
+
 interface NeighbourFloatingFx {
   text: string;
   color: string;
+  x: number;
+  y: number;
   startTick: number;
 }
 
-let activeNeighbourFx: NeighbourFloatingFx | null = null;
+interface NeighbourParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  color: string;
+  size: number;
+  life: number;
+}
 
-export function triggerNeighbourAnimation(text = 'FRIENDSHIP LEVEL UP! ♥', color = '#fbbf24') {
+let activeNeighbourFx: NeighbourFloatingFx | null = null;
+let highlightedNeighbourPropId: string | null = null;
+let neighbourParticles: NeighbourParticle[] = [];
+let gardevoirBlessingUntil = 0;
+let neighbourVisualState = {
+  eggCount: 0,
+  eggsReady: 0,
+  mayaTradeDone: false,
+  inSparring: false,
+};
+
+export function triggerNeighbourGardevoirBlessing(durationMs = 1500) {
+  gardevoirBlessingUntil = Date.now() + durationMs;
+  triggerNeighbourAnimation('GARDEVOIR FAIRY BLESSING! 🧚', '#f472b6', 'heart', 'daycare-gardevoir');
+}
+
+export function setHighlightedNeighbourStation(propId: string | null) {
+  highlightedNeighbourPropId = propId;
+}
+
+export function syncNeighbourVisualState(patch: {
+  eggCount?: number;
+  eggsReady?: number;
+  mayaTradeDone?: boolean;
+  inSparring?: boolean;
+}) {
+  if (typeof patch.eggCount === 'number') {
+    neighbourVisualState.eggCount = Math.max(0, Math.min(3, Math.floor(patch.eggCount)));
+  }
+  if (typeof patch.eggsReady === 'number') {
+    neighbourVisualState.eggsReady = Math.max(0, Math.min(3, Math.floor(patch.eggsReady)));
+  }
+  if (typeof patch.mayaTradeDone === 'boolean') {
+    neighbourVisualState.mayaTradeDone = patch.mayaTradeDone;
+  }
+  if (typeof patch.inSparring === 'boolean') {
+    neighbourVisualState.inSparring = patch.inSparring;
+  }
+}
+
+export function triggerNeighbourAnimation(
+  text = 'FRIENDSHIP LEVEL UP! ♥',
+  color = '#fbbf24',
+  kind: NeighbourEffectKind = 'heart',
+  propId?: string
+) {
+  const defaultPropByKind: Record<NeighbourEffectKind, string> = {
+    heart: 'eevee-companion',
+    egg: 'guestbook-board',
+    warm: 'fireplace-hearth',
+    spar: 'retro-console',
+    trade: 'coop-table',
+    rater: 'mentorship-shelf',
+  };
+  const resolvedId = propId || defaultPropByKind[kind];
+  const prop = NEIGHBOUR_PROPS.find((p) => p.id === resolvedId);
+  const totalW = NEIGHBOUR_COLS * TILE_SIZE;
+  const rawX = prop ? (prop.x + prop.w / 2) * TILE_SIZE : 7.5 * TILE_SIZE;
+  const clampedX = Math.max(54, Math.min(totalW - 54, rawX));
+  const startY = prop ? Math.max(26, prop.y * TILE_SIZE - 4) : 3.2 * TILE_SIZE;
+
   activeNeighbourFx = {
     text,
     color,
+    x: clampedX,
+    y: startY,
     startTick: performance.now(),
   };
+
+  const palette =
+    kind === 'heart'
+      ? ['#f43f5e', '#fb7185', '#fde047', '#ffffff']
+      : kind === 'warm'
+        ? ['#f97316', '#fbbf24', '#fef08a', '#fb7185']
+        : kind === 'egg'
+          ? ['#4ade80', '#fde047', '#38bdf8', '#ffffff']
+          : kind === 'spar'
+            ? ['#38bdf8', '#c084fc', '#fde047', '#ffffff']
+            : ['#fde047', '#f59e0b', '#fb7185', '#ffffff'];
+
+  const originX = prop ? (prop.x + prop.w / 2) * TILE_SIZE : 7.5 * TILE_SIZE;
+  const originY = prop ? (prop.y + prop.h / 2) * TILE_SIZE : 4 * TILE_SIZE;
+  for (let i = 0; i < 14; i++) {
+    const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.35;
+    const speed = 0.45 + Math.random() * 0.9;
+    neighbourParticles.push({
+      x: originX + (Math.random() - 0.5) * 8,
+      y: originY + (Math.random() - 0.5) * 6,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.55,
+      color: palette[i % palette.length],
+      size: Math.random() < 0.35 ? 2 : 1.5,
+      life: 26 + Math.floor(Math.random() * 18),
+    });
+  }
+  if (neighbourParticles.length > 56) {
+    neighbourParticles = neighbourParticles.slice(-56);
+  }
 }
 
 export function createNeighbourBackgroundCanvas(): HTMLCanvasElement {
@@ -142,181 +257,251 @@ export function createNeighbourBackgroundCanvas(): HTMLCanvasElement {
 
   ctx.imageSmoothingEnabled = false;
 
-  // 1. Warm Honey-Oak Herringbone Floorboards
+  // 1. Warm Sunlit Honey-Pine Cottage Floorboards (brighter, cleaner & cozier)
   for (let y = 0; y < NEIGHBOUR_ROWS; y++) {
     for (let x = 0; x < NEIGHBOUR_COLS; x++) {
       const px = x * TILE_SIZE;
       const py = y * TILE_SIZE;
       const isAlt = (x + y) % 2 === 0;
-      ctx.fillStyle = isAlt ? '#6b3e26' : '#5c341f';
+      ctx.fillStyle = isAlt ? '#9f693e' : '#956138';
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
-      // Wood plank grain & bevel joints
-      ctx.fillStyle = '#472615';
+      // Gentle plank seams & staggered wood joints
+      ctx.fillStyle = '#7e4f2c';
       ctx.fillRect(px, py + 7, TILE_SIZE, 1);
       ctx.fillRect(px, py + 15, TILE_SIZE, 1);
-      ctx.fillRect(px + (isAlt ? 7 : 13), py, 1, 7);
-      ctx.fillRect(px + (isAlt ? 13 : 5), py + 8, 1, 7);
+      ctx.fillRect(px + (isAlt ? 6 : 12), py, 1, 7);
+      ctx.fillRect(px + (isAlt ? 11 : 4), py + 8, 1, 7);
 
-      ctx.fillStyle = 'rgba(254, 243, 199, 0.06)';
-      ctx.fillRect(px + 1, py + 1, TILE_SIZE - 2, 1);
-      ctx.fillRect(px + 1, py + 9, TILE_SIZE - 2, 1);
+      // Soft sunlit grain highlight
+      ctx.fillStyle = 'rgba(255, 245, 214, 0.1)';
+      if ((x + y * 3) % 3 === 0) ctx.fillRect(px + 2, py + 2, 5, 1);
+      if ((x * 2 + y) % 4 === 0) ctx.fillRect(px + 7, py + 10, 6, 1);
     }
   }
 
-  // 2. Cozy Woven Crimson & Gold Living Room Rug (x: 4..10, y: 4..9)
-  const rugX = 4 * TILE_SIZE + 2;
+  // Ambient 2.5D Wall Occlusion Shadows
+  ctx.fillStyle = 'rgba(35, 18, 8, 0.24)';
+  ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE + 8, (NEIGHBOUR_COLS - 2) * TILE_SIZE, 4);
+  ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, 3, (NEIGHBOUR_ROWS - 3) * TILE_SIZE);
+  ctx.fillRect((NEIGHBOUR_COLS - 1) * TILE_SIZE - 3, 2 * TILE_SIZE, 3, (NEIGHBOUR_ROWS - 3) * TILE_SIZE);
+  ctx.fillRect(TILE_SIZE, (NEIGHBOUR_ROWS - 1) * TILE_SIZE - 3, (NEIGHBOUR_COLS - 2) * TILE_SIZE, 3);
+
+  // 2. ZONE A (Top-Left): Pastel Mint & Cream Nursery Hatchery Floor (x: 1..3, y: 2..5)
+  const nsX = 1 * TILE_SIZE;
+  const nsY = 2 * TILE_SIZE + 8;
+  const nsW = 3 * TILE_SIZE + 4;
+  const nsH = 3 * TILE_SIZE - 4;
+  ctx.fillStyle = '#5c361d';
+  ctx.fillRect(nsX, nsY, nsW + 2, nsH + 2);
+  for (let ty = 0; ty < nsH; ty += 8) {
+    for (let tx = 0; tx < nsW; tx += 8) {
+      const light = ((tx / 8) + (ty / 8)) % 2 === 0;
+      ctx.fillStyle = light ? '#f0fdf4' : '#bbf7d0';
+      ctx.fillRect(nsX + tx, nsY + ty, Math.min(8, nsW - tx), Math.min(8, nsH - ty));
+    }
+  }
+
+  // 3. ZONE B (Top-Right): Poké-Link Trade Station Slate-Indigo Mat (x: 11..13, y: 2..5)
+  const trX = 11 * TILE_SIZE - 4;
+  const trY = 2 * TILE_SIZE + 8;
+  const trW = 3 * TILE_SIZE + 4;
+  const trH = 3 * TILE_SIZE - 4;
+  ctx.fillStyle = '#1e1b4b';
+  ctx.fillRect(trX, trY, trW, trH);
+  ctx.fillStyle = '#312e81';
+  ctx.fillRect(trX + 2, trY + 2, trW - 4, trH - 4);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(trX + 3.5, trY + 3.5, trW - 7, trH - 7);
+
+  // 4. ZONE C (Center): Balanced Cozy Crimson & Cream Hearth Lounge Rug (x: 5..9, y: 4..8)
+  const rugX = 5 * TILE_SIZE - 2;
   const rugY = 4 * TILE_SIZE + 2;
-  const rugW = 7 * TILE_SIZE - 4;
-  const rugH = 5 * TILE_SIZE + 6;
-
-  // Rug drop shadow
-  ctx.fillStyle = 'rgba(20, 10, 5, 0.45)';
+  const rugW = 5 * TILE_SIZE + 4;
+  const rugH = 4 * TILE_SIZE + 6;
+  ctx.fillStyle = 'rgba(20, 10, 5, 0.34)';
   ctx.fillRect(rugX + 2, rugY + 2, rugW, rugH);
-
-  // Outer gold tassel fringe
+  // Outer cream/gold tassel fringe
   ctx.fillStyle = '#f59e0b';
   for (let fy = rugY + 2; fy < rugY + rugH - 2; fy += 4) {
     ctx.fillRect(rugX - 2, fy, 2, 2);
     ctx.fillRect(rugX + rugW, fy, 2, 2);
   }
-
-  // Main crimson wool body
   ctx.fillStyle = '#7f1d1d';
   ctx.fillRect(rugX, rugY, rugW, rugH);
   ctx.strokeStyle = '#fbbf24';
   ctx.lineWidth = 1.5;
   ctx.strokeRect(rugX + 2.5, rugY + 2.5, rugW - 5, rugH - 5);
-
-  // Inner warm terracotta medallion pattern
   ctx.fillStyle = '#991b1b';
   ctx.fillRect(rugX + 6, rugY + 6, rugW - 12, rugH - 12);
-  ctx.strokeStyle = '#fde68a';
+  ctx.strokeStyle = '#fef3c7';
   ctx.lineWidth = 1;
   ctx.strokeRect(rugX + 8.5, rugY + 8.5, rugW - 17, rugH - 17);
+  // Woven gold corner ornaments
+  for (const [ox, oy] of [
+    [rugX + 10, rugY + 10],
+    [rugX + rugW - 14, rugY + 10],
+    [rugX + 10, rugY + rugH - 14],
+    [rugX + rugW - 14, rugY + rugH - 14],
+  ]) {
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(ox, oy, 4, 4);
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(ox + 1, oy + 1, 2, 2);
+  }
+  // Walkable Cozy Floor Sitting Cushions flanking Fireside Tea Table (at 5,6 & 7,6)
+  for (const [cx, col, trim] of [
+    [5 * TILE_SIZE + 8, '#0f766e', '#5eead4'],
+    [7 * TILE_SIZE + 8, '#b45309', '#fde68a'],
+  ] as const) {
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(cx, 6 * TILE_SIZE + 10, 6.5, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(cx, 6 * TILE_SIZE + 9, 6, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = trim;
+    ctx.fillRect(cx - 2, 6 * TILE_SIZE + 8, 4, 2);
+  }
 
-  // Center Poké-Hearth diamond motif on rug
-  const rcx = rugX + rugW / 2;
-  const rcy = rugY + rugH / 2;
+  // 5. ZONE D (Bottom-Left): Rival Sparring Gaming Mat (x: 1..3, y: 7..9)
+  const spX = 1 * TILE_SIZE;
+  const spY = 7 * TILE_SIZE;
+  const spW = 3 * TILE_SIZE + 4;
+  const spH = 2 * TILE_SIZE + 10;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(spX, spY, spW, spH);
+  ctx.fillStyle = '#1d4ed8';
+  ctx.fillRect(spX + 2, spY + 2, spW - 4, spH - 4);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(spX + 4, spY + 4, spW - 8, spH - 8);
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+  ctx.fillRect(spX + 4, spY + spH - 6, spW - 8, 2);
+
+  // 6. ZONE E (Bottom-Right): Name Rater & Grooming Boutique Rug (x: 11..13, y: 7..9)
+  const rtX = 11 * TILE_SIZE - 4;
+  const rtY = 7 * TILE_SIZE;
+  const rtW = 3 * TILE_SIZE + 4;
+  const rtH = 2 * TILE_SIZE + 10;
+  ctx.fillStyle = '#14532d';
+  ctx.fillRect(rtX, rtY, rtW, rtH);
+  for (let ty = 2; ty < rtH - 2; ty += 8) {
+    for (let tx = 2; tx < rtW - 2; tx += 8) {
+      const light = (((tx - 2) / 8) + ((ty - 2) / 8)) % 2 === 0;
+      ctx.fillStyle = light ? '#fef9c3' : '#dcfce7';
+      ctx.fillRect(rtX + tx, rtY + ty, Math.min(8, rtW - 2 - tx), Math.min(8, rtH - 2 - ty));
+    }
+  }
+
+  // 7. Entry Welcome Runner from Exit Door (7, 11) up to Center Hearth Rug
+  const enX = 6 * TILE_SIZE + 6;
+  const enY = 9 * TILE_SIZE - 2;
+  const enW = 2 * TILE_SIZE + 4;
+  const enH = 2 * TILE_SIZE + 2;
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(enX, enY, enW, enH);
   ctx.fillStyle = '#b45309';
-  ctx.beginPath();
-  ctx.moveTo(rcx, rcy - 14);
-  ctx.lineTo(rcx + 20, rcy);
-  ctx.lineTo(rcx, rcy + 14);
-  ctx.lineTo(rcx - 20, rcy);
-  ctx.closePath();
-  ctx.fill();
-
+  ctx.fillRect(enX + 1, enY + 1, enW - 2, enH - 2);
   ctx.fillStyle = '#fef3c7';
-  ctx.beginPath();
-  ctx.arc(rcx, rcy, 5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#dc2626';
-  ctx.beginPath();
-  ctx.arc(rcx, rcy, 3, Math.PI, 0);
-  ctx.fill();
+  ctx.fillRect(enX + 3, enY + 1, 2, enH - 2);
+  ctx.fillRect(enX + enW - 5, enY + 1, 2, enH - 2);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(enX + enW / 2 - 2, enY + 9, 4, 4);
+  ctx.fillRect(enX + enW / 2 - 2, enY + 21, 4, 4);
 
-  // 3. North Cottage Stucco & Cedar Timber Wall (Y=0..2)
-  ctx.fillStyle = '#fef3c7'; // Warm cream stucco matching exterior cottage
+  // 8. North Cottage Stucco & Cedar Timber Wall (Y=0..2)
+  ctx.fillStyle = '#fef3c7';
   ctx.fillRect(TILE_SIZE, 4, (NEIGHBOUR_COLS - 2) * TILE_SIZE, 2 * TILE_SIZE + 8);
-
-  // Exposed dark oak timber beams
   ctx.fillStyle = '#5c2d0c';
   ctx.fillRect(TILE_SIZE, 4, (NEIGHBOUR_COLS - 2) * TILE_SIZE, 5);
   ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE + 6, (NEIGHBOUR_COLS - 2) * TILE_SIZE, 6);
   for (const bx of [1, 4, 6, 9, 11, 14]) {
     ctx.fillRect(bx * TILE_SIZE - 2, 4, 4, 2 * TILE_SIZE + 8);
   }
-
-  // Wainscoting lower wood trim
   ctx.fillStyle = '#78350f';
   ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, (NEIGHBOUR_COLS - 2) * TILE_SIZE, 8);
   ctx.fillStyle = '#f59e0b';
   ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, (NEIGHBOUR_COLS - 2) * TILE_SIZE, 1);
 
-  // 4. Sunlit Cottage Windows with Blue Shutters (Left: x=2..3, Right: x=11..12)
+  // 9. Sunlit Cottage Windows with Blue Shutters & Warm Daylight Beams
   drawCottageWindow(ctx, 2 * TILE_SIZE + 2, 10);
   drawCottageWindow(ctx, 11 * TILE_SIZE + 2, 10);
+  ctx.save();
+  ctx.fillStyle = 'rgba(254, 249, 195, 0.1)';
+  ctx.fillRect(2 * TILE_SIZE, 38, 32, 22);
+  ctx.fillRect(11 * TILE_SIZE, 38, 32, 22);
+  ctx.restore();
 
-  // 5. Center Brick Hearth Fireplace (x: 6..8, y: 0..2)
+  // 10. Center Brick Hearth Fireplace (x: 6..8, y: 0..2) — 100% Unobstructed!
   const fpX = 6 * TILE_SIZE;
   const fpY = 2;
   const fpW = 3 * TILE_SIZE;
   const fpH = 2 * TILE_SIZE + 12;
-
-  // Cobblestone & brick chimney breast
   ctx.fillStyle = '#475569';
   ctx.fillRect(fpX - 2, fpY, fpW + 4, fpH);
   ctx.fillStyle = '#9a3412';
   ctx.fillRect(fpX, fpY + 4, fpW, fpH - 4);
-
-  // Brick mortar lines
   ctx.fillStyle = '#7c2d12';
   for (let by = fpY + 8; by < fpY + fpH - 6; by += 6) {
     ctx.fillRect(fpX, by, fpW, 1);
   }
-
-  // Oak Mantelpiece shelf
   ctx.fillStyle = '#451a03';
   ctx.fillRect(fpX - 4, fpY + 15, fpW + 8, 5);
   ctx.fillStyle = '#d97706';
   ctx.fillRect(fpX - 3, fpY + 15, fpW + 6, 1.5);
-
-  // Framed "NEIGHBOUR GUILD" Plaque above Mantelpiece
+  // Framed DAY CARE plaque
   ctx.fillStyle = '#1e293b';
   ctx.fillRect(fpX + 4, fpY + 3, fpW - 8, 11);
   ctx.strokeStyle = '#fbbf24';
   ctx.lineWidth = 1;
   ctx.strokeRect(fpX + 4.5, fpY + 3.5, fpW - 9, 10);
-  drawPixelText(ctx, 'NEIGHBOUR', fpX + fpW / 2, fpY + 6, '#fef08a', 1, 'center');
-
-  // Firebox dark arched opening
+  drawPixelText(ctx, 'DAY CARE', fpX + fpW / 2, fpY + 6, '#fef08a', 1, 'center', '#0f172a');
+  // Firebox & logs
   ctx.fillStyle = '#18181b';
   ctx.fillRect(fpX + 8, fpY + 21, fpW - 16, 22);
-  // Firewood logs inside hearth
   ctx.fillStyle = '#5c2d0c';
   ctx.fillRect(fpX + 12, fpY + 37, 24, 4);
   ctx.fillStyle = '#78350f';
   ctx.fillRect(fpX + 15, fpY + 35, 18, 3);
-
   // Stone hearth floor apron
   ctx.fillStyle = '#64748b';
   ctx.fillRect(fpX - 2, fpY + fpH - 2, fpW + 4, 6);
   ctx.fillStyle = '#94a3b8';
   ctx.fillRect(fpX, fpY + fpH - 1, fpW, 2);
 
-  // 6. Station 1 (Left Top): Neighbour Guestbook & Endorsement Corkboard (x: 1..3, y: 3..4)
-  drawGuestbookCorkboard(ctx, 1 * TILE_SIZE, 3 * TILE_SIZE);
+  // 11. Station 1 (Top-Left): AUTHENTIC 3-Pod Glass Pokémon Egg Incubator (x: 1..3, y: 3..4)
+  drawEggIncubatorStation(ctx, 1 * TILE_SIZE, 3 * TILE_SIZE);
 
-  // 7. Station 2 (Right Top): Co-Op Pair-Programming & Hackathon Desk (x: 11..13, y: 3..4)
-  drawCoopWorkbench(ctx, 11 * TILE_SIZE, 3 * TILE_SIZE);
+  // 12. Station 2 (Top-Right): AUTHENTIC Poké-Link Trade Capsule Machine (x: 11..13, y: 3..4)
+  drawLinkTradeMachine(ctx, 11 * TILE_SIZE, 3 * TILE_SIZE);
 
-  // 8. Station 3 (Mid-Left): Fireside Oolong Tea Table & Cushions (x: 4, y: 6)
-  drawFiresideTeaTable(ctx, 4 * TILE_SIZE, 6 * TILE_SIZE);
+  // 13. Station 3 (Center Hearth Rug): Cozy Fireside Oolong Tea Table (x: 6, y: 6)
+  drawFiresideTeaTable(ctx, 6 * TILE_SIZE, 6 * TILE_SIZE);
 
-  // 9. Station 4 (Left Bottom): Retro Co-Op Console & CRT TV Lounge (x: 1..3, y: 7..8)
-  drawRetroCoopCorner(ctx, 1 * TILE_SIZE, 7 * TILE_SIZE);
+  // 14. Station 4 (Bottom-Left): Rival Sparring Battle TV & Retro Console (x: 1..3, y: 7..8)
+  drawSparringMonitorCorner(ctx, 1 * TILE_SIZE, 7 * TILE_SIZE);
 
-  // 10. Station 5 (Right Bottom): 6× Lab Mentorship & Guild Bookshelf (x: 11..13, y: 7..8)
-  drawMentorshipBookshelf(ctx, 11 * TILE_SIZE, 7 * TILE_SIZE);
+  // 15. Station 5 (Bottom-Right): Name Rater & Grooming Library (x: 11..13, y: 7..8)
+  drawNameRaterLibrary(ctx, 11 * TILE_SIZE, 7 * TILE_SIZE);
 
-  // 11. Decorative Cottage Hydrangea Planters at South Corners (x=1, y=10 & x=13, y=10)
+  // 16. Lush Oak Barrel Hydrangea Planters at South Corners (x=1, y=10 & x=13, y=10)
   drawCottagePlanter(ctx, 1 * TILE_SIZE, 10 * TILE_SIZE, '#38bdf8');
   drawCottagePlanter(ctx, 13 * TILE_SIZE, 10 * TILE_SIZE, '#f472b6');
 
-  // 12. Perimeter Timber Framing & South Exit Mat at (7, 11)
+  // 17. Perimeter Timber Framing & South Exit Mat at (7, 11)
   ctx.fillStyle = '#271409';
   ctx.fillRect(0, 0, TILE_SIZE, NEIGHBOUR_ROWS * TILE_SIZE);
   ctx.fillRect((NEIGHBOUR_COLS - 1) * TILE_SIZE, 0, TILE_SIZE, NEIGHBOUR_ROWS * TILE_SIZE);
   ctx.fillRect(0, (NEIGHBOUR_ROWS - 1) * TILE_SIZE, 7 * TILE_SIZE, TILE_SIZE);
   ctx.fillRect(8 * TILE_SIZE, (NEIGHBOUR_ROWS - 1) * TILE_SIZE, 7 * TILE_SIZE, TILE_SIZE);
 
-  // Warm gold inner border trim
   ctx.strokeStyle = '#92400e';
   ctx.lineWidth = 1;
   ctx.strokeRect(TILE_SIZE - 0.5, 3.5, (NEIGHBOUR_COLS - 2) * TILE_SIZE + 1, (NEIGHBOUR_ROWS - 1) * TILE_SIZE - 3);
 
-  // Exit Welcome Mat at (7, 11)
   const ex = 7 * TILE_SIZE;
   const ey = 11 * TILE_SIZE;
   ctx.fillStyle = '#78350f';
@@ -325,7 +510,9 @@ export function createNeighbourBackgroundCanvas(): HTMLCanvasElement {
   ctx.fillRect(ex, ey + 2, TILE_SIZE, TILE_SIZE - 4);
   ctx.fillStyle = '#fef3c7';
   ctx.fillRect(ex + 2, ey + 4, TILE_SIZE - 4, 2);
-  drawPixelText(ctx, 'EXIT', ex + 8, ey + 8, '#fffbeb', 1, 'center');
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(ex + 1, ey + 7, TILE_SIZE - 2, 7);
+  drawPixelText(ctx, 'EXIT', ex + 8, ey + 8, '#fffbeb', 1, 'center', '#271409');
 
   return canvas;
 }
@@ -333,33 +520,23 @@ export function createNeighbourBackgroundCanvas(): HTMLCanvasElement {
 function drawCottageWindow(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 28;
   const h = 20;
-
-  // Blue wooden shutters matching exterior cottage
   ctx.fillStyle = '#0284c7';
   ctx.fillRect(x - 5, y, 5, h);
   ctx.fillRect(x + w, y, 5, h);
   ctx.fillStyle = '#0369a1';
   ctx.fillRect(x - 4, y + 3, 3, h - 6);
   ctx.fillRect(x + w + 1, y + 3, 3, h - 6);
-
-  // Oak window frame
   ctx.fillStyle = '#5c2d0c';
   ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
-
-  // Daylight sky & garden view outside
   ctx.fillStyle = '#bae6fd';
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = '#e0f2fe';
   ctx.fillRect(x + 2, y + 2, w - 4, 8);
   ctx.fillStyle = '#86efac';
   ctx.fillRect(x + 1, y + h - 5, w - 2, 4);
-
-  // Window mullions
   ctx.fillStyle = '#5c2d0c';
   ctx.fillRect(x + w / 2 - 1, y, 2, h);
   ctx.fillRect(x, y + h / 2 - 1, w, 2);
-
-  // Interior windowsill flower box
   ctx.fillStyle = '#78350f';
   ctx.fillRect(x - 2, y + h, w + 4, 4);
   const colors = ['#ef4444', '#ec4899', '#fbbf24', '#ef4444'];
@@ -371,119 +548,132 @@ function drawCottageWindow(ctx: CanvasRenderingContext2D, x: number, y: number) 
   }
 }
 
-function drawGuestbookCorkboard(ctx: CanvasRenderingContext2D, x: number, y: number) {
+function drawEggIncubatorStation(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
+  // Drop shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillRect(x + 2, y + h - 3, w - 2, 4);
 
-  // Floor shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.fillRect(x + 2, y + 4, w - 2, h - 2);
+  // Cream & Mint Day Care Nursery Cabinet Base
+  ctx.fillStyle = '#14532d';
+  ctx.fillRect(x + 1, y + 4, w - 2, h - 6);
+  ctx.fillStyle = '#fefce8'; // Crisp warm ivory cabinet
+  ctx.fillRect(x + 2, y + 5, w - 4, h - 8);
+  ctx.fillStyle = '#22c55e'; // Mint nursery accent bar
+  ctx.fillRect(x + 2, y + h - 10, w - 4, 4);
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(x + 2, y + h - 6, w - 4, 3);
 
-  // Oak easel & corkboard frame
-  ctx.fillStyle = '#5c2d0c';
-  ctx.fillRect(x + 2, y + 2, w - 4, h - 6);
-  ctx.fillStyle = '#d97706'; // Warm cork surface
-  ctx.fillRect(x + 5, y + 5, w - 10, h - 12);
-
-  // Pinned colorful endorsement notes & polaroids
-  const notes = [
-    { nx: x + 7, ny: y + 7, nw: 9, nh: 8, color: '#fef08a', pin: '#ef4444' },
-    { nx: x + 19, ny: y + 6, nw: 10, nh: 9, color: '#bae6fd', pin: '#22c55e' },
-    { nx: x + 31, ny: y + 7, nw: 9, nh: 8, color: '#fbcfe8', pin: '#3b82f6' },
-    { nx: x + 10, ny: y + 17, nw: 11, nh: 7, color: '#bbf7d0', pin: '#f59e0b' },
-    { nx: x + 25, ny: y + 17, nw: 12, nh: 7, color: '#fde68a', pin: '#ec4899' },
-  ];
-  for (const n of notes) {
-    ctx.fillStyle = n.color;
-    ctx.fillRect(n.nx, n.ny, n.nw, n.nh);
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(n.nx + 2, n.ny + 3, n.nw - 4, 1);
-    ctx.fillRect(n.nx + 2, n.ny + 5, n.nw - 5, 1);
-    ctx.fillStyle = n.pin;
-    ctx.fillRect(n.nx + Math.floor(n.nw / 2), n.ny + 1, 2, 2);
+  // 3 Curved Glass Incubation Pods + Golden Straw Nests
+  for (let i = 0; i < 3; i++) {
+    const px = x + 4 + i * 14;
+    const py = y + 3;
+    // Glass dome housing
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(px, py, 12, 16);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillRect(px + 1, py + 1, 10, 14);
+    // Warm amber incubation interior glow
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(px + 2, py + 3, 8, 10);
+    // Golden straw nest bed at bottom of pod
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(px + 2, py + 11, 8, 3);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(px + 3, py + 11, 6, 1);
+    // Curved glass reflection glint
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(px + 2, py + 2, 2, 4);
+    // Pod status LED on cabinet front
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(px + 4, y + h - 9, 4, 2);
   }
-
-  // Small guestbook ledger podium in front
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(x + 14, y + h - 8, 20, 7);
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(x + 16, y + h - 7, 16, 4);
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(x + 23, y + h - 7, 2, 4);
 }
 
-function drawCoopWorkbench(ctx: CanvasRenderingContext2D, x: number, y: number) {
+function drawLinkTradeMachine(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.fillRect(x + 2, y + h - 3, w - 2, 4);
 
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.fillRect(x + 2, y + 4, w - 2, h - 2);
+  // Matte Silver & Indigo Poké-Link Console Chassis
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(x + 1, y + 3, w - 2, h - 5);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(x + 2, y + 4, w - 4, h - 7);
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(x + 2, y + h - 9, w - 4, 6);
 
-  // Solid walnut butcher-block desk
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(x + 2, y + 4, w - 4, h - 8);
-  ctx.fillStyle = '#92400e';
-  ctx.fillRect(x + 4, y + 6, w - 8, h - 12);
-
-  // Dual Pair-Programming Monitors
-  for (const mx of [x + 7, x + 26]) {
+  // Left & Right Glowing Poké Ball Transfer Cradles
+  for (const [cx, topCol] of [
+    [x + 11, '#dc2626'],
+    [x + 37, '#f59e0b'],
+  ] as const) {
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(mx, y + 7, 14, 10);
-    ctx.fillStyle = mx === x + 7 ? '#0284c7' : '#059669';
-    ctx.fillRect(mx + 1, y + 8, 12, 8);
-    // Code lines on screen
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(mx + 2, y + 10, 6, 1);
+    ctx.beginPath();
+    ctx.arc(cx, y + 13, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(cx, y + 13, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Poké Ball / Shiny Gold Ball resting inside cradle
+    ctx.fillStyle = topCol;
+    ctx.fillRect(cx - 3, y + 10, 6, 3);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(mx + 2, y + 12, 9, 1);
-    ctx.fillRect(mx + 2, y + 14, 5, 1);
-    // Stand
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(mx + 5, y + 17, 4, 2);
+    ctx.fillRect(cx - 3, y + 13, 6, 3);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(cx - 3, y + 12.5, 6, 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 1, y + 12, 2, 2);
   }
 
-  // Mechanical keyboards & coffee mugs
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(x + 8, y + 20, 11, 3);
-  ctx.fillRect(x + 27, y + 20, 11, 3);
-  ctx.fillStyle = '#f97316';
-  ctx.fillRect(x + 21, y + 19, 4, 4);
+  // Center Link Cable Bridge & Trade Status Screen
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(x + 18, y + 12, 12, 2);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(x + 18, y + 21, 12, 6);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(x + 20, y + 23, 8, 2);
 }
 
 function drawFiresideTeaTable(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  // Round carved oak tea table
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillStyle = 'rgba(0,0,0,0.34)';
   ctx.beginPath();
-  ctx.ellipse(x + 8, y + 12, 8, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 8, y + 13, 8.5, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#5c2d0c';
+  ctx.fillStyle = '#451a03';
   ctx.beginPath();
-  ctx.arc(x + 8, y + 8, 7.5, 0, Math.PI * 2);
+  ctx.arc(x + 8, y + 8, 8, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#92400e';
   ctx.beginPath();
-  ctx.arc(x + 8, y + 7.5, 6, 0, Math.PI * 2);
+  ctx.arc(x + 8, y + 7.5, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#b45309';
+  ctx.beginPath();
+  ctx.arc(x + 8, y + 7, 5, 0, Math.PI * 2);
   ctx.fill();
 
-  // Emerald ceramic teapot & two teacups
+  // Emerald ceramic teapot, 2 porcelain teacups & pink Poffin pastry
   ctx.fillStyle = '#0d9488';
-  ctx.fillRect(x + 5, y + 4, 5, 5);
+  ctx.fillRect(x + 5, y + 3, 5, 5);
   ctx.fillStyle = '#99f6e4';
-  ctx.fillRect(x + 6, y + 5, 2, 2);
+  ctx.fillRect(x + 6, y + 4, 2, 2);
   ctx.fillStyle = '#fef3c7';
   ctx.fillRect(x + 11, y + 6, 3, 3);
   ctx.fillRect(x + 3, y + 9, 3, 3);
+  ctx.fillStyle = '#f472b6';
+  ctx.fillRect(x + 8, y + 10, 3, 2);
 }
 
-function drawRetroCoopCorner(ctx: CanvasRenderingContext2D, x: number, y: number) {
+function drawSparringMonitorCorner(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-
-  // TV cabinet shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.fillRect(x + 2, y + 4, w - 2, h - 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.fillRect(x + 2, y + 5, w - 2, h - 3);
 
   // Vintage media credenza
   ctx.fillStyle = '#451a03';
@@ -491,46 +681,52 @@ function drawRetroCoopCorner(ctx: CanvasRenderingContext2D, x: number, y: number
   ctx.fillStyle = '#78350f';
   ctx.fillRect(x + 4, y + 6, w - 8, 14);
 
-  // Retro CRT TV with split-screen Co-Op game
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x + 8, y + 2, 22, 15);
+  // Wide CRT Battle Monitor with VS Battle HP Bars
   ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x + 10, y + 4, 18, 11);
-  // Split screen left (blue) & right (amber)
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(x + 11, y + 5, 8, 9);
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(x + 19, y + 5, 8, 9);
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(x + 13, y + 8, 3, 3);
-  ctx.fillRect(x + 22, y + 8, 3, 3);
+  ctx.fillRect(x + 6, y + 1, 24, 16);
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(x + 8, y + 3, 20, 12);
+  // Battle arena backdrop + HP bars
+  ctx.fillStyle = '#0ea5e9';
+  ctx.fillRect(x + 9, y + 4, 18, 5);
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(x + 9, y + 9, 18, 5);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(x + 10, y + 5, 6, 1.5);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(x + 20, y + 5, 6, 1.5);
+  // Tiny battlers facing off
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(x + 11, y + 10, 3, 3);
+  ctx.fillStyle = '#f472b6';
+  ctx.fillRect(x + 22, y + 9, 3, 3);
 
-  // Super NES / GameCube Console & 2 Controllers on floor mat
+  // Retro Console & 2 Wired Controllers
   ctx.fillStyle = '#6366f1';
-  ctx.fillRect(x + 33, y + 8, 9, 8);
+  ctx.fillRect(x + 33, y + 7, 9, 9);
+  ctx.fillStyle = '#a5b4fc';
+  ctx.fillRect(x + 35, y + 9, 5, 4);
   ctx.fillStyle = '#e2e8f0';
-  ctx.fillRect(x + 12, y + 24, 7, 4);
-  ctx.fillRect(x + 25, y + 24, 7, 4);
+  ctx.fillRect(x + 10, y + 24, 8, 4);
+  ctx.fillRect(x + 25, y + 24, 8, 4);
   ctx.fillStyle = '#ef4444';
-  ctx.fillRect(x + 16, y + 25, 2, 2);
-  ctx.fillRect(x + 29, y + 25, 2, 2);
+  ctx.fillRect(x + 15, y + 25, 2, 2);
+  ctx.fillRect(x + 30, y + 25, 2, 2);
 }
 
-function drawMentorshipBookshelf(ctx: CanvasRenderingContext2D, x: number, y: number) {
+function drawNameRaterLibrary(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
   ctx.fillRect(x + 2, y + 4, w - 2, h - 2);
 
-  // Oak bookcase body
+  // Oak Bookcase Body
   ctx.fillStyle = '#451a03';
   ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
   ctx.fillStyle = '#78350f';
   ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
 
-  // 3 rows of colorful textbooks (6x Lab Assistant manuals)
+  // 2 Rows of Colorful Friendship & Evolution Encyclopedias
   const bookColors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4'];
   for (let row = 0; row < 2; row++) {
     const sy = y + 6 + row * 10;
@@ -542,81 +738,104 @@ function drawMentorshipBookshelf(ctx: CanvasRenderingContext2D, x: number, y: nu
     }
   }
 
-  // Golden Trophy & Framed Mentorship Photo on top
+  // Top Shelf: Gold Poké Ball Trophy + Pink Grooming Ribbon Cushion + Framed Bond Cert
   ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(x + 10, y - 1, 6, 4);
+  ctx.fillRect(x + 7, y - 2, 6, 4);
+  ctx.fillStyle = '#f472b6';
+  ctx.fillRect(x + 18, y - 1, 8, 3);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(x + 21, y - 2, 2, 2);
   ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(x + 26, y - 1, 10, 4);
+  ctx.fillRect(x + 31, y - 2, 9, 4);
 }
 
 function drawCottagePlanter(ctx: CanvasRenderingContext2D, x: number, y: number, bloomColor: string) {
-  ctx.fillStyle = '#9a3412';
-  ctx.fillRect(x + 3, y + 8, 10, 7);
-  ctx.fillStyle = '#15803d';
-  ctx.beginPath();
-  ctx.arc(x + 8, y + 6, 6, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(x + 3, y + 14, 10, 2);
+  // Banded oak barrel pot
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(x + 3, y + 7, 10, 8);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(x + 4, y + 8, 8, 6);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(x + 4, y + 10, 8, 1);
+  // Layered emerald hydrangea foliage
+  ctx.fillStyle = '#14532d';
+  ctx.fillRect(x + 2, y + 2, 12, 6);
+  ctx.fillStyle = '#16a34a';
+  ctx.fillRect(x + 3, y, 10, 6);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(x + 5, y + 1, 6, 3);
+  // Crisp blossom clusters
   ctx.fillStyle = bloomColor;
-  ctx.fillRect(x + 4, y + 3, 3, 3);
-  ctx.fillRect(x + 9, y + 4, 3, 3);
-  ctx.fillRect(x + 6, y + 6, 3, 3);
+  ctx.fillRect(x + 3, y + 1, 3, 3);
+  ctx.fillRect(x + 9, y + 2, 3, 3);
+  ctx.fillRect(x + 6, y + 4, 3, 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x + 4, y + 2, 1, 1);
+  ctx.fillRect(x + 10, y + 3, 1, 1);
 }
 
+// Crisp Gen-4 Pixel-Matrix Eevee Mascot Sprite (16×16 with dark outline, ears, cream mane & wagging tail)
+const EEVEE_PALETTE: Record<string, string> = {
+  K: '#1c1917', // crisp outline & eyes
+  D: '#6b3410', // dark inner ear / fur shade
+  B: '#b46024', // warm chestnut coat
+  L: '#d6833c', // sunlit coat highlight
+  C: '#fff6d6', // fluffy cream ruff & tail tip
+  S: '#e6d3a3', // cream mane shadow
+  W: '#ffffff', // eye shine
+  P: '#f472b6', // tiny blush
+};
+
+const EEVEE_SPRITE_MATRIX: string[] = [
+  '..KK........KK..',
+  '.KDK........KDK.',
+  '.KDBK......KBDK.',
+  '..KBBK....KBBK..',
+  '..KBBKKKKKKBBK..',
+  '...KLLLLLLLLK...',
+  '..KLLBBBBBBLLK..',
+  '..KBKWBBBBWKBK..',
+  '..KBPBKKBBBPBK..',
+  '..KCCCKKKKCCCK..',
+  '.KCCCCSCCSCCCCK.',
+  '..KCCCSSSSCCCK..',
+  '...KBBCCCCBBK...',
+  '...KBBBBBBBBK...',
+  '...KKBKKKKBKK...',
+  '....KK....KK....',
+];
+
 function drawEeveeCompanion(ctx: CanvasRenderingContext2D, x: number, y: number, tick: number) {
-  const bob = Math.sin(tick * 0.1) * 1.2;
-  const tailWag = Math.sin(tick * 0.22) * 1.8;
+  const bob = Math.sin(tick * 0.1) * 1.0;
+  const tailWag = Math.round(Math.sin(tick * 0.22) * 1.6);
 
   // Plush crimson velvet cushion under Eevee
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
   ctx.beginPath();
-  ctx.ellipse(x + 8, y + 14, 7, 3.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 8, y + 14.5, 8, 3.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#be123c';
   ctx.beginPath();
-  ctx.ellipse(x + 8, y + 13, 6.5, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 8, y + 13.5, 7.5, 3, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.fillStyle = '#fb7185';
+  ctx.fillRect(x + 4, y + 12, 8, 1);
 
-  // Fluffy tail (warm brown with cream tip)
-  ctx.fillStyle = '#92400e';
-  ctx.fillRect(x + 11 + tailWag * 0.5, y + 6 + bob, 4, 4);
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(x + 13 + tailWag * 0.7, y + 5 + bob, 3, 3);
-
-  // Eevee Body (warm chestnut brown)
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(x + 4, y + 7 + bob, 8, 6);
-
-  // Signature fluffy cream neck ruff / mane
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(x + 3, y + 6 + bob, 10, 4);
-  ctx.fillRect(x + 4, y + 9 + bob, 8, 2);
-
-  // Eevee Head
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(x + 4, y + 2 + bob, 8, 6);
-
-  // Long pointed ears
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(x + 2, y - 2 + bob, 3, 5);
-  ctx.fillRect(x + 11, y - 2 + bob, 3, 5);
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(x + 3, y - 1 + bob, 1.5, 3);
-  ctx.fillRect(x + 11.5, y - 1 + bob, 1.5, 3);
-
-  // Expressive dark eyes with white shine
+  // Animated wagging fluffy tail behind Eevee
   ctx.fillStyle = '#1c1917';
-  ctx.fillRect(x + 5, y + 4 + bob, 2, 2);
-  ctx.fillRect(x + 9, y + 4 + bob, 2, 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(x + 5, y + 4 + bob, 1, 1);
-  ctx.fillRect(x + 9, y + 4 + bob, 1, 1);
+  ctx.fillRect(x + 12 + tailWag, y + 4 + Math.round(bob), 5, 6);
+  ctx.fillStyle = '#b46024';
+  ctx.fillRect(x + 13 + tailWag, y + 6 + Math.round(bob), 3, 3);
+  ctx.fillStyle = '#fff6d6';
+  ctx.fillRect(x + 13 + tailWag, y + 4 + Math.round(bob), 4, 3);
 
-  // Cute nose
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(x + 7.5, y + 5.5 + bob, 1.5, 1);
+  // Crisp 16×16 Gen-4 Eevee sprite
+  drawPixelMatrix(ctx, EEVEE_SPRITE_MATRIX, EEVEE_PALETTE, x, Math.round(y - 2 + bob), 1, false);
 
   // Floating friendship heart above Eevee
-  const heartY = y - 6 + Math.sin(tick * 0.08) * 2;
+  const heartY = y - 8 + Math.sin(tick * 0.08) * 1.8;
   ctx.fillStyle = '#f43f5e';
   ctx.fillRect(x + 6, heartY, 2, 2);
   ctx.fillRect(x + 9, heartY, 2, 2);
@@ -627,46 +846,46 @@ function drawEeveeCompanion(ctx: CanvasRenderingContext2D, x: number, y: number,
 
 // Authentic Dawn / Maya Pixel Sprite Palette & Matrix (Gen 4 Pokémon Trainer & Fellow Dev)
 export const MAYA_PALETTE: Record<string, string> = {
-  A: '#ada5ce', // beanie shaded rim / hair clip
-  B: '#39638c', // navy blue hair
-  C: '#efefff', // white knit beanie & white scarf
-  D: '#000000', // crisp outline, eyes, boots
-  E: '#cecede', // beanie rim fold & scarf shade
-  F: '#394252', // deep navy hair shading
-  G: '#ef94c6', // pink Pokéball emblem on beanie
-  H: '#c66b9c', // dark pink emblem shadow
-  I: '#dea57b', // warm skin tone shading
-  J: '#ffd6bd', // bright skin tone
-  K: '#7b4242', // dress neckline / shadow
-  L: '#c63942', // red dress / vest
-  M: '#ef6b6b', // bright red pleated skirt
+  A: '#ada5ce',
+  B: '#39638c',
+  C: '#efefff',
+  D: '#000000',
+  E: '#cecede',
+  F: '#394252',
+  G: '#ef94c6',
+  H: '#c66b9c',
+  I: '#dea57b',
+  J: '#ffd6bd',
+  K: '#7b4242',
+  L: '#c63942',
+  M: '#ef6b6b',
 };
 
 export const MAYA_SPRITE_MATRIX: string[] = [
-  '.......AAA.......', // 0
-  '......BCCCB......', // 1
-  '...BBACCCCCABB...', // 2
-  '..BACCCCCCCCCAB..', // 3
-  '..DCCCCCCCCCCCD..', // 4
-  '.DECCCCCCCCCCCED.', // 5
-  '.FECCCCCCCCCCCEF.', // 6
-  'DFEECCCCCCCCCEEFD', // 7
-  'DFAEEECGGGCEEEAFD', // 8
-  'DFAEEEHEEEHEEEAFD', // 9
-  'DIFECEAAAAAECEDID', // 10
-  'DIFAAEECECEEAAFID', // 11
-  'DFFGFABIIIBAFGFFD', // 12
-  'DFBDICDJJJDCIDBFD', // 13
-  'DDBDIJJJJJJJIDBDD', // 14
-  '.DBDAIJJIJJIKDBD.', // 15
-  '.DDLEDKIIIKDLDD..', // 16
-  'DJJDBACEEECDLLDD.', // 17
-  'DIIBEFCALACADLEJK', // 18
-  '.DDCCBALLLADLDJJD', // 19
-  '..DAADGLLLGMKDDD.', // 20
-  '...DDDMMMMMDDD...', // 21
-  '...DHHDDDDDHHD...', // 22
-  '....DD.....DD....', // 23
+  '.......AAA.......',
+  '......BCCCB......',
+  '...BBACCCCCABB...',
+  '..BACCCCCCCCCAB..',
+  '..DCCCCCCCCCCCD..',
+  '.DECCCCCCCCCCCED.',
+  '.FECCCCCCCCCCCEF.',
+  'DFEECCCCCCCCCEEFD',
+  'DFAEEECGGGCEEEAFD',
+  'DFAEEEHEEEHEEEAFD',
+  'DIFECEAAAAAECEDID',
+  'DIFAAEECECEEAAFID',
+  'DFFGFABIIIBAFGFFD',
+  'DFBDICDJJJDCIDBFD',
+  'DDBDIJJJJJJJIDBDD',
+  '.DBDAIJJIJJIKDBD.',
+  '.DDLEDKIIIKDLDD..',
+  'DJJDBACEEECDLLDD.',
+  'DIIBEFCALACADLEJK',
+  '.DDCCBALLLADLDJJD',
+  '..DAADGLLLGMKDDD.',
+  '...DDDMMMMMDDD...',
+  '...DHHDDDDDHHD...',
+  '....DD.....DD....',
 ];
 
 export function drawMayaCharacter(ctx: CanvasRenderingContext2D, x: number, y: number, tick: number) {
@@ -674,16 +893,15 @@ export function drawMayaCharacter(ctx: CanvasRenderingContext2D, x: number, y: n
   const destX = x;
   const destY = Math.round(y - 8 + bob);
 
-  // Soft oval ground shadow beneath Maya
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse(x + 8.5, y + 15, 8.5, 3.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  const drewMaya = drawNpcCharacterOverworld(ctx, 'npc_char_2', 'down', 0, x, y, 1, false);
+  if (!drewMaya) {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(x + 8.5, y + 15, 8.5, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawPixelMatrix(ctx, MAYA_SPRITE_MATRIX, MAYA_PALETTE, destX, destY, 1, false);
+  }
 
-  // Draw authentic Dawn / Maya 17x24 pixel sprite
-  drawPixelMatrix(ctx, MAYA_SPRITE_MATRIX, MAYA_PALETTE, destX, destY, 1, false);
-
-  // Cute developer twinkle / sparkle above her knit hat
   if (Math.floor(tick / 50) % 3 === 0) {
     ctx.fillStyle = '#fde047';
     ctx.fillRect(destX + 17, destY - 2, 2, 2);
@@ -692,22 +910,25 @@ export function drawMayaCharacter(ctx: CanvasRenderingContext2D, x: number, y: n
   }
 }
 
-export function renderNeighbourAnimations(ctx: CanvasRenderingContext2D, tick: number) {
-  // 1. Crackling Animated Hearth Fire & Warm Radial Glow (x: 6..8, y: 1..2)
+export function renderNeighbourAnimations(
+  ctx: CanvasRenderingContext2D,
+  tick: number,
+  pmdAnimator?: PokemonPMDAnimator
+) {
+  // 1. Crackling Animated Hearth Fire & Warm Radial Glow (x: 6..8, y: 1..2 — completely unobstructed!)
   const fireX = 7.5 * TILE_SIZE;
   const fireY = 2 * TILE_SIZE + 2;
   const flicker = Math.sin(tick * 0.22) * 3;
 
-  const hearthGlow = ctx.createRadialGradient(fireX, fireY + 8, 2, fireX, fireY + 16, 62 + flicker);
-  hearthGlow.addColorStop(0, 'rgba(251, 191, 36, 0.34)');
+  const hearthGlow = ctx.createRadialGradient(fireX, fireY + 8, 2, fireX, fireY + 16, 64 + flicker);
+  hearthGlow.addColorStop(0, 'rgba(251, 191, 36, 0.36)');
   hearthGlow.addColorStop(0.5, 'rgba(249, 115, 22, 0.14)');
   hearthGlow.addColorStop(1, 'rgba(249, 115, 22, 0)');
   ctx.fillStyle = hearthGlow;
   ctx.beginPath();
-  ctx.arc(fireX, fireY + 16, 62 + flicker, 0, Math.PI * 2);
+  ctx.arc(fireX, fireY + 16, 64 + flicker, 0, Math.PI * 2);
   ctx.fill();
 
-  // Animated pixel flames inside firebox
   const fBaseX = 6 * TILE_SIZE + 14;
   const fBaseY = 34;
   ctx.fillStyle = '#ea580c';
@@ -717,44 +938,187 @@ export function renderNeighbourAnimations(ctx: CanvasRenderingContext2D, tick: n
   ctx.fillStyle = '#fef08a';
   ctx.fillRect(fBaseX + 6, fBaseY - 5 + Math.sin(tick * 0.4) * 1.5, 8, 4);
 
-  // Rising fireplace sparks
   const sparkY = fBaseY - 6 - ((tick * 0.35) % 12);
   ctx.fillStyle = '#fde047';
   ctx.fillRect(fBaseX + 5 + Math.sin(tick * 0.2) * 4, sparkY, 1.5, 1.5);
   ctx.fillRect(fBaseX + 13 + Math.cos(tick * 0.25) * 3, sparkY - 2, 1.5, 1.5);
 
-  // 2. Neighbour Maya · Fellow Developer & Co-Op Partner at (6, 3)
-  drawMayaCharacter(ctx, 6 * TILE_SIZE, 3 * TILE_SIZE, tick);
+  // 2. Rival Maya at (5, 3) & Crisp Gen-4 Eevee Mascot at (9, 3)
+  drawMayaCharacter(ctx, 5 * TILE_SIZE, 3 * TILE_SIZE, tick);
+  drawEeveeCompanion(ctx, 9 * TILE_SIZE, 3 * TILE_SIZE, tick);
 
-  // 3. Eevee · Cottage Mascot at (8, 3)
-  drawEeveeCompanion(ctx, 8 * TILE_SIZE, 3 * TILE_SIZE, tick);
+  // 3. NEW! Animated PMD Gardevoir · Day Care Guardian at (9, 6) on Fairy-Emerald Sanctuary Cushion
+  const gdCx = 9 * TILE_SIZE + 8;
+  const gdCy = 6 * TILE_SIZE + 10;
+  const isBlessing = Date.now() < gardevoirBlessingUntil;
+  const fairyPulse = 0.45 + 0.35 * Math.sin(tick * 0.11);
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(gdCx, gdCy + 4, 10, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#065f46';
+  ctx.beginPath();
+  ctx.ellipse(gdCx, gdCy + 3, 9.5, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = isBlessing ? '#f9a8d4' : `rgba(110, 231, 183, ${fairyPulse})`;
+  ctx.lineWidth = isBlessing ? 1.8 : 1.1;
+  ctx.beginPath();
+  ctx.ellipse(gdCx, gdCy + 3, 8.5, 3.5, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 
-  // 4. Steaming Jasmine Oolong Tea at (4, 6)
-  const steamOffset = (tick * 0.25) % 8;
-  ctx.fillStyle = `rgba(255, 255, 255, ${0.55 - steamOffset * 0.06})`;
-  ctx.fillRect(4 * TILE_SIZE + 7 + Math.sin(tick * 0.15) * 1.2, 6 * TILE_SIZE + 2 - steamOffset, 1.5, 2.5);
-
-  // 5. Animated Co-Op Monitor & Retro TV Screen Glint
-  if (Math.floor(tick / 20) % 2 === 0) {
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(11 * TILE_SIZE + 9, 3 * TILE_SIZE + 10, 4, 1);
-    ctx.fillStyle = '#4ade80';
-    ctx.fillRect(11 * TILE_SIZE + 28, 3 * TILE_SIZE + 10, 5, 1);
+  const gdAction = isBlessing ? 'shoot' : 'idle';
+  const drewGardevoir = pmdAnimator?.draw(ctx, 'gardevoir', gdAction, 'down', gdCx, gdCy - 1, tick, 0.72);
+  if (!drewGardevoir) {
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath();
+    ctx.arc(gdCx, gdCy - 6, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (isBlessing) {
+    const auraR = 4 + ((tick * 1.1) % 10);
+    ctx.save();
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(gdCx, gdCy - 6, auraR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  } else if (Math.floor(tick / 22) % 2 === 0) {
+    ctx.fillStyle = '#f9a8d4';
+    ctx.fillRect(gdCx + 7, gdCy - 14 + Math.round(Math.sin(tick * 0.1) * 1.5), 2, 2);
   }
 
-  // 6. Floating Celebration / Friendship Text FX
+  // 4. Steaming Jasmine Oolong Tea at (6, 6)
+  const steamOffset = (tick * 0.25) % 8;
+  ctx.fillStyle = `rgba(255, 255, 255, ${0.58 - steamOffset * 0.06})`;
+  ctx.fillRect(6 * TILE_SIZE + 7 + Math.sin(tick * 0.15) * 1.2, 6 * TILE_SIZE + 1 - steamOffset, 1.5, 2.5);
+
+  // 5. Animated Poké-Link Trade Cable Energy Pulse (x: 11..13, y: 3)
+  const pulsePos = (tick * 0.6) % 10;
+  ctx.fillStyle = '#7dd3fc';
+  ctx.fillRect(Math.round(11 * TILE_SIZE + 18 + pulsePos), 3 * TILE_SIZE + 12, 3, 2);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(Math.round(11 * TILE_SIZE + 28 - pulsePos), 3 * TILE_SIZE + 12, 2, 2);
+
+  if (neighbourVisualState.inSparring) {
+    const tvX = 1 * TILE_SIZE + 9;
+    const tvY = 7 * TILE_SIZE + 4;
+    const pulse = 0.25 + 0.3 * Math.abs(Math.sin(tick * 0.16));
+    ctx.save();
+    ctx.fillStyle = `rgba(250, 204, 21, ${pulse.toFixed(2)})`;
+    ctx.fillRect(tvX, tvY, 18, 10);
+    ctx.restore();
+  }
+
+  // 5b. Live Mystery Eggs Glowing Inside the 3 Glass Incubator Pods (guestbook-board at 1, 3)
+  const shownEggs = Math.max(1, neighbourVisualState.eggCount);
+  const eggSpots = ['#3b82f6', '#ec4899', '#eab308'];
+  for (let i = 0; i < 3; i++) {
+    const hasRealEgg = i < neighbourVisualState.eggCount;
+    const isDemoSlot = neighbourVisualState.eggCount === 0 && i === 1;
+    if (!hasRealEgg && !isDemoSlot) continue;
+    const isReady = hasRealEgg && i < neighbourVisualState.eggsReady;
+    const wobble = isReady ? Math.sin(tick * 0.35 + i) * 1.3 : Math.sin(tick * 0.09 + i * 2) * 0.45;
+    const ex = Math.round(1 * TILE_SIZE + 7 + i * 14 + wobble);
+    const ey = 3 * TILE_SIZE + 7 - (isReady ? 1 : 0);
+    ctx.save();
+    if (isDemoSlot && shownEggs === 1) ctx.globalAlpha = 0.55;
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(ex, ey, 6, 7);
+    ctx.fillStyle = isReady ? '#fef08a' : '#ffffff';
+    ctx.fillRect(ex + 1, ey + 1, 4, 5);
+    ctx.fillStyle = eggSpots[i % eggSpots.length];
+    ctx.fillRect(ex + 2, ey + 2, 2, 2);
+    if (isReady && Math.floor(tick / 10) % 2 === 0) {
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(ex + 2, ey - 3, 2, 2);
+    }
+    ctx.restore();
+  }
+
+  // 5c. Golden Star Ribbon on Trade Machine after Shiny Vee Trade
+  if (neighbourVisualState.mayaTradeDone) {
+    const starAlpha = 0.55 + 0.45 * Math.sin(tick * 0.12);
+    ctx.save();
+    ctx.globalAlpha = starAlpha;
+    const sx = 12 * TILE_SIZE + 7;
+    const sy = 3 * TILE_SIZE + 4;
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(sx, sy, 3, 3);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(sx + 1, sy, 1, 1);
+    ctx.restore();
+  }
+
+  // 5d. Station Spotlight Bracket synced with active Day Care DS tab
+  if (highlightedNeighbourPropId) {
+    const hi = NEIGHBOUR_PROPS.find((p) => p.id === highlightedNeighbourPropId);
+    if (hi) {
+      const pulse = 0.65 + 0.35 * Math.sin(tick * 0.14);
+      const bx = hi.x * TILE_SIZE - 2;
+      const by = hi.y * TILE_SIZE - (hi.id === 'neighbour-maya' || hi.id === 'daycare-gardevoir' ? 8 : 2);
+      const bw = hi.w * TILE_SIZE + 4;
+      const bh = hi.h * TILE_SIZE + (hi.id === 'neighbour-maya' || hi.id === 'daycare-gardevoir' ? 10 : 4);
+      const bob = Math.round(Math.sin(tick * 0.16) * 1.5);
+
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(bx, by, 5, 1.5);
+      ctx.fillRect(bx, by, 1.5, 5);
+      ctx.fillRect(bx + bw - 5, by, 5, 1.5);
+      ctx.fillRect(bx + bw - 1.5, by, 1.5, 5);
+      ctx.fillRect(bx, by + bh - 1.5, 5, 1.5);
+      ctx.fillRect(bx, by + bh - 5, 1.5, 5);
+      ctx.fillRect(bx + bw - 5, by + bh - 1.5, 5, 1.5);
+      ctx.fillRect(bx + bw - 1.5, by + bh - 5, 1.5, 5);
+
+      const cx = Math.round(bx + bw / 2);
+      const ay = by - 5 + bob;
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(cx - 3, ay - 1, 7, 1.5);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(cx - 2, ay, 5, 1.5);
+      ctx.fillRect(cx - 1, ay + 1.5, 3, 1.5);
+      ctx.fillRect(cx, ay + 3, 1, 1);
+      ctx.restore();
+    }
+  }
+
+  // 5e. Cozy Sparkle / Heart / Ember Burst Particles
+  if (neighbourParticles.length > 0) {
+    ctx.save();
+    for (let i = neighbourParticles.length - 1; i >= 0; i--) {
+      const pt = neighbourParticles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.vy += 0.035;
+      pt.life--;
+      if (pt.life <= 0) {
+        neighbourParticles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = Math.min(1, pt.life / 12);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+    }
+    ctx.restore();
+  }
+
+  // 6. Targeted Floating Celebration / Friendship Text FX
   if (activeNeighbourFx) {
     const elapsed = performance.now() - activeNeighbourFx.startTick;
     if (elapsed < 2400) {
       const progress = elapsed / 2400;
-      const floatY = 3.2 * TILE_SIZE - progress * 20;
+      const floatY = activeNeighbourFx.y - progress * 18;
       ctx.save();
       ctx.globalAlpha = Math.max(0, 1 - progress * 0.85);
-      drawPixelText(ctx, activeNeighbourFx.text, 7.5 * TILE_SIZE, floatY, activeNeighbourFx.color, 1, 'center');
+      drawPixelText(ctx, activeNeighbourFx.text, activeNeighbourFx.x, floatY, activeNeighbourFx.color, 1, 'center', '#1c1917');
       ctx.restore();
     } else {
       activeNeighbourFx = null;
     }
   }
 }
-

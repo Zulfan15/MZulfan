@@ -14,38 +14,113 @@ const critters = profile.critters;
   tabindex="-1"
 >
   <h2 id="cb-title" class="visually-hidden">A wild critter</h2>
+
+  <!-- Full-viewport pixelated Pokémon HGSS/BW painted battle scenery -->
+  <canvas class="cb__backdrop" data-backdrop aria-hidden="true"></canvas>
+
+  <!-- Top Utility HUD -->
   <div class="cb__top">
-    <button class="cb__btn" type="button" data-sound aria-label="Sound" aria-pressed="false">♪ OFF</button>
-    <button class="cb__btn" type="button" data-leave>RUN</button>
+    <div class="cb__top-group">
+      <span class="cb__zone" data-zone-chip>🌿 WILD ROUTE</span>
+      <button
+        class="cb__btn cb__btn--sky"
+        type="button"
+        data-sky-btn
+        title="Switch battle time-of-day sky"
+        aria-label="Switch sky ambiance"
+      >
+        ☀️ DAY
+      </button>
+      <button class="cb__btn" type="button" data-sound aria-label="Sound" aria-pressed="false">
+        ♪ OFF
+      </button>
+    </div>
+    <button class="cb__btn cb__btn--leave" type="button" data-leave>RUN</button>
   </div>
+
+  <!-- Main Pokémon 2-Platform Battle Stage -->
   <div class="cb__stage">
+    <!-- Foe Status Plate (Top-Left) -->
     <section class="cb__info cb__info--foe" aria-label="Wild critter">
-      <p class="cb__name"><span data-name></span> <span class="cb__lv" data-level></span></p>
+      <div class="cb__hud-head">
+        <div class="cb__name-wrap">
+          <span class="cb__dex-dot" data-dex-dot title="Critterdex status"></span>
+          <span class="cb__name-text" data-name></span>
+          <span class="cb__type" data-type-pill></span>
+        </div>
+        <span class="cb__lv" data-level></span>
+      </div>
+      <div class="cb__bar-row">
+        <span class="cb__bar-tag" data-bar-label>CATCH</span>
+        <div class="cb__bar-track">
+          <span class="cb__bar-fill" data-bar-fill></span>
+        </div>
+        <span class="cb__rarity" data-rarity></span>
+      </div>
       <p class="cb__owned" data-owned hidden></p>
     </section>
+
+    <!-- Foe Sprite + 3D Turf Platform + Particle FX + Poké Ball -->
     <div class="cb__foe" data-foe>
+      <canvas class="cb__pad cb__pad--foe" data-foe-pad aria-hidden="true"></canvas>
       <canvas class="cb__sprite cb__sprite--critter" data-critter role="img"></canvas>
       <canvas class="cb__sprite cb__sprite--npc" data-npc role="img" aria-label="Charizard"></canvas>
-      <span class="cb__ball" data-ball hidden aria-hidden="true"><canvas data-ball-art></canvas></span>
+      <canvas class="cb__fx" data-fx aria-hidden="true"></canvas>
+      <span class="cb__ball" data-ball hidden aria-hidden="true">
+        <canvas data-ball-art></canvas>
+      </span>
     </div>
-    <div class="cb__me">
+
+    <!-- Player Back-Sprite + Foreground 3D Turf Platform (Bottom-Left) -->
+    <div class="cb__me" data-me>
+      <canvas class="cb__pad cb__pad--me" data-me-pad aria-hidden="true"></canvas>
       <canvas class="cb__sprite cb__sprite--player" data-player aria-hidden="true"></canvas>
     </div>
-    <section class="cb__info cb__info--me" aria-label="You">
-      <p class="cb__name">YOU</p>
-      <p class="cb__owned" data-balls></p>
+
+    <!-- Player Status Plate (Bottom-Right) -->
+    <section class="cb__info cb__info--me" aria-label="Trainer & Party status">
+      <div class="cb__hud-head">
+        <div class="cb__name-wrap">
+          <span class="cb__trainer-chip" data-my-role-chip>PARTNER</span>
+          <span class="cb__name-text" data-trainer-name>LUCARIO</span>
+        </div>
+        <span class="cb__lv" data-my-lv>Lv.5</span>
+      </div>
+      <div class="cb__bar-row" data-my-hp-row>
+        <span class="cb__bar-tag">HP</span>
+        <div class="cb__bar-track">
+          <span class="cb__bar-fill" data-my-hp-fill style="width: 100%"></span>
+        </div>
+        <span class="cb__rarity" data-my-hp-text>56/56</span>
+      </div>
+      <div class="cb__belt">
+        <div class="cb__belt-slots" data-belt-slots aria-hidden="true"></div>
+        <p class="cb__owned cb__owned--balls" data-balls></p>
+        <span class="cb__dex-tally" data-dex-tally>DEX 0/12</span>
+      </div>
     </section>
   </div>
-  <div class="cb__dialog" data-dialog>
-    <p class="cb__text" data-text aria-hidden="true"></p>
-    <p class="visually-hidden" data-live aria-live="polite"></p>
-    <span class="cb__more" data-more aria-hidden="true" hidden>▼</span>
+
+  <!-- Full-stage Pixel Battle Attack VFX Overlay (Judgment, Hyper Beam, Psychic, Earthquake, etc.) -->
+  <canvas class="cb__battle-vfx" data-battle-vfx aria-hidden="true"></canvas>
+
+  <!-- Bottom Pokémon Double-Framed Dialogue & Tactical Command Deck -->
+  <div class="cb__deck" data-deck>
+    <div class="cb__dialog" data-dialog>
+      <p class="cb__text" data-text aria-hidden="true"></p>
+      <p class="visually-hidden" data-live aria-live="polite"></p>
+      <span class="cb__more" data-more aria-hidden="true" hidden>▼</span>
+    </div>
     <ul class="cb__menu" data-menu role="listbox" aria-label="Choices" hidden></ul>
   </div>
+
+  <!-- Critterdex Registration / Item Reward Modal Card -->
   <div class="cb__popup" data-popup hidden>
     <div class="cb__window" role="document" aria-labelledby="cb-popup-title">
       <p class="cb__window-title" id="cb-popup-title" data-popup-title></p>
-      <canvas class="cb__window-art" data-popup-art aria-hidden="true"></canvas>
+      <div class="cb__window-stage">
+        <canvas class="cb__window-art" data-popup-art aria-hidden="true"></canvas>
+      </div>
       <div class="cb__window-body" data-popup-body></div>
       <p class="cb__window-ok"><span aria-hidden="true">▶</span> OK</p>
     </div>
@@ -58,124 +133,35 @@ const critters = profile.critters;
 
 <script>
   import { sfx } from '../game/sfx';
+  import { gameStore, type BagItemKey, type PartyPokemon } from '../game/store';
+  import {
+    MOVES_DB,
+    getMovesForType,
+    getTypeMultiplier,
+    resolveOverworldEncounterSpec,
+    type RouteTrainer,
+    type TownZoneInfo,
+  } from '../game/pokemonRpgData';
   import { CHARIZARD_QUIZ, type QuizQuestion } from '../game/charizardQuiz';
-  import { renderCritterOnCanvas } from '../game/critterArt';
+  import {
+    renderBattlePokeball,
+    renderCharizardBattleSprite,
+    renderCritterOnCanvas,
+    renderEnemyTrainerBattleSprite,
+    renderPlayerLeadBattleSprite,
+    renderTrainerBackSprite,
+  } from '../game/critterArt';
+  import {
+    BattleSceneryRenderer,
+    detectBattleSkyTheme,
+    type BattleSkyTheme,
+  } from '../game/battleScenery';
+  import {
+    BattleAttackVfxController,
+    type BattleAttackVfxRequest,
+  } from '../game/battleAttackVfx';
+  import type { Critter } from '../lib/schema';
 
-  const POKEBALL_SPRITE = [
-    '....oooo....',
-    '..oorrrroo..',
-    '.orhhrrrrro.',
-    '.orhrrrrrro.',
-    'orrroooorrro',
-    'ooooowwooooo',
-    'owwwowwowwwo',
-    'owwwoooowwwo',
-    '.owwwwwwwso.',
-    '.owwwwwwsso.',
-    '..oowwssoo..',
-    '....oooo....',
-  ];
-  const POKEBALL_COLORS: Record<string, string> = {
-    o: '#181820',
-    r: '#e63946',
-    h: '#ff9a9a',
-    w: '#f8f8f0',
-    s: '#c8c8d0',
-  };
-
-  const CHARIZARD_BATTLE_SPRITE = [
-    '...........kkk...kkk...........',
-    '.........kkook...kookkk........',
-    '.......kkoook.....kooookk......',
-    '......kooook......kokkkook.....',
-    '.....koooook......kokttkkok....',
-    '...kkkokwoook.....kokttttkok...',
-    '..kooookwooook....koktttttkok..',
-    '..kokooooooook....koktttttkok..',
-    '...kkkkkookoook..kookttttttkok.',
-    '.r....kookkoook..koktttttttkok.',
-    '.rr.rkook..koookkookttttttttkok',
-    'rryr..kk...koookookttttkkkttkok',
-    '.ryy.......koooookktttk...ktkok',
-    '..r....kkkkoooooooktkk...k.kkok',
-    '......kookkooookoook....krk.kok',
-    '......kkokccokkookok....krrk.k.',
-    '.......kkkcckooookook...kryrk..',
-    '.........kcckwookoook....kyrk..',
-    '........koccckkkoooook...ckok..',
-    '........koccccckoooookkkkkook..',
-    '........kokccckooooookoooook...',
-    '.........kokcckooooookoooook...',
-    '.........kookkckooookooookk....',
-    '........kwoookkkkoookkkkk......',
-    '........kkkkk..kwokwk..........',
-    '................kkkkk..........',
-  ];
-
-  const CHARIZARD_COLORS: Record<string, string> = {
-    k: '#181820',
-    o: '#ef8338',
-    t: '#018574',
-    c: '#f6e2ad',
-    r: '#f6521d',
-    y: '#fcd839',
-    w: '#ffffff',
-  };
-
-  const PLAYER_SPRITE = [
-    '...oooooo...',
-    '..ohhhhhho..',
-    '.ohhhhhhhho.',
-    '.ohhhhhhhho.',
-    '.ohhhhhhhho.',
-    '.ohhhhhhhho.',
-    '.ohhhhhhhho.',
-    '..ohhhhhho..',
-    '...oossoo...',
-    '..occcccco..',
-    '.occcccccco.',
-    'osccccccccso',
-    'osccccccccso',
-    '.oddddddddo.',
-    '..oppppppo..',
-    '..oppo.oppo.',
-    '..oppo.oppo.',
-    '..okko.okko.',
-  ];
-  const PLAYER_PALETTE: Record<string, string> = {
-    o: '#3b2a2a',
-    h: '#5b3a29',
-    s: '#f6c9a3',
-    e: '#2b2233',
-    p: '#41507f',
-    m: '#c4605a',
-    c: '#ff8a5b',
-    d: '#e06a3e',
-    k: '#2b2233',
-  };
-
-  function drawMatrix(
-    canvas: HTMLCanvasElement,
-    sprite: string[],
-    colors: Record<string, string>
-  ) {
-    canvas.width = sprite[0].length;
-    canvas.height = sprite.length;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    sprite.forEach((row, y) => {
-      [...row].forEach((char, x) => {
-        const color = colors[char];
-        if (color) {
-          ctx.fillStyle = color;
-          ctx.fillRect(x, y, 1, 1);
-        }
-      });
-    });
-  }
-
-  // Storage
   const STORAGE_KEY = 'critterdex:v1';
   interface GameData {
     seen: Record<string, number>;
@@ -188,9 +174,34 @@ const critters = profile.critters;
     since?: number;
   }
 
+  interface MenuOption {
+    label: string;
+    sub?: string;
+    tone?: 'ball' | 'berry' | 'scan' | 'run' | 'default';
+    value: string;
+  }
+
+  const TYPE_COLORS: Record<string, string> = {
+    Grass: '#3da34d',
+    Fire: '#ef5236',
+    Water: '#3b82f6',
+    Electric: '#d99b08',
+    Psychic: '#9333ea',
+    Fairy: '#ec4899',
+    Fighting: '#b91c1c',
+    Ghost: '#6d28d9',
+    Dark: '#334155',
+    Rock: '#a16207',
+    Bug: '#65a30d',
+    Steel: '#64748b',
+    Dragon: '#5b42f3',
+    Normal: '#78716c',
+  };
+
   let memoryStore: GameData | null = null;
-  function getStore(): GameData {
-    if (memoryStore) return memoryStore;
+
+  function getStore(refresh = false): GameData {
+    if (memoryStore && !refresh) return memoryStore;
     let data: GameData = { seen: {}, caught: {}, steps: 0, balls: 0, quiz: [] };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -207,26 +218,33 @@ const critters = profile.critters;
           since: parsed.since,
         };
       }
+      const townState = gameStore.getState();
+      if (townState.trainerName && townState.trainerName !== 'TRAINER') {
+        data.name = townState.trainerName;
+      }
+      for (const cid of townState.caught) {
+        if (!data.caught[cid]) data.caught[cid] = { at: Date.now() };
+      }
     } catch {}
     memoryStore = data;
     return data;
   }
 
   function saveStore() {
+    if (!memoryStore) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryStore));
-      const legacy = {
-        balls: memoryStore?.balls ?? 0,
-        caught: Object.keys(memoryStore?.caught || {}),
-        trainerName: memoryStore?.name || 'TRAINER',
-      };
-      localStorage.setItem('zulfan_town_save', JSON.stringify(legacy));
+      gameStore.syncFromDex(
+        memoryStore.balls ?? 0,
+        Object.keys(memoryStore.caught || {}),
+        memoryStore.name
+      );
     } catch {}
     document.dispatchEvent(new CustomEvent('critterdex:change'));
   }
 
   function meetCharizard(time = Date.now()) {
-    const s = getStore();
+    const s = getStore(true);
     if (!s.met) {
       s.met = time;
       addBalls(5);
@@ -239,14 +257,6 @@ const critters = profile.critters;
     const s = getStore();
     s.balls = Math.min(99, (s.balls || 0) + n);
     saveStore();
-  }
-
-  function useBall(): boolean {
-    const s = getStore();
-    if (s.balls <= 0) return false;
-    s.balls--;
-    saveStore();
-    return true;
   }
 
   function recordQuiz(id: string) {
@@ -272,26 +282,22 @@ const critters = profile.critters;
   }
 
   const GREETINGS = [
-    "GRAAWR! Charizard flares its wings with enthusiasm!",
+    'GRAAWR! Charizard flares its wings with enthusiasm!',
     "The flame on Charizard's tail crackles warmly with fiery energy!",
-    "Charizard lets out a welcoming roar of flames!",
+    'Charizard lets out a welcoming roar of flames!',
   ];
   const CORRECT_QUOTES = [
     "Super effective! That's a critical hit!",
-    "Direct hit! The flame burns even brighter!",
-    "You know your Pokémon, Trainer!",
-    "Champion-tier battle knowledge!",
+    'Direct hit! The flame burns even brighter!',
+    'You know your Pokémon, Trainer!',
+    'Champion-tier battle knowledge!',
   ];
-  const WRONG_QUOTES = [
-    "It wasn't very effective...",
-    "Attack missed!",
-    "Not quite...",
-  ];
+  const WRONG_QUOTES = ["It wasn't very effective...", 'Attack missed!', 'Not quite...'];
   const IDLE_QUOTES = [
-    "Charizard lets out a contented puff of flame into the sky!",
+    'Charizard lets out a contented puff of flame into the sky!',
     "The flame on Charizard's tail burns fiercely with passion.",
-    "Charizard proudly spreads its majestic wings to feel the town breeze.",
-    "Charizard nudges your shoulder with its snout, ready to battle anytime!",
+    'Charizard proudly spreads its majestic wings to feel the town breeze.',
+    'Charizard nudges your shoulder with its snout, ready to battle anytime!',
   ];
 
   function pickRandom<T>(list: T[]): T {
@@ -299,20 +305,6 @@ const critters = profile.critters;
   }
   const formatBalls = (n: number) => `${n} POKé BALL${n === 1 ? '' : 'S'}`;
 
-  const KEY_STEPS: Record<string, number> = {
-    ArrowUp: -1,
-    ArrowLeft: -1,
-    w: -1,
-    a: -1,
-    W: -1,
-    A: -1,
-    ArrowDown: 1,
-    ArrowRight: 1,
-    s: 1,
-    d: 1,
-    S: 1,
-    D: 1,
-  };
   const KEY_CONFIRM = new Set(['Enter', ' ', 'z', 'Z']);
   const CANCEL_TOKEN = Symbol('cancel');
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -322,18 +314,33 @@ const critters = profile.critters;
     abort = new AbortController();
     session = 0;
     leaveLine = '';
-    waiter: { resolve: (val?: any) => void; reject: (err?: any) => void } | null = null;
+    waiter: { resolve: (val?: unknown) => void; reject: (err?: unknown) => void } | null = null;
     typing = false;
     skip = false;
-    menu: { options: { label: string; value: any }[]; index: number; resolve: (val: any) => void } | null = null;
+    menu: {
+      options: MenuOption[];
+      layout: 'grid' | 'list';
+      index: number;
+      resolve: (val: string) => void;
+    } | null = null;
+
+    activeCritter: Critter | null = null;
+    activeEnemyTrainer: RouteTrainer | null = null;
+    activePlayerLead: PartyPokemon | null = null;
+    playerThrowing = false;
+    activeShiny = false;
+    canRun = true;
+    scenery: BattleSceneryRenderer;
 
     title: HTMLElement;
     text: HTMLElement;
     live: HTMLElement;
     more: HTMLElement;
     menuEl: HTMLElement;
+    deck: HTMLElement;
     dialog: HTMLElement;
     foe: HTMLElement;
+    meEl: HTMLElement;
     critter: HTMLCanvasElement;
     npc: HTMLCanvasElement;
     ball: HTMLElement;
@@ -342,13 +349,29 @@ const critters = profile.critters;
     name: HTMLElement;
     lv: HTMLElement;
     owned: HTMLElement;
+    dexDot: HTMLElement;
+    typePill: HTMLElement;
+    barLabel: HTMLElement;
+    barFill: HTMLElement;
+    rarityEl: HTMLElement;
+    trainerNameEl: HTMLElement;
+    myRoleChipEl: HTMLElement;
+    myLvEl: HTMLElement;
+    myHpRowEl: HTMLElement;
+    myHpFillEl: HTMLElement;
+    myHpTextEl: HTMLElement;
+    dexTallyEl: HTMLElement;
+    beltSlotsEl: HTMLElement;
     balls: HTMLElement;
+    zoneChip: HTMLElement;
+    skyBtn: HTMLButtonElement;
     sound: HTMLButtonElement;
     leaveBtn: HTMLButtonElement;
     popupEl: HTMLElement;
     popupTitle: HTMLElement;
     popupArt: HTMLCanvasElement;
     popupBody: HTMLElement;
+    attackVfx: BattleAttackVfxController;
 
     constructor(root: HTMLElement) {
       this.root = root;
@@ -358,8 +381,10 @@ const critters = profile.critters;
       this.live = q('[data-live]');
       this.more = q('[data-more]');
       this.menuEl = q('[data-menu]');
+      this.deck = q('[data-deck]');
       this.dialog = q('[data-dialog]');
       this.foe = q('[data-foe]');
+      this.meEl = q('[data-me]');
       this.critter = q('[data-critter]');
       this.npc = q('[data-npc]');
       this.ball = q('[data-ball]');
@@ -368,7 +393,22 @@ const critters = profile.critters;
       this.name = q('[data-name]');
       this.lv = q('[data-level]');
       this.owned = q('[data-owned]');
+      this.dexDot = q('[data-dex-dot]');
+      this.typePill = q('[data-type-pill]');
+      this.barLabel = q('[data-bar-label]');
+      this.barFill = q('[data-bar-fill]');
+      this.rarityEl = q('[data-rarity]');
+      this.trainerNameEl = q('[data-trainer-name]');
+      this.myRoleChipEl = q('[data-my-role-chip]');
+      this.myLvEl = q('[data-my-lv]');
+      this.myHpRowEl = q('[data-my-hp-row]');
+      this.myHpFillEl = q('[data-my-hp-fill]');
+      this.myHpTextEl = q('[data-my-hp-text]');
+      this.dexTallyEl = q('[data-dex-tally]');
+      this.beltSlotsEl = q('[data-belt-slots]');
       this.balls = q('[data-balls]');
+      this.zoneChip = q('[data-zone-chip]');
+      this.skyBtn = q('[data-sky-btn]');
       this.sound = q('[data-sound]');
       this.leaveBtn = q('[data-leave]');
       this.popupEl = q('[data-popup]');
@@ -376,9 +416,24 @@ const critters = profile.critters;
       this.popupArt = q('[data-popup-art]');
       this.popupBody = q('[data-popup-body]');
 
-      // Draw player sprite & Poké Ball
-      drawMatrix(this.player, PLAYER_SPRITE, PLAYER_PALETTE);
-      drawMatrix(this.ballArt, POKEBALL_SPRITE, POKEBALL_COLORS);
+      this.scenery = new BattleSceneryRenderer({
+        backdrop: q<HTMLCanvasElement>('[data-backdrop]'),
+        foePad: q<HTMLCanvasElement>('[data-foe-pad]'),
+        mePad: q<HTMLCanvasElement>('[data-me-pad]'),
+        fxCanvas: q<HTMLCanvasElement>('[data-fx]'),
+        onSpriteFrame: (frame) => this.handleSpriteFrame(frame),
+      });
+
+      this.attackVfx = new BattleAttackVfxController({
+        canvas: q<HTMLCanvasElement>('[data-battle-vfx]'),
+        root,
+        stageEl: q('.cb__stage'),
+        meEl: this.meEl,
+        foeEl: this.foe,
+      });
+
+      renderTrainerBackSprite(this.player, 'idle');
+      renderBattlePokeball(this.ballArt, 'closed');
 
       this.bind();
       this.updateSound();
@@ -393,20 +448,90 @@ const critters = profile.critters;
       return !this.root.hidden;
     }
 
+    setPlayerLead(lead: PartyPokemon | null) {
+      this.activePlayerLead = lead;
+      if (this.playerThrowing) return;
+      if (lead) {
+        renderPlayerLeadBattleSprite(this.player, lead, 0);
+      } else {
+        renderTrainerBackSprite(this.player, 'idle', () => {
+          if (!this.root.hidden && !this.activePlayerLead && !this.playerThrowing) {
+            renderTrainerBackSprite(this.player, 'idle');
+          }
+        });
+      }
+    }
+
+    handleSpriteFrame(frame: number) {
+      if (this.root.hidden) return;
+      if (this.root.dataset.mode === 'talk') {
+        renderCharizardBattleSprite(this.npc, frame);
+      } else if (this.activeEnemyTrainer) {
+        const tr = this.activeEnemyTrainer;
+        renderEnemyTrainerBattleSprite(this.critter, tr.npcSpriteId, frame, tr, () => {
+          if (!this.root.hidden && this.activeEnemyTrainer === tr) {
+            renderEnemyTrainerBattleSprite(this.critter, tr.npcSpriteId, frame, tr);
+          }
+        });
+      } else if (this.activeCritter) {
+        renderCritterOnCanvas(this.critter, this.activeCritter, 96, frame, {
+          inBattle: true,
+          shiny: this.activeShiny,
+        });
+      }
+
+      if (this.root.dataset.mode === 'battle' && !this.playerThrowing && this.activePlayerLead) {
+        renderPlayerLeadBattleSprite(this.player, this.activePlayerLead, frame);
+      }
+    }
+
+    updateSkyUi(sky: BattleSkyTheme, mode: string) {
+      this.root.dataset.sky = sky;
+      if (mode === 'talk') {
+        this.zoneChip.textContent = '🔥 CENTRAL PLAZA';
+        this.skyBtn.hidden = true;
+      } else {
+        this.skyBtn.hidden = false;
+        if (sky === 'night') {
+          this.zoneChip.textContent = '🌙 MOONLIT GRASS';
+          this.skyBtn.textContent = '🌙 NIGHT';
+        } else if (sky === 'sunset') {
+          this.zoneChip.textContent = '🌅 SUNSET MEADOW';
+          this.skyBtn.textContent = '🌅 DUSK';
+        } else {
+          this.zoneChip.textContent = '🌿 WILD MEADOW';
+          this.skyBtn.textContent = '☀️ DAY';
+        }
+      }
+    }
+
     async play(
-      config: { mode: string; title: string; leave: { label: string; line: string } },
+      config: { mode: 'battle' | 'talk'; title: string; leave: { label: string; line: string } },
       action: () => Promise<void>
     ) {
       if (!this.root.hidden) return;
+      getStore(true);
       const currentSession = ++this.session;
       this.root.dataset.mode = config.mode;
       this.title.textContent = config.title;
       this.leaveBtn.textContent = config.leave.label;
       this.leaveLine = config.leave.line;
       this.text.textContent = '';
-      this.root.dataset.sky = 'day';
       this.root.removeAttribute('data-glitch');
       this.root.classList.remove('is-entering');
+      this.meEl.removeAttribute('data-pose');
+      this.activeCritter = null;
+      this.activeEnemyTrainer = null;
+      this.activePlayerLead = null;
+      this.playerThrowing = false;
+      renderTrainerBackSprite(this.player, 'idle');
+      renderBattlePokeball(this.ballArt, 'closed');
+      this.showBalls();
+
+      const sky = detectBattleSkyTheme();
+      this.updateSkyUi(sky, config.mode);
+      this.scenery.start(config.mode, sky);
+
       this.root.hidden = false;
 
       if (config.mode === 'battle') {
@@ -422,6 +547,7 @@ const critters = profile.critters;
         this.close();
       } catch (err) {
         if (currentSession !== this.session || err === CANCEL_TOKEN) return;
+        console.error('[EncounterModal] battle session error:', err);
         this.close();
       }
     }
@@ -454,8 +580,25 @@ const critters = profile.critters;
       this.check(s);
     }
 
+    async playAttackVfx(req: BattleAttackVfxRequest) {
+      const s = this.session;
+      await this.attackVfx.play({
+        ...req,
+        onImpact: () => {
+          if (this.session === s) req.onImpact?.();
+        },
+      });
+      this.check(s);
+    }
+
     close() {
       this.cancel();
+      this.attackVfx.stop();
+      this.scenery.stop();
+      this.activeCritter = null;
+      this.activeEnemyTrainer = null;
+      this.activePlayerLead = null;
+      this.playerThrowing = false;
       this.root.hidden = true;
       this.ball.hidden = true;
       document.dispatchEvent(new CustomEvent('town:resume'));
@@ -468,12 +611,18 @@ const critters = profile.critters;
       this.waiter = null;
       this.menu = null;
       this.menuEl.hidden = true;
+      this.deck.removeAttribute('data-menu-open');
       this.more.hidden = true;
       this.popupEl.hidden = true;
+      this.attackVfx.stop();
     }
 
     async leave() {
       if (this.root.hidden) return;
+      if (!this.canRun) {
+        sfx.play('bump');
+        return;
+      }
       this.cancel();
       const s = this.session;
       sfx.play('back');
@@ -486,7 +635,63 @@ const critters = profile.critters;
     }
 
     showBalls() {
-      this.balls.textContent = `POKé BALLS ×${getStore().balls}`;
+      const store = getStore();
+      const rpg = gameStore.getState();
+      const totalBalls =
+        (rpg.bag.pokeball || 0) +
+        (rpg.bag.greatball || 0) +
+        (rpg.bag.ultraball || 0) +
+        (rpg.bag.duskball || 0) +
+        (rpg.bag.premierball || 0) +
+        (rpg.bag.netball || 0) +
+        (rpg.bag.quickball || 0) +
+        (rpg.bag.luxuryball || 0) +
+        (rpg.bag.masterball || 0);
+      const caughtCount = Math.max(Object.keys(store.caught || {}).length, rpg.caught.length);
+      const isBattle = this.root.dataset.mode === 'battle';
+      const lead = gameStore.ensureLeadPokemon();
+
+      if (isBattle) {
+        this.myRoleChipEl.textContent = lead.icon || '🐾';
+        this.trainerNameEl.textContent = lead.name.toUpperCase();
+        this.myLvEl.textContent = `Lv.${lead.level}`;
+        this.myLvEl.hidden = false;
+        this.myHpRowEl.hidden = false;
+        this.setMyHp(lead.hp, lead.maxHp);
+      } else {
+        this.myRoleChipEl.textContent = 'TRAINER';
+        this.trainerNameEl.textContent = (store.name || rpg.trainerName || 'TRAINER').toUpperCase();
+        this.myLvEl.hidden = true;
+        this.myHpRowEl.hidden = true;
+      }
+
+      this.dexTallyEl.textContent = caughtCount > 12 ? `DEX ${caughtCount} ★` : `DEX ${caughtCount}/12`;
+      this.balls.textContent = `BALLS ×${totalBalls}`;
+
+      const partyCount = Math.max(1, rpg.party.length);
+      const slots: HTMLElement[] = [];
+      for (let i = 0; i < 6; i++) {
+        const dot = document.createElement('span');
+        const filled = isBattle ? i < partyCount && (rpg.party[i]?.hp ?? 1) > 0 : i < totalBalls;
+        dot.className = 'cb__belt-ball' + (filled ? ' is-filled' : '');
+        slots.push(dot);
+      }
+      this.beltSlotsEl.replaceChildren(...slots);
+    }
+
+    setMyHp(hp: number, maxHp: number) {
+      const safeMax = Math.max(1, maxHp);
+      const clampedHp = Math.max(0, Math.min(safeMax, Math.round(hp)));
+      const pct = Math.round((clampedHp / safeMax) * 100);
+      this.myHpFillEl.style.width = `${clampedHp === 0 ? 0 : Math.max(4, pct)}%`;
+      this.myHpFillEl.dataset.tone = pct > 50 ? 'high' : pct > 20 ? 'mid' : 'low';
+      this.myHpTextEl.textContent = `${clampedHp}/${safeMax}`;
+    }
+
+    setGauge(pct: number, tone: 'high' | 'mid' | 'low' | 'gold') {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      this.barFill.style.width = `${clamped === 0 ? 0 : Math.max(4, clamped)}%`;
+      this.barFill.dataset.tone = tone;
     }
 
     bind() {
@@ -496,23 +701,39 @@ const critters = profile.critters;
           if (this.root.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
           if (e.key === 'Escape') {
             e.preventDefault();
-            this.leave();
+            void this.leave();
             return;
           }
           if (e.target instanceof HTMLButtonElement && e.target.closest('.cb__top')) return;
 
-          const step = KEY_STEPS[e.key];
-          if (this.menu && step) {
-            this.moveMenu(step);
-          } else if (this.menu && KEY_CONFIRM.has(e.key)) {
-            this.pickMenu(this.menu.index);
-          } else if (KEY_CONFIRM.has(e.key)) {
-            this.advance();
-          } else if (!step) {
+          if (this.menu) {
+            const isGrid = this.menu.layout === 'grid' && this.menu.options.length === 4;
+            let delta = 0;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') delta = -1;
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') delta = 1;
+            else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') delta = isGrid ? -2 : -1;
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') delta = isGrid ? 2 : 1;
+
+            if (delta !== 0) {
+              this.moveMenu(delta);
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            if (KEY_CONFIRM.has(e.key)) {
+              this.pickMenu(this.menu.index);
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
             return;
           }
-          e.preventDefault();
-          e.stopPropagation();
+
+          if (KEY_CONFIRM.has(e.key)) {
+            this.advance();
+            e.preventDefault();
+            e.stopPropagation();
+          }
         },
         { signal: this.abort.signal, capture: true }
       );
@@ -537,6 +758,17 @@ const critters = profile.critters;
         },
         { signal: this.abort.signal }
       );
+      this.skyBtn.addEventListener(
+        'click',
+        () => {
+          const order: BattleSkyTheme[] = ['day', 'sunset', 'night'];
+          const next = order[(order.indexOf(this.scenery.getSky()) + 1) % order.length];
+          this.scenery.setSky(next);
+          this.updateSkyUi(next, this.root.dataset.mode || 'battle');
+          sfx.play('move');
+        },
+        { signal: this.abort.signal }
+      );
     }
 
     advance() {
@@ -553,7 +785,7 @@ const critters = profile.critters;
     }
 
     updateSound() {
-      this.sound.textContent = sfx.on ? '♪ ON' : '♪ OFF';
+      this.sound.textContent = sfx.on ? '♪ SFX ON' : '♪ SFX OFF';
       this.sound.setAttribute('aria-pressed', String(sfx.on));
     }
 
@@ -569,7 +801,7 @@ const critters = profile.critters;
         if (this.skip) i = chars.length;
         this.text.textContent = chars.slice(0, i).join('');
         if (i % 3 === 0) sfx.play('blip');
-        if (i < chars.length) await sleep(24);
+        if (i < chars.length) await sleep(22);
         this.check(s);
       }
 
@@ -583,18 +815,24 @@ const critters = profile.critters;
         });
         this.more.hidden = true;
       } else {
-        await sleep(450);
+        await sleep(420);
       }
       this.check(s);
     }
 
-    async choose(promptText: string, options: { label: string; value: any }[]) {
+    async choose(
+      promptText: string,
+      options: MenuOption[],
+      layout: 'grid' | 'list' = 'list'
+    ): Promise<string> {
       await this.say(promptText);
       const s = this.session;
-      const chosen = await new Promise((resolve) => {
-        this.menu = { options, index: 0, resolve };
+      this.deck.dataset.menuOpen = layout;
+      const chosen = await new Promise<string>((resolve) => {
+        this.menu = { options, layout, index: 0, resolve };
         this.renderMenu();
       });
+      this.deck.removeAttribute('data-menu-open');
       this.check(s);
       return chosen;
     }
@@ -603,15 +841,35 @@ const critters = profile.critters;
       const m = this.menu;
       this.menuEl.hidden = !m;
       if (!m) return;
+      this.menuEl.dataset.layout = m.layout;
       this.menuEl.replaceChildren(
         ...m.options.map((opt, idx) => {
           const li = document.createElement('li');
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'cb__option' + (idx === m.index ? ' is-current' : '');
-          btn.textContent = opt.label;
+          if (opt.tone) btn.dataset.tone = opt.tone;
           btn.setAttribute('role', 'option');
           btn.setAttribute('aria-selected', String(idx === m.index));
+
+          const mainSpan = document.createElement('span');
+          mainSpan.className = 'cb__option-label';
+          mainSpan.textContent = opt.label;
+          btn.append(mainSpan);
+
+          if (opt.sub) {
+            const subSpan = document.createElement('span');
+            subSpan.className = 'cb__option-sub';
+            subSpan.textContent = opt.sub;
+            btn.append(subSpan);
+          }
+
+          btn.addEventListener('mouseenter', () => {
+            if (this.menu && this.menu.index !== idx) {
+              this.menu.index = idx;
+              this.renderMenu();
+            }
+          });
           btn.addEventListener('click', () => this.pickMenu(idx));
           li.append(btn);
           return li;
@@ -621,7 +879,8 @@ const critters = profile.critters;
 
     moveMenu(delta: number) {
       if (!this.menu) return;
-      this.menu.index = (this.menu.index + delta + this.menu.options.length) % this.menu.options.length;
+      const len = this.menu.options.length;
+      this.menu.index = (this.menu.index + delta + len) % len;
       sfx.play('move');
       this.renderMenu();
     }
@@ -631,22 +890,30 @@ const critters = profile.critters;
       if (m) {
         this.menu = null;
         this.menuEl.hidden = true;
+        this.deck.removeAttribute('data-menu-open');
         sfx.play('select');
         m.resolve(m.options[idx].value);
       }
     }
   }
 
-  // Charizard Flow
+  // Charizard Central Plaza Encounter
   function setupCharizardView(modal: CritterBattleModal) {
-    drawMatrix(modal.npc, CHARIZARD_BATTLE_SPRITE, CHARIZARD_COLORS);
+    modal.activeCritter = null;
+    renderCharizardBattleSprite(modal.npc, 0);
     modal.npc.setAttribute('aria-label', 'Charizard');
     modal.foe.removeAttribute('data-critter');
     modal.foe.removeAttribute('data-shiny');
     modal.foe.removeAttribute('data-state');
     modal.name.textContent = 'CHARIZARD';
-    modal.lv.textContent = 'Lv76';
-    modal.owned.textContent = 'FLAME POKÉMON · #006';
+    modal.lv.textContent = 'Lv.76';
+    modal.dexDot.dataset.caught = 'true';
+    modal.typePill.textContent = 'FIRE';
+    modal.typePill.style.background = TYPE_COLORS.Fire;
+    modal.barLabel.textContent = 'SPIRIT';
+    modal.setGauge(100, 'gold');
+    modal.rarityEl.textContent = '★ MENTOR';
+    modal.owned.textContent = 'FLAME POKÉMON · #006 · PLAZA GUARDIAN';
     modal.owned.hidden = false;
   }
 
@@ -670,27 +937,39 @@ const critters = profile.critters;
 
   async function runCharizardFirstMeeting(modal: CritterBattleModal) {
     await modal.say("GRAAAWWRR! (It's Charizard! The mighty Flame Pokémon.)", true);
-    await modal.say("See that tall grass? Wild Pokémon and critters hide all over it. You can't catch 'em with your bare hands, though.", true);
+    await modal.say(
+      "See that tall grass? Wild Pokémon and critters hide all over it. You can't catch 'em with your bare hands, though.",
+      true
+    );
     await modal.say(`Charizard shares ${formatBalls(5)} with you to kickstart your journey!`, true);
 
     meetCharizard();
+    modal.showBalls();
     sfx.play('win');
-    await modal.popup(formatBalls(5), (canvas) => drawMatrix(canvas, POKEBALL_SPRITE, POKEBALL_COLORS), [
-      `You got ${formatBalls(5)} from Charizard!`,
-      'Throw them at wild critters in the tall grass.',
-    ]);
+    await modal.popup(
+      formatBalls(5),
+      (canvas) => renderBattlePokeball(canvas, 'closed'),
+      [`You got ${formatBalls(5)} from Charizard!`, 'Throw them at wild critters in the tall grass.']
+    );
 
-    await modal.say("Run outta balls? Come challenge Charizard! Answer Pokémon trivia to fuel the flame and earn 2 POKé BALLS per correct answer.", true);
+    await modal.say(
+      'Run outta balls? Come challenge Charizard! Answer Pokémon trivia to fuel the flame and earn 2 POKé BALLS per correct answer.',
+      true
+    );
     await modal.say("Now go explore the tall grass and catch 'em all!", true);
   }
 
   async function runCharizardRepeat(modal: CritterBattleModal) {
     await modal.say(`${pickRandom(GREETINGS)} You got ${formatBalls(getStore().balls)}.`, true);
 
-    const choice = await modal.choose('Wanna earn some more?', [
-      { label: 'QUIZ ME', value: 'quiz' },
-      { label: 'JUST SAYING HI', value: 'hi' },
-    ]);
+    const choice = await modal.choose(
+      'Wanna earn some more POKé BALLS?',
+      [
+        { label: '🔥 QUIZ ME (+BALLS)', value: 'quiz', tone: 'ball' },
+        { label: '👋 JUST SAYING HI', value: 'hi', tone: 'run' },
+      ],
+      'list'
+    );
 
     if (choice === 'hi') {
       await modal.say(pickRandom(IDLE_QUOTES), true);
@@ -706,13 +985,17 @@ const critters = profile.critters;
 
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
-      const shuffledOptions = shuffle(q.options).map((opt) => ({ label: opt, value: opt }));
+      const shuffledOptions: MenuOption[] = shuffle(q.options).map((opt) => ({
+        label: opt,
+        value: opt,
+      }));
 
-      const answer = await modal.choose(`${i + 1}/2. ${q.ask}`, shuffledOptions);
+      const answer = await modal.choose(`${i + 1}/2. ${q.ask}`, shuffledOptions, 'list');
       if (answer === q.options[0]) {
         correctCount++;
         recordQuiz(q.id);
         addBalls(2);
+        modal.scenery.triggerFx('caught');
         sfx.play('capture');
         await modal.say(`${pickRandom(CORRECT_QUOTES)} +2 POKé BALLS.`, true);
       } else {
@@ -728,7 +1011,10 @@ const critters = profile.critters;
     } else if (correctCount > 0) {
       await modal.say(`${correctCount} for 2. Solid effort! Charizard nods with respect.`, true);
     } else {
-      await modal.say("0 for 2. Tough round. Charizard snorts a puff of smoke. Let's train and try again!", true);
+      await modal.say(
+        "0 for 2. Tough round. Charizard snorts a puff of smoke. Let's train and try again!",
+        true
+      );
     }
 
     if (correctCount > 0) {
@@ -737,64 +1023,352 @@ const critters = profile.critters;
     }
   }
 
-  // Wild Critter Battle
-  async function tossBallAnimation(modal: CritterBattleModal, wobbles: number, caught: boolean) {
+  // Wild Critter Battle Flow
+  async function tossBallAnimation(
+    modal: CritterBattleModal,
+    wobbles: number,
+    caught: boolean
+  ) {
+    modal.playerThrowing = true;
+    renderTrainerBackSprite(modal.player, 'throw');
+    modal.meEl.dataset.pose = 'throw';
+    renderBattlePokeball(modal.ballArt, 'closed');
+
     sfx.play('drop');
     modal.ball.hidden = false;
     modal.ball.dataset.phase = 'toss';
-    await modal.wait(500);
+    await modal.wait(460);
+
+    renderTrainerBackSprite(modal.player, 'idle');
+    modal.meEl.removeAttribute('data-pose');
+    modal.scenery.triggerFx('absorb');
     modal.foe.dataset.state = 'in-ball';
     modal.ball.dataset.phase = 'rest';
 
     for (let i = 0; i < wobbles; i++) {
-      await modal.wait(350);
+      await modal.wait(360);
       modal.ball.dataset.phase = 'wobble';
+      modal.scenery.triggerFx('wobble');
       sfx.play('blip');
       await modal.wait(400);
       modal.ball.dataset.phase = 'rest';
     }
 
-    await modal.wait(350);
+    await modal.wait(340);
     if (caught) {
+      renderBattlePokeball(modal.ballArt, 'caught');
       modal.ball.dataset.phase = 'caught';
+      modal.scenery.triggerFx('caught');
     } else {
       modal.ball.hidden = true;
+      modal.scenery.triggerFx('breakout');
       modal.foe.removeAttribute('data-state');
+      modal.playerThrowing = false;
+      modal.setPlayerLead(modal.activePlayerLead);
     }
   }
 
-  function startWildBattle(modal: CritterBattleModal, critter: any) {
+  function rarityMeta(rarity: Critter['rarity']): {
+    baseOdds: number;
+    stars: string;
+    levelRange: [number, number];
+    tone: 'high' | 'mid' | 'low' | 'gold';
+  } {
+    switch (rarity) {
+      case 'common':
+        return { baseOdds: 0.75, stars: '★ COMMON', levelRange: [4, 8], tone: 'high' };
+      case 'uncommon':
+        return { baseOdds: 0.55, stars: '★★ UNCOMMON', levelRange: [10, 16], tone: 'mid' };
+      case 'rare':
+        return { baseOdds: 0.38, stars: '★★★ RARE', levelRange: [20, 28], tone: 'low' };
+      case 'legendary':
+        return { baseOdds: 0.28, stars: '✦ LEGENDARY', levelRange: [45, 55], tone: 'gold' };
+    }
+  }
+
+  function ensurePartyLeadReady(): PartyPokemon {
+    const state = gameStore.getState();
+    if (state.party.length === 0) {
+      return gameStore.chooseStarter('lucario');
+    }
+    const aliveIdx = state.party.findIndex((p) => p.hp > 0);
+    if (aliveIdx === -1) {
+      gameStore.healAllParty();
+      return gameStore.getState().party[0];
+    }
+    if (aliveIdx > 0) {
+      gameStore.setLeadPartyMember(aliveIdx);
+    }
+    return gameStore.getState().party[0];
+  }
+
+  function calcMoveDamage(
+    attackerLevel: number,
+    movePower: number,
+    moveType: string,
+    attackerType: string,
+    defenderType: string,
+    atkBoost = 1,
+    evBonus?: { hp: number; atk: number; crit: number }
+  ): { dmg: number; mult: number; crit: boolean } {
+    const mult = getTypeMultiplier(moveType, defenderType);
+    const stab = moveType === attackerType ? 1.2 : 1.0;
+    const critRate = 0.08 + (evBonus?.crit || 0) * 0.01;
+    const crit = Math.random() < critRate;
+    const variance = 0.88 + Math.random() * 0.24;
+    const evAtkMult = 1 + (evBonus?.atk || 0) * 0.015;
+    const raw =
+      (movePower * 0.48 + attackerLevel * 1.35) *
+      mult *
+      stab *
+      atkBoost *
+      evAtkMult *
+      (crit ? 1.45 : 1) *
+      variance;
+    return { dmg: Math.max(4, Math.round(raw)), mult, crit };
+  }
+
+  async function triggerBattleWipe() {
+    window.dispatchEvent(new CustomEvent('town:battle-wipe'));
+    sfx.play('start');
+    await sleep(360);
+  }
+
+  interface WildEncounterOptions {
+    zone?: Partial<TownZoneInfo> & { name?: string; icon?: string };
+    habitat?: 'grass' | 'water' | 'roaming' | 'static';
+    superRod?: boolean;
+    atmosphere?: 'day' | 'sunset' | 'night';
+    forcedLevel?: number;
+    forcedMoves?: string[];
+    forcedIcon?: string;
+    minLevel?: number;
+    maxLevel?: number;
+  }
+
+  let isWildStarting = false;
+
+  async function startWildBattle(
+    modal: CritterBattleModal,
+    critter: Critter,
+    opts: WildEncounterOptions = {}
+  ) {
+    if (modal.isOpen || isWildStarting) return;
+    isWildStarting = true;
+    try {
+      await triggerBattleWipe();
+    } catch {
+      isWildStarting = false;
+      return;
+    }
+    if (modal.isOpen) {
+      isWildStarting = false;
+      return;
+    }
+    modal.canRun = true;
+    isWildStarting = false;
     return modal.play(
       {
         mode: 'battle',
-        title: 'A wild critter',
+        title: `Wild ${critter.name}`,
         leave: { label: 'RUN', line: 'Got away safely!' },
       },
       async () => {
-        const store = getStore();
+        ensurePartyLeadReady();
+        const store = getStore(true);
+        store.seen[critter.id] = Date.now();
+        saveStore();
+
         const isCaughtBefore = Boolean(store.caught[critter.id]);
+        const hasShinyBuff = (gameStore.getState().activeBuffs.shinyBoostUntil || 0) > Date.now();
+        const baseShinyChance = opts.superRod ? 0.14 : opts.habitat === 'roaming' ? 0.18 : 0.06;
+        const shinyChance = Math.min(0.45, baseShinyChance * (hasShinyBuff ? 2 : 1));
+        const isShiny = Math.random() < shinyChance;
+        const meta = rarityMeta(critter.rarity);
+        const leadLv = Math.max(5, gameStore.getState().party[0]?.level || 5);
+        const wildLevel =
+          typeof opts.forcedLevel === 'number'
+            ? opts.forcedLevel
+            : opts.habitat === 'static'
+              ? Math.max(
+                  opts.minLevel ?? (critter.rarity === 'legendary' ? 8 : 6),
+                  Math.min(
+                    opts.maxLevel ?? (critter.rarity === 'legendary' ? 30 : 25),
+                    leadLv + (critter.rarity === 'legendary' ? 3 : 2)
+                  )
+                )
+              : opts.habitat === 'roaming'
+                ? 25
+                : meta.levelRange[0] +
+                  Math.floor(Math.random() * (meta.levelRange[1] - meta.levelRange[0] + 1));
 
-        modal.critter.width = 64;
-        modal.critter.height = 64;
-        renderCritterOnCanvas(modal.critter, critter, 64);
+        const foeMaxHp =
+          28 +
+          wildLevel * 5 +
+          (critter.rarity === 'legendary' ? (opts.habitat === 'static' ? 22 : 28) : 0);
+        let foeHp = foeMaxHp;
+        let atkBoost = 1.0;
+
+        modal.activeCritter = critter;
+        modal.activeShiny = isShiny;
+        renderCritterOnCanvas(modal.critter, critter, 96, 0, {
+          inBattle: true,
+          shiny: isShiny,
+        });
+
         modal.foe.dataset.critter = critter.id;
-        modal.foe.removeAttribute('data-shiny');
+        if (isShiny) modal.foe.dataset.shiny = 'true';
+        else modal.foe.removeAttribute('data-shiny');
         modal.foe.removeAttribute('data-state');
+
         modal.name.textContent = critter.name.toUpperCase();
-        modal.lv.textContent = `Lv${critter.level || 5}`;
-        modal.owned.textContent = '● In your Critterdex';
-        modal.owned.hidden = !isCaughtBefore;
+        modal.lv.textContent = `Lv.${wildLevel}`;
+        modal.dexDot.dataset.caught = String(isCaughtBefore);
+        modal.typePill.textContent = critter.type.toUpperCase();
+        modal.typePill.style.background = TYPE_COLORS[critter.type] || '#64748b';
+        modal.barLabel.textContent = 'HP';
+        modal.rarityEl.textContent = `${foeHp}/${foeMaxHp}`;
 
-        sfx.play('start');
-        await modal.wait(900);
-        await modal.say(`A wild ${critter.name} appeared!`, true);
+        if (opts.habitat === 'static') {
+          modal.zoneChip.textContent = opts.zone?.name
+            ? `${opts.zone.icon || '⚔️'} ${opts.zone.name.toUpperCase()}`
+            : critter.rarity === 'legendary'
+              ? '✦ LEGENDARY ENCOUNTER'
+              : '⚔️ GUARDIAN ENCOUNTER';
+        } else if (opts.habitat === 'roaming') {
+          modal.zoneChip.textContent = opts.zone?.name
+            ? `✨ ${opts.zone.name.toUpperCase()}`
+            : '✨ ROAMING LEGEND';
+        } else if (opts.zone?.name) {
+          modal.zoneChip.textContent = `${opts.zone.icon || '🌿'} ${opts.zone.name.toUpperCase()}`;
+        } else if (opts.habitat === 'water') {
+          modal.zoneChip.textContent = '🎣 FISHING ENCOUNTER';
+        }
 
-        // Turn loop
-        for (let turn = 1; ; turn++) {
-          const choice = await modal.choose('What will you do?', [
-            { label: `POKé BALL ×${getStore().balls}`, value: 'throw' },
-            { label: 'RUN', value: 'run' },
-          ]);
+        const isNightOrVolcano =
+          opts.atmosphere === 'night' ||
+          modal.scenery.getSky() === 'night' ||
+          opts.zone?.id === 'starlight-glade' ||
+          opts.zone?.id === 'ember-ridge';
+
+        const computeCatchOdds = (ballMult: number) => {
+          const hpWeakBonus = ((foeMaxHp - foeHp) / Math.max(1, foeMaxHp)) * 0.42;
+          return Math.min(0.96, (meta.baseOdds + hpWeakBonus) * ballMult);
+        };
+
+        const refreshBattleHud = () => {
+          const hpPct = Math.round((foeHp / Math.max(1, foeMaxHp)) * 100);
+          const tone = hpPct > 50 ? 'high' : hpPct > 20 ? 'mid' : 'low';
+          modal.setGauge(hpPct, tone);
+          modal.rarityEl.textContent = `${foeHp}/${foeMaxHp}`;
+
+          const statusParts: string[] = [];
+          if (isCaughtBefore) statusParts.push('✓ DEX');
+          if (isShiny) statusParts.push('✦ SHINY');
+          statusParts.push(meta.stars);
+          modal.owned.textContent = statusParts.join(' · ');
+          modal.owned.hidden = false;
+          modal.showBalls();
+        };
+        refreshBattleHud();
+
+        await modal.wait(500);
+        const lead0 = gameStore.ensureLeadPokemon();
+        const appearMsg =
+          opts.habitat === 'static'
+            ? critter.rarity === 'legendary'
+              ? `✦ A legendary presence shakes the ground! Wild ${critter.name} (Lv.${wildLevel}) challenged you!`
+              : `⚔️ ${critter.name} (Lv.${wildLevel}) stepped forward to test your strength!`
+            : opts.habitat === 'roaming'
+              ? `✨ A dazzling emerald glow! Roaming Legendary ${critter.name} (Lv.${wildLevel}) appeared!`
+              : opts.habitat === 'water'
+                ? `🎣 A strong tug on the line! Wild ${critter.name} (Lv.${wildLevel}) leapt from the water!`
+                : isShiny
+                  ? `✦ A rare shimmer! Shiny Wild ${critter.name} (Lv.${wildLevel}) appeared!`
+                  : `Wild ${critter.name} (Lv.${wildLevel}) appeared from the tall grass!`;
+        await modal.say(appearMsg, true);
+        modal.setPlayerLead(lead0);
+        await modal.say(`Go, ${lead0.name}!`, false);
+
+        const foeCounterAttack = async (): Promise<boolean> => {
+          const activeLead = gameStore.ensureLeadPokemon();
+          const foeMoveIds =
+            opts.forcedMoves && opts.forcedMoves.length > 0
+              ? opts.forcedMoves
+              : getMovesForType(critter.type);
+          const foeMove = MOVES_DB[pickRandom(foeMoveIds)] || MOVES_DB.tackle;
+          const res = calcMoveDamage(
+            wildLevel,
+            Math.max(18, foeMove.power || 22),
+            foeMove.type,
+            critter.type,
+            activeLead.type,
+            opts.habitat === 'static' ? 0.54 : 0.78
+          );
+          await modal.say(`Wild ${critter.name} used ${foeMove.name}!`, false);
+          let remHp = activeLead.hp;
+          await modal.playAttackVfx({
+            moveId: foeMove.id,
+            moveType: foeMove.type,
+            attackerSide: 'foe',
+            attackerSpeciesId: critter.id,
+            effectiveness: res.mult > 1.2 ? 'super' : res.mult < 0.85 ? 'weak' : 'normal',
+            isCrit: res.crit,
+            onImpact: () => {
+              remHp = gameStore.damagePartyMember(0, res.dmg);
+              refreshBattleHud();
+            },
+          });
+          let line = `${activeLead.name} took -${res.dmg} HP!`;
+          if (res.crit) line += ' A critical hit!';
+          if (res.mult > 1.2) line += " It's super effective!";
+          else if (res.mult < 0.85) line += " It's not very effective...";
+          await modal.say(line, true);
+
+          if (remHp <= 0) {
+            sfx.play('lose');
+            await modal.say(`${activeLead.name} fainted!`, true);
+            const nextAlive = gameStore.getState().party.findIndex((p) => p.hp > 0);
+            if (nextAlive === -1) {
+              await modal.say('Your whole team is out of energy! You scurried back to the Poké Center to heal...', true);
+              gameStore.healAllParty();
+              return true;
+            }
+            gameStore.setLeadPartyMember(nextAlive);
+            const switched = gameStore.ensureLeadPokemon();
+            atkBoost = 1.0;
+            modal.setPlayerLead(switched);
+            refreshBattleHud();
+            await modal.say(`Go, ${switched.name}!`, true);
+          }
+          return false;
+        };
+
+        // Authentic 4-Command Turn-Based Pokémon Battle Loop
+        while (true) {
+          const lead = gameStore.ensureLeadPokemon();
+          const rpg = gameStore.getState();
+          const totalBalls =
+            rpg.bag.pokeball +
+            rpg.bag.greatball +
+            rpg.bag.ultraball +
+            rpg.bag.duskball +
+            (rpg.bag.premierball || 0) +
+            (rpg.bag.netball || 0) +
+            (rpg.bag.quickball || 0) +
+            (rpg.bag.luxuryball || 0) +
+            (rpg.bag.masterball || 0);
+
+          const choice = await modal.choose(
+            `What will ${lead.name} do?`,
+            [
+              { label: '⚔️ FIGHT', sub: '4 MOVES', tone: 'ball', value: 'fight' },
+              { label: '🎒 BAG', sub: `BALLS ×${totalBalls}`, tone: 'berry', value: 'bag' },
+              { label: '🐾 POKÉMON', sub: `PARTY ${rpg.party.length}/6`, tone: 'scan', value: 'pokemon' },
+              { label: '🏃 RUN', sub: 'ESCAPE', tone: 'run', value: 'run' },
+            ],
+            'grid'
+          );
 
           if (choice === 'run') {
             sfx.play('back');
@@ -802,123 +1376,903 @@ const critters = profile.critters;
             return;
           }
 
-          if (!useBall()) {
-            sfx.play('back');
-            await modal.say("You don't have any POKé BALLS!", true);
-            await modal.say(
-              getStore().met
-                ? 'Charizard at Central Plaza gives out more for Pokémon trivia.'
-                : 'Charizard at Central Plaza is handing them out.',
-              true
-            );
-            await modal.say('Got away safely!');
-            return;
-          }
+          if (choice === 'fight') {
+            const moveOpts: MenuOption[] = lead.moves.slice(0, 4).map((mId) => {
+              const mv = MOVES_DB[mId] || MOVES_DB.tackle;
+              return {
+                label: mv.name.toUpperCase(),
+                sub: mv.power > 0 ? `${mv.type.toUpperCase()} · PWR ${mv.power}` : `${mv.type.toUpperCase()} · HEAL`,
+                tone: mv.effect === 'heal' ? 'berry' : 'ball',
+                value: mv.id,
+              };
+            });
+            moveOpts.push({ label: '← BACK', sub: 'MAIN MENU', tone: 'run', value: '__back' });
 
-          await modal.say('You threw a POKé BALL!');
+            const pickedMoveId = await modal.choose(`Choose a move for ${lead.name}:`, moveOpts, 'list');
+            if (pickedMoveId === '__back') continue;
 
-          // Catch calculation
-          const catchOdds = critter.rarity === 'common' ? 0.75 : critter.rarity === 'uncommon' ? 0.55 : 0.35;
-          const isCaught = Math.random() < catchOdds;
-          const wobbles = isCaught ? 3 : Math.floor(Math.random() * 3);
-
-          await tossBallAnimation(modal, wobbles, isCaught);
-
-          if (isCaught) {
-            sfx.play('capture');
-            await modal.say(`Gotcha! ${critter.name} was caught!`, true);
-
-            // Register in store
-            const s = getStore();
-            const wasNew = !s.caught[critter.id];
-            s.caught[critter.id] = { at: Date.now() };
-            s.seen[critter.id] = Date.now();
-            saveStore();
-
-            if (wasNew) {
-              await modal.popup(
-                critter.name,
-                (canvas) => renderCritterOnCanvas(canvas, critter, 48),
-                ['Registered to the Critterdex!', critter.blurb || 'A wild critter caught in the tall grass.']
+            const mv = MOVES_DB[pickedMoveId] || MOVES_DB.tackle;
+            if (mv.effect === 'heal' && mv.power === 0) {
+              const healAmt = Math.max(12, Math.round(lead.maxHp * 0.35));
+              await modal.say(`${lead.name} used ${mv.name}!`, false);
+              await modal.playAttackVfx({
+                moveId: mv.id,
+                moveType: mv.type,
+                attackerSide: 'player',
+                attackerSpeciesId: lead.speciesId,
+                onImpact: () => {
+                  gameStore.healPartyMember(0, healAmt);
+                  atkBoost = Math.min(1.6, atkBoost + 0.25);
+                  modal.scenery.triggerFx('berry');
+                  refreshBattleHud();
+                },
+              });
+              await modal.say(
+                `${lead.name} restored +${healAmt} HP & boosted attack power!`,
+                true
               );
+            } else {
+              const res = calcMoveDamage(lead.level, mv.power, mv.type, lead.type, critter.type, atkBoost, lead.evBonus);
+              const drainAmt = mv.effect === 'heal' ? Math.max(8, Math.round(res.dmg * 0.5)) : 0;
+              await modal.say(`${lead.name} used ${mv.name}!`, false);
+              await modal.playAttackVfx({
+                moveId: mv.id,
+                moveType: mv.type,
+                attackerSide: 'player',
+                attackerSpeciesId: lead.speciesId,
+                effectiveness: res.mult > 1.2 ? 'super' : res.mult < 0.85 ? 'weak' : 'normal',
+                isCrit: res.crit,
+                onImpact: () => {
+                  foeHp = Math.max(0, foeHp - res.dmg);
+                  if (drainAmt > 0) gameStore.healPartyMember(0, drainAmt);
+                  refreshBattleHud();
+                },
+              });
+
+              let msg = `${critter.name} took -${res.dmg} HP!`;
+              if (drainAmt > 0) msg += ` Drained +${drainAmt} HP!`;
+              if (res.crit) msg += ' A critical hit!';
+              if (res.mult > 1.2) msg += " It's super effective!";
+              else if (res.mult < 0.85) msg += " It's not very effective...";
+              await modal.say(msg, true);
+
+              if (foeHp <= 0) {
+                modal.foe.dataset.state = 'fled';
+                sfx.play('win');
+                const xpGain = Math.round(28 + wildLevel * 7 + (critter.rarity === 'legendary' ? 80 : 0));
+                const moneyGain = Math.round(60 + wildLevel * 14);
+                const xpRes = gameStore.awardXpToLead(xpGain);
+                gameStore.addMoney(moneyGain);
+                refreshBattleHud();
+                await modal.say(
+                  `Wild ${critter.name} fainted! ${xpRes.name} gained +${xpGain} XP & you found ₽${moneyGain}!`,
+                  true
+                );
+                if (xpRes.leveledUp) {
+                  sfx.catchSuccess();
+                  await modal.say(`🎉 LEVEL UP! ${xpRes.name} grew to Level ${xpRes.newLevel}!`, true);
+                }
+                return;
+              }
             }
-            return;
+
+            const blackedOut = await foeCounterAttack();
+            if (blackedOut) return;
+            continue;
           }
 
-          sfx.play('back');
-          modal.foe.removeAttribute('data-state');
-          const missQuotes = ['Oh no! It broke free!', 'Aww! It appeared to be caught!', 'Argh! Almost had it!'];
-          await modal.say(missQuotes[wobbles], true);
+          if (choice === 'bag') {
+            const bagNow = gameStore.getState().bag;
+            const bagOpts: MenuOption[] = [];
+            const isWaterOrBug = critter.type === 'Water' || critter.type === 'Bug';
+            const ballSpecs: Array<{ key: BagItemKey; label: string; mult: number }> = [
+              { key: 'masterball', label: '🟣 MASTER BALL', mult: 99 },
+              { key: 'pokeball', label: '🔴 POKé BALL', mult: 1.0 },
+              { key: 'premierball', label: '⚪ PREMIER BALL', mult: 1.25 },
+              { key: 'greatball', label: '🔵 GREAT BALL', mult: 1.5 },
+              { key: 'ultraball', label: '🟡 ULTRA BALL', mult: 2.0 },
+              { key: 'duskball', label: '🟢 DUSK BALL', mult: isNightOrVolcano ? 2.4 : 1.1 },
+              { key: 'netball', label: '🕸️ NET BALL', mult: isWaterOrBug ? 2.2 : 1.0 },
+              { key: 'quickball', label: '⚡ QUICK BALL', mult: 2.1 },
+              { key: 'luxuryball', label: '🖤 LUXURY BALL', mult: 2.1 },
+            ];
+            for (const b of ballSpecs) {
+              const qty = bagNow[b.key] || 0;
+              if (qty > 0) {
+                const pct = b.key === 'masterball' ? 100 : Math.round(computeCatchOdds(b.mult) * 100);
+                bagOpts.push({
+                  label: `${b.label} ×${qty}`,
+                  sub: `ODDS ${pct}%`,
+                  tone: 'ball',
+                  value: `ball:${b.key}:${b.mult}`,
+                });
+              }
+            }
+            const healSpecs: Array<{ key: BagItemKey; label: string; amt: number }> = [
+              { key: 'full_restore', label: '✨ FULL RESTORE', amt: 9999 },
+              { key: 'hyper_potion', label: '🧬 HYPER POTION', amt: 150 },
+              { key: 'lemonade', label: '🍋 LEMONADE', amt: 80 },
+              { key: 'super_potion', label: '⚗️ SUPER POTION', amt: 70 },
+              { key: 'soda_pop', label: '🥤 SODA POP', amt: 60 },
+              { key: 'sitrus_berry', label: '🍋 SITRUS BERRY', amt: 60 },
+              { key: 'fresh_water', label: '💧 FRESH WATER', amt: 50 },
+              { key: 'potion', label: '🧪 POTION', amt: 30 },
+              { key: 'oran_berry', label: '🫐 ORAN BERRY', amt: 25 },
+            ];
+            for (const h of healSpecs) {
+              const qty = bagNow[h.key] || 0;
+              if (qty > 0) {
+                bagOpts.push({
+                  label: `${h.label} ×${qty}`,
+                  sub: h.amt >= 9999 ? 'FULL HP' : `+${h.amt} HP`,
+                  tone: 'berry',
+                  value: `heal:${h.key}:${h.amt}`,
+                });
+              }
+            }
+            bagOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
 
-          if (turn >= 3) {
-            modal.foe.dataset.state = 'fled';
-            sfx.play('lose');
-            await modal.say(`The wild ${critter.name} ran away!`, true);
-            return;
+            const bagChoice = await modal.choose('Choose an item from Bag:', bagOpts, 'list');
+            if (bagChoice === '__back') continue;
+
+            if (bagChoice.startsWith('heal:')) {
+              const [, keyStr, amtStr] = bagChoice.split(':');
+              const key = keyStr as BagItemKey;
+              const amt = Number(amtStr);
+              if (!gameStore.healPartyMember(0, amt)) {
+                await modal.say(`${lead.name}'s HP is already full!`, true);
+                continue;
+              }
+              gameStore.useBagItem(key);
+              modal.scenery.triggerFx('berry');
+              sfx.play('store');
+              refreshBattleHud();
+              await modal.say(`${lead.name} recovered +${amt} HP!`, true);
+              const blackedOut = await foeCounterAttack();
+              if (blackedOut) return;
+              continue;
+            }
+
+            if (bagChoice.startsWith('ball:')) {
+              const [, keyStr, multStr] = bagChoice.split(':');
+              const key = keyStr as BagItemKey;
+              const mult = Number(multStr) || 1;
+              if (!gameStore.useBagItem(key)) {
+                await modal.say('Out of those Poké Balls!', true);
+                continue;
+              }
+              refreshBattleHud();
+              const ballTitle = key.replace('ball', ' Ball').toUpperCase();
+              await modal.say(`You threw a ${ballTitle}!`);
+
+              const finalOdds = key === 'masterball' ? 1 : computeCatchOdds(mult);
+              const isCaught = Math.random() < finalOdds;
+              const wobbles = isCaught ? 3 : Math.floor(Math.random() * 3);
+              await tossBallAnimation(modal, wobbles, isCaught);
+
+              if (isCaught) {
+                sfx.play('capture');
+                await modal.say(`Gotcha! Wild ${critter.name} was caught!`, true);
+
+                const s = getStore(true);
+                const wasNew = !s.caught[critter.id];
+                s.caught[critter.id] = {
+                  at: Date.now(),
+                  ...(isShiny || s.caught[critter.id]?.shiny ? { shiny: true } : {}),
+                };
+                s.seen[critter.id] = Date.now();
+                s.balls = gameStore.getState().bag.pokeball;
+                saveStore();
+                gameStore.addStamp('critter');
+
+                const addedParty = gameStore.addCaughtToParty({
+                  speciesId: critter.id,
+                  name: critter.name,
+                  type: critter.type,
+                  level: wildLevel,
+                  isShiny,
+                  color: critter.colors?.[0] || '#38bdf8',
+                  icon: opts.forcedIcon,
+                  moves: opts.forcedMoves,
+                  friendship: key === 'luxuryball' ? 120 : opts.habitat === 'static' ? 90 : 50,
+                });
+                window.dispatchEvent(
+                  new CustomEvent('town:pokemon-caught', {
+                    detail: { speciesId: critter.id, name: critter.name, level: wildLevel, addedParty },
+                  })
+                );
+                const xpGain = Math.round(35 + wildLevel * 8);
+                const xpRes = gameStore.awardXpToLead(xpGain);
+                gameStore.addMoney(120 + wildLevel * 10);
+                modal.dexDot.dataset.caught = 'true';
+                refreshBattleHud();
+
+                if (addedParty) {
+                  await modal.say(
+                    `${critter.name} (Lv.${wildLevel}) joined your active Party! +${xpGain} XP to ${xpRes.name}.`,
+                    true
+                  );
+                } else {
+                  await modal.say(
+                    `Party is full (6/6)! ${critter.name} was sent to Bill's PC Box. +${xpGain} XP to ${xpRes.name}.`,
+                    true
+                  );
+                }
+                if (xpRes.leveledUp) {
+                  sfx.catchSuccess();
+                  await modal.say(`🎉 LEVEL UP! ${xpRes.name} grew to Level ${xpRes.newLevel}!`, true);
+                }
+
+                if (wasNew) {
+                  await modal.popup(
+                    `NEW! ${critter.name.toUpperCase()}`,
+                    (canvas) => renderCritterOnCanvas(canvas, critter, 96, 0, { shiny: isShiny }),
+                    [
+                      `${critter.name} (${critter.type} · ${critter.rarity.toUpperCase()}) was registered in Critterdex!`,
+                      critter.blurb || "A wild Pokémon discovered in Zulfan's Town.",
+                    ]
+                  );
+                }
+                return;
+              }
+
+              sfx.play('back');
+              const missQuotes = [
+                'Oh no! The wild Pokémon broke free!',
+                'Aww! It appeared to be caught!',
+                'Aargh! Almost had it — try lowering its HP first!',
+              ];
+              await modal.say(missQuotes[wobbles], true);
+              const blackedOut = await foeCounterAttack();
+              if (blackedOut) return;
+              continue;
+            }
           }
 
-          if (getStore().balls === 0) {
-            await modal.say('That was your last POKé BALL!', true);
+          if (choice === 'pokemon') {
+            const partyNow = gameStore.getState().party;
+            const pkOpts: MenuOption[] = partyNow.map((p, idx) => ({
+              label: `${p.icon} ${p.name.toUpperCase()} Lv.${p.level}`,
+              sub: idx === 0 ? `LEAD · HP ${p.hp}/${p.maxHp}` : `HP ${p.hp}/${p.maxHp}`,
+              tone: idx === 0 ? 'scan' : p.hp > 0 ? 'berry' : 'run',
+              value: String(idx),
+            }));
+            pkOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
+
+            const switchChoice = await modal.choose('Choose a Pokémon to send out:', pkOpts, 'list');
+            if (switchChoice === '__back') continue;
+            const targetIdx = Number(switchChoice);
+            if (targetIdx === 0 || Number.isNaN(targetIdx)) continue;
+            if ((partyNow[targetIdx]?.hp ?? 0) <= 0) {
+              await modal.say(`${partyNow[targetIdx]?.name} has fainted and cannot battle!`, true);
+              continue;
+            }
+            gameStore.setLeadPartyMember(targetIdx);
+            atkBoost = 1.0;
+            modal.setPlayerLead(gameStore.ensureLeadPokemon());
+            refreshBattleHud();
+            await modal.say(`Come back! Go, ${gameStore.ensureLeadPokemon().name}!`, true);
+            const blackedOut = await foeCounterAttack();
+            if (blackedOut) return;
           }
         }
       }
     );
   }
 
+  async function startTrainerBattle(modal: CritterBattleModal, trainer: RouteTrainer) {
+    await triggerBattleWipe();
+    modal.canRun = false;
+    return modal.play(
+      {
+        mode: 'battle',
+        title: `Trainer Battle · ${trainer.name}`,
+        leave: { label: 'DUEL', line: "Can't run from a Trainer Battle!" },
+      },
+      async () => {
+        ensurePartyLeadReady();
+        const crittersPool =
+          (window as unknown as { __BATTLE_CRITTERS__?: Critter[] }).__BATTLE_CRITTERS__ || [];
+        modal.zoneChip.textContent = `⚔️ ${trainer.title.toUpperCase()}`;
+
+        // Render the opponent Trainer on the foe pad + fill Trainer Challenge HUD before intro dialogue!
+        const showOpponentTrainer = (remainingCount: number) => {
+          modal.activeCritter = null;
+          modal.activeEnemyTrainer = trainer;
+          modal.activeShiny = false;
+          renderEnemyTrainerBattleSprite(modal.critter, trainer.npcSpriteId, 0, trainer, () => {
+            if (!modal.root.hidden && modal.activeEnemyTrainer === trainer) {
+              renderEnemyTrainerBattleSprite(modal.critter, trainer.npcSpriteId, 0, trainer);
+            }
+          });
+          modal.foe.removeAttribute('data-critter');
+          modal.foe.removeAttribute('data-shiny');
+          modal.foe.removeAttribute('data-state');
+          modal.name.textContent = trainer.name.toUpperCase();
+          modal.lv.textContent = `${trainer.team.length} PKMN`;
+          modal.dexDot.dataset.caught = 'false';
+          modal.typePill.textContent = 'TRAINER';
+          modal.typePill.style.background = trainer.capColor || '#6d28d9';
+          modal.barLabel.textContent = 'TEAM';
+          const teamPct = Math.round((remainingCount / Math.max(1, trainer.team.length)) * 100);
+          modal.setGauge(teamPct, remainingCount > 0 ? 'gold' : 'low');
+          modal.rarityEl.textContent = `${remainingCount}/${trainer.team.length}`;
+          modal.owned.textContent = `⚔️ ${trainer.title.toUpperCase()} · REWARD ₽${trainer.rewardMoney}`;
+          modal.owned.hidden = false;
+          modal.showBalls();
+        };
+
+        modal.setPlayerLead(null);
+        showOpponentTrainer(trainer.team.length);
+        await modal.say(`${trainer.name} wants to battle! "${trainer.introLine}"`, true);
+
+        let atkBoost = 1.0;
+
+        for (let tIdx = 0; tIdx < trainer.team.length; tIdx++) {
+          const foeSpec = trainer.team[tIdx];
+          const matchedArt =
+            crittersPool.find((c) => c.type.toLowerCase() === foeSpec.type.toLowerCase()) ||
+            crittersPool[tIdx % Math.max(1, crittersPool.length)];
+          const foeCritter: Critter = {
+            id: matchedArt?.id || `tr_${foeSpec.name.toLowerCase()}`,
+            name: foeSpec.name,
+            type: foeSpec.type,
+            rarity: 'rare',
+            colors: [foeSpec.color, '#1e293b'],
+            blurb: `${trainer.name}'s signature Pokémon.`,
+          };
+
+          const foeMaxHp = foeSpec.hp;
+          let foeHp = foeMaxHp;
+          modal.activeEnemyTrainer = null;
+          modal.activeCritter = foeCritter;
+          modal.activeShiny = false;
+          renderCritterOnCanvas(modal.critter, foeCritter, 96, 0, { inBattle: true, shiny: false });
+          modal.foe.dataset.critter = foeCritter.id;
+          modal.foe.removeAttribute('data-shiny');
+          modal.foe.removeAttribute('data-state');
+
+          modal.name.textContent = foeSpec.name.toUpperCase();
+          modal.lv.textContent = `Lv.${foeSpec.level}`;
+          modal.dexDot.dataset.caught = 'false';
+          modal.typePill.textContent = foeSpec.type.toUpperCase();
+          modal.typePill.style.background = TYPE_COLORS[foeSpec.type] || '#64748b';
+          modal.barLabel.textContent = 'HP';
+
+          const refreshTrainerHud = () => {
+            const pct = Math.round((foeHp / Math.max(1, foeMaxHp)) * 100);
+            modal.setGauge(pct, pct > 50 ? 'high' : pct > 20 ? 'mid' : 'low');
+            modal.rarityEl.textContent = `${foeHp}/${foeMaxHp}`;
+            modal.owned.textContent = `⚔️ ${trainer.name.toUpperCase()} · POKÉMON ${tIdx + 1}/${trainer.team.length}`;
+            modal.owned.hidden = false;
+            modal.showBalls();
+          };
+          refreshTrainerHud();
+
+          sfx.play('select');
+          await modal.say(`${trainer.name} sent out ${foeSpec.name} (Lv.${foeSpec.level})!`, true);
+
+          if (tIdx === 0) {
+            const openingLead = gameStore.ensureLeadPokemon();
+            modal.setPlayerLead(openingLead);
+            await modal.say(`Go, ${openingLead.name}!`, false);
+          }
+
+          const foeTurn = async (): Promise<boolean> => {
+            const lead = gameStore.ensureLeadPokemon();
+            const mv = MOVES_DB[pickRandom(getMovesForType(foeSpec.type))] || MOVES_DB.tackle;
+            const res = calcMoveDamage(
+              foeSpec.level,
+              Math.max(20, mv.power || 24),
+              mv.type,
+              foeSpec.type,
+              lead.type,
+              0.84
+            );
+            await modal.say(`${trainer.name}'s ${foeSpec.name} used ${mv.name}!`, false);
+            let remHp = lead.hp;
+            await modal.playAttackVfx({
+              moveId: mv.id,
+              moveType: mv.type,
+              attackerSide: 'foe',
+              attackerSpeciesId: foeSpec.critterId || foeSpec.name.toLowerCase(),
+              effectiveness: res.mult > 1.2 ? 'super' : res.mult < 0.85 ? 'weak' : 'normal',
+              isCrit: res.crit,
+              onImpact: () => {
+                remHp = gameStore.damagePartyMember(0, res.dmg);
+                refreshTrainerHud();
+              },
+            });
+            let line = `${lead.name} took -${res.dmg} HP!`;
+            if (res.crit) line += ' A critical hit!';
+            if (res.mult > 1.2) line += " It's super effective!";
+            else if (res.mult < 0.85) line += " It's not very effective...";
+            await modal.say(line, true);
+
+            if (remHp <= 0) {
+              sfx.play('lose');
+              await modal.say(`${lead.name} fainted!`, true);
+              const nextAlive = gameStore.getState().party.findIndex((p) => p.hp > 0);
+              if (nextAlive === -1) {
+                await modal.say(
+                  `You lost to ${trainer.name}... Your team was rushed to the Poké Center!`,
+                  true
+                );
+                gameStore.healAllParty();
+                return true;
+              }
+              gameStore.setLeadPartyMember(nextAlive);
+              atkBoost = 1.0;
+              modal.setPlayerLead(gameStore.ensureLeadPokemon());
+              refreshTrainerHud();
+              await modal.say(`Go, ${gameStore.ensureLeadPokemon().name}!`, true);
+            }
+            return false;
+          };
+
+          while (foeHp > 0) {
+            const lead = gameStore.ensureLeadPokemon();
+            const rpg = gameStore.getState();
+            const choice = await modal.choose(
+              `Trainer Battle · ${lead.name}'s turn!`,
+              [
+                { label: '⚔️ FIGHT', sub: 'ATTACK', tone: 'ball', value: 'fight' },
+                { label: '🎒 BAG', sub: 'POTION / BERRY', tone: 'berry', value: 'bag' },
+                { label: '🐾 POKÉMON', sub: `PARTY ${rpg.party.length}/6`, tone: 'scan', value: 'pokemon' },
+                { label: '🏃 RUN', sub: 'LOCKED', tone: 'run', value: 'run' },
+              ],
+              'grid'
+            );
+
+            if (choice === 'run') {
+              sfx.play('bump');
+              await modal.say("No! There's no running from a Trainer Battle!", true);
+              continue;
+            }
+
+            if (choice === 'fight') {
+              const moveOpts: MenuOption[] = lead.moves.slice(0, 4).map((mId) => {
+                const mv = MOVES_DB[mId] || MOVES_DB.tackle;
+                return {
+                  label: mv.name.toUpperCase(),
+                  sub: mv.power > 0 ? `${mv.type.toUpperCase()} · PWR ${mv.power}` : 'HEAL + BOOST',
+                  tone: mv.effect === 'heal' ? 'berry' : 'ball',
+                  value: mv.id,
+                };
+              });
+              moveOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
+              const pickedId = await modal.choose(`Choose a move for ${lead.name}:`, moveOpts, 'list');
+              if (pickedId === '__back') continue;
+
+              const mv = MOVES_DB[pickedId] || MOVES_DB.tackle;
+              if (mv.effect === 'heal' && mv.power === 0) {
+                const healAmt = Math.max(12, Math.round(lead.maxHp * 0.35));
+                await modal.say(`${lead.name} used ${mv.name}!`, false);
+                await modal.playAttackVfx({
+                  moveId: mv.id,
+                  moveType: mv.type,
+                  attackerSide: 'player',
+                  attackerSpeciesId: lead.speciesId,
+                  onImpact: () => {
+                    gameStore.healPartyMember(0, healAmt);
+                    atkBoost = Math.min(1.6, atkBoost + 0.25);
+                    modal.scenery.triggerFx('berry');
+                    refreshTrainerHud();
+                  },
+                });
+                await modal.say(`${lead.name} restored +${healAmt} HP & ATK ↑!`, true);
+              } else {
+                const res = calcMoveDamage(lead.level, mv.power, mv.type, lead.type, foeSpec.type, atkBoost, lead.evBonus);
+                const drainAmt = mv.effect === 'heal' ? Math.max(8, Math.round(res.dmg * 0.5)) : 0;
+                await modal.say(`${lead.name} used ${mv.name}!`, false);
+                await modal.playAttackVfx({
+                  moveId: mv.id,
+                  moveType: mv.type,
+                  attackerSide: 'player',
+                  attackerSpeciesId: lead.speciesId,
+                  effectiveness: res.mult > 1.2 ? 'super' : res.mult < 0.85 ? 'weak' : 'normal',
+                  isCrit: res.crit,
+                  onImpact: () => {
+                    foeHp = Math.max(0, foeHp - res.dmg);
+                    if (drainAmt > 0) gameStore.healPartyMember(0, drainAmt);
+                    refreshTrainerHud();
+                  },
+                });
+                let msg = `${foeSpec.name} took -${res.dmg} HP!`;
+                if (drainAmt > 0) msg += ` Drained +${drainAmt} HP!`;
+                if (res.crit) msg += ' A critical hit!';
+                if (res.mult > 1.2) msg += " It's super effective!";
+                else if (res.mult < 0.85) msg += " It's not very effective...";
+                await modal.say(msg, true);
+              }
+
+              if (foeHp <= 0) {
+                modal.foe.dataset.state = 'fled';
+                sfx.play('win');
+                await modal.say(`${trainer.name}'s ${foeSpec.name} was defeated!`, true);
+                break;
+              }
+
+              if (await foeTurn()) return;
+              continue;
+            }
+
+            if (choice === 'bag') {
+              const bagNow = gameStore.getState().bag;
+              const healOpts: MenuOption[] = [];
+              const specs: Array<{ key: BagItemKey; label: string; amt: number }> = [
+                { key: 'potion', label: '🧪 POTION', amt: 30 },
+                { key: 'super_potion', label: '⚗️ SUPER POTION', amt: 70 },
+                { key: 'hyper_potion', label: '🧬 HYPER POTION', amt: 150 },
+                { key: 'oran_berry', label: '🫐 ORAN BERRY', amt: 25 },
+                { key: 'sitrus_berry', label: '🍋 SITRUS BERRY', amt: 60 },
+              ];
+              for (const h of specs) {
+                if ((bagNow[h.key] || 0) > 0) {
+                  healOpts.push({
+                    label: `${h.label} ×${bagNow[h.key]}`,
+                    sub: `+${h.amt} HP`,
+                    tone: 'berry',
+                    value: `${h.key}:${h.amt}`,
+                  });
+                }
+              }
+              healOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
+              const pickHeal = await modal.choose('Healing items (Poké Balls disabled in Trainer Battles):', healOpts, 'list');
+              if (pickHeal === '__back') continue;
+              const [k, a] = pickHeal.split(':');
+              if (!gameStore.healPartyMember(0, Number(a))) {
+                await modal.say(`${lead.name}'s HP is already full!`, true);
+                continue;
+              }
+              gameStore.useBagItem(k as BagItemKey);
+              modal.scenery.triggerFx('berry');
+              sfx.play('store');
+              refreshTrainerHud();
+              await modal.say(`${lead.name} recovered +${a} HP!`, true);
+              if (await foeTurn()) return;
+              continue;
+            }
+
+            if (choice === 'pokemon') {
+              const partyNow = gameStore.getState().party;
+              const pkOpts: MenuOption[] = partyNow.map((p, idx) => ({
+                label: `${p.icon} ${p.name.toUpperCase()} Lv.${p.level}`,
+                sub: idx === 0 ? `LEAD · HP ${p.hp}/${p.maxHp}` : `HP ${p.hp}/${p.maxHp}`,
+                tone: idx === 0 ? 'scan' : p.hp > 0 ? 'berry' : 'run',
+                value: String(idx),
+              }));
+              pkOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
+              const sw = await modal.choose('Switch active Pokémon:', pkOpts, 'list');
+              if (sw === '__back') continue;
+              const idx = Number(sw);
+              if (idx === 0 || Number.isNaN(idx) || (partyNow[idx]?.hp ?? 0) <= 0) continue;
+              gameStore.setLeadPartyMember(idx);
+              atkBoost = 1.0;
+              modal.setPlayerLead(gameStore.ensureLeadPokemon());
+              refreshTrainerHud();
+              await modal.say(`Go, ${gameStore.ensureLeadPokemon().name}!`, true);
+              if (await foeTurn()) return;
+            }
+          }
+        }
+
+        // Trainer Defeated! Show opponent Trainer back on the foe pad for their closing quote
+        modal.canRun = true;
+        showOpponentTrainer(0);
+        sfx.catchSuccess();
+        gameStore.markTrainerDefeated(trainer.id);
+        gameStore.addMoney(trainer.rewardMoney);
+        const xpRes = gameStore.awardXpToLead(trainer.rewardXp);
+        modal.showBalls();
+        await modal.say(
+          `🏆 You defeated ${trainer.name}! "${trainer.defeatLine}"`,
+          true
+        );
+        await modal.say(
+          `Victory reward: +₽${trainer.rewardMoney} & +${trainer.rewardXp} XP to ${xpRes.name}!`,
+          true
+        );
+        if (xpRes.leveledUp) {
+          sfx.catchSuccess();
+          await modal.say(`🎉 LEVEL UP! ${xpRes.name} grew to Level ${xpRes.newLevel}!`, true);
+        }
+      }
+    );
+  }
+
+  function pickHabitatCritter(
+    list: Critter[],
+    preferredTypes?: string[],
+    atmosphere?: 'day' | 'sunset' | 'night',
+    superRod?: boolean
+  ): Critter | null {
+    if (list.length === 0) return null;
+    let pool = list;
+    if (preferredTypes && preferredTypes.length > 0 && Math.random() < 0.7) {
+      const matched = list.filter((c) =>
+        preferredTypes.some((t) => c.type.toLowerCase() === t.toLowerCase())
+      );
+      if (matched.length > 0) pool = matched;
+    }
+    if (superRod || atmosphere === 'night') {
+      const rarePool = pool.filter((c) => c.rarity === 'rare' || c.rarity === 'uncommon' || c.rarity === 'legendary');
+      if (rarePool.length > 0 && Math.random() < 0.55) {
+        pool = rarePool;
+      }
+    }
+    return pool[Math.floor(Math.random() * pool.length)] || list[0];
+  }
+
   function initCritterBattle() {
-    const root = document.querySelector('[data-critter-battle]') as HTMLElement;
-    if (!root) return;
+    const root = document.querySelector('[data-critter-battle]') as HTMLElement | null;
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
 
     const modal = new CritterBattleModal(root);
 
-    // Event listeners
     document.addEventListener('town:charizard', () => {
-      if (!modal.isOpen) startCharizardEncounter(modal);
+      if (!modal.isOpen) {
+        modal.canRun = true;
+        startCharizardEncounter(modal);
+      }
     });
 
     document.addEventListener('town:lebron', () => {
-      if (!modal.isOpen) startCharizardEncounter(modal);
+      if (!modal.isOpen) {
+        modal.canRun = true;
+        startCharizardEncounter(modal);
+      }
     });
 
     document.addEventListener('town:refill-balls', () => {
-      if (!modal.isOpen) startCharizardEncounter(modal);
+      if (!modal.isOpen) {
+        modal.canRun = true;
+        startCharizardEncounter(modal);
+      }
     });
 
-    document.addEventListener('town:grass', (e: any) => {
-      const { reply } = e.detail || {};
+    document.addEventListener('town:grass', (e: Event) => {
+      const detail = (
+        e as CustomEvent<{
+          reply?: (ok: boolean) => void;
+          zone?: TownZoneInfo;
+          atmosphere?: 'day' | 'sunset' | 'night';
+        }>
+      ).detail;
+      const reply = detail?.reply;
       if (modal.isOpen) {
-        if (reply) reply(false);
+        reply?.(false);
         return;
       }
 
-      const store = getStore();
-      // Only initiate wild encounter if player has Poké Balls to catch critters
-      if (!store.met || store.balls <= 0) {
-        if (reply) reply(false);
+      const store = getStore(true);
+      const rpg = gameStore.getState();
+      if (!rpg.hasChosenStarter && !store.met) {
+        reply?.(false);
         return;
       }
 
-      // Random chance for wild battle (12% per step in tall grass)
-      if (Math.random() < 0.12) {
-        if (reply) reply(true);
-        const critters = (window as any).__BATTLE_CRITTERS__ || [];
-        const critter = critters[Math.floor(Math.random() * critters.length)];
-        if (critter) startWildBattle(modal, critter);
+      const encounterRate = detail?.atmosphere === 'night' ? 0.16 : 0.13;
+      if (Math.random() < encounterRate) {
+        reply?.(true);
+        const list = ((window as unknown as { __BATTLE_CRITTERS__?: Critter[] }).__BATTLE_CRITTERS__) || [];
+
+        // Check active Radio Tower Mass Outbreak Swarm for this biome!
+        const buffs = rpg.activeBuffs;
+        if (buffs.outbreakZoneId && detail?.zone?.id === buffs.outbreakZoneId && buffs.outbreakSpecies && Math.random() < 0.6) {
+          const swarmMap: Record<string, Critter> = {
+            pikachu: {
+              id: 'swarm-pikachu',
+              name: 'Pikachu (Swarm)',
+              type: 'Electric',
+              rarity: 'rare',
+              colors: ['#facc15', '#eab308'],
+              blurb: 'Mass Outbreak Pikachu from Silph Radio Spire broadcast!',
+            },
+            dratini: {
+              id: 'swarm-dratini',
+              name: 'Dratini (Swarm)',
+              type: 'Dragon',
+              rarity: 'rare',
+              colors: ['#6366f1', '#38bdf8'],
+              blurb: 'A rare Dratini swarm spotted along Mirror Lake!',
+            },
+            gible: {
+              id: 'swarm-gible',
+              name: 'Gible (Swarm)',
+              type: 'Dragon',
+              rarity: 'rare',
+              colors: ['#2563eb', '#ef4444'],
+              blurb: 'Prehistoric land shark dragons swarming Mt. Coronet peak!',
+            },
+            charmeleon: {
+              id: 'swarm-charmeleon',
+              name: 'Charmeleon (Swarm)',
+              type: 'Fire',
+              rarity: 'rare',
+              colors: ['#f97316', '#dc2626'],
+              blurb: 'A blazing Fire-type swarm near Starlight Ember Glade!',
+            },
+            eevee: {
+              id: 'swarm-eevee',
+              name: 'Eevee (Swarm)',
+              type: 'Normal',
+              rarity: 'rare',
+              colors: ['#c68642', '#f5e6c8'],
+              blurb: 'Rare adaptable Eevee pack drawn to Sacred Ilex & Twinleaf by Radio Ch.515!',
+            },
+            riolu: {
+              id: 'swarm-riolu',
+              name: 'Riolu (Swarm)',
+              type: 'Fighting',
+              rarity: 'rare',
+              colors: ['#3b82f6', '#1e293b'],
+              blurb: 'Keen Aura Riolu swarm echoing through Newmoon Crescent Lagoon!',
+            },
+          };
+          const swarmCritter = swarmMap[buffs.outbreakSpecies];
+          if (swarmCritter) {
+            void startWildBattle(modal, swarmCritter, {
+              zone: detail?.zone,
+              habitat: 'grass',
+              superRod: true,
+              atmosphere: detail?.atmosphere,
+            });
+            return;
+          }
+        }
+
+        const critter = pickHabitatCritter(list, detail?.zone?.preferredTypes, detail?.atmosphere);
+        if (critter) {
+          void startWildBattle(modal, critter, {
+            zone: detail?.zone,
+            habitat: 'grass',
+            atmosphere: detail?.atmosphere,
+          });
+        }
       } else {
-        if (reply) reply(false);
+        reply?.(false);
       }
     });
 
-    document.addEventListener('town:wild-encounter', () => {
+    const handleWildEncounter = (e: Event) => {
+      if (modal.isOpen || isWildStarting) return;
+      const detail = (
+        e as CustomEvent<{
+          habitat?: 'grass' | 'water' | 'roaming' | 'legendary' | 'static';
+          superRod?: boolean;
+          zoneName?: string;
+          zoneIcon?: string;
+          forcedLevel?: number;
+          forcedMoves?: string[];
+          forcedIcon?: string;
+          minLevel?: number;
+          maxLevel?: number;
+          forcedSpecies?: string | Partial<Critter>;
+        }>
+      ).detail;
+      const list = ((window as unknown as { __BATTLE_CRITTERS__?: Critter[] }).__BATTLE_CRITTERS__) || [];
+
+      const forced = detail?.forcedSpecies;
+      const forcedId = typeof forced === 'string' ? forced : forced?.id;
+      const isCelebi =
+        forcedId === 'celebi' ||
+        forcedId === 'celebi-roaming' ||
+        forcedId === 'roaming-celebi';
+
+      // Static Overworld Town Pokémon Encounter (Dialga, Palkia, Giratina, Arceus, Rayquaza, Snorlax, etc.)
+      if (!isCelebi && (detail?.habitat === 'static' || typeof forced === 'string')) {
+        const spec = resolveOverworldEncounterSpec(forcedId);
+        if (spec) {
+          const staticCritter: Critter = {
+            id: spec.speciesId,
+            name: (typeof forced === 'object' && forced?.name) || spec.name,
+            type: (typeof forced === 'object' && forced?.type) || spec.type,
+            rarity: (typeof forced === 'object' && forced?.rarity) || spec.rarity,
+            colors: (typeof forced === 'object' && forced?.colors) || [spec.color, '#1e293b'],
+            blurb: (typeof forced === 'object' && forced?.blurb) || spec.blurb,
+          };
+          void startWildBattle(modal, staticCritter, {
+            habitat: 'static',
+            superRod: true,
+            forcedLevel: detail?.forcedLevel,
+            forcedMoves: detail?.forcedMoves || spec.moves,
+            forcedIcon: detail?.forcedIcon || spec.icon,
+            minLevel: detail?.minLevel ?? spec.minLevel,
+            maxLevel: detail?.maxLevel ?? spec.maxLevel,
+            zone: {
+              name: detail?.zoneName || spec.zoneName,
+              icon: detail?.zoneIcon || spec.icon,
+            },
+          });
+          return;
+        }
+      }
+
+      if (
+        isCelebi ||
+        detail?.habitat === 'roaming' ||
+        (detail?.habitat === 'legendary' && (!forced || isCelebi))
+      ) {
+        const forcedObj = typeof forced === 'object' && forced ? forced : null;
+        const celebiCritter: Critter = {
+          id: 'celebi-roaming',
+          name: forcedObj?.name || 'Celebi',
+          type: forcedObj?.type || 'Psychic',
+          rarity: forcedObj?.rarity || 'legendary',
+          colors: forcedObj?.colors || ['#4ade80', '#16a34a'],
+          blurb:
+            forcedObj?.blurb ||
+            "Time-Travel Mythical Pokémon roaming across Zulfan's Town's 4 sacred shrines.",
+        };
+        void startWildBattle(modal, celebiCritter, {
+          habitat: 'roaming',
+          superRod: true,
+          zone: detail?.zoneName ? { name: detail.zoneName, icon: '✨' } : undefined,
+        });
+        return;
+      }
+
+      if (forced && typeof forced === 'object' && forced.id && forced.name) {
+        void startWildBattle(
+          modal,
+          {
+            id: forced.id,
+            name: forced.name,
+            type: forced.type || 'Normal',
+            rarity: forced.rarity || 'rare',
+            colors: forced.colors || ['#38bdf8', '#1e293b'],
+            blurb: forced.blurb || "A special wild Pokémon spotted in Zulfan's Town.",
+          },
+          {
+            habitat:
+              detail?.habitat === 'static'
+                ? 'static'
+                : detail?.habitat === 'water'
+                  ? 'water'
+                  : 'grass',
+            superRod: detail?.superRod,
+            forcedLevel: detail?.forcedLevel,
+            forcedMoves: detail?.forcedMoves,
+            forcedIcon: detail?.forcedIcon,
+            minLevel: detail?.minLevel,
+            maxLevel: detail?.maxLevel,
+            zone: detail?.zoneName
+              ? { name: detail.zoneName, icon: detail?.zoneIcon || '⚔️' }
+              : undefined,
+          }
+        );
+        return;
+      }
+
+      const preferred = detail?.habitat === 'water' ? ['Water', 'Dragon', 'Electric'] : undefined;
+      const critter = pickHabitatCritter(list, preferred, undefined, detail?.superRod);
+      if (critter) {
+        void startWildBattle(modal, critter, {
+          habitat: detail?.habitat === 'water' ? 'water' : 'grass',
+          superRod: detail?.superRod,
+          zone: detail?.zoneName ? { name: detail.zoneName, icon: detail?.habitat === 'water' ? '🎣' : '🌿' } : undefined,
+        });
+      }
+    };
+
+    document.addEventListener('town:wild-encounter', handleWildEncounter);
+    window.addEventListener('town:wild-encounter', handleWildEncounter);
+
+    window.addEventListener('town:trainer-battle', (e: Event) => {
       if (modal.isOpen) return;
-      const store = getStore();
-      if (!store.met || store.balls <= 0) return;
-      const critters = (window as any).__BATTLE_CRITTERS__ || [];
-      const critter = critters[Math.floor(Math.random() * critters.length)];
-      if (critter) startWildBattle(modal, critter);
+      const trainer = (e as CustomEvent<{ trainer?: RouteTrainer }>).detail?.trainer;
+      if (trainer) {
+        void startTrainerBattle(modal, trainer);
+      }
     });
   }
 
-  document.addEventListener('DOMContentLoaded', initCritterBattle);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCritterBattle);
+  } else {
+    initCritterBattle();
+  }
   document.addEventListener('astro:page-load', initCritterBattle);
 </script>

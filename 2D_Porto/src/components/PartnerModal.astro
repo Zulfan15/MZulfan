@@ -19,7 +19,7 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
           <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-emerald-600 text-white">Live 2D</span>
         </h2>
         <p class="font-pixel text-[11px] text-ink/70">
-          Pilih Pokémon pendamping jalanmu dan gunakan jurus ikonik (Signature Moves) mereka kapan pun!
+          Choose your walking companion Pokémon and unleash their Signature Moves anytime!
         </p>
       </div>
     </div>
@@ -27,7 +27,7 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
       type="button"
       id="partner-hub-close"
       class="w-9 h-9 rounded-xl border-2 border-ink bg-white font-pixel text-sm font-bold text-ink hover:bg-red-50 hover:text-red-600 cursor-pointer transition-colors flex items-center justify-center shadow-sm"
-      aria-label="Tutup Menu Partner"
+      aria-label="Close Partner Menu"
     >
       ✕
     </button>
@@ -36,10 +36,10 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
   <!-- Active Partner Summary Banner -->
   <div class="px-5 py-3 border-b-2 border-ink/15 bg-white/70 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
-      <span class="text-xs font-mono font-bold text-ink/60 uppercase tracking-wide">Partner Aktif:</span>
+      <span class="text-xs font-mono font-bold text-ink/60 uppercase tracking-wide">Active Partner:</span>
       <div id="partner-hub-active-pill" class="flex items-center gap-2 px-3 py-1 rounded-full border-2 border-ink bg-amber-100 text-ink font-pixel text-xs font-bold shadow-xs">
         <span id="active-partner-icon">👟</span>
-        <span id="active-partner-name">Solo (Tanpa Partner)</span>
+        <span id="active-partner-name">Solo (No Partner)</span>
       </div>
     </div>
     <div class="flex items-center gap-2">
@@ -47,28 +47,28 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
         type="button"
         id="btn-partner-toggle-ride"
         class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-indigo-700 bg-indigo-500 hover:bg-indigo-400 font-pixel text-xs font-bold text-white shadow-sm cursor-pointer transition-all active:translate-y-0.5"
-        title="Tunggangi / Naik Pokémon Partner (Tekan R)"
+        title="Mount / Ride Pokémon Partner (Press R)"
       >
         <span id="btn-partner-ride-icon">🏇</span>
-        <span id="btn-partner-ride-label">Tunggangi (R)</span>
+        <span id="btn-partner-ride-label">Ride (R)</span>
       </button>
       <button
         type="button"
         id="btn-partner-use-active-skill"
         class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-amber-700 bg-amber-400 hover:bg-amber-300 font-pixel text-xs font-bold text-amber-950 shadow-sm cursor-pointer transition-all active:translate-y-0.5"
-        title="Gunakan jurus partner aktif (Tekan X)"
+        title="Use active partner skill (Press X)"
       >
         <span>⚡</span>
-        <span id="btn-active-skill-label">Gunakan Skill (X)</span>
+        <span id="btn-active-skill-label">Use Skill (X)</span>
       </button>
       <button
         type="button"
         id="btn-partner-dismiss"
         class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-slate-400 bg-white hover:bg-slate-100 font-pixel text-xs text-slate-700 shadow-sm cursor-pointer transition-all"
-        title="Kembali berjalan solo"
+        title="Return to walking solo"
       >
         <span>👟</span>
-        <span>Jalan Solo</span>
+        <span>Walk Solo</span>
       </button>
     </div>
   </div>
@@ -108,7 +108,7 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
               </div>
             </div>
             <span class="partner-card__active-badge hidden font-pixel text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white shadow-xs">
-              ✓ Partner Aktif
+              ✓ Active Partner
             </span>
           </div>
 
@@ -144,7 +144,7 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
             data-target={c.id}
           >
             <span>🤝</span>
-            <span>Ajak Jalan</span>
+            <span>Follow Me</span>
           </button>
         </div>
       </div>
@@ -155,15 +155,15 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
   <div class="px-5 py-3 border-t-2 border-ink/20 bg-slate-50 flex items-center justify-between text-[11px] font-pixel text-ink/60">
     <div class="flex items-center gap-2 flex-wrap">
       <kbd class="font-mono bg-white border border-ink/40 px-1.5 py-0.5 rounded shadow-2xs font-bold">P</kbd>
-      <span>Buka Hub Partner</span>
+      <span>Open Partner Hub</span>
       <span class="mx-1.5">•</span>
       <kbd class="font-mono bg-white border border-ink/40 px-1.5 py-0.5 rounded shadow-2xs font-bold">R</kbd>
-      <span>Tunggangi Pokémon (Poké Ride)</span>
+      <span>Mount Pokémon (Poké Ride)</span>
       <span class="mx-1.5">•</span>
       <kbd class="font-mono bg-white border border-ink/40 px-1.5 py-0.5 rounded shadow-2xs font-bold">X</kbd>
-      <span>Skill Partner</span>
+      <span>Partner Skill</span>
     </div>
-    <span class="hidden sm:inline font-mono">11 Pokémon Tersedia</span>
+    <span class="hidden sm:inline font-mono">Available Pokémon Roster</span>
   </div>
 </dialog>
 
@@ -207,8 +207,8 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
         if (btnToggleRide) btnToggleRide.classList.remove('hidden');
       } else {
         if (activeIcon) activeIcon.textContent = '👟';
-        if (activeName) activeName.textContent = 'Solo (Tanpa Partner)';
-        if (activeSkillLabel) activeSkillLabel.textContent = 'Gunakan Skill (X)';
+        if (activeName) activeName.textContent = 'Solo (No Partner)';
+        if (activeSkillLabel) activeSkillLabel.textContent = 'Use Skill (X)';
         if (useActiveSkillBtn) useActiveSkillBtn.classList.add('hidden');
         if (btnToggleRide) btnToggleRide.classList.add('hidden');
       }
@@ -309,7 +309,7 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
       const detail = (e as CustomEvent).detail;
       const active = detail?.active ?? false;
       if (rideLabel) {
-        rideLabel.textContent = active ? 'Turun (R)' : 'Tunggangi (R)';
+        rideLabel.textContent = active ? 'Dismount (R)' : 'Ride (R)';
       }
       if (rideIcon) {
         rideIcon.textContent = active ? '👟' : '🏇';

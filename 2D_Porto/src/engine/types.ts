@@ -31,6 +31,7 @@ export const Tile = {
   LEDGE: 12,
   SHALLOW_WATER: 13,
   WATERFALL: 14,
+  DIRT_PATH: 15,
 } as const;
 export type TileId = (typeof Tile)[keyof typeof Tile];
 
@@ -70,6 +71,8 @@ export interface CharacterPalette {
   holo?: boolean;
   /** render as Ash Ketchum with Pikachu on shoulder */
   isAsh?: boolean;
+  /** Optional Digimon World DS Character NPC sprite asset ID (e.g. 'npc_char_1'..'npc_char_34') */
+  npcSpriteId?: string;
 }
 
 export interface Npc extends Interactable, Vec {

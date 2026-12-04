@@ -27,18 +27,27 @@ import { sfx } from '../game/sfx';
 import { gameStore } from '../game/store';
 import { getStoredActiveFollower, setStoredActiveFollower } from '../game/storage';
 import { townConfig } from './townConfig';
-import { TownEditor } from './townEditor';
-import { HOME_COLS, HOME_ROWS, HOME_SPAWN, HOME_COLLISION, HOME2F_COLS, HOME2F_ROWS, HOME2F_SPAWN, HOME2F_COLLISION, isHomeWalkable } from './homeScene';
-import { DEV_COLS, DEV_ROWS, DEV_SPAWN, DEV_COLLISION, DEV_PROPS } from './devScene';
-import { LAB_COLS, LAB_ROWS, LAB_SPAWN, LAB_COLLISION, LAB_PROPS } from './labScene';
-import { ARCADE_COLS, ARCADE_ROWS, ARCADE_SPAWN, ARCADE_COLLISION } from './arcadeScene';
-import { RECEPTION_COLS, RECEPTION_ROWS, RECEPTION_SPAWN, RECEPTION_COLLISION, triggerHealAnimation } from './receptionScene';
-import { MART_COLS, MART_ROWS, MART_SPAWN, MART_COLLISION, triggerCashRegisterAnimation } from './martScene';
-import { TOWER_COLS, TOWER_ROWS, TOWER_SPAWN, TOWER_COLLISION, TOWER_PROPS } from './towerScene';
-import { CAFE_COLS, CAFE_ROWS, CAFE_SPAWN, CAFE_COLLISION, triggerCafeBrewAnimation } from './cafeScene';
-import { ARENA_COLS, ARENA_ROWS, ARENA_SPAWN, ARENA_COLLISION, triggerArenaBattleAnimation } from './arenaScene';
-import { GARDEN_COLS, GARDEN_ROWS, GARDEN_SPAWN, GARDEN_COLLISION, triggerGardenHarvestAnimation } from './gardenScene';
-import { NEIGHBOUR_COLS, NEIGHBOUR_ROWS, NEIGHBOUR_SPAWN, NEIGHBOUR_COLLISION, triggerNeighbourAnimation } from './neighbourScene';
+import type { TownEditor } from './townEditor';
+import { HOME_COLS, HOME_ROWS, HOME_SPAWN, HOME_COLLISION, HOME_PROPS, HOME2F_COLS, HOME2F_ROWS, HOME2F_SPAWN, HOME2F_COLLISION, HOME2F_PROPS, isHomeWalkable, triggerHomeAnimation, setHighlightedHomeStation, syncHomeVisualState, type HomeEffectKind } from './homeScene';
+import { DEV_COLS, DEV_ROWS, DEV_SPAWN, DEV_COLLISION, DEV_PROPS, triggerDevDojoAnimation, setHighlightedDevStation, syncDevVisualState, type DevEffectKind } from './devScene';
+import { LAB_COLS, LAB_ROWS, LAB_SPAWN, LAB_COLLISION, LAB_PROPS, PHEROMOSA_TILE, setHighlightedLabStation, syncLabVisualState, triggerLabEffect, type LabEffectKind } from './labScene';
+import { ARCADE_COLS, ARCADE_ROWS, ARCADE_SPAWN, ARCADE_COLLISION, ARCADE_PROPS, triggerArcadeAnimation, setHighlightedArcadeStation, syncArcadeVisualState, type ArcadeEffectKind } from './arcadeScene';
+import { RECEPTION_COLS, RECEPTION_ROWS, RECEPTION_SPAWN, RECEPTION_COLLISION, RECEPTION_PROPS, triggerHealAnimation, setHighlightedReceptionStation } from './receptionScene';
+import { MART_COLS, MART_ROWS, MART_SPAWN, MART_COLLISION, MART_PROPS, triggerCashRegisterAnimation, setHighlightedMartShelf } from './martScene';
+import { TOWER_COLS, TOWER_ROWS, TOWER_SPAWN, TOWER_COLLISION, TOWER_PROPS, isTowerXurkitreeHit, setHighlightedTowerStation, syncTowerVisualState, triggerTowerEffect, type TowerFloorCode, type TowerEffectKind } from './towerScene';
+import {
+  TOWER_LOUNGE_COLS,
+  TOWER_LOUNGE_ROWS,
+  TOWER_LOUNGE_SPAWN,
+  TOWER_LOUNGE_COLLISION,
+  TOWER_LOUNGE_PROPS,
+  isTowerLoungeLatiosHit,
+} from './towerLoungeScene';
+import { CAFE_COLS, CAFE_ROWS, CAFE_SPAWN, CAFE_COLLISION, CAFE_PROPS, triggerCafeBrewAnimation, setHighlightedCafeStation, syncCafeVisualState, type CafeEffectStation } from './cafeScene';
+import { ARENA_COLS, ARENA_ROWS, ARENA_SPAWN, ARENA_COLLISION, ARENA_PROPS, triggerArenaBattleAnimation, setHighlightedArenaStation, syncArenaVisualState, type ArenaEffectKind } from './arenaScene';
+import { GARDEN_COLS, GARDEN_ROWS, GARDEN_SPAWN, GARDEN_COLLISION, GARDEN_PROPS, isGardenNpcHit, triggerGardenHarvestAnimation, setHighlightedGardenStation, triggerBlenderSpinAnimation, syncGardenPlotsVisual, triggerWateringSplash, type LiveGardenPlotVisual } from './gardenScene';
+import { CONTEST_COLS, CONTEST_ROWS, CONTEST_SPAWN, CONTEST_COLLISION, CONTEST_PROPS, isContestNpcHit, triggerContestAppealAnimation, type ContestSpotlightMode } from './contestScene';
+import { NEIGHBOUR_COLS, NEIGHBOUR_ROWS, NEIGHBOUR_SPAWN, NEIGHBOUR_COLLISION, NEIGHBOUR_PROPS, triggerNeighbourAnimation, setHighlightedNeighbourStation, syncNeighbourVisualState, type NeighbourEffectKind } from './neighbourScene';
 import { RESHIRAM_IMAGE_SRC } from './reshiramSprite';
 import { ZEKROM_IMAGE_SRC } from './zekromSprite';
 import { GIRATINA_IMAGE_SRC } from './giratinaSprite';
@@ -73,8 +82,6 @@ import { SALAMENCE_IMAGE_SRC } from './salamenceSprite';
 import { PokemonPMDAnimator } from './pokemonPMDAnimator';
 import { drawCelebiForestAura as drawCelebiForestAuraHelper, drawFollower as drawFollowerHelper, drawGardevoirPsychicAura as drawGardevoirPsychicAuraHelper, drawPokeRide as drawPokeRideHelper, findActiveResonance as findActiveResonanceHelper, renderMoveParticles as renderMoveParticlesHelper, spawnRideMountFX as spawnRideMountFXHelper, spawnRideTrailFX as spawnRideTrailFXHelper, triggerResonanceBurst as triggerResonanceBurstHelper, triggerSignatureMove as triggerSignatureMoveHelper, type ResonanceMatch, type TownPokemonFxHost } from './townPokemonFx';
 import { renderOverworldPokemonNPCs, type TownPokemonOverworldHost } from './townPokemonOverworld';
-import { buildGhostTrainers, findGhostAtTile, renderGhostTrainers, updateGhostTrainers, type GhostTrainerNpc } from './ghostTrainers';
-import type { GuestbookEntry } from '../lib/socialClient';
 import { applyInteriorResizeZoom, renderInteriorScene } from './core/interiorSceneRenderer';
 import { getTileCollisionInfoHelper, handleXrayClickHelper, renderXrayOverlayHelper } from './core/xrayInspector';
 import { getActiveLampsHelper, initParticlesHelper, renderNightBuildingWindowsHelper, renderPortalPulseOverlayHelper, renderWeatherParticlesHelper } from './core/weatherAndNightFx';
@@ -82,11 +89,28 @@ import { walkToObjectHelper } from './core/objectNavigation';
 import { updateDomLabelsHelper } from './core/domLabels';
 import { interactFacingHelper, triggerPendingTargetHelper } from './core/sceneInteractions';
 import {
+  findOffshoreBoatAtTile,
   getFoundHiddenPokeballs,
   HIDDEN_POKEBALL_ITEMS,
   SUMMIT_VISTA_POINT,
 } from './world/townGeography';
 import { renderTownLivingWaterAndWildlife } from './world/townLivingFx';
+import {
+  renderTownPillarOcclusion,
+  renderTownPorticoOverheads,
+} from './world/townMarblePortico';
+import {
+  findPocketLandmarkAtTile,
+  isPlayerAdjacentToPocketLandmark,
+} from './world/townPocketLandmarks';
+import { RpgOverworldController } from './core/rpgOverworldSystems';
+import {
+  NpcWanderController,
+  isWanderingHumanNpc,
+  orientationToDir,
+  type NpcWanderActorInput,
+} from './npcWanderController';
+import { detectRealWorldAtmosphere, ROUTE_TRAINERS, TOWN_CITIZENS } from '../game/pokemonRpgData';
 
 export interface BubbleAction {
   label: string;
@@ -176,9 +200,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   private ctx: CanvasRenderingContext2D;
   map: TownMap;
   callbacks: EngineCallbacks;
-  currentScene: 'town' | 'home' | 'dev' | 'lab' | 'arcade' | 'reception' | 'mart' | 'tower' | 'cafe' | 'arena' | 'garden' | 'neighbour' | 'digimon' | 'kingdom' | 'harbour' | 'sky-castle' | 'dark-castle' | 'dark-cathedral' | 'dark-forge' | 'dark-manor' | 'dark-vault' | KingdomInteriorSceneId | HarbourInteriorSceneId | SkyInteriorSceneId = 'town';
+  currentScene: 'town' | 'home' | 'dev' | 'lab' | 'arcade' | 'reception' | 'mart' | 'tower' | 'cafe' | 'arena' | 'garden' | 'contest' | 'neighbour' | 'digimon' | 'kingdom' | 'harbour' | 'sky-castle' | 'dark-castle' | 'dark-cathedral' | 'dark-forge' | 'dark-manor' | 'dark-vault' | KingdomInteriorSceneId | HarbourInteriorSceneId | SkyInteriorSceneId = 'town';
   homeFloor: '1F' | '2F' = '1F';
-  public activeTowerFloor: '1F' | '2F' | '3F' | '4F' = '1F';
+  towerRoom: 'lobby' | 'lounge' = 'lobby';
+  public activeTowerFloor: TowerFloorCode = '1F';
   devBackgroundCanvas: HTMLCanvasElement | null = null;
   labBackgroundCanvas: HTMLCanvasElement | null = null;
   arcadeBackgroundCanvas: HTMLCanvasElement | null = null;
@@ -219,9 +244,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   receptionBackgroundCanvas: HTMLCanvasElement | null = null;
   martBackgroundCanvas: HTMLCanvasElement | null = null;
   towerBackgroundCanvas: HTMLCanvasElement | null = null;
+  towerLoungeBackgroundCanvas: HTMLCanvasElement | null = null;
   cafeBackgroundCanvas: HTMLCanvasElement | null = null;
   arenaBackgroundCanvas: HTMLCanvasElement | null = null;
   gardenBackgroundCanvas: HTMLCanvasElement | null = null;
+  contestBackgroundCanvas: HTMLCanvasElement | null = null;
   neighbourBackgroundCanvas: HTMLCanvasElement | null = null;
   townBackgroundCanvas: HTMLCanvasElement | null = null;
   private digiBackgroundCanvas: HTMLCanvasElement | null = null;
@@ -230,10 +257,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   private skyCastleBackgroundCanvas: HTMLCanvasElement | null = null;
   private darkCastleBackgroundCanvas: HTMLCanvasElement | null = null;
   digimonPatrol = new DigimonPatrolController();
+  npcWander = new NpcWanderController();
+  rpgOverworld = new RpgOverworldController();
+  private realClockTimer: number | null = null;
   lastDomLabelKey = '';
   public townAtmosphere: TownAtmosphere = 'day';
   public weather: TownWeather = 'petals';
-  editor: TownEditor;
+  editor: TownEditor | null = null;
+  private editorLoadPromise: Promise<TownEditor> | null = null;
 
   // X-Ray Collision Inspector Mode
   private xrayMode: boolean = false;
@@ -256,11 +287,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   private bufferedDir: Dir | null = null;
   private isShiftHeld = false;
   private isBikeActive = false;
-  private isRidingPokemon = false;
+  public isRidingPokemon = false;
   private coffeeBoostTimer = 0;
   private lastResonanceKey = '';
-  ghostTrainers: GhostTrainerNpc[] = [];
-  ghostTrainersEnabled = true;
   private dustPuffs: DustPuff[] = [];
   private flyBurstParticles: FlyParticle[] = [];
   private lastBumpTime = 0;
@@ -332,6 +361,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   zoom = 3;
   defaultZoom = 2;
   private isCustomZoom = false;
+  private isExternalPaused = false;
   private zoomTimeout: number | null = null;
   cameraX = 0;
   cameraY = 0;
@@ -396,6 +426,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.playerDir = spawn.dir;
       this.cameraX = ((is2F ? HOME2F_COLS : HOME_COLS) * TILE_SIZE) / 2;
       this.cameraY = ((is2F ? HOME2F_ROWS : HOME_ROWS) * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('lucario');
     } else if (initialSpawn === 'dev') {
       this.currentScene = 'dev';
       gameStore.addStamp('dev');
@@ -425,6 +456,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.playerDir = RECEPTION_SPAWN.dir;
       this.cameraX = (RECEPTION_COLS * TILE_SIZE) / 2;
       this.cameraY = (RECEPTION_ROWS * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('latias');
     } else if (initialSpawn === 'mart' || initialSpawn === 'shop') {
       this.currentScene = 'mart';
       this.playerPos = { x: MART_SPAWN.x, y: MART_SPAWN.y };
@@ -434,11 +466,18 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.cameraY = (MART_ROWS * TILE_SIZE) / 2;
     } else if (initialSpawn === 'tower' || initialSpawn === 'office') {
       this.currentScene = 'tower';
-      this.playerPos = { x: TOWER_SPAWN.x, y: TOWER_SPAWN.y };
-      this.playerTarget = { x: TOWER_SPAWN.x, y: TOWER_SPAWN.y };
-      this.playerDir = TOWER_SPAWN.dir;
-      this.cameraX = (TOWER_COLS * TILE_SIZE) / 2;
-      this.cameraY = (TOWER_ROWS * TILE_SIZE) / 2;
+      const isLounge =
+        typeof window !== 'undefined' &&
+        (window.location.search.includes('room=lounge') || window.location.hash === '#lounge');
+      this.towerRoom = isLounge ? 'lounge' : 'lobby';
+      const spawn = isLounge ? TOWER_LOUNGE_SPAWN : TOWER_SPAWN;
+      this.playerPos = { x: spawn.x, y: spawn.y };
+      this.playerTarget = { x: spawn.x, y: spawn.y };
+      this.playerDir = spawn.dir;
+      this.cameraX = ((isLounge ? TOWER_LOUNGE_COLS : TOWER_COLS) * TILE_SIZE) / 2;
+      this.cameraY = ((isLounge ? TOWER_LOUNGE_ROWS : TOWER_ROWS) * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('xurkitree');
+      this.pmdAnimator.preloadPokemon('latios');
     } else if (initialSpawn === 'cafe' || initialSpawn === 'bar' || initialSpawn === 'kiosk') {
       this.currentScene = 'cafe';
       this.playerPos = { x: CAFE_SPAWN.x, y: CAFE_SPAWN.y };
@@ -460,6 +499,13 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.playerDir = GARDEN_SPAWN.dir;
       this.cameraX = (GARDEN_COLS * TILE_SIZE) / 2;
       this.cameraY = (GARDEN_ROWS * TILE_SIZE) / 2;
+    } else if (initialSpawn === 'contest' || initialSpawn === 'stage') {
+      this.currentScene = 'contest';
+      this.playerPos = { x: CONTEST_SPAWN.x, y: CONTEST_SPAWN.y };
+      this.playerTarget = { x: CONTEST_SPAWN.x, y: CONTEST_SPAWN.y };
+      this.playerDir = CONTEST_SPAWN.dir;
+      this.cameraX = (CONTEST_COLS * TILE_SIZE) / 2;
+      this.cameraY = (CONTEST_ROWS * TILE_SIZE) / 2;
     } else if (initialSpawn === 'neighbour' || initialSpawn === 'villa') {
       this.currentScene = 'neighbour';
       this.playerPos = { x: NEIGHBOUR_SPAWN.x, y: NEIGHBOUR_SPAWN.y };
@@ -467,6 +513,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.playerDir = NEIGHBOUR_SPAWN.dir;
       this.cameraX = (NEIGHBOUR_COLS * TILE_SIZE) / 2;
       this.cameraY = (NEIGHBOUR_ROWS * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('gardevoir');
     } else if (initialSpawn === 'digimon') {
       this.currentScene = 'digimon';
       let sx = DIGI_SPAWN.x;
@@ -771,7 +818,29 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     }
 
-    this.editor = new TownEditor(this);
+    // TownEditor is lazy-loaded on demand via ensureEditor() to keep initial JS bundle fast
+    if (this.currentScene === 'town') {
+      if (gameStore.getState().autoClock) {
+        this.townAtmosphere = detectRealWorldAtmosphere();
+      }
+      this.rpgOverworld.checkZoneTransition(this, true);
+      if (typeof window !== 'undefined') {
+        this.realClockTimer = window.setInterval(() => {
+          if (this.currentScene === 'town' && gameStore.getState().autoClock) {
+            const realMode = detectRealWorldAtmosphere();
+            if (realMode !== this.townAtmosphere) {
+              this.setAtmosphere(realMode, true);
+            }
+          }
+        }, 60000);
+        this.unbindEvents.push(() => {
+          if (this.realClockTimer !== null) {
+            clearInterval(this.realClockTimer);
+            this.realClockTimer = null;
+          }
+        });
+      }
+    }
     if (typeof Image !== 'undefined') {
       this.tyranitarImg = new Image();
       this.tyranitarImg.src = TYRANITAR_IMAGE_SRC;
@@ -879,7 +948,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.initParticles();
     this.bindControls();
     this.handleResize();
-    if (this.currentScene === 'home') {
+    if (this.currentScene === 'home' || this.currentScene === 'tower') {
       this.updateFloorBadge();
       this.updateRoomGuide();
     }
@@ -986,8 +1055,22 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.wake();
   }
 
-  public getEditor(): TownEditor {
+  public getEditor(): TownEditor | null {
     return this.editor;
+  }
+
+  public ensureEditor(): Promise<TownEditor> {
+    if (this.editor) return Promise.resolve(this.editor);
+    if (!this.editorLoadPromise) {
+      this.editorLoadPromise = import('./townEditor').then(({ TownEditor }) => {
+        if (!this.editor) {
+          this.editor = new TownEditor(this);
+        }
+        this.wake();
+        return this.editor;
+      });
+    }
+    return this.editorLoadPromise;
   }
 
   public worldToScreen(worldX: number, worldY: number): { x: number; y: number } {
@@ -1018,7 +1101,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     const xrayBtn = document.getElementById('btn-toggle-xray');
     if (xrayBtn) xrayBtn.classList.toggle('is-active', this.xrayMode);
     const devMenuBtn = document.getElementById('btn-toggle-dev-menu');
-    if (devMenuBtn) devMenuBtn.classList.toggle('is-active', this.xrayMode || this.editor.isEnabled());
+    if (devMenuBtn) devMenuBtn.classList.toggle('is-active', this.xrayMode || Boolean(this.editor?.isEnabled()));
     const burgerXray = document.getElementById('burger-item-xray');
     if (burgerXray) burgerXray.classList.toggle('is-active', this.xrayMode);
     const xrayBar = document.getElementById('town-xray-bar');
@@ -1030,8 +1113,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
         detail: this.xrayMode
-          ? '🔬 Mode X-Ray Aktif! Klik rintangan atau tembok untuk menghapus / membuka jalan.'
-          : '🔬 Mode X-Ray Nonaktif.',
+          ? '🔬 X-Ray Mode Active! Click obstacles or walls to remove them or open a path.'
+          : '🔬 X-Ray Mode Disabled.',
       })
     );
     this.wake();
@@ -1199,7 +1282,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         if (typeof window !== 'undefined') {
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
-              detail: '🌊 Tidak bisa ganti ke Mach Bike di tengah perairan! Menepi ke daratan terlebih dahulu.',
+              detail: '🌊 Cannot switch to Mach Bike in deep water! Move onto land first.',
             })
           );
         }
@@ -1273,7 +1356,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: '🏠 Tidak bisa menunggangi Pokémon/Digimon di dalam ruangan! Keluar ke peta luar terlebih dahulu.',
+            detail: '🏠 Cannot ride a Pokémon/Digimon indoors! Step outside to the main map first.',
           })
         );
       }
@@ -1285,7 +1368,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: '🐾 Pilih Pokémon partner terlebih dahulu (Tekan P) untuk menunggangi!',
+            detail: '🐾 Pick a Pokémon partner first (Press P) to ride!',
           })
         );
       }
@@ -1300,7 +1383,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         if (typeof window !== 'undefined') {
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
-              detail: '🌊 Tidak bisa turun di tengah perairan/rintangan! Arahkan tunggangan ke tepi daratan dahulu.',
+              detail: '🌊 Cannot dismount over water/obstacles! Guide your mount near solid land first.',
             })
           );
         }
@@ -1336,12 +1419,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       const fid = this.activeFollower.id;
       const toastMsg =
         fid === 'pikachu'
-          ? '⚡ Pikachu melompat ke pundak Red! Mode Sprint Aktif! (Tekan R untuk turun)'
+          ? '⚡ Pikachu hopped onto your shoulder! Sprint Mode active! (Press R to dismount)'
           : rideClass === 'sky'
-            ? `✈️ Sky Soar bersama ${this.activeFollower.name}! Bisa terbang melintasi air & pagar! (R: Turun)`
+            ? `✈️ Sky Soar with ${this.activeFollower.name}! Fly over water & fences! (R: Dismount)`
             : rideClass === 'surf'
-              ? `🌊 Aqua Surf bersama ${this.activeFollower.name}! Bisa berselancar di atas perairan! (R: Turun)`
-              : `⚡ Terra Charge bersama ${this.activeFollower.name}! Kecepatan tinggi aktif! (R: Turun)`;
+              ? `🌊 Aqua Surf with ${this.activeFollower.name}! Surf across open water! (R: Dismount)`
+              : `⚡ Terra Charge with ${this.activeFollower.name}! High-speed dash active! (R: Dismount)`;
 
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
@@ -1363,7 +1446,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: `👟 Turun dari ${this.activeFollower.name}. Partner kembali berjalan mengiringi.`,
+            detail: `👟 Dismounted ${this.activeFollower.name}. Partner is back walking beside you.`,
           })
         );
       }
@@ -1438,7 +1521,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   }
 
   public renderVisitorMinimap(canvas: HTMLCanvasElement): void {
-    this.editor.renderMinimap(canvas);
+    if (this.editor) {
+      this.editor.renderMinimap(canvas);
+      return;
+    }
+    void this.ensureEditor().then((ed) => ed.renderMinimap(canvas));
   }
 
   public getMap(): TownMap {
@@ -1542,9 +1629,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.digimonPatrol.isEnabled() &&
       !this.editor?.isEnabled() &&
       townConfig.getBuildings().some((b) => b.kind === 'digimon' && !b.hidden);
+    const hasWanderingNpcs =
+      this.isWorldScene() &&
+      !this.editor?.isEnabled() &&
+      townConfig.getBuildings().some((b) => isWanderingHumanNpc(b) && b.behavior !== 'stationary');
     if (
       !this.xrayMode &&
       !hasPatrollingDigimon &&
+      !hasWanderingNpcs &&
       this.currentScene !== 'dev' &&
       this.currentScene !== 'lab' &&
       this.currentScene !== 'reception' &&
@@ -1553,6 +1645,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.currentScene !== 'cafe' &&
       this.currentScene !== 'arena' &&
       this.currentScene !== 'garden' &&
+      this.currentScene !== 'contest' &&
       this.currentScene !== 'neighbour' &&
       this.currentScene !== 'town' &&
       this.currentScene !== 'digimon' &&
@@ -1590,8 +1683,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      // Don't intercept when user is typing in forms / modals / inputs
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) {
+      // Don't intercept when user is typing in forms / modals / inputs or paused by battle modal
+      if (
+        this.isExternalPaused ||
+        document.querySelector('dialog[open]') ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)
+      ) {
         return;
       }
 
@@ -1621,17 +1718,42 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         return;
       }
 
+      // Fishing rod cast / reel-in (F — ignore Alt+F which toggles fullscreen)
+      if (e.code === 'KeyF' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        this.rpgOverworld.castOrReelFishingRod(this);
+        return;
+      }
+
+      // Dowsing Machine / Hidden Item Radar (G)
+      if (e.code === 'KeyG') {
+        e.preventDefault();
+        this.rpgOverworld.triggerDowsingRadar(this);
+        return;
+      }
+
       // If town editor is enabled and NOT in playtest mode, editor handles keys
-      if (this.isWorldScene() && this.editor.isEnabled() && !this.editor.isPlaytesting()) {
+      if (this.isWorldScene() && this.editor?.isEnabled() && !this.editor.isPlaytesting()) {
+        return;
+      }
+
+      if (this.rpgOverworld.hasActiveAlert()) {
         return;
       }
 
       const dir = codeToDir[e.code];
       if (dir) {
         e.preventDefault();
+        if (this.rpgOverworld.isFishing()) {
+          this.rpgOverworld.cancelFishing();
+        }
         this.setDirPressed(dir, true);
       } else if (e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault();
+        if (this.rpgOverworld.isFishing()) {
+          this.rpgOverworld.castOrReelFishingRod(this);
+          return;
+        }
         this.interactFacing();
       }
     };
@@ -1647,14 +1769,29 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     };
 
+    const isEditorCanvasInput = () =>
+      Boolean(this.isWorldScene() && this.editor?.isEnabled() && !this.editor.isPlaytesting());
+    const activeEditorPointers = new Map<number, { clientX: number; clientY: number }>();
+    let editorMultiTouchActive = false;
+    let prevPinchDist = 0;
+    let prevPinchMid: { x: number; y: number } | null = null;
+
+    const resetEditorTouchGesture = () => {
+      activeEditorPointers.clear();
+      editorMultiTouchActive = false;
+      prevPinchDist = 0;
+      prevPinchMid = null;
+    };
+
     const onBlur = () => {
       this.heldDirs = [];
       this.bufferedDir = null;
       this.isShiftHeld = false;
+      resetEditorTouchGesture();
     };
 
     const onClick = (e: MouseEvent) => {
-      if (this.isWorldScene() && this.editor.isEnabled()) {
+      if (this.isWorldScene() && this.editor?.isEnabled()) {
         return;
       }
 
@@ -1735,12 +1872,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
             : skyCfg
               ? skyCfg.props
               : this.currentScene === 'dark-cathedral'
-              ? CATHEDRAL_PROPS
-              : this.currentScene === 'dark-forge'
-                ? FORGE_PROPS
-                : this.currentScene === 'dark-manor'
-                  ? MANOR_PROPS
-                  : VAULT_PROPS;
+                ? CATHEDRAL_PROPS
+                : this.currentScene === 'dark-forge'
+                  ? FORGE_PROPS
+                  : this.currentScene === 'dark-manor'
+                    ? MANOR_PROPS
+                    : VAULT_PROPS;
 
         const hitProp = propsList.find(
           (p) => targetTileX >= p.x && targetTileX < p.x + p.w && targetTileY >= p.y && targetTileY < p.y + p.h
@@ -1775,18 +1912,26 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
       // In Tech Tower: clicking on any prop or NPC walks to and interacts with it!
       if (this.currentScene === 'tower') {
-        const isXurkitreeHit = (
-          (targetTileX >= 5 && targetTileX <= 9 && targetTileY >= 3 && targetTileY <= 5) ||
-          Math.hypot(worldX - 120, worldY - 56) <= 24
-        );
-
-        const hitProp = isXurkitreeHit
-          ? TOWER_PROPS.find((p) => p.id === 'xurkitree')
-          : TOWER_PROPS.find(
-            (p) => targetTileX >= p.x && targetTileX < p.x + p.w && targetTileY >= p.y && targetTileY < p.y + p.h
-          );
+        const isLounge = this.towerRoom === 'lounge';
+        const props = isLounge ? TOWER_LOUNGE_PROPS : TOWER_PROPS;
+        const hitProp = isLounge
+          ? isTowerLoungeLatiosHit(targetTileX, targetTileY, worldX, worldY)
+            ? TOWER_LOUNGE_PROPS.find((p) => p.id === 'lounge-latios')
+            : props.find(
+                (p) => targetTileX >= p.x && targetTileX < p.x + p.w && targetTileY >= p.y && targetTileY < p.y + p.h
+              )
+          : isTowerXurkitreeHit(targetTileX, targetTileY, worldX, worldY)
+            ? TOWER_PROPS.find((p) => p.id === 'xurkitree')
+            : props.find(
+                (p) => targetTileX >= p.x && targetTileX < p.x + p.w && targetTileY >= p.y && targetTileY < p.y + p.h
+              );
 
         if (hitProp) {
+          if (hitProp.id === 'lounge' || hitProp.id === 'lounge-exit') {
+            this.walkToObject(hitProp.id);
+            this.wake();
+            return;
+          }
           const isAdjacent = (
             this.playerPos.x >= hitProp.x - 1 &&
             this.playerPos.x <= hitProp.x + hitProp.w &&
@@ -1816,9 +1961,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
       // In Research Lab: clicking on any prop or Pheromosa walks to and interacts with it!
       if (this.currentScene === 'lab') {
+        const pheroCx = PHEROMOSA_TILE.x * TILE_SIZE + TILE_SIZE / 2;
+        const pheroCy = PHEROMOSA_TILE.y * TILE_SIZE;
         const isPheromosaHit =
-          (targetTileX === 9 && targetTileY >= 3 && targetTileY <= 4) ||
-          Math.hypot(worldX - 152, worldY - 64) <= 22;
+          (targetTileX === PHEROMOSA_TILE.x && targetTileY >= PHEROMOSA_TILE.y - 1 && targetTileY <= PHEROMOSA_TILE.y) ||
+          Math.hypot(worldX - pheroCx, worldY - pheroCy) <= 22;
 
         const hitProp = isPheromosaHit
           ? LAB_PROPS.find((p) => p.id === 'pheromosa')
@@ -1827,6 +1974,478 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           );
 
         if (hitProp) {
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+
+      // In Poké Center Reception: clicking on any prop, Nurse Mira, or Chansey walks to and interacts with it!
+      if (this.currentScene === 'reception') {
+        const hitCounterNpcId =
+          targetTileX >= 5 && targetTileX <= 7 && targetTileY >= 3 && targetTileY <= 5
+            ? 'mira'
+            : targetTileX >= 8 && targetTileX <= 9 && targetTileY >= 3 && targetTileY <= 5
+              ? 'chansey'
+              : targetTileX === 12 && targetTileY === 11
+                ? 'latias-medic'
+                : null;
+        const hitProp = hitCounterNpcId
+          ? RECEPTION_PROPS.find((p) => p.id === hitCounterNpcId)
+          : RECEPTION_PROPS.find(
+            (p) =>
+              targetTileX >= p.x &&
+              targetTileX < p.x + p.w &&
+              targetTileY >= p.y &&
+              targetTileY < p.y + p.h
+          );
+
+        if (hitProp) {
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+          const isAtFrontCounter =
+            (hitProp.id === 'mira' || hitProp.id === 'chansey') &&
+            this.playerPos.y === 6 &&
+            this.playerPos.x >= 5 &&
+            this.playerPos.x <= 9;
+
+          if (isAdjacent || isAtFrontCounter) {
+            if (isAtFrontCounter) this.playerDir = 'up';
+            else if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+
+      // In Poké Mart: clicking any shelf, counter, Clerk Kevin, Meowth, or display walks to & interacts with it!
+      if (this.currentScene === 'mart') {
+        const hitCounterNpcId =
+          targetTileX >= 5 && targetTileX <= 7 && targetTileY >= 3 && targetTileY <= 5
+            ? 'clerk'
+            : targetTileX >= 8 && targetTileX <= 9 && targetTileY >= 3 && targetTileY <= 5
+              ? 'meowth'
+              : null;
+        const hitProp = hitCounterNpcId
+          ? MART_PROPS.find((p) => p.id === hitCounterNpcId)
+          : MART_PROPS.find(
+            (p) =>
+              targetTileX >= p.x &&
+              targetTileX < p.x + p.w &&
+              targetTileY >= p.y &&
+              targetTileY < p.y + p.h
+          );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, MART_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+          const isAtFrontCounter =
+            (hitProp.id === 'clerk' || hitProp.id === 'meowth' || hitProp.id === 'mart-marquee') &&
+            this.playerPos.y === 6 &&
+            this.playerPos.x >= 5 &&
+            this.playerPos.x <= 9;
+
+          if (isAdjacent || isAtFrontCounter) {
+            if (isAtFrontCounter) this.playerDir = 'up';
+            else if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+
+      // In Poké-Café & Bar: clicking any prop, Barista Rio, or Alcremie walks to & interacts with it!
+      if (this.currentScene === 'cafe') {
+        const hitCounterNpcId =
+          targetTileX >= 5 && targetTileX <= 7 && targetTileY >= 3 && targetTileY <= 5
+            ? 'barista'
+            : targetTileX >= 8 && targetTileX <= 9 && targetTileY >= 3 && targetTileY <= 5
+              ? 'alcremie'
+              : null;
+        const hitProp = hitCounterNpcId
+          ? CAFE_PROPS.find((p) => p.id === hitCounterNpcId)
+          : CAFE_PROPS.find(
+            (p) =>
+              targetTileX >= p.x &&
+              targetTileX < p.x + p.w &&
+              targetTileY >= p.y &&
+              targetTileY < p.y + p.h
+          );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, CAFE_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+          const isAtFrontCounter =
+            (hitProp.id === 'barista' || hitProp.id === 'alcremie' || hitProp.id === 'cafe-marquee') &&
+            this.playerPos.y === 6 &&
+            this.playerPos.x >= 5 &&
+            this.playerPos.x <= 9;
+
+          if (isAdjacent || isAtFrontCounter) {
+            if (isAtFrontCounter) this.playerDir = 'up';
+            else if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+
+      // In Battle Colosseum (/arena): clicking any NPC, Tribune, Armory, Tower Gate, Victors, or Runes walks to & interacts with it!
+      if (this.currentScene === 'arena') {
+        const hitDaisMewtwo =
+          targetTileX >= 6 && targetTileX <= 8 && targetTileY >= 1 && targetTileY <= 2 ? 'mewtwo-boss' : null;
+        const hitProp = hitDaisMewtwo
+          ? ARENA_PROPS.find((p) => p.id === hitDaisMewtwo)
+          : ARENA_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, ARENA_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+
+      // In Neon Game Corner (/arcade): clicking Deoxys, Voltorb Flip, Prize Kiosk, Claw Machine, Vending, Scoreboard, or Retro Cabinets walks to & interacts!
+      if (this.currentScene === 'arcade') {
+        const hitDeoxysTop =
+          targetTileX >= 8 && targetTileX <= 10 && targetTileY >= 3 && targetTileY <= 6 ? 'robot' : null;
+        const hitProp = hitDeoxysTop
+          ? ARCADE_PROPS.find((p) => p.id === hitDeoxysTop)
+          : ARCADE_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(9, ARCADE_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+
+      // In Neighbour's Day Care Cottage (/neighbour): clicking Rival Maya, Eevee, Gardevoir, Egg Pods, Link-Trade, Hearth Tea, Sparring TV, or Rater Shelf walks to & interacts!
+      if (this.currentScene === 'neighbour') {
+        const hitNpcHead =
+          targetTileX === 5 && targetTileY === 2
+            ? 'neighbour-maya'
+            : targetTileX === 9 && targetTileY === 5
+              ? 'daycare-gardevoir'
+              : null;
+        const hitProp = hitNpcHead
+          ? NEIGHBOUR_PROPS.find((p) => p.id === hitNpcHead)
+          : NEIGHBOUR_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, NEIGHBOUR_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+
+      // In Home & Studio (/about, 1F Crate & Closet + 2F Zulfan's Place): clicking any prop, stairs, or exit walks to & interacts!
+      if (this.currentScene === 'home') {
+        const is2F = this.homeFloor === '2F';
+        const props = is2F ? HOME2F_PROPS : HOME_PROPS;
+        const hitProp =
+          (!is2F && targetTileX >= 12 && targetTileX <= 13 && targetTileY <= 2
+            ? HOME_PROPS.find((p) => p.id === 'stairs-up')
+            : is2F && targetTileX >= 12 && targetTileX <= 13 && targetTileY <= 2
+              ? HOME2F_PROPS.find((p) => p.id === 'home2f-stairs-down')
+              : props.find(
+                  (p) =>
+                    targetTileX >= p.x &&
+                    targetTileX < p.x + p.w &&
+                    targetTileY >= p.y &&
+                    targetTileY < p.y + p.h
+                ));
+
+        if (hitProp) {
+          if (hitProp.id === 'stairs-up') {
+            sfx.door();
+            this.switchHomeFloor('2F');
+            return;
+          }
+          if (hitProp.id === 'home2f-stairs-down') {
+            sfx.door();
+            this.switchHomeFloor('1F');
+            return;
+          }
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, HOME_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+
+      // In Berry Garden Conservatory: clicking any berry bed, Gardevoir, Celebi, well, or blender walks to & interacts with it!
+      if (this.currentScene === 'garden') {
+        const npcId = isGardenNpcHit(targetTileX, targetTileY, worldX, worldY);
+        const hitProp = npcId
+          ? GARDEN_PROPS.find((p) => p.id === npcId)
+          : GARDEN_PROPS.find(
+            (p) =>
+              targetTileX >= p.x &&
+              targetTileX < p.x + p.w &&
+              targetTileY >= p.y &&
+              targetTileY < p.y + p.h
+          );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, GARDEN_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+
+      // In Grand Contest Hall: clicking stage podium, Latios, Latias, Judge Desk, Lighting Rig, Ribbon Case, or Audio Booth walks & interacts!
+      if (this.currentScene === 'contest') {
+        const npcId = isContestNpcHit(targetTileX, targetTileY, worldX, worldY);
+        const hitProp = npcId
+          ? CONTEST_PROPS.find((p) => p.id === npcId)
+          : CONTEST_PROPS.find(
+            (p) =>
+              targetTileX >= p.x &&
+              targetTileX < p.x + p.w &&
+              targetTileY >= p.y &&
+              targetTileY < p.y + p.h
+          );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, CONTEST_ROWS - 1);
+            this.wake();
+            return;
+          }
+
           const isAdjacent =
             this.playerPos.x >= hitProp.x - 1 &&
             this.playerPos.x <= hitProp.x + hitProp.w &&
@@ -1945,24 +2564,139 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         }
       }
 
-      // Check Ghost Trainers patrolling Town Square plaza
-      if (this.currentScene === 'town' && this.ghostTrainersEnabled && this.ghostTrainers.length > 0) {
-        const hitGhost = findGhostAtTile(this.ghostTrainers, targetTileX, targetTileY);
-        if (hitGhost) {
-          this.showGhostTrainerBubble(hitGhost);
-          this.wake();
-          return;
-        }
-      }
-
       // Check Hidden PokéBalls & Highland Summit Vista Point on click in Town Overworld
       if (this.currentScene === 'town') {
+        if (this.rpgOverworld.isFishing()) {
+          this.rpgOverworld.castOrReelFishingRod(this);
+          return;
+        }
+
+        const hitRouteTrainer = this.rpgOverworld.findRouteTrainerAt(targetTileX, targetTileY, this);
+        if (hitRouteTrainer) {
+          const trPose = this.rpgOverworld.getTrainerPose(this, hitRouteTrainer);
+          this.npcWander.faceToward(
+            `route_trainer:${hitRouteTrainer.id}`,
+            this.playerPos.x,
+            this.playerPos.y,
+            4.5
+          );
+          const isAdjTr =
+            Math.abs(this.playerPos.x - trPose.tileX) + Math.abs(this.playerPos.y - trPose.tileY) <= 1;
+          if (isAdjTr) {
+            this.rpgOverworld.interactRouteTrainer(this, hitRouteTrainer);
+            return;
+          }
+          const spots = [
+            { x: trPose.tileX, y: trPose.tileY + 1 },
+            { x: trPose.tileX, y: trPose.tileY - 1 },
+            { x: trPose.tileX - 1, y: trPose.tileY },
+            { x: trPose.tileX + 1, y: trPose.tileY },
+          ].filter((p) => this.canWalk(p.x, p.y));
+          if (spots.length > 0) {
+            this.pendingTarget = `route_trainer:${hitRouteTrainer.id}`;
+            this.walkTo(spots[0].x, spots[0].y);
+            return;
+          }
+        }
+
+        const hitCitizen = this.rpgOverworld.findTownCitizenAt(targetTileX, targetTileY, this);
+        if (hitCitizen) {
+          const cPose = this.rpgOverworld.getCitizenPose(this, hitCitizen);
+          this.npcWander.faceToward(
+            `town_citizen:${hitCitizen.id}`,
+            this.playerPos.x,
+            this.playerPos.y,
+            4.5
+          );
+          const isAdjC =
+            Math.abs(this.playerPos.x - cPose.tileX) + Math.abs(this.playerPos.y - cPose.tileY) <= 1;
+          if (isAdjC) {
+            this.rpgOverworld.interactTownCitizen(this, hitCitizen);
+            return;
+          }
+          const spots = [
+            { x: cPose.tileX, y: cPose.tileY + 1 },
+            { x: cPose.tileX, y: cPose.tileY - 1 },
+            { x: cPose.tileX - 1, y: cPose.tileY },
+            { x: cPose.tileX + 1, y: cPose.tileY },
+          ].filter((p) => this.canWalk(p.x, p.y));
+          if (spots.length > 0) {
+            this.pendingTarget = `town_citizen:${hitCitizen.id}`;
+            this.walkTo(spots[0].x, spots[0].y);
+            return;
+          }
+        }
+
+        if (this.rpgOverworld.isRoamingCelebiAt(targetTileX, targetTileY)) {
+          const spot = this.rpgOverworld.getRoamingSpot();
+          if (Math.hypot(this.playerPos.x - spot.x, this.playerPos.y - spot.y) <= 1.8) {
+            this.rpgOverworld.interactRoamingCelebi(this);
+            return;
+          }
+          this.pendingTarget = 'roaming-celebi';
+          this.walkTo(spot.x, spot.y);
+          return;
+        }
+
         const foundSet = getFoundHiddenPokeballs();
         const hitLoot = HIDDEN_POKEBALL_ITEMS.find(
           (item) => !foundSet.has(item.id) && item.x === targetTileX && item.y === targetTileY
         );
         const isVistaClick =
           targetTileX === SUMMIT_VISTA_POINT.x && targetTileY === SUMMIT_VISTA_POINT.y;
+
+        // Direct click support on Starlight Ember-Crystal Glade (10, 95), Forge Shrine, Anvil & Onsen Footbath!
+        const isEmberMedallionClick = targetTileX === 10 && targetTileY === 95;
+        const isEmberForgeClick =
+          (targetTileX >= 9 && targetTileX <= 11 && targetTileY >= 92 && targetTileY <= 93) ||
+          (targetTileX >= 13 && targetTileX <= 14 && targetTileY === 93);
+        const isEmberOnsenClick =
+          (targetTileX >= 6 && targetTileX <= 7 && targetTileY === 96) ||
+          (targetTileX >= 5 && targetTileX <= 7 && targetTileY >= 90 && targetTileY <= 94);
+
+        if (isEmberMedallionClick || isEmberForgeClick || isEmberOnsenClick) {
+          const dest = isEmberOnsenClick
+            ? { x: 6, y: 95, id: 'ember-onsen' }
+            : isEmberForgeClick && targetTileX >= 13
+              ? { x: 13, y: 94, id: 'ember-glade' }
+              : isEmberForgeClick
+                ? { x: 10, y: 94, id: 'ember-glade' }
+                : { x: 10, y: 95, id: 'ember-glade' };
+          if (this.playerPos.x === dest.x && this.playerPos.y === dest.y) {
+            this.playerDir = isEmberOnsenClick ? 'down' : 'up';
+            this.interactFacing(dest.id);
+            this.wake();
+            return;
+          }
+          this.pendingTarget = dest.id;
+          this.walkTo(dest.x, dest.y);
+          this.wake();
+          return;
+        }
+
+        // Direct click support for the Pocket & Southeast Landmarks (never intercept Hidden Poké Balls!)
+        const hitPocket = !hitLoot ? findPocketLandmarkAtTile(targetTileX, targetTileY) : undefined;
+        if (hitPocket) {
+          if (isPlayerAdjacentToPocketLandmark(this.playerPos.x, this.playerPos.y, hitPocket)) {
+            const centerX = hitPocket.x + (hitPocket.w - 1) / 2;
+            const centerY = hitPocket.y + (hitPocket.h - 1) / 2;
+            const dx = centerX - this.playerPos.x;
+            const dy = centerY - this.playerPos.y;
+            if (Math.abs(dx) > Math.abs(dy)) {
+              this.playerDir = dx >= 0 ? 'right' : 'left';
+            } else {
+              this.playerDir = dy >= 0 ? 'down' : 'up';
+            }
+            this.interactFacing(hitPocket.id);
+            this.wake();
+            return;
+          }
+          this.pendingTarget = hitPocket.id;
+          this.walkTo(hitPocket.walkToX, hitPocket.walkToY);
+          this.wake();
+          return;
+        }
+
         const specialTarget = hitLoot
           ? { id: hitLoot.id, x: hitLoot.x, y: hitLoot.y }
           : isVistaClick
@@ -1971,7 +2705,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         if (specialTarget) {
           const isAdj =
             Math.abs(this.playerPos.x - specialTarget.x) +
-              Math.abs(this.playerPos.y - specialTarget.y) <=
+            Math.abs(this.playerPos.y - specialTarget.y) <=
             1;
           if (isAdj) {
             if (this.playerPos.x < specialTarget.x) this.playerDir = 'right';
@@ -2019,7 +2753,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           const anchor =
             b.kind === 'digimon'
               ? this.digimonPatrol.getInteractAnchor(b)
-              : { x: b.x, y: b.y, w: b.w, h: b.h };
+              : isWanderingHumanNpc(b)
+                ? this.npcWander.getInteractAnchor(b)
+                : { x: b.x, y: b.y, w: b.w, h: b.h };
           return (
             targetTileX >= anchor.x &&
             targetTileX < anchor.x + anchor.w &&
@@ -2033,7 +2769,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const anchor =
           cfg?.kind === 'digimon'
             ? this.digimonPatrol.getInteractAnchor(cfg)
-            : null;
+            : cfg && isWanderingHumanNpc(cfg)
+              ? this.npcWander.getInteractAnchor(cfg)
+              : null;
+        if (cfg && isWanderingHumanNpc(cfg)) {
+          this.npcWander.faceToward(cfg.id, this.playerPos.x, this.playerPos.y, 4.5);
+        }
         const defaultNpcSize = [
           'lugia', 'charizard', 'dialga', 'palkia', 'giratina', 'rayquaza', 'arceus', 'tyranitar',
           'garchomp', 'urshifu', 'groudon', 'kyogre', 'reshiram', 'zekrom', 'samurott',
@@ -2089,6 +2830,23 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         }
       }
 
+      // Clicking the Contest Stage canopy/podium upper deck on Town Square walks right up & opens the Contest Hall prompt
+      if (this.currentScene === 'town') {
+        const cCfg = townConfig.getBuilding('contest');
+        if (
+          cCfg &&
+          !cCfg.hidden &&
+          targetTileX >= cCfg.x &&
+          targetTileX < cCfg.x + cCfg.w &&
+          targetTileY >= cCfg.y &&
+          targetTileY <= cCfg.y + 3
+        ) {
+          this.walkToObject('contest');
+          this.wake();
+          return;
+        }
+      }
+
       // Click on active follower to mount, or click on player to dismount Poké Ride (outdoors only)
       if (this.isWorldScene()) {
         if (this.isRidingPokemon) {
@@ -2125,18 +2883,107 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.walkTo(targetTileX, targetTileY);
     };
 
-    const onMouseDown = (e: MouseEvent) => {
-      if (this.isWorldScene() && this.editor.isEnabled()) {
-        this.editor.handleMouseDown(e);
+    const getTwoPointers = () => {
+      const iter = activeEditorPointers.values();
+      const p1 = iter.next().value;
+      const p2 = iter.next().value;
+      return p1 && p2 ? ([p1, p2] as const) : null;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (!isEditorCanvasInput()) return;
+      activeEditorPointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+      try {
+        this.canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Synthetic or unsupported pointer capture
+      }
+
+      if (activeEditorPointers.size === 1) {
+        editorMultiTouchActive = false;
+        prevPinchDist = 0;
+        prevPinchMid = null;
+        this.editor?.handlePointerDown(e);
         this.wake();
+      } else {
+        if (!editorMultiTouchActive) {
+          editorMultiTouchActive = true;
+          this.editor?.abortActivePointerGesture();
+        }
+        const pair = getTwoPointers();
+        if (pair) {
+          const [p1, p2] = pair;
+          prevPinchMid = {
+            x: (p1.clientX + p2.clientX) / 2,
+            y: (p1.clientY + p2.clientY) / 2,
+          };
+          prevPinchDist = Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY);
+        }
       }
     };
 
-    const onMouseMove = (e: MouseEvent) => {
-      if (this.isWorldScene() && this.editor.isEnabled()) {
-        this.editor.handleMouseMove(e);
-        this.wake();
-      } else if (this.xrayMode) {
+    const onPointerMove = (e: PointerEvent) => {
+      if (isEditorCanvasInput()) {
+        if (activeEditorPointers.has(e.pointerId)) {
+          activeEditorPointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+        }
+
+        if (editorMultiTouchActive && activeEditorPointers.size >= 2) {
+          const pair = getTwoPointers();
+          if (pair) {
+            const [p1, p2] = pair;
+            const midX = (p1.clientX + p2.clientX) / 2;
+            const midY = (p1.clientY + p2.clientY) / 2;
+            const dist = Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY);
+
+            if (prevPinchMid && prevPinchDist > 8 && dist > 8) {
+              const rect = this.canvas.getBoundingClientRect();
+              if (rect.width > 0 && rect.height > 0) {
+                const scaleX = this.canvas.width / rect.width;
+                const scaleY = this.canvas.height / rect.height;
+                const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+                const minZoom = (this.map.w >= 100 ? 0.35 : 0.65) * dpr;
+                const maxZoom = 4.8 * dpr;
+                const newZoom = Math.max(
+                  minZoom,
+                  Math.min(maxZoom, this.zoom * (dist / prevPinchDist))
+                );
+
+                const prevCanvasX = (prevPinchMid.x - rect.left) * scaleX;
+                const prevCanvasY = (prevPinchMid.y - rect.top) * scaleY;
+                const nextCanvasX = (midX - rect.left) * scaleX;
+                const nextCanvasY = (midY - rect.top) * scaleY;
+
+                const worldX = (prevCanvasX - this.canvas.width / 2) / this.zoom + this.cameraX;
+                const worldY = (prevCanvasY - this.canvas.height / 2) / this.zoom + this.cameraY;
+
+                this.cameraX = worldX - (nextCanvasX - this.canvas.width / 2) / newZoom;
+                this.cameraY = worldY - (nextCanvasY - this.canvas.height / 2) / newZoom;
+
+                if (Math.abs(newZoom - this.zoom) > 0.0001) {
+                  this.isCustomZoom = true;
+                  this.zoom = newZoom;
+                  this.showZoomIndicator();
+                }
+                this.updateDomLabels();
+                this.wake();
+              }
+            }
+
+            prevPinchMid = { x: midX, y: midY };
+            prevPinchDist = dist;
+          }
+          return;
+        }
+
+        if (!editorMultiTouchActive) {
+          this.editor?.handlePointerMove(e);
+          this.wake();
+        }
+        return;
+      }
+
+      if (this.xrayMode) {
         const rect = this.canvas.getBoundingClientRect();
         const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
         const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
@@ -2175,13 +3022,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const tx = Math.floor(worldX / TILE_SIZE);
         const ty = Math.floor(worldY / TILE_SIZE);
 
-        const isXurkitreeHover = (
-          (tx >= 5 && tx <= 9 && ty >= 3 && ty <= 5) ||
-          Math.hypot(worldX - 120, worldY - 56) <= 24
-        );
-        const hitProp = isXurkitreeHover || TOWER_PROPS.some(
-          (p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h
-        );
+        const hitProp =
+          this.towerRoom === 'lounge'
+            ? isTowerLoungeLatiosHit(tx, ty, worldX, worldY) ||
+              TOWER_LOUNGE_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h)
+            : isTowerXurkitreeHit(tx, ty, worldX, worldY) ||
+              TOWER_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
         this.canvas.style.cursor = hitProp ? 'pointer' : '';
       } else if (this.currentScene === 'lab') {
         const rect = this.canvas.getBoundingClientRect();
@@ -2192,13 +3038,163 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const tx = Math.floor(worldX / TILE_SIZE);
         const ty = Math.floor(worldY / TILE_SIZE);
 
+        const pheroCx = PHEROMOSA_TILE.x * TILE_SIZE + TILE_SIZE / 2;
+        const pheroCy = PHEROMOSA_TILE.y * TILE_SIZE;
         const isPheromosaHover =
-          (tx === 9 && ty >= 3 && ty <= 4) ||
-          Math.hypot(worldX - 152, worldY - 64) <= 22;
+          (tx === PHEROMOSA_TILE.x && ty >= PHEROMOSA_TILE.y - 1 && ty <= PHEROMOSA_TILE.y) ||
+          Math.hypot(worldX - pheroCx, worldY - pheroCy) <= 22;
         const hitProp = isPheromosaHover || LAB_PROPS.some(
           (p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h
         );
         this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'reception') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isDeskHit = (tx >= 5 && tx <= 9 && ty >= 3 && ty <= 5) || (tx === 12 && ty === 11);
+        const hitProp =
+          isDeskHit ||
+          RECEPTION_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'mart') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isCounterHit = tx >= 5 && tx <= 9 && ty >= 3 && ty <= 5;
+        const hitProp =
+          isCounterHit ||
+          MART_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'cafe') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isCounterHit = tx >= 5 && tx <= 9 && ty >= 3 && ty <= 5;
+        const hitProp =
+          isCounterHit ||
+          CAFE_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'arena') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isDaisHit = tx >= 6 && tx <= 8 && ty >= 1 && ty <= 2;
+        const hitProp =
+          isDaisHit ||
+          ARENA_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'arcade') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isDeoxysHit = tx >= 8 && tx <= 10 && ty >= 3 && ty <= 6;
+        const hitProp =
+          isDeoxysHit ||
+          ARCADE_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'neighbour') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isNpcHead = (tx === 5 && ty === 2) || (tx === 9 && ty === 5);
+        const hitProp =
+          isNpcHead ||
+          NEIGHBOUR_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'home') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const props = this.homeFloor === '2F' ? HOME2F_PROPS : HOME_PROPS;
+        const isStairs = tx >= 12 && tx <= 13 && ty <= 2;
+        const hitProp =
+          isStairs ||
+          props.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'garden') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const hitProp =
+          Boolean(isGardenNpcHit(tx, ty, worldX, worldY)) ||
+          GARDEN_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'contest') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const hitProp =
+          Boolean(isContestNpcHit(tx, ty, worldX, worldY)) ||
+          CONTEST_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'town') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const hitInteractive =
+          Boolean(findPocketLandmarkAtTile(tx, ty)) ||
+          Boolean(this.rpgOverworld.findRouteTrainerAt(tx, ty, this)) ||
+          Boolean(this.rpgOverworld.findTownCitizenAt(tx, ty, this)) ||
+          townConfig.getBuildings().some((b) => {
+            if (!isWanderingHumanNpc(b)) return false;
+            const a = this.npcWander.getInteractAnchor(b);
+            return tx >= a.x && tx < a.x + a.w && ty >= a.y && ty < a.y + a.h;
+          }) ||
+          (tx === SUMMIT_VISTA_POINT.x && ty === SUMMIT_VISTA_POINT.y) ||
+          HIDDEN_POKEBALL_ITEMS.some(
+            (item) => item.x === tx && item.y === ty && !getFoundHiddenPokeballs().has(item.id)
+          );
+        this.canvas.style.cursor = hitInteractive ? 'pointer' : '';
       }
     };
 
@@ -2212,11 +3208,44 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     };
 
-    const onMouseUp = () => {
-      if (this.isWorldScene() && this.editor.isEnabled()) {
-        this.editor.handleMouseUp();
+    const finishEditorPointer = (e: PointerEvent, isCancel: boolean) => {
+      const hadPointer = activeEditorPointers.has(e.pointerId);
+      activeEditorPointers.delete(e.pointerId);
+      try {
+        if (this.canvas.hasPointerCapture(e.pointerId)) {
+          this.canvas.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore capture release errors
+      }
+
+      if (editorMultiTouchActive) {
+        if (activeEditorPointers.size < 2) {
+          prevPinchDist = 0;
+          prevPinchMid = null;
+        }
+        if (activeEditorPointers.size === 0) {
+          editorMultiTouchActive = false;
+        }
+        return;
+      }
+
+      if (hadPointer && isEditorCanvasInput()) {
+        if (isCancel) {
+          this.editor?.abortActivePointerGesture();
+        } else {
+          this.editor?.handlePointerUp(e);
+        }
         this.wake();
       }
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      finishEditorPointer(e, false);
+    };
+
+    const onPointerCancel = (e: PointerEvent) => {
+      finishEditorPointer(e, true);
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -2232,7 +3261,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
       if (Math.abs(newZoom - this.zoom) > 0.0001) {
         // Zoom centered around mouse pointer if in editor mode
-        if (this.isWorldScene() && this.editor.isEnabled() && !this.editor.isPlaytesting()) {
+        if (this.isWorldScene() && this.editor?.isEnabled() && !this.editor.isPlaytesting()) {
           const rect = this.canvas.getBoundingClientRect();
           const mouseCanvasX = (e.clientX - rect.left) * dpr;
           const mouseCanvasY = (e.clientY - rect.top) * dpr;
@@ -2254,6 +3283,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     let touchStartZoom = this.zoom;
 
     const onTouchStart = (e: TouchEvent) => {
+      if (isEditorCanvasInput()) return;
       if (e.touches.length === 2) {
         touchStartDist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
@@ -2264,6 +3294,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
 
     const onTouchMove = (e: TouchEvent) => {
+      if (isEditorCanvasInput()) return;
       if (e.touches.length === 2 && touchStartDist > 0) {
         e.preventDefault();
         const dist = Math.hypot(
@@ -2286,13 +3317,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
 
     const onTouchEnd = (e: TouchEvent) => {
+      if (isEditorCanvasInput()) return;
       if (e.touches.length < 2) {
         touchStartDist = 0;
       }
     };
 
     const onContextMenu = (e: MouseEvent) => {
-      if (this.isWorldScene() && this.editor.isEnabled()) {
+      if (this.isWorldScene() && this.editor?.isEnabled()) {
         e.preventDefault();
       }
     };
@@ -2301,9 +3333,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
     this.canvas.addEventListener('click', onClick);
-    this.canvas.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
+    this.canvas.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
     this.canvas.addEventListener('wheel', onWheel, { passive: false });
     this.canvas.addEventListener('touchstart', onTouchStart, { passive: true });
     this.canvas.addEventListener('touchmove', onTouchMove, { passive: false });
@@ -2348,18 +3381,41 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
 
     const onLocate = (e: Event) => {
-      const custom = e as CustomEvent<{ propId: string; targetId?: string }>;
-      const id = custom.detail?.propId || custom.detail?.targetId;
+      const custom = e as CustomEvent<{
+        propId?: string;
+        targetId?: string;
+        target?: string;
+        id?: string;
+      }>;
+      const id =
+        custom.detail?.propId ||
+        custom.detail?.targetId ||
+        custom.detail?.id ||
+        custom.detail?.target;
       if (id) {
         this.walkToObject(id);
       }
+    };
+
+    const onPause = () => {
+      this.isExternalPaused = true;
+      this.heldDirs = [];
+      this.bufferedDir = null;
+      this.isShiftHeld = false;
+    };
+    const onResume = () => {
+      this.isExternalPaused = false;
+    };
+    const onFocusCanvas = () => {
+      this.isExternalPaused = false;
+      this.canvas.focus({ preventScroll: true });
     };
 
     const onCoffeeBoost = () => {
       this.activateCoffeeBoost();
     };
     const onTowerFloor = (e: Event) => {
-      const custom = e as CustomEvent<{ floor: '1F' | '2F' | '3F' | '4F' }>;
+      const custom = e as CustomEvent<{ floor: TowerFloorCode }>;
       if (custom.detail?.floor) {
         this.setTowerFloor(custom.detail.floor, false);
       }
@@ -2368,6 +3424,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.addEventListener('town:set-follower', onSetFollower);
     window.addEventListener('town:trigger-move', onTriggerMove);
     window.addEventListener('town:locate', onLocate);
+    window.addEventListener('town:walk-to', onLocate);
+    document.addEventListener('town:quick-visit', onLocate);
+    document.addEventListener('town:pause', onPause);
+    document.addEventListener('town:resume', onResume);
+    document.addEventListener('town:focus', onFocusCanvas);
     window.addEventListener('town:coffee-boost', onCoffeeBoost);
     window.addEventListener('town:tower-floor', onTowerFloor);
 
@@ -2399,11 +3460,20 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.addEventListener('digimon:set-companion', onSetDigiCompanion);
     window.addEventListener('digimon:toggle-patrol', onToggleDigiPatrol);
 
-    const onReceptionHeal = () => {
-      triggerHealAnimation();
+    const onReceptionHeal = (e: Event) => {
+      const ce = e as CustomEvent<{ partyCount?: number; text?: string }>;
+      const count = ce.detail?.partyCount ?? Math.max(1, gameStore.getState().party.length);
+      triggerHealAnimation(count, ce.detail?.text);
       this.wake();
     };
     window.addEventListener('town:reception-heal-anim', onReceptionHeal);
+
+    const onReceptionHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedReceptionStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('reception:highlight-station', onReceptionHighlightStation);
 
     const onLuckyEgg = () => {
       this.activateCoffeeBoost(25);
@@ -2413,24 +3483,193 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
     const onMartCashAnim = (e: Event) => {
       const ce = e as CustomEvent<{ text?: string }>;
-      triggerCashRegisterAnimation(ce.detail?.text || 'CHA-CHING! +1 BRIEF');
+      triggerCashRegisterAnimation(ce.detail?.text || 'CHA-CHING!');
       this.wake();
     };
     window.addEventListener('town:mart-cash-anim', onMartCashAnim);
 
+    const onMartHighlightShelf = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedMartShelf(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('mart:highlight-shelf', onMartHighlightShelf);
+
+    const onLabHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedLabStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('lab:highlight-station', onLabHighlightStation);
+
+    const onLabTriggerEffect = (e: Event) => {
+      const ce = e as CustomEvent<{ kind?: LabEffectKind; text?: string; color?: string }>;
+      triggerLabEffect(ce.detail?.kind || 'fossil', ce.detail?.text, ce.detail?.color);
+      this.wake();
+    };
+    window.addEventListener('lab:trigger-effect', onLabTriggerEffect);
+
+    const onLabSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{ starterId?: string | null; hasShinyCharm?: boolean; fossilsRevived?: number }>;
+      syncLabVisualState(ce.detail || {});
+      this.wake();
+    };
+    window.addEventListener('lab:sync-visual', onLabSyncVisual);
+    const initLabGs = gameStore.getState();
+    syncLabVisualState({
+      starterId: initLabGs.starterId,
+      hasShinyCharm: initLabGs.keyItems.includes('shiny_charm'),
+      fossilsRevived: initLabGs.fossilsRevived || 0,
+    });
+
+    const onTowerHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedTowerStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('tower:highlight-station', onTowerHighlightStation);
+
+    const onTowerTriggerEffect = (e: Event) => {
+      const ce = e as CustomEvent<{ kind?: TowerEffectKind; text?: string; color?: string }>;
+      triggerTowerEffect(ce.detail?.kind || 'battle', ce.detail?.text, ce.detail?.color);
+      this.wake();
+    };
+    window.addEventListener('tower:trigger-effect', onTowerTriggerEffect);
+
+    const onTowerSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{ outbreakSpecies?: string | null; floorsCleared?: number; hasStratosBadge?: boolean }>;
+      syncTowerVisualState(ce.detail || {});
+      this.wake();
+    };
+    window.addEventListener('tower:sync-visual', onTowerSyncVisual);
+    syncTowerVisualState({
+      outbreakSpecies: initLabGs.activeBuffs.outbreakSpecies || null,
+      floorsCleared: initLabGs.towerFloorCleared || 0,
+      hasStratosBadge: initLabGs.badges.includes('stratos'),
+    });
+
     const onCafeBrewAnim = (e: Event) => {
-      const ce = e as CustomEvent<{ text?: string }>;
-      triggerCafeBrewAnimation(ce.detail?.text || 'FRESH BREW! +100 FOCUS');
+      const ce = e as CustomEvent<{ text?: string; station?: CafeEffectStation }>;
+      triggerCafeBrewAnimation(ce.detail?.text || 'FRESH BREW!', ce.detail?.station || 'espresso');
       this.wake();
     };
     window.addEventListener('town:cafe-brew-anim', onCafeBrewAnim);
 
+    const onCafeHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedCafeStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('cafe:highlight-station', onCafeHighlightStation);
+
+    const onCafeSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{ activeBuffCount?: number; bgmPlaying?: boolean; voucherReady?: boolean }>;
+      syncCafeVisualState(ce.detail || {});
+      this.wake();
+    };
+    window.addEventListener('cafe:sync-visual', onCafeSyncVisual);
+    const nowInitCafe = Date.now();
+    syncCafeVisualState({
+      activeBuffCount: [
+        initLabGs.activeBuffs.xpBoostUntil,
+        initLabGs.activeBuffs.shinyBoostUntil,
+        initLabGs.activeBuffs.speedBoostUntil,
+      ].filter((t) => Boolean(t && t > nowInitCafe)).length,
+      bgmPlaying: sfx.isBgmEnabled(),
+      voucherReady: (initLabGs.cafeLoyaltyStamps || 0) >= 5,
+    });
+
+    const onArcadeFx = (e: Event) => {
+      const ce = e as CustomEvent<{ text?: string; color?: string; kind?: ArcadeEffectKind; propId?: string }>;
+      triggerArcadeAnimation(
+        ce.detail?.text || 'GAME CORNER!',
+        ce.detail?.color || '#fde047',
+        ce.detail?.kind || 'coin',
+        ce.detail?.propId
+      );
+      this.wake();
+    };
+    window.addEventListener('town:arcade-fx', onArcadeFx);
+
+    const onArcadeHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedArcadeStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('arcade:highlight-station', onArcadeHighlightStation);
+
+    const onArcadeSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{ hasHeuristicBadge?: boolean; voltorbLevel?: number; clawGrabbing?: boolean }>;
+      syncArcadeVisualState(ce.detail || {});
+      this.wake();
+    };
+    window.addEventListener('arcade:sync-visual', onArcadeSyncVisual);
+    syncArcadeVisualState({
+      hasHeuristicBadge: initLabGs.badges.includes('heuristic'),
+      clawGrabbing: false,
+    });
+
+    const onDevFx = (e: Event) => {
+      const ce = e as CustomEvent<{ text?: string; color?: string; kind?: DevEffectKind }>;
+      triggerDevDojoAnimation(ce.detail?.text || 'DOJO TRAINING!', ce.detail?.color || '#38bdf8', ce.detail?.kind || 'ev');
+      this.wake();
+    };
+    window.addEventListener('town:dev-fx', onDevFx);
+
+    const onDevHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedDevStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('dev:highlight-station', onDevHighlightStation);
+
+    const onDevSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{ hasCascadeBadge?: boolean; drillsDone?: number; gymWins?: number }>;
+      syncDevVisualState(ce.detail || {});
+      this.wake();
+    };
+    window.addEventListener('dev:sync-visual', onDevSyncVisual);
+    syncDevVisualState({
+      hasCascadeBadge: initLabGs.badges.includes('cascade'),
+      drillsDone: initLabGs.dojoDrillsCount || 0,
+      gymWins: initLabGs.cascadeGymWins || 0,
+    });
+
     const onArenaFx = (e: Event) => {
-      const ce = e as CustomEvent<{ text?: string; color?: string }>;
-      triggerArenaBattleAnimation(ce.detail?.text || 'CRITICAL HIT! 100% EFFICIENCY', ce.detail?.color || '#a855f7');
+      const ce = e as CustomEvent<{ text?: string; color?: string; kind?: ArenaEffectKind; propId?: string }>;
+      triggerArenaBattleAnimation(
+        ce.detail?.text || 'GLADIATOR CLASH!',
+        ce.detail?.color || '#d97706',
+        ce.detail?.kind || 'clash',
+        ce.detail?.propId
+      );
       this.wake();
     };
     window.addEventListener('town:arena-fx', onArenaFx);
+
+    const onArenaHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedArenaStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('arena:highlight-station', onArenaHighlightStation);
+
+    const onArenaSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{
+        hasTacticalBadge?: boolean;
+        inBattle?: boolean;
+        bestStreak?: number;
+        activeMode?: 'league' | 'tower' | 'boss';
+      }>;
+      syncArenaVisualState(ce.detail || {});
+      this.wake();
+    };
+    window.addEventListener('arena:sync-visual', onArenaSyncVisual);
+    syncArenaVisualState({
+      hasTacticalBadge: initLabGs.badges.includes('tactical'),
+      inBattle: false,
+      bestStreak: initLabGs.arenaStreakBest || 0,
+    });
 
     const onGardenFx = (e: Event) => {
       const ce = e as CustomEvent<{ text?: string; color?: string }>;
@@ -2439,12 +3678,125 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
     window.addEventListener('town:garden-fx', onGardenFx);
 
+    const onGardenHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedGardenStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('garden:highlight-station', onGardenHighlightStation);
+
+    const onGardenBlenderSpin = (e: Event) => {
+      const ce = e as CustomEvent<{ rpm?: number }>;
+      triggerBlenderSpinAnimation(ce.detail?.rpm ?? 3600);
+      this.wake();
+    };
+    window.addEventListener('garden:blender-spin-fx', onGardenBlenderSpin);
+
+    const onGardenSyncPlots = (e: Event) => {
+      const ce = e as CustomEvent<{ plots?: LiveGardenPlotVisual[] }>;
+      if (ce.detail?.plots) {
+        syncGardenPlotsVisual(ce.detail.plots);
+        this.wake();
+      }
+    };
+    window.addEventListener('garden:sync-plots', onGardenSyncPlots);
+
+    const onGardenWaterSplash = (e: Event) => {
+      const ce = e as CustomEvent<{ plotIdx?: number }>;
+      triggerWateringSplash(ce.detail?.plotIdx);
+      this.wake();
+    };
+    window.addEventListener('garden:water-splash', onGardenWaterSplash);
+
+    const onContestFx = (e: Event) => {
+      const ce = e as CustomEvent<{ text?: string; color?: string; preset?: ContestSpotlightMode }>;
+      triggerContestAppealAnimation(
+        ce.detail?.text || 'BRILLIANT APPEAL! ✨',
+        ce.detail?.color || '#fde047',
+        ce.detail?.preset
+      );
+      this.wake();
+    };
+    window.addEventListener('town:contest-fx', onContestFx);
+
     const onNeighbourFx = (e: Event) => {
-      const ce = e as CustomEvent<{ text?: string; color?: string }>;
-      triggerNeighbourAnimation(ce.detail?.text || 'NEIGHBOUR FRIENDSHIP +10! 🏡', ce.detail?.color || '#fbbf24');
+      const ce = e as CustomEvent<{ text?: string; color?: string; kind?: NeighbourEffectKind; propId?: string }>;
+      triggerNeighbourAnimation(
+        ce.detail?.text || 'NEIGHBOUR FRIENDSHIP +10! 🏡',
+        ce.detail?.color || '#fbbf24',
+        ce.detail?.kind || 'heart',
+        ce.detail?.propId
+      );
       this.wake();
     };
     window.addEventListener('town:neighbour-fx', onNeighbourFx);
+
+    const onNeighbourHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedNeighbourStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('neighbour:highlight-station', onNeighbourHighlightStation);
+
+    const onNeighbourSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{
+        eggCount?: number;
+        eggsReady?: number;
+        mayaTradeDone?: boolean;
+        inSparring?: boolean;
+      }>;
+      syncNeighbourVisualState(ce.detail || {});
+      this.wake();
+    };
+    window.addEventListener('neighbour:sync-visual', onNeighbourSyncVisual);
+    syncNeighbourVisualState({
+      eggCount: initLabGs.eggs.length,
+      eggsReady: initLabGs.eggs.filter((eg) => eg.stepsLeft <= 1).length,
+      mayaTradeDone: initLabGs.mayaTradeDone,
+      inSparring: false,
+    });
+
+    const onHomeFx = (e: Event) => {
+      const ce = e as CustomEvent<{ text?: string; color?: string; kind?: HomeEffectKind; propId?: string; floor?: '1F' | '2F' }>;
+      triggerHomeAnimation(
+        ce.detail?.text || 'WELCOME HOME!',
+        ce.detail?.color || '#fde047',
+        ce.detail?.kind || 'heal',
+        ce.detail?.propId,
+        ce.detail?.floor || (this.currentScene === 'home' ? this.homeFloor : undefined)
+      );
+      this.wake();
+    };
+    window.addEventListener('town:home-fx', onHomeFx);
+
+    const onHomeHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedHomeStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('home:highlight-station', onHomeHighlightStation);
+
+    const onHomeSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{ bgmPlaying?: boolean; outfitId?: string; tvChannel?: number }>;
+      syncHomeVisualState(ce.detail || {});
+      this.wake();
+    };
+    window.addEventListener('home:sync-visual', onHomeSyncVisual);
+    syncHomeVisualState({
+      bgmPlaying: sfx.isBgmEnabled(),
+      outfitId: initLabGs.trainerOutfit || 'classic',
+    });
+
+    const onSwitchHomeFloor = (e: Event) => {
+      if (this.currentScene !== 'home') return;
+      const ce = e as CustomEvent<{ floor?: '1F' | '2F' }>;
+      const next = ce.detail?.floor || (this.homeFloor === '1F' ? '2F' : '1F');
+      if (next !== this.homeFloor) {
+        sfx.door();
+        this.switchHomeFloor(next);
+      }
+    };
+    window.addEventListener('town:switch-home-floor', onSwitchHomeFloor);
 
     const onVaultFx = (e: Event) => {
       const ce = e as CustomEvent<{ text?: string; color?: string }>;
@@ -2495,14 +3847,46 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
     window.addEventListener('town:sky-fx', onSkyFx);
 
+    const onRpgFish = () => {
+      this.rpgOverworld.castOrReelFishingRod(this);
+    };
+    window.addEventListener('town:rpg-fish', onRpgFish);
+
+    const onRpgDowsing = () => {
+      this.rpgOverworld.triggerDowsingRadar(this);
+    };
+    window.addEventListener('town:rpg-dowsing', onRpgDowsing);
+
+    const onRpgTalkFollower = () => {
+      if (!this.rpgOverworld.tryInteractWithFollower(this, true)) {
+        window.dispatchEvent(
+          new CustomEvent('town:editor-toast', {
+            detail: '🐾 Pick a Starter or Partner Pokémon first to chat with them!',
+          })
+        );
+      }
+    };
+    window.addEventListener('town:rpg-talk-follower', onRpgTalkFollower);
+
+    const onSetAutoClock = (e: Event) => {
+      const ce = e as CustomEvent<boolean>;
+      const enabled = Boolean(ce.detail);
+      gameStore.setAutoClock(enabled);
+      if (enabled) {
+        this.setAtmosphere(detectRealWorldAtmosphere(), true);
+      }
+    };
+    window.addEventListener('town:set-autoclock', onSetAutoClock);
+
     this.unbindEvents.push(
       () => window.removeEventListener('keydown', onKeyDown),
       () => window.removeEventListener('keyup', onKeyUp),
       () => window.removeEventListener('blur', onBlur),
       () => this.canvas.removeEventListener('click', onClick),
-      () => this.canvas.removeEventListener('mousedown', onMouseDown),
-      () => window.removeEventListener('mousemove', onMouseMove),
-      () => window.removeEventListener('mouseup', onMouseUp),
+      () => this.canvas.removeEventListener('pointerdown', onPointerDown),
+      () => window.removeEventListener('pointermove', onPointerMove),
+      () => window.removeEventListener('pointerup', onPointerUp),
+      () => window.removeEventListener('pointercancel', onPointerCancel),
       () => this.canvas.removeEventListener('wheel', onWheel),
       () => this.canvas.removeEventListener('touchstart', onTouchStart),
       () => this.canvas.removeEventListener('touchmove', onTouchMove),
@@ -2517,15 +3901,49 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       () => window.removeEventListener('town:set-follower', onSetFollower),
       () => window.removeEventListener('town:trigger-move', onTriggerMove),
       () => window.removeEventListener('town:locate', onLocate),
+      () => window.removeEventListener('town:walk-to', onLocate),
+      () => document.removeEventListener('town:quick-visit', onLocate),
+      () => document.removeEventListener('town:pause', onPause),
+      () => document.removeEventListener('town:resume', onResume),
+      () => document.removeEventListener('town:focus', onFocusCanvas),
       () => window.removeEventListener('town:coffee-boost', onCoffeeBoost),
       () => window.removeEventListener('town:tower-floor', onTowerFloor),
       () => window.removeEventListener('town:reception-heal-anim', onReceptionHeal),
+      () => window.removeEventListener('reception:highlight-station', onReceptionHighlightStation),
       () => window.removeEventListener('town:claim-lucky-egg', onLuckyEgg),
       () => window.removeEventListener('town:mart-cash-anim', onMartCashAnim),
+      () => window.removeEventListener('mart:highlight-shelf', onMartHighlightShelf),
+      () => window.removeEventListener('lab:highlight-station', onLabHighlightStation),
+      () => window.removeEventListener('lab:trigger-effect', onLabTriggerEffect),
+      () => window.removeEventListener('lab:sync-visual', onLabSyncVisual),
+      () => window.removeEventListener('tower:highlight-station', onTowerHighlightStation),
+      () => window.removeEventListener('tower:trigger-effect', onTowerTriggerEffect),
+      () => window.removeEventListener('tower:sync-visual', onTowerSyncVisual),
       () => window.removeEventListener('town:cafe-brew-anim', onCafeBrewAnim),
+      () => window.removeEventListener('cafe:highlight-station', onCafeHighlightStation),
+      () => window.removeEventListener('cafe:sync-visual', onCafeSyncVisual),
+      () => window.removeEventListener('town:arcade-fx', onArcadeFx),
+      () => window.removeEventListener('arcade:highlight-station', onArcadeHighlightStation),
+      () => window.removeEventListener('arcade:sync-visual', onArcadeSyncVisual),
+      () => window.removeEventListener('town:dev-fx', onDevFx),
+      () => window.removeEventListener('dev:highlight-station', onDevHighlightStation),
+      () => window.removeEventListener('dev:sync-visual', onDevSyncVisual),
       () => window.removeEventListener('town:arena-fx', onArenaFx),
+      () => window.removeEventListener('arena:highlight-station', onArenaHighlightStation),
+      () => window.removeEventListener('arena:sync-visual', onArenaSyncVisual),
       () => window.removeEventListener('town:garden-fx', onGardenFx),
+      () => window.removeEventListener('garden:highlight-station', onGardenHighlightStation),
+      () => window.removeEventListener('garden:blender-spin-fx', onGardenBlenderSpin),
+      () => window.removeEventListener('garden:sync-plots', onGardenSyncPlots),
+      () => window.removeEventListener('garden:water-splash', onGardenWaterSplash),
+      () => window.removeEventListener('town:contest-fx', onContestFx),
       () => window.removeEventListener('town:neighbour-fx', onNeighbourFx),
+      () => window.removeEventListener('neighbour:highlight-station', onNeighbourHighlightStation),
+      () => window.removeEventListener('neighbour:sync-visual', onNeighbourSyncVisual),
+      () => window.removeEventListener('town:home-fx', onHomeFx),
+      () => window.removeEventListener('home:highlight-station', onHomeHighlightStation),
+      () => window.removeEventListener('home:sync-visual', onHomeSyncVisual),
+      () => window.removeEventListener('town:switch-home-floor', onSwitchHomeFloor),
       () => window.removeEventListener('town:vault-fx', onVaultFx),
       () => window.removeEventListener('town:manor-fx', onManorFx),
       () => window.removeEventListener('town:cathedral-fx', onCathedralFx),
@@ -2533,6 +3951,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       () => window.removeEventListener('town:kingdom-fx', onKingdomFx),
       () => window.removeEventListener('town:harbour-fx', onHarbourFx),
       () => window.removeEventListener('town:sky-fx', onSkyFx),
+      () => window.removeEventListener('town:rpg-fish', onRpgFish),
+      () => window.removeEventListener('town:rpg-dowsing', onRpgDowsing),
+      () => window.removeEventListener('town:rpg-talk-follower', onRpgTalkFollower),
+      () => window.removeEventListener('town:set-autoclock', onSetAutoClock),
       () => window.removeEventListener('digimon:set-companion', onSetDigiCompanion),
       () => window.removeEventListener('digimon:toggle-patrol', onToggleDigiPatrol)
     );
@@ -2556,18 +3978,20 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                 : this.currentScene === 'mart'
                   ? MART_COLS
                   : this.currentScene === 'tower'
-                    ? TOWER_COLS
+                    ? (this.towerRoom === 'lounge' ? TOWER_LOUNGE_COLS : TOWER_COLS)
                     : this.currentScene === 'cafe'
                       ? CAFE_COLS
                       : this.currentScene === 'arena'
                         ? ARENA_COLS
                         : this.currentScene === 'garden'
                           ? GARDEN_COLS
-                          : this.currentScene === 'neighbour'
-                            ? NEIGHBOUR_COLS
-                            : this.currentScene === 'dark-cathedral' || this.currentScene === 'dark-forge' || this.currentScene === 'dark-manor' || this.currentScene === 'dark-vault' || isKingdomInteriorScene(this.currentScene) || isHarbourInteriorScene(this.currentScene) || isSkyInteriorScene(this.currentScene)
-                              ? 15
-                              : this.map.w;
+                          : this.currentScene === 'contest'
+                            ? CONTEST_COLS
+                            : this.currentScene === 'neighbour'
+                              ? NEIGHBOUR_COLS
+                              : this.currentScene === 'dark-cathedral' || this.currentScene === 'dark-forge' || this.currentScene === 'dark-manor' || this.currentScene === 'dark-vault' || isKingdomInteriorScene(this.currentScene) || isHarbourInteriorScene(this.currentScene) || isSkyInteriorScene(this.currentScene)
+                                ? 15
+                                : this.map.w;
     const rows =
       this.currentScene === 'home'
         ? (is2F ? HOME2F_ROWS : HOME_ROWS)
@@ -2582,18 +4006,20 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                 : this.currentScene === 'mart'
                   ? MART_ROWS
                   : this.currentScene === 'tower'
-                    ? TOWER_ROWS
+                    ? (this.towerRoom === 'lounge' ? TOWER_LOUNGE_ROWS : TOWER_ROWS)
                     : this.currentScene === 'cafe'
                       ? CAFE_ROWS
                       : this.currentScene === 'arena'
                         ? ARENA_ROWS
                         : this.currentScene === 'garden'
                           ? GARDEN_ROWS
-                          : this.currentScene === 'neighbour'
-                            ? NEIGHBOUR_ROWS
-                            : this.currentScene === 'dark-cathedral' || this.currentScene === 'dark-forge' || this.currentScene === 'dark-manor' || this.currentScene === 'dark-vault' || isKingdomInteriorScene(this.currentScene) || isHarbourInteriorScene(this.currentScene) || isSkyInteriorScene(this.currentScene)
-                              ? 12
-                              : this.map.h;
+                          : this.currentScene === 'contest'
+                            ? CONTEST_ROWS
+                            : this.currentScene === 'neighbour'
+                              ? NEIGHBOUR_ROWS
+                              : this.currentScene === 'dark-cathedral' || this.currentScene === 'dark-forge' || this.currentScene === 'dark-manor' || this.currentScene === 'dark-vault' || isKingdomInteriorScene(this.currentScene) || isHarbourInteriorScene(this.currentScene) || isSkyInteriorScene(this.currentScene)
+                                ? 12
+                                : this.map.h;
     if (targetX < 0 || targetX >= cols || targetY < 0 || targetY >= rows) return;
     const start = this.isMoving ? this.playerTarget : this.playerPos;
     const kingdomCfgWalk = getKingdomInteriorConfig(this.currentScene);
@@ -2607,38 +4033,40 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           : skyCfgWalk
             ? skyCfgWalk.collision
             : this.currentScene === 'home'
-        ? is2F
-          ? HOME2F_COLLISION
-          : HOME_COLLISION
-        : this.currentScene === 'dev'
-          ? DEV_COLLISION
-          : this.currentScene === 'lab'
-            ? LAB_COLLISION
-            : this.currentScene === 'arcade'
-              ? ARCADE_COLLISION
-              : this.currentScene === 'reception'
-                ? RECEPTION_COLLISION
-                : this.currentScene === 'mart'
-                  ? MART_COLLISION
-                  : this.currentScene === 'tower'
-                    ? TOWER_COLLISION
-                    : this.currentScene === 'cafe'
-                      ? CAFE_COLLISION
-                      : this.currentScene === 'arena'
-                        ? ARENA_COLLISION
-                        : this.currentScene === 'garden'
-                          ? GARDEN_COLLISION
-                          : this.currentScene === 'neighbour'
-                            ? NEIGHBOUR_COLLISION
-                            : this.currentScene === 'dark-cathedral'
-                              ? CATHEDRAL_COLLISION
-                              : this.currentScene === 'dark-forge'
-                                ? FORGE_COLLISION
-                                : this.currentScene === 'dark-manor'
-                                  ? MANOR_COLLISION
-                                  : this.currentScene === 'dark-vault'
-                                    ? VAULT_COLLISION
-                                    : this.getEffectiveCollisionMap();
+              ? is2F
+                ? HOME2F_COLLISION
+                : HOME_COLLISION
+              : this.currentScene === 'dev'
+                ? DEV_COLLISION
+                : this.currentScene === 'lab'
+                  ? LAB_COLLISION
+                  : this.currentScene === 'arcade'
+                    ? ARCADE_COLLISION
+                    : this.currentScene === 'reception'
+                      ? RECEPTION_COLLISION
+                      : this.currentScene === 'mart'
+                        ? MART_COLLISION
+                        : this.currentScene === 'tower'
+                          ? (this.towerRoom === 'lounge' ? TOWER_LOUNGE_COLLISION : TOWER_COLLISION)
+                          : this.currentScene === 'cafe'
+                            ? CAFE_COLLISION
+                            : this.currentScene === 'arena'
+                              ? ARENA_COLLISION
+                              : this.currentScene === 'garden'
+                                ? GARDEN_COLLISION
+                                : this.currentScene === 'contest'
+                                  ? CONTEST_COLLISION
+                                  : this.currentScene === 'neighbour'
+                                    ? NEIGHBOUR_COLLISION
+                                    : this.currentScene === 'dark-cathedral'
+                                      ? CATHEDRAL_COLLISION
+                                      : this.currentScene === 'dark-forge'
+                                        ? FORGE_COLLISION
+                                        : this.currentScene === 'dark-manor'
+                                          ? MANOR_COLLISION
+                                          : this.currentScene === 'dark-vault'
+                                            ? VAULT_COLLISION
+                                            : this.getEffectiveCollisionMap();
 
     let destX = targetX;
     let destY = targetY;
@@ -2712,6 +4140,16 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         continue;
       }
 
+      // Wandering Character NPCs occupy their live wander tile (ignored during own terrain sampling)
+      if (isWanderingHumanNpc(b)) {
+        if (ignoreDigimon) continue;
+        const anchor = this.npcWander.getInteractAnchor(b);
+        if (x >= anchor.x && x < anchor.x + anchor.w && y >= anchor.y && y < anchor.y + anchor.h) {
+          return false;
+        }
+        continue;
+      }
+
       // Tree collision: trunk row at bottom of tree footprint
       if (b.kind === 'tree') {
         const trunkY = b.y + b.h - 1;
@@ -2742,12 +4180,27 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     }
 
+    // 2b. Live Overworld Route Trainers & Friendly Town Citizens occupy their active wandering tile
+    if (
+      !ignoreDigimon &&
+      this.currentScene === 'town' &&
+      (this.rpgOverworld.findRouteTrainerAt(x, y, this) || this.rpgOverworld.findTownCitizenAt(x, y, this))
+    ) {
+      return false;
+    }
+
     // 3. Tile override clearing base fence/obstacle (or extending bridges over water/cliffs)
+    const isStairsOverride =
+      override === 'cliff_stairs' ||
+      override === 'cliff_stairs_n' ||
+      override === 'cliff_stairs_e' ||
+      override === 'cliff_stairs_s' ||
+      override === 'cliff_stairs_w';
     if (
       override === 'grass' ||
       override === 'cobble' ||
       override === 'sand' ||
-      override === 'cliff_stairs' ||
+      isStairsOverride ||
       override === 'bridge_wood' ||
       override === 'lab_paver' ||
       override === 'dev_paver' ||
@@ -2767,7 +4220,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         baseGround === Tile.CLIFF ||
         baseGround === Tile.LEDGE ||
         override === 'bridge_wood' ||
-        override === 'cliff_stairs' ||
+        isStairsOverride ||
         ((this.currentScene === 'digimon' ||
           this.currentScene === 'kingdom' ||
           this.currentScene === 'harbour' ||
@@ -2855,6 +4308,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           return true;
         }
       } else if (rideClass === 'surf') {
+        if (this.currentScene === 'town' && findOffshoreBoatAtTile(x, y)) {
+          return false;
+        }
         if (
           override === 'water' ||
           override === 'shallow_water' ||
@@ -2879,8 +4335,19 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     return coll;
   }
 
-  public setAtmosphere(mode: TownAtmosphere) {
+  public stopMovementForEvent() {
+    this.path = [];
+    this.heldDirs = [];
+    this.bufferedDir = null;
+    this.pendingTarget = null;
+    this.marker = null;
+  }
+
+  public setAtmosphere(mode: TownAtmosphere, fromAutoClock = false) {
     this.townAtmosphere = mode;
+    if (!fromAutoClock) {
+      gameStore.setAutoClock(false);
+    }
     if (typeof window !== 'undefined') {
       localStorage.setItem('town:atmosphere', mode);
     }
@@ -2890,7 +4357,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('town:atmosphere-changed', {
-          detail: { atmosphere: this.townAtmosphere, weather: this.weather },
+          detail: { atmosphere: this.townAtmosphere, weather: this.weather, autoClock: gameStore.getState().autoClock },
         })
       );
     }
@@ -3081,6 +4548,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       return MART_COLLISION[y * MART_COLS + x] === 0;
     }
     if (this.currentScene === 'tower') {
+      if (this.towerRoom === 'lounge') {
+        if (x < 0 || x >= TOWER_LOUNGE_COLS || y < 0 || y >= TOWER_LOUNGE_ROWS) return false;
+        return TOWER_LOUNGE_COLLISION[y * TOWER_LOUNGE_COLS + x] === 0;
+      }
       if (x < 0 || x >= TOWER_COLS || y < 0 || y >= TOWER_ROWS) return false;
       return TOWER_COLLISION[y * TOWER_COLS + x] === 0;
     }
@@ -3095,6 +4566,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     if (this.currentScene === 'garden') {
       if (x < 0 || x >= GARDEN_COLS || y < 0 || y >= GARDEN_ROWS) return false;
       return GARDEN_COLLISION[y * GARDEN_COLS + x] === 0;
+    }
+    if (this.currentScene === 'contest') {
+      if (x < 0 || x >= CONTEST_COLS || y < 0 || y >= CONTEST_ROWS) return false;
+      return CONTEST_COLLISION[y * CONTEST_COLS + x] === 0;
     }
     if (this.currentScene === 'neighbour') {
       if (x < 0 || x >= NEIGHBOUR_COLS || y < 0 || y >= NEIGHBOUR_ROWS) return false;
@@ -3220,6 +4695,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     if (this.latiasAttackTick > 0) {
       this.latiasAttackTick--;
     }
+    this.rpgOverworld.tick(this);
     if (this.charizardAttackTick > 0) {
       this.charizardAttackTick--;
     }
@@ -3260,6 +4736,60 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.currentScene
       );
       if (patrolMoving) {
+        this.wake();
+      }
+    }
+
+    // Update tile-aware local wandering for Character NPCs & Overworld Route Trainers!
+    const wanderActors: NpcWanderActorInput[] = [];
+    for (const b of buildings) {
+      if (!isWanderingHumanNpc(b)) continue;
+      wanderActors.push({
+        id: b.id,
+        anchorX: b.x,
+        anchorY: b.y,
+        defaultDir: orientationToDir(b.orientation),
+        behavior: b.behavior ?? 'patrol_small',
+        radius: 2,
+      });
+    }
+    if (this.currentScene === 'town') {
+      const alertFrozen = this.rpgOverworld.hasActiveAlert();
+      for (const tr of ROUTE_TRAINERS) {
+        wanderActors.push({
+          id: `route_trainer:${tr.id}`,
+          anchorX: tr.x,
+          anchorY: tr.y,
+          defaultDir: tr.facing,
+          behavior: 'patrol_small',
+          radius: 2,
+          frozen: alertFrozen,
+        });
+      }
+      for (const citizen of TOWN_CITIZENS) {
+        wanderActors.push({
+          id: `town_citizen:${citizen.id}`,
+          anchorX: citizen.x,
+          anchorY: citizen.y,
+          defaultDir: citizen.facing,
+          behavior: 'patrol_small',
+          radius: 2,
+          frozen: alertFrozen,
+        });
+      }
+    }
+    if (wanderActors.length > 0) {
+      const npcMoved = this.npcWander.update(
+        dt,
+        wanderActors,
+        this.playerPos.x,
+        this.playerPos.y,
+        Boolean(this.editor?.isEnabled()),
+        (tx, ty) =>
+          this.checkTileWalkableOnFoot(tx, ty, true) &&
+          !this.map.doors.has(ty * this.map.w + tx)
+      );
+      if (npcMoved) {
         this.wake();
       }
     }
@@ -3388,15 +4918,17 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           : this.isShiftHeld
             ? 8.8
             : 5.5; // tiles per second (Shift = running shoes, Bike = Mach bike!)
+      const hasSpeedBuff =
+        this.coffeeBoostTimer > 0 || (gameStore.getState().activeBuffs.speedBoostUntil || 0) > Date.now();
       const speed = this.isJumpingLedge
         ? 3.8
-        : this.coffeeBoostTimer > 0
-          ? baseSpeed * 1.5
+        : hasSpeedBuff
+          ? baseSpeed * 1.45
           : baseSpeed;
       this.moveProgress += dt * speed;
 
       // Emit footstep / tire dust puffs or Poké Ride elemental trails when moving
-      if ((this.isShiftHeld || this.isBikeActive || this.isRidingPokemon || this.coffeeBoostTimer > 0) && this.tick % (this.isRidingPokemon ? 3 : this.isBikeActive ? 3 : 5) === 0) {
+      if ((this.isShiftHeld || this.isBikeActive || this.isRidingPokemon || hasSpeedBuff) && this.tick % (this.isRidingPokemon ? 3 : this.isBikeActive ? 3 : 5) === 0) {
         const curDrawX = (this.playerPos.x + (this.playerTarget.x - this.playerPos.x) * this.moveProgress) * TILE_SIZE;
         const curDrawY = (this.playerPos.y + (this.playerTarget.y - this.playerPos.y) * this.moveProgress) * TILE_SIZE;
         if (this.isRidingPokemon) {
@@ -3424,8 +4956,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         // Check tile triggers
         const prevScene = this.currentScene;
         const prevFloor = this.homeFloor;
+        const prevTowerRoom = this.towerRoom;
         this.onStepComplete();
-        if (this.currentScene !== prevScene || this.homeFloor !== prevFloor) {
+        if (this.currentScene !== prevScene || this.homeFloor !== prevFloor || this.towerRoom !== prevTowerRoom) {
           this.heldDirs = [];
           this.bufferedDir = null;
           this.isMoving = false;
@@ -3519,14 +5052,6 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
     if (this.coffeeBoostTimer > 0) {
       this.coffeeBoostTimer = Math.max(0, this.coffeeBoostTimer - dt);
-    }
-
-    if (this.currentScene === 'town' && this.ghostTrainersEnabled && this.ghostTrainers.length > 0) {
-      updateGhostTrainers(this.ghostTrainers, dt, (nx, ny) => {
-        if (nx === this.playerPos.x && ny === this.playerPos.y) return false;
-        if (nx === this.playerTarget.x && ny === this.playerTarget.y) return false;
-        return this.canWalk(nx, ny);
-      });
     }
 
     if (this.tick % 12 === 0 && typeof window !== 'undefined') {
@@ -3926,14 +5451,35 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   }
 
   private onStepComplete() {
+    if (this.currentScene === 'tower') {
+      if (this.towerRoom === 'lobby') {
+        if (this.playerPos.x === 7 && this.playerPos.y === TOWER_ROWS - 1) {
+          this.exitCurrentSceneToTown();
+          return;
+        }
+        if (this.playerPos.x === 12 && this.playerPos.y === 13) {
+          sfx.door();
+          this.switchTowerRoom('lounge');
+          return;
+        }
+      } else {
+        if (this.playerPos.x === 7 && this.playerPos.y === TOWER_LOUNGE_ROWS - 1) {
+          sfx.door();
+          this.switchTowerRoom('lobby');
+          return;
+        }
+      }
+      return;
+    }
+
     const simpleExits: Record<string, { x: number; y: number }> = {
-      tower: { x: 7, y: 11 },
-      mart: { x: 7, y: 11 },
-      cafe: { x: 7, y: 11 },
+      mart: { x: 7, y: MART_ROWS - 1 },
+      cafe: { x: 7, y: CAFE_ROWS - 1 },
       arena: { x: 7, y: 11 },
-      garden: { x: 7, y: 11 },
+      garden: { x: 7, y: GARDEN_ROWS - 1 },
+      contest: { x: 7, y: CONTEST_ROWS - 1 },
       neighbour: { x: 7, y: 11 },
-      reception: { x: 7, y: 11 },
+      reception: { x: 7, y: RECEPTION_ROWS - 1 },
       'dark-cathedral': { x: 7, y: 11 },
       'dark-forge': { x: 7, y: 11 },
       'dark-manor': { x: 7, y: 11 },
@@ -3957,8 +5503,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       'sky-observatory': { x: 7, y: 11 },
       'sky-chapel': { x: 7, y: 11 },
       arcade: { x: 9, y: 13 },
-      lab: { x: 6, y: 14 },
-      dev: { x: 7, y: 18 },
+      lab: { x: 7, y: LAB_ROWS - 1 },
+      dev: { x: 7, y: DEV_ROWS - 1 },
     };
     const exitTile = simpleExits[this.currentScene];
     if (exitTile) {
@@ -4031,6 +5577,23 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     }
 
+    // 1b. Extra townConfig buildings (e.g., Observatory Annex -> /lab or custom editor buildings with link)
+    if (this.currentScene === 'town') {
+      for (const cfg of townConfig.getBuildings()) {
+        if (cfg.hidden || cfg.kind !== 'building' || !cfg.link) continue;
+        const doorX = cfg.doorX !== undefined ? cfg.doorX : cfg.x + Math.floor(cfg.w / 2);
+        const doorY = cfg.doorY !== undefined ? cfg.doorY : cfg.y + cfg.h - 1;
+        if (
+          (this.playerPos.x === doorX && this.playerPos.y === doorY) ||
+          (this.playerPos.x === doorX && this.playerPos.y === doorY + 1 && this.playerDir === 'up')
+        ) {
+          sfx.door();
+          this.callbacks.onNavigate(cfg.link);
+          return;
+        }
+      }
+    }
+
     // Static door fallback (Town <-> Digi-Sanctuary <-> Medieval Kingdom portal gates or non-town scenes; skip stale town building doors)
     const route = this.map.doors.get(tileIdx);
     if (route) {
@@ -4043,9 +5606,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         sfx.door();
         if (this.currentScene === 'digimon' && route.startsWith('/?from=digimon') && typeof sessionStorage !== 'undefined') {
           sessionStorage.setItem(
-        'town:respawn',
-        `${DIGI_GATE_PORTAL.returnSpawn.x},${DIGI_GATE_PORTAL.returnSpawn.y},up`
-      );
+            'town:respawn',
+            `${DIGI_GATE_PORTAL.returnSpawn.x},${DIGI_GATE_PORTAL.returnSpawn.y},up`
+          );
         }
         if (this.currentScene === 'kingdom' && route.startsWith('/digimon?from=kingdom') && typeof sessionStorage !== 'undefined') {
           sessionStorage.setItem('digimon:respawn', '20,38,up');
@@ -4064,16 +5627,45 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     }
 
-    // 2. Tall grass encounter (Map ground or custom tall_grass override)
+    // 2. RPG Overworld Zone Transitions, Repel, Route Trainers & Tall Grass Encounters
+    if (this.currentScene === 'town') {
+      this.rpgOverworld.checkZoneTransition(this);
+      if (gameStore.tickRepelStep()) {
+        window.dispatchEvent(
+          new CustomEvent('town:editor-toast', {
+            detail: '💨 Max Repel wore off! Wild Pokémon may appear in tall grass again.',
+          })
+        );
+      }
+      const hatchedEggs = gameStore.tickEggSteps();
+      if (hatchedEggs.length > 0) {
+        const h = hatchedEggs[0];
+        sfx.catchSuccess();
+        this.spawnFlyBurst(this.playerPos.x, this.playerPos.y);
+        this.callbacks.onBubble?.(
+          '🥚 Oh? Pokémon Egg Hatching!',
+          `Congratulations! Your Egg hatched into ${h.icon} ${h.name}${h.isShiny ? ' ✨ RARE SHINY!' : ''} (Lv.5) and was sent to your ${h.intoParty ? 'Active Party' : "Bill's PC Box"}!`
+        );
+      }
+      if (this.rpgOverworld.checkRouteTrainerSight(this)) {
+        return;
+      }
+    }
+
     const customOverride = townConfig.getTileOverride(this.playerPos.x, this.playerPos.y);
     if (this.map.ground[tileIdx] === 2 || customOverride === 'tall_grass') {
-      document.dispatchEvent(
-        new CustomEvent('town:grass', {
-          detail: {
-            at: { ...this.playerPos },
-          },
-        })
-      );
+      this.rpgOverworld.spawnGrassRustle(this.playerPos.x, this.playerPos.y);
+      if (gameStore.getState().repelSteps <= 0) {
+        document.dispatchEvent(
+          new CustomEvent('town:grass', {
+            detail: {
+              at: { ...this.playerPos },
+              zone: this.rpgOverworld.getCurrentZone(this),
+              atmosphere: this.townAtmosphere,
+            },
+          })
+        );
+      }
     }
   }
 
@@ -4081,9 +5673,49 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     return this.homeFloor;
   }
 
+  public getTowerRoom(): 'lobby' | 'lounge' {
+    return this.towerRoom;
+  }
+
+  public switchTowerRoom(room: 'lobby' | 'lounge') {
+    this.towerRoom = room;
+    if (room === 'lounge') {
+      this.pmdAnimator.preloadPokemon('latios');
+      this.playerPos = { x: TOWER_LOUNGE_SPAWN.x, y: TOWER_LOUNGE_SPAWN.y };
+      this.playerTarget = { x: TOWER_LOUNGE_SPAWN.x, y: TOWER_LOUNGE_SPAWN.y };
+      this.playerDir = TOWER_LOUNGE_SPAWN.dir;
+      this.cameraX = (TOWER_LOUNGE_COLS * TILE_SIZE) / 2;
+      this.cameraY = (TOWER_LOUNGE_ROWS * TILE_SIZE) / 2;
+      try {
+        history.replaceState(null, '', '/tower?room=lounge');
+      } catch { }
+    } else {
+      this.pmdAnimator.preloadPokemon('xurkitree');
+      this.playerPos = { x: 12, y: 14 };
+      this.playerTarget = { x: 12, y: 14 };
+      this.playerDir = 'down';
+      this.cameraX = (TOWER_COLS * TILE_SIZE) / 2;
+      this.cameraY = (TOWER_ROWS * TILE_SIZE) / 2;
+      try {
+        history.replaceState(null, '', '/tower');
+      } catch { }
+    }
+    this.path = [];
+    this.isMoving = false;
+    this.pendingTarget = null;
+    this.marker = null;
+    this.handleResize();
+    this.updateFloorBadge();
+    this.updateRoomGuide();
+    this.updateDomLabels(true);
+    window.dispatchEvent(new CustomEvent('town:tower-room-changed', { detail: { room: this.towerRoom } }));
+    this.wake();
+  }
+
   public switchHomeFloor(floor: '1F' | '2F') {
     this.homeFloor = floor;
     if (floor === '2F') {
+      this.pmdAnimator.preloadPokemon('lucario');
       this.playerPos = { x: 12, y: 4 };
       this.playerTarget = { x: 12, y: 4 };
       this.playerDir = 'down';
@@ -4109,11 +5741,22 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.updateFloorBadge();
     this.updateRoomGuide();
     this.updateDomLabels();
+    window.dispatchEvent(new CustomEvent('town:home-floor-changed', { detail: { floor: this.homeFloor } }));
     this.wake();
   }
 
   private updateFloorBadge() {
     const chip = document.querySelector('[data-floor-chip]');
+    if (this.currentScene === 'tower') {
+      const label = this.towerRoom === 'lounge' ? '6F LOUNGE' : '1F HQ';
+      if (chip) {
+        chip.textContent = label;
+        chip.removeAttribute('hidden');
+        chip.setAttribute('title', 'Click to switch between Silph Spire Lobby (1F) & Sky Lounge (6F)');
+      }
+      document.documentElement.setAttribute('data-floor', label);
+      return;
+    }
     if (chip) {
       chip.textContent = this.homeFloor;
       chip.removeAttribute('hidden');
@@ -4136,10 +5779,22 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           textEl.textContent =
             "Pick a song on the jukebox, dig the crates for a Crate Match, call in a request at the DJ booth and browse the closet. The stairs at the back go up to Zulfan's place. Step on the mat to leave.";
       }
+    } else if (this.currentScene === 'tower') {
+      if (this.towerRoom === 'lounge') {
+        if (titleEl) titleEl.textContent = 'EXECUTIVE SKY LOUNGE · 6F PENTHOUSE';
+        if (textEl)
+          textEl.textContent =
+            'Welcome to the 6F Executive Sky Lounge above the clouds! Order +Speed Brews or Sky Berry Matcha from Barista Vera, receive Latios’s Eon Jet-Stream Blessing, relax on the VIP Cloud Sofas to heal & bond with your Party, scan Swarms via the Sky Telescope, or play Penthouse Lo-Fi Vinyl. Take the South Lift back to 1F Lobby.';
+      } else {
+        if (titleEl) titleEl.textContent = 'SILPH SPIRE · 5F ELEVATOR & RADIO TOWER';
+        if (textEl)
+          textEl.textContent =
+            'Silph Spire & Radio Tower HQ! Talk to Xurkitree AI Host behind the reception counter, climb 1F–5F via Rotom Bay & Vault Terminal for Exp. Share (3F), Old Amber (4F), and Cloud Stratos Badge (5F), broadcast Overworld Swarms at Radio Array & Outbreak Radar, or ride the Glass Sky Lift to the 6F Executive Sky Lounge!';
+      }
     }
   }
 
-  public setTowerFloor(floor: '1F' | '2F' | '3F' | '4F', notify: boolean = true) {
+  public setTowerFloor(floor: TowerFloorCode, notify: boolean = true) {
     this.activeTowerFloor = floor;
     sfx.door();
     this.wake();
@@ -4151,7 +5806,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
             ? 'floor-2'
             : floor === '3F'
               ? 'floor-3'
-              : 'floor-4';
+              : floor === '4F'
+                ? 'floor-4'
+                : 'floor-5';
       window.dispatchEvent(
         new CustomEvent('town:tower-floor-changed', {
           detail: { floor, tabId },
@@ -4160,36 +5817,43 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     }
   }
 
-  public openElevatorMenu() {
+  public openWingDirectoryMenu() {
     sfx.select();
     if (this.callbacks.onBubble) {
       this.callbacks.onBubble(
-        `Executive Elevator 🛗 (Active Floor: ${this.activeTowerFloor})`,
-        'High-speed Tech Tower executive elevator. Please select your destination floor:',
+        `Silph Spire Station Directory 🗼 (Active Sensor: ${this.activeTowerFloor})`,
+        'Navigate directly to any Silph Spire & Radio Tower station inside this hall:',
         [
           {
-            label: '1️⃣ Floor 1F: Lobby & AI Reception (Xurkitree)',
+            label: '⚡ 1F Reception: Xurkitree AI Host',
             onClick: () => {
               this.setTowerFloor('1F');
               this.walkToObject('xurkitree');
             },
           },
           {
-            label: '2️⃣ Floor 2F: Robotics & IoT Bay (ITENAS & ESP32)',
+            label: '🤖 2F Relay: Rotom & Magnet Bay',
             onClick: () => {
               this.setTowerFloor('2F');
               this.walkToObject('robotics-bay');
             },
           },
           {
-            label: '3️⃣ Floor 3F: Cloud NOC & Security (Huawei HCIA)',
+            label: '📡 3F Core: Silph Radio Array',
             onClick: () => {
               this.setTowerFloor('3F');
               this.walkToObject('server-rack');
             },
           },
           {
-            label: '4️⃣ Floor 4F: Enterprise & Mentorship (6x Lab Assistant)',
+            label: '🛰️ 3F Array: Outbreak Radar Console',
+            onClick: () => {
+              this.setTowerFloor('3F');
+              this.walkToObject('enterprise-hub');
+            },
+          },
+          {
+            label: '🔑 4F Vault: Elevator & Key Vault',
             onClick: () => {
               this.setTowerFloor('4F');
               this.walkToObject('career-terminal');
@@ -4230,7 +5894,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     // Horizontal camera positioning & boundary clamping
     if (mapPixelW <= viewW) {
       this.cameraX = mapPixelW / 2;
-    } else if (this.isWorldScene() && this.editor.isEnabled() && !this.editor.isPlaytesting()) {
+    } else if (this.isWorldScene() && this.editor?.isEnabled() && !this.editor.isPlaytesting()) {
       this.cameraX = Math.max(viewW / 2, Math.min(mapPixelW - viewW / 2, this.cameraX));
     } else {
       this.cameraX = Math.max(viewW / 2, Math.min(mapPixelW - viewW / 2, targetCamX));
@@ -4239,7 +5903,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     // Vertical camera positioning & boundary clamping
     if (mapPixelH <= viewH) {
       this.cameraY = mapPixelH / 2;
-    } else if (this.isWorldScene() && this.editor.isEnabled() && !this.editor.isPlaytesting()) {
+    } else if (this.isWorldScene() && this.editor?.isEnabled() && !this.editor.isPlaytesting()) {
       this.cameraY = Math.max(viewH / 2, Math.min(mapPixelH - viewH / 2, this.cameraY));
     } else {
       this.cameraY = Math.max(viewH / 2, Math.min(mapPixelH - viewH / 2, targetCamY));
@@ -4491,9 +6155,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     // 8. NPCs (Reading dynamic positions from townConfig)
     renderOverworldPokemonNPCs(this, ctx);
 
-    // 8a. Ghost Trainers (Asynchronous Guestbook visitors patrolling Fountain Plaza)
-    if (this.currentScene === 'town' && this.ghostTrainersEnabled && this.ghostTrainers.length > 0) {
-      renderGhostTrainers(ctx, this.ghostTrainers, this.tick);
+    // 8a-bis. RPG Overworld Route Trainers & Roaming Legendary Celebi
+    if (this.currentScene === 'town') {
+      this.rpgOverworld.renderWorldEntities(this, ctx);
     }
 
     // 8b. Custom spawned Digimon (Digimon World DS lazy sprite slicing + orientation)
@@ -4531,27 +6195,56 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
     if (this.isRidingPokemon && this.activeFollower) {
       this.drawPokeRide(ctx, drawX, drawY + hopArcY, stepFrame);
+      if (this.currentScene === 'town') {
+        renderTownPillarOcclusion(ctx, this.map, playerY, Infinity);
+      }
     } else {
+      const drawPlayerSprite = () => {
+        if (this.isBikeActive) {
+          // Sitting on Mach Bike: render Ash slightly raised
+          const bikeYOffset = -2 + hopArcY;
+          drawCharacter(ctx, this.playerPalette, this.playerDir, 0, drawX, drawY + bikeYOffset, 1);
+          this.drawMachBike(ctx, this.playerDir, drawX, drawY + hopArcY, this.tick, this.isMoving);
+        } else {
+          drawCharacter(ctx, this.playerPalette, this.playerDir, stepFrame, drawX, drawY + hopArcY, 1);
+        }
+      };
+
       if (this.activeFollower && followerY <= playerY) {
         this.drawFollower(ctx);
-      }
-
-      if (this.isBikeActive) {
-        // Sitting on Mach Bike: render Ash slightly raised
-        const bikeYOffset = -2 + hopArcY;
-        drawCharacter(ctx, this.playerPalette, this.playerDir, 0, drawX, drawY + bikeYOffset, 1);
-        this.drawMachBike(ctx, this.playerDir, drawX, drawY + hopArcY, this.tick, this.isMoving);
-      } else {
-        drawCharacter(ctx, this.playerPalette, this.playerDir, stepFrame, drawX, drawY + hopArcY, 1);
-      }
-
-      if (this.activeFollower && followerY > playerY) {
+        if (this.currentScene === 'town' && followerY < playerY) {
+          renderTownPillarOcclusion(ctx, this.map, followerY, playerY);
+        }
+        drawPlayerSprite();
+        if (this.currentScene === 'town') {
+          renderTownPillarOcclusion(ctx, this.map, playerY, Infinity);
+        }
+      } else if (this.activeFollower && followerY > playerY) {
+        drawPlayerSprite();
+        if (this.currentScene === 'town') {
+          renderTownPillarOcclusion(ctx, this.map, playerY, followerY);
+        }
         this.drawFollower(ctx);
+        if (this.currentScene === 'town') {
+          renderTownPillarOcclusion(ctx, this.map, followerY, Infinity);
+        }
+      } else {
+        drawPlayerSprite();
+        if (this.currentScene === 'town') {
+          renderTownPillarOcclusion(ctx, this.map, playerY, Infinity);
+        }
       }
     }
 
     // Signature move visual burst particles
     this.renderMoveParticles(ctx);
+
+    // RPG Overworld player overlays (Grass rustle leaves, Fishing rod/bobber, Dowsing Radar)
+    if (this.currentScene === 'town') {
+      this.rpgOverworld.renderPlayerOverlays(this, ctx, drawX, drawY);
+      // 9b. Classical White Marble Portico Overhead Pediments & Triumphal Arches (2.5D walk-under depth!)
+      renderTownPorticoOverheads(ctx, this.map);
+    }
 
     // Fly burst particles
     for (const p of this.flyBurstParticles) {
@@ -4642,7 +6335,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.renderWeatherParticles(ctx);
 
     // 12. Town Editor Overlay (Grid, Building Dragging, Coordinates Tooltip)
-    if (this.isWorldScene() && this.editor.isEnabled()) {
+    if (this.isWorldScene() && this.editor?.isEnabled()) {
       this.editor.renderOverlay(ctx);
     }
 
@@ -5084,7 +6777,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     if (announce && typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: `🤝 ${data.icon} ${data.name} (${data.title}) sekarang menjadi partner jalanmu!`,
+          detail: `🤝 ${data.icon} ${data.name} (${data.title}) is now your walking partner!`,
         })
       );
       window.dispatchEvent(
@@ -5161,34 +6854,5 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.setWeather(match.shiftsWeather);
     }
     return match;
-  }
-
-  public setGhostTrainers(entries: GuestbookEntry[]) {
-    this.ghostTrainers = buildGhostTrainers(entries);
-    this.wake();
-  }
-
-  public setGhostTrainersEnabled(enabled: boolean) {
-    this.ghostTrainersEnabled = enabled;
-    this.wake();
-  }
-
-  public areGhostTrainersEnabled(): boolean {
-    return this.ghostTrainersEnabled;
-  }
-
-  showGhostTrainerBubble(ghost: GhostTrainerNpc) {
-    sfx.select();
-    const orgLine = ghost.org ? ` (${ghost.org})` : '';
-    const title = `${ghost.avatar} ${ghost.name}${orgLine} · ${ghost.badgeRole}`;
-    const body = `${ghost.stamp} — "${ghost.message}"`;
-    if (this.callbacks.onBubble) {
-      this.callbacks.onBubble(title, body, {
-        label: '📖 Sign Guestbook Board',
-        onClick: () => window.dispatchEvent(new CustomEvent('town:open-guestbook')),
-      });
-    } else {
-      this.callbacks.onDialogue(title, [body]);
-    }
   }
 }

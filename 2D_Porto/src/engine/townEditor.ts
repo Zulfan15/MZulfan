@@ -3,13 +3,27 @@ import { Tile } from './types';
 import {
   townConfig,
   type TileTypeKey,
+  type StairClimbDir,
   type BuildingLayout,
   type SpawnableTemplate,
-  type TownStateSnapshot,
+  type TownHistoryApplyResult,
+  type HistoryFocusTarget,
+  type HistoryTxMeta,
+  isCliffStairsTileKey,
+  getExplicitStairsDirFromTileKey,
+  stairsDirToTileKey,
   TILE_BRUSH_TYPES,
   SPAWNABLE_TEMPLATES,
 } from './townConfig';
+import { getCliffStairsDirection } from './world/townCliffRenderer';
 import { requestDigimonSprites } from './digiSpriteLoader';
+import { drawNpcCharacterOverworld, isCharacterNpcId } from './npcCharacterSprites';
+import {
+  EDITOR_CLIPBOARD_STORAGE_KEY,
+  parseEditorClipboard,
+  serializeEditorClipboard,
+  type ClipboardItemEntry,
+} from './editor/clipboardCodec';
 import type { TownEngine } from './TownEngine';
 
 let cachedDrawTemplateArtwork:
@@ -68,6 +82,7 @@ export interface TownEditorState {
   >;
   showGrid: boolean;
   showCollisionOverlay: boolean;
+  showDiffOverlay: boolean;
   isPlaytesting: boolean;
   zenMode: boolean;
   shapeStartTile: { x: number; y: number } | null;
@@ -227,11 +242,11 @@ function getFloodFillPoints(
 export class TownEditor {
   private engine: TownEngine;
   private isPanning = false;
+  private panButton: number | null = null;
+  private panMovedDist = 0;
   private isSpaceDown = false;
   private lastScreenX = 0;
   private lastScreenY = 0;
-  private preActionSnapshot: TownStateSnapshot | null = null;
-  private hasModifiedDuringDrag = false;
   private primaryDragBuildingId: string | null = null;
 
   private state: TownEditorState = {
@@ -247,6 +262,7 @@ export class TownEditor {
     buildingOriginalPositions: new Map(),
     showGrid: true,
     showCollisionOverlay: false,
+    showDiffOverlay: false,
     isPlaytesting: false,
     zenMode: false,
     shapeStartTile: null,
@@ -266,7 +282,8 @@ export class TownEditor {
   private lastScatterTile: { x: number; y: number } | null = null;
 
   private draggingSubPin: { id: string; type: 'label' | 'door' } | null = null;
-  private clipboard: { item: BuildingLayout; relX: number; relY: number }[] = [];
+  private clipboard: ClipboardItemEntry[] = [];
+  private lastClipboardCopiedAt = 0;
   private unreachableTargets: { name: string; x: number; y: number }[] = [];
   private transformSnapshots = new Map<
     string,
@@ -287,7 +304,69 @@ export class TownEditor {
 
   constructor(engine: TownEngine) {
     this.engine = engine;
+    townConfig.registerSelectionBridge({
+      get: () => Array.from(this.state.selectedBuildingIds),
+      set: (ids) => {
+        this.state.selectedBuildingIds = new Set(ids);
+        this.syncTransformSnapshots();
+      },
+    });
     this.setupKeyboardShortcuts();
+  }
+
+  private ensureTileFocusVisible(focus: HistoryFocusTarget) {
+    const canvas = this.engine.getCanvas();
+    if (!canvas.width || !canvas.height) return;
+    const zoom = this.engine.getZoom();
+    if (!zoom) return;
+    const wx = focus.x * TILE_SIZE;
+    const wy = focus.y * TILE_SIZE;
+    const halfW = (canvas.width / 2 / zoom) * 0.85;
+    const halfH = (canvas.height / 2 / zoom) * 0.85;
+    if (
+      Math.abs(wx - this.engine.getCameraX()) > halfW ||
+      Math.abs(wy - this.engine.getCameraY()) > halfH
+    ) {
+      this.engine.setCameraPos(wx, wy);
+    }
+  }
+
+  private applyHistoryOutcome(
+    res: TownHistoryApplyResult | null,
+    mode: 'undo' | 'redo' | 'jump'
+  ): boolean {
+    if (!res) return false;
+    this.syncTransformSnapshots();
+    if (res.entry.focus) {
+      this.ensureTileFocusVisible(res.entry.focus);
+    }
+    this.engine.invalidateBackgroundCanvas();
+    this.engine.wake();
+    this.notify();
+
+    const verb = mode === 'redo' ? '↪️ Redo' : mode === 'undo' ? '↩️ Undo' : '🕒 History';
+    const detail =
+      res.stepsMoved > 1
+        ? `${verb}: Jumped ${res.stepsMoved} steps (${res.entry.icon} ${res.entry.label})`
+        : `${verb}: ${res.entry.icon} ${res.entry.label}`;
+    window.dispatchEvent(new CustomEvent('town:editor-toast', { detail }));
+    return true;
+  }
+
+  public undo(): boolean {
+    return this.applyHistoryOutcome(townConfig.undoStep(), 'undo');
+  }
+
+  public redo(): boolean {
+    return this.applyHistoryOutcome(townConfig.redoStep(), 'redo');
+  }
+
+  public jumpToPastHistory(targetUndoIndex: number): boolean {
+    return this.applyHistoryOutcome(townConfig.jumpToPastStep(targetUndoIndex), 'jump');
+  }
+
+  public jumpToFutureHistory(targetRedoIndex: number): boolean {
+    return this.applyHistoryOutcome(townConfig.jumpToFutureStep(targetRedoIndex), 'jump');
   }
 
   public subscribe(cb: () => void) {
@@ -314,6 +393,7 @@ export class TownEditor {
   public toggleEnabled() {
     this.state.enabled = !this.state.enabled;
     if (!this.state.enabled) {
+      townConfig.cancelTransaction();
       this.state.selectedBuildingIds.clear();
       this.state.isDraggingBuilding = false;
       this.state.isMouseDown = false;
@@ -325,6 +405,8 @@ export class TownEditor {
       this.state.isPlaytesting = false;
       this.state.zenMode = false;
       this.isPanning = false;
+      this.panButton = null;
+      this.panMovedDist = 0;
       this.isSpaceDown = false;
     }
     this.updateCursor();
@@ -344,8 +426,8 @@ export class TownEditor {
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
         detail: this.state.zenMode
-          ? '👁️ Mode Zen aktif (Tekan Tab untuk memunculkan kembali Studio Dock).'
-          : '🛠️ Studio Dock ditampilkan kembali.',
+          ? '👁️ Zen Mode active (Press Tab to restore Studio Dock).'
+          : '🛠️ Studio Dock restored.',
       })
     );
   }
@@ -384,14 +466,12 @@ export class TownEditor {
     if (selected.length < 2) {
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: '⚠️ Pilih minimal 2 objek yang tidak terkunci untuk meratakan.',
+          detail: '⚠️ Select at least 2 unlocked objects to align.',
         })
       );
       return;
     }
     const map = this.engine.getMap();
-    const snap = townConfig.captureSnapshot();
-
     const minX = Math.min(...selected.map((b) => b.x));
     const maxR = Math.max(...selected.map((b) => b.x + b.w));
     const midX = (minX + maxR) / 2;
@@ -477,15 +557,23 @@ export class TownEditor {
     }
 
     if (moves.length > 0) {
-      townConfig.moveBuildingsBatch(moves);
-      townConfig.pushSnapshot(snap);
+      townConfig.runTransaction(
+        {
+          label: `Align ${moves.length} Objects (${mode})`,
+          icon: '📐',
+          focus: { x: moves[0].x, y: moves[0].y },
+        },
+        () => {
+          townConfig.moveBuildingsBatch(moves, false);
+        }
+      );
       this.syncTransformSnapshots();
       this.engine.invalidateBackgroundCanvas();
       this.engine.wake();
       this.notify();
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: `📐 ${moves.length} objek diratakan (${mode})!`,
+          detail: `📐 Aligned ${moves.length} objects (${mode})!`,
         })
       );
     }
@@ -509,7 +597,7 @@ export class TownEditor {
       );
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: '🎮 Mode Playtest aktif! Tekan P atau E untuk kembali ke editor.',
+          detail: '🎮 Playtest Mode active! Press P or E to return to Editor.',
         })
       );
     } else {
@@ -518,7 +606,7 @@ export class TownEditor {
       );
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: '🛠️ Kembali ke Town Editor.',
+          detail: '🛠️ Returned to Town Editor.',
         })
       );
     }
@@ -532,8 +620,10 @@ export class TownEditor {
     const canvas = this.engine.getCanvas();
     if (!this.state.enabled || this.state.isPlaytesting) {
       canvas.style.cursor = '';
+      canvas.style.touchAction = '';
       return;
     }
+    canvas.style.touchAction = 'none';
     if (this.isPanning) {
       canvas.style.cursor = 'grabbing';
       return;
@@ -701,6 +791,122 @@ export class TownEditor {
     this.notify();
   }
 
+  public isStairsTileAt(x: number, y: number): boolean {
+    const map = this.engine.getMap();
+    if (x < 0 || y < 0 || x >= map.w || y >= map.h) return false;
+    const ov = townConfig.getTileOverride(x, y);
+    if (ov) return isCliffStairsTileKey(ov);
+    return this.engine.getScene() === 'town' && map.ground[y * map.w + x] === Tile.CLIFF_STAIRS;
+  }
+
+  public cycleStairsBrushDirection(dir: 'left' | 'right' = 'right'): TileTypeKey {
+    const cycle: TileTypeKey[] = [
+      'cliff_stairs',
+      'cliff_stairs_n',
+      'cliff_stairs_e',
+      'cliff_stairs_s',
+      'cliff_stairs_w',
+    ];
+    const curIdx = cycle.indexOf(this.state.brushTile);
+    const nextIdx =
+      curIdx < 0 ? 0 : (curIdx + (dir === 'right' ? 1 : cycle.length - 1)) % cycle.length;
+    const nextTile = cycle[nextIdx];
+    this.setBrushTile(nextTile);
+    const labels: Record<string, string> = {
+      cliff_stairs: '🔄 Auto (Match Cliff/Elevation)',
+      cliff_stairs_n: '⬆️ Climb North (Up)',
+      cliff_stairs_e: '➡️ Climb East (Right)',
+      cliff_stairs_s: '⬇️ Climb South (Down)',
+      cliff_stairs_w: '⬅️ Climb West (Left)',
+    };
+    window.dispatchEvent(
+      new CustomEvent('town:editor-toast', {
+        detail: `🪜 Stairs Brush Direction: ${labels[nextTile] || nextTile}`,
+      })
+    );
+    return nextTile;
+  }
+
+  public rotateHoveredOrBrushStairs(dir: 'left' | 'right' = 'right'): boolean {
+    const hover = this.state.hoverTile;
+    if (hover && this.isStairsTileAt(hover.x, hover.y)) {
+      const map = this.engine.getMap();
+      const cluster: { x: number; y: number }[] = [];
+      const seen = new Set<number>();
+      const q: { x: number; y: number }[] = [{ x: hover.x, y: hover.y }];
+      seen.add(hover.y * map.w + hover.x);
+      while (q.length > 0 && cluster.length < 64) {
+        const cur = q.shift()!;
+        cluster.push(cur);
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          const nx = cur.x + dx;
+          const ny = cur.y + dy;
+          if (nx < 0 || ny < 0 || nx >= map.w || ny >= map.h) continue;
+          const key = ny * map.w + nx;
+          if (!seen.has(key) && this.isStairsTileAt(nx, ny)) {
+            seen.add(key);
+            q.push({ x: nx, y: ny });
+          }
+        }
+      }
+
+      const curDir: StairClimbDir =
+        this.engine.getScene() === 'town'
+          ? getCliffStairsDirection(map, hover.x, hover.y)
+          : (getExplicitStairsDirFromTileKey(townConfig.getTileOverride(hover.x, hover.y)) ?? 'N');
+      const order: StairClimbDir[] = ['N', 'E', 'S', 'W'];
+      const nextDir = order[(order.indexOf(curDir) + (dir === 'right' ? 1 : 3)) % 4];
+      const nextTile = stairsDirToTileKey(nextDir);
+
+      townConfig.runTransaction(
+        {
+          label: `Rotate Stairs (${cluster.length} tiles)`,
+          icon: '🪜',
+          focus: { x: hover.x, y: hover.y },
+        },
+        () => {
+          townConfig.setTileOverridesBatch(
+            cluster.map((pt) => ({ x: pt.x, y: pt.y, tile: nextTile })),
+            false
+          );
+        }
+      );
+      this.engine.invalidateBackgroundCanvas();
+      this.engine.wake();
+      this.notify();
+
+      const dirNames: Record<StairClimbDir, string> = {
+        N: '⬆️ Climb North (Up)',
+        E: '➡️ Climb East (Right)',
+        S: '⬇️ Climb South (Down)',
+        W: '⬅️ Climb West (Left)',
+      };
+      window.dispatchEvent(
+        new CustomEvent('town:editor-toast', {
+          detail: `🔄 Stairs (${cluster.length} tiles) rotated: ${dirNames[nextDir]}`,
+        })
+      );
+      return true;
+    }
+
+    const isPaintTool =
+      this.state.tool === 'brush' ||
+      this.state.tool === 'line' ||
+      this.state.tool === 'rect' ||
+      this.state.tool === 'bucket';
+    if (isPaintTool && isCliffStairsTileKey(this.state.brushTile)) {
+      this.cycleStairsBrushDirection(dir);
+      return true;
+    }
+
+    return false;
+  }
+
   public getBrushTile(): TileTypeKey {
     return this.state.brushTile;
   }
@@ -723,6 +929,25 @@ export class TownEditor {
 
   public isCollisionOverlayVisible(): boolean {
     return this.state.showCollisionOverlay;
+  }
+
+  public toggleDiffOverlay(force?: boolean) {
+    this.state.showDiffOverlay =
+      force !== undefined ? force : !this.state.showDiffOverlay;
+    this.notify();
+    this.engine.wake();
+    const diff = townConfig.getDiffSummaryVsCanonical();
+    window.dispatchEvent(
+      new CustomEvent('town:editor-toast', {
+        detail: this.state.showDiffOverlay
+          ? `🗺️ Visual Diff Map ON (+${diff.added} Added, ~${diff.moved} Changed, -${diff.removed} Removed, ${diff.tileDiff} Tiles).`
+          : '🗺️ Visual Diff Map hidden.',
+      })
+    );
+  }
+
+  public isDiffOverlayVisible(): boolean {
+    return this.state.showDiffOverlay;
   }
 
   public getSelectedBuilding(): BuildingLayout | null {
@@ -802,7 +1027,7 @@ export class TownEditor {
     this.notify();
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
-        detail: `📑 Berhasil menduplikasi ${clones.length} objek!`,
+        detail: `📑 Duplicated ${clones.length} object(s)!`,
       })
     );
     return clones;
@@ -814,13 +1039,26 @@ export class TownEditor {
 
   public rotateSelectedDirection(dir: 'left' | 'right') {
     if (this.state.selectedBuildingIds.size === 0) return;
-    for (const id of this.state.selectedBuildingIds) {
-      townConfig.rotateBuildingDirection(id, dir);
-    }
+    const ids = Array.from(this.state.selectedBuildingIds);
+    const first = townConfig.getBuilding(ids[0]);
+    townConfig.runTransaction(
+      {
+        label: ids.length === 1 && first ? `Rotate ${first.name}` : `Rotate ${ids.length} Objects`,
+        icon: '🔄',
+        ...(first ? { focus: { x: first.x, y: first.y } } : {}),
+        coalesceKey: `orient:${ids.join(',')}`,
+        coalesceWindowMs: 450,
+      },
+      () => {
+        for (const id of ids) {
+          townConfig.rotateBuildingDirection(id, dir, false);
+        }
+      }
+    );
     this.engine.invalidateBackgroundCanvas();
     this.engine.wake();
     this.notify();
-    const label = dir === 'left' ? '⬅️ Hadap Kiri (↶)' : '➡️ Hadap Kanan (↷)';
+    const label = dir === 'left' ? '⬅️ Face Left (↶)' : '➡️ Face Right (↷)';
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
         detail: `🔄 ${label}`,
@@ -830,21 +1068,37 @@ export class TownEditor {
 
   public setSelectedOrientation(orient: 'N' | 'E' | 'S' | 'W') {
     if (this.state.selectedBuildingIds.size === 0) return;
-    for (const id of this.state.selectedBuildingIds) {
-      townConfig.setBuildingOrientation(id, orient);
-    }
+    const ids = Array.from(this.state.selectedBuildingIds);
+    const first = townConfig.getBuilding(ids[0]);
+    townConfig.runTransaction(
+      {
+        label:
+          ids.length === 1 && first
+            ? `Face ${orient} (${first.name})`
+            : `Face ${orient} (${ids.length} objects)`,
+        icon: '🧭',
+        ...(first ? { focus: { x: first.x, y: first.y } } : {}),
+        coalesceKey: `orient:${ids.join(',')}`,
+        coalesceWindowMs: 450,
+      },
+      () => {
+        for (const id of ids) {
+          townConfig.setBuildingOrientation(id, orient, false);
+        }
+      }
+    );
     this.engine.invalidateBackgroundCanvas();
     this.engine.wake();
     this.notify();
     const orientNames: Record<'N' | 'E' | 'S' | 'W', string> = {
-      W: '⬅️ Hadap Kiri (Barat)',
-      E: '➡️ Hadap Kanan (Timur)',
-      S: '⬇️ Hadap Depan (Selatan)',
-      N: '⬆️ Hadap Belakang (Utara)',
+      W: '⬅️ Facing Left (West)',
+      E: '➡️ Facing Right (East)',
+      S: '⬇️ Facing Front (South)',
+      N: '⬆️ Facing Back (North)',
     };
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
-        detail: `🧭 Orientasi diubah: ${orientNames[orient]}`,
+        detail: `🧭 Orientation updated: ${orientNames[orient]}`,
       })
     );
   }
@@ -861,30 +1115,43 @@ export class TownEditor {
     this.notify();
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
-        detail: `✓ Selesai! Pengaturan ${count} objek telah disimpan.`,
+        detail: `✓ Done! Saved settings for ${count} object(s).`,
       })
     );
   }
 
   public cancelSelectedTransform() {
+    if (this.state.isDraggingBuilding || this.draggingSubPin) {
+      townConfig.cancelTransaction();
+      this.state.isDraggingBuilding = false;
+      this.draggingSubPin = null;
+    }
     if (this.state.selectedBuildingIds.size === 0 && this.transformSnapshots.size === 0) return;
     const count = this.transformSnapshots.size;
-    for (const [id, snap] of this.transformSnapshots.entries()) {
-      const b = townConfig.getBuilding(id);
-      if (b) {
-        b.x = snap.x;
-        b.y = snap.y;
-        b.w = snap.w;
-        b.h = snap.h;
-        b.orientation = snap.orientation;
-        b.doorX = snap.doorX;
-        b.doorY = snap.doorY;
-        b.labelX = snap.labelX;
-        b.labelY = snap.labelY;
+    townConfig.runTransaction(
+      {
+        label: `Cancel Transform (${count} objects)`,
+        icon: '✕',
+        selectionAfter: [],
+      },
+      () => {
+        for (const [id, snap] of this.transformSnapshots.entries()) {
+          const b = townConfig.getBuilding(id);
+          if (b) {
+            b.x = snap.x;
+            b.y = snap.y;
+            b.w = snap.w;
+            b.h = snap.h;
+            b.orientation = snap.orientation;
+            b.doorX = snap.doorX;
+            b.doorY = snap.doorY;
+            b.labelX = snap.labelX;
+            b.labelY = snap.labelY;
+          }
+        }
       }
-    }
+    );
     this.transformSnapshots.clear();
-    townConfig.saveToStorage();
     this.state.selectedBuildingIds.clear();
     this.state.activeAlignmentGuides = [];
     this.engine.invalidateBackgroundCanvas();
@@ -892,7 +1159,7 @@ export class TownEditor {
     this.notify();
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
-        detail: `✕ Perubahan ${count} objek dibatalkan (kembali ke semula).`,
+        detail: `✕ Changes to ${count} object(s) canceled (restored).`,
       })
     );
   }
@@ -907,7 +1174,7 @@ export class TownEditor {
     this.notify();
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
-        detail: `🗑️ ${ids.length} objek telah dihapus (Gunakan Undo jika salah).`,
+        detail: `🗑️ Deleted ${ids.length} object(s) (Use Undo if needed).`,
       })
     );
   }
@@ -925,19 +1192,30 @@ export class TownEditor {
     if (this.state.selectedBuildingIds.size === 0) return false;
     const currentLocked = this.isSelectedLocked();
     const newLockState = !currentLocked;
+    const ids = Array.from(this.state.selectedBuildingIds);
 
-    for (const id of this.state.selectedBuildingIds) {
-      const b = townConfig.getBuilding(id);
-      if (b && !!b.locked !== newLockState) {
-        townConfig.toggleBuildingLock(id);
+    townConfig.runTransaction(
+      {
+        label: newLockState
+          ? `Lock ${ids.length} Objects`
+          : `Unlock ${ids.length} Objects`,
+        icon: newLockState ? '🔒' : '🔓',
+      },
+      () => {
+        for (const id of ids) {
+          const b = townConfig.getBuilding(id);
+          if (b && !!b.locked !== newLockState) {
+            townConfig.toggleBuildingLock(id, false);
+          }
+        }
       }
-    }
+    );
 
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
         detail: newLockState
-          ? '🔒 Objek berhasil DIKUNCI (Tidak dapat digeser/dihapus).'
-          : '🔓 Objek berhasil DIBUKA KUNCINYA (Dapat digeser/diedit).',
+          ? '🔒 Objects LOCKED (Protected from moves/deletes).'
+          : '🔓 Objects UNLOCKED (Editable again).',
       })
     );
     this.notify();
@@ -947,13 +1225,24 @@ export class TownEditor {
 
   public adjustSelectedZIndex(delta: number) {
     if (this.state.selectedBuildingIds.size === 0) return;
-    for (const id of this.state.selectedBuildingIds) {
-      townConfig.setBuildingZIndex(id, delta);
-    }
-    const label = delta > 0 ? 'Maju ke depan (+1)' : 'Mundur ke belakang (-1)';
+    const ids = Array.from(this.state.selectedBuildingIds);
+    townConfig.runTransaction(
+      {
+        label: `Layer ${delta > 0 ? '+1' : '-1'} (${ids.length} objects)`,
+        icon: '🥞',
+        coalesceKey: `z:${ids.join(',')}`,
+        coalesceWindowMs: 550,
+      },
+      () => {
+        for (const id of ids) {
+          townConfig.setBuildingZIndex(id, delta, false);
+        }
+      }
+    );
+    const label = delta > 0 ? 'Bring Forward (+1)' : 'Send Backward (-1)';
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
-        detail: `🥞 Urutan Layer diubah: ${label}`,
+        detail: `🥞 Layer Order updated: ${label}`,
       })
     );
     this.engine.invalidateBackgroundCanvas();
@@ -1021,7 +1310,7 @@ export class TownEditor {
           dirs.some((d) => visited.has(`${dX + d.x},${dY + d.y}`));
 
         if (!reachable) {
-          unreachable.push({ name: `Pintu ${b.name}`, x: dX, y: dY });
+          unreachable.push({ name: `Door: ${b.name}`, x: dX, y: dY });
         }
       } else if (b.kind === 'npc' || b.kind === 'digimon' || b.kind === 'sign') {
         let reachable = false;
@@ -1045,7 +1334,7 @@ export class TownEditor {
     if (unreachable.length === 0) {
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: '✅ Semua gedung & NPC dapat dijangkau dari titik awal!',
+          detail: '✅ All buildings & NPCs are reachable from spawn!',
         })
       );
     } else {
@@ -1054,10 +1343,10 @@ export class TownEditor {
         .slice(0, 3)
         .join(', ');
       const extra =
-        unreachable.length > 3 ? ` (+${unreachable.length - 3} lainnya)` : '';
+        unreachable.length > 3 ? ` (+${unreachable.length - 3} more)` : '';
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: `⚠️ Jalur Terhalang: ${names}${extra} tidak dapat dijangkau!`,
+          detail: `⚠️ Blocked Paths: ${names}${extra} cannot be reached!`,
         })
       );
     }
@@ -1082,79 +1371,222 @@ export class TownEditor {
 
     if (items.length === 0) return false;
 
+    const copiedAt = Date.now();
+    this.lastClipboardCopiedAt = copiedAt;
     this.clipboard = items.map((item) => ({
       item,
       relX: item.x - minX,
       relY: item.y - minY,
     }));
 
+    const payload = serializeEditorClipboard(
+      this.clipboard,
+      townConfig.getActiveWorld(),
+      copiedAt
+    );
+    const json = JSON.stringify(payload);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(EDITOR_CLIPBOARD_STORAGE_KEY, json);
+      }
+    } catch {
+      // ignore storage quota failures
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(json).catch(() => { });
+    }
+
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
-        detail: `📋 ${items.length} objek disalin ke clipboard! (Tekan Ctrl+V untuk menempel)`,
+        detail: `📋 Copied ${items.length} object(s) to cross-world clipboard! (Ctrl+V here or in another world)`,
       })
     );
     return true;
   }
 
-  public pasteClipboard(): boolean {
-    if (this.clipboard.length === 0) return false;
-    const target = this.state.hoverTile || {
+  public hasClipboardData(): boolean {
+    if (this.clipboard.length > 0) return true;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(EDITOR_CLIPBOARD_STORAGE_KEY);
+        if (raw && parseEditorClipboard(raw)) return true;
+      }
+    } catch {
+      // ignore storage read errors
+    }
+    return false;
+  }
+
+  private async resolveClipboardItems(): Promise<ClipboardItemEntry[]> {
+    const candidates: { copiedAt: number; items: ClipboardItemEntry[] }[] = [];
+    if (this.clipboard.length > 0) {
+      candidates.push({
+        copiedAt: this.lastClipboardCopiedAt,
+        items: this.clipboard,
+      });
+    }
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(EDITOR_CLIPBOARD_STORAGE_KEY);
+        if (raw) {
+          const parsed = parseEditorClipboard(raw);
+          if (parsed) {
+            candidates.push({ copiedAt: parsed.copiedAt, items: parsed.items });
+          }
+        }
+      }
+    } catch {
+      // ignore storage read errors
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
+      try {
+        const raw = await navigator.clipboard.readText();
+        const parsed = parseEditorClipboard(raw);
+        if (parsed) {
+          candidates.push({ copiedAt: parsed.copiedAt, items: parsed.items });
+        }
+      } catch {
+        // clipboard read permission may be denied; fall back to localStorage/memory
+      }
+    }
+    if (candidates.length === 0) return [];
+    candidates.sort((a, b) => b.copiedAt - a.copiedAt);
+    return candidates[0].items;
+  }
+
+  public async pasteClipboard(
+    overrideTarget?: { x: number; y: number }
+  ): Promise<boolean> {
+    const clipItems = await this.resolveClipboardItems();
+    if (clipItems.length === 0) return false;
+    const target = overrideTarget || this.state.hoverTile || {
       x: Math.floor(this.engine.getCameraX() / TILE_SIZE),
       y: Math.floor(this.engine.getCameraY() / TILE_SIZE),
     };
 
-    const map = this.engine.getMap();
-    const newIds: string[] = [];
-    for (const clip of this.clipboard) {
-      const targetX = Math.max(
-        0,
-        Math.min(map.w - clip.item.w, target.x + clip.relX)
-      );
-      const targetY = Math.max(
-        0,
-        Math.min(map.h - clip.item.h, target.y + clip.relY)
-      );
+    const placements = clipItems.map((clip) => ({
+      item: clip.item,
+      x: target.x + clip.relX,
+      y: target.y + clip.relY,
+    }));
 
-      const clone = townConfig.duplicateBuilding(clip.item.id);
-      if (clone) {
-        townConfig.setBuildingPos(clone.id, targetX, targetY);
-        if (clip.item.doorX !== undefined && clip.item.doorY !== undefined) {
-          townConfig.setBuildingDoorPos(
-            clone.id,
-            targetX + (clip.item.doorX - clip.item.x),
-            targetY + (clip.item.doorY - clip.item.y)
-          );
-        }
-        if (clip.item.labelX !== undefined && clip.item.labelY !== undefined) {
-          townConfig.setBuildingLabelPos(
-            clone.id,
-            targetX + (clip.item.labelX - clip.item.x),
-            targetY + (clip.item.labelY - clip.item.y)
-          );
-        }
-        if (clip.item.zIndex !== undefined) {
-          townConfig.setBuildingZIndex(clone.id, clip.item.zIndex);
-        }
-        newIds.push(clone.id);
-      }
-    }
+    const created = townConfig.insertExternalBuildingsBatch(placements, {
+      label:
+        clipItems.length === 1
+          ? `Paste ${clipItems[0].item.name}`
+          : `Paste ${clipItems.length} Objects`,
+      icon: '📋',
+      focus: { x: target.x, y: target.y },
+    });
 
-    if (newIds.length > 0) {
+    if (created.length > 0) {
       this.state.selectedBuildingIds.clear();
-      for (const id of newIds) {
-        this.state.selectedBuildingIds.add(id);
+      for (const item of created) {
+        this.state.selectedBuildingIds.add(item.id);
       }
+      this.syncTransformSnapshots();
       this.notify();
       this.engine.invalidateBackgroundCanvas();
       this.engine.wake();
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: `📋 ${newIds.length} objek berhasil ditempel!`,
+          detail: `📋 Pasted ${created.length} object(s)!`,
         })
       );
       return true;
     }
     return false;
+  }
+
+  public centerCameraOnTile(tx: number, ty: number) {
+    this.engine.setCameraPos((tx + 0.5) * TILE_SIZE, (ty + 0.5) * TILE_SIZE);
+    this.engine.wake();
+  }
+
+  public playtestAtTile(tx: number, ty: number) {
+    if (!this.state.enabled) return;
+    this.state.hoverTile = { x: tx, y: ty };
+    if (!this.state.isPlaytesting) {
+      this.togglePlaytest();
+    } else {
+      this.engine.setPlayerTile(tx, ty);
+      this.engine.wake();
+    }
+  }
+
+  public openContextMenuAt(
+    clientX: number,
+    clientY: number,
+    pointerType = 'mouse'
+  ) {
+    if (!this.state.enabled || this.state.isPlaytesting) return;
+    const tile = this.screenToTile(clientX, clientY);
+    if (!tile) return;
+
+    const hitBuilding =
+      townConfig
+        .getBuildings()
+        .filter((b) => !b.hidden)
+        .slice()
+        .sort((a, b) => a.w * a.h - b.w * b.h)
+        .find(
+          (b) =>
+            tile.x >= b.x &&
+            tile.x < b.x + b.w &&
+            tile.y >= b.y &&
+            tile.y < b.y + b.h
+        ) || null;
+
+    if (hitBuilding && !this.state.selectedBuildingIds.has(hitBuilding.id)) {
+      this.state.selectedBuildingIds.clear();
+      this.state.selectedBuildingIds.add(hitBuilding.id);
+      this.syncTransformSnapshots();
+      this.notify();
+      this.engine.wake();
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('town:editor-contextmenu', {
+        detail: {
+          clientX,
+          clientY,
+          tile,
+          pointerType,
+          selectedCount: this.state.selectedBuildingIds.size,
+          primaryBuilding: this.getSelectedBuilding(),
+          hasClipboard: this.hasClipboardData(),
+          tool: this.state.tool,
+        },
+      })
+    );
+  }
+
+  public abortActivePointerGesture() {
+    const cancelled = townConfig.cancelTransaction();
+    this.isPanning = false;
+    this.panButton = null;
+    this.panMovedDist = 0;
+    this.draggingSubPin = null;
+    this.state.isMouseDown = false;
+    this.lastScatterTile = null;
+    this.state.isDraggingBuilding = false;
+    this.state.dragStartMouseTile = null;
+    this.state.buildingOriginalPositions.clear();
+    this.state.activeAlignmentGuides = [];
+    this.state.activeDistanceRulers = [];
+    this.primaryDragBuildingId = null;
+    this.state.isMarqueeDragging = false;
+    this.state.marqueeStartTile = null;
+    this.state.marqueeCurrentTile = null;
+    this.state.shapeStartTile = null;
+    this.state.shapeCurrentTile = null;
+    if (cancelled) {
+      this.engine.invalidateBackgroundCanvas();
+    }
+    this.syncTransformSnapshots();
+    this.updateCursor();
+    this.engine.wake();
+    this.notify();
   }
 
   public renderMinimap(canvas: HTMLCanvasElement) {
@@ -1215,6 +1647,10 @@ export class TownEditor {
               color = '#7c5836';
               break;
             case 'cliff_stairs':
+            case 'cliff_stairs_n':
+            case 'cliff_stairs_e':
+            case 'cliff_stairs_s':
+            case 'cliff_stairs_w':
               color = '#d6d0c4';
               break;
             case 'bridge_wood':
@@ -1289,6 +1725,7 @@ export class TownEditor {
             else if (g === Tile.SHALLOW_WATER) color = '#38bdf8';
             else if (g === Tile.WATERFALL) color = '#bae6fd';
             else if (g === Tile.SAND) color = '#ebd08d';
+            else if (g === Tile.DIRT_PATH) color = '#dfc184';
             else if (g === Tile.CLIFF) color = '#7c5836';
             else if (g === Tile.CLIFF_STAIRS) color = '#d6d0c4';
             else if (g === Tile.BRIDGE) color = x >= 45 && x <= 50 ? '#cbd5e1' : '#b4692c';
@@ -1404,7 +1841,11 @@ export class TownEditor {
     this.engine.setCameraPos(tileX * TILE_SIZE, tileY * TILE_SIZE);
   }
 
-  public async save(): Promise<{ success: boolean; message: string }> {
+  public async save(): Promise<{
+    success: boolean;
+    mode: 'disk' | 'browser_only';
+    message: string;
+  }> {
     this.selectBuilding(null);
     const res = await townConfig.saveToDisk();
     window.dispatchEvent(
@@ -1426,7 +1867,7 @@ export class TownEditor {
     if (baseVal === Tile.PATH || baseVal === Tile.PLAZA) return 'cobble';
     if (baseVal === Tile.WATER || baseVal === Tile.WATERFALL) return 'water';
     if (baseVal === Tile.SHALLOW_WATER) return 'shallow_water';
-    if (baseVal === Tile.SAND) return 'sand';
+    if (baseVal === Tile.SAND || baseVal === Tile.DIRT_PATH) return 'sand';
     if (baseVal === Tile.CLIFF) return 'cliff';
     if (baseVal === Tile.CLIFF_STAIRS) return 'cliff_stairs';
     if (baseVal === Tile.BRIDGE) return 'bridge_wood';
@@ -1436,7 +1877,10 @@ export class TownEditor {
     return 'grass';
   }
 
-  public eraseTilesBatch(points: { x: number; y: number }[]) {
+  public eraseTilesBatch(
+    points: { x: number; y: number }[],
+    historyOpt: boolean | HistoryTxMeta = false
+  ) {
     const map = this.engine.getMap();
     const scene = this.engine.getScene();
     const isOutdoorVariant = scene === 'digimon' || scene === 'kingdom' || scene === 'harbour' || scene === 'sky-castle' || scene === 'dark-castle';
@@ -1474,11 +1918,29 @@ export class TownEditor {
       }
     }
 
-    if (toRemove.length > 0) {
-      townConfig.removeTileOverridesBatch(toRemove);
-    }
-    if (toSetGrass.length > 0) {
-      townConfig.setTileOverridesBatch(toSetGrass);
+    if (toRemove.length === 0 && toSetGrass.length === 0) return;
+
+    const applyErase = () => {
+      if (toRemove.length > 0) {
+        townConfig.removeTileOverridesBatch(toRemove, false);
+      }
+      if (toSetGrass.length > 0) {
+        townConfig.setTileOverridesBatch(toSetGrass, false);
+      }
+    };
+
+    if (historyOpt === false) {
+      applyErase();
+    } else {
+      const meta: HistoryTxMeta =
+        typeof historyOpt === 'object'
+          ? historyOpt
+          : {
+            label: `Erase ${toRemove.length + toSetGrass.length} Tiles`,
+            icon: '🧹',
+            focus: points[0],
+          };
+      townConfig.runTransaction(meta, applyErase);
     }
   }
 
@@ -1528,7 +1990,9 @@ export class TownEditor {
     return { x: tileX, y: tileY };
   }
 
-  public handleMouseDown(e: MouseEvent) {
+  public handlePointerDown(
+    e: Pick<PointerEvent, 'button' | 'clientX' | 'clientY' | 'shiftKey' | 'altKey'>
+  ) {
     if (!this.state.enabled || this.state.isPlaytesting) return;
 
     // Middle click, right click, Space+Left-Drag, or Shift+Click in non-move mode = Pan Camera
@@ -1539,6 +2003,8 @@ export class TownEditor {
       (e.button === 0 && e.shiftKey && this.state.tool !== 'move')
     ) {
       this.isPanning = true;
+      this.panButton = e.button;
+      this.panMovedDist = 0;
       this.lastScreenX = e.clientX;
       this.lastScreenY = e.clientY;
       this.updateCursor();
@@ -1601,11 +2067,21 @@ export class TownEditor {
             const hitRadius = Math.max(10, 14 / this.engine.getZoom());
             if (distLabel <= hitRadius) {
               this.draggingSubPin = { id: selB.id, type: 'label' };
+              townConfig.beginTransaction({
+                label: `Move Label ${selB.name}`,
+                icon: '🟣',
+                focus: { x: selB.x + selB.w / 2, y: selB.y },
+              });
               this.engine.wake();
               return;
             }
             if (distDoor <= hitRadius) {
               this.draggingSubPin = { id: selB.id, type: 'door' };
+              townConfig.beginTransaction({
+                label: `Move Door ${selB.name}`,
+                icon: '🟡',
+                focus: { x: selB.doorX ?? selB.x, y: selB.doorY ?? selB.y + selB.h },
+              });
               this.engine.wake();
               return;
             }
@@ -1642,7 +2118,7 @@ export class TownEditor {
           this.engine.wake();
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
-              detail: `🔒 Objek "${clickedBuilding.name}" terkunci! Tekan K atau tombol Kunci untuk membuka.`,
+              detail: `🔒 "${clickedBuilding.name}" is locked! Press K or the Lock button to unlock.`,
             })
           );
           return;
@@ -1675,8 +2151,15 @@ export class TownEditor {
 
         this.syncTransformSnapshots();
         this.primaryDragBuildingId = clickedBuilding.id;
-        this.preActionSnapshot = townConfig.captureSnapshot();
-        this.hasModifiedDuringDrag = false;
+        const dragCount = this.state.selectedBuildingIds.size;
+        townConfig.beginTransaction({
+          label:
+            dragCount > 1
+              ? `Move ${dragCount} Objects`
+              : `Move ${clickedBuilding.name}`,
+          icon: '🖐️',
+          focus: { x: clickedBuilding.x, y: clickedBuilding.y },
+        });
         this.state.isDraggingBuilding = true;
         this.state.dragStartMouseTile = { ...tile };
 
@@ -1714,8 +2197,6 @@ export class TownEditor {
         this.state.marqueeStartTile = { ...tile };
         this.state.marqueeCurrentTile = { ...tile };
         this.state.isDraggingBuilding = false;
-        this.preActionSnapshot = null;
-        this.hasModifiedDuringDrag = false;
         this.state.activeAlignmentGuides = [];
       }
       this.updateCursor();
@@ -1723,11 +2204,17 @@ export class TownEditor {
       this.engine.wake();
     } else if (this.state.tool === 'brush') {
       const map = this.engine.getMap();
-      this.preActionSnapshot = townConfig.captureSnapshot();
-      this.hasModifiedDuringDrag = true;
+      const brushName =
+        TILE_BRUSH_TYPES.find((t) => t.id === this.state.brushTile)?.name || this.state.brushTile;
+      townConfig.beginTransaction({
+        label: `Brush ${brushName}`,
+        icon: '🖌️',
+        focus: { x: tile.x, y: tile.y },
+      });
       const footprint = getBrushFootprint(tile.x, tile.y, this.state.brushSize, map.w, map.h);
       townConfig.setTileOverridesBatch(
-        footprint.map((p) => ({ x: p.x, y: p.y, tile: this.state.brushTile }))
+        footprint.map((p) => ({ x: p.x, y: p.y, tile: this.state.brushTile })),
+        false
       );
       this.engine.invalidateBackgroundCanvas();
       this.engine.wake();
@@ -1749,7 +2236,7 @@ export class TownEditor {
         if (clickedBuilding.locked) {
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
-              detail: `🔒 Objek "${clickedBuilding.name}" terkunci! Buka kuncinya (K) terlebih dahulu untuk menghapusnya.`,
+              detail: `🔒 "${clickedBuilding.name}" is locked! Unlock it first (K) before deleting.`,
             })
           );
           return;
@@ -1761,7 +2248,7 @@ export class TownEditor {
         this.notify();
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: `🗑️ Objek "${name}" berhasil dihapus. Tekan Undo (Ctrl+Z) untuk membatalkan.`,
+            detail: `🗑️ Deleted "${name}". Press Undo (Ctrl+Z) to revert.`,
           })
         );
       } else {
@@ -1774,14 +2261,17 @@ export class TownEditor {
             : Tile.GRASS;
 
         if (curOverride === 'fence' || curOverride === 'fence_water' || (!curOverride && baseVal === Tile.FENCE)) {
-          this.preActionSnapshot = townConfig.captureSnapshot();
-          this.eraseTilesBatch([{ x: tile.x, y: tile.y }]);
+          this.eraseTilesBatch([{ x: tile.x, y: tile.y }], {
+            label: `Delete Fence (${tile.x},${tile.y})`,
+            icon: '🗑️',
+            focus: { x: tile.x, y: tile.y },
+          });
           this.engine.invalidateBackgroundCanvas();
           this.engine.wake();
           this.notify();
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
-              detail: `🗑️ Pagar di (${tile.x}, ${tile.y}) berhasil dihapus.`,
+              detail: `🗑️ Fence at (${tile.x}, ${tile.y}) deleted.`,
             })
           );
         }
@@ -1789,20 +2279,21 @@ export class TownEditor {
       return;
     } else if (this.state.tool === 'erase') {
       const map = this.engine.getMap();
-      this.preActionSnapshot = townConfig.captureSnapshot();
-      this.hasModifiedDuringDrag = true;
+      townConfig.beginTransaction({
+        label: 'Erase Floor Tile',
+        icon: '🧹',
+        focus: { x: tile.x, y: tile.y },
+      });
       const footprint = getBrushFootprint(tile.x, tile.y, this.state.brushSize, map.w, map.h);
-      this.eraseTilesBatch(footprint);
+      this.eraseTilesBatch(footprint, false);
       this.engine.invalidateBackgroundCanvas();
       this.engine.wake();
     } else if (this.state.tool === 'line' || this.state.tool === 'rect') {
-      this.preActionSnapshot = townConfig.captureSnapshot();
       this.state.shapeStartTile = { ...tile };
       this.state.shapeCurrentTile = { ...tile };
       this.engine.wake();
     } else if (this.state.tool === 'bucket') {
       const map = this.engine.getMap();
-      this.preActionSnapshot = townConfig.captureSnapshot();
       const points = getFloodFillPoints(
         tile.x,
         tile.y,
@@ -1813,47 +2304,66 @@ export class TownEditor {
         map.h
       );
       if (points.length > 0) {
-        townConfig.pushSnapshot(this.preActionSnapshot);
-        if (this.state.brushTile === 'grass') {
-          this.eraseTilesBatch(points);
-        } else {
-          townConfig.setTileOverridesBatch(
-            points.map((p) => ({ x: p.x, y: p.y, tile: this.state.brushTile }))
-          );
-        }
+        const brushName =
+          TILE_BRUSH_TYPES.find((t) => t.id === this.state.brushTile)?.name || this.state.brushTile;
+        townConfig.runTransaction(
+          {
+            label: `Flood Fill ${brushName} (${points.length} tiles)`,
+            icon: '🪣',
+            focus: { x: tile.x, y: tile.y },
+          },
+          () => {
+            if (this.state.brushTile === 'grass') {
+              this.eraseTilesBatch(points, false);
+            } else {
+              townConfig.setTileOverridesBatch(
+                points.map((p) => ({ x: p.x, y: p.y, tile: this.state.brushTile })),
+                false
+              );
+            }
+          }
+        );
         this.engine.invalidateBackgroundCanvas();
         this.engine.wake();
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: `🪣 Flood fill mengecat ${points.length} petak!`,
+            detail: `🪣 Flood fill painted ${points.length} tiles!`,
           })
         );
       }
     } else if (this.state.tool === 'eyedropper') {
       this.handleEyedropperSample(tile);
     } else if (this.state.tool === 'collision') {
-      this.preActionSnapshot = townConfig.captureSnapshot();
       const currentOverride = townConfig.getTileOverride(tile.x, tile.y);
-      if (
+      const isBlockingOverride =
         currentOverride === 'fence' ||
         currentOverride === 'fence_water' ||
         currentOverride === 'hedge' ||
-        currentOverride === 'water'
-      ) {
-        townConfig.removeTileOverride(tile.x, tile.y);
-        window.dispatchEvent(
-          new CustomEvent('town:editor-toast', {
-            detail: `🛡️ Petak (${tile.x}, ${tile.y}) diubah menjadi WALKABLE.`,
-          })
-        );
-      } else {
-        townConfig.setTileOverride(tile.x, tile.y, 'fence');
-        window.dispatchEvent(
-          new CustomEvent('town:editor-toast', {
-            detail: `🛡️ Petak (${tile.x}, ${tile.y}) diubah menjadi SOLID (Collision).`,
-          })
-        );
-      }
+        currentOverride === 'water' ||
+        currentOverride === 'solid_override';
+      townConfig.runTransaction(
+        {
+          label: isBlockingOverride
+            ? `Set Walkable (${tile.x},${tile.y})`
+            : `Set Solid (${tile.x},${tile.y})`,
+          icon: '🛡️',
+          focus: { x: tile.x, y: tile.y },
+        },
+        () => {
+          if (isBlockingOverride) {
+            townConfig.removeTileOverride(tile.x, tile.y, false);
+          } else {
+            townConfig.setTileOverride(tile.x, tile.y, 'fence', false);
+          }
+        }
+      );
+      window.dispatchEvent(
+        new CustomEvent('town:editor-toast', {
+          detail: isBlockingOverride
+            ? `🛡️ Tile (${tile.x}, ${tile.y}) set to WALKABLE.`
+            : `🛡️ Tile (${tile.x}, ${tile.y}) set to SOLID (Collision).`,
+        })
+      );
       this.engine.invalidateBackgroundCanvas();
       this.engine.wake();
     } else if (this.state.tool === 'stamp' && this.state.stampTemplateId) {
@@ -1862,7 +2372,7 @@ export class TownEditor {
         if (!this.isStampFootprintValid(tpl, tile.x, tile.y)) {
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
-              detail: `⚠️ Area terhalang! Arahkan ${tpl.name} ke petak hijau agar tidak bertabrakan.`,
+              detail: `⚠️ Area blocked! Aim ${tpl.name} at green tiles so it won't collide.`,
             })
           );
           return;
@@ -1879,20 +2389,25 @@ export class TownEditor {
           this.notify();
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
-              detail: `🎯 ${newObj.name} berhasil dicap di (${newObj.x}, ${newObj.y})! Klik lagi untuk pasang lagi, atau tekan ESC / pilih alat lain.`,
+              detail: `🎯 ${newObj.name} stamped at (${newObj.x}, ${newObj.y})! Click again to place more, or press ESC / pick another tool.`,
             })
           );
         }
       }
     } else if (this.state.tool === 'scatter' && this.state.scatterTemplateIds.length > 0) {
       this.lastScatterTile = { ...tile };
-      const placedCount = this.performScatterAt(tile, true);
+      townConfig.beginTransaction({
+        label: 'Object Scatter Brush',
+        icon: '🎲',
+        focus: { x: tile.x, y: tile.y },
+      });
+      const placedCount = this.performScatterAt(tile, false);
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
           detail:
             placedCount > 0
-              ? `🎲 Kuas Acak menaruh ${placedCount} objek! Seret untuk terus menyebar, ESC untuk selesai.`
-              : '⚠️ Tidak ada ruang kosong di radius kuas acak.',
+              ? `🎲 Scatter Brush placed ${placedCount} objects! Drag to keep scattering, ESC to finish.`
+              : '⚠️ No open space within scatter radius.',
         })
       );
     }
@@ -1969,6 +2484,10 @@ export class TownEditor {
         'cobble',
         'sand',
         'cliff_stairs',
+        'cliff_stairs_n',
+        'cliff_stairs_e',
+        'cliff_stairs_s',
+        'cliff_stairs_w',
         'bridge_wood',
         'lab_paver',
         'dev_paver',
@@ -2029,7 +2548,7 @@ export class TownEditor {
       this.selectBuilding(clickedBuilding.id);
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: `💧 Pipet memilih objek: ${clickedBuilding.name}`,
+          detail: `💧 Eyedropper selected object: ${clickedBuilding.name}`,
         })
       );
     } else {
@@ -2040,13 +2559,15 @@ export class TownEditor {
         TILE_BRUSH_TYPES.find((t) => t.id === tileType)?.name || tileType;
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: `💧 Pipet menyalin kuas: ${tileName}`,
+          detail: `💧 Eyedropper sampled brush: ${tileName}`,
         })
       );
     }
   }
 
-  public handleMouseMove(e: MouseEvent) {
+  public handlePointerMove(
+    e: Pick<PointerEvent, 'clientX' | 'clientY' | 'shiftKey'>
+  ) {
     if (!this.state.enabled || this.state.isPlaytesting) return;
 
     if (this.isPanning) {
@@ -2055,6 +2576,10 @@ export class TownEditor {
       const scaleX = canvas.width / rect.width;
       const scaleY = canvas.height / rect.height;
       const zoom = this.engine.getZoom();
+      this.panMovedDist += Math.hypot(
+        e.clientX - this.lastScreenX,
+        e.clientY - this.lastScreenY
+      );
       const dx = ((e.clientX - this.lastScreenX) * scaleX) / zoom;
       const dy = ((e.clientY - this.lastScreenY) * scaleY) / zoom;
       this.lastScreenX = e.clientX;
@@ -2084,7 +2609,7 @@ export class TownEditor {
           if (this.draggingSubPin.type === 'label') {
             const lx = Number((worldPos.x / TILE_SIZE).toFixed(1));
             const ly = Number((worldPos.y / TILE_SIZE).toFixed(1));
-            townConfig.setBuildingLabelPos(b.id, lx, ly);
+            townConfig.setBuildingLabelPos(b.id, lx, ly, false);
           } else if (this.draggingSubPin.type === 'door') {
             const map = this.engine.getMap();
             const dx = Math.max(
@@ -2095,7 +2620,7 @@ export class TownEditor {
               0,
               Math.min(map.h - 1, Math.floor(worldPos.y / TILE_SIZE))
             );
-            townConfig.setBuildingDoorPos(b.id, dx, dy);
+            townConfig.setBuildingDoorPos(b.id, dx, dy, false);
           }
           this.engine.wake();
         }
@@ -2151,8 +2676,7 @@ export class TownEditor {
         }
 
         if (moves.length > 0) {
-          this.hasModifiedDuringDrag = true;
-          townConfig.moveBuildingsBatch(moves);
+          townConfig.moveBuildingsBatch(moves, false);
           this.calculateSmartAlignmentGuides();
           this.engine.invalidateBackgroundCanvas();
         }
@@ -2160,7 +2684,6 @@ export class TownEditor {
         this.state.marqueeCurrentTile = { ...tile };
       } else if (this.state.tool === 'brush') {
         const map = this.engine.getMap();
-        this.hasModifiedDuringDrag = true;
         const footprint = getBrushFootprint(
           tile.x,
           tile.y,
@@ -2169,12 +2692,12 @@ export class TownEditor {
           map.h
         );
         townConfig.setTileOverridesBatch(
-          footprint.map((p) => ({ x: p.x, y: p.y, tile: this.state.brushTile }))
+          footprint.map((p) => ({ x: p.x, y: p.y, tile: this.state.brushTile })),
+          false
         );
         this.engine.invalidateBackgroundCanvas();
       } else if (this.state.tool === 'erase') {
         const map = this.engine.getMap();
-        this.hasModifiedDuringDrag = true;
         const footprint = getBrushFootprint(
           tile.x,
           tile.y,
@@ -2182,7 +2705,7 @@ export class TownEditor {
           map.w,
           map.h
         );
-        this.eraseTilesBatch(footprint);
+        this.eraseTilesBatch(footprint, false);
         this.engine.invalidateBackgroundCanvas();
       } else if (this.state.tool === 'line' || this.state.tool === 'rect') {
         this.state.shapeCurrentTile = { ...tile };
@@ -2342,14 +2865,30 @@ export class TownEditor {
     }
   }
 
-  public handleMouseUp() {
+  public handlePointerUp(
+    e?: Pick<PointerEvent, 'button' | 'clientX' | 'clientY'> & { pointerType?: string }
+  ) {
     if (!this.state.enabled || this.state.isPlaytesting) return;
     if (this.draggingSubPin) {
       this.draggingSubPin = null;
+      townConfig.commitTransaction();
       this.engine.wake();
       return;
     }
+    const wasRightPan = this.isPanning && this.panButton === 2;
+    const panMoved = this.panMovedDist;
     this.isPanning = false;
+    this.panButton = null;
+    this.panMovedDist = 0;
+
+    if (wasRightPan && panMoved < 5 && e) {
+      this.state.isMouseDown = false;
+      this.updateCursor();
+      this.engine.wake();
+      this.openContextMenuAt(e.clientX, e.clientY, e.pointerType || 'mouse');
+      return;
+    }
+
     this.state.isMouseDown = false;
     this.lastScatterTile = null;
     this.state.isDraggingBuilding = false;
@@ -2426,29 +2965,48 @@ export class TownEditor {
         );
       }
 
-      if (points.length > 0 && this.preActionSnapshot) {
-        townConfig.pushSnapshot(this.preActionSnapshot);
-        if (this.state.brushTile === 'grass') {
-          this.eraseTilesBatch(points);
-        } else {
-          townConfig.setTileOverridesBatch(
-            points.map((p) => ({ x: p.x, y: p.y, tile: this.state.brushTile }))
-          );
-        }
+      if (points.length > 0) {
+        const brushName =
+          TILE_BRUSH_TYPES.find((t) => t.id === this.state.brushTile)?.name || this.state.brushTile;
+        townConfig.runTransaction(
+          {
+            label: `${this.state.tool === 'line' ? 'Line' : 'Box'} ${brushName} (${points.length} tiles)`,
+            icon: this.state.tool === 'line' ? '📏' : '⬛',
+            focus: { x: points[0].x, y: points[0].y },
+          },
+          () => {
+            if (this.state.brushTile === 'grass') {
+              this.eraseTilesBatch(points, false);
+            } else {
+              townConfig.setTileOverridesBatch(
+                points.map((p) => ({ x: p.x, y: p.y, tile: this.state.brushTile })),
+                false
+              );
+            }
+          }
+        );
         this.engine.invalidateBackgroundCanvas();
       }
       this.state.shapeStartTile = null;
       this.state.shapeCurrentTile = null;
     }
 
-    if (this.preActionSnapshot && this.hasModifiedDuringDrag) {
-      townConfig.pushSnapshot(this.preActionSnapshot);
-    }
-    this.preActionSnapshot = null;
-    this.hasModifiedDuringDrag = false;
+    townConfig.commitTransaction();
 
     this.updateCursor();
     this.engine.wake();
+  }
+
+  public handleMouseDown(e: MouseEvent) {
+    this.handlePointerDown(e);
+  }
+
+  public handleMouseMove(e: MouseEvent) {
+    this.handlePointerMove(e);
+  }
+
+  public handleMouseUp(e?: MouseEvent) {
+    this.handlePointerUp(e);
   }
 
   public handleWheel(e: WheelEvent) {
@@ -2480,7 +3038,7 @@ export class TownEditor {
         return;
       }
 
-      // Hotkey to toggle / exit playtest mode
+      // Hotkey to toggle / exit playtest mode (block editor shortcuts while walking in Playtest)
       if (this.state.isPlaytesting) {
         if (
           e.key === 'p' ||
@@ -2491,8 +3049,8 @@ export class TownEditor {
         ) {
           e.preventDefault();
           this.togglePlaytest();
-          return;
         }
+        return;
       }
 
       if (!this.state.enabled) return;
@@ -2538,13 +3096,11 @@ export class TownEditor {
         }
       }
 
-      // Clipboard Paste with Ctrl+V / Cmd+V
+      // Clipboard Paste with Ctrl+V / Cmd+V (supports cross-world JSON & memory clipboard)
       if ((e.ctrlKey || e.metaKey) && (e.key === 'v' || e.key === 'V')) {
-        if (this.clipboard.length > 0) {
-          e.preventDefault();
-          this.pasteClipboard();
-          return;
-        }
+        e.preventDefault();
+        void this.pasteClipboard();
+        return;
       }
 
       // Lock / Unlock toggle with K
@@ -2579,16 +3135,7 @@ export class TownEditor {
         !e.shiftKey
       ) {
         e.preventDefault();
-        if (townConfig.undo()) {
-          this.engine.invalidateBackgroundCanvas();
-          this.engine.wake();
-          this.notify();
-          window.dispatchEvent(
-            new CustomEvent('town:editor-toast', {
-              detail: '↩ Perubahan dibatalkan (Undo)',
-            })
-          );
-        }
+        this.undo();
         return;
       }
 
@@ -2600,16 +3147,7 @@ export class TownEditor {
           (e.key === 'z' || e.key === 'Z'))
       ) {
         e.preventDefault();
-        if (townConfig.redo()) {
-          this.engine.invalidateBackgroundCanvas();
-          this.engine.wake();
-          this.notify();
-          window.dispatchEvent(
-            new CustomEvent('town:editor-toast', {
-              detail: '↪ Perubahan diterapkan kembali (Redo)',
-            })
-          );
-        }
+        this.redo();
         return;
       }
 
@@ -2627,7 +3165,7 @@ export class TownEditor {
         return;
       }
 
-      // Rotate selected props with R (or flip stamp preview when in stamp mode, else Rect tool)
+      // Rotate selected props or hovered/active stairs with R (or flip stamp preview, else Rect tool)
       if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         if (this.state.selectedBuildingIds.size > 0) {
@@ -2637,15 +3175,17 @@ export class TownEditor {
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
               detail: flipped
-                ? '⇄ Arah Cap dibalik (Kiri / W).'
-                : '⇄ Arah Cap normal (Kanan / Default).',
+                ? '⇄ Stamp direction flipped (Left / W).'
+                : '⇄ Stamp direction normal (Right / Default).',
             })
           );
+        } else if (this.rotateHoveredOrBrushStairs('right')) {
+          // Rotated hovered staircase cluster or cycled active cliff_stairs brush direction!
         } else {
           this.setTool('rect');
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
-              detail: '⬛ Alat Kotak Fill aktif (Klik & Tarik bounding box).',
+              detail: '⬛ Rectangle Fill Tool active (Click & Drag bounding box).',
             })
           );
         }
@@ -2658,7 +3198,7 @@ export class TownEditor {
         this.setTool('line');
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: '📏 Alat Garis Lurus aktif (Klik & Tarik dari A ke B).',
+            detail: '📏 Straight Line Tool active (Click & Drag from A to B).',
           })
         );
         return;
@@ -2670,7 +3210,7 @@ export class TownEditor {
         this.setTool('delete_object');
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: '🗑️ Alat Hapus Objek (X) aktif: Klik langsung objek di peta untuk menghapusnya.',
+            detail: '🗑️ Delete Object Tool (X) active: Click any object on map to remove it.',
           })
         );
         return;
@@ -2682,7 +3222,7 @@ export class TownEditor {
         this.setTool('bucket');
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: '🪣 Alat Ember Tumpah (Flood Fill) aktif.',
+            detail: '🪣 Paint Bucket Tool (Flood Fill) active.',
           })
         );
         return;
@@ -2694,7 +3234,7 @@ export class TownEditor {
         this.setTool('eyedropper');
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: '💧 Pipet aktif: Klik objek atau lantai untuk menyalin.',
+            detail: '💧 Eyedropper active: Click any object or tile to sample.',
           })
         );
         return;
@@ -2704,6 +3244,13 @@ export class TownEditor {
       if (e.key === 'c' || e.key === 'C') {
         e.preventDefault();
         this.toggleCollisionOverlay();
+        return;
+      }
+
+      // Visual Diff Map Overlay Toggle with plain D
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'd' || e.key === 'D')) {
+        e.preventDefault();
+        this.toggleDiffOverlay();
         return;
       }
 
@@ -2739,10 +3286,12 @@ export class TownEditor {
 
         if (dx !== 0 || dy !== 0) {
           e.preventDefault();
-          const snap = townConfig.captureSnapshot();
-          const moves = Array.from(this.state.selectedBuildingIds).map(
-            (id) => {
-              const b = townConfig.getBuilding(id)!;
+          const ids = Array.from(this.state.selectedBuildingIds);
+          const first = townConfig.getBuilding(ids[0]);
+          const moves = ids
+            .map((id) => {
+              const b = townConfig.getBuilding(id);
+              if (!b) return null;
               return {
                 id,
                 x: b.x + dx,
@@ -2758,12 +3307,27 @@ export class TownEditor {
                     ? Number((b.labelY + dy).toFixed(1))
                     : undefined,
               };
-            }
-          );
-          townConfig.moveBuildingsBatch(moves);
-          townConfig.pushSnapshot(snap);
-          this.engine.invalidateBackgroundCanvas();
-          this.notify();
+            })
+            .filter((m): m is NonNullable<typeof m> => Boolean(m));
+          if (moves.length > 0) {
+            townConfig.runTransaction(
+              {
+                label:
+                  moves.length === 1 && first
+                    ? `Nudge ${first.name}`
+                    : `Nudge ${moves.length} Objects`,
+                icon: '↕️',
+                focus: { x: moves[0].x, y: moves[0].y },
+                coalesceKey: `nudge:${ids.join(',')}`,
+                coalesceWindowMs: 550,
+              },
+              () => {
+                townConfig.moveBuildingsBatch(moves, false);
+              }
+            );
+            this.engine.invalidateBackgroundCanvas();
+            this.notify();
+          }
           return;
         }
       }
@@ -2791,10 +3355,23 @@ export class TownEditor {
         return;
       }
 
-      // Q or [ to Rotate Left (Hadap Kiri)
-      if ((e.key === 'q' || e.key === 'Q') && this.state.selectedBuildingIds.size > 0) {
+      // Q to Rotate Left (Hadap Kiri) on selected props or hovered/active stairs
+      if (e.key === 'q' || e.key === 'Q') {
+        if (this.state.selectedBuildingIds.size > 0) {
+          e.preventDefault();
+          this.rotateSelectedDirection('left');
+          return;
+        }
+        if (this.rotateHoveredOrBrushStairs('left')) {
+          e.preventDefault();
+          return;
+        }
+      }
+
+      // Open Shortcuts Cheat Sheet with ?
+      if (e.key === '?' || (e.shiftKey && e.key === '/')) {
         e.preventDefault();
-        this.rotateSelectedDirection('left');
+        window.dispatchEvent(new CustomEvent('town:editor-open-shortcuts'));
         return;
       }
 
@@ -2894,6 +3471,11 @@ export class TownEditor {
       }
     }
 
+    // 1b. Visual Diff Map Overlay (Compared vs Canonical JSON)
+    if (this.state.showDiffOverlay) {
+      this.renderVisualDiffOverlay(ctx);
+    }
+
     // 2. Grid Lines
     if (this.state.showGrid) {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
@@ -2973,8 +3555,8 @@ export class TownEditor {
         const midY = (y1 + y2) / 2;
         const text =
           ruler.axis === 'x'
-            ? `↔ ${ruler.dist} petak`
-            : `↕ ${ruler.dist} petak`;
+            ? `↔ ${ruler.dist} tiles`
+            : `↕ ${ruler.dist} tiles`;
         ctx.font = 'bold 8px monospace';
         const tw = ctx.measureText(text).width + 8;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
@@ -3065,8 +3647,8 @@ export class TownEditor {
       const hTiles = Math.abs(this.state.shapeCurrentTile.y - this.state.shapeStartTile.y) + 1;
       const dimLabel =
         this.state.tool === 'line'
-          ? `📏 Panjang: ${previewPoints.length} ubin`
-          : `⬛ ${wTiles} × ${hTiles} (${previewPoints.length} ubin)`;
+          ? `📏 Length: ${previewPoints.length} tiles`
+          : `⬛ ${wTiles} × ${hTiles} (${previewPoints.length} tiles)`;
       const cx = (this.state.shapeCurrentTile.x + 1) * TILE_SIZE + 4;
       const cy = Math.max(12, this.state.shapeCurrentTile.y * TILE_SIZE - 8);
       ctx.font = 'bold 8px monospace';
@@ -3155,7 +3737,7 @@ export class TownEditor {
         ctx.font = 'bold 8px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`🗑️ Hapus: ${hoveredBuilding.name}`, bx + bw / 2, badgeY + badgeH / 2);
+        ctx.fillText(`🗑️ Delete: ${hoveredBuilding.name}`, bx + bw / 2, badgeY + badgeH / 2);
       } else {
         const curOverride = townConfig.getTileOverride(hTile.x, hTile.y);
         const map = this.engine.getMap();
@@ -3185,7 +3767,7 @@ export class TownEditor {
           ctx.font = 'bold 8px monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('🗑️ Hapus Pagar', bx + TILE_SIZE / 2, badgeY + badgeH / 2);
+          ctx.fillText('🗑️ Del Fence', bx + TILE_SIZE / 2, badgeY + badgeH / 2);
         }
       }
     }
@@ -3231,13 +3813,13 @@ export class TownEditor {
         ctx.textBaseline = 'middle';
         const orientLabel =
           b.orientation === 'W'
-            ? ' ⬅️ Kiri'
+            ? ' ⬅️ Left'
             : b.orientation === 'E'
-              ? ' ➡️ Kanan'
+              ? ' ➡️ Right'
               : b.orientation === 'S'
-                ? ' ⬇️ Depan'
+                ? ' ⬇️ Front'
                 : b.orientation === 'N'
-                  ? ' ⬆️ Belakang'
+                  ? ' ⬆️ Back'
                   : '';
         const orientStr = b.orientation ? ` [${b.orientation}${orientLabel}]` : '';
         const zStr = b.zIndex ? ` (Z:${b.zIndex})` : '';
@@ -3409,7 +3991,7 @@ export class TownEditor {
         ctx.font = 'bold 7px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('🟡 Pintu', dX, dY + 14);
+        ctx.fillText('🟡 Door', dX, dY + 14);
       }
     }
 
@@ -3473,6 +4055,18 @@ export class TownEditor {
             ctx.drawImage(frame.canvas, sx + Math.round((sw - dw) / 2), sy + sh - dh, dw, dh);
             drewArt = true;
           }
+        } else if (tpl.kind === 'npc' && isCharacterNpcId(tpl.subType)) {
+          drewArt = drawNpcCharacterOverworld(
+            ctx,
+            tpl.subType,
+            this.state.stampFlipped ? 'right' : 'down',
+            0,
+            sx,
+            sy,
+            1,
+            false,
+            () => this.engine.wake()
+          );
         } else {
           const drawFn = getLazyDrawTemplateArtwork(() => this.engine.wake());
           if (drawFn) {
@@ -3500,9 +4094,9 @@ export class TownEditor {
 
         const pillText = isValid
           ? this.state.stampFlipped
-            ? '✓ Cap ⇄ W (R: Balik)'
-            : '✓ Cap (R: Balik)'
-          : '⚠ Terhalang';
+            ? '✓ Stamp ⇄ W (R: Flip)'
+            : '✓ Stamp (R: Flip)'
+          : '⚠ Blocked';
         ctx.font = 'bold 6.5px monospace';
         const pillW = ctx.measureText(pillText).width + 8;
         const pillX = sx + sw / 2 - pillW / 2;
@@ -3537,7 +4131,7 @@ export class TownEditor {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const pillText = `🎲 Kuas Acak (${this.state.scatterTemplateIds.length} jenis · R${this.state.scatterRadius})`;
+      const pillText = `🎲 Scatter Brush (${this.state.scatterTemplateIds.length} types · R${this.state.scatterRadius})`;
       ctx.font = 'bold 6.5px monospace';
       const pillW = ctx.measureText(pillText).width + 8;
       const pillX = cx - pillW / 2;
@@ -3573,5 +4167,109 @@ export class TownEditor {
     }
 
     ctx.restore();
+  }
+
+  private drawDiffPill(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    y: number,
+    text: string,
+    bg: string,
+    fg: string
+  ) {
+    ctx.font = 'bold 6.5px monospace';
+    const w = ctx.measureText(text).width + 6;
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.roundRect(cx - w / 2, y, w, 10, 2);
+    ctx.fill();
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx, y + 5);
+  }
+
+  private renderVisualDiffOverlay(ctx: CanvasRenderingContext2D) {
+    const diff = townConfig.getVisualDiffDetails();
+
+    // Changed custom tiles
+    for (const t of diff.changedTiles) {
+      const tx = t.x * TILE_SIZE;
+      const ty = t.y * TILE_SIZE;
+      const stroke = t.kind === 'added' ? '#a855f7' : t.kind === 'removed' ? '#f43f5e' : '#2dd4bf';
+      const fill =
+        t.kind === 'added'
+          ? 'rgba(168, 85, 247, 0.28)'
+          : t.kind === 'removed'
+            ? 'rgba(244, 63, 94, 0.25)'
+            : 'rgba(45, 212, 191, 0.28)';
+      ctx.fillStyle = fill;
+      ctx.fillRect(tx + 1, ty + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(tx + 1, ty + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+    }
+
+    // Removed canonical objects (translucent red ghost box)
+    for (const rem of diff.removedBuildings) {
+      const rx = rem.x * TILE_SIZE;
+      const ry = rem.y * TILE_SIZE;
+      const rw = (rem.w || 1) * TILE_SIZE;
+      const rh = (rem.h || 1) * TILE_SIZE;
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+      ctx.restore();
+      this.drawDiffPill(ctx, rx + rw / 2, ry - 11, `-DEL ${rem.name}`, 'rgba(127, 29, 29, 0.92)', '#fecaca');
+    }
+
+    // Modified / moved objects (amber highlight + dashed origin connector)
+    for (const mod of diff.modifiedBuildings) {
+      const b = mod.current;
+      const bx = b.x * TILE_SIZE;
+      const by = b.y * TILE_SIZE;
+      const bw = (b.w || 1) * TILE_SIZE;
+      const bh = (b.h || 1) * TILE_SIZE;
+
+      if (mod.origX !== b.x || mod.origY !== b.y) {
+        const ox = mod.origX * TILE_SIZE;
+        const oy = mod.origY * TILE_SIZE;
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(ox + 1, oy + 1, bw - 2, bh - 2);
+        ctx.beginPath();
+        ctx.moveTo(ox + bw / 2, oy + bh / 2);
+        ctx.lineTo(bx + bw / 2, by + bh / 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+      this.drawDiffPill(ctx, bx + bw / 2, by - 11, '~EDIT', 'rgba(120, 53, 15, 0.92)', '#fde68a');
+    }
+
+    // Newly added objects (emerald glow)
+    for (const add of diff.addedBuildings) {
+      const ax = add.x * TILE_SIZE;
+      const ay = add.y * TILE_SIZE;
+      const aw = (add.w || 1) * TILE_SIZE;
+      const ah = (add.h || 1) * TILE_SIZE;
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.24)';
+      ctx.fillRect(ax, ay, aw, ah);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(ax + 0.5, ay + 0.5, aw - 1, ah - 1);
+      this.drawDiffPill(ctx, ax + aw / 2, ay - 11, '+NEW', 'rgba(6, 78, 59, 0.92)', '#a7f3d0');
+    }
   }
 }

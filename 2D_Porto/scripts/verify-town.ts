@@ -15,6 +15,7 @@ import { PMD_POKEMON_CONFIGS } from '../src/engine/pokemonPMDAnimator';
 import { COMPANIONS } from '../src/engine/pokemonCompanions';
 import { DIGIMON_CATALOG } from '../src/engine/digimonCatalog';
 import { HERO_SPRITE_URL } from '../src/engine/heroSprite';
+import { CHARACTER_NPC_CATALOG } from '../src/engine/npcCharacterSprites';
 
 const root = process.cwd();
 let errors = 0;
@@ -87,6 +88,18 @@ if (!existsSync(heroFull)) {
 } else {
   console.log(`✅ Hero Male sprite verified (${heroRel})`);
 }
+
+let npcCharCount = 0;
+for (const npc of CHARACTER_NPC_CATALOG) {
+  const rel = decodeURIComponent(npc.url.replace(/^\//, ''));
+  const full = resolve(root, 'public', rel);
+  if (!existsSync(full)) {
+    fail(`Missing Character NPC sprite "${npc.id}": ${full}`);
+  } else {
+    npcCharCount++;
+  }
+}
+console.log(`✅ Character NPC assets verified (${npcCharCount}/${CHARACTER_NPC_CATALOG.length} sprite sheets)`);
 
 console.log(`✅ PMD Assets verified (${Object.keys(PMD_POKEMON_CONFIGS).length} Pokémon, ${assetCount} sprite sheets)`);
 console.log(`✅ Companions catalog loaded (${COMPANIONS.length} companions)`);

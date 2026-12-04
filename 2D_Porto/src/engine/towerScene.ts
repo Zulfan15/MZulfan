@@ -1,5 +1,6 @@
 import type { Dir } from './types';
 import { TILE_SIZE } from './sprites';
+import { drawNpcCharacterOverworld } from './npcCharacterSprites';
 import { drawPixelText } from './devScene';
 import { XURKITREE_IMAGE_SRC } from './xurkitreeSprite';
 import type { PokemonPMDAnimator } from './pokemonPMDAnimator';
@@ -11,8 +12,104 @@ if (typeof Image !== 'undefined') {
 }
 
 export const TOWER_COLS = 15;
-export const TOWER_ROWS = 12;
-export const TOWER_SPAWN: { x: number; y: number; dir: Dir } = { x: 7, y: 10, dir: 'up' };
+export const TOWER_ROWS = 16;
+export const TOWER_SPAWN: { x: number; y: number; dir: Dir } = { x: 7, y: 14, dir: 'up' };
+
+export type TowerFloorCode = '1F' | '2F' | '3F' | '4F' | '5F';
+export type TowerEffectKind = 'battle' | 'victory' | 'radio' | 'lucky';
+
+let highlightedTowerPropId: string | null = null;
+let towerVisualState: { outbreakSpecies: string | null; floorsCleared: number; hasStratosBadge: boolean } = {
+  outbreakSpecies: null,
+  floorsCleared: 0,
+  hasStratosBadge: false,
+};
+let towerEffectTimer = 0;
+let towerEffectMax = 84;
+let towerEffectKind: TowerEffectKind = 'battle';
+let towerEffectText = '';
+let towerEffectColor = '#38bdf8';
+
+export function setHighlightedTowerStation(propId: string | null) {
+  highlightedTowerPropId = propId;
+}
+
+export function syncTowerVisualState(next: {
+  outbreakSpecies?: string | null;
+  floorsCleared?: number;
+  hasStratosBadge?: boolean;
+}) {
+  if (next.outbreakSpecies !== undefined) towerVisualState.outbreakSpecies = next.outbreakSpecies;
+  if (typeof next.floorsCleared === 'number') towerVisualState.floorsCleared = next.floorsCleared;
+  if (typeof next.hasStratosBadge === 'boolean') towerVisualState.hasStratosBadge = next.hasStratosBadge;
+}
+
+export function triggerTowerEffect(kind: TowerEffectKind, text?: string, color?: string) {
+  towerEffectKind = kind;
+  towerEffectMax = kind === 'victory' || kind === 'radio' ? 92 : 76;
+  towerEffectTimer = towerEffectMax;
+  towerEffectText =
+    text ||
+    (kind === 'victory'
+      ? 'FLOOR CLEARED!'
+      : kind === 'radio'
+        ? 'BROADCAST LIVE!'
+        : kind === 'lucky'
+          ? 'LUCKY DRAW!'
+          : 'SPIRE BATTLE!');
+  towerEffectColor =
+    color ||
+    (kind === 'victory'
+      ? '#fde047'
+      : kind === 'radio'
+        ? '#38bdf8'
+        : kind === 'lucky'
+          ? '#34d399'
+          : '#facc15');
+}
+
+// Architectural Palette — Silph-Cobalt, Titanium-Pearl & Sky-Glass HQ
+const C_INK = '#0f172a';
+const C_WALL_OUT = '#1b1f2b';
+const C_PEARL_LIT = '#eff6ff';
+const C_PEARL = '#e2e8f0';
+const C_PEARL_DIM = '#cbd5e1';
+const C_PILASTER = '#94a3b8';
+const C_PLINTH = '#475569';
+const C_COBALT_DEEP = '#1e3a8a';
+const C_COBALT = '#2563eb';
+const C_COBALT_LIT = '#3b82f6';
+const C_SKY_GLINT = '#60a5fa';
+const C_SKY_GLASS = '#38bdf8';
+const C_SKY_MID = '#67e8f9';
+const C_SKY_LIT = '#bae6fd';
+const C_WHITE = '#f8fafc';
+const C_SLATE_DARK = '#0b1222';
+const C_SLATE = '#1e293b';
+const C_SLATE_MID = '#334155';
+const C_GOLD = '#eab308';
+const C_GOLD_LIT = '#fef08a';
+const C_SPIRE_RED = '#ef4444';
+const C_GREEN = '#10b981';
+
+export const TOWER_FRAME_BG = C_INK;
+
+export const XURKITREE_HIT_ZONE = {
+  xMin: 5,
+  xMax: 9,
+  yMin: 3,
+  yMax: 5,
+  cx: 7 * TILE_SIZE + TILE_SIZE / 2,
+  cy: 3 * TILE_SIZE + TILE_SIZE / 2,
+};
+
+export function isTowerXurkitreeHit(tx: number, ty: number, worldX: number, worldY: number): boolean {
+  const z = XURKITREE_HIT_ZONE;
+  return (
+    (tx >= z.xMin && tx <= z.xMax && ty >= z.yMin && ty <= z.yMax) ||
+    Math.hypot(worldX - z.cx, worldY - z.cy) <= 24
+  );
+}
 
 export interface TowerPropTarget {
   type: 'event' | 'note' | 'place' | 'url';
@@ -38,14 +135,20 @@ export interface TowerProp {
   hideLabel?: boolean;
 }
 
-// Modern High-Tech Corporate Color Palette
-const C_FLOOR_DARK = '#0f172a';
-const C_FLOOR_TILES = '#1e293b';
-const C_WALL = '#090d16';
-const C_WALL_PANEL = '#1e293b';
-const C_WALL_CYAN = '#38bdf8';
-
 export const TOWER_PROPS: TowerProp[] = [
+  {
+    id: 'comms-crest',
+    kind: 'prop',
+    x: 5,
+    y: 0,
+    w: 5,
+    h: 2,
+    target: { type: 'event', name: 'comms-crest' },
+    label: 'Silph Spire HQ',
+    style: 'comms-crest',
+    hideLabel: true,
+    hint: 'Inspect Silph Skylight Atrium & Floor Progress 📡',
+  },
   {
     id: 'xurkitree',
     kind: 'npc',
@@ -56,82 +159,95 @@ export const TOWER_PROPS: TowerProp[] = [
     target: { type: 'event', name: 'xurkitree' },
     label: 'Xurkitree AI Host',
     style: 'xurkitree',
-    labelLift: 20,
-    hint: 'Talk to Xurkitree (Ultra Beast AI Host) ⚡',
+    labelLift: -3.25,
+    hint: 'Talk to Xurkitree (Spire AI Host) ⚡',
   },
   {
     id: 'robotics-bay',
     kind: 'prop',
     x: 1,
-    y: 3,
+    y: 4,
     w: 3,
     h: 2,
     target: { type: 'event', name: 'robotics-bay' },
-    label: 'Robotics & IoT Bay',
+    label: 'Rotom Relay Bay',
     style: 'robotics-bay',
-    labelLift: 12,
-    hint: 'Inspect Robotics Workshop & IoT Prototypes 🤖',
+    labelLift: 0.35,
+    hint: 'Inspect 2F Rotom & Magnet Relay Station ⚡',
   },
   {
     id: 'server-rack',
     kind: 'prop',
     x: 11,
-    y: 3,
+    y: 4,
     w: 3,
     h: 3,
     target: { type: 'event', name: 'server-rack' },
-    label: 'Cloud & Network NOC',
+    label: 'Radio Swarm Array',
     style: 'server-rack',
-    labelLift: 14,
-    hint: 'Monitor Server Racks & Network Security 🖧',
+    labelLift: 0.35,
+    hint: 'Tune Overworld Radio Swarm Channels 📡',
   },
   {
     id: 'career-terminal',
     kind: 'prop',
     x: 1,
-    y: 7,
+    y: 9,
     w: 3,
     h: 2,
     target: { type: 'event', name: 'career-terminal' },
-    label: 'Experience Terminal',
+    label: 'Silph Key Vault',
     style: 'career-terminal',
-    labelLift: 12,
-    hint: 'Explore Career Log & 6x Lab Assistantships 💼',
+    labelLift: 0.35,
+    hint: 'Inspect Exp. Share & Old Amber Vault Status 🔑',
   },
   {
-    id: 'elevator',
+    id: 'enterprise-hub',
     kind: 'prop',
-    x: 8,
-    y: 7,
+    x: 11,
+    y: 9,
     w: 3,
     h: 2,
-    target: { type: 'event', name: 'elevator' },
-    label: 'Executive Elevator',
-    style: 'elevator',
-    labelLift: 12,
-    hint: 'Select Tech Tower Floor (1F - 4F) 🛗',
+    target: { type: 'event', name: 'enterprise-hub' },
+    label: 'Outbreak Radar',
+    style: 'enterprise-hub',
+    labelLift: 0.35,
+    hint: 'Broadcast Mass Outbreaks to Town Square 🛰️',
+  },
+  {
+    id: 'holo-architecture',
+    kind: 'prop',
+    x: 1,
+    y: 12,
+    w: 3,
+    h: 2,
+    target: { type: 'event', name: 'holo-architecture' },
+    label: 'Apex Stratos Holotable',
+    style: 'holo-architecture',
+    labelLift: 0.12,
+    hint: 'Inspect 5F Apex Cloud Stratos Badge Progress 🏆',
   },
   {
     id: 'lounge',
     kind: 'prop',
-    x: 13,
-    y: 7,
-    w: 1,
-    h: 3,
+    x: 11,
+    y: 12,
+    w: 3,
+    h: 2,
     target: {
-      type: 'note',
-      text: 'EXECUTIVE TECH LOUNGE: Where engineers and lab assistants discuss system architecture, enjoy cold brew coffee, and review pull requests.',
+      type: 'event',
+      name: 'lounge',
     },
-    label: 'Executive Lounge',
+    label: 'Sky Lounge Lift',
     style: 'lounge',
-    labelLift: 10,
-    hint: 'Relax at the Tech Lounge ☕',
+    labelLift: 0.16,
+    hint: 'Ride the Glass Sky Lift up to 6F Executive Sky Lounge ✨',
   },
   {
     id: 'exit',
     kind: 'exit',
     x: 7,
-    y: 11,
+    y: 15,
     w: 1,
     h: 1,
     target: { type: 'place', id: 'town' },
@@ -141,390 +257,639 @@ export const TOWER_PROPS: TowerProp[] = [
   },
 ];
 
-// Collision Matrix (0 = walkable, 1 = blocked)
+// Collision Matrix (0 = walkable, 1 = blocked) — 15 cols x 16 rows
 export const TOWER_COLLISION = new Uint8Array(TOWER_COLS * TOWER_ROWS).fill(0);
 const cIdx = (x: number, y: number) => y * TOWER_COLS + x;
 
-// Perimeter walls
-for (let x = 0; x < TOWER_COLS; x++) {
-  TOWER_COLLISION[cIdx(x, 0)] = 1;
-  TOWER_COLLISION[cIdx(x, 1)] = 1;
-  TOWER_COLLISION[cIdx(x, 11)] = 1;
-}
-for (let y = 0; y < TOWER_ROWS; y++) {
-  TOWER_COLLISION[cIdx(0, y)] = 1;
-  TOWER_COLLISION[cIdx(14, y)] = 1;
-}
-
-// Exit doorway at (7, 11) is clear
-TOWER_COLLISION[cIdx(7, 11)] = 0;
-
-// Central Holographic Reception Counter (x: 5..9, y: 4..5)
-for (let x = 5; x <= 9; x++) {
-  TOWER_COLLISION[cIdx(x, 4)] = 1;
-  TOWER_COLLISION[cIdx(x, 5)] = 1;
-}
-// Behind counter where Porygon hovers
-TOWER_COLLISION[cIdx(6, 3)] = 1;
-TOWER_COLLISION[cIdx(7, 3)] = 1;
-TOWER_COLLISION[cIdx(8, 3)] = 1;
-
-// North-West Station: Robotics & IoT Bay (x: 1..3, y: 3..4)
-for (let x = 1; x <= 3; x++) {
-  TOWER_COLLISION[cIdx(x, 3)] = 1;
-  TOWER_COLLISION[cIdx(x, 4)] = 1;
-}
-
-// North-East Station: Server Racks (x: 11..13, y: 3..5)
-for (let x = 11; x <= 13; x++) {
-  for (let y = 3; y <= 5; y++) {
-    TOWER_COLLISION[cIdx(x, y)] = 1;
+function markTowerSolid(x: number, y: number, w: number, h: number) {
+  for (let dy = 0; dy < h; dy++) {
+    for (let dx = 0; dx < w; dx++) {
+      const tx = x + dx;
+      const ty = y + dy;
+      if (tx >= 0 && tx < TOWER_COLS && ty >= 0 && ty < TOWER_ROWS) {
+        TOWER_COLLISION[cIdx(tx, ty)] = 1;
+      }
+    }
   }
 }
 
-// South-West Station: Experience Terminal (x: 1..3, y: 7..8)
-for (let x = 1; x <= 3; x++) {
-  TOWER_COLLISION[cIdx(x, 7)] = 1;
-  TOWER_COLLISION[cIdx(x, 8)] = 1;
+for (let x = 0; x < TOWER_COLS; x++) {
+  TOWER_COLLISION[cIdx(x, 0)] = 1;
+  TOWER_COLLISION[cIdx(x, 1)] = 1;
+  TOWER_COLLISION[cIdx(x, TOWER_ROWS - 1)] = 1;
+}
+for (let y = 0; y < TOWER_ROWS; y++) {
+  TOWER_COLLISION[cIdx(0, y)] = 1;
+  TOWER_COLLISION[cIdx(TOWER_COLS - 1, y)] = 1;
 }
 
-// South-East Station: Executive Elevator (x: 8..10, y: 7..8)
-for (let x = 8; x <= 10; x++) {
-  TOWER_COLLISION[cIdx(x, 7)] = 1;
-  TOWER_COLLISION[cIdx(x, 8)] = 1;
+TOWER_COLLISION[cIdx(7, TOWER_ROWS - 1)] = 0;
+
+// Solid Executive Stations (Razor-Symmetrical Left 1..3 & Right 11..13 Wings!)
+markTowerSolid(5, 4, 5, 2);   // Curved Pearl & Cobalt Command Desk
+markTowerSolid(6, 3, 3, 1);   // Xurkitree Conductive Stage behind desk
+markTowerSolid(1, 4, 3, 2);   // Rotom Relay Bay (Left Top)
+markTowerSolid(11, 4, 3, 3);  // Radio Swarm Array (Right Top)
+markTowerSolid(1, 9, 3, 2);   // Silph Key Vault (Left Mid)
+markTowerSolid(11, 9, 3, 2);  // Outbreak Radar Console (Right Mid)
+markTowerSolid(1, 12, 3, 2);  // Apex Stratos 3D Holotable (Left Bottom)
+// Sky Lounge Glass Elevator (Right Bottom — center doorway (12, 13) stays WALKABLE to ride up!)
+markTowerSolid(11, 12, 3, 1); // Top elevator header
+markTowerSolid(11, 13, 1, 1); // Left titanium jamb
+markTowerSolid(13, 13, 1, 1); // Right titanium jamb
+
+function drawSilphPokeballCrest(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  ctx.fillStyle = C_INK;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = C_COBALT;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = C_WHITE;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI);
+  ctx.fill();
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(cx - r, cy - 1, r * 2, 2);
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(cx - 2, cy - 2, 4, 4);
+  ctx.fillStyle = C_GOLD_LIT;
+  ctx.fillRect(cx - 1, cy - 1, 2, 2);
 }
 
-// Lounge on Far East Wall (x: 13, y: 7..9)
-for (let y = 7; y <= 9; y++) {
-  TOWER_COLLISION[cIdx(13, y)] = 1;
+function drawTowerRibbonWindow(ctx: CanvasRenderingContext2D, wx: number, wy: number, ww: number, wh: number) {
+  ctx.fillStyle = C_WALL_OUT;
+  ctx.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
+  ctx.fillStyle = C_PEARL_DIM;
+  ctx.fillRect(wx, wy, ww, wh);
+  ctx.fillStyle = C_SKY_GLASS;
+  ctx.fillRect(wx + 1, wy + 1, ww - 2, wh - 3);
+  ctx.fillStyle = C_SKY_LIT;
+  ctx.fillRect(wx + 2, wy + 2, ww - 4, 3);
+  ctx.fillStyle = C_PILASTER;
+  for (let mx = wx + 12; mx < wx + ww - 4; mx += 12) {
+    ctx.fillRect(mx, wy + 1, 1, wh - 3);
+  }
+  ctx.fillStyle = C_WHITE;
+  ctx.fillRect(wx - 1, wy + wh, ww + 2, 2);
+}
+
+function drawStationHeader(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, text: string, accent: string) {
+  ctx.fillStyle = C_SLATE_DARK;
+  ctx.fillRect(x + 2, y + 2, w - 4, 8);
+  ctx.fillStyle = accent;
+  ctx.fillRect(x + 2, y + 2, w - 4, 1.5);
+  // Flanking mini LED indicator dots
+  ctx.fillStyle = C_GOLD_LIT;
+  ctx.fillRect(x + 4, y + 5, 2, 2);
+  ctx.fillStyle = accent;
+  ctx.fillRect(x + w - 6, y + 5, 2, 2);
+  drawPixelText(ctx, text, x + Math.floor(w / 2), y + 4, C_WHITE, 1, 'center', '#020617');
+}
+
+function drawTechZonePad(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  fill: string,
+  border: string
+) {
+  ctx.fillStyle = fill;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  // Metallic corner rivets
+  ctx.fillStyle = border;
+  ctx.fillRect(x + 2, y + 2, 2, 2);
+  ctx.fillRect(x + w - 4, y + 2, 2, 2);
+  ctx.fillRect(x + 2, y + h - 4, 2, 2);
+  ctx.fillRect(x + w - 4, y + h - 4, 2, 2);
 }
 
 /**
- * Procedural static background renderer for Tech Tower Corporate Lobby
+ * Procedural static background renderer for Upgraded Silph Spire HQ Atrium
  */
 export function createTowerBackgroundCanvas(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = TOWER_COLS * TILE_SIZE;
   canvas.height = TOWER_ROWS * TILE_SIZE;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
 
-  // 1. Sleek corporate slate tile flooring with cyan neon bus lines
-  for (let r = 2; r < TOWER_ROWS; r++) {
-    for (let c = 0; c < TOWER_COLS; c++) {
+  ctx.imageSmoothingEnabled = false;
+  const midX = Math.floor(canvas.width / 2);
+
+  // 1. Titanium-Pearl Marble Atrium Floor + Central Obsidian-Sapphire Command Spine
+  for (let r = 2; r < TOWER_ROWS - 1; r++) {
+    for (let c = 1; c < TOWER_COLS - 1; c++) {
+      const px = c * TILE_SIZE;
+      const py = r * TILE_SIZE;
       const isAlt = (r + c) % 2 === 0;
-      const isAisle = c >= 6 && c <= 8;
-      ctx.fillStyle = isAisle
-        ? isAlt
-          ? '#1e293b'
-          : '#0f172a'
-        : isAlt
-          ? C_FLOOR_TILES
-          : C_FLOOR_DARK;
-      ctx.fillRect(c * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+      const inSpine = c >= 6 && c <= 8;
+      const inConcourse = r === 7 || r === 8;
 
-      // Fine grid borders
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
-      ctx.fillRect(c * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, 1);
-      ctx.fillRect(c * TILE_SIZE, r * TILE_SIZE, 1, TILE_SIZE);
+      if (inSpine) {
+        ctx.fillStyle = isAlt ? C_SLATE : C_SLATE_DARK;
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        if (c === 6) {
+          ctx.fillStyle = C_COBALT;
+          ctx.fillRect(px, py, 2, TILE_SIZE);
+          ctx.fillStyle = C_GOLD;
+          ctx.fillRect(px + 2, py, 1, TILE_SIZE);
+        }
+        if (c === 8) {
+          ctx.fillStyle = C_COBALT;
+          ctx.fillRect(px + 14, py, 2, TILE_SIZE);
+          ctx.fillStyle = C_GOLD;
+          ctx.fillRect(px + 13, py, 1, TILE_SIZE);
+        }
+      } else {
+        ctx.fillStyle = inConcourse
+          ? isAlt
+            ? '#e2ecfb'
+            : '#d6e4f7'
+          : isAlt
+            ? C_PEARL_LIT
+            : C_PEARL;
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px, py, 15, 1);
+        ctx.fillRect(px, py, 1, 15);
+        ctx.fillStyle = C_PEARL_DIM;
+        ctx.fillRect(px, py + 15, TILE_SIZE, 1);
+        ctx.fillRect(px + 15, py, 1, TILE_SIZE);
+      }
     }
   }
 
-  // Cyan Floor Circuit Lines leading from entrance to reception
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-  ctx.fillRect(7 * TILE_SIZE + 7, 5 * TILE_SIZE, 2, 6 * TILE_SIZE);
-  ctx.fillRect(3 * TILE_SIZE, 6 * TILE_SIZE, 9 * TILE_SIZE, 1);
+  // Ambient 2.5D Wall Occlusion Shadows
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+  ctx.fillRect(16, 32, (TOWER_COLS - 2) * TILE_SIZE, 4);
+  ctx.fillRect(16, 32, 3, (TOWER_ROWS - 3) * TILE_SIZE);
+  ctx.fillRect((TOWER_COLS - 1) * TILE_SIZE - 3, 32, 3, (TOWER_ROWS - 3) * TILE_SIZE);
+  ctx.fillRect(16, (TOWER_ROWS - 1) * TILE_SIZE - 3, (TOWER_COLS - 2) * TILE_SIZE, 3);
 
-  // 2. High-Tech North Wall
-  ctx.fillStyle = C_WALL;
-  ctx.fillRect(0, 0, canvas.width, 2 * TILE_SIZE);
-
-  // Structural carbon fibre wall panels
-  for (let c = 1; c < TOWER_COLS - 1; c += 2) {
-    ctx.fillStyle = C_WALL_PANEL;
-    ctx.fillRect(c * TILE_SIZE + 2, 4, 2 * TILE_SIZE - 4, 2 * TILE_SIZE - 8);
-    ctx.strokeStyle = '#334155';
-    ctx.strokeRect(c * TILE_SIZE + 2.5, 4.5, 2 * TILE_SIZE - 5, 2 * TILE_SIZE - 9);
+  // Soft Radial Skylight Reflections under North Ribbon Windows
+  for (const wx of [47, 193]) {
+    const wg = ctx.createRadialGradient(wx, 34, 4, wx, 44, 30);
+    wg.addColorStop(0, 'rgba(125, 211, 252, 0.25)');
+    wg.addColorStop(1, 'rgba(125, 211, 252, 0)');
+    ctx.fillStyle = wg;
+    ctx.beginPath();
+    ctx.arc(wx, 44, 30, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Cyan Wall Laser Strip
-  ctx.fillStyle = C_WALL_CYAN;
-  ctx.fillRect(0, 2 * TILE_SIZE - 3, canvas.width, 2);
+  // 2. SIX SYMMETRICAL HIGH-TECH ZONE FLOOR PADS
+  // Left Wing Pads
+  drawTechZonePad(ctx, 1 * TILE_SIZE - 2, 4 * TILE_SIZE - 2, 3 * TILE_SIZE + 6, 2 * TILE_SIZE + 6, '#e0f2fe', '#38bdf8'); // Rotom Bay
+  drawTechZonePad(ctx, 1 * TILE_SIZE - 2, 9 * TILE_SIZE - 2, 3 * TILE_SIZE + 6, 2 * TILE_SIZE + 6, '#fef9c3', '#eab308'); // Silph Vault
+  drawTechZonePad(ctx, 1 * TILE_SIZE - 2, 12 * TILE_SIZE - 2, 3 * TILE_SIZE + 6, 2 * TILE_SIZE + 6, '#dbeafe', '#2563eb'); // Apex Holo
+  // Right Wing Pads
+  drawTechZonePad(ctx, 11 * TILE_SIZE - 4, 4 * TILE_SIZE - 2, 3 * TILE_SIZE + 6, 3 * TILE_SIZE + 6, '#e0e7ff', '#6366f1'); // Radio Array
+  drawTechZonePad(ctx, 11 * TILE_SIZE - 4, 9 * TILE_SIZE - 2, 3 * TILE_SIZE + 6, 2 * TILE_SIZE + 6, '#dcfce7', '#10b981'); // Outbreak Radar
+  // Executive Navy & Gold Sky Lounge Carpet (Right Bottom)
+  const slX = 11 * TILE_SIZE - 4;
+  const slY = 12 * TILE_SIZE - 2;
+  const slW = 3 * TILE_SIZE + 6;
+  const slH = 2 * TILE_SIZE + 6;
+  ctx.fillStyle = '#1e3a8a';
+  ctx.fillRect(slX, slY, slW, slH);
+  ctx.strokeStyle = C_GOLD;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(slX + 2.5, slY + 2.5, slW - 5, slH - 5);
 
-  // "TECH TOWER · INNOVATION HQ" Corporate Illuminated Sign
-  const signW = 120;
-  const signH = 18;
-  const signX = (canvas.width - signW) / 2;
-  const signY = 6;
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(signX - 2, signY - 2, signW + 4, signH + 4);
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(signX, signY, signW, signH);
-  ctx.fillStyle = C_WALL_CYAN;
-  ctx.fillRect(signX, signY, signW, 2);
-  drawPixelText(ctx, 'TECH TOWER HQ', signX + 16, signY + 5, '#f8fafc');
+  // Embedded Recessed Fiber-Optic Conduit Channels linking Center Core to All 6 Stations
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.25)';
+  ctx.fillRect(4 * TILE_SIZE + 4, 5 * TILE_SIZE, 2 * TILE_SIZE - 4, 2);
+  ctx.fillRect(9 * TILE_SIZE, 5 * TILE_SIZE, 2 * TILE_SIZE - 4, 2);
+  ctx.fillRect(4 * TILE_SIZE + 4, 10 * TILE_SIZE, 2 * TILE_SIZE - 4, 2);
+  ctx.fillRect(9 * TILE_SIZE, 10 * TILE_SIZE, 2 * TILE_SIZE - 4, 2);
+  ctx.fillRect(4 * TILE_SIZE + 4, 13 * TILE_SIZE, 2 * TILE_SIZE - 4, 2);
+  ctx.fillRect(9 * TILE_SIZE, 13 * TILE_SIZE, 2 * TILE_SIZE - 4, 2);
 
-  // Mini rotating icon / diamond
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(signX + 6, signY + 5, 5, 5);
-  ctx.fillStyle = '#f43f5e';
-  ctx.fillRect(signX + 7, signY + 6, 3, 3);
+  // Executive Lobby Concourse Core Telemetry Seal at (7.5, 8.0)
+  const sealCx = 7 * TILE_SIZE + 8;
+  const sealCy = 8 * TILE_SIZE;
+  ctx.fillStyle = '#071324';
+  ctx.beginPath();
+  ctx.arc(sealCx, sealCy, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = C_SKY_GLASS;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.beginPath();
+  ctx.arc(sealCx, sealCy, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = C_PEARL_LIT;
+  ctx.beginPath();
+  ctx.arc(sealCx, sealCy, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = C_COBALT;
+  ctx.fillRect(sealCx - 9, sealCy - 1, 18, 2);
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(sealCx - 3, sealCy - 3, 6, 6);
+  ctx.fillStyle = C_GOLD_LIT;
+  ctx.fillRect(sealCx - 1, sealCy - 1, 2, 2);
 
-  // 3. Side Boundary Columns
-  ctx.fillStyle = '#020617';
+  // 3. Stepped Pearl-Limestone, Cobalt-Steel & Glass North Wall
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillRect(0, 0, canvas.width, 5);
+  ctx.fillStyle = C_COBALT;
+  ctx.fillRect(16, 1, canvas.width - 32, 3);
+  ctx.fillStyle = C_SKY_GLINT;
+  ctx.fillRect(16, 1, canvas.width - 32, 1);
+
+  ctx.fillStyle = C_PEARL_LIT;
+  ctx.fillRect(16, 5, canvas.width - 32, 21);
+  ctx.fillStyle = C_COBALT;
+  ctx.fillRect(16, 25, canvas.width - 32, 2);
+  ctx.fillStyle = C_PLINTH;
+  ctx.fillRect(16, 27, canvas.width - 32, 4);
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(16, 31, canvas.width - 32, 1);
+
+  for (const px of [15, 76, 160, 221]) {
+    ctx.fillStyle = C_PILASTER;
+    ctx.fillRect(px, 5, 4, 26);
+    ctx.fillStyle = C_WHITE;
+    ctx.fillRect(px, 5, 1, 26);
+  }
+
+  drawTowerRibbonWindow(ctx, 24, 9, 46, 14);
+  drawTowerRibbonWindow(ctx, 170, 9, 46, 14);
+
+  const domeW = 74;
+  const domeX = midX - Math.floor(domeW / 2);
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(domeX - 1, 2, domeW + 2, 28);
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillRect(domeX, 3, domeW, 26);
+  ctx.fillStyle = C_SKY_GLASS;
+  ctx.fillRect(domeX + 3, 5, domeW - 6, 8);
+  ctx.fillStyle = C_SKY_MID;
+  ctx.fillRect(domeX + 6, 6, domeW - 12, 4);
+  for (const sx of [domeX + 4, domeX + domeW - 7]) {
+    ctx.fillStyle = C_SPIRE_RED;
+    ctx.fillRect(sx, 4, 3, 3);
+    ctx.fillStyle = C_WHITE;
+    ctx.fillRect(sx, 7, 3, 2);
+  }
+  ctx.fillStyle = C_SLATE_DARK;
+  ctx.fillRect(domeX + 2, 14, domeW - 4, 14);
+  ctx.fillStyle = C_SKY_GLASS;
+  ctx.fillRect(domeX + 2, 14, domeW - 4, 1);
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(domeX + 2, 27, domeW - 4, 1);
+  drawPixelText(ctx, 'SILPH SPIRE HQ', midX, 19, C_WHITE, 1, 'center', '#0f172a');
+  drawSilphPokeballCrest(ctx, midX, 8, 5);
+
+  // 4. West, East & South Cutaway Walls
+  ctx.fillStyle = C_INK;
   ctx.fillRect(0, 0, TILE_SIZE, canvas.height);
   ctx.fillRect(canvas.width - TILE_SIZE, 0, TILE_SIZE, canvas.height);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(TILE_SIZE - 1, 0, 1, canvas.height);
-  ctx.fillRect(canvas.width - TILE_SIZE, 0, 1, canvas.height);
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillRect(2, 2, 11, canvas.height - 4);
+  ctx.fillRect(canvas.width - 13, 2, 11, canvas.height - 4);
+  ctx.fillStyle = C_PEARL_DIM;
+  ctx.fillRect(13, 16, 2, canvas.height - 30);
+  ctx.fillRect(canvas.width - 15, 16, 2, canvas.height - 30);
+  ctx.fillStyle = C_SKY_GLASS;
+  ctx.fillRect(15, 32, 1, canvas.height - 48);
+  ctx.fillRect(canvas.width - 16, 32, 1, canvas.height - 48);
 
-  // 4. North-West: Robotics & IoT Lab Bay
-  drawRoboticsBay(ctx, 1 * TILE_SIZE, 3 * TILE_SIZE, 3 * TILE_SIZE, 2 * TILE_SIZE);
+  for (const sy of [118, 188]) {
+    for (const sx of [5, canvas.width - 11]) {
+      ctx.fillStyle = C_INK;
+      ctx.fillRect(sx, sy, 6, 10);
+      ctx.fillStyle = C_COBALT;
+      ctx.fillRect(sx + 1, sy + 1, 4, 8);
+      ctx.fillStyle = C_SKY_LIT;
+      ctx.fillRect(sx + 2, sy + 3, 2, 4);
+    }
+  }
 
-  // 5. North-East: Cloud & Network Server Racks
-  drawServerRacks(ctx, 11 * TILE_SIZE, 3 * TILE_SIZE, 3 * TILE_SIZE, 3 * TILE_SIZE);
+  // FIXED! Centered South Portico Automatic Glass Sliding Doors & Clean EXIT Sign
+  const bottomY = (TOWER_ROWS - 1) * TILE_SIZE;
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(0, bottomY, canvas.width, TILE_SIZE);
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillRect(2, bottomY + 2, canvas.width - 4, 12);
+  ctx.fillStyle = C_PEARL_DIM;
+  ctx.fillRect(15, bottomY, canvas.width - 30, 2);
 
-  // 6. South-West: Corporate Experience Terminal
-  drawCareerTerminal(ctx, 1 * TILE_SIZE, 7 * TILE_SIZE, 3 * TILE_SIZE, 2 * TILE_SIZE);
+  for (const px of [98, 136]) {
+    ctx.fillStyle = C_PLINTH;
+    ctx.fillRect(px, bottomY, 6, 15);
+    ctx.fillStyle = C_GOLD;
+    ctx.fillRect(px + 2, bottomY + 3, 2, 8);
+  }
+  const doorX = 104;
+  const doorW = 32;
+  ctx.fillStyle = C_COBALT;
+  ctx.fillRect(doorX, bottomY + 1, doorW, 14);
+  ctx.fillStyle = C_SKY_GLASS;
+  ctx.fillRect(doorX + 2, bottomY + 2, doorW - 4, 12);
+  ctx.fillStyle = C_SKY_LIT;
+  ctx.fillRect(doorX + 3, bottomY + 3, doorW - 6, 2);
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillRect(doorX + 5, bottomY + 5, doorW - 10, 7);
+  drawPixelText(ctx, 'EXIT', midX, bottomY + 6, C_WHITE, 1, 'center', '#0f172a');
 
-  // 7. South-East: Executive Glass Elevator
-  drawElevator(ctx, 8 * TILE_SIZE, 7 * TILE_SIZE, 3 * TILE_SIZE, 2 * TILE_SIZE);
-
-  // 8. Far East: Executive Lounge & Coffee Bar
-  drawLounge(ctx, 13 * TILE_SIZE, 7 * TILE_SIZE);
-
-  // 9. Central Reception Desk (x: 5..9, y: 4..5)
+  // 5. All 7 Upgraded Executive Stations
   drawReceptionDesk(ctx, 5 * TILE_SIZE, 4 * TILE_SIZE, 5 * TILE_SIZE, 2 * TILE_SIZE);
-
-  // 10. Exit Glass Sliding Doors & Mat at bottom
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(6 * TILE_SIZE + 4, 11 * TILE_SIZE + 2, 2 * TILE_SIZE - 8, 12);
-  ctx.fillStyle = '#e0f2fe';
-  ctx.fillRect(6 * TILE_SIZE + 6, 11 * TILE_SIZE + 4, 2 * TILE_SIZE - 12, 2);
-  drawPixelText(ctx, 'EXIT', 7 * TILE_SIZE - 8, 11 * TILE_SIZE + 6, '#ffffff');
+  drawRoboticsBay(ctx, 1 * TILE_SIZE, 4 * TILE_SIZE, 3 * TILE_SIZE, 2 * TILE_SIZE);
+  drawServerRacks(ctx, 11 * TILE_SIZE, 4 * TILE_SIZE, 3 * TILE_SIZE, 3 * TILE_SIZE);
+  drawCareerTerminal(ctx, 1 * TILE_SIZE, 9 * TILE_SIZE, 3 * TILE_SIZE, 2 * TILE_SIZE);
+  drawOutbreakRadar(ctx, 11 * TILE_SIZE, 9 * TILE_SIZE, 3 * TILE_SIZE, 2 * TILE_SIZE);
+  drawHoloArchitectureTable(ctx, 1 * TILE_SIZE, 12 * TILE_SIZE, 3 * TILE_SIZE, 2 * TILE_SIZE);
+  drawLounge(ctx, 11 * TILE_SIZE, 12 * TILE_SIZE, 3 * TILE_SIZE, 2 * TILE_SIZE);
 
   return canvas;
 }
 
 function drawRoboticsBay(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  // Shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
-  ctx.fillRect(x + 2, y + 4, w, h);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+  ctx.fillRect(x + 2, y + 3, w - 2, h);
 
-  // Workbench frame
-  ctx.fillStyle = '#1e293b';
+  ctx.fillStyle = C_INK;
   ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+  ctx.fillStyle = C_SLATE;
+  ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  drawStationHeader(ctx, x, y, w, 'ROTOM', C_SKY_GLASS);
 
-  // Header
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(x + 2, y + 2, w - 4, 7);
-  drawPixelText(ctx, 'ROBOTICS & IOT', x + 4, y + 3, '#ffffff');
+  // Workbench bay interior
+  ctx.fillStyle = C_SLATE_MID;
+  ctx.fillRect(x + 2, y + 11, w - 4, h - 13);
 
-  // Robotic Arm Prototype (Yellow & Black)
-  ctx.fillStyle = '#eab308';
-  ctx.fillRect(x + 8, y + 12, 6, 12);
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x + 10, y + 10, 8, 3);
-  ctx.fillRect(x + 16, y + 12, 4, 8); // Gripper claw
-  ctx.fillStyle = '#38bdf8'; // Optical sensor
-  ctx.fillRect(x + 18, y + 14, 2, 2);
-
-  // ESP32 Microcontroller Board with antennas
-  ctx.fillStyle = '#059669'; // Green PCB
-  ctx.fillRect(x + 26, y + 14, 12, 8);
-  ctx.fillStyle = '#94a3b8'; // ESP32 metal shield
-  ctx.fillRect(x + 28, y + 15, 6, 6);
-  ctx.fillStyle = '#ef4444'; // Power LED
-  ctx.fillRect(x + 35, y + 16, 2, 2);
+  // Articulated Robotic Arm + Rotom Plasma Chamber + ESP32 PCB
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(x + 5, y + 14, 5, 11);
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(x + 7, y + 12, 7, 3);
+  ctx.fillRect(x + 12, y + 14, 3, 6);
+  // Rotom Plasma Core Chamber (orange-cyan)
+  ctx.fillStyle = '#071324';
+  ctx.fillRect(x + 18, y + 13, 12, 14);
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(x + 21, y + 16, 6, 7);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(x + 22, y + 18, 1.5, 2);
+  ctx.fillRect(x + 24.5, y + 18, 1.5, 2);
+  // ESP32 Sensor PCB
+  ctx.fillStyle = '#059669';
+  ctx.fillRect(x + 33, y + 15, 11, 10);
+  ctx.fillStyle = C_PILASTER;
+  ctx.fillRect(x + 35, y + 17, 5, 5);
 }
 
 function drawServerRacks(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
-  ctx.fillRect(x + 2, y + 4, w, h);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+  ctx.fillRect(x + 2, y + 3, w - 2, h);
 
-  // Dark Server Cabinet
-  ctx.fillStyle = '#0b0f19';
+  ctx.fillStyle = C_INK;
   ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = '#1e293b';
-  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  ctx.fillStyle = C_SLATE;
+  ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  drawStationHeader(ctx, x, y, w, 'RADIO', '#818cf8');
 
-  // Header Banner
-  ctx.fillStyle = '#6366f1';
-  ctx.fillRect(x + 2, y + 2, w - 4, 7);
-  drawPixelText(ctx, 'CLOUD & NOC', x + 4, y + 3, '#ffffff');
+  ctx.fillStyle = C_PEARL_DIM;
+  ctx.fillRect(x + 2, y + 11, 2, h - 13);
+  ctx.fillRect(x + w - 4, y + 11, 2, h - 13);
 
-  // 3 Server Units with Ventilation Grilles & Static LEDs
   for (let i = 0; i < 3; i++) {
     const sy = y + 12 + i * 11;
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(x + 4, sy, w - 8, 9);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(x + 6, sy + 2, w - 24, 5); // Grille
-
-    // Activity LEDs (Static slots, animated later)
-    ctx.fillStyle = '#10b981';
-    ctx.fillRect(x + w - 14, sy + 3, 2, 2);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(x + w - 10, sy + 3, 2, 2);
+    ctx.fillStyle = C_SLATE_DARK;
+    ctx.fillRect(x + 5, sy, w - 10, 9);
+    ctx.fillStyle = C_SLATE_MID;
+    ctx.fillRect(x + 7, sy + 2, w - 22, 5);
   }
 }
 
 function drawCareerTerminal(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
-  ctx.fillRect(x + 2, y + 4, w, h);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+  ctx.fillRect(x + 2, y + 3, w - 2, h);
 
-  // Modern Glass Kiosk Base
-  ctx.fillStyle = '#1e293b';
+  ctx.fillStyle = C_INK;
   ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = C_PEARL;
+  ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.fillStyle = C_SLATE_DARK;
   ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+  drawStationHeader(ctx, x, y, w, 'VAULT', C_GOLD);
 
-  // Header Banner
-  ctx.fillStyle = '#0ea5e9';
-  ctx.fillRect(x + 2, y + 2, w - 4, 7);
-  drawPixelText(ctx, 'EXPERIENCE', x + 4, y + 3, '#ffffff');
-
-  // Touchscreen Display showing graph & certificates
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(x + 6, y + 12, w - 12, 14);
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillRect(x + 8, y + 14, w - 16, 10);
-
-  // Bar charts on screen
-  ctx.fillStyle = '#2563eb';
-  ctx.fillRect(x + 10, y + 18, 4, 5);
-  ctx.fillRect(x + 16, y + 16, 4, 7);
-  ctx.fillRect(x + 22, y + 15, 4, 8);
-  ctx.fillRect(x + 28, y + 17, 4, 6);
-}
-
-function drawElevator(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
-  ctx.fillRect(x + 2, y + 4, w, h);
-
-  // Brushed steel elevator frame
+  // Vault Security Screen & Master Keycard Seal
+  ctx.fillStyle = '#0369a1';
+  ctx.fillRect(x + 4, y + 12, 24, 15);
+  ctx.fillStyle = '#0c1f38';
+  ctx.fillRect(x + 6, y + 14, 20, 11);
+  // Golden Biometric Vault Lock Dial on Right
   ctx.fillStyle = '#334155';
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
-
-  // Elevator Indicator Display (rendered dynamically with active floor in renderTowerAnimations)
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(x + 4, y + 3, w - 8, 7);
-
-  // Double Sliding Steel Doors
-  const doorMid = x + Math.floor(w / 2);
-  ctx.fillStyle = '#475569';
-  ctx.fillRect(x + 6, y + 12, w - 12, h - 14);
-  // Center seam
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(doorMid - 1, y + 12, 2, h - 14);
-  // Floor Call Button Panel
-  ctx.fillStyle = '#eab308';
-  ctx.fillRect(x + w - 5, y + 18, 2, 4);
+  ctx.fillRect(x + 31, y + 12, 13, 15);
+  ctx.fillStyle = C_GOLD;
+  ctx.beginPath();
+  ctx.arc(x + 37.5, y + 19.5, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(x + 36.5, y + 18, 2, 3);
 }
 
-function drawLounge(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  // Water cooler & coffee station
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(x, y, TILE_SIZE, 3 * TILE_SIZE);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(x + 2, y + 2, TILE_SIZE - 4, 3 * TILE_SIZE - 4);
+function drawOutbreakRadar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+  ctx.fillRect(x + 2, y + 3, w - 2, h);
 
-  // Water bottle on top
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillRect(x + 3, y + 4, 10, 10);
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(x + 5, y + 16, 6, 4); // dispenser taps
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = C_PEARL;
+  ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.fillStyle = C_SLATE_DARK;
+  ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+  drawStationHeader(ctx, x, y, w, 'RADAR', C_GREEN);
 
-  // Coffee cups below
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(x + 4, y + 28, 4, 5);
-  ctx.fillRect(x + 9, y + 28, 4, 5);
+  // Dark Radar & Telemetry Screen Housing
+  ctx.fillStyle = '#06151c';
+  ctx.fillRect(x + 4, y + 12, w - 8, 16);
+  // Circular Radar Scope Rings (Left half)
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x + 15, y + 20, 6.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x + 15, y + 20, 3.2, 0, Math.PI * 2);
+  ctx.stroke();
+  // Telemetry Bar Frame (Right half)
+  ctx.fillStyle = '#0f2933';
+  ctx.fillRect(x + 25, y + 13, 17, 14);
+}
+
+function drawHoloArchitectureTable(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+  ctx.fillRect(x + 2, y + 4, w - 2, h - 2);
+
+  // Sleek 3×2 Titanium Holographic Pedestal
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(x + 1, y + 2, w - 2, h - 4);
+  ctx.fillStyle = C_SLATE;
+  ctx.fillRect(x + 2, y + 3, w - 4, h - 6);
+  ctx.fillStyle = C_COBALT;
+  ctx.fillRect(x + 2, y + h - 7, w - 4, 4);
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(x + 4, y + h - 5, w - 8, 1);
+
+  // Glowing Circular Emitter Ring in Center of Pedestal
+  const cx = x + Math.floor(w / 2);
+  const cy = y + 14;
+  ctx.fillStyle = '#071324';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, 15, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = C_SKY_GLASS;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  // Left miniature Golden Trophy + Right Badge Plaque
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(x + 5, y + 8, 5, 5);
+  ctx.fillStyle = C_GOLD_LIT;
+  ctx.fillRect(x + 6, y + 9, 3, 2);
+  ctx.fillStyle = C_SKY_MID;
+  ctx.fillRect(x + w - 10, y + 9, 5, 4);
+}
+
+function drawLounge(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  // Executive Glass Sky-Lift Portal to 6F Penthouse Sky Lounge (3×2: pillars at x=11,13; walkable doorway at (12,13)!)
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+  ctx.fillRect(x + 2, y + 3, w - 2, h - 1);
+
+  // Outer Cobalt & Titanium Elevator Archway Frame
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = C_SLATE;
+  ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  drawStationHeader(ctx, x, y, w, '6F VIP', C_GOLD);
+
+  // Twin Left & Right Brushed Titanium Pillars with Gold Accent Strips (solid tiles 11,13 and 13,13)
+  for (const px of [x + 2, x + w - 14]) {
+    ctx.fillStyle = C_COBALT_DEEP;
+    ctx.fillRect(px, y + 11, 12, h - 12);
+    ctx.fillStyle = C_COBALT_LIT;
+    ctx.fillRect(px + 2, y + 12, 8, h - 14);
+    ctx.fillStyle = C_GOLD;
+    ctx.fillRect(px + 5, y + 13, 2, h - 16);
+  }
+
+  // Center Walkable Illuminated Glass Sliding Doors at tile (12, 13) -> x+15..x+33
+  const doorX = x + 15;
+  const doorW = w - 30; // 18px wide centered cleanly on tile 12!
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(doorX, y + 11, doorW, h - 11);
+  ctx.fillStyle = C_SKY_GLASS;
+  ctx.fillRect(doorX + 1, y + 12, doorW - 2, h - 12);
+  ctx.fillStyle = C_SKY_LIT;
+  ctx.fillRect(doorX + 2, y + 13, Math.floor((doorW - 5) / 2), h - 14);
+  ctx.fillRect(doorX + Math.floor(doorW / 2) + 1, y + 13, Math.floor((doorW - 5) / 2), h - 14);
+  // Center sliding door seam
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillRect(doorX + Math.floor(doorW / 2) - 0.5, y + 12, 1, h - 12);
+  // Illuminated gold doorstep threshold mat at bottom of doorway
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(doorX + 1, y + h - 2, doorW - 2, 2);
 }
 
 function drawReceptionDesk(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  // Shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
-  ctx.fillRect(x + 2, y + 4, w, h);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+  ctx.fillRect(x + 2, y + 4, w - 2, h);
 
-  // Modern Curved Glass Counter
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = C_SLATE_DARK;
+  ctx.fillRect(x + TILE_SIZE, y - TILE_SIZE, w - TILE_SIZE * 2, TILE_SIZE);
+  ctx.fillStyle = C_COBALT;
+  ctx.fillRect(x + TILE_SIZE + 2, y - TILE_SIZE + 2, w - TILE_SIZE * 2 - 4, 2);
+
+  ctx.fillStyle = C_INK;
   ctx.fillRect(x, y + 4, w, h - 4);
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x + 2, y + 6, w - 4, h - 8);
+  ctx.fillStyle = C_PEARL_LIT;
+  ctx.fillRect(x + 1, y + 1, w - 2, 6);
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillRect(x + 2, y + 7, w - 4, h - 9);
+  ctx.fillStyle = C_SKY_GLASS;
+  ctx.fillRect(x + 2, y + 7, w - 4, 1);
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(x + 6, y + h - 4, w - 12, 1);
 
-  // Counter Top
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x, y, w, 5);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(x, y, w, 1); // Neon edge line
-
-  // Corporate Tech Logo Hologram in front of counter
   const logoX = x + Math.floor(w / 2);
-  const logoY = y + 14;
-  ctx.fillStyle = '#0284c7';
-  ctx.beginPath();
-  ctx.arc(logoX, logoY, 6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#38bdf8';
-  ctx.beginPath();
-  ctx.arc(logoX, logoY, 3, 0, Math.PI * 2);
-  ctx.fill();
+  const logoY = y + 17;
+  drawSilphPokeballCrest(ctx, logoX, logoY, 6);
 
-  // Terminal screen on desk
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x + 12, y - 4, 12, 8);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(x + 13, y - 3, 10, 6);
+  for (const tx of [x + 9, x + w - 21]) {
+    ctx.fillStyle = C_INK;
+    ctx.fillRect(tx, y - 4, 12, 8);
+    ctx.fillStyle = C_SKY_GLASS;
+    ctx.fillRect(tx + 1, y - 3, 10, 6);
+  }
 }
 
-/**
- * Animated dynamic layer (Xurkitree AI floating animation, multi-floor neon bus lines, elevator display, server LEDs)
- */
 export function renderTowerAnimations(
   ctx: CanvasRenderingContext2D,
   tick: number,
-  activeFloor: '1F' | '2F' | '3F' | '4F' = '1F',
+  activeFloor: TowerFloorCode = '1F',
   pmdAnimator?: PokemonPMDAnimator
 ) {
   ctx.save();
 
-  // Floor themes with specific neon accents and display names
-  const floorThemes = {
-    '1F': { color: '#38bdf8', glow: 'rgba(56, 189, 248,', name: 'LOBBY' },
-    '2F': { color: '#f59e0b', glow: 'rgba(245, 158, 11,', name: 'ROBOT' },
-    '3F': { color: '#818cf8', glow: 'rgba(129, 140, 248,', name: 'CLOUD' },
-    '4F': { color: '#10b981', glow: 'rgba(16, 185, 129,', name: 'EXEC' },
+  const floorThemes: Record<TowerFloorCode, { color: string; glow: string; name: string }> = {
+    '1F': { color: '#38bdf8', glow: 'rgba(56, 189, 248,', name: 'LOBBY 1F' },
+    '2F': { color: '#f59e0b', glow: 'rgba(245, 158, 11,', name: 'ROTOM 2F' },
+    '3F': { color: '#818cf8', glow: 'rgba(129, 140, 248,', name: 'CORE 3F' },
+    '4F': { color: '#10b981', glow: 'rgba(16, 185, 129,', name: 'SKYDECK 4F' },
+    '5F': { color: '#facc15', glow: 'rgba(250, 204, 21,', name: 'APEX 5F' },
   };
   const theme = floorThemes[activeFloor] || floorThemes['1F'];
-  const pulseAlpha = 0.35 + 0.22 * Math.sin(tick / 12);
+  const pulseAlpha = 0.42 + 0.25 * Math.sin(tick / 12);
 
-  // 0. Dynamic Neon Floor Circuit Bus Lines based on active floor
+  // 0. Dynamic Illuminated Spine & Cross-Wing Fiber-Optic Bus Lines
   ctx.fillStyle = `${theme.glow} ${pulseAlpha})`;
-  // Main spine: from reception counter to exit
-  ctx.fillRect(7 * TILE_SIZE + 7, 5 * TILE_SIZE, 2, 6 * TILE_SIZE);
-  // Cross-floor corridor bus: (3, 6) to (12, 6)
-  ctx.fillRect(3 * TILE_SIZE, 6 * TILE_SIZE, 9 * TILE_SIZE, 1);
-  // Elevator branch: from spine to elevator at (8..9, 7)
-  ctx.fillRect(8 * TILE_SIZE, 6 * TILE_SIZE, 2 * TILE_SIZE, 1);
-  ctx.fillRect(9 * TILE_SIZE + 7, 6 * TILE_SIZE, 2, TILE_SIZE + 4);
+  ctx.fillRect(7 * TILE_SIZE + 7, 6 * TILE_SIZE, 2, 8 * TILE_SIZE);
+  const wingPulse = (tick * 0.85) % 28;
+  for (const wy of [5 * TILE_SIZE, 10 * TILE_SIZE, 13 * TILE_SIZE]) {
+    ctx.fillStyle = `${theme.glow} 0.45)`;
+    ctx.fillRect(4 * TILE_SIZE + 4, wy, 2 * TILE_SIZE - 4, 1.5);
+    ctx.fillRect(9 * TILE_SIZE, wy, 2 * TILE_SIZE - 4, 1.5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(6 * TILE_SIZE - wingPulse), wy, 2, 1.5);
+    ctx.fillRect(Math.round(9 * TILE_SIZE + wingPulse), wy, 2, 1.5);
+  }
 
-  // Traveling data packet pulse along floor circuit
-  const packetPos = (tick * 1.6) % (6 * TILE_SIZE);
+  // Rotating Holographic Ring around Center Core Seal (7.5, 8.0)
+  const sealCx = 7 * TILE_SIZE + 8;
+  const sealCy = 8 * TILE_SIZE;
+  const sealAng = tick * 0.06;
+  ctx.strokeStyle = theme.color;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(sealCx, sealCy, 15, sealAng, sealAng + 1.1);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(sealCx, sealCy, 15, sealAng + Math.PI, sealAng + Math.PI + 1.1);
+  ctx.stroke();
+
+  const packetPos = (tick * 1.6) % (8 * TILE_SIZE);
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(7 * TILE_SIZE + 7, 5 * TILE_SIZE + packetPos, 2, 3);
+  ctx.fillRect(7 * TILE_SIZE + 7, 6 * TILE_SIZE + packetPos, 2, 3);
   ctx.fillStyle = theme.color;
-  ctx.fillRect(7 * TILE_SIZE + 7, 5 * TILE_SIZE + ((packetPos + 24) % (6 * TILE_SIZE)), 2, 2);
+  ctx.fillRect(7 * TILE_SIZE + 7, 6 * TILE_SIZE + ((packetPos + 32) % (8 * TILE_SIZE)), 2, 2);
 
-  // 1. Xurkitree Ultra Beast (UB-03 Lighting) AI Mascot at (7, 3) behind the counter
-  const cx = 7 * TILE_SIZE + 8;
+  // 1. Xurkitree Ultra Beast AI Host at (7, 3)
+  const cx = XURKITREE_HIT_ZONE.cx;
   const floatY = Math.floor(Math.sin(tick / 12) * 2.5);
   const cy = 3 * TILE_SIZE + 7 + floatY;
 
-  // High-voltage electric aura & glow
-  const auraAlpha = 0.22 + Math.sin(tick / 10) * 0.12;
+  const auraAlpha = 0.24 + Math.sin(tick / 10) * 0.12;
   const radGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 26);
   radGrad.addColorStop(0, `rgba(250, 204, 21, ${auraAlpha + 0.15})`);
   radGrad.addColorStop(0.45, `rgba(56, 189, 248, ${auraAlpha})`);
@@ -534,14 +899,17 @@ export function renderTowerAnimations(
   ctx.arc(cx, cy, 26, 0, Math.PI * 2);
   ctx.fill();
 
-  // Draw Xurkitree PMD animated sprite (with fallback to static Sun & Moon sprite)
+  const xurAnim =
+    towerEffectTimer > 0 && (towerEffectKind === 'battle' || towerEffectKind === 'radio' || towerEffectKind === 'victory')
+      ? 'shoot'
+      : 'idle';
   const xurDrawn = pmdAnimator?.draw(
     ctx,
     'xurkitree',
-    'idle',
+    xurAnim,
     'down',
     cx,
-    3 * TILE_SIZE + 17 + floatY * 0.4,
+    3 * TILE_SIZE + 16 + floatY * 0.4,
     tick,
     1.05
   );
@@ -549,18 +917,16 @@ export function renderTowerAnimations(
     if (xurkitreeImg && xurkitreeImg.complete && xurkitreeImg.naturalWidth > 0) {
       ctx.drawImage(xurkitreeImg, cx - 19, cy - 19, 38, 38);
     } else {
-      // Fallback pixel art electric core
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(cx - 3, cy - 8, 6, 6);
       ctx.fillStyle = '#fde047';
       ctx.fillRect(cx - 5, cy - 10, 10, 2);
       ctx.fillRect(cx - 5, cy - 2, 10, 2);
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = C_INK;
       ctx.fillRect(cx - 2, cy - 2, 4, 12);
     }
   }
 
-  // Dynamic lightning spark discharges
   const sparkPhase = Math.floor(tick / 4) % 4;
   ctx.fillStyle = sparkPhase % 2 === 0 ? '#fde047' : '#38bdf8';
   const sparks = [
@@ -576,146 +942,255 @@ export function renderTowerAnimations(
     ctx.fillStyle = sparkPhase % 2 === 0 ? '#fde047' : '#38bdf8';
   }
 
-  // 2. Server Rack Activity LED Blinking
-  const ledBlink1 = Math.floor(tick / 10) % 2 === 0;
-  const ledBlink2 = Math.floor(tick / 16) % 3 === 0;
-  const ledBlink3 = Math.floor(tick / 8) % 2 === 0;
-
-  ctx.fillStyle = ledBlink1 ? '#10b981' : '#059669';
-  ctx.fillRect(11 * TILE_SIZE + 40, 3 * TILE_SIZE + 15, 2, 2);
-  ctx.fillStyle = ledBlink2 ? '#f43f5e' : '#38bdf8';
-  ctx.fillRect(11 * TILE_SIZE + 40, 3 * TILE_SIZE + 26, 2, 2);
-  ctx.fillStyle = ledBlink3 ? '#38bdf8' : '#1e293b';
-  ctx.fillRect(11 * TILE_SIZE + 40, 3 * TILE_SIZE + 37, 2, 2);
-
-  // 3. Dynamic Elevator Floor Indicator Display (x: 8..10, y: 7..8)
-  const elX = 8 * TILE_SIZE;
-  const elY = 7 * TILE_SIZE;
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(elX + 4, elY + 3, 40, 7);
-
-  // Pulsing elevator floor indicator arrow
-  const arrowLit = Math.floor(tick / 15) % 2 === 0;
-  ctx.fillStyle = arrowLit ? theme.color : '#334155';
-  ctx.fillRect(elX + 6, elY + 5, 3, 4);
-  ctx.fillRect(elX + 7, elY + 4, 1, 1);
-
-  // Draw floor and short department label
-  drawPixelText(ctx, `${activeFloor} ${theme.name}`, elX + 11, elY + 4, theme.color);
-
-  // Elevator Call Panel Indicator illuminated with active floor color
-  ctx.fillStyle = theme.color;
-  ctx.fillRect(elX + 43, elY + 18, 2, 4);
-
-  // 4. Subtle Perimeter Pulse on Currently Active Station
+  // 2a. Rotom Bay Plasma Pulse at (1..3, 4..5)
+  const rx = 1 * TILE_SIZE;
+  const ry = 4 * TILE_SIZE;
+  if (Math.floor(tick / 10) % 2 === 0) {
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillRect(rx + 20, ry + 14, 8, 1);
+    ctx.fillRect(rx + 20, ry + 25, 8, 1);
+  }
   if (activeFloor === '2F') {
-    // Robotics Bay at (1, 3, 3, 2)
-    const rx = 1 * TILE_SIZE;
-    const ry = 3 * TILE_SIZE;
-    ctx.strokeStyle = `rgba(245, 158, 11, ${0.45 + 0.3 * Math.sin(tick / 10)})`;
+    ctx.strokeStyle = `rgba(245, 158, 11, ${0.5 + 0.3 * Math.sin(tick / 10)})`;
     ctx.lineWidth = 1;
     ctx.strokeRect(rx + 1.5, ry + 1.5, 3 * TILE_SIZE - 3, 2 * TILE_SIZE - 3);
+  }
 
-    // Active ESP32 RC Tank Animated Prototype on 2F Workbench
-    const tx = rx + 27;
-    const ty = ry + 17;
-    // Treads
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(tx - 7, ty - 5, 14, 3);
-    ctx.fillRect(tx - 7, ty + 2, 14, 3);
-    // Chassis
-    ctx.fillStyle = '#166534';
-    ctx.fillRect(tx - 6, ty - 3, 12, 6);
-    // Ultrasonic sonar eyes on front
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(tx + 5, ty - 2, 2, 2);
-    ctx.fillRect(tx + 5, ty + 1, 2, 2);
-    // Blinking ESP32 LED
-    ctx.fillStyle = (tick % 20 < 10) ? '#22c55e' : '#15803d';
-    ctx.fillRect(tx - 2, ty - 1, 2, 2);
-    // Antenna beacon
-    ctx.fillStyle = (tick % 30 < 15) ? '#38bdf8' : '#0369a1';
-    ctx.fillRect(tx - 6, ty - 6, 2, 2);
-
-    // Sonar sweep wave pinging out
-    const pingProgress = (tick % 36) / 36;
-    const pingRadius = 4 + pingProgress * 15;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(tx + 6, ty, pingRadius, -0.65, 0.65);
-    ctx.strokeStyle = `rgba(56, 189, 248, ${1 - pingProgress})`;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.restore();
-
-    // 2F Active hardware badge
-    drawPixelText(ctx, 'ESP32 TANK ACTIVE', rx + 6, ry + 24, '#22c55e');
-  } else if (activeFloor === '3F') {
-    // Server Rack at (11, 3, 3, 3)
-    const sx = 11 * TILE_SIZE;
-    const sy = 3 * TILE_SIZE;
-    ctx.strokeStyle = `rgba(129, 140, 248, ${0.45 + 0.3 * Math.sin(tick / 10)})`;
+  // 2b. Radio Array Server LEDs & Animated Equalizer Spectrum at (11..13, 4..6)
+  const sx = 11 * TILE_SIZE;
+  const sy = 4 * TILE_SIZE;
+  for (let shelf = 0; shelf < 3; shelf++) {
+    const by = sy + 14 + shelf * 11;
+    const act = ((tick + shelf * 7) % 16) < 8;
+    ctx.fillStyle = act ? C_GREEN : '#064e3b';
+    ctx.fillRect(sx + 34, by, 2, 2);
+    ctx.fillStyle = ((tick + shelf * 11) % 12) < 6 ? C_SKY_GLASS : '#1e3a8a';
+    ctx.fillRect(sx + 38, by, 2, 2);
+    // Mini EQ pulse bars on blade face
+    for (let e = 0; e < 4; e++) {
+      const ew = 1 + Math.floor(Math.abs(Math.sin(tick * 0.15 + shelf + e * 0.9)) * 4);
+      ctx.fillStyle = e % 2 === 0 ? '#818cf8' : '#38bdf8';
+      ctx.fillRect(sx + 8 + e * 5, by + 3 - ew, 3, ew);
+    }
+  }
+  if (activeFloor === '3F') {
+    ctx.strokeStyle = `rgba(129, 140, 248, ${0.5 + 0.3 * Math.sin(tick / 10)})`;
     ctx.lineWidth = 1;
     ctx.strokeRect(sx + 1.5, sy + 1.5, 3 * TILE_SIZE - 3, 3 * TILE_SIZE - 3);
+  }
 
-    // Dynamic Server Blinking Activity LEDs across rack shelves
-    for (let bay = 0; bay < 3; bay++) {
-      const bx = sx + 5 + bay * 14;
-      for (let shelf = 0; shelf < 4; shelf++) {
-        const by = sy + 10 + shelf * 7;
-        const isBlinking = ((tick + bay * 7 + shelf * 11) % 16) < 8;
-        ctx.fillStyle = isBlinking ? (shelf % 2 === 0 ? '#38bdf8' : '#818cf8') : '#1e1b4b';
-        ctx.fillRect(bx, by, 3, 2);
-        // Activity status LED
-        const isAct = ((tick + bay * 3 + shelf * 5) % 8) < 4;
-        ctx.fillStyle = isAct ? '#22c55e' : '#052e16';
-        ctx.fillRect(bx + 4, by, 2, 2);
+  // 2b-bis. Cyber Visor Guardian Zeph (npc_char_26) monitoring Silph Spire Server Racks at (10, 6)
+  drawNpcCharacterOverworld(ctx, 'npc_char_26', 'right', 0, 10 * TILE_SIZE, 6 * TILE_SIZE, 1, false);
+
+  // 2c. Silph Vault Security Bars at (1..3, 9..10)
+  const kx = 1 * TILE_SIZE;
+  const ky = 9 * TILE_SIZE;
+  for (let idx = 0; idx < 4; idx++) {
+    const hBar = 3 + Math.round(Math.abs(Math.sin(tick * 0.1 + idx * 1.1)) * 5);
+    ctx.fillStyle = activeFloor === '4F' ? C_GREEN : C_SKY_GLASS;
+    ctx.fillRect(kx + 7 + idx * 4.5, ky + 24 - hBar, 3, hBar);
+  }
+  if (activeFloor === '4F') {
+    ctx.strokeStyle = `rgba(16, 185, 129, ${0.5 + 0.3 * Math.sin(tick / 10)})`;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(kx + 1.5, ky + 1.5, 3 * TILE_SIZE - 3, 2 * TILE_SIZE - 3);
+  }
+
+  // 2d. Outbreak Radar Sweeping Green Beam & Pulsing Blips at (11..13, 9..10)
+  const radX = 11 * TILE_SIZE + 15;
+  const radY = 9 * TILE_SIZE + 20;
+  const sweepAng = tick * 0.08;
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(radX, radY);
+  ctx.lineTo(radX + Math.cos(sweepAng) * 6, radY + Math.sin(sweepAng) * 6);
+  ctx.stroke();
+  if (Math.floor(tick / 14) % 2 === 0) {
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(radX + 2, radY - 3, 2, 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(radX - 4, radY + 2, 2, 2);
+  }
+  // Right half Kafka throughput mini-bars
+  for (let col = 0; col < 3; col++) {
+    const barH = 2 + Math.round((Math.sin(tick * 0.14 + col * 1.3) + 1) * 4);
+    ctx.fillStyle = col % 2 === 0 ? theme.color : C_GREEN;
+    ctx.fillRect(11 * TILE_SIZE + 27 + col * 5, 9 * TILE_SIZE + 25 - barH, 3, barH);
+  }
+
+  // 2e. UPGRADED! Apex Holo 3D Floating Holographic Spire & Master Ball Crown at (1..3, 12..13)
+  const hCx = 1 * TILE_SIZE + 24;
+  const hCy = 12 * TILE_SIZE + 6 + Math.sin(tick * 0.1) * 1.6;
+  // Projection cyan light cone
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+  ctx.beginPath();
+  ctx.moveTo(hCx - 10, 12 * TILE_SIZE + 14);
+  ctx.lineTo(hCx - 5, hCy - 4);
+  ctx.lineTo(hCx + 5, hCy - 4);
+  ctx.lineTo(hCx + 10, 12 * TILE_SIZE + 14);
+  ctx.closePath();
+  ctx.fill();
+  // Floating 3D Holographic Master Ball / Crown Orb
+  ctx.fillStyle = '#a855f7';
+  ctx.beginPath();
+  ctx.arc(hCx, hCy, 5, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#e0f2fe';
+  ctx.beginPath();
+  ctx.arc(hCx, hCy, 5, 0, Math.PI);
+  ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(hCx - 5, hCy - 0.5, 10, 1.2);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(hCx - 1, hCy - 1, 2, 2);
+
+  // 2f. Sky Lounge Glass Lift Up-Chevron & Shimmer at (11..13, 12..13)
+  const liftCx = 12 * TILE_SIZE + 8;
+  const liftY = 13 * TILE_SIZE + 6 + Math.round(Math.sin(tick * 0.14) * 1.4);
+  ctx.fillStyle = 'rgba(254, 240, 138, 0.92)';
+  ctx.fillRect(liftCx - 1, liftY - 2, 2, 1.5);
+  ctx.fillRect(liftCx - 2, liftY - 0.5, 4, 1.5);
+  ctx.fillRect(liftCx - 3, liftY + 1, 6, 1.5);
+  // Subtle glass reflection sweep
+  const glintY = 12 * TILE_SIZE + 12 + Math.floor((tick * 0.35) % 16);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+  ctx.fillRect(12 * TILE_SIZE + 1, glintY, 14, 1.5);
+
+  // 4. 5F APEX Mode Golden Electric Surge around Xurkitree
+  if (activeFloor === '5F') {
+    const apexPulse = 0.5 + 0.35 * Math.sin(tick * 0.16);
+    ctx.strokeStyle = `rgba(250, 204, 21, ${apexPulse.toFixed(2)})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 20 + Math.sin(tick * 0.14) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.fillRect(5 * TILE_SIZE + 14, 4 * TILE_SIZE + 22, 52, 8);
+    drawPixelText(ctx, '5F APEX!', 7 * TILE_SIZE + 8, 4 * TILE_SIZE + 23, '#fde047', 1, 'center', '#0f172a');
+  }
+
+  // 5. Continuous Radio Swarm Broadcast Waves when Mass Outbreak is ON AIR
+  if (towerVisualState.outbreakSpecies) {
+    const dishX = 12 * TILE_SIZE + 8;
+    const dishY = 5 * TILE_SIZE + 8;
+    for (let r = 0; r < 2; r++) {
+      const p = (tick * 0.02 + r * 0.5) % 1;
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(Math.max(0, 1 - p) * 0.65).toFixed(2)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(dishX, dishY, 6 + p * 26, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const onAirBlink = tick % 36 < 20;
+    ctx.fillStyle = onAirBlink ? '#ef4444' : '#7f1d1d';
+    ctx.fillRect(5 * TILE_SIZE + 4, 4, 3, 3);
+    ctx.fillRect(10 * TILE_SIZE - 7, 4, 3, 3);
+  }
+
+  // 6. Cloud Stratos Badge Triumph Glint on Apex Holotable when Earned
+  if (towerVisualState.hasStratosBadge) {
+    const sp = tick * 0.11;
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(Math.round(hCx + Math.cos(sp) * 12), Math.round(hCy + Math.sin(sp) * 4), 2, 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(Math.round(hCx - Math.cos(sp) * 12), Math.round(hCy - Math.sin(sp) * 4), 2, 2);
+  }
+
+  // 7. Interactive Spire FX
+  if (towerEffectTimer > 0) {
+    const progress = (towerEffectMax - towerEffectTimer) / Math.max(1, towerEffectMax);
+    const alpha = Math.max(0, 1 - progress * 0.88);
+
+    if (towerEffectKind === 'battle') {
+      ctx.strokeStyle = `rgba(250, 204, 21, ${alpha})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sealCx - 16, sealCy - 10);
+      ctx.lineTo(sealCx - 4, sealCy - 2);
+      ctx.lineTo(sealCx + 5, sealCy - 8);
+      ctx.lineTo(sealCx + 16, sealCy + 4);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(alpha * 0.75).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sealCx, sealCy, 8 + progress * 26, 0, Math.PI * 2);
+      ctx.stroke();
+      drawPixelText(ctx, towerEffectText, sealCx, sealCy - 18, towerEffectColor, 1, 'center', '#0f172a');
+    } else if (towerEffectKind === 'victory') {
+      ctx.strokeStyle = `rgba(250, 204, 21, ${alpha})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(sealCx, sealCy, 10 + progress * 36, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const ang = progress * 8 + (i * Math.PI) / 3;
+        const r = 8 + progress * 28;
+        ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#34d399';
+        ctx.fillRect(Math.round(sealCx + Math.cos(ang) * r), Math.round(sealCy - progress * 16 + Math.sin(ang) * 10), 2, 2);
       }
+      drawPixelText(ctx, towerEffectText, sealCx, sealCy - 22, '#fde047', 1, 'center', '#0f172a');
+    } else if (towerEffectKind === 'radio') {
+      const rx2 = 12 * TILE_SIZE + 8;
+      const ry2 = 5 * TILE_SIZE + 8;
+      for (let ring = 0; ring < 2; ring++) {
+        const rr = ((progress + ring * 0.35) % 1) * 44;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(Math.max(0, 1 - rr / 44) * 0.85).toFixed(2)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(rx2, ry2, 5 + rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      drawPixelText(ctx, towerEffectText, rx2 - 8, ry2 - 22, '#7dd3fc', 1, 'center', '#082f49');
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const ang = progress * 9 + (i * Math.PI) / 3;
+        const r = 6 + progress * 22;
+        ctx.fillStyle = i % 2 === 0 ? '#34d399' : '#fde047';
+        ctx.fillRect(Math.round(cx + Math.cos(ang) * r), Math.round(cy + Math.sin(ang) * 10), 2, 2);
+      }
+      drawPixelText(ctx, towerEffectText, cx, cy - 22, '#34d399', 1, 'center', '#052e16');
     }
 
-    // Fiber Optic vertical pulse running down the central cable channel
-    const fiberY = sy + 8 + ((tick * 2) % 30);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(sx + 23, fiberY, 2, 4);
+    towerEffectTimer--;
+  }
 
-    // Glowing 3F HCIA NOC Badge in pixel text
-    drawPixelText(ctx, 'HUAWEI HCIA NOC', sx + 2, sy + 38, '#818cf8');
-  } else if (activeFloor === '4F') {
-    // Career Terminal at (1, 7, 3, 2)
-    const cx = 1 * TILE_SIZE;
-    const cy = 7 * TILE_SIZE;
-    ctx.strokeStyle = `rgba(16, 185, 129, ${0.45 + 0.3 * Math.sin(tick / 10)})`;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(cx + 1.5, cy + 1.5, 3 * TILE_SIZE - 3, 2 * TILE_SIZE - 3);
+  // 8. Active UI Station Spotlight Bracket
+  if (highlightedTowerPropId) {
+    const activeProp = TOWER_PROPS.find((p) => p.id === highlightedTowerPropId);
+    if (activeProp) {
+      const px = activeProp.x * TILE_SIZE;
+      const py = activeProp.y * TILE_SIZE;
+      const pw = activeProp.w * TILE_SIZE;
+      const ph = activeProp.h * TILE_SIZE;
+      const pulse = 0.55 + Math.sin(tick * 0.14) * 0.35;
 
-    // Dynamic bar charts dancing on the Career Terminal display
-    const barH1 = 4 + Math.round(Math.sin((tick + 5) / 8) * 3);
-    const barH2 = 6 + Math.round(Math.cos((tick + 10) / 7) * 3);
-    const barH3 = 5 + Math.round(Math.sin((tick + 15) / 6) * 3);
-    const barH4 = 7 + Math.round(Math.cos((tick + 20) / 9) * 2);
-    ctx.fillStyle = '#10b981';
-    ctx.fillRect(cx + 10, cy + 23 - barH1, 3, barH1);
-    ctx.fillRect(cx + 16, cy + 23 - barH2, 3, barH2);
-    ctx.fillRect(cx + 22, cy + 23 - barH3, 3, barH3);
-    ctx.fillRect(cx + 28, cy + 23 - barH4, 3, barH4);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px - 1.5, py - 1.5, pw + 3, ph + 3);
 
-    // Glowing 4F Academic Kiosk Badge in pixel text
-    drawPixelText(ctx, '6X LAB ASST KIOSK', cx + 4, cy + 25, '#10b981');
+      ctx.fillStyle = '#fde047';
+      const corner = 5;
+      ctx.fillRect(px - 2, py - 2, corner, 2);
+      ctx.fillRect(px - 2, py - 2, 2, corner);
+      ctx.fillRect(px + pw + 2 - corner, py - 2, corner, 2);
+      ctx.fillRect(px + pw, py - 2, 2, corner);
+      ctx.fillRect(px - 2, py + ph, corner, 2);
+      ctx.fillRect(px - 2, py + ph + 2 - corner, 2, corner);
+      ctx.fillRect(px + pw + 2 - corner, py + ph, corner, 2);
+      ctx.fillRect(px + pw, py + ph + 2 - corner, 2, corner);
 
-    // Rising aromatic steam from the Executive Sky Lounge coffee cup
-    const lx = 13 * TILE_SIZE;
-    const ly = 7 * TILE_SIZE;
-    const steamY1 = ly + 25 - ((tick * 0.7) % 16);
-    const steamX1 = lx + 5 + Math.sin(tick * 0.12) * 2;
-    ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, 0.75 - ((tick * 0.7) % 16) / 16)})`;
-    ctx.fillRect(steamX1, steamY1, 2, 2);
-
-    const steamY2 = ly + 25 - (((tick + 8) * 0.7) % 16);
-    const steamX2 = lx + 10 + Math.cos(tick * 0.12) * 2;
-    ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, 0.75 - (((tick + 8) * 0.7) % 16) / 16)})`;
-    ctx.fillRect(steamX2, steamY2, 2, 2);
+      const arrowX = Math.floor(px + pw / 2);
+      const arrowY = Math.floor(Math.max(10, py - 6) + Math.sin(tick * 0.18) * 1.8);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(arrowX - 4, arrowY - 3, 8, 2);
+      ctx.fillRect(arrowX - 3, arrowY - 1, 6, 2);
+      ctx.fillRect(arrowX - 1, arrowY + 1, 2, 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(arrowX - 3, arrowY - 2, 6, 1.5);
+      ctx.fillRect(arrowX - 2, arrowY - 0.5, 4, 1.5);
+      ctx.fillRect(arrowX - 0.5, arrowY + 1, 1, 1);
+    }
   }
 
   ctx.restore();
 }
-

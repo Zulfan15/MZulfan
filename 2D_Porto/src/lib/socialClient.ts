@@ -18,7 +18,6 @@ export type ProjectReactionsMap = Record<string, ProjectReactionCounts>;
 export const GUESTBOOK_STORAGE_KEY = 'reception_guestbook_entries';
 export const REACTIONS_STORAGE_KEY = 'town_project_reactions_v1';
 export const MY_REACTIONS_STORAGE_KEY = 'town_my_project_reactions_v1';
-export const GHOST_ENABLED_STORAGE_KEY = 'town_ghost_trainers_enabled';
 
 export const GUESTBOOK_AVATARS = [
   { icon: '⚡', label: 'Pikachu' },

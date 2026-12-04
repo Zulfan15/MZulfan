@@ -1,0 +1,423 @@
+---
+import { GYM_BADGES } from '../game/store';
+---
+
+<dialog
+  id="hall-of-fame-modal"
+  class="p-0 rounded-2xl border-4 border-amber-400 bg-[#0b1020] text-slate-100 shadow-[0_0_50px_rgba(251,191,36,0.35)] backdrop:bg-slate-950/90 max-w-3xl w-[94vw] overflow-hidden select-none"
+  aria-labelledby="hof-modal-title"
+>
+  <!-- Golden Champion Banner -->
+  <div class="relative px-5 py-4 bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-600 text-slate-950 border-b-4 border-slate-950 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-slate-950 text-amber-300 border-2 border-white flex items-center justify-center text-2xl shadow">
+        👑
+      </div>
+      <div>
+        <span class="font-mono text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-slate-950/85 text-amber-300">
+          ZULFAN'S TOWN · LEAGUE LEAGUE CHAMBER
+        </span>
+        <h2 id="hof-modal-title" class="font-pixel text-base sm:text-lg font-black text-slate-950 mt-0.5">
+          HALL OF FAME &amp; CHAMPION CARD
+        </h2>
+      </div>
+    </div>
+    <button
+      type="button"
+      id="hof-close-btn"
+      class="w-8 h-8 rounded-lg border-2 border-slate-950 bg-white hover:bg-slate-100 text-slate-950 font-pixel text-sm font-bold cursor-pointer"
+      aria-label="Close Hall of Fame"
+    >
+      ✕
+    </button>
+  </div>
+
+  <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+    <!-- Trainer Profile Summary Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div class="p-3 rounded-xl bg-slate-900 border border-amber-400/30 text-center">
+        <span class="block font-mono text-[9px] uppercase text-slate-400">Trainer</span>
+        <strong id="hof-trainer-name" class="font-pixel text-xs text-amber-300">TRAINER</strong>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-900 border border-amber-400/30 text-center">
+        <span class="block font-mono text-[9px] uppercase text-slate-400">Gym Badges</span>
+        <strong id="hof-badges-stat" class="font-pixel text-xs text-emerald-300">0 / 8</strong>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-900 border border-amber-400/30 text-center">
+        <span class="block font-mono text-[9px] uppercase text-slate-400">Critterdex</span>
+        <strong id="hof-dex-stat" class="font-pixel text-xs text-sky-300">0 / 12</strong>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-900 border border-amber-400/30 text-center">
+        <span class="block font-mono text-[9px] uppercase text-slate-400">Route Wins</span>
+        <strong id="hof-route-stat" class="font-pixel text-xs text-rose-300">0 / 5</strong>
+      </div>
+    </div>
+
+    <!-- Winning Party Showcase -->
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-pixel text-xs text-amber-200 uppercase tracking-wide">✨ Champion Party Lineup</h3>
+        <span id="hof-rank-pill" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/40">
+          CHALLENGER
+        </span>
+      </div>
+      <div id="hof-party-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+
+    <!-- 8-Badge Ribbon Strip -->
+    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700">
+      <span class="block font-mono text-[10px] text-slate-400 uppercase mb-2">Badge Showcase</span>
+      <div id="hof-badges-row" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+        {GYM_BADGES.map((b) => (
+          <div
+            class="hof-badge-chip flex flex-col items-center p-1.5 rounded-lg border border-slate-700 bg-slate-950/80 opacity-35 grayscale"
+            data-hof-badge={b.id}
+            title={b.name}
+          >
+            <span class="text-lg leading-none">{b.icon}</span>
+            <span class="font-mono text-[8px] text-slate-300 mt-1 truncate max-w-full">
+              {b.name.split(' ')[0]}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Live Champion Trainer Card Preview Canvas -->
+    <div class="rounded-xl overflow-hidden border-2 border-amber-400/50 bg-slate-950 p-2">
+      <canvas
+        id="hof-card-canvas"
+        width="960"
+        height="540"
+        class="w-full h-auto rounded-lg block"
+        aria-label="Champion Trainer Card Preview"
+      ></canvas>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-800">
+      <button
+        type="button"
+        id="hof-induct-btn"
+        class="px-4 py-2.5 rounded-xl border-2 border-slate-950 bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-pixel text-xs font-extrabold shadow-[0_3px_0_#000] cursor-pointer transition"
+      >
+        👑 Induct into Hall of Fame!
+      </button>
+      <button
+        type="button"
+        id="hof-download-btn"
+        class="px-4 py-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-600 hover:bg-emerald-500 text-white font-pixel text-xs font-bold shadow cursor-pointer transition"
+      >
+        📸 Download Champion Trainer Card (PNG)
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { gameStore, GYM_BADGES } from '../game/store';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { sfx } from '../game/sfx';
+
+  function initHallOfFameModal() {
+    const modal = document.getElementById('hall-of-fame-modal') as HTMLDialogElement | null;
+    if (!modal || modal.dataset.bound === '1') return;
+    modal.dataset.bound = '1';
+
+    const closeBtn = document.getElementById('hof-close-btn');
+    const inductBtn = document.getElementById('hof-induct-btn');
+    const downloadBtn = document.getElementById('hof-download-btn');
+    const trainerNameEl = document.getElementById('hof-trainer-name');
+    const badgesStatEl = document.getElementById('hof-badges-stat');
+    const dexStatEl = document.getElementById('hof-dex-stat');
+    const routeStatEl = document.getElementById('hof-route-stat');
+    const rankPillEl = document.getElementById('hof-rank-pill');
+    const partyGridEl = document.getElementById('hof-party-grid');
+    const cardCanvas = document.getElementById('hof-card-canvas') as HTMLCanvasElement | null;
+
+    const getRankLabel = (badges: number, hofCount: number) => {
+      if (badges >= 8 || hofCount > 0) return '👑 GRAND CHAMPION';
+      if (badges >= 5) return '⭐ ELITE ACE TRAINER';
+      if (badges >= 2) return '🔥 RISING CHALLENGER';
+      return '🌿 ADVENTURE ROOKIE';
+    };
+
+    const drawTrainerCard = () => {
+      if (!cardCanvas) return;
+      const ctx = cardCanvas.getContext('2d');
+      if (!ctx) return;
+      const s = gameStore.getState();
+      const party = s.party.length > 0 ? s.party : [gameStore.ensureLeadPokemon()];
+      const W = cardCanvas.width;
+      const H = cardCanvas.height;
+
+      // Obsidian & Gold Champion Card Background
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#0f172a');
+      bg.addColorStop(0.5, '#1e1b4b');
+      bg.addColorStop(1, '#1c1917');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Decorative diagonal gold sheen
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.55, 0);
+      ctx.lineTo(W, 0);
+      ctx.lineTo(W * 0.72, H);
+      ctx.lineTo(W * 0.35, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Double gold frame
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(14, 14, W - 28, H - 28);
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(26, 26, W - 52, H - 52);
+
+      // Header strip
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(36, 38, W - 72, 64);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 26px monospace';
+      ctx.fillText("ZULFAN'S TOWN · CHAMPION TRAINER CARD", 58, 79);
+
+      const rank = getRankLabel(s.badges.length, s.hallOfFame.length);
+      ctx.font = 'bold 16px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(rank, W - 54, 77);
+      ctx.textAlign = 'left';
+
+      // Trainer Info Left Block
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 34px monospace';
+      ctx.fillText(s.trainerName || 'TRAINER', 56, 154);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '16px monospace';
+      ctx.fillText(
+        `BADGES: ${s.badges.length}/8   •   DEX: ${s.caught.length}/12   •   ROUTE WINS: ${s.defeatedTrainers.length}/5   •   WALLET: ₽${s.pokedollars}`,
+        56,
+        186
+      );
+
+      // Party Cards Row (up to 6)
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText('HALL OF FAME PARTY', 56, 226);
+
+      const cardW = 136;
+      const cardH = 140;
+      const gap = 14;
+      const startX = 56;
+      const startY = 242;
+
+      for (let i = 0; i < 6; i++) {
+        const x = startX + i * (cardW + gap);
+        const p = party[i];
+        ctx.fillStyle = p ? 'rgba(30, 41, 59, 0.92)' : 'rgba(15, 23, 42, 0.55)';
+        ctx.strokeStyle = p ? (i === 0 ? '#facc15' : '#475569') : '#334155';
+        ctx.lineWidth = p && i === 0 ? 3 : 2;
+        ctx.fillRect(x, startY, cardW, cardH);
+        ctx.strokeRect(x, startY, cardW, cardH);
+
+        if (p) {
+          const spCanvas = document.createElement('canvas');
+          spCanvas.width = 56;
+          spCanvas.height = 56;
+          renderPokemonMiniSprite(spCanvas, {
+            speciesId: p.speciesId,
+            name: p.name,
+            type: p.type,
+            color: p.color,
+            isShiny: p.isShiny,
+          });
+          const sData = spCanvas.getContext('2d')?.getImageData(0, 0, 56, 56).data;
+          let hasPixels = false;
+          if (sData) {
+            for (let k = 3; k < sData.length; k += 4) {
+              if (sData[k] > 8) {
+                hasPixels = true;
+                break;
+              }
+            }
+          }
+          if (hasPixels) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(spCanvas, x + cardW / 2 - 28, startY + 10, 56, 56);
+          } else {
+            ctx.font = '42px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(p.icon || '🐾', x + cardW / 2, startY + 58);
+          }
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(p.name.slice(0, 12), x + cardW / 2, startY + 90);
+
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 13px monospace';
+          ctx.fillText(`Lv.${p.level}${p.isShiny ? ' ✨' : ''}`, x + cardW / 2, startY + 112);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '11px monospace';
+          ctx.fillText(p.type.toUpperCase(), x + cardW / 2, startY + 130);
+          ctx.textAlign = 'left';
+        } else {
+          ctx.fillStyle = '#475569';
+          ctx.font = '12px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('— EMPTY —', x + cardW / 2, startY + 76);
+          ctx.textAlign = 'left';
+        }
+      }
+
+      // Badge Strip
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('GYM BADGE CASE', 56, 418);
+
+      GYM_BADGES.forEach((b, idx) => {
+        const bx = 56 + idx * 106;
+        const by = 432;
+        const unlocked = s.badges.includes(b.id);
+        ctx.fillStyle = unlocked ? 'rgba(251, 191, 36, 0.18)' : 'rgba(15, 23, 42, 0.5)';
+        ctx.strokeStyle = unlocked ? '#fbbf24' : '#334155';
+        ctx.lineWidth = 2;
+        ctx.fillRect(bx, by, 94, 58);
+        ctx.strokeRect(bx, by, 94, 58);
+
+        ctx.globalAlpha = unlocked ? 1 : 0.3;
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.icon, bx + 47, by + 32);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '10px monospace';
+        ctx.fillText(b.name.split(' ')[0].toUpperCase(), bx + 47, by + 49);
+        ctx.globalAlpha = 1;
+        ctx.textAlign = 'left';
+      });
+
+      // Footer date stamp
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px monospace';
+      const stamp = new Date().toLocaleDateString('id-ID', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      });
+      ctx.fillText(`ISSUED: ${stamp}  •  HALL OF FAME ENTRIES: ${s.hallOfFame.length}`, 56, H - 38);
+    };
+
+    const refreshModal = () => {
+      const s = gameStore.getState();
+      const party = s.party.length > 0 ? s.party : [gameStore.ensureLeadPokemon()];
+      if (trainerNameEl) trainerNameEl.textContent = s.trainerName || 'TRAINER';
+      if (badgesStatEl) badgesStatEl.textContent = `${s.badges.length} / 8`;
+      if (dexStatEl) dexStatEl.textContent = `${s.caught.length} / 12`;
+      if (routeStatEl) routeStatEl.textContent = `${s.defeatedTrainers.length} / 5`;
+      if (rankPillEl) rankPillEl.textContent = getRankLabel(s.badges.length, s.hallOfFame.length);
+
+      if (partyGridEl) {
+        partyGridEl.replaceChildren(
+          ...party.map((p, idx) => {
+            const card = document.createElement('div');
+            card.className = `p-3 rounded-xl border ${idx === 0 ? 'border-amber-400 bg-amber-500/10' : 'border-slate-700 bg-slate-900'} flex items-center gap-2.5`;
+
+            const cvs = document.createElement('canvas');
+            cvs.width = 40;
+            cvs.height = 40;
+            cvs.style.width = '40px';
+            cvs.style.height = '40px';
+            cvs.style.imageRendering = 'pixelated';
+            cvs.style.flexShrink = '0';
+            renderPokemonMiniSprite(cvs, {
+              speciesId: p.speciesId,
+              name: p.name,
+              type: p.type,
+              color: p.color,
+              isShiny: p.isShiny,
+            });
+
+            const info = document.createElement('div');
+            info.className = 'min-w-0';
+
+            const nameRow = document.createElement('div');
+            nameRow.className = 'font-pixel text-xs font-bold text-white truncate';
+            nameRow.textContent = `${p.name}${p.isShiny ? ' ✨' : ''}`;
+
+            const metaRow = document.createElement('div');
+            metaRow.className = 'font-mono text-[10px] text-amber-300';
+            metaRow.textContent = `Lv.${p.level} · ${p.type}`;
+
+            const statRow = document.createElement('div');
+            statRow.className = 'font-mono text-[9px] text-slate-400';
+            statRow.textContent = `HP ${p.hp}/${p.maxHp} · ❤️ ${p.friendship}`;
+
+            info.appendChild(nameRow);
+            info.appendChild(metaRow);
+            info.appendChild(statRow);
+            card.appendChild(cvs);
+            card.appendChild(info);
+            return card;
+          })
+        );
+      }
+
+      modal.querySelectorAll<HTMLElement>('[data-hof-badge]').forEach((chip) => {
+        const bid = chip.getAttribute('data-hof-badge') || '';
+        const unlocked = s.badges.includes(bid as (typeof s.badges)[number]);
+        chip.classList.toggle('opacity-35', !unlocked);
+        chip.classList.toggle('grayscale', !unlocked);
+        chip.classList.toggle('border-amber-400', unlocked);
+        chip.classList.toggle('bg-amber-400/15', unlocked);
+      });
+
+      drawTrainerCard();
+      window.setTimeout(drawTrainerCard, 180);
+    };
+
+    const openHof = () => {
+      refreshModal();
+      if (!modal.open) modal.showModal();
+    };
+
+    inductBtn?.addEventListener('click', () => {
+      gameStore.recordHallOfFame();
+      sfx.catchSuccess();
+      refreshModal();
+      window.dispatchEvent(
+        new CustomEvent('town:editor-toast', {
+          detail: '👑 Congratulations! You and your Pokémon team are recorded in the Hall of Fame!',
+        })
+      );
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+      drawTrainerCard();
+      if (!cardCanvas) return;
+      const a = document.createElement('a');
+      a.href = cardCanvas.toDataURL('image/png');
+      a.download = `zulfan-town-champion-card-${Date.now()}.png`;
+      a.click();
+      sfx.select();
+    });
+
+    closeBtn?.addEventListener('click', () => modal.close());
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.close();
+    });
+
+    window.addEventListener('town:open-hall-of-fame', openHof);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHallOfFameModal);
+  } else {
+    initHallOfFameModal();
+  }
+  document.addEventListener('astro:page-load', initHallOfFameModal);
+</script>

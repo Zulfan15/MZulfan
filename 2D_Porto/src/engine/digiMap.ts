@@ -233,8 +233,8 @@ export function createDigiMap(_data: TownData): TownMap {
       style: 'board',
       lines: [
         'DIGIDEX MASTER CONSOLE — Node: Digi-Sanctuary Island (40×45).',
-        'Status Katalog Fase 4: Auto Sprite Slicer (Chroma-Key) aktif untuk 40 Digimon Tier 1–4, 4-Direction Patrol AI & Sistem Companion Jalan Bersama!',
-        'Gunakan Town Editor 2.0 (Tekan E → + Tambah Objek → 👾 Dunia Digimon) untuk memasang Digimon di zona manapun & Ctrl+S ke digimonLayout.json!',
+        'Phase 4 Catalog Status: Auto Sprite Slicer (Chroma-Key) active for 40 Tier 1–4 Digimon, 4-Direction Patrol AI & Walking Companion System!',
+        'Use Town Editor 6.0 (Press E → + Add Object → 👾 Digimon World) to place Digimon in any zone & Ctrl+S to save to digimonLayout.json!',
       ],
     },
     {
@@ -244,8 +244,8 @@ export function createDigiMap(_data: TownData): TownMap {
       y: 10,
       style: 'post',
       lines: [
-        'ZONA I: FLAME & DRAGON CANYON (X: 4..16, Y: 7..17)',
-        'Kawah batu vulkanik & kristal naga purba — dirancang khusus untuk Greymon-line, Guilmon, Gallantmon & Agumon.',
+        'ZONE I: FLAME & DRAGON CANYON (X: 4..16, Y: 7..17)',
+        'Volcanic rock craters & ancient dragon crystals — home to the Greymon-line, Guilmon, Gallantmon & Agumon.',
       ],
     },
     {
@@ -255,8 +255,8 @@ export function createDigiMap(_data: TownData): TownMap {
       y: 10,
       style: 'post',
       lines: [
-        'ZONA II: CYBER & STEEL DOME (X: 24..36, Y: 7..17)',
-        'Dek sirkuit neon & baja digital — rumah ideal untuk Omegamon, Machinedramon, MetalGarurumon & cyber partners.',
+        'ZONE II: CYBER & STEEL DOME (X: 24..36, Y: 7..17)',
+        'Neon circuit decks & digital steel — ideal home for Omegamon, Machinedramon, MetalGarurumon & cyber partners.',
       ],
     },
     {
@@ -266,8 +266,8 @@ export function createDigiMap(_data: TownData): TownMap {
       y: 30,
       style: 'post',
       lines: [
-        'ZONA III: AQUA & CRYO BAY (X: 4..16, Y: 27..38)',
-        'Teluk data kristal es & lautan biru — habitat untuk Gomamon, Vikemon, Seadramon & Digimon elemen air/es.',
+        'ZONE III: AQUA & CRYO BAY (X: 4..16, Y: 27..38)',
+        'Ice crystal data bay & blue seas — habitat for Gomamon, Vikemon, Seadramon & Water/Ice Digimon.',
       ],
     },
     {
@@ -277,8 +277,8 @@ export function createDigiMap(_data: TownData): TownMap {
       y: 30,
       style: 'post',
       lines: [
-        'ZONA IV: VERDANT & HOLY SANCTUARY (X: 24..36, Y: 27..38)',
-        'Padang suci dengan altar marmer & cahaya surgawi — ruang bagi Patamon, Seraphimon, Angewomon & Plant/Holy Digimon.',
+        'ZONE IV: VERDANT & HOLY SANCTUARY (X: 24..36, Y: 27..38)',
+        'Sacred glade with marble altars & celestial light — sanctuary for Patamon, Seraphimon, Angewomon & Plant/Holy Digimon.',
       ],
     },
   ];

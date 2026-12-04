@@ -1,1779 +1,1731 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
-import WhereTo from '../components/WhereTo.astro';
-import ChatBox from '../components/ChatBox.astro';
-import NetworkPcModal from '../components/NetworkPcModal.astro';
-import { profile } from '../lib/profile';
-
-const githubUrl = profile.socials.find((s) => s.label === 'GitHub')?.url || 'https://github.com/Zulfan15';
-const linkedinUrl = profile.socials.find((s) => s.label === 'LinkedIn')?.url || 'https://www.linkedin.com/in/muhammad-zulfan-anggadhiputra';
-const emailUrl = `mailto:${profile.person.email}`;
-
-interface CampusFacility {
-  href: string;
-  icon: string;
-  bgClass: string;
-  zone: string;
-  category: 'engineering' | 'ai' | 'interactive';
-  title: string;
-  desc: string;
-  tags: string[];
-  guardian: string;
-  badgeId?: string;
-  badgeLabel?: string;
-  cta: string;
-}
-
-const CAMPUS_FACILITIES: CampusFacility[] = [
-  {
-    href: '/dev',
-    icon: '💻',
-    bgClass: 'bg-blue-100 border-blue-300',
-    zone: 'North Zone',
-    category: 'engineering',
-    title: 'Dev Center · Mission Control',
-    desc: 'Production full-stack engineering hub, telemetry radar wall, distributed microservices, and Snorlax at Mission Control.',
-    tags: ['FastAPI', 'Kafka', 'Redis'],
-    guardian: 'Snorlax · Logs Guardian',
-    badgeId: 'cascade',
-    badgeLabel: '⚡ Cascade Badge',
-    cta: 'Enter Route →',
-  },
-  {
-    href: '/lab',
-    icon: '🔬',
-    bgClass: 'bg-emerald-100 border-emerald-300',
-    zone: 'North-East Zone',
-    category: 'ai',
-    title: 'Research Lab · AI & Vision',
-    desc: 'AeroScan UAV detection testbed, IndoSpam transformer classifier, interactive micro-sandboxes, and ITENAS thesis papers.',
-    tags: ['YOLOv8', 'SAHI', 'PyTorch'],
-    guardian: 'Dialga · Temporal R&D',
-    badgeId: 'vision',
-    badgeLabel: '👁️ Vision Badge',
-    cta: 'Enter Route →',
-  },
-  {
-    href: '/tower',
-    icon: '🏢',
-    bgClass: 'bg-cyan-100 border-cyan-300',
-    zone: 'North-West Zone',
-    category: 'engineering',
-    title: 'Tech Tower · Innovation HQ',
-    desc: '4-floor executive facility featuring the ESP32 Robotics workshop, Huawei NOC cloud firewall simulator, and Xurkitree AI Host.',
-    tags: ['ESP32', 'Huawei HCIA', 'Robotics'],
-    guardian: 'Xurkitree · Cloud Conduit',
-    badgeId: 'stratos',
-    badgeLabel: '🗼 Stratos Badge',
-    cta: 'Enter Route →',
-  },
-  {
-    href: '/arena',
-    icon: '⚔️',
-    bgClass: 'bg-rose-100 border-rose-300',
-    zone: 'East Colosseum',
-    category: 'ai',
-    title: 'Battle Arena · Gladiatoria',
-    desc: 'Colosseum duel sand pit led by Champion Mewtwo: test your architectural choices and conquer the Six Trials of Rome.',
-    tags: ['Architecture Quiz', 'Mewtwo', 'Trials'],
-    guardian: 'Mewtwo · Psychic Champion',
-    badgeId: 'tactical',
-    badgeLabel: '⚔️ Tactical Badge',
-    cta: 'Enter Arena →',
-  },
-  {
-    href: '/arcade',
-    icon: '🕹️',
-    bgClass: 'bg-amber-100 border-amber-300',
-    zone: 'East Plaza',
-    category: 'interactive',
-    title: 'Retro Arcade · Kalah AI',
-    desc: 'Challenge Mythical Deoxys at FairKalah Minimax Mancala with configurable search depths and verified scoreboards.',
-    tags: ['Minimax', 'Game AI', 'Heuristic'],
-    guardian: 'Deoxys · FairKalah AI',
-    badgeId: 'heuristic',
-    badgeLabel: '🕹️ Heuristic Badge',
-    cta: 'Play Game →',
-  },
-  {
-    href: '/digimon',
-    icon: '👾',
-    bgClass: 'bg-indigo-100 border-indigo-300',
-    zone: 'Island Warp',
-    category: 'interactive',
-    title: 'Digi-Sanctuary · Digital World',
-    desc: 'Expansive 40×45 Digital Island spanning 4 Elemental Zones (Flame Canyon, Cyber Dome, Cryo Bay, Holy Sanctuary) and DigiDex.',
-    tags: ['40×45 Island', 'DigiDex', '4 Zones'],
-    guardian: 'Omnimon · Island Warden',
-    badgeId: 'sanctuary',
-    badgeLabel: '🌐 Sanctuary Badge',
-    cta: 'Warp Island →',
-  },
-  {
-    href: '/garden',
-    icon: '🌸',
-    bgClass: 'bg-pink-100 border-pink-300',
-    zone: 'Garden Lane',
-    category: 'interactive',
-    title: 'Berry Garden · Botanical Lab',
-    desc: 'Interactive 6-plot heirloom berry plantation tended by Gardevoir & Celebi with Copper Berry Blender and irrigation controls.',
-    tags: ['Gardevoir', 'Celebi', 'UI/UX Harvest'],
-    guardian: 'Gardevoir & Celebi',
-    badgeId: 'botanical',
-    badgeLabel: '🌿 Botanical Badge',
-    cta: 'Visit Garden →',
-  },
-  {
-    href: '/twin',
-    icon: '🧬',
-    bgClass: 'bg-violet-100 border-violet-300',
-    zone: 'Innovation Hub',
-    category: 'ai',
-    title: 'Digital Twin · Neural Zulfan AI',
-    desc: 'Conversational neural persona modeled on Zulfan’s real-world engineering background, system design choices, and career journey.',
-    tags: ['LLM Persona', 'RAG', 'AI Twin'],
-    guardian: 'Neural Twin Persona',
-    badgeId: 'empathy',
-    badgeLabel: '🤖 Empathy Badge',
-    cta: 'Chat with Twin →',
-  },
-  {
-    href: '/mart',
-    icon: '🏪',
-    bgClass: 'bg-red-100 border-red-300',
-    zone: 'South-East Zone',
-    category: 'engineering',
-    title: 'Poké Mart · Stacks & Services',
-    desc: 'Browse software engineering services, inspect Tech Stack TMs, grab developer potions, or test the checkout simulator.',
-    tags: ['Tech Stacks', 'Services', 'TMs'],
-    guardian: 'Clerk Kevin · Gear Desk',
-    cta: 'Browse Mart →',
-  },
-  {
-    href: '/cafe',
-    icon: '☕',
-    bgClass: 'bg-orange-100 border-orange-300',
-    zone: 'Plaza Terrace',
-    category: 'interactive',
-    title: 'Poké-Café & Bar · Roastery',
-    desc: 'Order custom Dev Blends from Master Barista Rio, greet Alcremie, spin 8-bit chiptune records, or book a Coffee Chat.',
-    tags: ['Chiptune Jukebox', 'Coffee Chat', 'Alcremie'],
-    guardian: 'Barista Rio & Alcremie',
-    cta: 'Visit Café →',
-  },
-  {
-    href: '/neighbour',
-    icon: '🏡',
-    bgClass: 'bg-teal-100 border-teal-300',
-    zone: 'West Cottage',
-    category: 'interactive',
-    title: "Neighbour's House · Dev Guild",
-    desc: 'Warm developer cottage hosted by Fellow Dev Maya & Eevee: play PR Review Ping-Pong CRT and pin guestbook sticky notes.',
-    tags: ['Eevee', 'PR Ping-Pong', 'Cozy Guild'],
-    guardian: 'Maya & Eevee',
-    cta: 'Visit Cottage →',
-  },
-  {
-    href: '/about',
-    icon: '🏠',
-    bgClass: 'bg-purple-100 border-purple-300',
-    zone: 'West Row',
-    category: 'interactive',
-    title: 'Home & Studio · Crate & Closet',
-    desc: 'Zulfan’s personal biography, interactive vinyl crates, 2F chill lounge, wardrobe gear, and desk artifacts.',
-    tags: ['Biography', 'Jukebox', 'Studio 2F'],
-    guardian: 'Starter Hub',
-    cta: 'Visit Studio →',
-  },
-  {
-    href: '/',
-    icon: '🏆',
-    bgClass: 'bg-emerald-100 border-emerald-300',
-    zone: 'Central Plaza',
-    category: 'engineering',
-    title: 'Town Square · Open-World Map',
-    desc: 'The full 45×64 open-world Pokémon canvas with PokéSnap Studio, Legendary Resonance Bursts, Ghost Trainers, and Safari Grass.',
-    tags: ['60fps Engine', 'Town Editor 5.0', 'PWA'],
-    guardian: '33+ Legendaries',
-    cta: 'Explore Map →',
-  },
-];
+import { MOVES_DB } from '../game/pokemonRpgData';
 ---
 
-<TownLayout place="reception" title="Poké Center · Front Desk & Visitor Services — Muhammad Zulfan">
-  <div class="space-y-8">
-    <!-- Header Hero Banner -->
-    <header class="window p-4 md:p-5 bg-gradient-to-br from-cream via-paper to-cream border-2">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-2 border-ink/15 pb-4 mb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-ball/10 border-2 border-ball flex items-center justify-center text-2xl shadow-sm">
-            🏥
-          </div>
-          <div>
-            <div class="eyebrow text-ball flex items-center gap-1.5 font-bold">
-              <span>DEV CENTER CAMPUS</span>
-              <span>•</span>
-              <span>POKÉ CENTER FRONT DESK</span>
-            </div>
-            <h1 class="font-pixel text-base md:text-lg text-ink mt-0.5">
-              Visitor Services & Reception Desk
-            </h1>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-800 font-mono text-[10px] font-bold">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            MIRA ONLINE
-          </span>
+<TownLayout
+  place="reception"
+  title="Poké Center · Healing, Bill's PC Box, Move Tutor & Care — Zulfan's Town"
+  description="Nintendo DS Gen 4/5 Poké Center: animated 6-slot Recovery Machine, Party Summary & Reorder, Bill's PC Box (60 slots, search, sort & Direct Swap), STAB Move Relearner & TM Desk, plus Chansey Care, Name Rater & Egg Incubator."
+>
+  <div class="pkm-ds pb-6" id="pokecenter-root">
+    <!-- ═══════════════ 1. POKÉ CENTER DS HEADER BAR ═══════════════ -->
+    <header class="pkm-header">
+      <div class="pkm-header__brand">
+        <span class="pkm-px-ball" aria-hidden="true"></span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Poké Center</h1>
+          <span class="pkm-header__sub">HEAL · BILL'S PC · MOVE TUTOR · CARE</span>
         </div>
       </div>
 
-      <div class="flex flex-col md:flex-row gap-4 items-start">
-        <div class="p-3 rounded-lg bg-paper border border-ink/20 flex-1 text-xs leading-relaxed text-ink-soft">
-          <p class="font-medium text-ink mb-1.5">
-            👋 <strong>Welcome to Muhammad Zulfan's Portfolio Town!</strong>
-          </p>
-          <p>
-            I'm <strong>Nurse Mira</strong> at the Front Desk, together with medical assistant <strong>Chansey 🥚</strong>. Whether you need directions to the <a href="/dev" class="font-semibold text-ball underline">Dev Center</a>, want to inspect Zulfan's <a href="/lab" class="font-semibold text-ball underline">Research Lab</a>, challenge the bot in the <a href="/arcade" class="font-semibold text-ball underline">Arcade</a>, explore <a href="/tower" class="font-semibold text-ball underline">Tech Tower</a>, or refill your Poké Balls before catching critters in the tall grass, we're here to assist you!
-          </p>
-        </div>
+      <div class="pkm-header__stats">
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">TEAM</span>
+          <span id="pc-healthy-stat">0/0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BOX</span>
+          <span id="pc-box-counter">0/60</span>
+        </span>
+        <button type="button" class="pkm-stat-chip" id="pc-visits-chip" style="cursor: pointer;" title="Open Care Tab &amp; Care Ribbon Log">
+          <span class="pkm-stat-chip__label">CARE</span>
+          <span id="pc-visits-stat">0</span>
+        </button>
+        <span class="pkm-stat-chip">
+          <span id="pc-wallet-stat">₽650</span>
+        </span>
       </div>
     </header>
 
-    <!-- Interactive Quick Action Bar -->
-    <nav class="window p-2.5 md:p-3 bg-slate-900/90 border-2 border-emerald-500/50 flex flex-wrap items-center justify-between gap-2.5 shadow-md text-white" aria-label="Poké Center Quick Actions">
-      <div class="flex items-center gap-2 text-xs font-mono text-emerald-300 font-bold">
-        <span class="text-base">🏥</span>
-        <span>LOBBY STATIONS:</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-1.5" id="reception-quick-bar">
-        <button type="button" class="reception-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="mira" title="Talk to Nurse Mira at the Front Desk">
-          👩‍⚕️ Mira
+    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Poké Center Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-pc-tab="heal" aria-selected="true">
+          <span>✚</span><span>Heal</span>
         </button>
-        <button type="button" class="reception-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="chansey" title="Say hello to Chansey &amp; Lucky Egg">
-          🥚 Chansey
+        <button type="button" role="tab" class="pkm-tab" data-pc-tab="box" aria-selected="false">
+          <span>▣</span><span>Bill's PC</span>
         </button>
-        <button type="button" class="reception-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="healing-machine" title="Refill Poké Balls &amp; Rest Party">
-          💖 Heal
+        <button type="button" role="tab" class="pkm-tab" data-pc-tab="moves" aria-selected="false">
+          <span>★</span><span>Moves</span>
         </button>
-        <button type="button" class="reception-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="partner-pod" title="Check Active Companion at Partner Care Pod">
-          🐾 Partner Pod
+        <button type="button" role="tab" class="pkm-tab" data-pc-tab="care" aria-selected="false">
+          <span>♥</span><span>Care</span>
         </button>
-        <button type="button" class="reception-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="warp-globe" title="Inspect Holographic 13-Zone Town Globe">
-          🌐 Holo Globe
-        </button>
-        <button type="button" class="reception-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="pc-terminal" title="Access Bill &amp; Lanette's Cloud PC V5.0">
-          💻 Cloud PC
-        </button>
-        <button type="button" class="reception-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="triage-scanner" title="Inspect Live System Health &amp; Telemetry Scanner">
-          🩺 Telemetry
-        </button>
-        <button type="button" class="reception-quick-btn btn btn-sm btn-paper font-pixel text-[10px]" data-quick="waiting-couch" title="Relax in the Visitor Lounge">
-          🛋️ Lounge
-        </button>
-      </div>
-    </nav>
+      </nav>
 
-    <!-- VIP Visitor Check-In & Concierge Route Recommender -->
-    <section class="window p-4 md:p-5 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 border-2 border-sky-500/60 text-white space-y-3.5 shadow-lg" id="vip-checkin-section">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-700/80 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl p-1.5 rounded-lg bg-sky-950 border border-sky-500/50">🎫</span>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-pixel text-xs text-sky-300 uppercase tracking-wide">
-                VIP Visitor Check-In &amp; Route Concierge
-              </h2>
-              <span class="chip bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 font-mono text-[9px] font-bold px-1.5 py-0.5">
-                INSTANT ITINERARY
-              </span>
-            </div>
-            <p class="font-sans text-[11px] text-slate-300 mt-0.5">
-              Select your visit purpose for a curated 3-stop campus tour or launch the AI Job-Fit Scanner
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="btn-reception-jobfit"
-            class="btn btn-sm bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-300 font-pixel text-[10px] px-3 py-1.5 flex items-center gap-1.5 font-bold cursor-pointer"
-          >
-            <span>🎯</span>
-            <span>AI Job-Fit Scanner</span>
-          </button>
-          <button
-            type="button"
-            id="btn-reception-start-tour"
-            class="btn btn-sm bg-sky-600 hover:bg-sky-500 text-white border border-sky-400 font-pixel text-[10px] px-3 py-1.5 flex items-center gap-1.5 cursor-pointer"
-          >
-            <span>🎬</span>
-            <span>60s Auto-Tour</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Check-in Track Pills -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="visitor-track-tabs">
-        <button type="button" class="visitor-track-btn px-2.5 py-2 rounded-lg border-2 border-sky-400 bg-sky-950/80 text-left transition-all cursor-pointer" data-vtrack="recruiter">
-          <div class="font-pixel text-[10px] text-white">💼 HR / Recruiter</div>
-          <div class="font-mono text-[9px] text-sky-300 mt-0.5">Proof-of-Work &amp; CV</div>
-        </button>
-        <button type="button" class="visitor-track-btn px-2.5 py-2 rounded-lg border border-slate-700 bg-slate-950/70 hover:border-slate-500 text-left transition-all cursor-pointer" data-vtrack="peer">
-          <div class="font-pixel text-[10px] text-slate-200">👨‍💻 Software Peer</div>
-          <div class="font-mono text-[9px] text-slate-400 mt-0.5">Systems, Arch &amp; 2D</div>
-        </button>
-        <button type="button" class="visitor-track-btn px-2.5 py-2 rounded-lg border border-slate-700 bg-slate-950/70 hover:border-slate-500 text-left transition-all cursor-pointer" data-vtrack="ai">
-          <div class="font-pixel text-[10px] text-slate-200">🔬 AI / Robotics</div>
-          <div class="font-mono text-[9px] text-slate-400 mt-0.5">YOLOv8, SAHI &amp; ESP32</div>
-        </button>
-        <button type="button" class="visitor-track-btn px-2.5 py-2 rounded-lg border border-slate-700 bg-slate-950/70 hover:border-slate-500 text-left transition-all cursor-pointer" data-vtrack="explorer">
-          <div class="font-pixel text-[10px] text-slate-200">🎮 Town Explorer</div>
-          <div class="font-mono text-[9px] text-slate-400 mt-0.5">Badges, Minigames &amp; Pets</div>
-        </button>
-      </div>
-
-      <!-- Tailored Route Output -->
-      <div id="visitor-track-itinerary" class="p-3 rounded-xl bg-slate-950/80 border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-        <div class="space-y-1">
-          <div class="font-mono text-[10px] text-emerald-300 font-bold uppercase" id="vtrack-heading">
-            Recommended 3-Stop Itinerary for Hiring Managers:
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]" id="vtrack-stops">
-            <a href="/dev" class="px-2 py-0.5 rounded bg-slate-800 border border-sky-500/40 text-sky-200 hover:bg-sky-900 no-underline">1. 💻 Dev Center</a>
-            <span class="text-slate-500">→</span>
-            <a href="/lab" class="px-2 py-0.5 rounded bg-slate-800 border border-emerald-500/40 text-emerald-200 hover:bg-emerald-900 no-underline">2. 🔬 Research Lab</a>
-            <span class="text-slate-500">→</span>
-            <a href="/twin" class="px-2 py-0.5 rounded bg-slate-800 border border-violet-500/40 text-violet-200 hover:bg-violet-900 no-underline">3. 🧬 Digital Twin AI</a>
-          </div>
-        </div>
-        <span class="font-mono text-[10px] text-amber-300 shrink-0" id="vtrack-tip">
-          💡 Est. 3 mins total
-        </span>
-      </div>
-    </section>
-
-    <!-- Pokéball Refill & Healing Station 2.0 (+ Active Companion Status) -->
-    <section class="window p-4 md:p-5 bg-paper border-2 space-y-4" id="healing-station-widget">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-ink/15 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl">✨</span>
-          <div>
-            <h2 class="font-pixel text-xs text-ink uppercase tracking-wide">
-              Pokéball Healing Station 2.0 &amp; Partner Care
-            </h2>
-            <p class="font-sans text-[11px] text-ink-soft">
-              Restore companion vitality, replenish 10 Poké Balls, or Overcharge to 15 Balls
-            </p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="font-mono text-xs text-ink-soft">Inventory:</span>
-          <span id="ball-count-badge" class="chip bg-ball text-paper border-ink font-mono font-bold text-xs px-2 py-0.5">
-            10 / 10 Balls
-          </span>
-        </div>
-      </div>
-
-      <!-- Active Companion Live Status Strip -->
-      <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5">
-          <span id="reception-partner-icon" class="text-2xl w-9 h-9 rounded-lg bg-white border border-emerald-300 flex items-center justify-center shadow-sm">🐾</span>
-          <div>
-            <div class="font-pixel text-[11px] text-ink flex items-center gap-1.5">
-              <span>Active Companion:</span>
-              <span id="reception-partner-name" class="text-emerald-800">None Selected</span>
-            </div>
-            <p id="reception-partner-title" class="font-mono text-[10px] text-ink-soft">
-              Withdraw any Guardian Pokémon from Bill &amp; Lanette's Cloud PC Box!
-            </p>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            id="btn-reception-switch-partner"
-            class="btn btn-sm btn-paper text-[10px] font-pixel cursor-pointer"
-          >
-            📦 PC Box
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d"
-            data-prop="partner-pod"
-            title="Walk to Partner Care Pod in 2D"
-          >
-            📍 Care Pod
-          </button>
-        </div>
-      </div>
-
-      <!-- 6-Slot Visual Sequencer -->
-      <div class="bg-cream/60 p-3.5 rounded-lg border border-ink/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5">
-          <span class="font-pixel text-[9px] text-ink-soft uppercase hidden sm:inline">Slots:</span>
-          <div class="flex items-center gap-2" id="healing-slots-container">
-            <div class="healing-slot w-7 h-7 rounded-full bg-paper border-2 border-ink flex items-center justify-center text-xs shadow-inner transition-transform" data-slot="0">🔴</div>
-            <div class="healing-slot w-7 h-7 rounded-full bg-paper border-2 border-ink flex items-center justify-center text-xs shadow-inner transition-transform" data-slot="1">🔴</div>
-            <div class="healing-slot w-7 h-7 rounded-full bg-paper border-2 border-ink flex items-center justify-center text-xs shadow-inner transition-transform" data-slot="2">🔴</div>
-            <div class="healing-slot w-7 h-7 rounded-full bg-paper border-2 border-ink flex items-center justify-center text-xs shadow-inner transition-transform" data-slot="3">🔴</div>
-            <div class="healing-slot w-7 h-7 rounded-full bg-paper border-2 border-ink flex items-center justify-center text-xs shadow-inner transition-transform" data-slot="4">🔴</div>
-            <div class="healing-slot w-7 h-7 rounded-full bg-paper border-2 border-ink flex items-center justify-center text-xs shadow-inner transition-transform" data-slot="5">🔴</div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="btn-trigger-heal"
-            class="btn btn-primary px-3.5 py-2 flex items-center justify-center gap-1.5 text-xs font-pixel shadow-sm hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
-          >
-            <span>💖</span>
-            <span>Refill (10)</span>
-          </button>
-          <button
-            type="button"
-            id="btn-trigger-overcharge"
-            class="btn btn-sm btn-gold px-3 py-2 flex items-center justify-center gap-1 text-[10px] font-pixel shadow-sm hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
-            title="Chansey Overcharge: Boost bag capacity to 15 Poké Balls!"
-          >
-            <span>⚡</span>
-            <span>Overcharge (15)</span>
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d"
-            data-prop="healing-machine"
-            title="Navigate character to Healing Machine on 2D canvas"
-          >
-            📍 2D
-          </button>
-        </div>
-      </div>
-
-      <!-- Feedback Toast -->
-      <div id="heal-feedback" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-sans flex items-center gap-2">
-        <span>✨</span>
-        <span id="heal-feedback-text">Your party is full of energy and your bag has been refilled to 10 Poké Balls!</span>
-      </div>
-    </section>
-
-    <!-- Poké Center Network Storage Terminal (Bill & Lanette's Cloud PC V5.0) -->
-    <section class="window p-4 md:p-5 bg-paper border-2 space-y-4" id="network-pc-section">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-ink/15 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl p-1.5 rounded-lg bg-emerald-100 border border-emerald-300">💻</span>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-pixel text-xs text-ink uppercase tracking-wide">
-                Cloud PC Terminal · Bill &amp; Lanette V5.0
-              </h2>
-              <span class="chip bg-emerald-100 text-emerald-800 border-emerald-400 font-mono text-[9px] font-bold px-1.5 py-0.5">
-                4-TAB CLOUD HUB
-              </span>
-            </div>
-            <p class="font-sans text-[11px] text-ink-soft">
-              Access Zulfan's verified Trainer Card, Partner Storage Box, live Safari Dex, and Cloud Guestbook
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="btn-trigger-open-pc"
-            class="btn btn-primary text-xs font-pixel px-3.5 py-2 flex items-center gap-2 shadow-sm hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
-            title="Open Poké Center Cloud PC V5.0"
-          >
-            <span>💻</span>
-            <span>Launch PC</span>
-          </button>
-          <button
-            type="button"
-            id="btn-trigger-open-pc-box"
-            class="btn btn-sm btn-paper text-[10px] font-pixel cursor-pointer"
-            title="Jump directly to Partner Storage Box"
-          >
-            📦 Partner Box
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d"
-            data-prop="pc-terminal"
-            title="Navigate character to Network PC on 2D canvas"
-          >
-            📍 2D
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Snapshot Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="p-3 rounded-lg bg-cream/70 border border-ink/15 flex items-start gap-2">
-          <span class="text-lg">🪪</span>
-          <div class="min-w-0">
-            <span class="font-pixel text-[10px] text-ink block">Trainer Card</span>
-            <span class="font-mono text-[9px] text-ink-soft block">Live Badges &amp; CV</span>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-lg bg-cream/70 border border-ink/15 flex items-start gap-2">
-          <span class="text-lg">📦</span>
-          <div class="min-w-0">
-            <span class="font-pixel text-[10px] text-ink block">Partner Box</span>
-            <span class="font-mono text-[9px] text-ink-soft block">Swap Guardians Live</span>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-lg bg-cream/70 border border-ink/15 flex items-start gap-2">
-          <span class="text-lg">🐾</span>
-          <div class="min-w-0">
-            <span class="font-pixel text-[10px] text-ink block">Safari Sync</span>
-            <span class="font-mono text-[9px] text-ink-soft block">12 Wild Critters</span>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-lg bg-cream/70 border border-ink/15 flex items-start gap-2">
-          <span class="text-lg">📝</span>
-          <div class="min-w-0">
-            <span class="font-pixel text-[10px] text-ink block">Guestbook</span>
-            <span class="font-mono text-[9px] text-ink-soft block">Stamps &amp; Ghosts</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive AI Front Desk (Mira & Chansey) -->
-    <section class="space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <h2 class="section-title">
-          <span>Front Desk AI · Ask Mira &amp; Chansey</span>
-        </h2>
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d"
-            data-prop="mira"
-            title="Navigate character to Nurse Mira on 2D canvas"
-          >
-            📍 Talk to Mira
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d text-pink-700 border-pink-400 font-bold"
-            data-prop="chansey"
-            title="Navigate character to Chansey on 2D canvas"
-          >
-            🥚 Chansey
-          </button>
-        </div>
-      </div>
-
-      <ChatBox persona="reception" />
-    </section>
-
-    <!-- Recruiter Concierge & Fast-Track Role-Fit Matcher -->
-    <section class="window p-4 md:p-5 bg-paper border-2 space-y-4" id="recruiter-concierge">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-ink/15 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl p-1.5 rounded-lg bg-amber-100 border border-amber-300">🎯</span>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-pixel text-xs text-ink uppercase tracking-wide">
-                Recruiter Concierge · Role-Fit Matcher
-              </h2>
-              <span class="chip bg-amber-400 text-slate-900 border-ink font-mono font-bold text-[9px] px-1.5 py-0.5">
-                FAST-TRACK KIT
-              </span>
-            </div>
-            <p class="font-sans text-[11px] text-ink-soft">
-              Select your organization's hiring track to inspect Zulfan's verified alignment, stack depth, and proof-of-work
-            </p>
-          </div>
-        </div>
-
-        <!-- 1-Click Recruiter Tools -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="btn-concierge-jobfit"
-            class="btn btn-sm bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400 text-[10px] font-pixel flex items-center gap-1 cursor-pointer"
-            title="Paste any Job Description to compute instant skill alignment"
-          >
-            <span>🎯</span>
-            <span>Match JD</span>
-          </button>
-          <button
-            type="button"
-            id="btn-copy-recruiter-email"
-            class="btn btn-sm btn-paper text-[10px] font-pixel flex items-center gap-1.5 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer"
-            data-email={profile.person.email}
-            title="Copy Zulfan's email address to clipboard"
-          >
-            <span>📬</span>
-            <span id="btn-copy-email-label">Copy Email</span>
-          </button>
-          <a
-            href={profile.person.cv || '/cv/CV_Zulfan.pdf'}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-sm btn-gold text-[10px] font-pixel flex items-center gap-1 hover:scale-[1.02] active:scale-95 transition-all"
-            title="Download verified Curriculum Vitae (PDF)"
-          >
-            <span>📄</span>
-            <span>CV (PDF)</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Role Selector Tabs (4 Engineering Tracks) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="role-selector-tabs">
-        <!-- Tab 1: AI & Vision -->
-        <button
-          type="button"
-          class="role-tab card p-3 text-left transition-all cursor-pointer border-2 border-ball bg-ball/5 ring-1 ring-ball shadow-sm"
-          data-role="ai"
-        >
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xl">🤖</span>
-            <span class="chip bg-emerald-100 border-emerald-400 text-emerald-800 font-mono text-[9px] font-bold">
-              99% Fit
-            </span>
-          </div>
-          <div class="font-pixel text-xs text-ink">AI &amp; Computer Vision</div>
-          <div class="font-mono text-[10px] text-ink-soft mt-0.5">YOLOv8 · SAHI · IndoBERT</div>
-        </button>
-
-        <!-- Tab 2: Full-Stack & Cloud Security -->
-        <button
-          type="button"
-          class="role-tab card p-3 text-left transition-all cursor-pointer border-2 border-ink/20 hover:border-ink/50 bg-paper"
-          data-role="fullstack"
-        >
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xl">🌐</span>
-            <span class="chip bg-blue-100 border-blue-400 text-blue-800 font-mono text-[9px] font-bold">
-              98% Fit
-            </span>
-          </div>
-          <div class="font-pixel text-xs text-ink">Full-Stack &amp; Security</div>
-          <div class="font-mono text-[10px] text-ink-soft mt-0.5">FastAPI · Kafka · Huawei HCIA</div>
-        </button>
-
-        <!-- Tab 3: Embedded IoT & Robotics -->
-        <button
-          type="button"
-          class="role-tab card p-3 text-left transition-all cursor-pointer border-2 border-ink/20 hover:border-ink/50 bg-paper"
-          data-role="robotics"
-        >
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xl">📡</span>
-            <span class="chip bg-amber-100 border-amber-400 text-amber-800 font-mono text-[9px] font-bold">
-              97% Fit
-            </span>
-          </div>
-          <div class="font-pixel text-xs text-ink">IoT &amp; Robotics</div>
-          <div class="font-mono text-[10px] text-ink-soft mt-0.5">ESP32 · FreeRTOS · 6x TA</div>
-        </button>
-
-        <!-- Tab 4: Interactive Web & 2D Engine -->
-        <button
-          type="button"
-          class="role-tab card p-3 text-left transition-all cursor-pointer border-2 border-ink/20 hover:border-ink/50 bg-paper"
-          data-role="canvas"
-        >
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xl">🕹️</span>
-            <span class="chip bg-purple-100 border-purple-400 text-purple-800 font-mono text-[9px] font-bold">
-              98% Fit
-            </span>
-          </div>
-          <div class="font-pixel text-xs text-ink">2D Engine &amp; UI/UX</div>
-          <div class="font-mono text-[10px] text-ink-soft mt-0.5">Canvas 60fps · Astro · TS</div>
-        </button>
-      </div>
-
-      <!-- Dynamic Role Detail Panels -->
-      <div id="role-detail-container" class="p-4 rounded-xl bg-cream/70 border border-ink/20 space-y-4">
-        <!-- Panel 1: AI & Computer Vision (Default Active) -->
-        <div id="role-panel-ai" class="role-panel space-y-3.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ink/10 pb-2.5">
-            <div>
-              <div class="font-pixel text-xs text-ink flex items-center gap-2">
-                <span>🤖 AI &amp; Computer Vision Research Engineer</span>
-                <span class="chip bg-emerald-100 text-emerald-800 border-emerald-300 font-mono text-[9px] font-bold">99% Fit</span>
-              </div>
-              <p class="font-sans text-[11px] text-ink-soft mt-0.5">
-                Core Bachelor's Thesis Specialization · SINTA 2 Journal Publication · Aerial Slicing Inference
-              </p>
-            </div>
-            <a href="/lab" class="btn btn-sm btn-primary text-[10px] font-pixel flex items-center gap-1.5 self-start sm:self-auto">
-              <span>🔬</span>
-              <span>Inspect Lab (/lab) →</span>
-            </a>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 font-sans text-xs">
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>🎯</span>
-                <span>AeroScan UAV Detection</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Applied YOLOv8 + SAHI high-resolution sliced inference over drone orthomosaics, achieving a <strong>+18.4% mAP50 improvement</strong> on small aerial targets.
-              </p>
-            </div>
-
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>🧠</span>
-                <span>IndoSpam RoBERTa / IndoBERT</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Fine-tuned transformer models for Indonesian SMS spam classification, reaching <strong>99.56% F1-score</strong> with ONNX runtime quantization for edge deployment.
-              </p>
-            </div>
-
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>🎓</span>
-                <span>Verified Credentials</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                B.S. in Computer Science from ITENAS Bandung (GPA <strong>3.49 / 4.00</strong>), author of SINTA 2 Pre-print on aerial drone CV, and Head of Lab Assistant team.
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-1 flex flex-wrap items-center gap-1.5">
-            <span class="font-mono text-[10px] text-ink-soft uppercase font-bold mr-1">Core Tech:</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Python</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">PyTorch</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">YOLOv8</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">SAHI</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">OpenCV</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">IndoBERT</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">CUDA / TensorRT</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Roboflow</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">FastAPI</span>
-          </div>
-        </div>
-
-        <!-- Panel 2: Full-Stack & Cloud Security (Hidden Initially) -->
-        <div id="role-panel-fullstack" class="role-panel hidden space-y-3.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ink/10 pb-2.5">
-            <div>
-              <div class="font-pixel text-xs text-ink flex items-center gap-2">
-                <span>🌐 Full-Stack &amp; Cloud Security Engineer</span>
-                <span class="chip bg-blue-100 text-blue-800 border-blue-300 font-mono text-[9px] font-bold">98% Fit</span>
-              </div>
-              <p class="font-sans text-[11px] text-ink-soft mt-0.5">
-                Distributed Microservices · Huawei HCIA-Security Certified · High-Performance Web
-              </p>
-            </div>
-            <a href="/dev" class="btn btn-sm btn-primary text-[10px] font-pixel flex items-center gap-1.5 self-start sm:self-auto">
-              <span>💻</span>
-              <span>Inspect Dev Center (/dev) →</span>
-            </a>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 font-sans text-xs">
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>⚡</span>
-                <span>FoodLink Distributed Hub</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Architected event-driven microservices using <strong>Apache Kafka</strong>, <strong>Redis</strong> pub/sub, <strong>FastAPI</strong>, and PostgreSQL with sub-50ms message delivery.
-              </p>
-            </div>
-
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>🛡️</span>
-                <span>Huawei HCIA-Security V4.0</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Certified in enterprise <strong>Next-Generation Firewalls (NGFW)</strong>, stateful inspection, ACL filtering, IPsec / SSL VPN tunnels, and perimeter defense.
-              </p>
-            </div>
-
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>🕹️</span>
-                <span>Web Simulation & 60fps Canvas</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Engineered custom 60fps retro canvas engine with Astro 4, TypeScript, Next.js 14, and WebSockets for real-time interactive multi-user spaces.
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-1 flex flex-wrap items-center gap-1.5">
-            <span class="font-mono text-[10px] text-ink-soft uppercase font-bold mr-1">Core Tech:</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">TypeScript</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Next.js</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Astro</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">FastAPI</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">PostgreSQL</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Redis</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Apache Kafka</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Docker</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Huawei NGFW</span>
-          </div>
-        </div>
-
-        <!-- Panel 3: Embedded IoT & Robotics (Hidden Initially) -->
-        <div id="role-panel-robotics" class="role-panel hidden space-y-3.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ink/10 pb-2.5">
-            <div>
-              <div class="font-pixel text-xs text-ink flex items-center gap-2">
-                <span>📡 Embedded IoT &amp; Robotics Engineer</span>
-                <span class="chip bg-amber-100 text-amber-800 border-amber-300 font-mono text-[9px] font-bold">97% Fit</span>
-              </div>
-              <p class="font-sans text-[11px] text-ink-soft mt-0.5">
-                ESP32 Dual-Core Firmware · Kinematics &amp; Telemetry · ITENAS Robotics Lab Coordinator
-              </p>
-            </div>
-            <a href="/tower" class="btn btn-sm btn-primary text-[10px] font-pixel flex items-center gap-1.5 self-start sm:self-auto">
-              <span>🏢</span>
-              <span>Inspect Tech Tower (/tower) →</span>
-            </a>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 font-sans text-xs">
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>🤖</span>
-                <span>ESP32 RC Tank Kinematics</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Programmed FreeRTOS multi-core firmware in C/C++, differential drive kinematics, ultrasonic collision safety, and PWM motor driver stabilization.
-              </p>
-            </div>
-
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>📱</span>
-                <span>Flutter & WebSockets Telemetry</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Created responsive mobile controller with real-time bidirectional telemetry streaming voltage, obstacle distance, and directional joystick commands.
-              </p>
-            </div>
-
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>🏆</span>
-                <span>National Bronze & 6x TA Leadership</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                <strong>3rd Place Bronze Medalist</strong> at National IDEA FEST 3 (Smart Devices); 2-year Coordinator of ITENAS Robotics Lab; 6-time Academic Assistant.
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-1 flex flex-wrap items-center gap-1.5">
-            <span class="font-mono text-[10px] text-ink-soft uppercase font-bold mr-1">Core Tech:</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">C / C++</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">ESP32</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">FreeRTOS</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Arduino</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Flutter</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">WebSockets</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Kinematics</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Sensor Fusion</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">IoT Protocols</span>
-          </div>
-        </div>
-
-        <!-- Panel 4: 2D Canvas Engine & UI/UX (Hidden Initially) -->
-        <div id="role-panel-canvas" class="role-panel hidden space-y-3.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ink/10 pb-2.5">
-            <div>
-              <div class="font-pixel text-xs text-ink flex items-center gap-2">
-                <span>🕹️ Interactive Web, 60fps Canvas &amp; UI/UX Architect</span>
-                <span class="chip bg-purple-100 text-purple-800 border-purple-300 font-mono text-[9px] font-bold">98% Fit</span>
-              </div>
-              <p class="font-sans text-[11px] text-ink-soft mt-0.5">
-                Custom HTML5 2D Engine · Astro SSG + Rolldown · Town Editor 5.0 Studio Dock · Mobile PWA
-              </p>
-            </div>
-            <a href="/" class="btn btn-sm btn-primary text-[10px] font-pixel flex items-center gap-1.5 self-start sm:self-auto">
-              <span>🗺️</span>
-              <span>Launch 2D World →</span>
-            </a>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 font-sans text-xs">
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>🎨</span>
-                <span>Zulfan Town 60fps Engine</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Built a multi-scene pixel engine featuring Y-sorted depth rendering, PMD sprite sheet animation, particle weather shaders, and seamless SPA navigation.
-              </p>
-            </div>
-
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>🛠️</span>
-                <span>In-Browser Studio Dock 5.0</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Engineered a Figma-grade visual level editor with contextual mode switching, live side-drawer inspector, 60-step undo/redo, BFS validator, and prefabs.
-              </p>
-            </div>
-
-            <div class="p-3 rounded-lg bg-paper border border-ink/15 space-y-1">
-              <div class="font-bold text-ink flex items-center gap-1.5 text-[11px]">
-                <span>☁️</span>
-                <span>Cloudflare Edge &amp; PWA</span>
-              </div>
-              <p class="text-[11px] text-ink-soft leading-relaxed">
-                Powered by edge Workers for real-time AI chat, guestbook persistence, offline service workers, dynamic pixel OG cards, and handheld touch controls.
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-1 flex flex-wrap items-center gap-1.5">
-            <span class="font-mono text-[10px] text-ink-soft uppercase font-bold mr-1">Core Tech:</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">TypeScript</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">HTML5 Canvas</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Astro</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Tailwind CSS</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">WebAudio Synth</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Cloudflare Workers</span>
-            <span class="chip bg-paper border border-ink/20 font-mono text-[10px]">Service Worker PWA</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Campus Quick Directory Cards (Complete 13-Facility Network + Search & Badges) -->
-    <section class="space-y-4" id="campus-directory">
-      <div class="flex flex-col gap-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div>
-            <h2 class="section-title">
-              <span>Town &amp; Campus Directory · {CAMPUS_FACILITIES.length} Facilities</span>
-            </h2>
-            <p class="font-sans text-xs text-ink-soft mt-0.5">
-              Every building, guild, and island in Zulfan Town — plus live Gym Badge progress synced to your Passport.
-            </p>
-          </div>
-          <span id="directory-badge-summary" class="chip bg-amber-100 text-amber-900 border-amber-400 font-mono text-[10px] font-bold px-2.5 py-0.5 self-start sm:self-auto">
-            🏅 0 / 8 Gym Badges Earned
-          </span>
-        </div>
-
-        <!-- Search + Category Filter Pills -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <input
-            type="text"
-            id="directory-search-input"
-            placeholder="🔍 Filter 13 facilities, guardians, or stacks (e.g. mewtwo, digimon, kafka)..."
-            class="flex-1 px-3 py-1.5 rounded-lg bg-paper border border-ink/25 font-mono text-xs text-ink focus:border-ball focus:outline-none"
-          />
-          <div class="flex flex-wrap items-center gap-1 shrink-0" id="directory-filters">
-            <button
-              type="button"
-              class="directory-filter-btn chip bg-ball text-paper border-ink font-mono text-[10px] font-bold px-2 py-0.5 cursor-pointer"
-              data-filter="all"
-            >
-              All ({CAMPUS_FACILITIES.length})
-            </button>
-            <button
-              type="button"
-              class="directory-filter-btn chip bg-paper text-ink border-ink/20 hover:border-ink/50 font-mono text-[10px] px-2 py-0.5 cursor-pointer"
-              data-filter="engineering"
-            >
-              Engineering ({CAMPUS_FACILITIES.filter((f) => f.category === 'engineering').length})
-            </button>
-            <button
-              type="button"
-              class="directory-filter-btn chip bg-paper text-ink border-ink/20 hover:border-ink/50 font-mono text-[10px] px-2 py-0.5 cursor-pointer"
-              data-filter="ai"
-            >
-              AI &amp; R&amp;D ({CAMPUS_FACILITIES.filter((f) => f.category === 'ai').length})
-            </button>
-            <button
-              type="button"
-              class="directory-filter-btn chip bg-paper text-ink border-ink/20 hover:border-ink/50 font-mono text-[10px] px-2 py-0.5 cursor-pointer"
-              data-filter="interactive"
-            >
-              Interactive ({CAMPUS_FACILITIES.filter((f) => f.category === 'interactive').length})
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="directory-cards-container">
-        {CAMPUS_FACILITIES.map((fac) => (
-          <a
-            href={fac.href}
-            class="directory-card card card-hover flex flex-col justify-between group p-3.5 no-underline transition-all"
-            data-category={fac.category}
-            data-search={`${fac.title} ${fac.desc} ${fac.guardian} ${fac.tags.join(' ')} ${fac.href}`.toLowerCase()}
-          >
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class={`text-2xl p-1.5 rounded-lg border ${fac.bgClass}`}>{fac.icon}</span>
-                <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                  {fac.badgeId && (
-                    <span
-                      class="facility-badge-pill chip bg-slate-100 text-slate-600 border-slate-300 font-mono text-[9px] px-1.5 py-0.2"
-                      data-badge-id={fac.badgeId}
-                    >
-                      {fac.badgeLabel}
-                    </span>
-                  )}
-                  <span class="chip font-mono text-[9px] uppercase">{fac.zone}</span>
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: HEAL STATION, PARTY & SUMMARY DRAWER ─────────── -->
+        <section class="pkm-pane space-y-3" data-pc-pane="heal" id="healing-station-widget">
+          <div class="pkm-heal-tray">
+            <div class="pkm-heal-machine-plate">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: 900; letter-spacing: 0.04em;">
+                  6-SLOT RECOVERY MACHINE
+                </div>
+                <div id="pc-heal-substatus" style="font-family: var(--font-mono, monospace); font-size: 0.62rem; color: #6b563a;">
+                  Restore 100% HP, revive fainted allies &amp; refill emergency Poké Balls
                 </div>
               </div>
-              <h3 class="font-pixel text-xs text-ink group-hover:text-ball transition-colors">
-                {fac.title}
-              </h3>
-              <p class="font-sans text-xs text-ink-soft mt-1 leading-relaxed">
-                {fac.desc}
-              </p>
-              <div class="mt-2 font-mono text-[9px] text-ink-soft">
-                🐾 Guardian: <strong class="text-ink">{fac.guardian}</strong>
-              </div>
-              <div class="mt-2 flex flex-wrap gap-1 font-mono text-[9px] text-ink-soft">
-                {fac.tags.map((tag) => (
-                  <span class="px-1.5 py-0.5 rounded bg-cream border border-ink/10">{tag}</span>
+              <div class="pkm-ball-rack" id="healing-slots-container">
+                {[0, 1, 2, 3, 4, 5].map((idx) => (
+                  <div class="pkm-ball-socket" data-slot={idx}>
+                    <span class="pkm-px-ball--empty"></span>
+                  </div>
                 ))}
               </div>
             </div>
-            <div class="mt-3 pt-2 border-t border-ink/10 flex items-center justify-between font-mono text-[10px] text-ink-soft">
-              <span>Route: {fac.href}</span>
-              <span class="text-ball font-bold group-hover:translate-x-1 transition-transform">{fac.cta}</span>
-            </div>
-          </a>
-        ))}
-      </div>
-      <div id="directory-empty-msg" class="hidden p-4 rounded-xl bg-cream border border-dashed border-ink/25 text-center font-mono text-xs text-ink-soft">
-        🔍 No campus facilities match your search filter.
-      </div>
-    </section>
 
-    <!-- VIP Waiting Lounge & Portfolio Zine Rack -->
-    <section class="window p-4 md:p-5 bg-paper border-2 space-y-4" id="vip-lounge-section">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-ink/15 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl p-1.5 rounded-lg bg-pink-100 border border-pink-300">🛋️</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <button type="button" id="btn-pc-heal-all" class="pkm-btn pkm-btn--red" style="flex: 1;">
+                ▶ HEAL PARTY (FREE)
+              </button>
+              <button type="button" id="btn-pc-chansey-care" class="pkm-btn pkm-btn--green">
+                ▶ DAILY CHANSEY CARE
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px;">
+              <span style="font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; color: #3a4654;">
+                ACTIVE PARTY · CLICK POKÉMON TO INSPECT, REORDER OR SET LEAD
+              </span>
+              <span id="pc-party-count" style="font-family: var(--font-mono, monospace); font-size: 0.64rem; font-weight: 800; color: #2e7f8e;">
+                0 / 6
+              </span>
+            </div>
+            <div id="pc-party-heal-preview" class="pkm-party-grid"></div>
+          </div>
+
+          <!-- DS Pokémon Summary & Reorder Drawer -->
+          <div id="pc-party-summary" class="pkm-summary-drawer" hidden></div>
+        </section>
+
+        <!-- ─────────── TAB 2: BILL'S PC 5×4 WALLPAPER BOX + DIRECT SWAP ─────────── -->
+        <section class="pkm-pane space-y-3" data-pc-pane="box" id="bills-pc-section" hidden>
+          <!-- Swap Mode Banner -->
+          <div id="pc-swap-banner" class="pkm-swap-banner" hidden>
+            <span id="pc-swap-banner-text">SWAP MODE ACTIVE</span>
+            <button type="button" id="pc-cancel-swap-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">CANCEL SWAP</button>
+          </div>
+
+          <!-- Compact Party Strip -->
+          <div class="pkm-win pkm-win--teal space-y-2">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.66rem; font-weight: 900; color: #1d5561;">
+                ACTIVE PARTY (CLICK TO INSPECT, DEPOSIT, OR COMPLETE SWAP)
+              </span>
+              <span id="pc-box-party-count" style="font-family: var(--font-mono, monospace); font-size: 0.62rem; font-weight: 800;">
+                0 / 6
+              </span>
+            </div>
+            <div id="pc-active-party-list" class="pkm-pk-strip"></div>
+          </div>
+
+          <!-- Search, Sort & 3-Box Occupancy Tabs -->
+          <div class="space-y-1.5">
+            <div class="pkm-pc-tools">
+              <input
+                type="search"
+                id="pc-box-search"
+                class="pkm-pc-search"
+                placeholder="Search Box by name or type..."
+                aria-label="Search PC Box"
+              />
+              <select id="pc-box-sort" class="pkm-select" style="width: auto; min-width: 118px; padding: 5px 7px; font-size: 0.7rem;" aria-label="Sort PC Box">
+                <option value="default">Box Order</option>
+                <option value="level">Level ↓</option>
+                <option value="name">Name A–Z</option>
+                <option value="type">Type A–Z</option>
+                <option value="shiny">Shiny First</option>
+              </select>
+            </div>
+            <div class="pkm-pc-boxtabs" id="pc-box-tabs"></div>
+          </div>
+
+          <!-- Classic 5×4 Wallpaper Box Grid -->
           <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-pixel text-xs text-ink uppercase tracking-wide">
-                VIP Visitor Lounge · Portfolio Zine Rack
-              </h2>
-              <span class="chip bg-pink-100 text-pink-800 border-pink-300 font-mono text-[9px] font-bold px-1.5 py-0.5">
-                READING LOUNGE
+            <div class="pkm-pc-header">
+              <button type="button" id="pc-box-prev" class="pkm-pc-arrow" aria-label="Previous Box">◀</button>
+              <strong id="pc-box-title" style="font-size: 0.78rem; letter-spacing: 0.05em;">BOX 1 · MEADOW</strong>
+              <button type="button" id="pc-box-next" class="pkm-pc-arrow" aria-label="Next Box">▶</button>
+            </div>
+            <div id="pc-box-wallpaper" class="pkm-pc-wallpaper pkm-pc-wallpaper--meadow">
+              <div id="pc-storage-box-list" class="pkm-pc-grid"></div>
+            </div>
+          </div>
+
+          <!-- Selected Pokémon DS Summary & Action Bar -->
+          <div id="pc-selection-bar" class="pkm-win" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;">
+              <canvas id="pc-sel-canvas" width="44" height="44" class="pkm-sprite-canvas" style="background: #eef4f8; border: 2px solid #222633; border-radius: 4px;"></canvas>
+              <div style="min-width: 0; flex: 1;">
+                <div id="pc-sel-name" style="font-size: 0.78rem; font-weight: 900;">SELECT POKÉMON</div>
+                <div id="pc-sel-meta" style="font-family: var(--font-mono, monospace); font-size: 0.62rem; color: #4b5563;">
+                  Click any slot in Party or PC Box to manage or Direct Swap.
+                </div>
+                <div id="pc-sel-moves" style="font-family: var(--font-mono, monospace); font-size: 0.58rem; color: #1d4ed8; margin-top: 2px;"></div>
+              </div>
+            </div>
+            <div id="pc-sel-actions" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: GEN 4/5 MOVE RELEARNER, TM DESK & MOVE ORDER ─────────── -->
+        <section class="pkm-pane space-y-3" data-pc-pane="moves" id="move-relearner-section" hidden>
+          <!-- Sprite Chip Pokémon Selector -->
+          <div class="pkm-win pkm-win--coral space-y-2">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.68rem; font-weight: 900; color: #9e1f28;">
+                1. CHOOSE PARTY POKÉMON
+              </span>
+              <div style="display: flex; gap: 5px;">
+                <span id="pc-heart-scale-badge" class="pkm-stat-chip" style="font-size: 0.6rem;">HEART SCALE ×0</span>
+                <span id="pc-owned-tm-badge" class="pkm-stat-chip" style="font-size: 0.6rem;">TMs 0/8</span>
+              </div>
+            </div>
+            <div id="relearner-pk-strip" class="pkm-pk-strip"></div>
+          </div>
+
+          <!-- Current 4 Moves in 2×2 Gen 4/5 Move Plate Cards + Reorder -->
+          <div class="space-y-1.5">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.66rem; font-weight: 900; color: #3a4654;">
+                2. SELECT SLOT TO REPLACE OR REORDER (1–4)
+              </span>
+              <div style="display: flex; gap: 4px;">
+                <button type="button" id="btn-move-slot-prev" class="pkm-btn pkm-btn--sm" title="Swap selected move with previous slot">◀ SWAP SLOT</button>
+                <button type="button" id="btn-move-slot-next" class="pkm-btn pkm-btn--sm" title="Swap selected move with next slot">SWAP SLOT ▶</button>
+              </div>
+            </div>
+            <div id="relearner-current-moves" class="pkm-move-grid"></div>
+          </div>
+
+          <!-- Move Filter & Catalog -->
+          <div class="pkm-win space-y-2">
+            <div class="pkm-toolbar">
+              <div class="pkm-subpills" id="relearner-filter-pills">
+                <button type="button" class="pkm-subpill is-active" data-mv-filter="all">All Moves</button>
+                <button type="button" class="pkm-subpill" data-mv-filter="tms">Owned TMs (FREE)</button>
+                <button type="button" class="pkm-subpill" data-mv-filter="stab">STAB +25%</button>
+              </div>
+              <span style="font-family: var(--font-mono, monospace); font-size: 0.58rem; color: #2f7ac7; font-weight: 800;">
+                TM = FREE · RELEARN = 1 SCALE / ₽300
               </span>
             </div>
-            <p class="font-sans text-[11px] text-ink-soft">
-              Relax on the plush leather couches, read technical pre-prints & publications, or claim Chansey's Lucky Egg speed buff
-            </p>
+
+            <div id="relearner-move-catalog" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 6px; max-height: 185px; overflow-y: auto; padding: 2px 3px 2px 1px;"></div>
+
+            <!-- Selected Move Comparison & Confirm Bar -->
+            <div id="relearner-preview-bar" class="pkm-move-preview"></div>
           </div>
-        </div>
+        </section>
 
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="btn-claim-lucky-egg"
-            class="btn btn-sm btn-gold text-[10px] font-pixel flex items-center gap-1.5 hover:scale-[1.02] active:scale-95 transition-all"
-            title="Claim Chansey's Lucky Egg (+50% turbo movement speed for 25s)"
-          >
-            <span>🥚</span>
-            <span id="lucky-egg-btn-text">Claim Lucky Egg Buff</span>
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm btn-paper text-[10px] font-pixel btn-inspect-2d"
-            data-prop="waiting-couch"
-            title="Navigate character to VIP Waiting Lounge on 2D canvas"
-          >
-            📍 Inspect 2D
-          </button>
-        </div>
-      </div>
+        <!-- ─────────── TAB 4: CARE, NAME RATER, FRIENDSHIP JUDGE & EGG INCUBATOR ─────────── -->
+        <section class="pkm-pane space-y-3" data-pc-pane="care" id="care-services-section" hidden>
+          <!-- Daily Chansey Lucky Care Hero -->
+          <div class="pkm-care-hero" id="pc-chansey-hero"></div>
 
-      <!-- Lucky Egg Active Banner (Hidden initially) -->
-      <div id="lucky-egg-active-banner" class="hidden p-3 rounded-xl bg-gradient-to-r from-amber-500/20 via-pink-500/20 to-amber-500/20 border-2 border-amber-400 text-ink text-xs font-sans flex items-center justify-between gap-3 shadow-sm animate-pulse">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl">🥚✨</span>
-          <div>
-            <div class="font-pixel text-xs text-amber-900 font-bold flex items-center gap-2">
-              <span>LUCKY EGG OVERCLOCK ACTIVE!</span>
-              <span id="lucky-egg-countdown" class="chip bg-amber-500 text-paper font-mono text-[10px] font-bold px-2 py-0.2">25s remaining</span>
-            </div>
-            <p class="text-[11px] text-amber-800 mt-0.5">
-              Chansey's Lucky Egg gives your character <strong>+50% turbo movement speed</strong> across the entire 2D portfolio town!
-            </p>
-          </div>
-        </div>
-        <span class="text-lg hidden sm:inline">⚡</span>
-      </div>
-
-      <!-- Zine Issue Selector Tabs -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="zine-issue-tabs">
-        <button
-          type="button"
-          class="zine-tab card p-3 text-left transition-all cursor-pointer border-2 border-ball bg-ball/5 ring-1 ring-ball shadow-sm"
-          data-issue="aeroscan"
-        >
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="chip bg-emerald-100 text-emerald-800 border-emerald-400 font-mono text-[9px] font-bold">
-              Vol. 01 · Thesis
-            </span>
-            <span class="font-mono text-[9px] text-ink-soft">3 min read</span>
-          </div>
-          <div class="font-pixel text-xs text-ink truncate">AeroScan UAV Vision</div>
-          <div class="font-mono text-[10px] text-ink-soft mt-0.5">YOLOv8 + SAHI Slicing AI</div>
-        </button>
-
-        <button
-          type="button"
-          class="zine-tab card p-3 text-left transition-all cursor-pointer border-2 border-ink/20 hover:border-ink/50 bg-paper"
-          data-issue="foodlink"
-        >
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="chip bg-blue-100 text-blue-800 border-blue-400 font-mono text-[9px] font-bold">
-              Vol. 02 · Systems
-            </span>
-            <span class="font-mono text-[9px] text-ink-soft">4 min read</span>
-          </div>
-          <div class="font-pixel text-xs text-ink truncate">FoodLink Event Streaming</div>
-          <div class="font-mono text-[10px] text-ink-soft mt-0.5">Kafka · Redis · Microservices</div>
-        </button>
-
-        <button
-          type="button"
-          class="zine-tab card p-3 text-left transition-all cursor-pointer border-2 border-ink/20 hover:border-ink/50 bg-paper"
-          data-issue="robotics"
-        >
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="chip bg-amber-100 text-amber-800 border-amber-400 font-mono text-[9px] font-bold">
-              Vol. 03 · Hardware
-            </span>
-            <span class="font-mono text-[9px] text-ink-soft">3 min read</span>
-          </div>
-          <div class="font-pixel text-xs text-ink truncate">ESP32 Tank Kinematics</div>
-          <div class="font-mono text-[10px] text-ink-soft mt-0.5">FreeRTOS · WebSockets Telemetry</div>
-        </button>
-      </div>
-
-      <!-- Zine Reading Container -->
-      <div id="zine-article-container" class="p-4 md:p-5 rounded-xl bg-cream/70 border border-ink/20 space-y-4">
-        
-        <!-- Article 1: AeroScan UAV -->
-        <article id="zine-article-aeroscan" class="zine-article space-y-3.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ink/10 pb-3">
-            <div>
-              <span class="chip bg-emerald-100 text-emerald-800 border-emerald-300 font-mono text-[9px] font-bold">
-                UNDERGRADUATE THESIS · PREPARED FOR SINTA 2 JOURNAL
+          <!-- Name Rater (Nickname Editor) -->
+          <div class="pkm-win space-y-2">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.68rem; font-weight: 900; color: #222633;">
+                NAME RATER · CUSTOM NICKNAME
               </span>
-              <h3 class="font-pixel text-xs md:text-sm text-ink mt-1">
-                Overcoming Small Object Loss in Aerial Orthomosaics via Slicing Aided Hyper Inference (SAHI)
-              </h3>
-              <p class="font-sans text-[11px] text-ink-soft">
-                Author: Muhammad Zulfan Anggadhiputra · Informatics ITENAS Bandung (GPA 3.49 / 4.00)
-              </p>
+              <span id="pc-rater-target-chip" class="pkm-stock-pill">SLOT 1</span>
             </div>
-            <a href="/lab" class="btn btn-sm btn-primary text-[10px] font-pixel flex items-center gap-1.5 self-start sm:self-auto shrink-0">
-              <span>🔬</span>
-              <span>Testbench in Lab →</span>
-            </a>
+            <div id="pc-care-pk-strip" class="pkm-pk-strip"></div>
+            <div class="pkm-rename-row">
+              <input
+                type="text"
+                id="pc-rename-input"
+                class="pkm-pc-search"
+                maxlength="14"
+                placeholder="Enter nickname (max 14 chars)..."
+                aria-label="Pokémon Nickname"
+              />
+              <button type="button" id="pc-rename-save-btn" class="pkm-btn pkm-btn--blue pkm-btn--sm">▶ SAVE NAME</button>
+              <button type="button" id="pc-rename-reset-btn" class="pkm-btn pkm-btn--sm">RESET</button>
+            </div>
           </div>
 
-          <div class="font-sans text-xs text-ink space-y-2.5 leading-relaxed">
-            <p>
-              Aerial drone surveillance and orthomosaic mapping present a fundamental challenge to standard single-stage object detectors like YOLOv8: high-altitude footage typically captures targets (vehicles, infrastructure defects, or pedestrians) that measure merely <strong>15×15 to 30×30 pixels</strong> within 4K frames. Downsampling such high-resolution images through deep convolutional backbones obliterates key spatial gradients.
-            </p>
-            
-            <div class="p-3.5 rounded-lg bg-paper border border-ink/15 space-y-2 font-mono text-[11px]">
-              <div class="font-bold text-ink flex items-center gap-2">
-                <span>📐</span>
-                <span>The Sliced Inference Pipeline:</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-ink-soft text-[10px]">
-                <div class="p-2 rounded bg-cream border border-ink/10">
-                  <span class="font-bold text-ink block">1. Tiling</span>
-                  512×512 slices with 20% slice overlap ratio.
-                </div>
-                <div class="p-2 rounded bg-cream border border-ink/10">
-                  <span class="font-bold text-ink block">2. Batch Inference</span>
-                  YOLOv8x tuned on high-res small objects.
-                </div>
-                <div class="p-2 rounded bg-cream border border-ink/10">
-                  <span class="font-bold text-ink block">3. Full Frame</span>
-                  Global context pass to detect larger macro structures.
-                </div>
-                <div class="p-2 rounded bg-cream border border-ink/10">
-                  <span class="font-bold text-ink block">4. NMS Stitching</span>
-                  Non-Maximum Suppression merges bounding boxes.
-                </div>
-              </div>
-            </div>
-
-            <p>
-              By decoupling resolution limits from the backbone input size, the SAHI pipeline achieved an impressive <strong>+18.4% improvement in mAP50</strong> over standard baseline models, providing actionable intelligence for disaster management, agricultural yield estimation, and traffic density modeling.
-            </p>
-          </div>
-        </article>
-
-        <!-- Article 2: FoodLink Microservices -->
-        <article id="zine-article-foodlink" class="zine-article hidden space-y-3.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ink/10 pb-3">
-            <div>
-              <span class="chip bg-blue-100 text-blue-800 border-blue-300 font-mono text-[9px] font-bold">
-                DISTRIBUTED BACKEND ARCHITECTURE · PRODUCTION CASE STUDY
+          <!-- Friendship Judge -->
+          <div class="pkm-win pkm-win--coral space-y-2">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.68rem; font-weight: 900; color: #9e1f28;">
+                FRIENDSHIP CHECKER · BOND JUDGE
               </span>
-              <h3 class="font-pixel text-xs md:text-sm text-ink mt-1">
-                Decoupled High-Throughput Event Streaming with Apache Kafka, Redis, and FastAPI
-              </h3>
-              <p class="font-sans text-[11px] text-ink-soft">
-                Author: Muhammad Zulfan Anggadhiputra · Certified Huawei HCIA-Security V4.0
-              </p>
+              <span id="pc-soothe-chip" class="pkm-stock-pill">SOOTHE BELL: OFF</span>
             </div>
-            <a href="/dev" class="btn btn-sm btn-primary text-[10px] font-pixel flex items-center gap-1.5 self-start sm:self-auto shrink-0">
-              <span>💻</span>
-              <span>Architecture in Dev Center →</span>
-            </a>
+            <div id="pc-friendship-list" class="space-y-1.5"></div>
           </div>
 
-          <div class="font-sans text-xs text-ink space-y-2.5 leading-relaxed">
-            <p>
-              Traditional monolithic web architectures face significant degradation under peak burst traffic. In the FoodLink platform, Zulfan engineered a decoupled, event-driven microservices topology capable of processing order state transitions, real-time driver coordinates, and inventory allocations with sub-50ms message latency.
-            </p>
-
-            <div class="p-3.5 rounded-lg bg-paper border border-ink/15 space-y-2 font-mono text-[11px]">
-              <div class="font-bold text-ink flex items-center gap-2">
-                <span>⚡</span>
-                <span>System Highlights &amp; Guarantees:</span>
-              </div>
-              <ul class="list-disc list-inside space-y-1 text-ink-soft text-[11px]">
-                <li><strong>Apache Kafka Event Log:</strong> Partitioned topics guarantee strict sequential order processing and audit trails.</li>
-                <li><strong>Redis Pub/Sub &amp; In-Memory Cache:</strong> Sub-millisecond driver geofencing and active shopping cart state.</li>
-                <li><strong>Idempotency Keys:</strong> Prevents duplicate transactions across network drops and retries.</li>
-                <li><strong>Hardened Security:</strong> JWT role-based access control (RBAC) and enterprise NGFW perimeter policies.</li>
-              </ul>
-            </div>
-          </div>
-        </article>
-
-        <!-- Article 3: ESP32 RC Tank Kinematics -->
-        <article id="zine-article-robotics" class="zine-article hidden space-y-3.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-ink/10 pb-3">
-            <div>
-              <span class="chip bg-amber-100 text-amber-800 border-amber-300 font-mono text-[9px] font-bold">
-                NATIONAL IDEA FEST 3 BRONZE MEDALIST · EMBEDDED R&D
+          <!-- Egg Incubator Warm-Up Station -->
+          <div class="pkm-win space-y-2">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.68rem; font-weight: 900; color: #222633;">
+                EGG INCUBATOR WARM-UP STATION
               </span>
-              <h3 class="font-pixel text-xs md:text-sm text-ink mt-1">
-                FreeRTOS Dual-Core Segregation &amp; Low-Latency WebSockets for Differential Drive Robots
-              </h3>
-              <p class="font-sans text-[11px] text-ink-soft">
-                Author: Muhammad Zulfan Anggadhiputra · 2-Year Coordinator of ITENAS Robotics Lab
-              </p>
+              <button type="button" id="pc-warm-eggs-btn" class="pkm-btn pkm-btn--gold pkm-btn--sm">
+                ▶ WARM EGGS (-30 STEPS)
+              </button>
             </div>
-            <a href="/tower" class="btn btn-sm btn-primary text-[10px] font-pixel flex items-center gap-1.5 self-start sm:self-auto shrink-0">
-              <span>🏢</span>
-              <span>Robotics Bay in Tech Tower →</span>
-            </a>
+            <div id="pc-eggs-list" class="pkm-egg-grid"></div>
           </div>
 
-          <div class="font-sans text-xs text-ink space-y-2.5 leading-relaxed">
-            <p>
-              Combining real-time mechanical motor control with wireless networking requires strict deterministic guarantees. In the ESP32 RC Tank project, Zulfan implemented FreeRTOS preemptive multitasking to completely isolate network jitter from motor timing loops.
-            </p>
-
-            <div class="p-3.5 rounded-lg bg-paper border border-ink/15 space-y-2 font-mono text-[11px]">
-              <div class="font-bold text-ink flex items-center gap-2">
-                <span>🤖</span>
-                <span>Dual-Core Resource Segregation:</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-ink-soft text-[10px]">
-                <div class="p-2.5 rounded bg-cream border border-ink/10">
-                  <span class="font-bold text-ink block text-[11px]">Core 0: Network &amp; Telemetry</span>
-                  Dedicated to FreeRTOS TCP/IP stack, asynchronous WebSockets server, and streaming 60Hz telemetry packets to the Flutter app.
-                </div>
-                <div class="p-2.5 rounded bg-cream border border-ink/10">
-                  <span class="font-bold text-ink block text-[11px]">Core 1: Kinematics &amp; Safety</span>
-                  Executes the 100Hz PWM differential drive equation, PID steering calculations, and HC-SR04 ultrasonic collision interrupt routine.
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
+          <!-- Poké Center Care Record & Care Ribbon -->
+          <div class="pkm-win" id="pc-care-record" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;"></div>
+        </section>
       </div>
-    </section>
+    </div>
 
-    <!-- Front Desk FAQ & Quick Logistics -->
-    <section class="window p-4 md:p-5 bg-paper border-2 space-y-4" id="visitor-inquiries">
-      <h2 class="font-pixel text-xs text-ink uppercase tracking-wide flex items-center gap-2 border-b-2 border-ink/15 pb-2.5">
-        <span>📋</span>
-        <span>Visitor Inquiries & Information</span>
-      </h2>
-
-      <div class="space-y-3 font-sans text-xs">
-        <div class="p-3 rounded-lg bg-cream/70 border border-ink/15">
-          <div class="font-bold text-ink mb-1 flex items-center gap-1.5">
-            <span>💼</span>
-            <span>Is Zulfan currently available for roles?</span>
-          </div>
-          <p class="text-ink-soft leading-relaxed">
-            Yes! Zulfan is actively open to Software Engineering, Full-Stack Developer, and AI / Computer Vision opportunities. He welcomes remote worldwide positions as well as hybrid roles based in Bandung or Jakarta.
-          </p>
-        </div>
-
-        <div class="p-3 rounded-lg bg-cream/70 border border-ink/15">
-          <div class="font-bold text-ink mb-1 flex items-center gap-1.5">
-            <span>🎓</span>
-            <span>What is Zulfan's academic background?</span>
-          </div>
-          <p class="text-ink-soft leading-relaxed">
-            He holds a Bachelor's degree in Informatics / Computer Science from Institut Teknologi Nasional (ITENAS) Bandung, graduating with a 3.49 / 4.00 GPA, serving as coordinator for the ITENAS Robotics Laboratory, and 6-time teaching assistant across IoT, Computer Networks, OOP Java, and Database Programming.
-          </p>
-        </div>
-
-        <div class="p-3 rounded-lg bg-cream/70 border border-ink/15">
-          <div class="font-bold text-ink mb-1 flex items-center gap-1.5">
-            <span>📬</span>
-            <span>How can recruiters and collaborators get in touch?</span>
-          </div>
-          <p class="text-ink-soft leading-relaxed">
-            Send an email directly to <a href={emailUrl} class="font-semibold text-ball underline">{profile.person.email}</a>, or connect via <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-ball underline">LinkedIn</a>. You can also view open-source projects on <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-ball underline">GitHub</a>.
-          </p>
-        </div>
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog" role="status" aria-live="polite">
+      <span class="pkm-px-ball" aria-hidden="true"></span>
+      <div id="pc-dialog-text">
+        <strong>Nurse Mira:</strong> Welcome to our Pokémon Center! Restore your team, manage Bill's PC Box, teach STAB moves, or visit Chansey Care.
       </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
 
-      <div class="pt-2 flex flex-wrap gap-2.5">
-        <a href={profile.person.cv || '/cv/CV_Zulfan.pdf'} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-gold">
-          <span>📄</span>
-          <span>Download Résumé (PDF)</span>
-        </a>
-        <a href="/" class="btn btn-sm">
-          <span>🗺️</span>
-          <span>Return to Town Square</span>
-        </a>
+    <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
+    <footer class="pkm-footer-nav">
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="mira">Mira</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="healing-machine">Heal</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="pc-terminal">PC</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="partner-pod">Pod</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="chansey">Chansey</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="waiting-couch">Lounge</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge-trainer">Ken</button>
       </div>
-    </section>
-
-    <!-- Navigation WhereTo -->
-    <WhereTo currentPath="/reception" />
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/mart" class="pkm-btn pkm-btn--sm pkm-btn--blue">Poké Mart</a>
+        <a href="/lab" class="pkm-btn pkm-btn--sm pkm-btn--gold">Lab</a>
+      </div>
+    </footer>
   </div>
-
-  <!-- Interactive Network PC System Modal -->
-  <NetworkPcModal />
 </TownLayout>
 
+<script define:vars={{ movesDb: MOVES_DB }}>
+  window.__POKECENTER_MOVES__ = movesDb;
+</script>
+
 <script>
+  import { gameStore, type GameState, type PartyPokemon } from '../game/store';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
   import { sfx } from '../game/sfx';
-  import { gameStore, type GymBadgeId } from '../game/store';
-  import { getStoredActiveFollower } from '../game/storage';
-  import { COMPANIONS_MAP } from '../engine/pokemonCompanions';
-  import { navigateWithMapTransition } from '../lib/mapTransition';
+  import type { PokemonMove } from '../game/pokemonRpgData';
 
-  // Interactive Poké Center 2.0 Reception Logic
-  function initReceptionHub() {
-    const btnHeal = document.getElementById('btn-trigger-heal');
-    const btnOvercharge = document.getElementById('btn-trigger-overcharge');
-    const badge = document.getElementById('ball-count-badge');
-    const feedback = document.getElementById('heal-feedback');
-    const feedbackText = document.getElementById('heal-feedback-text');
-    const slotElements = document.querySelectorAll<HTMLElement>('.healing-slot');
+  type CenterTab = 'heal' | 'box' | 'moves' | 'care';
+  type MoveFilter = 'all' | 'tms' | 'stab';
+  type BoxSort = 'default' | 'level' | 'name' | 'type' | 'shiny';
 
-    function syncInventoryAndBadges() {
-      const st = gameStore.getState();
-      if (badge) {
-        const count = st.balls;
-        badge.textContent = count > 10 ? `${count} / 10⚡ Overcharged` : `${count} / 10 Balls`;
-        if (count <= 2) {
-          badge.className = 'chip bg-amber-500 text-paper border-ink font-mono font-bold text-xs px-2 py-0.5';
-        } else if (count > 10) {
-          badge.className = 'chip bg-emerald-600 text-paper border-ink font-mono font-bold text-xs px-2 py-0.5';
-        } else {
-          badge.className = 'chip bg-ball text-paper border-ink font-mono font-bold text-xs px-2 py-0.5';
-        }
+  const BOX_THEMES = [
+    { name: 'BOX 1 · MEADOW', short: 'MEADOW', cls: 'pkm-pc-wallpaper--meadow' },
+    { name: 'BOX 2 · OCEAN', short: 'OCEAN', cls: 'pkm-pc-wallpaper--ocean' },
+    { name: 'BOX 3 · STARLIGHT', short: 'STARLIGHT', cls: 'pkm-pc-wallpaper--starlight' },
+  ];
+
+  const TAB_STATION_MAP: Record<CenterTab, string> = {
+    heal: 'healing-machine',
+    box: 'pc-terminal',
+    moves: 'partner-pod',
+    care: 'chansey',
+  };
+
+  function escHtml(s: string): string {
+    return (s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function typeClass(type: string): string {
+    return `pkm-type pkm-type--${(type || 'normal').toLowerCase()}`;
+  }
+
+  function friendshipQuote(bond: number): { hearts: number; text: string } {
+    if (bond >= 220) return { hearts: 5, text: "It couldn't possibly love you any more! Unbreakable Champion bond!" };
+    if (bond >= 160) return { hearts: 4, text: 'It trusts you deeply and lights up whenever it battles by your side!' };
+    if (bond >= 110) return { hearts: 3, text: "It's quite friendly to you! Keep adventuring & grooming together." };
+    if (bond >= 60) return { hearts: 2, text: "It's warming up to you nicely. Try Chansey Care or Lemonade!" };
+    return { hearts: 1, text: "It's still getting used to you — heal and battle together to build trust!" };
+  }
+
+  function initPokeCenter() {
+    const root = document.getElementById('pokecenter-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const movesDb =
+      ((window as unknown as { __POKECENTER_MOVES__?: Record<string, PokemonMove> }).__POKECENTER_MOVES__) || {};
+
+    const healthyStatEl = document.getElementById('pc-healthy-stat');
+    const boxCounterEl = document.getElementById('pc-box-counter');
+    const visitsStatEl = document.getElementById('pc-visits-stat');
+    const visitsChipEl = document.getElementById('pc-visits-chip');
+    const walletStatEl = document.getElementById('pc-wallet-stat');
+    const dialogTextEl = document.getElementById('pc-dialog-text');
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pc-tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-pc-pane]'));
+
+    const healBtn = document.getElementById('btn-pc-heal-all') as HTMLButtonElement | null;
+    const chanseyBtn = document.getElementById('btn-pc-chansey-care') as HTMLButtonElement | null;
+    const healSubstatusEl = document.getElementById('pc-heal-substatus');
+    const partyHealPreviewEl = document.getElementById('pc-party-heal-preview');
+    const partySummaryEl = document.getElementById('pc-party-summary');
+    const partyCountEl = document.getElementById('pc-party-count');
+    const slotSockets = Array.from(root.querySelectorAll<HTMLElement>('.pkm-ball-socket'));
+
+    const swapBannerEl = document.getElementById('pc-swap-banner');
+    const swapBannerTextEl = document.getElementById('pc-swap-banner-text');
+    const cancelSwapBtn = document.getElementById('pc-cancel-swap-btn');
+    const boxPartyCountEl = document.getElementById('pc-box-party-count');
+    const activePartyStripEl = document.getElementById('pc-active-party-list');
+    const boxSearchEl = document.getElementById('pc-box-search') as HTMLInputElement | null;
+    const boxSortEl = document.getElementById('pc-box-sort') as HTMLSelectElement | null;
+    const boxTabsEl = document.getElementById('pc-box-tabs');
+    const storageGridEl = document.getElementById('pc-storage-box-list');
+    const boxTitleEl = document.getElementById('pc-box-title');
+    const boxWallpaperEl = document.getElementById('pc-box-wallpaper');
+    const selCanvas = document.getElementById('pc-sel-canvas') as HTMLCanvasElement | null;
+    const selNameEl = document.getElementById('pc-sel-name');
+    const selMetaEl = document.getElementById('pc-sel-meta');
+    const selMovesEl = document.getElementById('pc-sel-moves');
+    const selActionsEl = document.getElementById('pc-sel-actions');
+
+    const heartScaleBadgeEl = document.getElementById('pc-heart-scale-badge');
+    const ownedTmBadgeEl = document.getElementById('pc-owned-tm-badge');
+    const relearnerPkStripEl = document.getElementById('relearner-pk-strip');
+    const currentMovesEl = document.getElementById('relearner-current-moves');
+    const moveCatalogEl = document.getElementById('relearner-move-catalog');
+    const movePreviewEl = document.getElementById('relearner-preview-bar');
+
+    const chanseyHeroEl = document.getElementById('pc-chansey-hero');
+    const carePkStripEl = document.getElementById('pc-care-pk-strip');
+    const raterTargetChipEl = document.getElementById('pc-rater-target-chip');
+    const renameInputEl = document.getElementById('pc-rename-input') as HTMLInputElement | null;
+    const renameSaveBtn = document.getElementById('pc-rename-save-btn') as HTMLButtonElement | null;
+    const renameResetBtn = document.getElementById('pc-rename-reset-btn') as HTMLButtonElement | null;
+    const moveSlotPrevBtn = document.getElementById('btn-move-slot-prev') as HTMLButtonElement | null;
+    const moveSlotNextBtn = document.getElementById('btn-move-slot-next') as HTMLButtonElement | null;
+    const sootheChipEl = document.getElementById('pc-soothe-chip');
+    const friendshipListEl = document.getElementById('pc-friendship-list');
+    const warmEggsBtn = document.getElementById('pc-warm-eggs-btn') as HTMLButtonElement | null;
+    const eggsListEl = document.getElementById('pc-eggs-list');
+    const careRecordEl = document.getElementById('pc-care-record');
+
+    let activeTab: CenterTab = 'heal';
+    let isHealingAnim = false;
+    const healTimeouts: number[] = [];
+    let selectedHealPartyIdx = 0;
+
+    const clearHealTimeouts = () => {
+      while (healTimeouts.length > 0) {
+        const tid = healTimeouts.pop();
+        if (tid !== undefined) window.clearTimeout(tid);
       }
-
-      // Sync Directory Gym Badge Pills & Total Count
-      const summaryEl = document.getElementById('directory-badge-summary');
-      if (summaryEl) {
-        summaryEl.textContent = `🏅 ${st.badges.length} / 8 Gym Badges Earned`;
-      }
-      document.querySelectorAll<HTMLElement>('.facility-badge-pill').forEach((pill) => {
-        const bid = pill.getAttribute('data-badge-id') as GymBadgeId | null;
-        if (!bid) return;
-        const unlocked = st.badges.includes(bid);
-        pill.className = unlocked
-          ? 'facility-badge-pill chip bg-emerald-100 text-emerald-800 border-emerald-400 font-mono text-[9px] font-bold px-1.5 py-0.2'
-          : 'facility-badge-pill chip bg-slate-100 text-slate-600 border-slate-300 font-mono text-[9px] px-1.5 py-0.2';
-        if (unlocked && !pill.textContent?.includes('✓')) {
-          pill.textContent = `${pill.textContent?.trim()} ✓`;
-        }
-      });
-    }
-
-    // Active Companion Strip Sync
-    function syncActiveCompanion() {
-      const iconEl = document.getElementById('reception-partner-icon');
-      const nameEl = document.getElementById('reception-partner-name');
-      const titleEl = document.getElementById('reception-partner-title');
-      const activeId = getStoredActiveFollower();
-      const info = activeId ? COMPANIONS_MAP[activeId] : undefined;
-      if (info) {
-        if (iconEl) iconEl.textContent = info.icon;
-        if (nameEl) nameEl.textContent = `${info.name} (${info.title})`;
-        if (titleEl) titleEl.textContent = `⚡ Signature Skill: ${info.skillName} — Ready to walk alongside you!`;
-      } else {
-        if (iconEl) iconEl.textContent = '🐾';
-        if (nameEl) nameEl.textContent = 'None Selected';
-        if (titleEl) titleEl.textContent = "Withdraw any Guardian Pokémon from Bill & Lanette's Cloud PC Box!";
-      }
-    }
-
-    syncInventoryAndBadges();
-    syncActiveCompanion();
-    gameStore.subscribe(syncInventoryAndBadges);
-    window.addEventListener('town:follower-changed', syncActiveCompanion);
-
-    function executeHealingEffect(targetCount = 10, triggerSound = true) {
-      if (triggerSound) sfx.heal();
-
-      slotElements.forEach((el, index) => {
-        setTimeout(() => {
-          el.style.backgroundColor = targetCount > 10 ? '#bbf7d0' : '#fecdd3';
-          el.style.borderColor = targetCount > 10 ? '#059669' : '#e11d48';
-          el.style.transform = 'scale(1.25)';
-          setTimeout(() => {
-            el.style.backgroundColor = '';
-            el.style.borderColor = '';
-            el.style.transform = '';
-          }, 350);
-        }, index * 85);
-      });
-
-      gameStore.refillBalls(targetCount);
-      try {
-        const raw = localStorage.getItem('critters_inventory');
-        const inv = raw ? JSON.parse(raw) : {};
-        inv.balls = Math.max(typeof inv.balls === 'number' ? inv.balls : 0, targetCount);
-        localStorage.setItem('critters_inventory', JSON.stringify(inv));
-      } catch {}
-
-      syncInventoryAndBadges();
-
-      if (feedback && feedbackText) {
-        feedback.classList.remove('hidden');
-        feedbackText.textContent =
-          targetCount > 10
-            ? `⚡ Chansey Overcharge complete! Party healed & inventory boosted to ${targetCount} Poké Balls!`
-            : '✨ All team members fully rested and 10 Poké Balls refilled!';
-        setTimeout(() => {
-          feedback.classList.add('hidden');
-        }, 5000);
-      }
-    }
-
-    window.addEventListener('town:refill-balls', () => executeHealingEffect(10, false));
-    window.addEventListener('reception:overcharge-balls', () => {
-      executeHealingEffect(15, true);
-      window.dispatchEvent(new CustomEvent('town:reception-heal-anim'));
-    });
-
-    btnHeal?.addEventListener('click', () => {
-      executeHealingEffect(10, true);
-      window.dispatchEvent(new CustomEvent('town:reception-heal-anim'));
-    });
-
-    btnOvercharge?.addEventListener('click', () => {
-      executeHealingEffect(15, true);
-      window.dispatchEvent(new CustomEvent('town:reception-heal-anim'));
-    });
-
-    // VIP Visitor Check-In Tracks
-    const VTRACK_DATA: Record<
-      string,
-      { heading: string; stops: { href: string; label: string; cls: string }[]; tip: string }
-    > = {
-      recruiter: {
-        heading: 'Recommended 3-Stop Itinerary for Hiring Managers:',
-        stops: [
-          { href: '/dev', label: '1. 💻 Dev Center', cls: 'border-sky-500/40 text-sky-200 hover:bg-sky-900' },
-          { href: '/lab', label: '2. 🔬 Research Lab', cls: 'border-emerald-500/40 text-emerald-200 hover:bg-emerald-900' },
-          { href: '/twin', label: '3. 🧬 Digital Twin AI', cls: 'border-violet-500/40 text-violet-200 hover:bg-violet-900' },
-        ],
-        tip: '💡 Est. 3 mins total',
-      },
-      peer: {
-        heading: 'Recommended Architecture Tour for Software Engineers:',
-        stops: [
-          { href: '/dev', label: '1. 💻 FoodLink & Kafka', cls: 'border-sky-500/40 text-sky-200 hover:bg-sky-900' },
-          { href: '/tower', label: '2. 🏢 Huawei NOC Firewall', cls: 'border-cyan-500/40 text-cyan-200 hover:bg-cyan-900' },
-          { href: '/', label: '3. 🛠️ Town Editor 5.0 (E)', cls: 'border-amber-500/40 text-amber-200 hover:bg-amber-900' },
-        ],
-        tip: '💡 Press E on Town Map',
-      },
-      ai: {
-        heading: 'Recommended R&D Path for AI & Robotics Specialists:',
-        stops: [
-          { href: '/lab', label: '1. 🔬 YOLOv8 + SAHI UAV', cls: 'border-emerald-500/40 text-emerald-200 hover:bg-emerald-900' },
-          { href: '/tower', label: '2. 🤖 ESP32 FreeRTOS Tank', cls: 'border-amber-500/40 text-amber-200 hover:bg-amber-900' },
-          { href: '/arcade', label: '3. 🕹️ Deoxys Minimax AI', cls: 'border-rose-500/40 text-rose-200 hover:bg-rose-900' },
-        ],
-        tip: '💡 Live sandboxes inside',
-      },
-      explorer: {
-        heading: 'Recommended Adventure Loop for World Explorers:',
-        stops: [
-          { href: '/arena', label: '1. ⚔️ Mewtwo Colosseum', cls: 'border-rose-500/40 text-rose-200 hover:bg-rose-900' },
-          { href: '/garden', label: '2. 🌸 Berry Garden', cls: 'border-pink-500/40 text-pink-200 hover:bg-pink-900' },
-          { href: '/digimon', label: '3. 👾 Digi-Sanctuary', cls: 'border-indigo-500/40 text-indigo-200 hover:bg-indigo-900' },
-        ],
-        tip: '💡 Collect all 8 Badges!',
-      },
+      isHealingAnim = false;
     };
 
-    const vtrackBtns = document.querySelectorAll<HTMLButtonElement>('.visitor-track-btn');
-    const vtrackHeading = document.getElementById('vtrack-heading');
-    const vtrackStops = document.getElementById('vtrack-stops');
-    const vtrackTip = document.getElementById('vtrack-tip');
+    let activeBoxPage = 0; // 0..2 (20 slots each = 60 slots)
+    let boxSearchQuery = '';
+    let boxSortMode: BoxSort = 'default';
+    let boxSelection: { source: 'party' | 'box'; index: number } | null = null;
+    let pendingSwap: { source: 'party' | 'box'; index: number } | null = null;
+    let confirmReleaseUid: string | null = null;
 
-    vtrackBtns.forEach((btn) => {
+    let selectedMovePartyIdx = 0;
+    let selectedMoveSlot = 0;
+    let moveFilter: MoveFilter = 'all';
+    let previewMoveId: string | null = null;
+
+    let selectedCarePartyIdx = 0;
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    const isChanseyCareClaimed = () => {
+      try {
+        return localStorage.getItem(`pokecenter_chansey_care:${todayStr()}`) === '1';
+      } catch {
+        return false;
+      }
+    };
+
+    const markChanseyCareClaimed = () => {
+      try {
+        localStorage.setItem(`pokecenter_chansey_care:${todayStr()}`, '1');
+      } catch {
+        // ignore quota errors
+      }
+    };
+
+    const isEggWarmClaimed = () => {
+      try {
+        return localStorage.getItem(`pokecenter_egg_warm:${todayStr()}`) === '1';
+      } catch {
+        return false;
+      }
+    };
+
+    const markEggWarmClaimed = () => {
+      try {
+        localStorage.setItem(`pokecenter_egg_warm:${todayStr()}`, '1');
+      } catch {
+        // ignore quota errors
+      }
+    };
+
+    const say = (speaker: string, msg: string) => {
+      if (dialogTextEl) {
+        dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
+      }
+    };
+
+    const syncStationHighlight = () => {
+      window.dispatchEvent(
+        new CustomEvent('reception:highlight-station', {
+          detail: { propId: TAB_STATION_MAP[activeTab] || 'healing-machine' },
+        })
+      );
+    };
+
+    const switchTab = (tabId: CenterTab) => {
+      activeTab = tabId;
+      tabs.forEach((t) => {
+        const on = t.getAttribute('data-pc-tab') === tabId;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      panes.forEach((p) => {
+        p.hidden = p.getAttribute('data-pc-pane') !== tabId;
+      });
+      syncStationHighlight();
+    };
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        const id = t.getAttribute('data-pc-tab') as CenterTab | null;
+        if (!id) return;
+        sfx.blip();
+        switchTab(id);
+        renderAll(gameStore.getState());
+      });
+    });
+
+    const openSectionFromCanvas = (sectionId: string) => {
+      window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
+      if (sectionId === 'bills-pc-section') {
+        switchTab('box');
+        say("Bill's PC", 'Connected to Pokémon Storage System! Deposit, Withdraw, or Direct Swap Pokémon.');
+      } else if (sectionId === 'move-relearner-section') {
+        switchTab('moves');
+        say('Move Tutor', 'Pick a Pokémon, choose Slot 1–4, preview a move or free TM, then confirm teaching!');
+      } else if (sectionId === 'care-services-section') {
+        switchTab('care');
+        say('Chansey Care', 'Welcome! Claim Daily Chansey Care, nickname Pokémon at the Name Rater, or warm Eggs!');
+      } else {
+        switchTab('heal');
+      }
+      renderAll(gameStore.getState());
+    };
+
+    const onFocusSection = ((e: CustomEvent<{ section?: string }>) => {
+      if (e.detail?.section) openSectionFromCanvas(e.detail.section);
+    }) as EventListener;
+    const onOpenPc = () => openSectionFromCanvas('bills-pc-section');
+    window.addEventListener('reception:focus-section', onFocusSection);
+    window.addEventListener('reception:open-pc', onOpenPc);
+
+    root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-vtrack') || 'recruiter';
-        const cfg = VTRACK_DATA[key];
-        if (!cfg) return;
+        const propId = btn.getAttribute('data-quick');
+        if (!propId) return;
         sfx.select();
-        vtrackBtns.forEach((b) => {
-          const isAct = b === btn;
-          b.className = isAct
-            ? 'visitor-track-btn px-2.5 py-2 rounded-lg border-2 border-sky-400 bg-sky-950/80 text-left transition-all cursor-pointer'
-            : 'visitor-track-btn px-2.5 py-2 rounded-lg border border-slate-700 bg-slate-950/70 hover:border-slate-500 text-left transition-all cursor-pointer';
+        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId } }));
+      });
+    });
+
+    visitsChipEl?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('care');
+      renderAll(gameStore.getState());
+    });
+
+    const isBoxFiltering = () => Boolean(boxSearchQuery) || boxSortMode !== 'default';
+
+    const getFilteredBoxEntries = (s: GameState) => {
+      const indexedBox = s.pcBox.map((mon, globalIdx) => ({ mon, globalIdx }));
+      const filtered = indexedBox.filter(({ mon }) => {
+        if (!boxSearchQuery) return true;
+        const hay = `${mon.name} ${mon.nickname || ''} ${mon.type}`.toLowerCase();
+        return hay.includes(boxSearchQuery);
+      });
+      if (boxSortMode === 'level') filtered.sort((a, b) => b.mon.level - a.mon.level);
+      else if (boxSortMode === 'name') {
+        filtered.sort((a, b) => (a.mon.nickname || a.mon.name).localeCompare(b.mon.nickname || b.mon.name));
+      } else if (boxSortMode === 'type') filtered.sort((a, b) => a.mon.type.localeCompare(b.mon.type));
+      else if (boxSortMode === 'shiny') {
+        filtered.sort((a, b) => Number(Boolean(b.mon.isShiny)) - Number(Boolean(a.mon.isShiny)));
+      }
+      return filtered;
+    };
+
+    // Authentic Gen 4/5 Sequential 6-Slot Recovery Animation
+    const executeHealing = (targetBalls = 10, bannerText = '100% HP RESTORED!') => {
+      if (isHealingAnim) return;
+      clearHealTimeouts();
+      const curState = gameStore.getState();
+      if (curState.party.length === 0) {
+        gameStore.refillBalls(targetBalls);
+        sfx.bump();
+        say(
+          'Nurse Mira',
+          `No Pokémon in your Party yet! Visit Professor’s Lab to pick your Starter first. (Emergency Poké Balls stocked to ≥${targetBalls}.)`
+        );
+        renderAll(gameStore.getState());
+        return;
+      }
+
+      const count = curState.party.length;
+      isHealingAnim = true;
+      if (healBtn) {
+        healBtn.disabled = true;
+        healBtn.textContent = '♪ RESTORING TEAM...';
+      }
+      if (healSubstatusEl) {
+        healSubstatusEl.textContent = `Placing ${count} Poké Ball${count > 1 ? 's' : ''} onto the Recovery Machine...`;
+      }
+
+      sfx.heal();
+      window.dispatchEvent(
+        new CustomEvent('town:reception-heal-anim', {
+          detail: { partyCount: count, text: bannerText },
+        })
+      );
+
+      // Step 1: sequential orb placement glow (0..count-1)
+      for (let idx = 0; idx < count; idx++) {
+        const sock = slotSockets[idx];
+        if (!sock) continue;
+        healTimeouts.push(
+          window.setTimeout(() => {
+            sock.classList.add('is-healing');
+          }, idx * 105)
+        );
+      }
+
+      // Step 2: golden-rose chime flash across occupied slots
+      healTimeouts.push(
+        window.setTimeout(() => {
+          for (let idx = 0; idx < count; idx++) {
+            const sock = slotSockets[idx];
+            if (!sock) continue;
+            sock.classList.remove('is-healing');
+            sock.classList.add('is-chime');
+          }
+        }, count * 105 + 160)
+      );
+
+      // Step 3: finalize recovery on the resolving chord
+      healTimeouts.push(
+        window.setTimeout(() => {
+          clearHealTimeouts();
+          slotSockets.forEach((sock) => {
+            sock.classList.remove('is-healing', 'is-chime');
+          });
+          gameStore.healAllParty();
+          gameStore.refillBalls(targetBalls);
+          const rec = gameStore.recordCenterHeal();
+          if (healBtn) {
+            healBtn.disabled = false;
+            healBtn.textContent = '▶ HEAL PARTY (FREE)';
+          }
+          if (healSubstatusEl) {
+            healSubstatusEl.textContent = 'Restore 100% HP, revive fainted allies & refill emergency Poké Balls';
+          }
+          const ribbonMsg = rec.ribbonAwarded
+            ? ' ★ Milestone unlocked: Your Lead Pokémon received the Poké Center Care Ribbon!'
+            : '';
+          say(
+            'Nurse Mira',
+            `♪ Ding-ding-ding! Thank you for waiting! Your Pokémon are fighting fit (100% HP) and Poké Balls stocked to ≥${targetBalls}. We hope to see you again!${ribbonMsg}`
+          );
+          renderAll(gameStore.getState());
+        }, count * 105 + 520)
+      );
+    };
+
+    const claimDailyChanseyCare = () => {
+      const curState = gameStore.getState();
+      if (curState.party.length === 0) {
+        sfx.bump();
+        say('Chansey', 'Chan-sey! Pick your Starter Pokémon at Professor’s Lab first, then come back for Daily Lucky Care!');
+        return;
+      }
+      if (isChanseyCareClaimed()) {
+        sfx.bump();
+        say('Chansey', "Chan-sey! Today's Daily Lucky Care was already claimed! Visit again tomorrow or heal freely anytime.");
+        return;
+      }
+      const hasSootheBell = curState.keyItems.includes('soothe_bell');
+      markChanseyCareClaimed();
+      gameStore.healAllParty();
+      const boosted = gameStore.boostAllPartyFriendship(12);
+      gameStore.addBagItem('oran_berry', 1);
+      gameStore.refillBalls(12);
+      window.dispatchEvent(new CustomEvent('town:claim-lucky-egg'));
+      window.dispatchEvent(
+        new CustomEvent('town:reception-heal-anim', {
+          detail: { partyCount: Math.max(1, gameStore.getState().party.length), text: 'CHANSEY CARE +BOND!' },
+        })
+      );
+      sfx.heal();
+      say(
+        'Chansey',
+        `Chan-sey! 💖 Daily Lucky Care complete! All ${boosted} Party Pokémon healed & Friendship +${hasSootheBell ? 24 : 12}${hasSootheBell ? ' (Soothe Bell 2×)' : ''}, +1× Oran Berry gifted, and +25s Lucky Egg Speed Boost active!`
+      );
+      renderAll(gameStore.getState());
+    };
+
+    healBtn?.addEventListener('click', () => executeHealing(10, '100% HP RESTORED!'));
+    chanseyBtn?.addEventListener('click', () => {
+      if (!isChanseyCareClaimed()) {
+        claimDailyChanseyCare();
+      } else {
+        sfx.select();
+        switchTab('care');
+        renderAll(gameStore.getState());
+      }
+    });
+
+    const onRefillBalls = () => executeHealing(10, '100% HP RESTORED!');
+    const onOverchargeBalls = () => executeHealing(15, 'OVERCHARGE +15 BALLS!');
+    window.addEventListener('town:refill-balls', onRefillBalls);
+    window.addEventListener('reception:overcharge-balls', onOverchargeBalls);
+
+    // PC Box Controls
+    document.getElementById('pc-box-prev')?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      const pageCount = isBoxFiltering() ? Math.max(1, Math.ceil(getFilteredBoxEntries(s).length / 20)) : 3;
+      activeBoxPage = (Math.min(activeBoxPage, pageCount - 1) - 1 + pageCount) % pageCount;
+      sfx.blip();
+      renderBoxTab(s);
+    });
+    document.getElementById('pc-box-next')?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      const pageCount = isBoxFiltering() ? Math.max(1, Math.ceil(getFilteredBoxEntries(s).length / 20)) : 3;
+      activeBoxPage = (Math.min(activeBoxPage, pageCount - 1) + 1) % pageCount;
+      sfx.blip();
+      renderBoxTab(s);
+    });
+    boxSearchEl?.addEventListener('input', () => {
+      boxSearchQuery = boxSearchEl.value.trim().toLowerCase();
+      activeBoxPage = 0;
+      renderBoxTab(gameStore.getState());
+    });
+    boxSortEl?.addEventListener('change', () => {
+      boxSortMode = (boxSortEl.value as BoxSort) || 'default';
+      activeBoxPage = 0;
+      sfx.blip();
+      renderBoxTab(gameStore.getState());
+    });
+    cancelSwapBtn?.addEventListener('click', () => {
+      pendingSwap = null;
+      sfx.blip();
+      renderBoxTab(gameStore.getState());
+    });
+
+    // Move Tutor Controls
+    root.querySelectorAll<HTMLButtonElement>('[data-mv-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        moveFilter = (btn.dataset.mvFilter as MoveFilter) || 'all';
+        root.querySelectorAll<HTMLButtonElement>('[data-mv-filter]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.mvFilter === moveFilter);
         });
-        if (vtrackHeading) vtrackHeading.textContent = cfg.heading;
-        if (vtrackTip) vtrackTip.textContent = cfg.tip;
-        if (vtrackStops) {
-          vtrackStops.innerHTML = cfg.stops
-            .map(
-              (s, i) =>
-                `${i > 0 ? '<span class="text-slate-500">→</span>' : ''}<a href="${s.href}" class="px-2 py-0.5 rounded bg-slate-800 border ${s.cls} no-underline">${s.label}</a>`
-            )
+        if (moveCatalogEl) moveCatalogEl.scrollTop = 0;
+        sfx.blip();
+        renderMovesTab(gameStore.getState());
+      });
+    });
+
+    const shiftMoveSlot = (delta: -1 | 1) => {
+      const cur = gameStore.getState();
+      const mon = cur.party[selectedMovePartyIdx];
+      const moveCount = mon?.moves.length || 0;
+      if (!mon || moveCount <= 1 || selectedMoveSlot >= moveCount) {
+        sfx.bump();
+        return;
+      }
+      const prevSlot = selectedMoveSlot;
+      const targetSlot = (prevSlot + delta + moveCount) % moveCount;
+      selectedMoveSlot = targetSlot;
+      if (gameStore.reorderPartyMoves(selectedMovePartyIdx, prevSlot, targetSlot)) {
+        sfx.select();
+        say('Move Tutor', `Moved slot to position #${targetSlot + 1}!`);
+      } else {
+        selectedMoveSlot = prevSlot;
+        sfx.bump();
+      }
+    };
+
+    moveSlotPrevBtn?.addEventListener('click', () => shiftMoveSlot(-1));
+    moveSlotNextBtn?.addEventListener('click', () => shiftMoveSlot(1));
+
+    // Name Rater Controls
+    const saveNickname = () => {
+      const s = gameStore.getState();
+      const mon = s.party[selectedCarePartyIdx];
+      if (!mon || !renameInputEl) return;
+      const clean = renameInputEl.value.trim().slice(0, 14);
+      renameInputEl.value = clean;
+      gameStore.renamePokemon(selectedCarePartyIdx, clean);
+      sfx.confirm();
+      say(
+        'Name Rater',
+        clean
+          ? `Splendid! From now on, your ${mon.name} shall be known as "${clean}"!`
+          : `Restored original species name: ${mon.name}!`
+      );
+      renderAll(gameStore.getState());
+    };
+    renameSaveBtn?.addEventListener('click', saveNickname);
+    renameInputEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveNickname();
+      }
+    });
+    renameResetBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      const mon = s.party[selectedCarePartyIdx];
+      if (!mon) return;
+      gameStore.renamePokemon(selectedCarePartyIdx, '');
+      if (renameInputEl) renameInputEl.value = '';
+      sfx.blip();
+      say('Name Rater', `Restored original species name: ${mon.name}!`);
+      renderAll(gameStore.getState());
+    });
+
+    // Egg Incubator Warm-Up
+    warmEggsBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      if (s.eggs.length === 0) {
+        sfx.bump();
+        say('Egg Incubator', 'No Pokémon Eggs in incubation! Visit the Neighbour House to collect an Egg.');
+        return;
+      }
+      if (isEggWarmClaimed()) {
+        sfx.bump();
+        say('Egg Incubator', "Today's Incubator Warm-Up was already used! Walk outdoors to finish hatching or return tomorrow.");
+        return;
+      }
+      const warmed = gameStore.warmEggs(30);
+      if (warmed <= 0) {
+        sfx.bump();
+        say('Egg Incubator', 'Your Egg is already on its very last step (1 left) — take 1 step outdoors to hatch it! Daily warm-up saved.');
+        return;
+      }
+      markEggWarmClaimed();
+      sfx.confirm();
+      say(
+        'Egg Incubator',
+        `Cozy warmth! Reduced hatch countdown by -30 steps on ${warmed} Pokémon Egg${warmed > 1 ? 's' : ''}!`
+      );
+      renderAll(gameStore.getState());
+    });
+
+    const paintAllMiniSprites = (container: HTMLElement) => {
+      container.querySelectorAll<HTMLCanvasElement>('canvas[data-pkm-species]').forEach((cv) => {
+        renderPokemonMiniSprite(cv, {
+          speciesId: cv.getAttribute('data-pkm-species') || '',
+          name: cv.getAttribute('data-pkm-name') || '',
+          type: cv.getAttribute('data-pkm-type') || 'Normal',
+          color: cv.getAttribute('data-pkm-color') || '#38bdf8',
+          isShiny: cv.getAttribute('data-pkm-shiny') === '1',
+        });
+      });
+    };
+
+    const renderHealTab = (s: GameState) => {
+      if (partyCountEl) partyCountEl.textContent = `${s.party.length} / 6`;
+
+      if (chanseyBtn) {
+        const claimed = isChanseyCareClaimed();
+        chanseyBtn.textContent = claimed ? '♥ CARE TAB (CLAIMED)' : '▶ DAILY CHANSEY CARE';
+      }
+
+      slotSockets.forEach((sock, i) => {
+        const p = s.party[i];
+        sock.innerHTML = p
+          ? `<span class="pkm-px-ball ${p.hp <= 0 ? 'pkm-px-ball--fainted' : ''}" title="${escHtml(p.nickname || p.name)} (${p.hp}/${p.maxHp})"></span>`
+          : `<span class="pkm-px-ball--empty"></span>`;
+      });
+
+      if (!partyHealPreviewEl) return;
+      if (selectedHealPartyIdx >= s.party.length) selectedHealPartyIdx = 0;
+
+      const cards: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        const p = s.party[i];
+        if (!p) {
+          cards.push(`<div class="pkm-party-card pkm-party-card--empty">— SLOT ${i + 1} EMPTY —</div>`);
+          continue;
+        }
+        const pct = Math.round((p.hp / Math.max(1, p.maxHp)) * 100);
+        const xpPct = Math.min(100, Math.round((p.xp / Math.max(1, p.maxXp)) * 100));
+        const hpCls = pct > 50 ? '' : pct > 20 ? 'is-mid' : 'is-low';
+        const isSel = i === selectedHealPartyIdx;
+        cards.push(`
+          <button type="button" data-heal-inspect="${i}" class="pkm-party-card ${i === 0 ? 'is-lead' : ''} ${isSel ? 'is-selected' : ''} ${p.hp <= 0 ? 'is-fainted' : ''}">
+            <div class="pkm-sprite-frame">
+              <canvas class="pkm-sprite-canvas" width="40" height="40"
+                data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}"
+                data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}"
+                data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+            </div>
+            <div class="pkm-party-meta">
+              <div class="pkm-party-top">
+                <span class="pkm-party-name">${escHtml((p.nickname || p.name).toUpperCase())}${p.isShiny ? ' ★' : ''}</span>
+                <span class="pkm-party-lv">Lv.${p.level}</span>
+              </div>
+              <div class="pkm-hp-capsule">
+                <span class="pkm-hp-tag">HP</span>
+                <div class="pkm-hp-track">
+                  <div class="pkm-hp-fill ${hpCls}" style="width:${pct}%"></div>
+                </div>
+              </div>
+              <div class="pkm-xp-track" title="EXP ${p.xp}/${p.maxXp}">
+                <div class="pkm-xp-fill" style="width:${xpPct}%"></div>
+              </div>
+              <div class="pkm-party-bottom">
+                <span>${p.hp}/${p.maxHp}</span>
+                <span>${i === 0 ? '★ LEAD' : `BOND ${p.friendship}`}</span>
+              </div>
+            </div>
+          </button>
+        `);
+      }
+      partyHealPreviewEl.innerHTML = cards.join('');
+      paintAllMiniSprites(partyHealPreviewEl);
+
+      partyHealPreviewEl.querySelectorAll<HTMLButtonElement>('[data-heal-inspect]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedHealPartyIdx = Number(btn.getAttribute('data-heal-inspect')) || 0;
+          sfx.blip();
+          renderHealTab(gameStore.getState());
+        });
+      });
+
+      // Render DS Pokémon Summary Drawer for selected Party Pokémon
+      if (!partySummaryEl) return;
+      const mon = s.party[selectedHealPartyIdx];
+      if (!mon) {
+        partySummaryEl.hidden = true;
+        return;
+      }
+      partySummaryEl.hidden = false;
+      const ev = mon.evBonus || { hp: 0, atk: 0, crit: 0 };
+      const fq = friendshipQuote(mon.friendship);
+      const heartsHtml = '♥'.repeat(fq.hearts) + '♡'.repeat(5 - fq.hearts);
+      const movesHtml = [0, 1, 2, 3]
+        .map((slot) => {
+          const mId = mon.moves[slot];
+          const mv = mId ? movesDb[mId] : null;
+          if (!mv) return `<div class="pkm-mini-move" style="opacity:0.45;">— Empty Slot —</div>`;
+          return `
+            <div class="pkm-mini-move">
+              <span>${escHtml(mv.name)}</span>
+              <span class="${typeClass(mv.type)}">${escHtml(mv.type)}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      partySummaryEl.innerHTML = `
+        <div class="pkm-summary-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:0.78rem;">SLOT #${selectedHealPartyIdx + 1}: ${escHtml((mon.nickname || mon.name).toUpperCase())}</strong>
+            <span class="${typeClass(mon.type)}">${escHtml(mon.type)}</span>
+            <span class="pkm-stock-pill">EXP ${mon.xp}/${mon.maxXp}</span>
+            <span class="pkm-stock-pill" style="color:#be123c;">${heartsHtml} ${mon.friendship}</span>
+            ${mon.ribbons?.length ? `<span class="pkm-stock-pill is-owned">RIBBON ×${mon.ribbons.length}</span>` : ''}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            ${selectedHealPartyIdx > 0 ? `<button type="button" id="pc-sum-lead" class="pkm-btn pkm-btn--gold pkm-btn--sm">★ SET LEAD</button>` : ''}
+            ${selectedHealPartyIdx > 0 ? `<button type="button" id="pc-sum-up" class="pkm-btn pkm-btn--sm">◀ UP</button>` : ''}
+            ${selectedHealPartyIdx < s.party.length - 1 ? `<button type="button" id="pc-sum-down" class="pkm-btn pkm-btn--sm">DOWN ▶</button>` : ''}
+            <button type="button" id="pc-sum-moves" class="pkm-btn pkm-btn--blue pkm-btn--sm">★ MOVES</button>
+            <button type="button" id="pc-sum-rename" class="pkm-btn pkm-btn--sm">✎ RENAME</button>
+          </div>
+        </div>
+        <div class="pkm-summary-stats">
+          <span class="pkm-stock-pill">EV HP +${ev.hp}</span>
+          <span class="pkm-stock-pill">EV ATK +${ev.atk}</span>
+          <span class="pkm-stock-pill">EV CRIT +${ev.crit}%</span>
+          ${mon.nickname ? `<span class="pkm-stock-pill">SPECIES: ${escHtml(mon.name)}</span>` : ''}
+        </div>
+        <div class="pkm-summary-moves">${movesHtml}</div>
+      `;
+
+      partySummaryEl.querySelector('#pc-sum-lead')?.addEventListener('click', () => {
+        const fromIdx = selectedHealPartyIdx;
+        const nm = mon.nickname || mon.name;
+        selectedHealPartyIdx = 0;
+        gameStore.setLeadPartyMember(fromIdx);
+        sfx.select();
+        say('Party', `${nm} is now your Lead Pokémon in Slot #1!`);
+      });
+      partySummaryEl.querySelector('#pc-sum-up')?.addEventListener('click', () => {
+        const fromIdx = selectedHealPartyIdx;
+        if (fromIdx <= 0) return;
+        selectedHealPartyIdx = fromIdx - 1;
+        if (gameStore.swapPartyOrder(fromIdx, fromIdx - 1)) {
+          sfx.blip();
+        } else {
+          selectedHealPartyIdx = fromIdx;
+        }
+      });
+      partySummaryEl.querySelector('#pc-sum-down')?.addEventListener('click', () => {
+        const fromIdx = selectedHealPartyIdx;
+        selectedHealPartyIdx = fromIdx + 1;
+        if (gameStore.swapPartyOrder(fromIdx, fromIdx + 1)) {
+          sfx.blip();
+        } else {
+          selectedHealPartyIdx = fromIdx;
+        }
+      });
+      partySummaryEl.querySelector('#pc-sum-moves')?.addEventListener('click', () => {
+        selectedMovePartyIdx = selectedHealPartyIdx;
+        sfx.select();
+        switchTab('moves');
+        renderAll(gameStore.getState());
+      });
+      partySummaryEl.querySelector('#pc-sum-rename')?.addEventListener('click', () => {
+        selectedCarePartyIdx = selectedHealPartyIdx;
+        sfx.select();
+        switchTab('care');
+        renderAll(gameStore.getState());
+        renameInputEl?.focus();
+      });
+    };
+
+    const renderBoxTab = (s: GameState) => {
+      if (boxPartyCountEl) boxPartyCountEl.textContent = `${s.party.length} / 6`;
+
+      // Swap Mode Banner
+      if (swapBannerEl && swapBannerTextEl) {
+        if (pendingSwap) {
+          const swapMon =
+            pendingSwap.source === 'party' ? s.party[pendingSwap.index] : s.pcBox[pendingSwap.index];
+          if (!swapMon) {
+            pendingSwap = null;
+            swapBannerEl.hidden = true;
+          } else {
+            swapBannerEl.hidden = false;
+            swapBannerTextEl.textContent =
+              pendingSwap.source === 'box'
+                ? `⇄ DIRECT SWAP: Click any Party Pokémon above to swap with ${swapMon.nickname || swapMon.name} (Lv.${swapMon.level})!`
+                : `⇄ DIRECT SWAP: Click any PC Box Pokémon below to swap with ${swapMon.nickname || swapMon.name} (Lv.${swapMon.level})!`;
+          }
+        } else {
+          swapBannerEl.hidden = true;
+        }
+      }
+
+      const filtering = isBoxFiltering();
+      const filteredEntries = filtering ? getFilteredBoxEntries(s) : [];
+      const totalPages = filtering ? Math.max(1, Math.ceil(filteredEntries.length / 20)) : 3;
+      const safePage = Math.min(activeBoxPage, totalPages - 1);
+      activeBoxPage = safePage;
+
+      // Per-box occupancy tabs (or filtered result pages)
+      if (boxTabsEl) {
+        if (filtering) {
+          boxTabsEl.innerHTML = Array.from({ length: totalPages }, (_, pageIdx) => {
+            const countOnPage = filteredEntries.slice(pageIdx * 20, (pageIdx + 1) * 20).length;
+            return `
+              <button type="button" data-jump-box="${pageIdx}" class="pkm-pc-boxtab ${pageIdx === safePage ? 'is-active' : ''}">
+                PAGE ${pageIdx + 1}/${totalPages} (${countOnPage})
+              </button>
+            `;
+          }).join('');
+        } else {
+          boxTabsEl.innerHTML = BOX_THEMES.map((theme, pageIdx) => {
+            const slice = s.pcBox.slice(pageIdx * 20, (pageIdx + 1) * 20);
+            return `
+              <button type="button" data-jump-box="${pageIdx}" class="pkm-pc-boxtab ${pageIdx === safePage ? 'is-active' : ''}">
+                BOX ${pageIdx + 1} · ${theme.short} (${slice.length}/20)
+              </button>
+            `;
+          }).join('');
+        }
+        boxTabsEl.querySelectorAll<HTMLButtonElement>('[data-jump-box]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeBoxPage = Number(btn.dataset.jumpBox) || 0;
+            sfx.blip();
+            renderBoxTab(gameStore.getState());
+          });
+        });
+      }
+
+      const theme = BOX_THEMES[safePage % BOX_THEMES.length];
+      if (boxTitleEl) {
+        boxTitleEl.textContent = filtering
+          ? `FILTERED · PAGE ${safePage + 1}/${totalPages} (${filteredEntries.length} MATCHED)`
+          : theme.name;
+      }
+      if (boxWallpaperEl) {
+        boxWallpaperEl.className = `pkm-pc-wallpaper ${theme.cls}`;
+      }
+
+      if (activePartyStripEl) {
+        activePartyStripEl.innerHTML =
+          s.party.length === 0
+            ? '<span style="font-size:0.68rem;color:#4b5563;">Party is empty.</span>'
+            : s.party
+                .map((p, idx) => {
+                  const sel = boxSelection?.source === 'party' && boxSelection.index === idx;
+                  const swapTarget = pendingSwap?.source === 'box';
+                  return `
+                    <button type="button" data-sel-party="${idx}" class="pkm-pk-chip ${sel ? 'is-active' : ''}" style="${swapTarget ? 'outline:2px solid #f59e0b;' : ''}">
+                      <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                      <span>${escHtml(p.nickname || p.name)} <small>Lv.${p.level}</small></span>
+                    </button>
+                  `;
+                })
+                .join('');
+        paintAllMiniSprites(activePartyStripEl);
+        activePartyStripEl.querySelectorAll<HTMLButtonElement>('[data-sel-party]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const live = gameStore.getState();
+            const pIdx = Number(b.getAttribute('data-sel-party'));
+            if (pendingSwap?.source === 'box') {
+              const prevSwap = pendingSwap;
+              const prevSel = boxSelection;
+              const boxIdx = prevSwap.index;
+              const pName = live.party[pIdx]?.nickname || live.party[pIdx]?.name || 'Pokémon';
+              const bName = live.pcBox[boxIdx]?.nickname || live.pcBox[boxIdx]?.name || 'Pokémon';
+              pendingSwap = null;
+              boxSelection = { source: 'party', index: pIdx };
+              if (gameStore.swapPartyWithBox(pIdx, boxIdx)) {
+                sfx.confirm();
+                say("Bill's PC", `Direct Swap complete! ${bName} joined your Party and ${pName} moved into PC Storage!`);
+              } else {
+                pendingSwap = prevSwap;
+                boxSelection = prevSel;
+                sfx.bump();
+              }
+              return;
+            }
+            boxSelection = { source: 'party', index: pIdx };
+            confirmReleaseUid = null;
+            sfx.blip();
+            renderBoxTab(live);
+          });
+        });
+      }
+
+      if (storageGridEl) {
+        let visibleEntries: Array<{ mon: PartyPokemon; globalIdx: number } | null> = [];
+
+        if (filtering) {
+          const pageSlice = filteredEntries.slice(safePage * 20, (safePage + 1) * 20);
+          visibleEntries = Array.from({ length: 20 }, (_, i) => pageSlice[i] || null);
+        } else {
+          const offset = safePage * 20;
+          visibleEntries = Array.from({ length: 20 }, (_, i) => {
+            const globalIdx = offset + i;
+            const mon = s.pcBox[globalIdx];
+            return mon ? { mon, globalIdx } : null;
+          });
+        }
+
+        const swapTargetBox = pendingSwap?.source === 'party';
+        storageGridEl.innerHTML = visibleEntries
+          .map((entry) => {
+            if (!entry) {
+              return `<div class="pkm-box-cell" aria-label="Empty Box Slot"></div>`;
+            }
+            const { mon: p, globalIdx } = entry;
+            const sel = boxSelection?.source === 'box' && boxSelection.index === globalIdx;
+            return `
+              <button type="button" data-sel-box="${globalIdx}" class="pkm-box-cell is-occupied ${sel ? 'is-selected' : ''}" style="${swapTargetBox ? 'outline:2px solid #f59e0b;' : ''}" title="${escHtml(p.nickname || p.name)} Lv.${p.level}">
+                <canvas class="pkm-sprite-canvas" width="38" height="38" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                <span class="pkm-box-cell__lv">${p.isShiny ? '★' : ''}${p.level}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        paintAllMiniSprites(storageGridEl);
+        storageGridEl.querySelectorAll<HTMLButtonElement>('[data-sel-box]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const live = gameStore.getState();
+            const bIdx = Number(b.getAttribute('data-sel-box'));
+            if (pendingSwap?.source === 'party') {
+              const prevSwap = pendingSwap;
+              const prevSel = boxSelection;
+              const pIdx = prevSwap.index;
+              const pName = live.party[pIdx]?.nickname || live.party[pIdx]?.name || 'Pokémon';
+              const bName = live.pcBox[bIdx]?.nickname || live.pcBox[bIdx]?.name || 'Pokémon';
+              pendingSwap = null;
+              boxSelection = { source: 'party', index: pIdx };
+              if (gameStore.swapPartyWithBox(pIdx, bIdx)) {
+                sfx.confirm();
+                say("Bill's PC", `Direct Swap complete! ${bName} joined your Party and ${pName} moved into PC Storage!`);
+              } else {
+                pendingSwap = prevSwap;
+                boxSelection = prevSel;
+                sfx.bump();
+              }
+              return;
+            }
+            boxSelection = { source: 'box', index: bIdx };
+            confirmReleaseUid = null;
+            sfx.blip();
+            renderBoxTab(live);
+          });
+        });
+      }
+
+      let picked: PartyPokemon | null = null;
+      if (boxSelection?.source === 'party') picked = s.party[boxSelection.index] || null;
+      if (boxSelection?.source === 'box') picked = s.pcBox[boxSelection.index] || null;
+
+      if (!picked || !boxSelection) {
+        if (selNameEl) selNameEl.textContent = 'SELECT POKÉMON';
+        if (selMetaEl) selMetaEl.textContent = 'Click a Pokémon in Party or the 5×4 PC Box grid to manage or Direct Swap.';
+        if (selMovesEl) selMovesEl.textContent = '';
+        if (selActionsEl) selActionsEl.innerHTML = '';
+        if (selCanvas) selCanvas.getContext('2d')?.clearRect(0, 0, selCanvas.width, selCanvas.height);
+        return;
+      }
+
+      if (selCanvas) {
+        renderPokemonMiniSprite(selCanvas, {
+          speciesId: picked.speciesId,
+          name: picked.name,
+          type: picked.type,
+          color: picked.color,
+          isShiny: picked.isShiny,
+        });
+      }
+      if (selNameEl) {
+        selNameEl.innerHTML = `${escHtml((picked.nickname || picked.name).toUpperCase())}${picked.isShiny ? ' ★' : ''} <span class="${typeClass(picked.type)}" style="margin-left:4px;">${escHtml(picked.type)}</span>`;
+      }
+      if (selMetaEl) {
+        selMetaEl.textContent = `Lv.${picked.level} · HP ${picked.hp}/${picked.maxHp} · BOND ${picked.friendship}${picked.ribbons?.length ? ` · ${picked.ribbons.length} RIBBON` : ''}`;
+      }
+      if (selMovesEl) {
+        const moveNames = picked.moves.map((id) => movesDb[id]?.name || id).join(' · ');
+        selMovesEl.textContent = `MOVES: ${moveNames}`;
+      }
+
+      if (selActionsEl) {
+        if (boxSelection.source === 'party') {
+          const idx = boxSelection.index;
+          const canDeposit = s.party.length > 1 && s.pcBox.length < 60;
+          selActionsEl.innerHTML = `
+            ${idx > 0 ? `<button type="button" id="pc-act-lead" class="pkm-btn pkm-btn--sm pkm-btn--gold">★ LEAD</button>` : ''}
+            <button type="button" id="pc-act-swap" class="pkm-btn pkm-btn--sm pkm-btn--green" ${s.pcBox.length === 0 ? 'disabled' : ''}>⇄ SWAP</button>
+            <button type="button" id="pc-act-deposit" class="pkm-btn pkm-btn--sm pkm-btn--blue" ${canDeposit ? '' : 'disabled'}>▼ DEPOSIT</button>
+          `;
+          document.getElementById('pc-act-lead')?.addEventListener('click', () => {
+            const nm = picked?.nickname || picked?.name || 'Pokémon';
+            boxSelection = { source: 'party', index: 0 };
+            gameStore.setLeadPartyMember(idx);
+            sfx.select();
+            say("Bill's PC", `${nm} is now your Lead Pokémon!`);
+          });
+          document.getElementById('pc-act-swap')?.addEventListener('click', () => {
+            pendingSwap = { source: 'party', index: idx };
+            sfx.select();
+            renderBoxTab(gameStore.getState());
+          });
+          document.getElementById('pc-act-deposit')?.addEventListener('click', () => {
+            const live = gameStore.getState();
+            if (live.party.length <= 1 || live.pcBox.length >= 60) {
+              sfx.bump();
+              say(
+                "Bill's PC",
+                live.pcBox.length >= 60
+                  ? 'All 3 PC Boxes are full (60/60)! Release or Swap a Pokémon first.'
+                  : 'You must keep at least 1 Pokémon in your Active Party!'
+              );
+              return;
+            }
+            const nm = live.party[idx]?.nickname || live.party[idx]?.name || 'Pokémon';
+            const landedBox = Math.min(2, Math.floor(live.pcBox.length / 20));
+            const prevPage = activeBoxPage;
+            const prevSel = boxSelection;
+            const prevSwap = pendingSwap;
+            if (!isBoxFiltering()) activeBoxPage = landedBox;
+            boxSelection = null;
+            pendingSwap = null;
+            if (gameStore.depositToBox(idx)) {
+              const newTotal = gameStore.getState().pcBox.length;
+              sfx.select();
+              say("Bill's PC", `${nm} was deposited into ${BOX_THEMES[landedBox].name} (Slot #${newTotal})!`);
+            } else {
+              activeBoxPage = prevPage;
+              boxSelection = prevSel;
+              pendingSwap = prevSwap;
+              sfx.bump();
+            }
+          });
+        } else {
+          const idx = boxSelection.index;
+          const asking = confirmReleaseUid === picked.uid;
+          selActionsEl.innerHTML = `
+            <button type="button" id="pc-act-withdraw" class="pkm-btn pkm-btn--sm pkm-btn--green" ${s.party.length >= 6 ? 'disabled' : ''}>▲ WITHDRAW</button>
+            <button type="button" id="pc-act-swap" class="pkm-btn pkm-btn--sm pkm-btn--gold" ${s.party.length === 0 ? 'disabled' : ''}>⇄ SWAP</button>
+            <button type="button" id="pc-act-release" class="pkm-btn pkm-btn--sm pkm-btn--red">${asking ? 'CONFIRM?' : 'RELEASE'}</button>
+          `;
+          document.getElementById('pc-act-withdraw')?.addEventListener('click', () => {
+            const live = gameStore.getState();
+            const nm = live.pcBox[idx]?.nickname || live.pcBox[idx]?.name || 'Pokémon';
+            const prevSel = boxSelection;
+            const prevSwap = pendingSwap;
+            boxSelection = null;
+            pendingSwap = null;
+            if (gameStore.withdrawFromBox(idx)) {
+              sfx.confirm();
+              say("Bill's PC", `${nm} was withdrawn to your Active Party!`);
+            } else {
+              boxSelection = prevSel;
+              pendingSwap = prevSwap;
+              sfx.bump();
+            }
+          });
+          document.getElementById('pc-act-swap')?.addEventListener('click', () => {
+            pendingSwap = { source: 'box', index: idx };
+            sfx.select();
+            renderBoxTab(gameStore.getState());
+          });
+          document.getElementById('pc-act-release')?.addEventListener('click', () => {
+            if (!asking) {
+              confirmReleaseUid = picked?.uid || null;
+              sfx.blip();
+              renderBoxTab(gameStore.getState());
+              return;
+            }
+            const nm = picked?.nickname || picked?.name || 'Pokémon';
+            confirmReleaseUid = null;
+            boxSelection = null;
+            pendingSwap = null;
+            gameStore.releaseFromBox(idx);
+            sfx.play('back');
+            say("Bill's PC", `Bye-bye, ${nm}! Hope you enjoy the wild!`);
+          });
+        }
+      }
+    };
+
+    const renderMovesTab = (s: GameState) => {
+      if (heartScaleBadgeEl) heartScaleBadgeEl.textContent = `HEART SCALE ×${s.bag.heart_scale || 0}`;
+      if (ownedTmBadgeEl) ownedTmBadgeEl.textContent = `TMs ${s.ownedTms.length}/8`;
+      if (!relearnerPkStripEl || !currentMovesEl || !moveCatalogEl || !movePreviewEl) return;
+
+      if (s.party.length === 0) {
+        relearnerPkStripEl.innerHTML = '<span style="font-size:0.7rem;">No Party Pokémon yet. Visit Professor’s Lab first!</span>';
+        currentMovesEl.innerHTML = '';
+        moveCatalogEl.innerHTML = '';
+        movePreviewEl.innerHTML = 'Choose a Starter Pokémon first to customize moves.';
+        if (moveSlotPrevBtn) moveSlotPrevBtn.disabled = true;
+        if (moveSlotNextBtn) moveSlotNextBtn.disabled = true;
+        return;
+      }
+
+      if (selectedMovePartyIdx >= s.party.length) selectedMovePartyIdx = 0;
+
+      relearnerPkStripEl.innerHTML = s.party
+        .map(
+          (p, i) => `
+          <button type="button" data-mv-pk="${i}" class="pkm-pk-chip ${i === selectedMovePartyIdx ? 'is-active' : ''}">
+            <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+            <span>${escHtml(p.nickname || p.name)} <small>Lv.${p.level}</small></span>
+          </button>
+        `
+        )
+        .join('');
+      paintAllMiniSprites(relearnerPkStripEl);
+      relearnerPkStripEl.querySelectorAll<HTMLButtonElement>('[data-mv-pk]').forEach((b) => {
+        b.addEventListener('click', () => {
+          selectedMovePartyIdx = Number(b.getAttribute('data-mv-pk')) || 0;
+          previewMoveId = null;
+          moveCatalogEl.scrollTop = 0;
+          sfx.blip();
+          renderMovesTab(gameStore.getState());
+        });
+      });
+
+      const activePk = s.party[selectedMovePartyIdx];
+      const pkType = (activePk.type || '').toLowerCase();
+      const canSwapSlots = activePk.moves.length > 1 && selectedMoveSlot < activePk.moves.length;
+      if (moveSlotPrevBtn) moveSlotPrevBtn.disabled = !canSwapSlots;
+      if (moveSlotNextBtn) moveSlotNextBtn.disabled = !canSwapSlots;
+
+      const slotCards: string[] = [];
+      for (let slot = 0; slot < 4; slot++) {
+        const mId = activePk.moves[slot];
+        const mv = mId ? movesDb[mId] : null;
+        if (!mv) {
+          slotCards.push(`
+            <button type="button" data-mv-slot="${slot}" class="pkm-move-card ${slot === selectedMoveSlot ? 'is-selected' : ''}" style="opacity:0.72;">
+              <div class="pkm-move-card__head">
+                <span class="pkm-move-card__name">${slot === selectedMoveSlot ? '▶ ' : ''}— Empty Slot —</span>
+                <span class="pkm-stock-pill">OPEN</span>
+              </div>
+              <div class="pkm-move-card__stats">
+                <span>#${slot + 1} · LEARN WITHOUT FORGETTING</span>
+                <span>READY</span>
+              </div>
+            </button>
+          `);
+          continue;
+        }
+        const catTag = mv.category === 'physical' ? 'PHY' : mv.category === 'special' ? 'SPC' : 'STA';
+        const isStab = mv.power > 0 && mv.type.toLowerCase() === pkType;
+        slotCards.push(`
+          <button type="button" data-mv-slot="${slot}" class="pkm-move-card ${slot === selectedMoveSlot ? 'is-selected' : ''}">
+            <div class="pkm-move-card__head">
+              <span class="pkm-move-card__name">${slot === selectedMoveSlot ? '▶ ' : ''}${escHtml(mv.name)}</span>
+              <span class="${typeClass(mv.type)}">${escHtml(mv.type)}</span>
+            </div>
+            <div class="pkm-move-card__stats">
+              <span>#${slot + 1} · ${catTag}${isStab ? ' · STAB' : ''}</span>
+              <span>PWR ${mv.power > 0 ? mv.power : '—'} · ACC ${mv.accuracy}%</span>
+            </div>
+          </button>
+        `);
+      }
+      currentMovesEl.innerHTML = slotCards.join('');
+      currentMovesEl.querySelectorAll<HTMLButtonElement>('[data-mv-slot]').forEach((b) => {
+        b.addEventListener('click', () => {
+          selectedMoveSlot = Number(b.getAttribute('data-mv-slot')) || 0;
+          sfx.blip();
+          renderMovesTab(gameStore.getState());
+        });
+      });
+
+      const ownedTms = new Set(s.ownedTms);
+      let catalogList = Object.values(movesDb);
+      if (moveFilter === 'tms') {
+        catalogList = catalogList.filter((mv) => ownedTms.has(mv.id));
+      } else if (moveFilter === 'stab') {
+        catalogList = catalogList.filter((mv) => mv.type.toLowerCase() === pkType);
+      }
+
+      // Sort STAB & owned TMs to top for great UX
+      catalogList.sort((a, b) => {
+        const aScore = (ownedTms.has(a.id) ? 2 : 0) + (a.type.toLowerCase() === pkType ? 1 : 0);
+        const bScore = (ownedTms.has(b.id) ? 2 : 0) + (b.type.toLowerCase() === pkType ? 1 : 0);
+        return bScore - aScore || b.power - a.power;
+      });
+
+      const savedCatalogScroll = moveCatalogEl.scrollTop;
+      if (catalogList.length === 0) {
+        moveCatalogEl.innerHTML =
+          moveFilter === 'tms'
+            ? `<div class="pkm-empty" style="grid-column:1/-1;">No TMs owned yet! Visit the <strong>Poké Mart</strong> TM Counter to unlock Thunderbolt, Surf, Ice Beam &amp; more.</div>`
+            : `<div class="pkm-empty" style="grid-column:1/-1;">No matching moves for this filter.</div>`;
+      } else {
+        if (!previewMoveId || !catalogList.some((m) => m.id === previewMoveId)) {
+          previewMoveId = catalogList.find((m) => !activePk.moves.includes(m.id))?.id || catalogList[0].id;
+        }
+        moveCatalogEl.innerHTML = catalogList
+          .map((mv) => {
+            const known = activePk.moves.includes(mv.id);
+            const isTm = ownedTms.has(mv.id);
+            const isStab = mv.power > 0 && mv.type.toLowerCase() === pkType;
+            const isSel = mv.id === previewMoveId;
+            return `
+              <button type="button" data-pick-mv="${mv.id}" class="pkm-move-card ${isSel ? 'is-selected' : ''}" style="opacity:${known ? 0.55 : 1};">
+                <div class="pkm-move-card__head">
+                  <span class="pkm-move-card__name" style="font-size:0.68rem;">${isSel ? '▶ ' : ''}${escHtml(mv.name)}</span>
+                  <span class="${typeClass(mv.type)}">${escHtml(mv.type)}</span>
+                </div>
+                <div class="pkm-move-card__stats">
+                  <span>PWR ${mv.power > 0 ? mv.power : 'STATUS'}${isStab ? ' <strong class="pkm-stab-pill">STAB</strong>' : ''}</span>
+                  <span style="color:${known ? '#64748b' : isTm ? '#1d4ed8' : '#b91c1c'};">
+                    ${known ? 'KNOWN' : isTm ? 'FREE TM' : 'SCALE/₽300'}
+                  </span>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+        moveCatalogEl.scrollTop = savedCatalogScroll;
+
+        moveCatalogEl.querySelectorAll<HTMLButtonElement>('[data-pick-mv]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            previewMoveId = btn.dataset.pickMv || null;
+            sfx.blip();
+            renderMovesTab(gameStore.getState());
+          });
+        });
+      }
+
+      // Render Move Comparison & Confirm Teach Bar
+      const chosenMv = previewMoveId ? movesDb[previewMoveId] : null;
+      const oldMoveId = activePk.moves[selectedMoveSlot];
+      const oldMv = oldMoveId ? movesDb[oldMoveId] || null : null;
+      const effectiveSlotIdx = oldMv ? selectedMoveSlot : Math.min(3, activePk.moves.length);
+      if (!chosenMv) {
+        movePreviewEl.innerHTML = 'Select a move above to inspect its Power, Accuracy, STAB bonus, and description.';
+        return;
+      }
+      const alreadyKnown = activePk.moves.includes(chosenMv.id);
+      const isFreeTm = ownedTms.has(chosenMv.id);
+      const isStab = chosenMv.power > 0 && chosenMv.type.toLowerCase() === pkType;
+      const costLabel = isFreeTm
+        ? 'FREE (Owned TM)'
+        : (s.bag.heart_scale || 0) > 0
+          ? '1× Heart Scale'
+          : '₽300';
+
+      movePreviewEl.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+            <strong>${oldMv ? `Slot #${effectiveSlotIdx + 1}: ${escHtml(oldMv.name)}` : `New Slot #${effectiveSlotIdx + 1}: (Empty)`} → ${escHtml(chosenMv.name)}</strong>
+            <span class="${typeClass(chosenMv.type)}">${escHtml(chosenMv.type)}</span>
+            ${isStab ? '<span class="pkm-stab-pill">STAB +25%</span>' : ''}
+            <span class="pkm-stock-pill">PWR ${chosenMv.power > 0 ? chosenMv.power : '—'} · ACC ${chosenMv.accuracy}%</span>
+          </div>
+          <button type="button" id="btn-confirm-teach-mv" class="pkm-btn pkm-btn--gold pkm-btn--sm" ${alreadyKnown ? 'disabled' : ''}>
+            ${alreadyKnown ? 'ALREADY KNOWN' : `▶ TEACH (${costLabel})`}
+          </button>
+        </div>
+        <div style="font-family:var(--font-sans, sans-serif);font-size:0.71rem;color:#57360d;">
+          ${escHtml(chosenMv.desc)}
+        </div>
+      `;
+
+      movePreviewEl.querySelector('#btn-confirm-teach-mv')?.addEventListener('click', () => {
+        const cur = gameStore.getState();
+        const curMon = cur.party[selectedMovePartyIdx];
+        if (!curMon || curMon.moves.includes(chosenMv.id)) {
+          sfx.bump();
+          say('Move Tutor', curMon ? `${curMon.nickname || curMon.name} already knows ${chosenMv.name}!` : 'No Pokémon selected.');
+          return;
+        }
+        const prevMoveId = curMon.moves[selectedMoveSlot];
+        const prevMv = prevMoveId ? movesDb[prevMoveId] || null : null;
+        const targetSlotIdx = prevMv ? selectedMoveSlot : Math.min(3, curMon.moves.length);
+        const freeTm = cur.ownedTms.includes(chosenMv.id);
+        if (!freeTm) {
+          if ((cur.bag.heart_scale || 0) > 0) {
+            gameStore.useBagItem('heart_scale');
+          } else if (!gameStore.spendMoney(300)) {
+            sfx.bump();
+            say('Move Tutor', 'Need 1× Heart Scale or ₽300 to relearn this move! (Or buy its TM at the Poké Mart.)');
+            return;
+          }
+        }
+        previewMoveId = null;
+        selectedMoveSlot = targetSlotIdx;
+        if (gameStore.teachMoveToParty(selectedMovePartyIdx, targetSlotIdx, chosenMv.id)) {
+          sfx.catchSuccess();
+          say(
+            'Move Tutor',
+            prevMv
+              ? `1, 2, and... Ta-da! ${curMon.nickname || curMon.name} forgot ${prevMv.name} and learned ${chosenMv.name} in Slot #${targetSlotIdx + 1}!`
+              : `1, 2, and... Ta-da! ${curMon.nickname || curMon.name} learned ${chosenMv.name} in Slot #${targetSlotIdx + 1}!`
+          );
+          renderAll(gameStore.getState());
+        }
+      });
+    };
+
+    const renderCareTab = (s: GameState) => {
+      // 1. Daily Chansey Lucky Care Hero
+      if (chanseyHeroEl) {
+        const claimed = isChanseyCareClaimed();
+        chanseyHeroEl.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:0.8rem;font-weight:900;color:#881337;">CHANSEY DAILY LUCKY CARE</div>
+            <div style="font-family:var(--font-sans, sans-serif);font-size:0.72rem;color:#9f1239;line-height:1.35;">
+              Once per day: 100% Full Team Heal + <strong>All Party Friendship +12</strong> + <strong>1× Free Oran Berry</strong> + <strong>25s Lucky Egg Speed Boost</strong>!
+            </div>
+          </div>
+          <button type="button" id="btn-care-chansey-claim" class="pkm-btn pkm-btn--green pkm-btn--sm" ${claimed ? 'disabled' : ''}>
+            ${claimed ? 'CLAIMED TODAY' : '▶ CLAIM LUCKY CARE'}
+          </button>
+        `;
+        chanseyHeroEl.querySelector('#btn-care-chansey-claim')?.addEventListener('click', claimDailyChanseyCare);
+      }
+
+      // 2. Name Rater
+      if (selectedCarePartyIdx >= s.party.length) selectedCarePartyIdx = 0;
+      const targetMon = s.party[selectedCarePartyIdx];
+      if (raterTargetChipEl) {
+        raterTargetChipEl.textContent = targetMon ? `${targetMon.name.toUpperCase()} (SLOT #${selectedCarePartyIdx + 1})` : 'NO PARTY';
+      }
+      if (carePkStripEl) {
+        carePkStripEl.innerHTML =
+          s.party.length === 0
+            ? '<span style="font-size:0.68rem;color:#64748b;">Pick a Starter at Professor’s Lab first.</span>'
+            : s.party
+                .map(
+                  (p, idx) => `
+                  <button type="button" data-care-pk="${idx}" class="pkm-pk-chip ${idx === selectedCarePartyIdx ? 'is-active' : ''}">
+                    <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                    <span>${escHtml(p.nickname || p.name)}</span>
+                  </button>
+                `
+                )
+                .join('');
+        paintAllMiniSprites(carePkStripEl);
+        carePkStripEl.querySelectorAll<HTMLButtonElement>('[data-care-pk]').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedCarePartyIdx = Number(b.dataset.carePk) || 0;
+            sfx.blip();
+            renderCareTab(gameStore.getState());
+          });
+        });
+      }
+      if (renameInputEl && document.activeElement !== renameInputEl) {
+        renameInputEl.value = targetMon?.nickname || '';
+        renameInputEl.disabled = !targetMon;
+      }
+      if (renameSaveBtn) renameSaveBtn.disabled = !targetMon;
+      if (renameResetBtn) renameResetBtn.disabled = !targetMon;
+
+      // 3. Friendship Checker
+      if (sootheChipEl) {
+        const hasBell = s.keyItems.includes('soothe_bell');
+        sootheChipEl.textContent = hasBell ? 'SOOTHE BELL: 2× BOND' : 'SOOTHE BELL: OFF';
+        sootheChipEl.classList.toggle('is-owned', hasBell);
+      }
+      if (friendshipListEl) {
+        if (s.party.length === 0) {
+          friendshipListEl.innerHTML = '<div class="pkm-empty">No Party Pokémon to evaluate yet.</div>';
+        } else {
+          friendshipListEl.innerHTML = s.party
+            .map((p) => {
+              const fq = friendshipQuote(p.friendship);
+              const hearts = '♥'.repeat(fq.hearts) + '♡'.repeat(5 - fq.hearts);
+              return `
+                <div class="pkm-mini-move" style="flex-direction:column;align-items:stretch;gap:3px;padding:6px 8px;background:#ffffff;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <strong>${escHtml(p.nickname || p.name)} (Lv.${p.level})</strong>
+                    <span class="pkm-heart-bar" style="color:#e11d48;">${hearts} <small style="color:#475569;font-family:var(--font-mono,monospace);">${p.friendship}/255</small></span>
+                  </div>
+                  <span style="font-family:var(--font-sans,sans-serif);font-size:0.69rem;font-weight:600;color:#475569;">"${fq.text}"</span>
+                </div>
+              `;
+            })
             .join('');
         }
-      });
-    });
+      }
 
-    // AI Job-Fit & Guided Auto-Tour Triggers
-    const openJobFit = () => {
-      sfx.select();
-      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'jobfit' } }));
-    };
-    document.getElementById('btn-reception-jobfit')?.addEventListener('click', openJobFit);
-    document.getElementById('btn-concierge-jobfit')?.addEventListener('click', openJobFit);
-    document.getElementById('btn-reception-start-tour')?.addEventListener('click', () => {
-      sfx.confirm();
-      sessionStorage.setItem('town:start_tour', '1');
-      navigateWithMapTransition('/');
-    });
-
-    // Quick Action Bar click listeners
-    const quickButtons = document.querySelectorAll<HTMLButtonElement>('.reception-quick-btn');
-    quickButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const action = btn.getAttribute('data-quick');
-        if (!action) return;
-
-        if (action === 'healing-machine') {
-          window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: 'healing-machine' } }));
-          executeHealingEffect(10, true);
-          window.dispatchEvent(new CustomEvent('town:reception-heal-anim'));
-          return;
-        }
-
-        if (action === 'pc-terminal') {
-          window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: 'pc-terminal' } }));
-          window.dispatchEvent(new CustomEvent('reception:open-pc', { detail: { tab: 'card' } }));
-          return;
-        }
-
-        if (action === 'waiting-couch') {
-          window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: 'waiting-couch' } }));
-          document.querySelector('#vip-lounge-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          return;
-        }
-
-        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId: action } }));
-        const townCanvas = document.querySelector('.town');
-        if (townCanvas && window.innerWidth < 768) {
-          townCanvas.scrollIntoView({ behavior: 'smooth' });
-        }
-      });
-    });
-
-    // Cloud PC V5.0 triggers
-    document.getElementById('btn-trigger-open-pc')?.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent('reception:open-pc', { detail: { tab: 'card' } }));
-    });
-    const openPartnerBox = () => {
-      window.dispatchEvent(new CustomEvent('reception:open-pc', { detail: { tab: 'partners' } }));
-    };
-    document.getElementById('btn-trigger-open-pc-box')?.addEventListener('click', openPartnerBox);
-    document.getElementById('btn-reception-switch-partner')?.addEventListener('click', openPartnerBox);
-
-    // Inspect in 2D buttons
-    document.querySelectorAll<HTMLButtonElement>('.btn-inspect-2d').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const propId = btn.getAttribute('data-prop');
-        if (!propId) return;
-        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId } }));
-        document.querySelector('.town')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
-    });
-
-    // Recruiter Concierge Role-Fit Matcher Tabs
-    const roleTabs = document.querySelectorAll<HTMLButtonElement>('.role-tab');
-    const rolePanels = document.querySelectorAll<HTMLElement>('.role-panel');
-    roleTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const role = tab.getAttribute('data-role');
-        if (!role) return;
-        sfx.select();
-        roleTabs.forEach((t) => {
-          t.className = 'role-tab card p-3 text-left transition-all cursor-pointer border-2 border-ink/20 hover:border-ink/50 bg-paper';
-        });
-        tab.className = 'role-tab card p-3 text-left transition-all cursor-pointer border-2 border-ball bg-ball/5 ring-1 ring-ball shadow-sm';
-        rolePanels.forEach((panel) => panel.classList.add('hidden'));
-        document.getElementById(`role-panel-${role}`)?.classList.remove('hidden');
-      });
-    });
-
-    // Campus Directory Category Filter + Live Search
-    const filterButtons = document.querySelectorAll<HTMLButtonElement>('.directory-filter-btn');
-    const directoryCards = document.querySelectorAll<HTMLElement>('.directory-card');
-    const dirSearchInput = document.getElementById('directory-search-input') as HTMLInputElement | null;
-    const dirEmptyMsg = document.getElementById('directory-empty-msg');
-    let activeDirCategory = 'all';
-
-    function applyDirectoryFilter() {
-      const q = (dirSearchInput?.value || '').trim().toLowerCase();
-      let visibleCount = 0;
-      directoryCards.forEach((card) => {
-        const category = card.getAttribute('data-category');
-        const haystack = card.getAttribute('data-search') || '';
-        const catOk = activeDirCategory === 'all' || category === activeDirCategory;
-        const queryOk = !q || haystack.includes(q);
-        const show = catOk && queryOk;
-        card.classList.toggle('hidden', !show);
-        if (show) visibleCount++;
-      });
-      dirEmptyMsg?.classList.toggle('hidden', visibleCount > 0);
-    }
-
-    filterButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeDirCategory = btn.getAttribute('data-filter') || 'all';
-        sfx.select();
-        filterButtons.forEach((b) => {
-          b.className = 'directory-filter-btn chip bg-paper text-ink border-ink/20 hover:border-ink/50 font-mono text-[10px] px-2 py-0.5 cursor-pointer';
-        });
-        btn.className = 'directory-filter-btn chip bg-ball text-paper border-ink font-mono text-[10px] font-bold px-2 py-0.5 cursor-pointer';
-        applyDirectoryFilter();
-      });
-    });
-
-    dirSearchInput?.addEventListener('input', applyDirectoryFilter);
-
-    // 1-Click Copy Recruiter Email
-    const btnCopyEmail = document.getElementById('btn-copy-recruiter-email') as HTMLButtonElement | null;
-    const copyEmailLabel = document.getElementById('btn-copy-email-label');
-    if (btnCopyEmail && copyEmailLabel) {
-      btnCopyEmail.addEventListener('click', async () => {
-        const email = btnCopyEmail.getAttribute('data-email') || 'zulfan.work@example.com';
-        try {
-          await navigator.clipboard.writeText(email);
-          sfx.confirm();
-          const originalText = copyEmailLabel.textContent || 'Copy Email';
-          copyEmailLabel.textContent = '✨ Copied!';
-          btnCopyEmail.classList.add('bg-emerald-100', 'text-emerald-800', 'border-emerald-400');
-          setTimeout(() => {
-            copyEmailLabel.textContent = originalText;
-            btnCopyEmail.classList.remove('bg-emerald-100', 'text-emerald-800', 'border-emerald-400');
-          }, 2500);
-        } catch {
-          window.location.href = `mailto:${email}`;
-        }
-      });
-    }
-
-    // Portfolio Zine Issue Tabs
-    const zineTabs = document.querySelectorAll<HTMLButtonElement>('.zine-tab');
-    const zineArticles = document.querySelectorAll<HTMLElement>('.zine-article');
-    zineTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const issue = tab.getAttribute('data-issue');
-        if (!issue) return;
-        sfx.select();
-        zineTabs.forEach((t) => {
-          t.className = 'zine-tab card p-3 text-left transition-all cursor-pointer border-2 border-ink/20 hover:border-ink/50 bg-paper';
-        });
-        tab.className = 'zine-tab card p-3 text-left transition-all cursor-pointer border-2 border-ball bg-ball/5 ring-1 ring-ball shadow-sm';
-        zineArticles.forEach((article) => article.classList.add('hidden'));
-        document.getElementById(`zine-article-${issue}`)?.classList.remove('hidden');
-      });
-    });
-
-    // Lucky Egg Speed Buff Tracker
-    const btnClaimLuckyEgg = document.getElementById('btn-claim-lucky-egg');
-    const luckyEggBtnText = document.getElementById('lucky-egg-btn-text');
-    const luckyEggBanner = document.getElementById('lucky-egg-active-banner');
-    const luckyEggCountdown = document.getElementById('lucky-egg-countdown');
-
-    let eggCountdownTimer: number | null = null;
-    let secondsLeft = 0;
-
-    function handleLuckyEggBuff(duration = 25) {
-      secondsLeft = duration;
-      luckyEggBanner?.classList.remove('hidden');
-      if (luckyEggCountdown) luckyEggCountdown.textContent = `${secondsLeft}s remaining`;
-      if (luckyEggBtnText) luckyEggBtnText.textContent = `✨ Active (${secondsLeft}s)`;
-      if (eggCountdownTimer) clearInterval(eggCountdownTimer);
-
-      eggCountdownTimer = window.setInterval(() => {
-        secondsLeft--;
-        if (secondsLeft <= 0) {
-          if (eggCountdownTimer) clearInterval(eggCountdownTimer);
-          eggCountdownTimer = null;
-          luckyEggBanner?.classList.add('hidden');
-          if (luckyEggBtnText) luckyEggBtnText.textContent = 'Claim Lucky Egg Buff';
+      // 4. Egg Incubator Station
+      if (warmEggsBtn) {
+        const warmUsed = isEggWarmClaimed();
+        warmEggsBtn.disabled = s.eggs.length === 0 || warmUsed;
+        warmEggsBtn.textContent = warmUsed ? 'WARMED TODAY' : '▶ WARM EGGS (-30 STEPS)';
+      }
+      if (eggsListEl) {
+        if (s.eggs.length === 0) {
+          eggsListEl.innerHTML = `<div class="pkm-empty" style="grid-column:1/-1;">No Eggs incubating right now. Visit the <strong>Neighbour House</strong> to receive a Mystery Pokémon Egg!</div>`;
         } else {
-          if (luckyEggCountdown) luckyEggCountdown.textContent = `${secondsLeft}s remaining`;
-          if (luckyEggBtnText) luckyEggBtnText.textContent = `✨ Active (${secondsLeft}s)`;
+          eggsListEl.innerHTML = s.eggs
+            .map((egg) => {
+              const ready = egg.stepsLeft <= 10;
+              return `
+                <div class="pkm-egg-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:0.74rem;">${escHtml(egg.name)} Egg</strong>
+                    <span class="${typeClass(egg.type)}">${escHtml(egg.type)}</span>
+                  </div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.64rem;color:${ready ? '#15803d' : '#475569'};">
+                    ${ready ? 'Almost hatching! Keep walking!' : `${egg.stepsLeft} steps remaining`}
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
         }
-      }, 1000);
-    }
+      }
 
-    btnClaimLuckyEgg?.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent('town:claim-lucky-egg'));
-      sfx.confirm();
-      handleLuckyEggBuff(25);
-    });
+      // 5. Poké Center Care Record
+      if (careRecordEl) {
+        const heals = s.centerHealsCount || 0;
+        const ribbonEarned = heals >= 5;
+        careRecordEl.innerHTML = `
+          <div>
+            <div style="font-size:0.72rem;font-weight:900;color:#222633;">
+              POKÉ CENTER CARE LOG · ${heals} HEAL VISIT${heals === 1 ? '' : 'S'}
+            </div>
+            <div style="font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#475569;">
+              ${
+                ribbonEarned
+                  ? '★ Care Ribbon Milestone Unlocked! Nurse Mira awarded the Poké Center Care Ribbon to your Lead Pokémon.'
+                  : `Heal ${5 - heals} more time${5 - heals === 1 ? '' : 's'} to unlock the Poké Center Care Ribbon for your Lead Pokémon!`
+              }
+            </div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" id="pc-open-map-btn" class="pkm-btn pkm-btn--blue pkm-btn--sm">HOLO MAP</button>
+            <button type="button" id="pc-open-hof-btn" class="pkm-btn pkm-btn--gold pkm-btn--sm">HALL OF FAME</button>
+          </div>
+        `;
+        careRecordEl.querySelector('#pc-open-map-btn')?.addEventListener('click', () => {
+          sfx.select();
+          document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'map' } }));
+        });
+        careRecordEl.querySelector('#pc-open-hof-btn')?.addEventListener('click', () => {
+          sfx.select();
+          window.dispatchEvent(new CustomEvent('town:open-hall-of-fame'));
+        });
+      }
+    };
 
-    window.addEventListener('town:lucky-egg-boost', (e: Event) => {
-      const customEvent = e as CustomEvent<{ duration: number }>;
-      handleLuckyEggBuff(customEvent.detail?.duration || 25);
-    });
+    const renderAll = (s: GameState) => {
+      const healthyCount = s.party.filter((p) => p.hp > 0).length;
+      if (healthyStatEl) healthyStatEl.textContent = `${healthyCount}/${s.party.length}`;
+      if (boxCounterEl) boxCounterEl.textContent = `${s.pcBox.length}/60`;
+      if (visitsStatEl) visitsStatEl.textContent = String(s.centerHealsCount || 0);
+      if (visitsChipEl) visitsChipEl.classList.toggle('pkm-chip--gold', (s.centerHealsCount || 0) >= 5);
+      if (walletStatEl) walletStatEl.textContent = `₽${s.pokedollars.toLocaleString()}`;
+
+      renderHealTab(s);
+      if (activeTab === 'box') renderBoxTab(s);
+      if (activeTab === 'moves') renderMovesTab(s);
+      if (activeTab === 'care') renderCareTab(s);
+    };
+
+    const unsub = gameStore.subscribe(renderAll);
+    syncStationHighlight();
+    renderAll(gameStore.getState());
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        clearHealTimeouts();
+        unsub();
+        window.removeEventListener('reception:focus-section', onFocusSection);
+        window.removeEventListener('reception:open-pc', onOpenPc);
+        window.removeEventListener('town:refill-balls', onRefillBalls);
+        window.removeEventListener('reception:overcharge-balls', onOverchargeBalls);
+        window.dispatchEvent(new CustomEvent('reception:highlight-station', { detail: { propId: null } }));
+      },
+      { once: true }
+    );
   }
 
-  document.addEventListener('astro:page-load', initReceptionHub);
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initReceptionHub);
+    document.addEventListener('DOMContentLoaded', initPokeCenter);
   } else {
-    initReceptionHub();
+    initPokeCenter();
   }
+  document.addEventListener('astro:page-load', initPokeCenter);
 </script>

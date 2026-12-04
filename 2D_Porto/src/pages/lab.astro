@@ -1,370 +1,1535 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
-import '../styles/dev.css';
-import '../styles/lab.css';
-import LabPostersModal from '../components/LabPostersModal.astro';
-import LabWhiteboardModal from '../components/LabWhiteboardModal.astro';
-import LabBenchModal from '../components/LabBenchModal.astro';
-import LabMicroSandboxes from '../components/LabMicroSandboxes.astro';
+import { profile } from '../lib/profile';
+import {
+  CRITTER_HABITAT_HINTS,
+  DEX_MILESTONES,
+  EVOLUTION_RULES,
+  FOSSIL_REVIVE_SPECS,
+  LAB_RESEARCH_QUESTS,
+  MOVES_DB,
+} from '../game/pokemonRpgData';
+
+const critters = profile.critters;
+
+const MILESTONE_ICONS: Record<number, string> = {
+  2: 'helix_fossil',
+  5: 'exp_share',
+  8: 'old_amber',
+  10: 'masterball',
+  12: 'shiny_charm',
+};
+
+const ALL_TYPES = [
+  'Normal',
+  'Fire',
+  'Water',
+  'Grass',
+  'Electric',
+  'Psychic',
+  'Fairy',
+  'Dragon',
+  'Fighting',
+  'Steel',
+  'Bug',
+  'Dark',
+  'Ghost',
+  'Rock',
+] as const;
 ---
 
-<TownLayout place="lab" title="Research Lab · Applied AI & Computer Vision — Muhammad Zulfan" description="Zulfan's research: tactical edge AI, NLP spam classifiers, computer vision, and distributed systems.">
-  <div class="mcp mcp--lab">
-    <header class="mcp-id">
-      <svg
-  class="mcp-id__avatar portrait"
-  viewBox="0 0 16 16"
-  shape-rendering="crispEdges"
-  role="img"
-  aria-label="Zulfan's pixel character"
-  style="--skin: #efc19c"
+<TownLayout
+  place="lab"
+  title="Professor's Lab · Fossil DNA, Evolution Chamber, Pokédex & Research — Zulfan's Town"
+  description="Nintendo DS Gen 4/5 Professor's Lab: animated Fossil DNA Reconstructor with Shiny Charm boost, Branching Evolution & Mega Ascension Chamber (Eevee 4-way, Thunder Stone & Mega forms), 12-Species Habitat Tracker, and Field Research & Team Type Analyzer."
 >
-  <rect width="16" height="16" fill="#0f1a33"></rect>
-  <g class="sprite">
-    <rect x="5" y="3" width="1" height="1" fill="#141218"></rect>
-    <rect x="6" y="3" width="1" height="1" fill="#141218"></rect>
-    <rect x="7" y="3" width="1" height="1" fill="#141218"></rect>
-    <rect x="8" y="3" width="1" height="1" fill="#141218"></rect>
-    <rect x="9" y="3" width="1" height="1" fill="#141218"></rect>
-    <rect x="10" y="3" width="1" height="1" fill="#141218"></rect>
-    <rect x="4" y="4" width="1" height="1" fill="#141218"></rect>
-    <rect x="5" y="4" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="6" y="4" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="7" y="4" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="8" y="4" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="9" y="4" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="10" y="4" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="11" y="4" width="1" height="1" fill="#141218"></rect>
-    <rect x="3" y="5" width="1" height="1" fill="#141218"></rect>
-    <rect x="4" y="5" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="5" y="5" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="6" y="5" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="7" y="5" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="8" y="5" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="9" y="5" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="10" y="5" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="11" y="5" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="12" y="5" width="1" height="1" fill="#141218"></rect>
-    <rect x="2" y="6" width="1" height="1" fill="#141218"></rect>
-    <rect x="3" y="6" width="1" height="1" fill="#141218"></rect>
-    <rect x="4" y="6" width="1" height="1" fill="#141218"></rect>
-    <rect x="5" y="6" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="6" y="6" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="7" y="6" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="8" y="6" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="9" y="6" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="10" y="6" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="11" y="6" width="1" height="1" fill="#141218"></rect>
-    <rect x="12" y="6" width="1" height="1" fill="#141218"></rect>
-    <rect x="13" y="6" width="1" height="1" fill="#141218"></rect>
-    <rect x="2" y="7" width="1" height="1" fill="#141218"></rect>
-    <rect x="3" y="7" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="4" y="7" width="1" height="1" fill="#141218"></rect>
-    <rect x="5" y="7" width="1" height="1" fill="#1f1a24"></rect>
-    <rect x="6" y="7" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="7" y="7" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="8" y="7" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="9" y="7" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="10" y="7" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="11" y="7" width="1" height="1" fill="#141218"></rect>
-    <rect x="12" y="7" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="13" y="7" width="1" height="1" fill="#141218"></rect>
-    <rect x="2" y="8" width="1" height="1" fill="#141218"></rect>
-    <rect x="3" y="8" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="4" y="8" width="1" height="1" fill="#141218"></rect>
-    <rect x="5" y="8" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="6" y="8" width="1" height="1" fill="#1f1a24" class="eye"></rect>
-    <rect x="7" y="8" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="8" y="8" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="9" y="8" width="1" height="1" fill="#1f1a24" class="eye"></rect>
-    <rect x="10" y="8" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="11" y="8" width="1" height="1" fill="#141218"></rect>
-    <rect x="12" y="8" width="1" height="1" fill="#6b6878"></rect>
-    <rect x="13" y="8" width="1" height="1" fill="#141218"></rect>
-    <rect x="2" y="9" width="1" height="1" fill="#141218"></rect>
-    <rect x="3" y="9" width="1" height="1" fill="#141218"></rect>
-    <rect x="4" y="9" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="5" y="9" width="1" height="1" fill="#f59e9e"></rect>
-    <rect x="6" y="9" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="7" y="9" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="8" y="9" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="9" y="9" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="10" y="9" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="11" y="9" width="1" height="1" fill="#f59e9e"></rect>
-    <rect x="12" y="9" width="1" height="1" fill="#141218"></rect>
-    <rect x="13" y="9" width="1" height="1" fill="#141218"></rect>
-    <rect x="4" y="10" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="5" y="10" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="6" y="10" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="7" y="10" width="1" height="1" fill="#b3544f"></rect>
-    <rect x="8" y="10" width="1" height="1" fill="#b3544f"></rect>
-    <rect x="9" y="10" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="10" y="10" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="11" y="10" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="5" y="11" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="6" y="11" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="7" y="11" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="8" y="11" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="9" y="11" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="10" y="11" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="4" y="12" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="5" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="6" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="7" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="8" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="9" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="10" y="12" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="11" y="12" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="3" y="13" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="4" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="5" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="6" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="7" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="8" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="9" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="10" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="11" y="13" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="12" y="13" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="2" y="14" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="3" y="14" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="4" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="5" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="6" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="7" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="8" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="9" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="10" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="11" y="14" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="12" y="14" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="13" y="14" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="2" y="15" width="1" height="1" fill="#2b2233"></rect>
-    <rect x="3" y="15" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="4" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="5" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="6" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="7" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="8" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="9" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="10" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="11" y="15" width="1" height="1" fill="#2bb3a3"></rect>
-    <rect x="12" y="15" width="1" height="1" fill="#efc19c"></rect>
-    <rect x="13" y="15" width="1" height="1" fill="#2b2233"></rect>
-  </g>
-</svg>
-      <div class="mcp-id__text">
-        <p class="mcp-kicker">🔬 Research Lab</p>
-        <h1 id="panel-title" class="mcp-id__name" tabindex="-1">Muhammad Zulfan</h1>
-        <p class="mcp-id__role">Software &amp; AI Engineer</p>
+  <div class="pkm-ds pkm-ds--teal pb-6" id="pokelab-root">
+    <!-- ═══════════════ 1. PATINA-EMERALD PROFESSOR'S LAB DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--teal">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="22" height="22" data-item-icon="pokedex"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Professor's Lab</h1>
+          <span class="pkm-header__sub">FOSSILS · EVOLUTION · POKÉDEX · RESEARCH</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <button type="button" class="pkm-stat-chip" id="lab-dex-chip" style="cursor: pointer;" title="Jump to Pokédex Evaluation">
+          <span class="pkm-stat-chip__label">DEX</span>
+          <span id="lab-dex-stat">0/12</span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="lab-fossil-chip" style="cursor: pointer;" title="Jump to Fossil DNA Lab">
+          <span class="pkm-stat-chip__label">FOSSIL</span>
+          <span id="lab-fossil-total-stat">×0</span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="lab-shiny-chip" style="cursor: pointer;" title="Fossil Shiny Rate (Doubles to 24% with Shiny Charm at 12/12 Dex!)">
+          <span class="pkm-stat-chip__label">SHINY</span>
+          <span id="lab-shiny-rate-stat">12%</span>
+        </button>
+        <button type="button" id="btn-lab-open-briefcase" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+          ▶ STARTER
+        </button>
       </div>
     </header>
 
-    <p class="mcp-hint">
-      Where Zulfan's research lives. The poster wall has a poster per project, the whiteboard has what he wants to study next, and the bench lays out his methods. His papers are on the shelf. For the rest of his story (roles, school, honors), head to the <a href="/dev">Dev Center</a>.
-    </p>
+    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Professor's Lab Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-lab-tab="fossil" aria-selected="true">
+          <span>◈</span><span>Fossils</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-lab-tab="evo" aria-selected="false">
+          <span>★</span><span>Evolution</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-lab-tab="dex" aria-selected="false">
+          <span>▣</span><span>Pokédex</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-lab-tab="research" aria-selected="false">
+          <span>🧪</span><span>Research</span>
+        </button>
+      </nav>
 
-    <!-- // RESEARCH INTERESTS -->
-    <section class="mcp-card" aria-labelledby="next-title">
-      <h2 id="next-title" class="mcp-h">Research interests</h2>
-      <p class="mcp-dim">
-        Tactical Edge AI inference, adversarial Indonesian NLP spam detection, applied computer vision, and distributed event-driven systems.
-      </p>
-      <div class="mcp-fastlane">
-        <button type="button" class="mcp-btn mcp-btn--primary" data-open="posters">📜 Posters</button>
-        <button type="button" class="mcp-btn" data-open="whiteboard">✏️ Whiteboard</button>
-        <button type="button" class="mcp-btn" data-open="bench">🧪 Methods</button>
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: FOSSIL DNA RECONSTRUCTOR CHAMBER ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-lab-pane="fossil" id="lab-fossil-section">
+          <div class="pkm-lab-chamber">
+            <!-- Live DNA Sequencer Telemetry Bar -->
+            <div class="pkm-dna-stage" id="lab-dna-stage">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <canvas width="18" height="18" data-item-icon="dna_helix" style="width:18px;height:18px;image-rendering:pixelated;"></canvas>
+                  <strong id="lab-dna-status-title" style="font-size: 0.68rem; letter-spacing: 0.04em; color: #5eead4;">
+                    DNA RECONSTRUCTOR · STANDBY
+                  </strong>
+                </div>
+                <span id="lab-specimen-log-pill" style="font-family: var(--font-mono, monospace); font-size: 0.58rem; color: #fde047; font-weight: 800;">
+                  REVIVED 0 · SHINY 0 · ODDS 12%
+                </span>
+              </div>
+              <div class="pkm-dna-bar-track">
+                <div id="lab-dna-bar-fill" class="pkm-dna-bar-fill"></div>
+              </div>
+              <div id="lab-dna-status-sub" style="font-family: var(--font-mono, monospace); font-size: 0.58rem; color: #cbd5e1;">
+                Insert a Fossil below, run Pheromosa's free Daily Rock Scan, or fund a Mt. Coronet Survey.
+              </div>
+            </div>
+
+            <!-- Action Strip: Free Daily Scan + Coronet Excavation Survey -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
+              <button type="button" id="btn-lab-daily-scan" class="pkm-btn pkm-btn--sm pkm-btn--gold" style="flex: 1;">
+                ▶ DAILY ROCK SCAN (FREE)
+              </button>
+              <button type="button" id="btn-lab-excavate" class="pkm-btn pkm-btn--sm pkm-btn--blue" title="Fund a Mt. Coronet rock dig for 1 guaranteed random Ancient Fossil">
+                ⛏ EXCAVATE FOSSIL (₽900)
+              </button>
+            </div>
+
+            <!-- 3 Ancient Fossil Specimen Cards -->
+            <div class="space-y-2">
+              {FOSSIL_REVIVE_SPECS.map((f) => (
+                <article class="pkm-fossil-card">
+                  <div style="display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;">
+                    <div class="pkm-fossil-pair">
+                      <div class="pkm-item-icon-box" style="background: #fef9c3;">
+                        <canvas width="26" height="26" data-item-icon={f.itemKey}></canvas>
+                      </div>
+                      <span style="font-weight: 900; color: #18806d; font-size: 0.75rem;">→</span>
+                      <div class="pkm-item-icon-box" style="width: 40px; height: 40px; background: #e6f4f0;">
+                        <canvas
+                          width="34"
+                          height="34"
+                          data-pkm-species={f.speciesId}
+                          data-pkm-name={f.pokemonName}
+                          data-pkm-type={f.type}
+                          data-pkm-color={f.color}
+                          style="width: 34px; height: 34px; image-rendering: pixelated;"
+                        ></canvas>
+                      </div>
+                    </div>
+
+                    <div style="min-width: 0; flex: 1;">
+                      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;">
+                        <span style="font-size: 0.75rem; font-weight: 900;">
+                          {f.fossilName} → {f.pokemonName}
+                        </span>
+                        <span class={`pkm-type pkm-type--${f.type.toLowerCase()}`}>
+                          {f.type}
+                        </span>
+                        <span class="pkm-stock-pill" data-fossil-stock={f.itemKey}>
+                          BAG ×0
+                        </span>
+                      </div>
+                      <p class="pkm-shop-row__desc">Lv.{f.level} · {f.lore}</p>
+                      <div style="font-family: var(--font-mono, monospace); font-size: 0.56rem; font-weight: 800; color: #1d4ed8; margin-top: 2px;">
+                        MOVES: {f.moves.map((mId) => MOVES_DB[mId]?.name || mId).join(' · ')}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="pkm-btn pkm-btn--sm pkm-btn--green lab-revive-btn"
+                    data-revive-key={f.itemKey}
+                  >
+                    ▶ REVIVE
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: EVOLUTION & MEGA ASCENSION CHAMBER ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-lab-pane="evo" id="lab-evolution-section" hidden>
+          <div class="pkm-win pkm-win--teal" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;" id="lab-stones-strip"></div>
+            <div style="display: flex; gap: 5px;">
+              <a href="/mart" class="pkm-btn pkm-btn--sm pkm-btn--blue">BUY STONES</a>
+              <a href="/reception" class="pkm-btn pkm-btn--sm">BILL'S PC</a>
+            </div>
+          </div>
+
+          <!-- Animated Evolution Stage (Visible During Evolution Sequence) -->
+          <div id="lab-evo-stage" class="pkm-evo-stage" hidden>
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+              <div class="pkm-item-icon-box" style="width: 46px; height: 46px; background: #0f172a; border-color: #facc15;">
+                <canvas id="lab-evo-stage-canvas" width="40" height="40" style="width: 40px; height: 40px; image-rendering: pixelated;"></canvas>
+              </div>
+              <div style="min-width: 0; flex: 1;">
+                <div id="lab-evo-stage-title" style="font-size: 0.78rem; font-weight: 900; color: #fde047;">
+                  WHAT? POKÉMON IS EVOLVING!
+                </div>
+                <div id="lab-evo-stage-sub" style="font-family: var(--font-mono, monospace); font-size: 0.6rem; color: #e0f2fe;">
+                  Channeling evolutionary resonance...
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="lab-evolution-grid" class="space-y-2" style="max-height: 325px; overflow-y: auto; padding-right: 3px;"></div>
+        </section>
+
+        <!-- ─────────── TAB 3: POKÉDEX EVALUATION, HABITAT TRACKER & MILESTONES ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-lab-pane="dex" id="lab-dex-section" hidden>
+          <!-- Professor's Evaluation Banner -->
+          <div class="pkm-win space-y-2">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div class="pkm-item-icon-box" style="background: #fde8e9;">
+                  <canvas width="24" height="24" data-item-icon="pokedex"></canvas>
+                </div>
+                <div>
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span style="font-size: 0.74rem; font-weight: 900;">PROF. ZULFAN'S DEX EVALUATION</span>
+                    <span id="lab-dex-rank-pill" class="pkm-stock-pill is-owned">INTERN</span>
+                  </div>
+                  <div id="lab-dex-progress-pill" style="font-family: var(--font-mono, monospace); font-size: 0.62rem; font-weight: 800; color: #115e50;">
+                    0 / 12 SPECIES CAUGHT
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="btn-lab-open-dex" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                ▶ FULL DEX
+              </button>
+            </div>
+            <div class="pkm-meter-track">
+              <div id="lab-dex-meter-fill" class="pkm-meter-fill" style="width: 0%;"></div>
+            </div>
+            <div id="lab-dex-eval-quote" style="font-family: var(--font-sans, sans-serif); font-size: 0.71rem; color: #1e293b; font-weight: 600;">
+              "Catch wild critters in tall grass and fish off Coral Coast pier to fill your Critterdex!"
+            </div>
+          </div>
+
+          <!-- Complete 12/12 Lab Diploma Banner (Shown Once Complete) -->
+          <div id="lab-diploma-banner" class="pkm-lab-diploma" hidden>
+            <div class="pkm-item-icon-box" style="background: #ffffff; border-color: #b45309;">
+              <canvas width="26" height="26" data-item-icon="lab_diploma"></canvas>
+            </div>
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 0.74rem; font-weight: 900; color: #78350f;">
+                ★ OFFICIAL PROFESSOR'S LAB CRITTERDEX DIPLOMA (12/12)
+              </div>
+              <div style="font-family: var(--font-sans, sans-serif); font-size: 0.68rem; color: #14532d; font-weight: 600;">
+                Awarded for completing the regional Critterdex! Claim your 12/12 Shiny Charm below for permanent 2× Shiny odds!
+              </div>
+            </div>
+          </div>
+
+          <!-- 12-Species Mini Critterdex & Habitat Tracker -->
+          <div class="pkm-win space-y-2">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.66rem; font-weight: 900; color: #115e50;">
+                12-SPECIES HABITAT TRACKER · CLICK ANY CRITTER FOR LOCATION
+              </span>
+              <span id="lab-missing-count-pill" class="pkm-stock-pill">12 LEFT</span>
+            </div>
+            <div id="lab-dex-grid" class="pkm-dex-mini-grid"></div>
+            <div id="lab-habitat-tip" style="font-family: var(--font-sans, sans-serif); font-size: 0.69rem; padding: 6px 8px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 4px; color: #14532d;">
+              Select any species above to inspect its exact habitat zone and catching strategy.
+            </div>
+          </div>
+
+          <!-- 5 Milestone Rewards (2, 5, 8, 10, 12/12 Shiny Charm) -->
+          <div class="pkm-shop-list" id="lab-milestones-grid">
+            {DEX_MILESTONES.map((m) => (
+              <article class="pkm-shop-row" data-milestone-card={m.threshold}>
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style={m.threshold >= 10 ? 'background:#fef3c7;' : 'background:#eef7f5;'}>
+                    <canvas width="26" height="26" data-item-icon={MILESTONE_ICONS[m.threshold] || 'ultraball'}></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-shop-row__name">{m.title}</span>
+                      <span class="pkm-stock-pill">GOAL {m.threshold}/12</span>
+                    </div>
+                    <p class="pkm-shop-row__desc" style="color: #115e50; font-weight: 700;">
+                      {m.rewardText}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="pkm-shop-row__actions">
+                  <button
+                    type="button"
+                    class="pkm-btn pkm-btn--sm pkm-btn--gold lab-claim-milestone-btn"
+                    data-milestone-threshold={m.threshold}
+                  >
+                    CLAIM
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: RESEARCH QUESTS & TEAM TYPE COVERAGE LAB ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-lab-pane="research" id="lab-research-section" hidden>
+          <!-- Part 1: Field Research Quests -->
+          <div class="pkm-win pkm-win--teal space-y-2">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: 900; color: #115e50;">
+                  FIELD RESEARCH ASSIGNMENTS
+                </div>
+                <div style="font-family: var(--font-mono, monospace); font-size: 0.58rem; color: #3a5a52;">
+                  Complete Pokémon Lab milestones to earn Stones, Fossils &amp; Pokédollars!
+                </div>
+              </div>
+              <span id="lab-research-rank-pill" class="pkm-stock-pill is-owned">RANK I · 0/6</span>
+            </div>
+            <div id="lab-quests-list" class="space-y-1.5" style="max-height: 185px; overflow-y: auto; padding-right: 3px;"></div>
+          </div>
+
+          <!-- Part 2: Live Party Type Coverage & Weakness Scanner -->
+          <div class="pkm-win space-y-2">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.7rem; font-weight: 900; color: #222633;">
+                PARTY TYPE COVERAGE &amp; WEAKNESS SCANNER
+              </span>
+              <span id="lab-coverage-score-pill" class="pkm-stock-pill">0/14 SE</span>
+            </div>
+            <div id="lab-team-analyzer" class="space-y-2"></div>
+          </div>
+
+          <!-- Part 3: Interactive Type Matchup Simulator -->
+          <div class="pkm-win space-y-1.5">
+            <div style="font-size: 0.66rem; font-weight: 900; color: #115e50;">
+              LIVE TYPE MATCHUP SIMULATOR (BATTLE ENGINE)
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+              <select id="lab-matchup-atk" class="pkm-select" style="width: auto; flex: 1; min-width: 110px;" aria-label="Attack Move Type">
+                {ALL_TYPES.map((t) => <option value={t} selected={t === 'Electric'}>ATK: {t}</option>)}
+              </select>
+              <span style="font-weight: 900; font-size: 0.74rem; color: #115e50;">VS</span>
+              <select id="lab-matchup-def" class="pkm-select" style="width: auto; flex: 1; min-width: 110px;" aria-label="Defender Type">
+                {ALL_TYPES.map((t) => <option value={t} selected={t === 'Water'}>DEF: {t}</option>)}
+              </select>
+              <span id="lab-matchup-result" class="pkm-stock-pill is-owned" style="font-size: 0.64rem; padding: 4px 8px;">
+                1.65× SUPER EFFECTIVE!
+              </span>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
 
-    <!-- // INTERACTIVE AI MICRO-SANDBOXES -->
-    <LabMicroSandboxes />
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--teal" role="status" aria-live="polite">
+      <canvas width="24" height="24" data-item-icon="pokedex" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+      <div id="lab-dialog-text">
+        <strong>Prof. Zulfan &amp; Pheromosa:</strong> Welcome to Professor's Lab! Revive Fossils with live DNA sequencing, evolve teammates (including 4-way Eevee &amp; Thunder Stone forms), track all 12 Critterdex habitats, or analyze your squad's Type Coverage!
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
 
-    <!-- // RESEARCH PROJECTS (FROM CV) -->
-    <section aria-labelledby="work-title">
-      <h2 id="work-title" class="mcp-h">Research</h2>
-      <ul class="clean lab-list">
-        <!-- 1. AeroScan Tactical Edge AI -->
-        <li class="mcp-card lab-item">
-          <h3 class="lab-item__title">AeroScan: Real-Time Military Aircraft Detection &amp; Tactical Edge AI</h3>
-          <p class="mcp-dim">Personal R&amp;D · Oct 2026 – Present</p>
-          <p>
-            Can custom YOLOv11s models and NVIDIA TensorRT 10 FP16 compilation achieve sub-2ms multi-camera aerial reconnaissance directly on consumer and edge GPUs?
-          </p>
-          <p>
-            <button type="button" class="mcp-btn" data-open="posters" data-poster="p-aeroscan">
-              Read the poster 📜
-            </button>
-          </p>
-        </li>
-
-        <!-- 2. Undergraduate Thesis: Online Gambling Spam Detection on YouTube -->
-        <li class="mcp-card lab-item">
-          <h3 class="lab-item__title">Undergraduate Thesis: Detecting Online Gambling Spam Comments on YouTube</h3>
-          <p class="mcp-dim">ITENAS — Undergraduate Thesis · Bandung, ID · Nov 2025 – June 2026 (99.56% F1)</p>
-          <p>
-            How do Indonesian character obfuscations, emoji padding, and intentional spelling variations degrade spam classifiers, and can a hybrid representation of 1,000 TF-IDF character trigrams + 9 statistical features restore 99.56% detection precision?
-          </p>
-          <p>
-            <button type="button" class="mcp-btn" data-open="posters" data-poster="p-thesis-spam">
-              Read the poster 📜
-            </button>
-          </p>
-        </li>
-
-        <!-- 3. Automated OMR Answer Sheet Grading via Computer Vision -->
-        <li class="mcp-card lab-item">
-          <h3 class="lab-item__title">Automated OMR Answer Sheet Grading via Computer Vision</h3>
-          <p class="mcp-dim">Community Service &amp; Applied CV Lab · Oct 2025 – Jan 2026</p>
-          <p>
-            Can classical computer vision with 4-point adaptive homography perspective transforms and morphological bubble contour masking achieve reliable automated exam sheet grading on mobile captures?
-          </p>
-          <p>
-            <button type="button" class="mcp-btn" data-open="posters" data-poster="p-omr-grader">
-              Read the poster 📜
-            </button>
-          </p>
-        </li>
-
-        <!-- 4. Deep Learning Image Classification with InceptionV3 -->
-        <li class="mcp-card lab-item">
-          <h3 class="lab-item__title">Deep Learning Image Classification with InceptionV3</h3>
-          <p class="mcp-dim">Deep Learning &amp; Transfer Learning Study · Mar 2024 – June 2025</p>
-          <p>
-            How effectively does deep transfer learning with InceptionV3 bottleneck feature extraction generalize to domain-specific multi-class visual recognition under constrained compute?
-          </p>
-          <p>
-            <button type="button" class="mcp-btn" data-open="posters" data-poster="p-inceptionv3">
-              Read the poster 📜
-            </button>
-          </p>
-        </li>
-
-        <!-- 5. FoodLink & FoodRescue: Cloud-Native Geo-Distributed Surplus Redistribution -->
-        <li class="mcp-card lab-item">
-          <h3 class="lab-item__title">FoodLink &amp; FoodRescue: Cloud-Native Geo-Distributed Surplus Redistribution</h3>
-          <p class="mcp-dim">IDEA FEST 3 National Bronze Medalist · Mar 2025 – Present</p>
-          <p>
-            Which transactional outbox pattern and spatial index architecture guarantees zero-overselling and real-time proximity routing for high-concurrency food rescue?
-          </p>
-          <p>
-            <button type="button" class="mcp-btn" data-open="posters" data-poster="p-foodlink">
-              Read the poster 📜
-            </button>
-          </p>
-        </li>
-      </ul>
-    </section>
-
-    <!-- // METHODS (STACK CHIPS WITH PIXEL SVGS) -->
-    <section aria-labelledby="methods-title">
-      <h2 id="methods-title" class="mcp-h">Methods</h2>
-      <ul class="stack-chips">
-        <li class="stack-chip" style="--brand: #00FFFF"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#0b162c"></rect><rect x="1" y="0" width="10" height="1" fill="#00FFFF"></rect><rect x="0" y="1" width="12" height="1" fill="#00FFFF"></rect><rect x="0" y="2" width="12" height="1" fill="#00FFFF"></rect><rect x="0" y="3" width="3" height="1" fill="#00FFFF"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#00FFFF"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#00FFFF"></rect><rect x="0" y="4" width="2" height="1" fill="#00FFFF"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#00FFFF"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#00FFFF"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#00FFFF"></rect><rect x="0" y="5" width="2" height="1" fill="#00FFFF"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#00FFFF"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#00FFFF"></rect><rect x="0" y="6" width="2" height="1" fill="#00FFFF"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#00FFFF"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#00FFFF"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#00FFFF"></rect><rect x="0" y="7" width="2" height="1" fill="#00FFFF"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#00FFFF"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#00FFFF"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#00FFFF"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#00FFFF"></rect><rect x="0" y="8" width="12" height="1" fill="#00FFFF"></rect><rect x="0" y="9" width="12" height="1" fill="#00FFFF"></rect><rect x="0" y="10" width="12" height="1" fill="#00FFFF"></rect><rect x="1" y="11" width="10" height="1" fill="#00FFFF"></rect></svg><span class="stack-chip__name">YOLOv11</span></li><li class="stack-chip" style="--brand: #76B900"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#0f1f10"></rect><rect x="1" y="0" width="10" height="1" fill="#76B900"></rect><rect x="0" y="1" width="12" height="1" fill="#76B900"></rect><rect x="0" y="2" width="12" height="1" fill="#76B900"></rect><rect x="0" y="3" width="3" height="1" fill="#76B900"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#76B900"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#76B900"></rect><rect x="0" y="4" width="2" height="1" fill="#76B900"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#76B900"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#76B900"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#76B900"></rect><rect x="0" y="5" width="2" height="1" fill="#76B900"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#76B900"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#76B900"></rect><rect x="0" y="6" width="2" height="1" fill="#76B900"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#76B900"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#76B900"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#76B900"></rect><rect x="0" y="7" width="2" height="1" fill="#76B900"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#76B900"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#76B900"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#76B900"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#76B900"></rect><rect x="0" y="8" width="12" height="1" fill="#76B900"></rect><rect x="0" y="9" width="12" height="1" fill="#76B900"></rect><rect x="0" y="10" width="12" height="1" fill="#76B900"></rect><rect x="1" y="11" width="10" height="1" fill="#76B900"></rect></svg><span class="stack-chip__name">TensorRT</span></li><li class="stack-chip" style="--brand: #EE4C2C"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#EE4C2C"></rect><rect x="0" y="1" width="12" height="1" fill="#EE4C2C"></rect><rect x="0" y="2" width="12" height="1" fill="#EE4C2C"></rect><rect x="0" y="3" width="3" height="1" fill="#EE4C2C"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#EE4C2C"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#EE4C2C"></rect><rect x="0" y="4" width="2" height="1" fill="#EE4C2C"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#EE4C2C"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#EE4C2C"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#EE4C2C"></rect><rect x="0" y="5" width="2" height="1" fill="#EE4C2C"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#EE4C2C"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#EE4C2C"></rect><rect x="0" y="6" width="2" height="1" fill="#EE4C2C"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#EE4C2C"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#EE4C2C"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#EE4C2C"></rect><rect x="0" y="7" width="2" height="1" fill="#EE4C2C"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#EE4C2C"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#EE4C2C"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#EE4C2C"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#EE4C2C"></rect><rect x="0" y="8" width="12" height="1" fill="#EE4C2C"></rect><rect x="0" y="9" width="12" height="1" fill="#EE4C2C"></rect><rect x="0" y="10" width="12" height="1" fill="#EE4C2C"></rect><rect x="1" y="11" width="10" height="1" fill="#EE4C2C"></rect></svg><span class="stack-chip__name">PyTorch</span></li><li class="stack-chip" style="--brand: #5C3EE8"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#5C3EE8"></rect><rect x="0" y="1" width="12" height="1" fill="#5C3EE8"></rect><rect x="0" y="2" width="12" height="1" fill="#5C3EE8"></rect><rect x="0" y="3" width="3" height="1" fill="#5C3EE8"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#5C3EE8"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#5C3EE8"></rect><rect x="0" y="4" width="2" height="1" fill="#5C3EE8"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#5C3EE8"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#5C3EE8"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#5C3EE8"></rect><rect x="0" y="5" width="2" height="1" fill="#5C3EE8"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#5C3EE8"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#5C3EE8"></rect><rect x="0" y="6" width="2" height="1" fill="#5C3EE8"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#5C3EE8"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#5C3EE8"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#5C3EE8"></rect><rect x="0" y="7" width="2" height="1" fill="#5C3EE8"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#5C3EE8"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#5C3EE8"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#5C3EE8"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#5C3EE8"></rect><rect x="0" y="8" width="12" height="1" fill="#5C3EE8"></rect><rect x="0" y="9" width="12" height="1" fill="#5C3EE8"></rect><rect x="0" y="10" width="12" height="1" fill="#5C3EE8"></rect><rect x="1" y="11" width="10" height="1" fill="#5C3EE8"></rect></svg><span class="stack-chip__name">OpenCV</span></li><li class="stack-chip" style="--brand: #3ee6ff"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#0b162c"></rect><rect x="1" y="0" width="10" height="1" fill="#3ee6ff"></rect><rect x="0" y="1" width="12" height="1" fill="#3ee6ff"></rect><rect x="0" y="2" width="12" height="1" fill="#3ee6ff"></rect><rect x="0" y="3" width="3" height="1" fill="#3ee6ff"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#3ee6ff"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#3ee6ff"></rect><rect x="0" y="4" width="2" height="1" fill="#3ee6ff"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#3ee6ff"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#3ee6ff"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#3ee6ff"></rect><rect x="0" y="5" width="2" height="1" fill="#3ee6ff"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#3ee6ff"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#3ee6ff"></rect><rect x="0" y="6" width="2" height="1" fill="#3ee6ff"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#3ee6ff"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#3ee6ff"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#3ee6ff"></rect><rect x="0" y="7" width="2" height="1" fill="#3ee6ff"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#3ee6ff"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#3ee6ff"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#3ee6ff"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#3ee6ff"></rect><rect x="0" y="8" width="12" height="1" fill="#3ee6ff"></rect><rect x="0" y="9" width="12" height="1" fill="#3ee6ff"></rect><rect x="0" y="10" width="12" height="1" fill="#3ee6ff"></rect><rect x="1" y="11" width="10" height="1" fill="#3ee6ff"></rect></svg><span class="stack-chip__name">Computer Vision</span></li><li class="stack-chip" style="--brand: #FF6F61"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#FF6F61"></rect><rect x="0" y="1" width="12" height="1" fill="#FF6F61"></rect><rect x="0" y="2" width="12" height="1" fill="#FF6F61"></rect><rect x="0" y="3" width="3" height="1" fill="#FF6F61"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#FF6F61"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#FF6F61"></rect><rect x="0" y="4" width="2" height="1" fill="#FF6F61"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#FF6F61"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#FF6F61"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#FF6F61"></rect><rect x="0" y="5" width="2" height="1" fill="#FF6F61"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#FF6F61"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#FF6F61"></rect><rect x="0" y="6" width="2" height="1" fill="#FF6F61"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#FF6F61"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#FF6F61"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#FF6F61"></rect><rect x="0" y="7" width="2" height="1" fill="#FF6F61"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#FF6F61"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#FF6F61"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#FF6F61"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#FF6F61"></rect><rect x="0" y="8" width="12" height="1" fill="#FF6F61"></rect><rect x="0" y="9" width="12" height="1" fill="#FF6F61"></rect><rect x="0" y="10" width="12" height="1" fill="#FF6F61"></rect><rect x="1" y="11" width="10" height="1" fill="#FF6F61"></rect></svg><span class="stack-chip__name">Deep Learning</span></li><li class="stack-chip" style="--brand: #FF6F61"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#FF6F61"></rect><rect x="0" y="1" width="12" height="1" fill="#FF6F61"></rect><rect x="0" y="2" width="12" height="1" fill="#FF6F61"></rect><rect x="0" y="3" width="3" height="1" fill="#FF6F61"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#FF6F61"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#FF6F61"></rect><rect x="0" y="4" width="2" height="1" fill="#FF6F61"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#FF6F61"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#FF6F61"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#FF6F61"></rect><rect x="0" y="5" width="2" height="1" fill="#FF6F61"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#FF6F61"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#FF6F61"></rect><rect x="0" y="6" width="2" height="1" fill="#FF6F61"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#FF6F61"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#FF6F61"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#FF6F61"></rect><rect x="0" y="7" width="2" height="1" fill="#FF6F61"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#FF6F61"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#FF6F61"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#FF6F61"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#FF6F61"></rect><rect x="0" y="8" width="12" height="1" fill="#FF6F61"></rect><rect x="0" y="9" width="12" height="1" fill="#FF6F61"></rect><rect x="0" y="10" width="12" height="1" fill="#FF6F61"></rect><rect x="1" y="11" width="10" height="1" fill="#FF6F61"></rect></svg><span class="stack-chip__name">InceptionV3</span></li><li class="stack-chip" style="--brand: #F7931E"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="6" y="3" width="4" height="1" fill="#F7931E"></rect><rect x="5" y="4" width="5" height="1" fill="#F7931E"></rect><rect x="1" y="5" width="1" height="1" fill="#F7931E"></rect><rect x="4" y="5" width="7" height="1" fill="#F7931E"></rect><rect x="0" y="6" width="10" height="1" fill="#F7931E"></rect><rect x="0" y="7" width="12" height="1" fill="#F7931E"></rect><rect x="1" y="8" width="8" height="1" fill="#F7931E"></rect></svg><span class="stack-chip__name">scikit-learn</span></li><li class="stack-chip" style="--brand: #2E7D32"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#2E7D32"></rect><rect x="0" y="1" width="12" height="1" fill="#2E7D32"></rect><rect x="0" y="2" width="12" height="1" fill="#2E7D32"></rect><rect x="0" y="3" width="3" height="1" fill="#2E7D32"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#2E7D32"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#2E7D32"></rect><rect x="0" y="4" width="2" height="1" fill="#2E7D32"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#2E7D32"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#2E7D32"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#2E7D32"></rect><rect x="0" y="5" width="2" height="1" fill="#2E7D32"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#2E7D32"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#2E7D32"></rect><rect x="0" y="6" width="2" height="1" fill="#2E7D32"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#2E7D32"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#2E7D32"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#2E7D32"></rect><rect x="0" y="7" width="2" height="1" fill="#2E7D32"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#2E7D32"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#2E7D32"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#2E7D32"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#2E7D32"></rect><rect x="0" y="8" width="12" height="1" fill="#2E7D32"></rect><rect x="0" y="9" width="12" height="1" fill="#2E7D32"></rect><rect x="0" y="10" width="12" height="1" fill="#2E7D32"></rect><rect x="1" y="11" width="10" height="1" fill="#2E7D32"></rect></svg><span class="stack-chip__name">Random Forest</span></li><li class="stack-chip" style="--brand: #9C27B0"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#9C27B0"></rect><rect x="0" y="1" width="12" height="1" fill="#9C27B0"></rect><rect x="0" y="2" width="12" height="1" fill="#9C27B0"></rect><rect x="0" y="3" width="3" height="1" fill="#9C27B0"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#9C27B0"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#9C27B0"></rect><rect x="0" y="4" width="2" height="1" fill="#9C27B0"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#9C27B0"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#9C27B0"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#9C27B0"></rect><rect x="0" y="5" width="2" height="1" fill="#9C27B0"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#9C27B0"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#9C27B0"></rect><rect x="0" y="6" width="2" height="1" fill="#9C27B0"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#9C27B0"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#9C27B0"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#9C27B0"></rect><rect x="0" y="7" width="2" height="1" fill="#9C27B0"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#9C27B0"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#9C27B0"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#9C27B0"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#9C27B0"></rect><rect x="0" y="8" width="12" height="1" fill="#9C27B0"></rect><rect x="0" y="9" width="12" height="1" fill="#9C27B0"></rect><rect x="0" y="10" width="12" height="1" fill="#9C27B0"></rect><rect x="1" y="11" width="10" height="1" fill="#9C27B0"></rect></svg><span class="stack-chip__name">TF-IDF</span></li><li class="stack-chip" style="--brand: #00BCD4"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#00BCD4"></rect><rect x="0" y="1" width="12" height="1" fill="#00BCD4"></rect><rect x="0" y="2" width="12" height="1" fill="#00BCD4"></rect><rect x="0" y="3" width="3" height="1" fill="#00BCD4"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#00BCD4"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#00BCD4"></rect><rect x="0" y="4" width="2" height="1" fill="#00BCD4"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#00BCD4"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#00BCD4"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#00BCD4"></rect><rect x="0" y="5" width="2" height="1" fill="#00BCD4"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#00BCD4"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#00BCD4"></rect><rect x="0" y="6" width="2" height="1" fill="#00BCD4"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#00BCD4"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#00BCD4"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#00BCD4"></rect><rect x="0" y="7" width="2" height="1" fill="#00BCD4"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#00BCD4"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#00BCD4"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#00BCD4"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#00BCD4"></rect><rect x="0" y="8" width="12" height="1" fill="#00BCD4"></rect><rect x="0" y="9" width="12" height="1" fill="#00BCD4"></rect><rect x="0" y="10" width="12" height="1" fill="#00BCD4"></rect><rect x="1" y="11" width="10" height="1" fill="#00BCD4"></rect></svg><span class="stack-chip__name">NLP</span></li><li class="stack-chip" style="--brand: #3776AB"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="3" y="0" width="5" height="1" fill="#3776AB"></rect><rect x="3" y="1" width="1" height="1" fill="#3776AB"></rect><rect x="5" y="1" width="4" height="1" fill="#3776AB"></rect><rect x="3" y="2" width="6" height="1" fill="#3776AB"></rect><rect x="1" y="3" width="10" height="1" fill="#3776AB"></rect><rect x="0" y="4" width="12" height="1" fill="#3776AB"></rect><rect x="0" y="5" width="12" height="1" fill="#3776AB"></rect><rect x="0" y="6" width="12" height="1" fill="#3776AB"></rect><rect x="0" y="7" width="12" height="1" fill="#3776AB"></rect><rect x="1" y="8" width="10" height="1" fill="#3776AB"></rect><rect x="3" y="9" width="6" height="1" fill="#3776AB"></rect><rect x="3" y="10" width="4" height="1" fill="#3776AB"></rect><rect x="8" y="10" width="1" height="1" fill="#3776AB"></rect><rect x="4" y="11" width="5" height="1" fill="#3776AB"></rect></svg><span class="stack-chip__name">Python</span></li><li class="stack-chip" style="--brand: #009688"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#009688"></rect><rect x="0" y="1" width="12" height="1" fill="#009688"></rect><rect x="0" y="2" width="12" height="1" fill="#009688"></rect><rect x="0" y="3" width="3" height="1" fill="#009688"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#009688"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#009688"></rect><rect x="0" y="4" width="2" height="1" fill="#009688"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#009688"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#009688"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#009688"></rect><rect x="0" y="5" width="2" height="1" fill="#009688"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#009688"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#009688"></rect><rect x="0" y="6" width="2" height="1" fill="#009688"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#009688"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#009688"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#009688"></rect><rect x="0" y="7" width="2" height="1" fill="#009688"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#009688"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#009688"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#009688"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#009688"></rect><rect x="0" y="8" width="12" height="1" fill="#009688"></rect><rect x="0" y="9" width="12" height="1" fill="#009688"></rect><rect x="0" y="10" width="12" height="1" fill="#009688"></rect><rect x="1" y="11" width="10" height="1" fill="#009688"></rect></svg><span class="stack-chip__name">FastAPI</span></li><li class="stack-chip" style="--brand: #FF4B4B"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#FF4B4B"></rect><rect x="0" y="1" width="12" height="1" fill="#FF4B4B"></rect><rect x="0" y="2" width="12" height="1" fill="#FF4B4B"></rect><rect x="0" y="3" width="3" height="1" fill="#FF4B4B"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#FF4B4B"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#FF4B4B"></rect><rect x="0" y="4" width="2" height="1" fill="#FF4B4B"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#FF4B4B"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#FF4B4B"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#FF4B4B"></rect><rect x="0" y="5" width="2" height="1" fill="#FF4B4B"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#FF4B4B"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#FF4B4B"></rect><rect x="0" y="6" width="2" height="1" fill="#FF4B4B"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#FF4B4B"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#FF4B4B"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#FF4B4B"></rect><rect x="0" y="7" width="2" height="1" fill="#FF4B4B"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#FF4B4B"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#FF4B4B"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#FF4B4B"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#FF4B4B"></rect><rect x="0" y="8" width="12" height="1" fill="#FF4B4B"></rect><rect x="0" y="9" width="12" height="1" fill="#FF4B4B"></rect><rect x="0" y="10" width="12" height="1" fill="#FF4B4B"></rect><rect x="1" y="11" width="10" height="1" fill="#FF4B4B"></rect></svg><span class="stack-chip__name">Streamlit</span></li><li class="stack-chip" style="--brand: #FF2D20"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#FF2D20"></rect><rect x="0" y="1" width="12" height="1" fill="#FF2D20"></rect><rect x="0" y="2" width="12" height="1" fill="#FF2D20"></rect><rect x="0" y="3" width="3" height="1" fill="#FF2D20"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#FF2D20"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#FF2D20"></rect><rect x="0" y="4" width="2" height="1" fill="#FF2D20"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#FF2D20"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#FF2D20"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#FF2D20"></rect><rect x="0" y="5" width="2" height="1" fill="#FF2D20"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#FF2D20"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#FF2D20"></rect><rect x="0" y="6" width="2" height="1" fill="#FF2D20"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#FF2D20"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#FF2D20"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#FF2D20"></rect><rect x="0" y="7" width="2" height="1" fill="#FF2D20"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#FF2D20"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#FF2D20"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#FF2D20"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#FF2D20"></rect><rect x="0" y="8" width="12" height="1" fill="#FF2D20"></rect><rect x="0" y="9" width="12" height="1" fill="#FF2D20"></rect><rect x="0" y="10" width="12" height="1" fill="#FF2D20"></rect><rect x="1" y="11" width="10" height="1" fill="#FF2D20"></rect></svg><span class="stack-chip__name">Laravel</span></li><li class="stack-chip" style="--brand: #4169E1"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#4169E1"></rect><rect x="0" y="1" width="1" height="1" fill="#4169E1"></rect><rect x="4" y="1" width="1" height="1" fill="#4169E1"></rect><rect x="8" y="1" width="2" height="1" fill="#4169E1"></rect><rect x="11" y="1" width="1" height="1" fill="#4169E1"></rect><rect x="0" y="2" width="1" height="1" fill="#4169E1"></rect><rect x="3" y="2" width="1" height="1" fill="#4169E1"></rect><rect x="9" y="2" width="1" height="1" fill="#4169E1"></rect><rect x="11" y="2" width="1" height="1" fill="#4169E1"></rect><rect x="0" y="3" width="1" height="1" fill="#4169E1"></rect><rect x="3" y="3" width="3" height="1" fill="#4169E1"></rect><rect x="8" y="3" width="2" height="1" fill="#4169E1"></rect><rect x="11" y="3" width="1" height="1" fill="#4169E1"></rect><rect x="0" y="4" width="1" height="1" fill="#4169E1"></rect><rect x="3" y="4" width="1" height="1" fill="#4169E1"></rect><rect x="5" y="4" width="1" height="1" fill="#4169E1"></rect><rect x="8" y="4" width="2" height="1" fill="#4169E1"></rect><rect x="11" y="4" width="1" height="1" fill="#4169E1"></rect><rect x="0" y="5" width="1" height="1" fill="#4169E1"></rect><rect x="3" y="5" width="1" height="1" fill="#4169E1"></rect><rect x="5" y="5" width="1" height="1" fill="#4169E1"></rect><rect x="8" y="5" width="3" height="1" fill="#4169E1"></rect><rect x="1" y="6" width="1" height="1" fill="#4169E1"></rect><rect x="3" y="6" width="1" height="1" fill="#4169E1"></rect><rect x="5" y="6" width="1" height="1" fill="#4169E1"></rect><rect x="9" y="6" width="2" height="1" fill="#4169E1"></rect><rect x="1" y="7" width="1" height="1" fill="#4169E1"></rect><rect x="3" y="7" width="3" height="1" fill="#4169E1"></rect><rect x="9" y="7" width="3" height="1" fill="#4169E1"></rect><rect x="2" y="8" width="5" height="1" fill="#4169E1"></rect><rect x="9" y="8" width="2" height="1" fill="#4169E1"></rect><rect x="5" y="9" width="2" height="1" fill="#4169E1"></rect><rect x="8" y="9" width="2" height="1" fill="#4169E1"></rect><rect x="6" y="10" width="1" height="1" fill="#4169E1"></rect><rect x="8" y="10" width="1" height="1" fill="#4169E1"></rect><rect x="6" y="11" width="3" height="1" fill="#4169E1"></rect></svg><span class="stack-chip__name">PostgreSQL</span></li><li class="stack-chip" style="--brand: #336791"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#336791"></rect><rect x="0" y="1" width="12" height="1" fill="#336791"></rect><rect x="0" y="2" width="12" height="1" fill="#336791"></rect><rect x="0" y="3" width="3" height="1" fill="#336791"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#336791"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#336791"></rect><rect x="0" y="4" width="2" height="1" fill="#336791"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#336791"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#336791"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#336791"></rect><rect x="0" y="5" width="2" height="1" fill="#336791"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#336791"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#336791"></rect><rect x="0" y="6" width="2" height="1" fill="#336791"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#336791"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#336791"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#336791"></rect><rect x="0" y="7" width="2" height="1" fill="#336791"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#336791"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#336791"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#336791"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#336791"></rect><rect x="0" y="8" width="12" height="1" fill="#336791"></rect><rect x="0" y="9" width="12" height="1" fill="#336791"></rect><rect x="0" y="10" width="12" height="1" fill="#336791"></rect><rect x="1" y="11" width="10" height="1" fill="#336791"></rect></svg><span class="stack-chip__name">PostGIS</span></li><li class="stack-chip" style="--brand: #DC382D"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#DC382D"></rect><rect x="0" y="1" width="12" height="1" fill="#DC382D"></rect><rect x="0" y="2" width="12" height="1" fill="#DC382D"></rect><rect x="0" y="3" width="3" height="1" fill="#DC382D"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#DC382D"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#DC382D"></rect><rect x="0" y="4" width="2" height="1" fill="#DC382D"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#DC382D"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#DC382D"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#DC382D"></rect><rect x="0" y="5" width="2" height="1" fill="#DC382D"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#DC382D"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#DC382D"></rect><rect x="0" y="6" width="2" height="1" fill="#DC382D"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#DC382D"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#DC382D"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#DC382D"></rect><rect x="0" y="7" width="2" height="1" fill="#DC382D"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#DC382D"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#DC382D"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#DC382D"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#DC382D"></rect><rect x="0" y="8" width="12" height="1" fill="#DC382D"></rect><rect x="0" y="9" width="12" height="1" fill="#DC382D"></rect><rect x="0" y="10" width="12" height="1" fill="#DC382D"></rect><rect x="1" y="11" width="10" height="1" fill="#DC382D"></rect></svg><span class="stack-chip__name">Redis</span></li><li class="stack-chip" style="--brand: #231F20"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#231F20"></rect><rect x="0" y="1" width="12" height="1" fill="#231F20"></rect><rect x="0" y="2" width="12" height="1" fill="#231F20"></rect><rect x="0" y="3" width="3" height="1" fill="#231F20"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#231F20"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#231F20"></rect><rect x="0" y="4" width="2" height="1" fill="#231F20"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#231F20"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#231F20"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#231F20"></rect><rect x="0" y="5" width="2" height="1" fill="#231F20"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#231F20"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#231F20"></rect><rect x="0" y="6" width="2" height="1" fill="#231F20"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#231F20"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#231F20"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#231F20"></rect><rect x="0" y="7" width="2" height="1" fill="#231F20"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#231F20"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#231F20"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#231F20"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#231F20"></rect><rect x="0" y="8" width="12" height="1" fill="#231F20"></rect><rect x="0" y="9" width="12" height="1" fill="#231F20"></rect><rect x="0" y="10" width="12" height="1" fill="#231F20"></rect><rect x="1" y="11" width="10" height="1" fill="#231F20"></rect></svg><span class="stack-chip__name">Kafka</span></li><li class="stack-chip" style="--brand: #2496ED"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="5" y="2" width="2" height="1" fill="#2496ED"></rect><rect x="2" y="3" width="5" height="1" fill="#2496ED"></rect><rect x="1" y="4" width="7" height="1" fill="#2496ED"></rect><rect x="9" y="4" width="2" height="1" fill="#2496ED"></rect><rect x="1" y="5" width="7" height="1" fill="#2496ED"></rect><rect x="9" y="5" width="3" height="1" fill="#2496ED"></rect><rect x="0" y="6" width="10" height="1" fill="#2496ED"></rect><rect x="0" y="7" width="10" height="1" fill="#2496ED"></rect><rect x="0" y="8" width="9" height="1" fill="#2496ED"></rect><rect x="1" y="9" width="7" height="1" fill="#2496ED"></rect></svg><span class="stack-chip__name">Docker</span></li><li class="stack-chip" style="--brand: #326CE5"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#326CE5"></rect><rect x="0" y="1" width="12" height="1" fill="#326CE5"></rect><rect x="0" y="2" width="12" height="1" fill="#326CE5"></rect><rect x="0" y="3" width="3" height="1" fill="#326CE5"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#326CE5"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#326CE5"></rect><rect x="0" y="4" width="2" height="1" fill="#326CE5"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#326CE5"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#326CE5"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#326CE5"></rect><rect x="0" y="5" width="2" height="1" fill="#326CE5"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#326CE5"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#326CE5"></rect><rect x="0" y="6" width="2" height="1" fill="#326CE5"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#326CE5"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#326CE5"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#326CE5"></rect><rect x="0" y="7" width="2" height="1" fill="#326CE5"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#326CE5"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#326CE5"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#326CE5"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#326CE5"></rect><rect x="0" y="8" width="12" height="1" fill="#326CE5"></rect><rect x="0" y="9" width="12" height="1" fill="#326CE5"></rect><rect x="0" y="10" width="12" height="1" fill="#326CE5"></rect><rect x="1" y="11" width="10" height="1" fill="#326CE5"></rect></svg><span class="stack-chip__name">Kubernetes</span></li><li class="stack-chip" style="--brand: #FC6D26"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#FC6D26"></rect><rect x="0" y="1" width="12" height="1" fill="#FC6D26"></rect><rect x="0" y="2" width="12" height="1" fill="#FC6D26"></rect><rect x="0" y="3" width="3" height="1" fill="#FC6D26"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#FC6D26"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#FC6D26"></rect><rect x="0" y="4" width="2" height="1" fill="#FC6D26"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#FC6D26"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#FC6D26"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#FC6D26"></rect><rect x="0" y="5" width="2" height="1" fill="#FC6D26"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#FC6D26"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#FC6D26"></rect><rect x="0" y="6" width="2" height="1" fill="#FC6D26"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#FC6D26"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#FC6D26"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#FC6D26"></rect><rect x="0" y="7" width="2" height="1" fill="#FC6D26"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#FC6D26"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#FC6D26"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#FC6D26"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#FC6D26"></rect><rect x="0" y="8" width="12" height="1" fill="#FC6D26"></rect><rect x="0" y="9" width="12" height="1" fill="#FC6D26"></rect><rect x="0" y="10" width="12" height="1" fill="#FC6D26"></rect><rect x="1" y="11" width="10" height="1" fill="#FC6D26"></rect></svg><span class="stack-chip__name">GitLab CI/CD</span></li><li class="stack-chip" style="--brand: #000000"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="3" y="0" width="6" height="1" fill="#000000"></rect><rect x="2" y="1" width="8" height="1" fill="#000000"></rect><rect x="1" y="2" width="10" height="1" fill="#000000"></rect><rect x="0" y="3" width="12" height="1" fill="#000000"></rect><rect x="0" y="4" width="4" height="1" fill="#000000"></rect><rect x="5" y="4" width="7" height="1" fill="#000000"></rect><rect x="0" y="5" width="5" height="1" fill="#000000"></rect><rect x="6" y="5" width="6" height="1" fill="#000000"></rect><rect x="0" y="6" width="6" height="1" fill="#000000"></rect><rect x="7" y="6" width="5" height="1" fill="#000000"></rect><rect x="0" y="7" width="7" height="1" fill="#000000"></rect><rect x="8" y="7" width="4" height="1" fill="#000000"></rect><rect x="0" y="8" width="7" height="1" fill="#000000"></rect><rect x="8" y="8" width="4" height="1" fill="#000000"></rect><rect x="1" y="9" width="7" height="1" fill="#000000"></rect><rect x="9" y="9" width="2" height="1" fill="#000000"></rect><rect x="2" y="10" width="7" height="1" fill="#000000"></rect><rect x="3" y="11" width="6" height="1" fill="#000000"></rect></svg><span class="stack-chip__name">Next.js</span></li><li class="stack-chip" style="--brand: #3178C6"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="0" y="0" width="12" height="1" fill="#3178C6"></rect><rect x="0" y="1" width="12" height="1" fill="#3178C6"></rect><rect x="0" y="2" width="12" height="1" fill="#3178C6"></rect><rect x="0" y="3" width="12" height="1" fill="#3178C6"></rect><rect x="0" y="4" width="12" height="1" fill="#3178C6"></rect><rect x="0" y="5" width="2" height="1" fill="#3178C6"></rect><rect x="6" y="5" width="2" height="1" fill="#3178C6"></rect><rect x="11" y="5" width="1" height="1" fill="#3178C6"></rect><rect x="0" y="6" width="3" height="1" fill="#3178C6"></rect><rect x="5" y="6" width="2" height="1" fill="#3178C6"></rect><rect x="8" y="6" width="4" height="1" fill="#3178C6"></rect><rect x="0" y="7" width="3" height="1" fill="#3178C6"></rect><rect x="5" y="7" width="2" height="1" fill="#3178C6"></rect><rect x="9" y="7" width="3" height="1" fill="#3178C6"></rect><rect x="0" y="8" width="3" height="1" fill="#3178C6"></rect><rect x="5" y="8" width="4" height="1" fill="#3178C6"></rect><rect x="11" y="8" width="1" height="1" fill="#3178C6"></rect><rect x="0" y="9" width="3" height="1" fill="#3178C6"></rect><rect x="5" y="9" width="4" height="1" fill="#3178C6"></rect><rect x="11" y="9" width="1" height="1" fill="#3178C6"></rect><rect x="0" y="10" width="4" height="1" fill="#3178C6"></rect><rect x="5" y="10" width="2" height="1" fill="#3178C6"></rect><rect x="10" y="10" width="2" height="1" fill="#3178C6"></rect><rect x="0" y="11" width="12" height="1" fill="#3178C6"></rect></svg><span class="stack-chip__name">TypeScript</span></li><li class="stack-chip" style="--brand: #E7352C"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#E7352C"></rect><rect x="0" y="1" width="12" height="1" fill="#E7352C"></rect><rect x="0" y="2" width="12" height="1" fill="#E7352C"></rect><rect x="0" y="3" width="3" height="1" fill="#E7352C"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#E7352C"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#E7352C"></rect><rect x="0" y="4" width="2" height="1" fill="#E7352C"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#E7352C"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#E7352C"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#E7352C"></rect><rect x="0" y="5" width="2" height="1" fill="#E7352C"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#E7352C"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#E7352C"></rect><rect x="0" y="6" width="2" height="1" fill="#E7352C"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#E7352C"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#E7352C"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#E7352C"></rect><rect x="0" y="7" width="2" height="1" fill="#E7352C"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#E7352C"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#E7352C"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#E7352C"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#E7352C"></rect><rect x="0" y="8" width="12" height="1" fill="#E7352C"></rect><rect x="0" y="9" width="12" height="1" fill="#E7352C"></rect><rect x="0" y="10" width="12" height="1" fill="#E7352C"></rect><rect x="1" y="11" width="10" height="1" fill="#E7352C"></rect></svg><span class="stack-chip__name">ESP32</span></li><li class="stack-chip" style="--brand: #00979D"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#00979D"></rect><rect x="0" y="1" width="12" height="1" fill="#00979D"></rect><rect x="0" y="2" width="12" height="1" fill="#00979D"></rect><rect x="0" y="3" width="3" height="1" fill="#00979D"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#00979D"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#00979D"></rect><rect x="0" y="4" width="2" height="1" fill="#00979D"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#00979D"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#00979D"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#00979D"></rect><rect x="0" y="5" width="2" height="1" fill="#00979D"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#00979D"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#00979D"></rect><rect x="0" y="6" width="2" height="1" fill="#00979D"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#00979D"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#00979D"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#00979D"></rect><rect x="0" y="7" width="2" height="1" fill="#00979D"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#00979D"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#00979D"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#00979D"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#00979D"></rect><rect x="0" y="8" width="12" height="1" fill="#00979D"></rect><rect x="0" y="9" width="12" height="1" fill="#00979D"></rect><rect x="0" y="10" width="12" height="1" fill="#00979D"></rect><rect x="1" y="11" width="10" height="1" fill="#00979D"></rect></svg><span class="stack-chip__name">Arduino</span></li><li class="stack-chip" style="--brand: #D9230F"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#D9230F"></rect><rect x="0" y="1" width="12" height="1" fill="#D9230F"></rect><rect x="0" y="2" width="12" height="1" fill="#D9230F"></rect><rect x="0" y="3" width="3" height="1" fill="#D9230F"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#D9230F"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#D9230F"></rect><rect x="0" y="4" width="2" height="1" fill="#D9230F"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#D9230F"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#D9230F"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#D9230F"></rect><rect x="0" y="5" width="2" height="1" fill="#D9230F"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#D9230F"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#D9230F"></rect><rect x="0" y="6" width="2" height="1" fill="#D9230F"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#D9230F"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#D9230F"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#D9230F"></rect><rect x="0" y="7" width="2" height="1" fill="#D9230F"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#D9230F"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#D9230F"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#D9230F"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#D9230F"></rect><rect x="0" y="8" width="12" height="1" fill="#D9230F"></rect><rect x="0" y="9" width="12" height="1" fill="#D9230F"></rect><rect x="0" y="10" width="12" height="1" fill="#D9230F"></rect><rect x="1" y="11" width="10" height="1" fill="#D9230F"></rect></svg><span class="stack-chip__name">MikroTik</span></li><li class="stack-chip" style="--brand: #ED1B24"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#f4efe2"></rect><rect x="1" y="0" width="10" height="1" fill="#ED1B24"></rect><rect x="0" y="1" width="12" height="1" fill="#ED1B24"></rect><rect x="0" y="2" width="12" height="1" fill="#ED1B24"></rect><rect x="0" y="3" width="3" height="1" fill="#ED1B24"></rect><rect x="3" y="3" width="2" height="1" fill="#fff"></rect><rect x="5" y="3" width="2" height="1" fill="#ED1B24"></rect><rect x="7" y="3" width="1" height="1" fill="#fff"></rect><rect x="8" y="3" width="4" height="1" fill="#ED1B24"></rect><rect x="0" y="4" width="2" height="1" fill="#ED1B24"></rect><rect x="2" y="4" width="1" height="1" fill="#fff"></rect><rect x="3" y="4" width="3" height="1" fill="#ED1B24"></rect><rect x="6" y="4" width="1" height="1" fill="#fff"></rect><rect x="7" y="4" width="1" height="1" fill="#ED1B24"></rect><rect x="8" y="4" width="1" height="1" fill="#fff"></rect><rect x="9" y="4" width="3" height="1" fill="#ED1B24"></rect><rect x="0" y="5" width="2" height="1" fill="#ED1B24"></rect><rect x="2" y="5" width="2" height="1" fill="#fff"></rect><rect x="4" y="5" width="2" height="1" fill="#ED1B24"></rect><rect x="6" y="5" width="3" height="1" fill="#fff"></rect><rect x="9" y="5" width="3" height="1" fill="#ED1B24"></rect><rect x="0" y="6" width="2" height="1" fill="#ED1B24"></rect><rect x="2" y="6" width="1" height="1" fill="#fff"></rect><rect x="3" y="6" width="3" height="1" fill="#ED1B24"></rect><rect x="6" y="6" width="1" height="1" fill="#fff"></rect><rect x="7" y="6" width="1" height="1" fill="#ED1B24"></rect><rect x="8" y="6" width="1" height="1" fill="#fff"></rect><rect x="9" y="6" width="3" height="1" fill="#ED1B24"></rect><rect x="0" y="7" width="2" height="1" fill="#ED1B24"></rect><rect x="2" y="7" width="1" height="1" fill="#fff"></rect><rect x="3" y="7" width="1" height="1" fill="#ED1B24"></rect><rect x="4" y="7" width="1" height="1" fill="#fff"></rect><rect x="5" y="7" width="1" height="1" fill="#ED1B24"></rect><rect x="6" y="7" width="1" height="1" fill="#fff"></rect><rect x="7" y="7" width="1" height="1" fill="#ED1B24"></rect><rect x="8" y="7" width="1" height="1" fill="#fff"></rect><rect x="9" y="7" width="3" height="1" fill="#ED1B24"></rect><rect x="0" y="8" width="12" height="1" fill="#ED1B24"></rect><rect x="0" y="9" width="12" height="1" fill="#ED1B24"></rect><rect x="0" y="10" width="12" height="1" fill="#ED1B24"></rect><rect x="1" y="11" width="10" height="1" fill="#ED1B24"></rect></svg><span class="stack-chip__name">Huawei Firewall</span></li><li class="stack-chip" style="--brand: #A8B9CC"><svg class="stack-chip__logo" viewBox="-1 -1 14 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="14" height="14" fill="#1b1b2a"></rect><rect x="4" y="0" width="5" height="1" fill="#A8B9CC"></rect><rect x="2" y="1" width="8" height="1" fill="#A8B9CC"></rect><rect x="1" y="2" width="10" height="1" fill="#A8B9CC"></rect><rect x="1" y="3" width="4" height="1" fill="#A8B9CC"></rect><rect x="8" y="3" width="3" height="1" fill="#A8B9CC"></rect><rect x="1" y="4" width="3" height="1" fill="#A8B9CC"></rect><rect x="8" y="4" width="3" height="1" fill="#A8B9CC"></rect><rect x="0" y="5" width="4" height="1" fill="#A8B9CC"></rect><rect x="0" y="6" width="4" height="1" fill="#A8B9CC"></rect><rect x="1" y="7" width="3" height="1" fill="#A8B9CC"></rect><rect x="9" y="7" width="2" height="1" fill="#A8B9CC"></rect><rect x="1" y="8" width="4" height="1" fill="#A8B9CC"></rect><rect x="8" y="8" width="3" height="1" fill="#A8B9CC"></rect><rect x="1" y="9" width="10" height="1" fill="#A8B9CC"></rect><rect x="2" y="10" width="8" height="1" fill="#A8B9CC"></rect><rect x="3" y="11" width="6" height="1" fill="#A8B9CC"></rect></svg><span class="stack-chip__name">C++</span></li>
-      </ul>
-    </section>
+    <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
+    <footer class="pkm-footer-nav">
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="prof-zulfan">Prof. Zulfan</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="pheromosa">Pheromosa</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="starter-tray">Starter</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lab-bench">Fossil Lab</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lab-whiteboard">Evo Chart</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lab-posters">Dex Board</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="vivarium">Vivarium</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+        <a href="/mart" class="pkm-btn pkm-btn--sm pkm-btn--blue">Poké Mart</a>
+      </div>
+    </footer>
   </div>
-
-  <!-- Modals -->
-  <LabPostersModal />
-  <LabWhiteboardModal />
-  <LabBenchModal />
 </TownLayout>
 
+<script
+  define:vars={{
+    fossilSpecs: FOSSIL_REVIVE_SPECS,
+    evoRules: EVOLUTION_RULES,
+    dexMilestones: DEX_MILESTONES,
+    movesDb: MOVES_DB,
+    labQuests: LAB_RESEARCH_QUESTS,
+    critters,
+    habitatHints: CRITTER_HABITAT_HINTS,
+    allTypes: ALL_TYPES,
+  }}
+>
+  window.__LAB_DATA__ = {
+    fossilSpecs,
+    evoRules,
+    dexMilestones,
+    movesDb,
+    labQuests,
+    critters,
+    habitatHints,
+    allTypes,
+  };
+</script>
+
 <script>
-  let pendingOpen: string | null = null;
+  import { gameStore, type BagItemKey, type GameState, type PartyPokemon } from '../game/store';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { getTypeMultiplier } from '../game/pokemonRpgData';
+  import { sfx } from '../game/sfx';
+  import type {
+    DexMilestoneReward,
+    EvolutionRule,
+    FossilSpec,
+    LabResearchQuest,
+    PokemonMove,
+  } from '../game/pokemonRpgData';
+  import type { Critter } from '../lib/schema';
 
-  function selectPoster(posterId: string) {
-    const tabs = Array.from(document.querySelectorAll<HTMLElement>('[data-poster-for]'));
-    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-poster-panel]'));
-    for (const t of tabs) {
-      t.setAttribute('aria-pressed', String(t.dataset.posterFor === posterId));
-    }
-    for (const p of panels) {
-      p.hidden = p.dataset.posterPanel !== posterId;
+  type LabTab = 'fossil' | 'evo' | 'dex' | 'research';
+
+  const STONE_LABELS: Array<{ key: BagItemKey; name: string }> = [
+    { key: 'fire_stone', name: 'Fire' },
+    { key: 'water_stone', name: 'Water' },
+    { key: 'thunder_stone', name: 'Thunder' },
+    { key: 'dawn_stone', name: 'Dawn' },
+  ];
+
+  const STONE_FULL_NAMES: Record<string, string> = {
+    fire_stone: 'Fire Stone',
+    water_stone: 'Water Stone',
+    thunder_stone: 'Thunder Stone',
+    dawn_stone: 'Dawn Stone',
+  };
+
+  const TAB_STATION_MAP: Record<LabTab, string> = {
+    fossil: 'lab-bench',
+    evo: 'lab-whiteboard',
+    dex: 'lab-posters',
+    research: 'prof-zulfan',
+  };
+
+  const EXCAVATION_COST = 900;
+
+  function escHtml(s: string): string {
+    return (s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function typeClass(type: string): string {
+    return `pkm-type pkm-type--${(type || 'normal').toLowerCase()}`;
+  }
+
+  function getTodayKey(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function isDailyFossilScanned(): boolean {
+    try {
+      return localStorage.getItem('pokelab_daily_fossil_scan') === getTodayKey();
+    } catch {
+      return false;
     }
   }
 
-  function openLabDialog(name: string) {
-    const dialog = document.querySelector<HTMLDialogElement>(`[data-lab-dialog="${name}"]`);
-    if (!dialog) {
-      pendingOpen = name;
-      return;
+  function dexEvaluationMeta(caughtCount: number): { rank: string; quote: string } {
+    if (caughtCount >= 12) {
+      return {
+        rank: 'MASTER LAUREATE',
+        quote:
+          'Incredible! All 12 regional species registered! Claim your Shiny Charm below to permanently double your Shiny Fossil odds to 24%!',
+      };
     }
-    if (dialog.open) return;
-    dialog.showModal();
-    if (name === 'posters') {
-      const activeTab = dialog.querySelector<HTMLElement>('[aria-pressed="true"]');
-      activeTab?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (caughtCount >= 10) {
+      return {
+        rank: 'SENIOR SCHOLAR',
+        quote:
+          'Remarkable! You earned the Master Ball! Only a few rare species remain — check the Habitat Tracker below for their exact zones.',
+      };
     }
+    if (caughtCount >= 8) {
+      return {
+        rank: 'LEAD ECOLOGIST',
+        quote:
+          'Over two-thirds complete! Try Mt. Coronet Highlands and Newmoon Lagoon at dusk with Dusk Balls or Ultra Balls.',
+      };
+    }
+    if (caughtCount >= 5) {
+      return {
+        rank: 'FIELD SCOUT',
+        quote:
+          'Solid momentum! Claim your Exp. Share so your entire Party levels up together, then explore Coral Coast & Starlight Glade.',
+      };
+    }
+    if (caughtCount >= 2) {
+      return {
+        rank: 'LAB RESEARCHER',
+        quote:
+          'Great start! Claim your free Helix Fossil reward and fish off Coral Coast pier (Key F) to uncover rare Water species.',
+      };
+    }
+    return {
+      rank: 'FIELD INTERN',
+      quote:
+        'Step into the southern tall grass on Route 201 or fish at Coral Coast pier (Key F) to begin filling your Critterdex!',
+    };
   }
 
-  // Listen for town events from 2D Interior Engine
-  document.addEventListener('town:lab-posters', () => openLabDialog('posters'));
-  document.addEventListener('town:lab-whiteboard', () => openLabDialog('whiteboard'));
-  document.addEventListener('town:lab-bench', () => openLabDialog('bench'));
+  function initPokeLab() {
+    const root = document.getElementById('pokelab-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
 
-  function setupLab() {
-    // Bind Close Buttons & Backdrop Clicks for all Dialogs
-    for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-lab-dialog]')) {
-      const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-mc-close]');
-      closeBtn?.addEventListener('click', () => dialog.close());
+    const payload = (
+      window as unknown as {
+        __LAB_DATA__?: {
+          fossilSpecs: FossilSpec[];
+          evoRules: EvolutionRule[];
+          dexMilestones: DexMilestoneReward[];
+          movesDb: Record<string, PokemonMove>;
+          labQuests: LabResearchQuest[];
+          critters: Critter[];
+          habitatHints: Record<string, { zone: string; tip: string }>;
+          allTypes: string[];
+        };
+      }
+    ).__LAB_DATA__;
 
-      dialog.addEventListener('close', () => {
-        document.dispatchEvent(new CustomEvent('town:focus'));
+    const fossilSpecs = payload?.fossilSpecs || [];
+    const evoRules = payload?.evoRules || [];
+    const milestones = payload?.dexMilestones || [];
+    const movesDb = payload?.movesDb || {};
+    const labQuests = payload?.labQuests || [];
+    const critters = payload?.critters || [];
+    const habitatHints = payload?.habitatHints || {};
+    const allTypes = payload?.allTypes || [];
+
+    const dexStatEl = document.getElementById('lab-dex-stat');
+    const fossilTotalStatEl = document.getElementById('lab-fossil-total-stat');
+    const shinyRateStatEl = document.getElementById('lab-shiny-rate-stat');
+    const shinyChipEl = document.getElementById('lab-shiny-chip');
+    const starterBriefcaseBtn = document.getElementById('btn-lab-open-briefcase');
+
+    const dnaStageEl = document.getElementById('lab-dna-stage');
+    const dnaTitleEl = document.getElementById('lab-dna-status-title');
+    const dnaSubEl = document.getElementById('lab-dna-status-sub');
+    const dnaBarFillEl = document.getElementById('lab-dna-bar-fill');
+    const specimenLogPillEl = document.getElementById('lab-specimen-log-pill');
+    const dailyScanBtn = document.getElementById('btn-lab-daily-scan') as HTMLButtonElement | null;
+    const excavateBtn = document.getElementById('btn-lab-excavate') as HTMLButtonElement | null;
+
+    const stonesStripEl = document.getElementById('lab-stones-strip');
+    const evoStageEl = document.getElementById('lab-evo-stage');
+    const evoStageCanvas = document.getElementById('lab-evo-stage-canvas') as HTMLCanvasElement | null;
+    const evoStageTitleEl = document.getElementById('lab-evo-stage-title');
+    const evoStageSubEl = document.getElementById('lab-evo-stage-sub');
+    const evoGridEl = document.getElementById('lab-evolution-grid');
+
+    const dexRankPillEl = document.getElementById('lab-dex-rank-pill');
+    const dexProgressPillEl = document.getElementById('lab-dex-progress-pill');
+    const dexMeterFillEl = document.getElementById('lab-dex-meter-fill');
+    const dexEvalQuoteEl = document.getElementById('lab-dex-eval-quote');
+    const diplomaBannerEl = document.getElementById('lab-diploma-banner');
+    const missingCountPillEl = document.getElementById('lab-missing-count-pill');
+    const dexGridEl = document.getElementById('lab-dex-grid');
+    const habitatTipEl = document.getElementById('lab-habitat-tip');
+
+    const researchRankPillEl = document.getElementById('lab-research-rank-pill');
+    const questsListEl = document.getElementById('lab-quests-list');
+    const coverageScorePillEl = document.getElementById('lab-coverage-score-pill');
+    const teamAnalyzerEl = document.getElementById('lab-team-analyzer');
+    const matchupAtkEl = document.getElementById('lab-matchup-atk') as HTMLSelectElement | null;
+    const matchupDefEl = document.getElementById('lab-matchup-def') as HTMLSelectElement | null;
+    const matchupResultEl = document.getElementById('lab-matchup-result');
+
+    const dialogTextEl = document.getElementById('lab-dialog-text');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lab-tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-lab-pane]'));
+
+    let activeTab: LabTab = 'fossil';
+    let isReviving = false;
+    let isEvolving = false;
+    let selectedCritterId: string | null = null;
+    const selectedBranchByUid: Record<string, string> = {};
+    const labTimers: number[] = [];
+
+    const clearLabTimers = () => {
+      while (labTimers.length > 0) {
+        const tid = labTimers.pop();
+        if (tid !== undefined) window.clearTimeout(tid);
+      }
+      isReviving = false;
+      isEvolving = false;
+    };
+
+    const say = (speaker: string, msg: string) => {
+      if (dialogTextEl) {
+        dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
+      }
+    };
+
+    const syncStationHighlight = () => {
+      window.dispatchEvent(
+        new CustomEvent('lab:highlight-station', {
+          detail: { propId: TAB_STATION_MAP[activeTab] || 'lab-bench' },
+        })
+      );
+    };
+
+    const triggerCanvasFx = (kind: 'fossil' | 'evo' | 'scan' | 'quest', text?: string, color?: string) => {
+      window.dispatchEvent(new CustomEvent('lab:trigger-effect', { detail: { kind, text, color } }));
+    };
+
+    const paintAllCanvases = (container: HTMLElement) => {
+      container.querySelectorAll<HTMLCanvasElement>('canvas[data-item-icon]').forEach((cv) => {
+        renderPokemonItemIcon(cv, cv.getAttribute('data-item-icon') || 'pokeball');
       });
-
-      dialog.addEventListener('click', (e) => {
-        if (e.target === dialog) dialog.close();
+      container.querySelectorAll<HTMLCanvasElement>('canvas[data-pkm-species]').forEach((cv) => {
+        renderPokemonMiniSprite(cv, {
+          speciesId: cv.getAttribute('data-pkm-species') || '',
+          name: cv.getAttribute('data-pkm-name') || '',
+          type: cv.getAttribute('data-pkm-type') || 'Normal',
+          color: cv.getAttribute('data-pkm-color') || '#18806d',
+          isShiny: cv.getAttribute('data-pkm-shiny') === '1',
+        });
       });
-    }
+    };
 
-    // Bind Open Fastlane & Read Poster Buttons
-    for (const btn of document.querySelectorAll<HTMLElement>('[data-open]')) {
+    const switchTab = (tabId: LabTab) => {
+      activeTab = tabId;
+      tabs.forEach((t) => {
+        const on = t.getAttribute('data-lab-tab') === tabId;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      panes.forEach((p) => {
+        p.hidden = p.getAttribute('data-lab-pane') !== tabId;
+      });
+      syncStationHighlight();
+    };
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        const id = t.getAttribute('data-lab-tab') as LabTab | null;
+        if (!id) return;
+        sfx.blip();
+        switchTab(id);
+        renderState(gameStore.getState());
+      });
+    });
+
+    // Header chip shortcuts
+    document.getElementById('lab-dex-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('dex');
+      renderState(gameStore.getState());
+    });
+    document.getElementById('lab-fossil-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('fossil');
+      renderState(gameStore.getState());
+    });
+    shinyChipEl?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('dex');
+      renderState(gameStore.getState());
+    });
+
+    starterBriefcaseBtn?.addEventListener('click', () => {
+      sfx.select();
+      window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
+    });
+
+    document.getElementById('btn-lab-open-dex')?.addEventListener('click', () => {
+      sfx.select();
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'dex' } }));
+    });
+
+    const openFromCanvas = (tabId: LabTab) => {
+      window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
+      switchTab(tabId);
+      if (tabId === 'fossil') {
+        say('Fossil Lab', 'Insert Helix Fossil, Dome Fossil, or Old Amber — or run Pheromosa’s Daily Rock Scan!');
+      } else if (tabId === 'evo') {
+        say('Evolution Chamber', 'Compare Before → After stats, pick Eevee branches, and evolve via Level, Bond, or Stones!');
+      } else if (tabId === 'dex') {
+        say('Prof. Zulfan', 'Track all 12 regional habitats and claim Exp. Share, Master Ball & the 12/12 Shiny Charm!');
+      } else {
+        say('Prof. Zulfan', 'Complete Lab Research Assignments and scan your Active Party for Type Coverage & Weaknesses!');
+      }
+      renderState(gameStore.getState());
+    };
+
+    const onLabFocusSection = ((e: CustomEvent<{ tab?: LabTab }>) => {
+      const target = e.detail?.tab;
+      if (target === 'fossil' || target === 'evo' || target === 'dex' || target === 'research') {
+        openFromCanvas(target);
+      } else {
+        openFromCanvas('fossil');
+      }
+    }) as EventListener;
+    window.addEventListener('lab:focus-section', onLabFocusSection);
+
+    root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (btn.dataset.poster) selectPoster(btn.dataset.poster);
-        const target = btn.dataset.open;
-        if (target) openLabDialog(target);
+        const propId = btn.getAttribute('data-quick');
+        if (!propId) return;
+        sfx.select();
+        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId } }));
       });
-    }
+    });
 
-    // Poster Tab Switcher
-    for (const tab of document.querySelectorAll<HTMLElement>('[data-poster-for]')) {
-      tab.addEventListener('click', () => {
-        if (tab.dataset.posterFor) selectPoster(tab.dataset.posterFor);
+    // Helper: pick random fossil
+    const drawRandomFossil = () => {
+      const pool: Array<{ key: BagItemKey; name: string; short: string }> = [
+        { key: 'helix_fossil', name: 'Helix Fossil (Omanyte)', short: 'HELIX FOSSIL' },
+        { key: 'dome_fossil', name: 'Dome Fossil (Kabuto)', short: 'DOME FOSSIL' },
+        { key: 'old_amber', name: 'Old Amber (Aerodactyl)', short: 'OLD AMBER' },
+      ];
+      return pool[Math.floor(Math.random() * pool.length)];
+    };
+
+    // Daily Free Rock Scan
+    dailyScanBtn?.addEventListener('click', () => {
+      if (isDailyFossilScanned()) {
+        sfx.blip();
+        say('Pheromosa', 'Today’s rock sample has already been scanned! Fund a Mt. Coronet Survey or use the Dowsing Radar (G key) outdoors.');
+        return;
+      }
+      try {
+        localStorage.setItem('pokelab_daily_fossil_scan', getTodayKey());
+      } catch {
+        // ignore quota errors
+      }
+      const found = drawRandomFossil();
+      gameStore.addBagItem(found.key, 1);
+      triggerCanvasFx('scan', `FOUND ${found.short}!`, '#7dd3fc');
+      sfx.catchSuccess();
+      say('Pheromosa', `Scan completed in 0.2s! Unearthed 1× ${found.name} — click REVIVE below to sequence its DNA!`);
+      renderState(gameStore.getState());
+    });
+
+    // Repeatable Excavation Survey (₽900 — safe above all Mart sell prices including Amulet Coin)
+    excavateBtn?.addEventListener('click', () => {
+      if (isReviving || isEvolving) return;
+      if (!gameStore.spendMoney(EXCAVATION_COST)) {
+        sfx.bump();
+        say('Fossil Lab', `Need ₽${EXCAVATION_COST.toLocaleString()} to fund a Mt. Coronet Excavation Survey!`);
+        return;
+      }
+      const found = drawRandomFossil();
+      gameStore.addBagItem(found.key, 1);
+      triggerCanvasFx('scan', `DUG ${found.short}!`, '#fde047');
+      sfx.confirm();
+      say('Fossil Lab', `Mt. Coronet Survey returned! Unearthed 1× ${found.name}!`);
+      renderState(gameStore.getState());
+    });
+
+    // Animated 3-Stage Fossil DNA Reconstructor
+    const runFossilRevival = (spec: FossilSpec) => {
+      if (isReviving || isEvolving) return;
+      if (!gameStore.hasRoomForPokemon()) {
+        sfx.bump();
+        say('DNA Reconstructor', "Both your Active Party (6/6) and Bill's PC Box (60/60) are full! Release a Pokémon in Bill's PC first.");
+        return;
+      }
+      if (!gameStore.useBagItem(spec.itemKey)) {
+        sfx.bump();
+        say('Fossil Lab', `You don't have a ${spec.fossilName}! Run DAILY ROCK SCAN, excavate, or claim Pokédex milestones.`);
+        return;
+      }
+
+      isReviving = true;
+      const curState = gameStore.getState();
+      const hasCharm = curState.keyItems.includes('shiny_charm');
+      const shinyOdds = hasCharm ? 0.24 : 0.12;
+      const isShiny = Math.random() < shinyOdds;
+
+      if (dnaStageEl) dnaStageEl.classList.add('is-running');
+      if (dnaTitleEl) dnaTitleEl.textContent = `PHASE 1/3 · EXTRACTING ${spec.fossilName.toUpperCase()}...`;
+      if (dnaSubEl) dnaSubEl.textContent = 'Isolating ancient genetic strands inside sterile cryo-beam...';
+      if (dnaBarFillEl) dnaBarFillEl.style.width = '34%';
+      sfx.select();
+      triggerCanvasFx('fossil', `SEQUENCING ${spec.pokemonName.toUpperCase()}...`, '#2dd4bf');
+      renderState(gameStore.getState());
+
+      labTimers.push(
+        window.setTimeout(() => {
+          if (dnaTitleEl) dnaTitleEl.textContent = `PHASE 2/3 · SEQUENCING ${spec.pokemonName.toUpperCase()} DNA...`;
+          if (dnaSubEl) dnaSubEl.textContent = 'Stabilizing prehistoric chromosomes & restoring vitality...';
+          if (dnaBarFillEl) dnaBarFillEl.style.width = '72%';
+          sfx.blip();
+        }, 360)
+      );
+
+      labTimers.push(
+        window.setTimeout(() => {
+          if (dnaBarFillEl) dnaBarFillEl.style.width = '100%';
+          const intoParty = gameStore.addCaughtToParty({
+            speciesId: spec.speciesId,
+            name: spec.pokemonName,
+            type: spec.type,
+            level: spec.level,
+            isShiny,
+            color: spec.color,
+            icon: spec.pokemonIcon,
+            moves: spec.moves,
+          });
+          gameStore.recordFossilRevived(isShiny);
+          gameStore.unlockBadge('vision');
+          isReviving = false;
+          if (dnaStageEl) dnaStageEl.classList.remove('is-running');
+          if (dnaTitleEl) {
+            dnaTitleEl.textContent = isShiny
+              ? `★ SHINY ${spec.pokemonName.toUpperCase()} RECONSTRUCTED!`
+              : `✓ ${spec.pokemonName.toUpperCase()} (Lv.${spec.level}) AWAKENED!`;
+          }
+          if (dnaSubEl) {
+            dnaSubEl.textContent = `Sent safely to your ${intoParty ? 'Active Party' : "Bill's PC Box"}!`;
+          }
+          triggerCanvasFx(
+            'fossil',
+            isShiny ? `★ SHINY ${spec.pokemonName.toUpperCase()}!` : `${spec.pokemonName.toUpperCase()} REVIVED!`,
+            isShiny ? '#fde047' : '#34d399'
+          );
+          sfx.catchSuccess();
+          say(
+            'DNA Reconstructor',
+            `SUCCESS! ${spec.fossilName} revived into Lv.${spec.level} ${spec.pokemonName}${isShiny ? ' ★ SHINY!' : ''} and joined your ${intoParty ? 'Active Party' : "Bill's PC Box"}!`
+          );
+          renderState(gameStore.getState());
+        }, 780)
+      );
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('.lab-revive-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-revive-key') as FossilSpec['itemKey'] | null;
+        const spec = fossilSpecs.find((f) => f.itemKey === key);
+        if (spec) runFossilRevival(spec);
       });
-    }
+    });
 
-    // Bench Links to Posters
-    for (const link of document.querySelectorAll<HTMLElement>('[data-poster-link]')) {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const benchDialog = document.querySelector<HTMLDialogElement>('[data-lab-dialog="bench"]');
-        benchDialog?.close();
-        const posterId = link.dataset.posterLink;
-        if (posterId) {
-          selectPoster(posterId);
-          openLabDialog('posters');
+    // Pokédex Milestone Claims
+    root.querySelectorAll<HTMLButtonElement>('.lab-claim-milestone-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const threshold = Number(btn.getAttribute('data-milestone-threshold') || '0');
+        const m = milestones.find((x) => x.threshold === threshold);
+        if (!m) return;
+        const s = gameStore.getState();
+        if (s.caught.length < m.threshold || s.claimedDexMilestones.includes(m.threshold)) {
+          sfx.bump();
+          return;
+        }
+        if (gameStore.claimDexMilestone(m.threshold, m.money || 0, m.bagGrants || [], m.keyItem)) {
+          gameStore.unlockBadge('vision');
+          triggerCanvasFx('quest', m.threshold >= 12 ? '★ SHINY CHARM!' : `DEX ${m.threshold}/12 CLAIMED!`, '#fde047');
+          sfx.catchSuccess();
+          say('Prof. Zulfan', `Magnificent! Claimed "${m.title}": ${m.rewardText}!`);
         }
       });
-    }
+    });
 
-    // URL Hash deep-linking (e.g. #p-aeroscan)
-    const hash = decodeURIComponent(window.location.hash.slice(1));
-    if (hash && document.querySelector(`[data-poster-panel="${CSS.escape(hash)}"]`)) {
-      selectPoster(hash);
-      pendingOpen = 'posters';
-    }
+    // Live Type Matchup Tester
+    const updateMatchupTester = () => {
+      if (!matchupAtkEl || !matchupDefEl || !matchupResultEl) return;
+      const atk = matchupAtkEl.value;
+      const def = matchupDefEl.value;
+      const mult = getTypeMultiplier(atk, def);
+      matchupResultEl.classList.toggle('is-owned', mult > 1);
+      if (mult > 1) {
+        matchupResultEl.textContent = `${mult}× SUPER EFFECTIVE!`;
+        matchupResultEl.style.color = '#15803d';
+      } else if (mult < 1) {
+        matchupResultEl.textContent = `${mult}× NOT VERY EFFECTIVE`;
+        matchupResultEl.style.color = '#b91c1c';
+      } else {
+        matchupResultEl.textContent = `1.0× NEUTRAL DAMAGE`;
+        matchupResultEl.style.color = '#334155';
+      }
+    };
+    matchupAtkEl?.addEventListener('change', () => {
+      sfx.blip();
+      updateMatchupTester();
+    });
+    matchupDefEl?.addEventListener('change', () => {
+      sfx.blip();
+      updateMatchupTester();
+    });
 
-    if (pendingOpen) {
-      const name = pendingOpen;
-      pendingOpen = null;
-      openLabDialog(name);
-    }
+    // Helper: Evaluate Evolution Rule Requirements cleanly (NO fake Lv.12 bypass on stone/bond rules!)
+    const evaluateEvolution = (p: PartyPokemon, rule: EvolutionRule | null, s: GameState) => {
+      const stoneKey = (rule ? rule.reqStone : 'dawn_stone') as BagItemKey | undefined;
+      const hasStone = stoneKey ? (s.bag[stoneKey] || 0) > 0 : false;
+      const meetsLevel = rule
+        ? typeof rule.reqLevel === 'number'
+          ? p.level >= rule.reqLevel
+          : false
+        : p.level >= 14;
+      const meetsFriend = rule
+        ? typeof rule.reqFriendship === 'number'
+          ? p.friendship >= rule.reqFriendship
+          : false
+        : false;
+      const meetsNatural = meetsLevel || meetsFriend;
+      const canEvolve = meetsNatural || hasStone;
+      return { stoneKey, hasStone, meetsLevel, meetsFriend, meetsNatural, canEvolve };
+    };
+
+    // Animated Evolution Sequence
+    const runEvolutionSequence = (idx: number, rule: EvolutionRule | null) => {
+      if (isReviving || isEvolving) return;
+      const cur = gameStore.getState();
+      const pk = cur.party[idx];
+      if (!pk || pk.evolved) return;
+
+      const evalRes = evaluateEvolution(pk, rule, cur);
+      if (!evalRes.canEvolve) {
+        sfx.bump();
+        say('Evolution Chamber', `${pk.nickname || pk.name} does not meet the evolution requirement yet!`);
+        return;
+      }
+
+      let usedStoneName = '';
+      if (!evalRes.meetsNatural) {
+        if (!evalRes.stoneKey || !gameStore.useBagItem(evalRes.stoneKey)) {
+          sfx.bump();
+          say('Evolution Chamber', `Missing required Evolution Stone! Visit the Poké Mart Stones & Gear shelf.`);
+          return;
+        }
+        usedStoneName = STONE_FULL_NAMES[evalRes.stoneKey] || evalRes.stoneKey;
+      }
+
+      isEvolving = true;
+      const beforeName = pk.nickname || pk.name;
+      const newName = rule ? rule.evolvedName : `${pk.name} Apex`;
+      const newType = rule ? rule.evolvedType : pk.type;
+      const newIcon = rule ? rule.evolvedIcon : pk.icon;
+      const bonusHp = rule ? rule.bonusHp : 24;
+      const newMove = rule ? rule.newMoveId : 'hyper_beam';
+      const nextSpeciesId = rule?.evolvedSpeciesId || pk.speciesId;
+      const nextColor = rule?.evolvedColor || pk.color;
+      const isIntermediate = Boolean(rule?.isIntermediate);
+
+      if (evoStageEl) {
+        evoStageEl.hidden = false;
+        evoStageEl.classList.add('is-flashing');
+      }
+      if (evoStageTitleEl) evoStageTitleEl.textContent = `WHAT? ${beforeName.toUpperCase()} IS EVOLVING!`;
+      if (evoStageSubEl) {
+        evoStageSubEl.textContent = usedStoneName
+          ? `Resonating with ${usedStoneName} energy...`
+          : 'Natural level & bond resonance surging!';
+      }
+      if (evoStageCanvas) {
+        renderPokemonMiniSprite(evoStageCanvas, {
+          speciesId: pk.speciesId,
+          name: pk.name,
+          type: pk.type,
+          color: pk.color,
+          isShiny: pk.isShiny,
+        });
+      }
+
+      sfx.select();
+      triggerCanvasFx('evo', `${beforeName.toUpperCase()} EVOLVING!`, '#fde047');
+      renderState(gameStore.getState());
+
+      labTimers.push(
+        window.setTimeout(() => {
+          if (evoStageCanvas) {
+            renderPokemonMiniSprite(evoStageCanvas, {
+              speciesId: nextSpeciesId,
+              name: newName,
+              type: newType,
+              color: nextColor,
+              isShiny: pk.isShiny,
+            });
+          }
+          if (evoStageSubEl) evoStageSubEl.textContent = `Metamorphosis complete — awakening ${newName}!`;
+          sfx.blip();
+        }, 420)
+      );
+
+      labTimers.push(
+        window.setTimeout(() => {
+          const ok = gameStore.evolvePartyMember(idx, newName, newType, newIcon, bonusHp, newMove, {
+            evolvedSpeciesId: rule?.evolvedSpeciesId,
+            evolvedColor: rule?.evolvedColor,
+            isIntermediate,
+          });
+          isEvolving = false;
+          if (evoStageEl) evoStageEl.classList.remove('is-flashing');
+          if (ok) {
+            gameStore.unlockBadge('vision');
+            if (evoStageTitleEl) evoStageTitleEl.textContent = `★ CONGRATULATIONS! EVOLVED INTO ${newName.toUpperCase()}!`;
+            if (evoStageSubEl) {
+              evoStageSubEl.textContent = `+${bonusHp} Permanent Max HP · Learned ${movesDb[newMove]?.name || newMove}${isIntermediate ? ' · Ready for Next Stage!' : ''}`;
+            }
+            triggerCanvasFx('evo', `${newName.toUpperCase()}!`, '#fde047');
+            sfx.catchSuccess();
+            say(
+              'Evolution Chamber',
+              `CONGRATULATIONS! ${beforeName} evolved into ${newName} (+${bonusHp} permanent Max HP & learned ${movesDb[newMove]?.name || newMove})${usedStoneName ? ` using 1× ${usedStoneName}` : ' via natural growth'}!`
+            );
+          }
+          renderState(gameStore.getState());
+        }, 880)
+      );
+    };
+
+    // Helper: Evaluate Lab Research Quests
+    const evaluateQuestProgress = (questId: string, s: GameState): { done: boolean; progressLabel: string } => {
+      const uniqueTypes = new Set(s.party.map((p) => (p.type || 'Normal').toLowerCase())).size;
+      switch (questId) {
+        case 'lab_q_starter':
+          return { done: s.hasChosenStarter, progressLabel: s.hasChosenStarter ? '1/1' : '0/1' };
+        case 'lab_q_fossil_1':
+          return { done: (s.fossilsRevived || 0) >= 1, progressLabel: `${Math.min(1, s.fossilsRevived || 0)}/1` };
+        case 'lab_q_evo_1':
+          return { done: (s.evolutionsDone || 0) >= 1, progressLabel: `${Math.min(1, s.evolutionsDone || 0)}/1` };
+        case 'lab_q_dex_6':
+          return { done: s.caught.length >= 6, progressLabel: `${Math.min(6, s.caught.length)}/6` };
+        case 'lab_q_team_4':
+          return { done: uniqueTypes >= 4, progressLabel: `${Math.min(4, uniqueTypes)}/4 Types` };
+        case 'lab_q_master': {
+          const fOk = Math.min(3, s.fossilsRevived || 0);
+          const eOk = Math.min(2, s.evolutionsDone || 0);
+          return { done: fOk >= 3 && eOk >= 2, progressLabel: `F ${fOk}/3 · E ${eOk}/2` };
+        }
+        default:
+          return { done: false, progressLabel: '0/1' };
+      }
+    };
+
+    // Render Tab 2: Evolution Chamber
+    const renderEvoTab = (s: GameState) => {
+      if (stonesStripEl) {
+        stonesStripEl.innerHTML = STONE_LABELS.map((st) => {
+          const cnt = s.bag[st.key] || 0;
+          return `
+            <span class="pkm-stat-chip" style="padding: 2px 7px; font-size: 0.62rem;">
+              <canvas width="18" height="18" data-item-icon="${st.key}" style="width:18px;height:18px;image-rendering:pixelated;"></canvas>
+              <span>${st.name} ×${cnt}</span>
+            </span>
+          `;
+        }).join('');
+        paintAllCanvases(stonesStripEl);
+      }
+
+      if (!evoGridEl) return;
+      const prevScroll = evoGridEl.scrollTop;
+
+      if (s.party.length === 0) {
+        evoGridEl.innerHTML = `
+          <div class="pkm-win" style="text-align: center; padding: 16px;">
+            <div style="font-size: 0.74rem; font-weight: 800; margin-bottom: 8px;">No Pokémon in your Party yet!</div>
+            <button type="button" id="btn-lab-empty-starter" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+              ▶ OPEN STARTER BRIEFCASE
+            </button>
+          </div>
+        `;
+        document.getElementById('btn-lab-empty-starter')?.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
+        });
+        return;
+      }
+
+      evoGridEl.innerHTML = s.party
+        .map((p, idx) => {
+          if (p.evolved) {
+            const bonusShown = typeof p.evolvedBonusHp === 'number' ? p.evolvedBonusHp : 26;
+            return `
+              <div class="pkm-evo-row is-max">
+                <div style="display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;">
+                  <div class="pkm-item-icon-box" style="width: 42px; height: 42px; background: #fef3c7;">
+                    <canvas width="36" height="36" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <div style="min-width: 0;">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;">
+                      <span class="pkm-shop-row__name">${escHtml((p.nickname || p.name).toUpperCase())}${p.isShiny ? ' ★' : ''}</span>
+                      <span class="${typeClass(p.type)}">${escHtml(p.type)}</span>
+                      <span class="pkm-stock-pill is-owned">+${bonusShown} EVO HP</span>
+                    </div>
+                    <div class="pkm-shop-row__desc">Lv.${p.level} · Max HP ${p.maxHp} · Final / Mega Evolution Active!</div>
+                  </div>
+                </div>
+                <span class="pkm-stock-pill is-owned" style="background:#fef08a;border-color:#b45309;color:#78350f;">★ MAX EVO</span>
+              </div>
+            `;
+          }
+
+          const matchingRules = evoRules.filter((r) => r.speciesId === p.speciesId);
+          let activeRule: EvolutionRule | null = matchingRules[0] || null;
+          if (matchingRules.length > 1) {
+            const savedBranch = selectedBranchByUid[p.uid];
+            activeRule =
+              matchingRules.find((r) => (r.branchId || r.evolvedName) === savedBranch) ||
+              matchingRules.find((r) => evaluateEvolution(p, r, s).canEvolve) ||
+              matchingRules[0];
+            selectedBranchByUid[p.uid] = activeRule.branchId || activeRule.evolvedName;
+          }
+
+          const evalRes = evaluateEvolution(p, activeRule, s);
+          const targetName = activeRule ? activeRule.evolvedName : `${p.name} Apex`;
+          const targetType = activeRule ? activeRule.evolvedType : p.type;
+          const targetSpecies = activeRule?.evolvedSpeciesId || p.speciesId;
+          const targetColor = activeRule?.evolvedColor || p.color;
+          const targetMove = activeRule ? movesDb[activeRule.newMoveId]?.name || activeRule.newMoveId : 'Hyper Beam';
+          const bonusHp = activeRule?.bonusHp || 24;
+
+          const reqBadges: string[] = [];
+          if (activeRule?.reqLevel) {
+            reqBadges.push(
+              `<span class="pkm-stock-pill ${evalRes.meetsLevel ? 'is-owned' : ''}">${evalRes.meetsLevel ? '✓' : '·'} Lv.${p.level}/${activeRule.reqLevel}</span>`
+            );
+          } else if (!activeRule) {
+            reqBadges.push(
+              `<span class="pkm-stock-pill ${evalRes.meetsLevel ? 'is-owned' : ''}">${evalRes.meetsLevel ? '✓' : '·'} Lv.${p.level}/14</span>`
+            );
+          }
+          if (activeRule?.reqFriendship) {
+            reqBadges.push(
+              `<span class="pkm-stock-pill ${evalRes.meetsFriend ? 'is-owned' : ''}">${evalRes.meetsFriend ? '✓' : '·'} Bond ${p.friendship}/${activeRule.reqFriendship}</span>`
+            );
+          }
+          if (evalRes.stoneKey) {
+            const sName = STONE_FULL_NAMES[evalRes.stoneKey] || evalRes.stoneKey;
+            reqBadges.push(
+              `<span class="pkm-stock-pill ${evalRes.hasStone ? 'is-owned' : ''}">${evalRes.hasStone ? '✓' : '·'} ${escHtml(sName)} ×${s.bag[evalRes.stoneKey] || 0}</span>`
+            );
+          }
+
+          const branchHtml =
+            matchingRules.length > 1
+              ? `<div class="pkm-branch-pills">
+                  ${matchingRules
+                    .map((r) => {
+                      const bid = r.branchId || r.evolvedName;
+                      const isSel = bid === (activeRule?.branchId || activeRule?.evolvedName);
+                      const branchReady = evaluateEvolution(p, r, s).canEvolve;
+                      return `<button type="button" class="pkm-branch-pill ${isSel ? 'is-active' : ''}" data-evo-uid="${escHtml(p.uid)}" data-evo-branch="${escHtml(bid)}">${branchReady ? '★ ' : ''}${escHtml(r.evolvedName)} (${escHtml(r.evolvedType)})</button>`;
+                    })
+                    .join('')}
+                </div>`
+              : '';
+
+          const btnLabel = !evalRes.canEvolve
+            ? 'LOCKED'
+            : evalRes.meetsNatural
+              ? '▶ EVOLVE (FREE)'
+              : '▶ EVOLVE (-1 STONE)';
+
+          return `
+            <div class="pkm-evo-row ${evalRes.canEvolve ? 'is-ready' : ''}">
+              <div style="display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;">
+                <div class="pkm-fossil-pair">
+                  <div class="pkm-item-icon-box" style="width: 38px; height: 38px; background: #e8f4f0;">
+                    <canvas width="32" height="32" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:32px;height:32px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <span style="font-weight: 900; color: #18806d; font-size: 0.72rem;">→</span>
+                  <div class="pkm-item-icon-box" style="width: 38px; height: 38px; background: #fef9c3;">
+                    <canvas width="32" height="32" data-pkm-species="${escHtml(targetSpecies)}" data-pkm-name="${escHtml(targetName)}" data-pkm-type="${escHtml(targetType)}" data-pkm-color="${escHtml(targetColor)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:32px;height:32px;image-rendering:pixelated;"></canvas>
+                  </div>
+                </div>
+                <div style="min-width: 0; flex: 1;">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">
+                    <span class="pkm-shop-row__name">${escHtml(p.nickname || p.name)} → ${escHtml(targetName)}</span>
+                    <span class="${typeClass(targetType)}">${escHtml(targetType)}</span>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px;">
+                    ${reqBadges.join('')}
+                  </div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;font-weight:800;color:#115e50;margin-top:3px;">
+                    +${bonusHp} PERMANENT MAX HP · LEARNS ${escHtml(targetMove.toUpperCase())}${activeRule?.isIntermediate ? ' · STAGE 1→2' : ''}
+                  </div>
+                  ${branchHtml}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                data-evolve-idx="${idx}"
+                data-evolve-branch="${escHtml(activeRule?.branchId || activeRule?.evolvedName || '')}"
+                ${evalRes.canEvolve && !isEvolving && !isReviving ? '' : 'disabled'}
+                class="pkm-btn pkm-btn--sm ${evalRes.canEvolve ? 'pkm-btn--green' : ''}"
+              >
+                ${btnLabel}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      evoGridEl.scrollTop = prevScroll;
+      paintAllCanvases(evoGridEl);
+
+      evoGridEl.querySelectorAll<HTMLButtonElement>('[data-evo-branch]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const uid = b.getAttribute('data-evo-uid') || '';
+          const branch = b.getAttribute('data-evo-branch') || '';
+          if (uid && branch) {
+            selectedBranchByUid[uid] = branch;
+            sfx.blip();
+            renderEvoTab(gameStore.getState());
+          }
+        });
+      });
+
+      evoGridEl.querySelectorAll<HTMLButtonElement>('[data-evolve-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-evolve-idx'));
+          const branchId = btn.getAttribute('data-evolve-branch') || '';
+          const cur = gameStore.getState();
+          const pk = cur.party[idx];
+          if (!pk) return;
+          const matchingRules = evoRules.filter((r) => r.speciesId === pk.speciesId);
+          const rule =
+            matchingRules.find((r) => (r.branchId || r.evolvedName) === branchId) ||
+            matchingRules[0] ||
+            null;
+          runEvolutionSequence(idx, rule);
+        });
+      });
+    };
+
+    // Render Tab 3: Pokédex Evaluation & Habitat Tracker
+    const renderDexTab = (s: GameState) => {
+      const caughtSet = new Set(s.caught);
+      const caughtCount = s.caught.length;
+      const missingCount = critters.filter((c) => !caughtSet.has(c.id)).length;
+      const evalMeta = dexEvaluationMeta(caughtCount);
+
+      if (dexRankPillEl) dexRankPillEl.textContent = evalMeta.rank;
+      if (dexProgressPillEl) dexProgressPillEl.textContent = `${caughtCount} / 12 SPECIES CAUGHT`;
+      if (dexMeterFillEl) dexMeterFillEl.style.width = `${Math.min(100, Math.round((caughtCount / 12) * 100))}%`;
+      if (dexEvalQuoteEl) dexEvalQuoteEl.textContent = `"${evalMeta.quote}"`;
+      if (diplomaBannerEl) diplomaBannerEl.hidden = caughtCount < 12;
+      if (missingCountPillEl) {
+        missingCountPillEl.textContent = missingCount === 0 ? '★ COMPLETE!' : `${missingCount} MISSING`;
+        missingCountPillEl.classList.toggle('is-owned', missingCount === 0);
+      }
+
+      if (dexGridEl) {
+        if (!selectedCritterId && critters.length > 0) {
+          selectedCritterId = critters.find((c) => !caughtSet.has(c.id))?.id || critters[0].id;
+        }
+        dexGridEl.innerHTML = critters
+          .map((c) => {
+            const isCaught = caughtSet.has(c.id);
+            const isSel = c.id === selectedCritterId;
+            return `
+              <button type="button" data-dex-id="${escHtml(c.id)}" class="pkm-dex-cell ${isCaught ? 'is-caught' : 'is-missing'} ${isSel ? 'is-selected' : ''}">
+                <canvas width="28" height="28" data-pkm-species="${escHtml(c.id)}" data-pkm-name="${escHtml(c.name)}" data-pkm-type="${escHtml(c.type)}" data-pkm-color="${escHtml(c.colors?.[0] || '#38bdf8')}" style="width:28px;height:28px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.64rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    ${escHtml(c.name)}
+                  </div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.54rem;font-weight:800;color:${isCaught ? '#15803d' : '#64748b'};">
+                    ${isCaught ? '✓ CAUGHT' : `? ${escHtml(c.type.toUpperCase())}`}
+                  </div>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+        paintAllCanvases(dexGridEl);
+        dexGridEl.querySelectorAll<HTMLButtonElement>('[data-dex-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedCritterId = btn.getAttribute('data-dex-id');
+            sfx.blip();
+            renderDexTab(gameStore.getState());
+          });
+        });
+      }
+
+      if (habitatTipEl && selectedCritterId) {
+        const c = critters.find((x) => x.id === selectedCritterId);
+        const hint = habitatHints[selectedCritterId];
+        if (c) {
+          const isCaught = caughtSet.has(c.id);
+          habitatTipEl.innerHTML = `
+            <strong>${escHtml(c.name)}</strong> (${escHtml(c.type)} · ${escHtml(c.rarity.toUpperCase())}) —
+            <span style="color:${isCaught ? '#15803d' : '#b45309'};font-weight:800;">${isCaught ? 'REGISTERED ✓' : 'NOT YET CAUGHT'}</span><br/>
+            <strong>Habitat:</strong> ${escHtml(hint?.zone || 'Town Wilds')} · ${escHtml(hint?.tip || c.blurb)}
+          `;
+        }
+      }
+
+      milestones.forEach((m) => {
+        const btn = root.querySelector<HTMLButtonElement>(`[data-milestone-threshold="${m.threshold}"]`);
+        if (!btn) return;
+        const claimed = s.claimedDexMilestones.includes(m.threshold);
+        const ready = s.caught.length >= m.threshold && !claimed;
+        btn.disabled = !ready;
+        btn.className = `pkm-btn pkm-btn--sm lab-claim-milestone-btn ${ready ? 'pkm-btn--green' : ''}`;
+        if (claimed) {
+          btn.textContent = '✓ CLAIMED';
+        } else if (ready) {
+          btn.textContent = '▶ CLAIM!';
+        } else {
+          btn.textContent = `${s.caught.length}/${m.threshold}`;
+        }
+      });
+    };
+
+    // Render Tab 4: Research Quests & Party Type Coverage Analyzer
+    const renderResearchTab = (s: GameState) => {
+      const claimedCount = labQuests.filter((q) => s.claimedLabQuests.includes(q.id)).length;
+      const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'MASTER'];
+      if (researchRankPillEl) {
+        researchRankPillEl.textContent = `RANK ${roman[Math.min(roman.length - 1, claimedCount)]} · ${claimedCount}/${labQuests.length}`;
+      }
+
+      if (questsListEl) {
+        const prevQScroll = questsListEl.scrollTop;
+        questsListEl.innerHTML = labQuests
+          .map((q) => {
+            const claimed = s.claimedLabQuests.includes(q.id);
+            const prog = evaluateQuestProgress(q.id, s);
+            const ready = prog.done && !claimed;
+            return `
+              <div class="pkm-shop-row" style="padding: 6px 8px;">
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style="width: 30px; height: 30px; background: ${claimed ? '#dcfce7' : '#eef7f5'};">
+                    <canvas width="20" height="20" data-item-icon="${escHtml(q.iconKey)}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-shop-row__name" style="font-size: 0.7rem;">${escHtml(q.title)}</span>
+                      <span class="pkm-stock-pill ${prog.done ? 'is-owned' : ''}">${escHtml(prog.progressLabel)}</span>
+                    </div>
+                    <p class="pkm-shop-row__desc" style="font-size: 0.64rem;">${escHtml(q.desc)} · <strong>${escHtml(q.rewardText)}</strong></p>
+                  </div>
+                </div>
+                <button type="button" data-claim-quest="${escHtml(q.id)}" class="pkm-btn pkm-btn--sm ${ready ? 'pkm-btn--green' : ''}" ${ready ? '' : 'disabled'}>
+                  ${claimed ? '✓ DONE' : ready ? '▶ CLAIM' : 'LOCKED'}
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+        questsListEl.scrollTop = prevQScroll;
+        paintAllCanvases(questsListEl);
+
+        questsListEl.querySelectorAll<HTMLButtonElement>('[data-claim-quest]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qid = btn.getAttribute('data-claim-quest') || '';
+            const q = labQuests.find((x) => x.id === qid);
+            if (!q) return;
+            const live = gameStore.getState();
+            const prog = evaluateQuestProgress(q.id, live);
+            if (!prog.done || live.claimedLabQuests.includes(q.id)) {
+              sfx.bump();
+              return;
+            }
+            if (gameStore.claimLabQuest(q.id, q.money || 0, q.bagGrants || [], q.keyItem)) {
+              gameStore.unlockBadge('vision');
+              triggerCanvasFx('quest', 'RESEARCH COMPLETE!', '#34d399');
+              sfx.catchSuccess();
+              say('Prof. Zulfan', `Research Assignment "${q.title}" verified! Reward granted: ${q.rewardText}!`);
+            }
+          });
+        });
+      }
+
+      // Party Type Coverage & Weakness Scanner
+      if (teamAnalyzerEl) {
+        if (s.party.length === 0) {
+          if (coverageScorePillEl) coverageScorePillEl.textContent = '0/14 SE';
+          teamAnalyzerEl.innerHTML = `<div class="pkm-empty">Pick your Starter Partner first so Prof. Zulfan can analyze your Party's Type Coverage &amp; Weaknesses!</div>`;
+        } else {
+          const offensiveCovered = new Set<string>();
+          for (const p of s.party) {
+            for (const mId of p.moves) {
+              const mv = movesDb[mId];
+              if (!mv || mv.power <= 0) continue;
+              for (const defT of allTypes) {
+                if (getTypeMultiplier(mv.type, defT) > 1) offensiveCovered.add(defT);
+              }
+            }
+          }
+          const uncovered = allTypes.filter((t) => !offensiveCovered.has(t));
+
+          const weaknessCounts: Array<{ type: string; hits: number }> = [];
+          for (const atkT of allTypes) {
+            const hits = s.party.filter((p) => getTypeMultiplier(atkT, p.type) > 1).length;
+            if (hits > 0) weaknessCounts.push({ type: atkT, hits });
+          }
+          weaknessCounts.sort((a, b) => b.hits - a.hits);
+
+          if (coverageScorePillEl) {
+            coverageScorePillEl.textContent = `${offensiveCovered.size}/${allTypes.length} SE COVERED`;
+            coverageScorePillEl.classList.toggle('is-owned', offensiveCovered.size >= 9);
+          }
+
+          const topWeak = weaknessCounts[0];
+          const advice =
+            uncovered.length === 0
+              ? 'Perfect 14/14 offensive coverage! Your squad is Colosseum & Hall of Fame ready!'
+              : topWeak && topWeak.hits >= 2
+                ? `Watch out: ${topWeak.hits} teammates are weak to ${topWeak.type}! Consider adding a counter Pokémon or teaching coverage TMs at Poké Center.`
+                : `You lack Super Effective moves vs ${uncovered.slice(0, 3).join(', ')} — try reviving Fossils or unlocking TMs at Poké Mart!`;
+
+          teamAnalyzerEl.innerHTML = `
+            <div>
+              <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;font-weight:800;color:#15803d;margin-bottom:3px;">
+                OFFENSIVE SUPER-EFFECTIVE COVERAGE (${offensiveCovered.size}/${allTypes.length})
+              </div>
+              <div class="pkm-type-chip-wrap">
+                ${
+                  offensiveCovered.size === 0
+                    ? '<span style="font-size:0.65rem;color:#64748b;">No damaging moves scanned.</span>'
+                    : Array.from(offensiveCovered)
+                        .map((t) => `<span class="${typeClass(t)}">${escHtml(t)}</span>`)
+                        .join('')
+                }
+              </div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;font-weight:800;color:#b91c1c;margin-bottom:3px;">
+                PARTY DEFENSIVE WEAKNESSES (FOE TYPES HITTING 1.65×)
+              </div>
+              <div class="pkm-type-chip-wrap">
+                ${
+                  weaknessCounts.length === 0
+                    ? '<span class="pkm-stock-pill is-owned">No shared weaknesses!</span>'
+                    : weaknessCounts
+                        .slice(0, 8)
+                        .map(
+                          (w) =>
+                            `<span class="pkm-stock-pill" style="${w.hits >= 2 ? 'background:#fee2e2;border-color:#dc2626;color:#991b1b;' : ''}">${escHtml(w.type)} ×${w.hits}</span>`
+                        )
+                        .join('')
+                }
+              </div>
+            </div>
+            <div style="font-family:var(--font-sans,sans-serif);font-size:0.69rem;color:#1e293b;padding:5px 7px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:4px;">
+              <strong>Prof. Zulfan's Tip:</strong> ${escHtml(advice)}
+            </div>
+          `;
+        }
+      }
+
+      updateMatchupTester();
+    };
+
+    const renderState = (s: GameState) => {
+      const caughtCount = s.caught.length;
+      const fossilTotal =
+        (s.bag.helix_fossil || 0) + (s.bag.dome_fossil || 0) + (s.bag.old_amber || 0);
+      const hasShinyCharm = s.keyItems.includes('shiny_charm');
+
+      if (dexStatEl) dexStatEl.textContent = `${caughtCount}/12`;
+      if (fossilTotalStatEl) fossilTotalStatEl.textContent = `×${fossilTotal}`;
+      if (shinyRateStatEl) shinyRateStatEl.textContent = hasShinyCharm ? '24% ★' : '12%';
+      if (shinyChipEl) shinyChipEl.classList.toggle('pkm-chip--gold', hasShinyCharm);
+      if (starterBriefcaseBtn) {
+        starterBriefcaseBtn.textContent = s.hasChosenStarter && s.party.length > 0 ? '★ PARTNER' : '▶ STARTER';
+      }
+
+      // Sync 2D Canvas visuals (Starter Pod taken capsule + Shiny Charm crest sparkle)
+      window.dispatchEvent(
+        new CustomEvent('lab:sync-visual', {
+          detail: {
+            starterId: s.starterId,
+            hasShinyCharm,
+            fossilsRevived: s.fossilsRevived || 0,
+          },
+        })
+      );
+
+      // Update Tab 1 Fossil controls
+      if (specimenLogPillEl) {
+        specimenLogPillEl.textContent = `REVIVED ${s.fossilsRevived || 0} · SHINY ${s.shinyFossilsFound || 0} · ODDS ${hasShinyCharm ? '24% ★' : '12%'}`;
+      }
+      if (dailyScanBtn) {
+        const done = isDailyFossilScanned();
+        dailyScanBtn.disabled = done || isReviving;
+        dailyScanBtn.textContent = done ? '✓ SCANNED TODAY' : '▶ DAILY ROCK SCAN (FREE)';
+      }
+      if (excavateBtn) {
+        excavateBtn.disabled = s.pokedollars < EXCAVATION_COST || isReviving || isEvolving;
+      }
+
+      fossilSpecs.forEach((f) => {
+        const qty = s.bag[f.itemKey] || 0;
+        const badge = root.querySelector<HTMLElement>(`[data-fossil-stock="${f.itemKey}"]`);
+        if (badge) {
+          badge.textContent = `BAG ×${qty}`;
+          badge.classList.toggle('is-owned', qty > 0);
+        }
+        const btn = root.querySelector<HTMLButtonElement>(`[data-revive-key="${f.itemKey}"]`);
+        if (btn) btn.disabled = qty <= 0 || isReviving || isEvolving;
+      });
+
+      if (activeTab === 'evo') renderEvoTab(s);
+      if (activeTab === 'dex') renderDexTab(s);
+      if (activeTab === 'research') renderResearchTab(s);
+    };
+
+    paintAllCanvases(root);
+    switchTab('fossil');
+    const unsub = gameStore.subscribe(renderState);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        clearLabTimers();
+        unsub();
+        window.removeEventListener('lab:focus-section', onLabFocusSection);
+        window.dispatchEvent(new CustomEvent('lab:highlight-station', { detail: { propId: null } }));
+      },
+      { once: true }
+    );
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupLab);
+    document.addEventListener('DOMContentLoaded', initPokeLab);
   } else {
-    setupLab();
+    initPokeLab();
   }
-  document.addEventListener('astro:page-load', setupLab);
+  document.addEventListener('astro:page-load', initPokeLab);
 </script>

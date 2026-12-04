@@ -46,8 +46,8 @@ const bardTales = [
             🍺 Golden Griffin Tavern &amp; Quest Board
           </h1>
           <p class="max-w-2xl text-sm leading-relaxed text-[#44403c]">
-            Hangatkan diri di kedai kayu Avalon bersama pemilik bar <strong class="text-[#1e3a8a]">Empoleon</strong>, pelanggan tetap
-            <strong class="text-[#1e40af]">Snorlax</strong>, dan penyair pengembara <strong class="text-[#0369a1]">Samurott</strong>. Nikmati hidangan + dengar satu kisah bardic untuk meraih <strong class="text-[#9a3412]">Crest of Fellowship</strong>!
+            Warm up at Avalon's wooden tavern with barkeep <strong class="text-[#1e3a8a]">Empoleon</strong>, regular patron
+            <strong class="text-[#1e40af]">Snorlax</strong>, and wandering bard <strong class="text-[#0369a1]">Samurott</strong>. Order a feast + listen to one bardic chronicle to earn the <strong class="text-[#9a3412]">Crest of Fellowship</strong>!
           </p>
         </div>
 
@@ -90,7 +90,7 @@ const bardTales = [
             🍺 Empoleon · Innkeeper
           </div>
           <p id="tav-dialogue" class="mt-0.5 text-xs italic leading-relaxed text-[#44403c]">
-            “Pesan satu hidangan hangat dan putar satu Bard’s Tale dari Samurott untuk menambang Crest of Fellowship!”
+            “Order a warm dish and play one Bard’s Tale from Samurott to claim the Crest of Fellowship!”
           </p>
         </div>
       </div>
@@ -138,7 +138,7 @@ const bardTales = [
             🍲 Order Royal Feast (+50% Speed) &amp; Hear Bard's Tale
           </h2>
           <p class="mt-1 text-xs text-[#44403c]">
-            Pesan 1 hidangan di bawah untuk mengaktifkan kecepatan lari +50% selama 25 detik, lalu putar kisah Samurott untuk membuka <strong class="text-[#b45309]">🍺 Crest of Fellowship</strong>!
+            Order 1 dish below to activate a +50% sprint speed boost for 25 seconds, then play Samurott's chronicle to unlock the <strong class="text-[#b45309]">🍺 Crest of Fellowship</strong>!
           </p>
         </div>
         <span id="tav-buff-timer" class="rounded-full border border-[#b45309] bg-[#fef3c7] px-3 py-1 font-mono text-[11px] font-bold text-[#78350f]">
@@ -169,7 +169,7 @@ const bardTales = [
         <div class="min-w-0 flex-1">
           <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0369a1]">🪕 SAMUROTT'S BARDIC TALE</div>
           <p id="tav-tale-text" class="mt-1 text-xs font-semibold leading-relaxed text-[#0c4a6e]">
-            Klik tombol di samping untuk mendengarkan kisah pengembaraan sistem produksi Muhammad Zulfan!
+            Click the button beside this card to hear a tale from Muhammad Zulfan's production engineering quests!
           </p>
         </div>
         <button
@@ -385,7 +385,7 @@ const bardTales = [
 
         const hFeast = document.getElementById('hero-tav-feast');
         if (hFeast) hFeast.textContent = 'SERVED';
-        if (dialogueEl) dialogueEl.textContent = `“${btn.dataset.title} dihidangkan hangat oleh Empoleon — kecepatan lari +50% aktif!”`;
+        if (dialogueEl) dialogueEl.textContent = `“${btn.dataset.title} served piping hot by Empoleon — +50% sprint speed active!”`;
 
         let left = 25;
         const tLabel = document.getElementById('tav-buff-timer');

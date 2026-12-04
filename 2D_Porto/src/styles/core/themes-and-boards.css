@@ -56,11 +56,58 @@
       min-height: 0 !important;
       max-height: 0 !important;
     }
+    .panel__tab {
+      top: auto;
+      bottom: 100%;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      width: 78px;
+      height: 32px;
+      flex-direction: row;
+      gap: 0.4rem;
+      margin-right: 0;
+      margin-bottom: 3px;
+      border-right-width: 3px;
+      border-right-style: solid;
+      border-bottom-width: 0;
+      border-radius: 8px 8px 0 0;
+      box-shadow: 0 -2px 0 var(--color-ink, #1c1726);
+    }
+    .panel:not([data-closed]) .panel__tab-arrow {
+      transform: rotate(-90deg);
+    }
+    .panel[data-closed] .panel__tab-arrow {
+      transform: rotate(90deg);
+    }
   }
   .panel[data-closed] .panel__bar,
-  .panel[data-closed] .panel__body,
   .panel[data-closed] .panel__footer {
     display: none !important;
+  }
+  .panel[data-closed] .panel__body:not(:has(dialog[open], [role="dialog"]:not([hidden]):not(.hidden))) {
+    display: none !important;
+  }
+  .panel[data-closed] .panel__body:has(dialog[open], [role="dialog"]:not([hidden]):not(.hidden)) {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    z-index: 95 !important;
+  }
+  .panel[data-closed] .panel__body:has(dialog[open], [role="dialog"]:not([hidden]):not(.hidden)) > *:not(dialog):not([role="dialog"]):not(:has(dialog[open], [role="dialog"]:not([hidden]):not(.hidden))) {
+    display: none !important;
+  }
+  .panel[data-closed] .panel__body dialog[open],
+  .panel[data-closed] .panel__body [role="dialog"]:not([hidden]):not(.hidden) {
+    visibility: visible !important;
+    pointer-events: auto !important;
   }
 
   .panel__bar {
@@ -459,8 +506,7 @@
 }
 
 
-/* ───────────────────────── Retro Lounge & Shop (Home 1F / 2F) Theme ───────────────────────── */
-html[data-place="home"] .panel,
+/* ───────────────────────── Retro Shop (Privacy/Legacy) & Pokémon Home DS Theme ───────────────────────── */
 html:has(.mcp--shop) .panel {
   --mcp-bg: #1d1414;
   --mcp-card: #2a1b1b;
@@ -476,20 +522,17 @@ html:has(.mcp--shop) .panel {
   scrollbar-color: var(--mcp-line) var(--mcp-bg);
 }
 
-html[data-place="home"] .panel__body,
 html:has(.mcp--shop) .panel__body {
   background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), var(--mcp-bg, #1d1414) !important;
   color: var(--mcp-text, #f6e7c8);
 }
 
-html[data-place="home"] .panel__bar,
 html:has(.mcp--shop) .panel__bar {
   background: #150e0e !important;
   border-bottom: 2px solid var(--mcp-line, #5a3030) !important;
   color: var(--mcp-dim, #c9a98a);
 }
 
-html[data-place="home"] .panel__where,
 html:has(.mcp--shop) .panel__where {
   color: var(--mcp-cyan, #e0a526) !important;
   font-family: var(--font-pixel, monospace);
@@ -497,7 +540,6 @@ html:has(.mcp--shop) .panel__where {
   font-weight: 700;
 }
 
-html[data-place="home"] .panel__floor,
 html:has(.mcp--shop) .panel__floor {
   color: #1d1414 !important;
   background: var(--mcp-cyan, #e0a526) !important;
@@ -507,19 +549,16 @@ html:has(.mcp--shop) .panel__floor {
   padding: 0.15rem 0.45rem;
 }
 
-html[data-place="home"] .panel__footer,
 html:has(.mcp--shop) .panel__footer {
   background: #150e0e !important;
   border-top: 2px solid var(--mcp-line, #5a3030) !important;
   color: var(--mcp-dim, #c9a98a) !important;
 }
 
-html[data-place="home"] .panel__footer a,
 html:has(.mcp--shop) .panel__footer a {
   color: var(--mcp-cyan, #e0a526) !important;
 }
 
-html[data-place="home"] .panel__back,
 html:has(.mcp--shop) .panel__back {
   border-color: var(--mcp-line, #5a3030);
   background: #1d1414;
@@ -527,64 +566,321 @@ html:has(.mcp--shop) .panel__back {
   box-shadow: 2px 2px #0d0808;
 }
 
-html[data-place="home"] .panel__back:hover,
 html:has(.mcp--shop) .panel__back:hover {
   background: var(--mcp-cyan, #e0a526);
   color: #1d1414;
   border-color: var(--mcp-cyan, #e0a526);
 }
 
-/* ───────────────────────── Retro Cyber Arcade Theme ───────────────────────── */
+.town[data-scene="home"] .town-guide {
+  --guide-bg: #78350f;
+  --guide-ink: #fffbeb;
+  --guide-edge: #f59e0b;
+  --guide-accent: #fde68a;
+  --guide-title: #fef08a;
+}
+
+.town[data-scene="home"] .town-guide__toggle {
+  color: #222633;
+  background: #fde68a;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.65), 0 -2px #78350f, 0 2px #78350f, -2px 0 #78350f, 2px 0 #78350f;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="home"] .town-guide__toggle:hover,
+.town[data-scene="home"] .town-guide__toggle:focus-visible,
+.town[data-scene="home"] .town-guide__toggle[aria-expanded="true"] {
+  color: #fef08a;
+  background: #78350f;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.78), 0 -2px #fde68a, 0 2px #fde68a, -2px 0 #fde68a, 2px 0 #fde68a;
+}
+
+.town[data-scene="home"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #fde68a, 0 4px 0 #222633;
+}
+
+.town[data-scene="home"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #b45309;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.town[data-scene="home"] .town-guide__card strong {
+  color: #78350f;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="home"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="home"] .town-guide__close {
+  color: #fde68a;
+}
+
+.town[data-scene="home"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #78350f;
+  box-shadow: inset 0 1px 0 #fef3c7, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="home"] .town-labels .town-label::after {
+  border-top-color: #78350f;
+}
+
+.town[data-scene="home"] .town-labels .town-label:hover {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #b45309;
+}
+
+.town[data-scene="home"] .town-labels .town-label:hover::after {
+  border-top-color: #b45309;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #fcd34d #f5eee0;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__body {
+  background-color: #f5eee0 !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #b45309;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__tab:hover {
+  background: #fef3c7;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__bar,
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__footer {
+  background: #fdf6e9 !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #b45309;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__where {
+  color: #78350f !important;
+  font-weight: 900;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__floor {
+  color: #222633 !important;
+  background: #f5c52b !important;
+  border: 2px solid #222633;
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
+  font-family: var(--font-pixel, monospace);
+  font-weight: 800;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__bar .panel__preset-btn.is-active {
+  background: #b45309;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__footer {
+  box-shadow: inset 0 3px 0 #fde68a;
+}
+
+html[data-place="home"]:not(:has(.mcp--shop)) .panel__footer a {
+  color: #78350f !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Neon Game Corner DS Theme ───────────────────────── */
+.town[data-scene="arcade"] .town-guide {
+  --guide-bg: #2e1065;
+  --guide-ink: #faf5ff;
+  --guide-edge: #facc15;
+  --guide-accent: #c084fc;
+  --guide-title: #fde047;
+}
+
+.town[data-scene="arcade"] .town-guide__toggle {
+  color: #2e1065;
+  background: #fde047;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.65), 0 -2px #1b1530, 0 2px #1b1530, -2px 0 #1b1530, 2px 0 #1b1530;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="arcade"] .town-guide__toggle:hover,
+.town[data-scene="arcade"] .town-guide__toggle:focus-visible,
+.town[data-scene="arcade"] .town-guide__toggle[aria-expanded="true"] {
+  color: #ffffff;
+  background: #6d28d9;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.75), 0 -2px #facc15, 0 2px #facc15, -2px 0 #facc15, 2px 0 #facc15;
+}
+
+.town[data-scene="arcade"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #ddd6fe, 0 4px 0 #222633;
+}
+
+.town[data-scene="arcade"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #6d28d9;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.town[data-scene="arcade"] .town-guide__card strong {
+  color: #5b21b6;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="arcade"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="arcade"] .town-guide__close {
+  color: #6d28d9;
+}
+
+.town[data-scene="arcade"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #222633;
+  box-shadow: inset 0 -2px 0 #ddd6fe, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="arcade"] .town-labels .town-label::after {
+  border-top-color: #222633;
+}
+
+.town[data-scene="arcade"] .town-labels .town-label:hover {
+  background: #ede9fe;
+  color: #4c1d95;
+  border-color: #6d28d9;
+}
+
+.town[data-scene="arcade"] .town-labels .town-label:hover::after {
+  border-top-color: #6d28d9;
+}
+
 html[data-place="arcade"] .panel {
-  --mcp-bg: #0d0a1a;
-  --mcp-card: #161228;
-  --mcp-card-inner: #1e1938;
-  --mcp-line: #372a5a;
-  --mcp-cyan: #22d3ee;
-  --mcp-amber: #f43f5e;
-  --mcp-green: #a855f7;
-  --mcp-text: #f8fafc;
-  --mcp-dim: #94a3b8;
-  color: var(--mcp-text, #f8fafc);
-  background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), var(--mcp-bg, #0d0a1a) !important;
-  border-left-color: var(--mcp-line, #372a5a);
-  scrollbar-color: var(--mcp-line, #372a5a) var(--mcp-bg, #0d0a1a);
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #c4b5fd #ede9f6;
 }
 
 html[data-place="arcade"] .panel__body {
-  background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), var(--mcp-bg, #0d0a1a) !important;
-  color: var(--mcp-text, #f8fafc) !important;
+  background-color: #ece8f5 !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="arcade"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #6d28d9;
+}
+
+html[data-place="arcade"] .panel__tab:hover {
+  background: #ede9fe;
 }
 
 html[data-place="arcade"] .panel__bar,
 html[data-place="arcade"] .panel__footer {
-  background: #080612 !important;
-  border-color: var(--mcp-line, #372a5a) !important;
-  color: var(--mcp-dim, #94a3b8) !important;
+  background: #f5eedb !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #6d28d9;
 }
 
-html[data-place="arcade"] .panel__where,
+html[data-place="arcade"] .panel__where {
+  color: #5b21b6 !important;
+  font-weight: 900;
+}
+
+html[data-place="arcade"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="arcade"] .panel__bar .panel__preset-btn.is-active {
+  background: #6d28d9;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="arcade"] .panel__footer {
+  box-shadow: inset 0 3px 0 #e6dec8;
+}
+
 html[data-place="arcade"] .panel__footer a {
-  color: var(--mcp-cyan, #22d3ee) !important;
-}
-
-html[data-place="arcade"] .panel__back {
-  border-color: var(--mcp-line, #372a5a);
-  background: #161228;
-  color: var(--mcp-text, #f8fafc);
-  box-shadow: 2px 2px #05040a;
-}
-
-html[data-place="arcade"] .panel__back:hover {
-  background: var(--mcp-cyan, #22d3ee);
-  color: #080612;
-  border-color: var(--mcp-cyan, #22d3ee);
-}
-
-html[data-place="arcade"] .panel__tab {
-  background: #1e1938;
-  color: var(--mcp-cyan, #22d3ee);
-  border-color: var(--mcp-line, #372a5a);
+  color: #5b21b6 !important;
+  font-weight: 700;
 }
 
 /* ───────────────────────── Dark Castle & Obsidian Sanctums Theme ───────────────────────── */
@@ -1086,14 +1382,14 @@ ul.clean, ol.clean {
 }
 
 .town[data-scene^="home"] .town-labels .town-label {
-  font-family: var(--font-pixel, monospace);
-  font-size: 0.65rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
   font-weight: 700;
   color: #1d1414;
   background: #fdf8ec;
   border: 2px solid #1d1414;
   box-shadow: 0 2px 0 #1d1414;
-  padding: 3px 6px;
+  padding: 3px 7px;
 }
 
 .town[data-scene^="home"] .town-labels .town-label:hover {
@@ -1102,19 +1398,19 @@ ul.clean, ol.clean {
   border-color: #ffd6ea;
 }
 
-/* ───────────────────────── Dev Center Guide Theme & Positioning ───────────────────────── */
+/* ───────────────────────── Cascade Dojo Guide Theme & Labels ───────────────────────── */
 .town[data-scene="dev"] .town-guide {
-  --guide-bg: #070a14;
-  --guide-ink: #f4f7ff;
-  --guide-edge: #26325c;
-  --guide-accent: #3ee6ff;
-  --guide-title: #ffc857;
+  --guide-bg: #1e3a8a;
+  --guide-ink: #f8fafc;
+  --guide-edge: #facc15;
+  --guide-accent: #38bdf8;
+  --guide-title: #fde047;
 }
 
 .town[data-scene="dev"] .town-guide__toggle {
-  color: #070a14;
-  background: #3ee6ff;
-  box-shadow: 0 0 14px rgba(62, 230, 255, 0.8), 0 -2px #26325c, 0 2px #26325c, -2px 0 #26325c, 2px 0 #26325c;
+  color: #1e293b;
+  background: #facc15;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.55), 0 -2px #1e3a8a, 0 2px #1e3a8a, -2px 0 #1e3a8a, 2px 0 #1e3a8a;
   position: absolute;
   top: 14px;
   right: 14px;
@@ -1123,9 +1419,9 @@ ul.clean, ol.clean {
 .town[data-scene="dev"] .town-guide__toggle:hover,
 .town[data-scene="dev"] .town-guide__toggle:focus-visible,
 .town[data-scene="dev"] .town-guide__toggle[aria-expanded="true"] {
-  color: #3ee6ff;
-  background: #070a14;
-  box-shadow: 0 0 16px rgba(62, 230, 255, 0.9), 0 -2px #3ee6ff, 0 2px #3ee6ff, -2px 0 #3ee6ff, 2px 0 #3ee6ff;
+  color: #ffffff;
+  background: #2f7ac7;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75), 0 -2px #facc15, 0 2px #facc15, -2px 0 #facc15, 2px 0 #facc15;
 }
 
 .town[data-scene="dev"] .town-guide__card {
@@ -1135,70 +1431,78 @@ ul.clean, ol.clean {
   transform: translateY(-50%);
   width: min(280px, calc(100% - 40px));
   max-height: min(340px, 60vh);
-  background: #070a14;
-  color: #f4f7ff;
-  border: 3px solid #26325c;
-  border-radius: 12px;
-  box-shadow: 0 0 24px rgba(62, 230, 255, 0.25), 0 12px 32px rgba(7, 10, 20, 0.9);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #bfdbfe, 0 4px 0 #222633;
 }
 
 .town[data-scene="dev"] .town-guide__card:before {
   content: "";
   position: absolute;
-  inset: 4px;
-  border: 2px solid #3ee6ff;
-  border-radius: 8px;
+  inset: 5px;
+  border: 2px solid #2f7ac7;
+  border-radius: 3px;
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.72;
 }
 
 .town[data-scene="dev"] .town-guide__card strong {
-  color: #ffc857;
+  color: #1c4e85;
   font-family: var(--font-pixel, monospace);
-  letter-spacing: 0.08em;
-  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
 }
 
 .town[data-scene="dev"] .town-guide__card p {
-  color: #f4f7ff;
-  font-size: 0.7rem;
+  color: #222633;
+  font-size: 0.72rem;
   line-height: 1.5;
 }
 
 .town[data-scene="dev"] .town-guide__close {
-  color: #3ee6ff;
+  color: #facc15;
 }
 
 .town[data-scene="dev"] .town-labels .town-label {
-  font-family: var(--font-pixel, monospace);
-  font-size: 0.65rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
   font-weight: 700;
-  color: #070a14;
-  background: #f4f7ff;
-  border: 2px solid #070a14;
-  box-shadow: 0 2px 0 #070a14;
-  padding: 3px 6px;
+  color: #1a2236;
+  background: #f7f3e8;
+  border: 2px solid #8f5128;
+  box-shadow: inset 0 1px 0 #fef9c3, 0 2px 0 #4a2511;
+  padding: 3px 7px;
+}
+
+.town[data-scene="dev"] .town-labels .town-label::after {
+  border-top-color: #8f5128;
 }
 
 .town[data-scene="dev"] .town-labels .town-label:hover {
-  background: #3ee6ff;
-  color: #070a14;
-  border-color: #3ee6ff;
+  background: #fef08a;
+  color: #1a2236;
+  border-color: #eab308;
 }
 
-/* ───────────────────────── Lab Room 2D Interior HUD ───────────────────────── */
+.town[data-scene="dev"] .town-labels .town-label:hover::after {
+  border-top-color: #eab308;
+}
+
+/* ───────────────────────── Lab Conservatory 2D Interior HUD ───────────────────────── */
 .town[data-scene="lab"] .town-guide {
-  --guide-bg: #091714;
-  --guide-ink: #e1efe9;
-  --guide-edge: #1c3d35;
-  --guide-accent: #38c98a;
-  --guide-title: #38c98a;
+  --guide-bg: #0d2b26;
+  --guide-ink: #f6f2e6;
+  --guide-edge: #18806d;
+  --guide-accent: #99f6e4;
+  --guide-title: #99f6e4;
 }
 
 .town[data-scene="lab"] .town-guide__toggle {
-  color: #091714;
-  background: #38c98a;
-  box-shadow: 0 0 14px rgba(56, 201, 138, 0.8), 0 -2px #1c3d35, 0 2px #1c3d35, -2px 0 #1c3d35, 2px 0 #1c3d35;
+  color: #0d2b26;
+  background: #29a890;
+  box-shadow: 0 0 12px rgba(41, 168, 144, 0.7), 0 -2px #0d2b26, 0 2px #0d2b26, -2px 0 #0d2b26, 2px 0 #0d2b26;
   position: absolute;
   top: 14px;
   right: 14px;
@@ -1207,9 +1511,9 @@ ul.clean, ol.clean {
 .town[data-scene="lab"] .town-guide__toggle:hover,
 .town[data-scene="lab"] .town-guide__toggle:focus-visible,
 .town[data-scene="lab"] .town-guide__toggle[aria-expanded="true"] {
-  color: #38c98a;
-  background: #091714;
-  box-shadow: 0 0 16px rgba(56, 201, 138, 0.9), 0 -2px #38c98a, 0 2px #38c98a, -2px 0 #38c98a, 2px 0 #38c98a;
+  color: #99f6e4;
+  background: #0d2b26;
+  box-shadow: 0 0 14px rgba(153, 246, 228, 0.75), 0 -2px #29a890, 0 2px #29a890, -2px 0 #29a890, 2px 0 #29a890;
 }
 
 .town[data-scene="lab"] .town-guide__card {
@@ -1219,55 +1523,1454 @@ ul.clean, ol.clean {
   transform: translateY(-50%);
   width: min(280px, calc(100% - 40px));
   max-height: min(340px, 60vh);
-  background: #091714;
-  color: #e1efe9;
-  border: 3px solid #1c3d35;
-  border-radius: 12px;
-  box-shadow: 0 0 24px rgba(56, 201, 138, 0.25), 0 12px 32px rgba(9, 23, 20, 0.9);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #b7e3da, 0 4px 0 #222633;
 }
 
 .town[data-scene="lab"] .town-guide__card:before {
   content: "";
   position: absolute;
-  inset: 4px;
-  border: 2px solid #38c98a;
-  border-radius: 8px;
+  inset: 5px;
+  border: 2px solid #18806d;
+  border-radius: 3px;
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.72;
 }
 
 .town[data-scene="lab"] .town-guide__card strong {
-  color: #38c98a;
+  color: #115e50;
   font-family: var(--font-pixel, monospace);
-  letter-spacing: 0.08em;
-  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
 }
 
 .town[data-scene="lab"] .town-guide__card p {
-  color: #e1efe9;
-  font-size: 0.7rem;
+  color: #222633;
+  font-size: 0.72rem;
   line-height: 1.5;
 }
 
 .town[data-scene="lab"] .town-guide__close {
-  color: #38c98a;
+  color: #18806d;
 }
 
 .town[data-scene="lab"] .town-labels .town-label {
-  font-family: var(--font-pixel, monospace);
-  font-size: 0.65rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
   font-weight: 700;
-  color: #10201b;
-  background: #ffffff;
-  border: 2px solid #10201b;
-  box-shadow: 0 2px 0 #10201b;
-  padding: 3px 6px;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #222633;
+  box-shadow: inset 0 -2px 0 #c9ebe3, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="lab"] .town-labels .town-label::after {
+  border-top-color: #222633;
 }
 
 .town[data-scene="lab"] .town-labels .town-label:hover {
-  background: #38c98a;
-  color: #091714;
-  border-color: #38c98a;
+  background: #d9f5ee;
+  color: #115e50;
+  border-color: #18806d;
+}
+
+.town[data-scene="lab"] .town-labels .town-label:hover::after {
+  border-top-color: #18806d;
+}
+
+html[data-place="lab"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #8ccfc2 #e4f0ed;
+}
+
+html[data-place="lab"] .panel__body {
+  background-color: #e4f0ed !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="lab"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #18806d;
+}
+
+html[data-place="lab"] .panel__tab:hover {
+  background: #d9f5ee;
+}
+
+html[data-place="lab"] .panel__bar,
+html[data-place="lab"] .panel__footer {
+  background: #edf6f3 !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #18806d;
+}
+
+html[data-place="lab"] .panel__where {
+  color: #115e50 !important;
+  font-weight: 900;
+}
+
+html[data-place="lab"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="lab"] .panel__bar .panel__preset-btn.is-active {
+  background: #18806d;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="lab"] .panel__footer {
+  box-shadow: inset 0 3px 0 #cde5de;
+}
+
+html[data-place="lab"] .panel__footer a {
+  color: #115e50 !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Silph Spire & Radio Tower HUD ───────────────────────── */
+.town[data-scene="tower"] .town-guide {
+  --guide-bg: #1e3a8a;
+  --guide-ink: #f8fafc;
+  --guide-edge: #38bdf8;
+  --guide-accent: #7dd3fc;
+  --guide-title: #bae6fd;
+}
+
+.town[data-scene="tower"] .town-guide__toggle {
+  color: #0f172a;
+  background: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7), 0 -2px #1e3a8a, 0 2px #1e3a8a, -2px 0 #1e3a8a, 2px 0 #1e3a8a;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="tower"] .town-guide__toggle:hover,
+.town[data-scene="tower"] .town-guide__toggle:focus-visible,
+.town[data-scene="tower"] .town-guide__toggle[aria-expanded="true"] {
+  color: #bae6fd;
+  background: #1e3a8a;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.8), 0 -2px #38bdf8, 0 2px #38bdf8, -2px 0 #38bdf8, 2px 0 #38bdf8;
+}
+
+.town[data-scene="tower"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #bae6fd, 0 4px 0 #222633;
+}
+
+.town[data-scene="tower"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #2563eb;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.town[data-scene="tower"] .town-guide__card strong {
+  color: #1e3a8a;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="tower"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="tower"] .town-guide__close {
+  color: #38bdf8;
+}
+
+.town[data-scene="tower"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #1d4ed8;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="tower"] .town-labels .town-label::after {
+  border-top-color: #1d4ed8;
+}
+
+.town[data-scene="tower"] .town-labels .town-label:hover {
+  background: #dbeafe;
+  color: #1e3a8a;
+  border-color: #2563eb;
+}
+
+.town[data-scene="tower"] .town-labels .town-label:hover::after {
+  border-top-color: #2563eb;
+}
+
+html[data-place="tower"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #93c5fd #e6effa;
+}
+
+html[data-place="tower"] .panel__body {
+  background-color: #e6effa !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="tower"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #1d4ed8;
+}
+
+html[data-place="tower"] .panel__tab:hover {
+  background: #dbeafe;
+}
+
+html[data-place="tower"] .panel__bar,
+html[data-place="tower"] .panel__footer {
+  background: #eff6ff !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #1d4ed8;
+}
+
+html[data-place="tower"] .panel__where {
+  color: #1e3a8a !important;
+  font-weight: 900;
+}
+
+html[data-place="tower"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="tower"] .panel__bar .panel__preset-btn.is-active {
+  background: #1d4ed8;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="tower"] .panel__footer {
+  box-shadow: inset 0 3px 0 #bae6fd;
+}
+
+html[data-place="tower"] .panel__footer a {
+  color: #1e3a8a !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Poké Center Reception HQ HUD ───────────────────────── */
+.town[data-scene="reception"] .town-guide {
+  --guide-bg: #1b1f2b;
+  --guide-ink: #f8fafc;
+  --guide-edge: #ef233c;
+  --guide-accent: #7dd3fc;
+  --guide-title: #ffd6da;
+}
+
+.town[data-scene="reception"] .town-guide__toggle {
+  color: #f8fafc;
+  background: #d92332;
+  box-shadow: 0 0 12px rgba(239, 35, 60, 0.7), 0 -2px #1b1f2b, 0 2px #1b1f2b, -2px 0 #1b1f2b, 2px 0 #1b1f2b;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="reception"] .town-guide__toggle:hover,
+.town[data-scene="reception"] .town-guide__toggle:focus-visible,
+.town[data-scene="reception"] .town-guide__toggle[aria-expanded="true"] {
+  color: #ffd6da;
+  background: #1b1f2b;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.7), 0 -2px #ef233c, 0 2px #ef233c, -2px 0 #ef233c, 2px 0 #ef233c;
+}
+
+.town[data-scene="reception"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #f8c5c8, 0 4px 0 #222633;
+}
+
+.town[data-scene="reception"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #dc3a3e;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.town[data-scene="reception"] .town-guide__card strong {
+  color: #b91c1c;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="reception"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="reception"] .town-guide__close {
+  color: #dc3a3e;
+}
+
+.town[data-scene="reception"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #222633;
+  box-shadow: inset 0 -2px 0 #e6dec8, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="reception"] .town-labels .town-label::after {
+  border-top-color: #222633;
+}
+
+.town[data-scene="reception"] .town-labels .town-label:hover {
+  background: #fde8e9;
+  color: #9e1f28;
+  border-color: #dc3a3e;
+}
+
+.town[data-scene="reception"] .town-labels .town-label:hover::after {
+  border-top-color: #dc3a3e;
+}
+
+html[data-place="reception"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #c5bcae #e9eef3;
+}
+
+html[data-place="reception"] .panel__body {
+  background-color: #e6edf3 !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="reception"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #dc3a3e;
+}
+
+html[data-place="reception"] .panel__tab:hover {
+  background: #fde8e9;
+}
+
+html[data-place="reception"] .panel__bar,
+html[data-place="reception"] .panel__footer {
+  background: #f5eedb !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #dc3a3e;
+}
+
+html[data-place="reception"] .panel__where {
+  color: #9e1f28 !important;
+  font-weight: 900;
+}
+
+html[data-place="reception"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="reception"] .panel__bar .panel__preset-btn.is-active {
+  background: #dc3a3e;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="reception"] .panel__footer {
+  box-shadow: inset 0 3px 0 #e6dec8;
+}
+
+html[data-place="reception"] .panel__footer a {
+  color: #9e1f28 !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Poké Mart Cerulean Retail HQ HUD ───────────────────────── */
+.town[data-scene="mart"] .town-guide {
+  --guide-bg: #0f1d45;
+  --guide-ink: #f8fafc;
+  --guide-edge: #2563eb;
+  --guide-accent: #38bdf8;
+  --guide-title: #fef08a;
+}
+
+.town[data-scene="mart"] .town-guide__toggle {
+  color: #f8fafc;
+  background: #2563eb;
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.7), 0 -2px #0f1d45, 0 2px #0f1d45, -2px 0 #0f1d45, 2px 0 #0f1d45;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="mart"] .town-guide__toggle:hover,
+.town[data-scene="mart"] .town-guide__toggle:focus-visible,
+.town[data-scene="mart"] .town-guide__toggle[aria-expanded="true"] {
+  color: #fef08a;
+  background: #0f1d45;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75), 0 -2px #2563eb, 0 2px #2563eb, -2px 0 #2563eb, 2px 0 #2563eb;
+}
+
+.town[data-scene="mart"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #bfdbfe, 0 4px 0 #222633;
+}
+
+.town[data-scene="mart"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #2f7ac7;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.town[data-scene="mart"] .town-guide__card strong {
+  color: #1c4e85;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="mart"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="mart"] .town-guide__close {
+  color: #2f7ac7;
+}
+
+.town[data-scene="mart"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #222633;
+  box-shadow: inset 0 -2px 0 #dbeafe, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="mart"] .town-labels .town-label::after {
+  border-top-color: #222633;
+}
+
+.town[data-scene="mart"] .town-labels .town-label:hover {
+  background: #dbeafe;
+  color: #1c4e85;
+  border-color: #2f7ac7;
+}
+
+.town[data-scene="mart"] .town-labels .town-label:hover::after {
+  border-top-color: #2f7ac7;
+}
+
+html[data-place="mart"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #93c5fd #e4eef7;
+}
+
+html[data-place="mart"] .panel__body {
+  background-color: #e4eef7 !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="mart"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #2f7ac7;
+}
+
+html[data-place="mart"] .panel__tab:hover {
+  background: #dbeafe;
+}
+
+html[data-place="mart"] .panel__bar,
+html[data-place="mart"] .panel__footer {
+  background: #edf4fb !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #2f7ac7;
+}
+
+html[data-place="mart"] .panel__where {
+  color: #1c4e85 !important;
+  font-weight: 900;
+}
+
+html[data-place="mart"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="mart"] .panel__bar .panel__preset-btn.is-active {
+  background: #2f7ac7;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="mart"] .panel__footer {
+  box-shadow: inset 0 3px 0 #d5e5f5;
+}
+
+html[data-place="mart"] .panel__footer a {
+  color: #1c4e85 !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Poké-Café & Roastery Bar HUD ───────────────────────── */
+.town[data-scene="cafe"] .town-guide {
+  --guide-bg: #291407;
+  --guide-ink: #fffbeb;
+  --guide-edge: #c2410c;
+  --guide-accent: #f59e0b;
+  --guide-title: #fde68a;
+}
+
+.town[data-scene="cafe"] .town-guide__toggle {
+  color: #291407;
+  background: #f59e0b;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.65), 0 -2px #291407, 0 2px #291407, -2px 0 #291407, 2px 0 #291407;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="cafe"] .town-guide__toggle:hover,
+.town[data-scene="cafe"] .town-guide__toggle:focus-visible,
+.town[data-scene="cafe"] .town-guide__toggle[aria-expanded="true"] {
+  color: #fef3c7;
+  background: #291407;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.75), 0 -2px #c2410c, 0 2px #c2410c, -2px 0 #c2410c, 2px 0 #c2410c;
+}
+
+.town[data-scene="cafe"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #fed7aa, 0 4px 0 #222633;
+}
+
+.town[data-scene="cafe"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #c2591a;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.town[data-scene="cafe"] .town-guide__card strong {
+  color: #9a3412;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="cafe"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="cafe"] .town-guide__close {
+  color: #c2591a;
+}
+
+.town[data-scene="cafe"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #222633;
+  box-shadow: inset 0 -2px 0 #fde68a, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="cafe"] .town-labels .town-label::after {
+  border-top-color: #222633;
+}
+
+.town[data-scene="cafe"] .town-labels .town-label:hover {
+  background: #fef3c7;
+  color: #9a3412;
+  border-color: #c2591a;
+}
+
+.town[data-scene="cafe"] .town-labels .town-label:hover::after {
+  border-top-color: #c2591a;
+}
+
+html[data-place="cafe"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #fdba74 #f3ece1;
+}
+
+html[data-place="cafe"] .panel__body {
+  background-color: #f3ece1 !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="cafe"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #c2591a;
+}
+
+html[data-place="cafe"] .panel__tab:hover {
+  background: #fef3c7;
+}
+
+html[data-place="cafe"] .panel__bar,
+html[data-place="cafe"] .panel__footer {
+  background: #faf0e2 !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #c2591a;
+}
+
+html[data-place="cafe"] .panel__where {
+  color: #9a3412 !important;
+  font-weight: 900;
+}
+
+html[data-place="cafe"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="cafe"] .panel__bar .panel__preset-btn.is-active {
+  background: #c2591a;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="cafe"] .panel__footer {
+  box-shadow: inset 0 3px 0 #ebd9c3;
+}
+
+html[data-place="cafe"] .panel__footer a {
+  color: #9a3412 !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Botanical Berry Garden Conservatory HUD ───────────────────────── */
+.town[data-scene="garden"] .town-guide {
+  --guide-bg: #14532d;
+  --guide-ink: #fefce8;
+  --guide-edge: #65a30d;
+  --guide-accent: #f472b6;
+  --guide-title: #fde047;
+}
+
+.town[data-scene="garden"] .town-guide__toggle {
+  color: #14532d;
+  background: #fde047;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.65), 0 -2px #1a2e05, 0 2px #1a2e05, -2px 0 #1a2e05, 2px 0 #1a2e05;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="garden"] .town-guide__toggle:hover,
+.town[data-scene="garden"] .town-guide__toggle:focus-visible,
+.town[data-scene="garden"] .town-guide__toggle[aria-expanded="true"] {
+  color: #fefce8;
+  background: #14532d;
+  box-shadow: 0 0 14px rgba(244, 114, 182, 0.75), 0 -2px #65a30d, 0 2px #65a30d, -2px 0 #65a30d, 2px 0 #65a30d;
+}
+
+.town[data-scene="garden"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #bbf7d0, 0 4px 0 #222633;
+}
+
+.town[data-scene="garden"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #38a156;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.town[data-scene="garden"] .town-guide__card strong {
+  color: #166534;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="garden"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="garden"] .town-guide__close {
+  color: #db2777;
+}
+
+.town[data-scene="garden"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #222633;
+  box-shadow: inset 0 -2px 0 #dcfce7, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="garden"] .town-labels .town-label::after {
+  border-top-color: #222633;
+}
+
+.town[data-scene="garden"] .town-labels .town-label:hover {
+  background: #fce7f3;
+  color: #9d174d;
+  border-color: #db2777;
+}
+
+.town[data-scene="garden"] .town-labels .town-label:hover::after {
+  border-top-color: #db2777;
+}
+
+html[data-place="garden"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #86efac #e6f2e4;
+}
+
+html[data-place="garden"] .panel__body {
+  background-color: #e6f2e4 !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="garden"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #38a156;
+}
+
+html[data-place="garden"] .panel__tab:hover {
+  background: #dcfce7;
+}
+
+html[data-place="garden"] .panel__bar,
+html[data-place="garden"] .panel__footer {
+  background: #eef7eb !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #38a156;
+}
+
+html[data-place="garden"] .panel__where {
+  color: #166534 !important;
+  font-weight: 900;
+}
+
+html[data-place="garden"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="garden"] .panel__bar .panel__preset-btn.is-active {
+  background: #38a156;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="garden"] .panel__footer {
+  box-shadow: inset 0 3px 0 #d1ebd0;
+}
+
+html[data-place="garden"] .panel__footer a {
+  color: #166534 !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Grand Contest Dome & Stage HUD ───────────────────────── */
+.town[data-scene="contest"] .town-guide {
+  --guide-bg: #500724;
+  --guide-ink: #fff5f7;
+  --guide-edge: #eab308;
+  --guide-accent: #f43f5e;
+  --guide-title: #fde047;
+}
+
+.town[data-scene="contest"] .town-guide__toggle {
+  color: #500724;
+  background: #fde047;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.7), 0 -2px #3b0724, 0 2px #3b0724, -2px 0 #3b0724, 2px 0 #3b0724;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="contest"] .town-guide__toggle:hover,
+.town[data-scene="contest"] .town-guide__toggle:focus-visible,
+.town[data-scene="contest"] .town-guide__toggle[aria-expanded="true"] {
+  color: #fff5f7;
+  background: #881337;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.75), 0 -2px #eab308, 0 2px #eab308, -2px 0 #eab308, 2px 0 #eab308;
+}
+
+.town[data-scene="contest"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #fbcfe8, 0 4px 0 #222633;
+}
+
+.town[data-scene="contest"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #d9387a;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.town[data-scene="contest"] .town-guide__card strong {
+  color: #9d174d;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="contest"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="contest"] .town-guide__close {
+  color: #d9387a;
+}
+
+.town[data-scene="contest"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #222633;
+  box-shadow: inset 0 -2px 0 #fce7f3, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="contest"] .town-labels .town-label::after {
+  border-top-color: #222633;
+}
+
+.town[data-scene="contest"] .town-labels .town-label:hover {
+  background: #fce7f3;
+  color: #9d174d;
+  border-color: #d9387a;
+}
+
+.town[data-scene="contest"] .town-labels .town-label:hover::after {
+  border-top-color: #d9387a;
+}
+
+html[data-place="contest"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #f472b6 #f6e8ef;
+}
+
+html[data-place="contest"] .panel__body {
+  background-color: #f6e8ef !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="contest"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #d9387a;
+}
+
+html[data-place="contest"] .panel__tab:hover {
+  background: #fce7f3;
+}
+
+html[data-place="contest"] .panel__bar,
+html[data-place="contest"] .panel__footer {
+  background: #fdf0f5 !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #d9387a;
+}
+
+html[data-place="contest"] .panel__where {
+  color: #9d174d !important;
+  font-weight: 900;
+}
+
+html[data-place="contest"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="contest"] .panel__bar .panel__preset-btn.is-active {
+  background: #d9387a;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="contest"] .panel__footer {
+  box-shadow: inset 0 3px 0 #f5d0e1;
+}
+
+html[data-place="contest"] .panel__footer a {
+  color: #9d174d !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Gladiator Colosseum 2D Interior HUD ───────────────────────── */
+.town[data-scene="arena"] .town-guide {
+  --guide-bg: #7f1d1d;
+  --guide-ink: #fffbeb;
+  --guide-edge: #f59e0b;
+  --guide-accent: #fde68a;
+  --guide-title: #fef08a;
+}
+
+.town[data-scene="arena"] .town-guide__toggle {
+  color: #222633;
+  background: #f59e0b;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.65), 0 -2px #7f1d1d, 0 2px #7f1d1d, -2px 0 #7f1d1d, 2px 0 #7f1d1d;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="arena"] .town-guide__toggle:hover,
+.town[data-scene="arena"] .town-guide__toggle:focus-visible,
+.town[data-scene="arena"] .town-guide__toggle[aria-expanded="true"] {
+  color: #fef08a;
+  background: #7f1d1d;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.78), 0 -2px #f59e0b, 0 2px #f59e0b, -2px 0 #f59e0b, 2px 0 #f59e0b;
+}
+
+.town[data-scene="arena"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #fecaca, 0 4px 0 #222633;
+}
+
+.town[data-scene="arena"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #b91c1c;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.town[data-scene="arena"] .town-guide__card strong {
+  color: #7f1d1d;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="arena"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="arena"] .town-guide__close {
+  color: #fef08a;
+}
+
+.town[data-scene="arena"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #7f1d1d;
+  box-shadow: inset 0 1px 0 #fef9c3, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="arena"] .town-labels .town-label::after {
+  border-top-color: #7f1d1d;
+}
+
+.town[data-scene="arena"] .town-labels .town-label:hover {
+  background: #fef3c7;
+  color: #7f1d1d;
+  border-color: #b45309;
+}
+
+.town[data-scene="arena"] .town-labels .town-label:hover::after {
+  border-top-color: #b45309;
+}
+
+html[data-place="arena"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #fca5a5 #f6eaeb;
+}
+
+html[data-place="arena"] .panel__body {
+  background-color: #f6eaeb !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="arena"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #b91c1c;
+}
+
+html[data-place="arena"] .panel__tab:hover {
+  background: #fee2e2;
+}
+
+html[data-place="arena"] .panel__bar,
+html[data-place="arena"] .panel__footer {
+  background: #fdf2f2 !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #b91c1c;
+}
+
+html[data-place="arena"] .panel__where {
+  color: #7f1d1d !important;
+  font-weight: 900;
+}
+
+html[data-place="arena"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="arena"] .panel__bar .panel__preset-btn.is-active {
+  background: #b91c1c;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="arena"] .panel__footer {
+  box-shadow: inset 0 3px 0 #fecaca;
+}
+
+html[data-place="arena"] .panel__footer a {
+  color: #7f1d1d !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Neighbour's Day Care Cottage HUD ───────────────────────── */
+.town[data-scene="neighbour"] .town-guide {
+  --guide-bg: #1f6b36;
+  --guide-ink: #f8fafc;
+  --guide-edge: #38a156;
+  --guide-accent: #bbf7d0;
+  --guide-title: #fef08a;
+}
+
+.town[data-scene="neighbour"] .town-guide__toggle {
+  color: #14532d;
+  background: #86efac;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.65), 0 -2px #14532d, 0 2px #14532d, -2px 0 #14532d, 2px 0 #14532d;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.town[data-scene="neighbour"] .town-guide__toggle:hover,
+.town[data-scene="neighbour"] .town-guide__toggle:focus-visible,
+.town[data-scene="neighbour"] .town-guide__toggle[aria-expanded="true"] {
+  color: #f0fdf4;
+  background: #1f6b36;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.78), 0 -2px #86efac, 0 2px #86efac, -2px 0 #86efac, 2px 0 #86efac;
+}
+
+.town[data-scene="neighbour"] .town-guide__card {
+  position: absolute;
+  left: 20px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: min(280px, calc(100% - 40px));
+  max-height: min(340px, 60vh);
+  background: #fbf8ee;
+  color: #222633;
+  border: 3px solid #222633;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #bbf7d0, 0 4px 0 #222633;
+}
+
+.town[data-scene="neighbour"] .town-guide__card:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #38a156;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.town[data-scene="neighbour"] .town-guide__card strong {
+  color: #1f6b36;
+  font-family: var(--font-pixel, monospace);
+  letter-spacing: 0.06em;
+  font-size: 0.76rem;
+}
+
+.town[data-scene="neighbour"] .town-guide__card p {
+  color: #222633;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.town[data-scene="neighbour"] .town-guide__close {
+  color: #86efac;
+}
+
+.town[data-scene="neighbour"] .town-labels .town-label {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #222633;
+  background: #fbf8ee;
+  border: 2px solid #1f6b36;
+  box-shadow: inset 0 1px 0 #dcfce7, 0 2px 0 #222633;
+  padding: 3px 7px;
+}
+
+.town[data-scene="neighbour"] .town-labels .town-label::after {
+  border-top-color: #1f6b36;
+}
+
+.town[data-scene="neighbour"] .town-labels .town-label:hover {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #16a34a;
+}
+
+.town[data-scene="neighbour"] .town-labels .town-label:hover::after {
+  border-top-color: #16a34a;
+}
+
+html[data-place="neighbour"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #86efac #e8f4eb;
+}
+
+html[data-place="neighbour"] .panel__body {
+  background-color: #e8f4eb !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="neighbour"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #38a156;
+}
+
+html[data-place="neighbour"] .panel__tab:hover {
+  background: #dcfce7;
+}
+
+html[data-place="neighbour"] .panel__bar,
+html[data-place="neighbour"] .panel__footer {
+  background: #f0f9f2 !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #38a156;
+}
+
+html[data-place="neighbour"] .panel__where {
+  color: #1f6b36 !important;
+  font-weight: 900;
+}
+
+html[data-place="neighbour"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="neighbour"] .panel__bar .panel__preset-btn.is-active {
+  background: #38a156;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="neighbour"] .panel__footer {
+  box-shadow: inset 0 3px 0 #bbf7d0;
+}
+
+html[data-place="neighbour"] .panel__footer a {
+  color: #1f6b36 !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── PokéNav AI Oracle (/twin) HUD ───────────────────────── */
+html[data-place="twin"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #5eead4 #e4f3ef;
+}
+
+html[data-place="twin"] .panel__body {
+  background-color: #e4f3ef !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="twin"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #2e7f8e;
+}
+
+html[data-place="twin"] .panel__tab:hover {
+  background: #d4efe9;
+}
+
+html[data-place="twin"] .panel__bar,
+html[data-place="twin"] .panel__footer {
+  background: #edf7f4 !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #2e7f8e;
+}
+
+html[data-place="twin"] .panel__where {
+  color: #1d5561 !important;
+  font-weight: 900;
+}
+
+html[data-place="twin"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="twin"] .panel__bar .panel__preset-btn.is-active {
+  background: #2e7f8e;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="twin"] .panel__footer {
+  box-shadow: inset 0 3px 0 #b7e3da;
+}
+
+html[data-place="twin"] .panel__footer a {
+  color: #1d5561 !important;
+  font-weight: 700;
+}
+
+/* ───────────────────────── Zulfan's Town Pokétch DS (/) HUD ───────────────────────── */
+html[data-place="town"] .panel {
+  border-left: 3px solid #222633 !important;
+  scrollbar-color: #dc3a3e #efe8d8;
+}
+
+html[data-place="town"] .panel__body {
+  background-color: #efe8d8 !important;
+  background-image:
+    radial-gradient(rgba(34, 38, 51, 0.11) 1px, transparent 1px);
+  background-size: 12px 12px;
+  color: #222633 !important;
+}
+
+html[data-place="town"] .panel__tab {
+  background: #fbf8ee;
+  color: #222633;
+  border-color: #222633;
+  box-shadow: -2px 2px 0 #dc3a3e;
+}
+
+html[data-place="town"] .panel__tab:hover {
+  background: #fde8e9;
+}
+
+html[data-place="town"] .panel__bar,
+html[data-place="town"] .panel__footer {
+  background: #fbf6ea !important;
+  border-color: #222633 !important;
+  color: #222633 !important;
+  box-shadow: inset 0 -3px 0 #dc3a3e;
+}
+
+html[data-place="town"] .panel__where {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #9e1f28 !important;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+html[data-place="town"] .panel__bar .panel__preset-btn {
+  color: #222633 !important;
+  background: #ffffff;
+  border: 2px solid #222633;
+  border-radius: 4px;
+}
+
+html[data-place="town"] .panel__bar .panel__preset-btn.is-active {
+  background: #dc3a3e;
+  color: #ffffff !important;
+  border-color: #222633;
+}
+
+html[data-place="town"] .panel__footer {
+  box-shadow: inset 0 3px 0 #f5c6c8;
+}
+
+html[data-place="town"] .panel__footer a {
+  color: #9e1f28 !important;
+  font-weight: 700;
 }
 
 

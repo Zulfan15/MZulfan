@@ -1,0 +1,2974 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   POKÉMON GEN 4/5 (HGSS · PLATINUM · B&W) AUTHENTIC NINTENDO DS UI SYSTEM
+   Crisp pixel bevels, bright handheld palettes, type pills & zero SaaS fluff
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pkm-ds {
+  --pkm-ink: #222633;
+  --pkm-cream: #fbf8ee;
+  --pkm-cream-dim: #eee8d5;
+  --pkm-sky: #dfe9f2;
+  --pkm-red: #dc3a3e;
+  --pkm-red-dark: #9e1f28;
+  --pkm-red-soft: #fde8e9;
+  --pkm-teal: #2e7f8e;
+  --pkm-teal-dark: #1d5561;
+  --pkm-blue: #2f7ac7;
+  --pkm-blue-dark: #1c4e85;
+  --pkm-green: #38a156;
+  --pkm-green-dark: #1f6b36;
+  --pkm-gold: #f5c52b;
+  --pkm-gold-dark: #b38108;
+
+  font-family: var(--font-pixel, 'Pixelify Sans', monospace);
+  color: var(--pkm-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  user-select: none;
+}
+
+/* ── DS Top Strip Header (Matches Poké Center / Mart / Lab theme) ── */
+.pkm-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--pkm-red);
+  color: #ffffff;
+  border: 3px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 var(--pkm-red-dark),
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header--blue {
+  background: var(--pkm-blue);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 var(--pkm-blue-dark),
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header--teal {
+  background: var(--pkm-teal);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 var(--pkm-teal-dark),
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header--green {
+  background: var(--pkm-green);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 var(--pkm-green-dark),
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header--rose {
+  background: #d9387a;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -3px 0 #9d174d,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header--amber {
+  background: #c2591a;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 #7c2d12,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header--violet {
+  background: #6d28d9;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 #4c1d95,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header--crimson {
+  background: #b91c1c;
+  box-shadow:
+    inset 0 3px 0 rgba(253, 224, 71, 0.45),
+    inset 0 -3px 0 #7f1d1d,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header--indigo {
+  background: #1d4ed8;
+  box-shadow:
+    inset 0 3px 0 rgba(56, 189, 248, 0.5),
+    inset 0 -3px 0 #1e3a8a,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header--home {
+  background: #b45309;
+  box-shadow:
+    inset 0 3px 0 rgba(254, 240, 138, 0.45),
+    inset 0 -3px 0 #78350f,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.pkm-header__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.32);
+  line-height: 1.15;
+}
+.pkm-header__sub {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  opacity: 0.92;
+  letter-spacing: 0.04em;
+}
+.pkm-header__stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pkm-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  background: var(--pkm-cream);
+  color: var(--pkm-ink);
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  box-shadow: inset 0 -2px 0 var(--pkm-cream-dim);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.pkm-stat-chip__label {
+  font-size: 0.58rem;
+  color: #64748b;
+  text-transform: uppercase;
+}
+.pkm-stat-chip.pkm-chip--gold {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+  color: #451a03;
+  box-shadow: inset 0 -2px 0 #ca8a04;
+}
+
+/* ── DS Touch-Screen Tab Strip (Folder style, connected to screen body) ── */
+.pkm-ds-deck {
+  display: flex;
+  flex-direction: column;
+}
+.pkm-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 6px;
+  position: relative;
+  z-index: 2;
+}
+.pkm-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px 7px;
+  background: #cfd9e3;
+  color: #425264;
+  border: 3px solid var(--pkm-ink);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  transition: background 0.1s ease, transform 0.08s ease;
+}
+.pkm-tab:hover:not(.is-active) {
+  background: #e3ebf3;
+  color: var(--pkm-ink);
+}
+.pkm-tab.is-active {
+  background: var(--pkm-cream);
+  color: var(--pkm-red-dark);
+  padding-top: 10px;
+  margin-bottom: -3px;
+  padding-bottom: 10px;
+  box-shadow: inset 0 3px 0 #ffffff;
+}
+
+/* ── Main DS Screen Body (Crisp Bright Handheld Pixel Grid Backdrop) ── */
+.pkm-screen {
+  position: relative;
+  z-index: 1;
+  background-color: var(--pkm-cream);
+  background-image:
+    linear-gradient(to right, rgba(34, 38, 51, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 38, 51, 0.045) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 3px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 2px #ffffff,
+    0 4px 0 var(--pkm-ink);
+  padding: 12px;
+}
+.pkm-pane[hidden] {
+  display: none;
+}
+
+/* ── Classic Pixel-Bevel Sub-Window ── */
+.pkm-win {
+  background: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 2px #f2ede0,
+    0 2px 0 rgba(34, 38, 51, 0.22);
+  padding: 10px;
+}
+.pkm-win--coral {
+  background: #fff7f7;
+  box-shadow:
+    inset 0 0 0 2px #f9d2d4,
+    0 2px 0 rgba(34, 38, 51, 0.22);
+}
+.pkm-win--teal {
+  background: #eef7f9;
+  box-shadow:
+    inset 0 0 0 2px #c2e1e8,
+    0 2px 0 rgba(34, 38, 51, 0.22);
+}
+
+/* ── Classic Poké Center 6-Slot Healing Tray (Real Pixel Machine Aesthetic) ── */
+.pkm-heal-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #fce4e6,
+    #fce4e6 8px,
+    #f9d6d9 8px,
+    #f9d6d9 16px
+  );
+  border: 3px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+.pkm-heal-machine-plate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f3e8d2;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 3px 0 #fff9ec,
+    inset 0 -3px 0 #d9c7a3;
+}
+.pkm-ball-rack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pkm-ball-socket {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #d3c29f;
+  border: 2.5px solid var(--pkm-ink);
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.pkm-ball-socket.is-healing {
+  background: #fef08a;
+  box-shadow: 0 0 12px #facc15, inset 0 0 4px #ffffff;
+  transform: scale(1.18) translateY(-2px);
+}
+
+/* Crisp CSS Pixel Poké Ball Icon (Zero Unicode Emoji!) */
+.pkm-px-ball {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--pkm-ink);
+  background: linear-gradient(
+    to bottom,
+    #e53935 0%,
+    #e53935 44%,
+    var(--pkm-ink) 44%,
+    var(--pkm-ink) 56%,
+    #ffffff 56%,
+    #ffffff 100%
+  );
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.pkm-px-ball::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--pkm-ink);
+}
+.pkm-px-ball--fainted {
+  background: linear-gradient(
+    to bottom,
+    #64748b 0%,
+    #64748b 44%,
+    var(--pkm-ink) 44%,
+    var(--pkm-ink) 56%,
+    #cbd5e1 56%,
+    #cbd5e1 100%
+  );
+}
+.pkm-px-ball--empty {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(34, 38, 51, 0.18);
+  border: 2px solid rgba(34, 38, 51, 0.25);
+}
+
+/* ── Authentic Pokémon Platinum / HGSS Party Capsules ── */
+.pkm-party-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 540px) {
+  .pkm-party-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.pkm-party-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  background: linear-gradient(180deg, #4b96a8 0%, #3a7c8d 100%);
+  color: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 #265966,
+    0 2px 0 var(--pkm-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.1s ease;
+}
+.pkm-party-card:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.pkm-party-card.is-lead {
+  background: linear-gradient(180deg, #3b89c4 0%, #2a6ca0 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -3px 0 #1b4b73,
+    0 2px 0 var(--pkm-ink);
+}
+.pkm-party-card.is-selected {
+  border-color: var(--pkm-ink);
+  outline: 3px solid var(--pkm-gold);
+  outline-offset: -1px;
+}
+.pkm-party-card.is-fainted {
+  background: linear-gradient(180deg, #a6495a 0%, #7d2e3d 100%);
+}
+.pkm-party-card--empty {
+  background: #e1e8ee;
+  color: #7c8b9c;
+  border: 2.5px dashed #9fb0c2;
+  box-shadow: none;
+  justify-content: center;
+  min-height: 62px;
+  cursor: default;
+  font-size: 0.68rem;
+}
+.pkm-party-card--empty:hover {
+  filter: none;
+  transform: none;
+}
+.pkm-sprite-frame {
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.pkm-sprite-canvas {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+.pkm-party-card.is-lead .pkm-sprite-canvas,
+.pkm-party-card.is-selected .pkm-sprite-canvas {
+  animation: pkmSpriteBob 0.75s steps(2, end) infinite;
+}
+@keyframes pkmSpriteBob {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+.pkm-party-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pkm-party-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pkm-party-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pkm-party-lv {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #fef08a;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+/* Classic Dark Capsule HP Gauge */
+.pkm-hp-capsule {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 5px;
+  background: #27303c;
+  border: 1.5px solid #151922;
+  border-radius: 999px;
+}
+.pkm-hp-tag {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 900;
+  color: #facc15;
+  letter-spacing: 0.04em;
+}
+.pkm-hp-track {
+  flex: 1;
+  height: 7px;
+  background: #46505e;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.pkm-hp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #74f283 0%, #38c94c 65%, #239634 100%);
+  transition: width 0.25s ease;
+}
+.pkm-hp-fill.is-mid {
+  background: linear-gradient(180deg, #fde047 0%, #eab308 65%, #b45309 100%);
+}
+.pkm-hp-fill.is-low {
+  background: linear-gradient(180deg, #fca5a5 0%, #ef4444 65%, #b91c1c 100%);
+}
+.pkm-party-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  color: #e6f4f8;
+}
+
+/* ── Authentic Pokémon Emerald / Platinum 5×4 PC Box Wallpaper ── */
+.pkm-pc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #3b7ea1;
+  color: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.pkm-pc-arrow {
+  width: 28px;
+  height: 24px;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  background: var(--pkm-cream);
+  color: var(--pkm-ink);
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.72rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--pkm-ink);
+}
+.pkm-pc-arrow:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.pkm-pc-wallpaper {
+  padding: 10px;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 0 0 6px 6px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+.pkm-pc-wallpaper--meadow {
+  background-color: #93cf74;
+  background-image:
+    linear-gradient(45deg, #86c367 25%, transparent 25%),
+    linear-gradient(-45deg, #86c367 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #86c367 75%),
+    linear-gradient(-45deg, transparent 75%, #86c367 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+}
+.pkm-pc-wallpaper--ocean {
+  background-color: #70bede;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.16) 0px,
+    rgba(255, 255, 255, 0.16) 6px,
+    transparent 6px,
+    transparent 16px
+  );
+}
+.pkm-pc-wallpaper--starlight {
+  background-color: #464e82;
+  background-image: radial-gradient(rgba(254, 240, 138, 0.55) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+.pkm-pc-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.pkm-box-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: rgba(255, 255, 255, 0.38);
+  border: 2px solid rgba(34, 38, 51, 0.45);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 2px;
+  transition: background 0.1s ease, transform 0.08s ease;
+}
+.pkm-box-cell:hover {
+  background: rgba(255, 255, 255, 0.72);
+}
+.pkm-box-cell.is-occupied {
+  background: rgba(255, 253, 244, 0.78);
+  border-color: var(--pkm-ink);
+  box-shadow: 0 2px 0 rgba(34, 38, 51, 0.35);
+}
+.pkm-box-cell.is-selected {
+  background: #fef9c3;
+  outline: 3px solid #dc3a3e;
+  transform: translateY(-2px);
+}
+.pkm-box-cell__lv {
+  position: absolute;
+  bottom: 1px;
+  right: 2px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.54rem;
+  font-weight: 900;
+  color: var(--pkm-ink);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0 2px;
+  border-radius: 2px;
+  line-height: 1.1;
+}
+
+/* ── Authentic Gen 4/5 Color-Coded Pokémon Type Badges ── */
+.pkm-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 2px 6px;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  color: #ffffff;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+}
+.pkm-type--fire { background: #e85838; }
+.pkm-type--water { background: #3b8be8; }
+.pkm-type--grass { background: #48b048; }
+.pkm-type--electric { background: #e0ad18; color: #1e2028; text-shadow: none; }
+.pkm-type--fighting { background: #b83830; }
+.pkm-type--psychic { background: #e04888; }
+.pkm-type--dragon { background: #6048d8; }
+.pkm-type--steel { background: #788898; }
+.pkm-type--fairy { background: #e878a8; }
+.pkm-type--dark { background: #484048; }
+.pkm-type--ghost { background: #684898; }
+.pkm-type--rock { background: #a88838; }
+.pkm-type--bug { background: #88a828; }
+.pkm-type--ice { background: #58c8e0; color: #1e2028; text-shadow: none; }
+.pkm-type--flying { background: #7898e8; }
+.pkm-type--poison { background: #984098; }
+.pkm-type--ground { background: #c8a048; }
+.pkm-type--normal { background: #908c78; }
+
+/* ── Gen 4/5 Move Plate Cards ── */
+.pkm-move-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.pkm-move-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 9px;
+  background: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #e6e0ce, 0 2px 0 rgba(34, 38, 51, 0.25);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.1s ease;
+}
+.pkm-move-card:hover {
+  background: #fffbeb;
+}
+.pkm-move-card.is-selected {
+  background: #fef3c7;
+  outline: 3px solid var(--pkm-red);
+}
+.pkm-move-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pkm-move-card__name {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--pkm-ink);
+}
+.pkm-move-card__stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+/* ── Authentic Chunky Nintendo DS Push-Buttons ── */
+.pkm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  background: var(--pkm-cream);
+  color: var(--pkm-ink);
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.14),
+    0 3px 0 var(--pkm-ink);
+  transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
+}
+.pkm-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+.pkm-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.12), 0 1px 0 var(--pkm-ink);
+}
+.pkm-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pkm-btn--red {
+  background: var(--pkm-red);
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+.pkm-btn--green {
+  background: var(--pkm-green);
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+.pkm-btn--blue {
+  background: var(--pkm-blue);
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+.pkm-btn--teal {
+  background: var(--pkm-teal);
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+.pkm-btn--gold {
+  background: var(--pkm-gold);
+  color: var(--pkm-ink);
+}
+.pkm-btn--sm {
+  padding: 5px 9px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.72rem;
+}
+
+/* ── Classic Pokémon Double-Framed Speech Dialogue Box ── */
+.pkm-dialog {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 3px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 3px #f6c4c6,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--pkm-ink);
+}
+.pkm-dialog--blue {
+  box-shadow:
+    inset 0 0 0 3px #bcd9f5,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-dialog__caret {
+  margin-left: auto;
+  color: var(--pkm-red);
+  font-size: 0.72rem;
+  animation: pkmCaretBounce 0.75s infinite;
+  flex-shrink: 0;
+}
+@keyframes pkmCaretBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+/* ── Mini Pokémon Pill Selector (Replaces ugly HTML <select>!) ── */
+.pkm-pk-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pkm-pk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 5px;
+  background: #ffffff;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--pkm-ink);
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(34, 38, 51, 0.25);
+}
+.pkm-pk-chip.is-active {
+  background: #fef08a;
+  border-color: var(--pkm-red-dark);
+  box-shadow: 0 2px 0 var(--pkm-red-dark);
+}
+.pkm-pk-chip canvas {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+/* ── Bottom Quick-Walk Floor Strip ── */
+.pkm-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--pkm-sky);
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* ── Theme Accent Variants (Blue = Poké Mart, Teal = Lab, etc.) ── */
+.pkm-ds--blue .pkm-tab.is-active {
+  color: var(--pkm-blue-dark);
+}
+.pkm-ds--blue .pkm-dialog__caret {
+  color: var(--pkm-blue);
+}
+.pkm-ds--teal .pkm-tab.is-active {
+  color: var(--pkm-teal-dark);
+}
+.pkm-ds--teal .pkm-dialog__caret {
+  color: var(--pkm-teal);
+}
+.pkm-ds--green .pkm-tab.is-active {
+  color: var(--pkm-green-dark);
+}
+.pkm-ds--green .pkm-dialog__caret {
+  color: var(--pkm-green);
+}
+.pkm-dialog--teal {
+  box-shadow:
+    inset 0 0 0 3px #b7e3da,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-dialog--green {
+  box-shadow:
+    inset 0 0 0 3px #bbf7d0,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-ds--rose .pkm-tab.is-active {
+  color: #9d174d;
+}
+.pkm-ds--rose .pkm-dialog__caret {
+  color: #d9387a;
+}
+.pkm-dialog--rose {
+  box-shadow:
+    inset 0 0 0 3px #fbcfe8,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-ds--amber .pkm-tab.is-active {
+  color: #9a3412;
+}
+.pkm-ds--amber .pkm-dialog__caret {
+  color: #c2591a;
+}
+.pkm-dialog--amber {
+  box-shadow:
+    inset 0 0 0 3px #fed7aa,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-ds--violet .pkm-tab.is-active {
+  color: #5b21b6;
+}
+.pkm-ds--violet .pkm-dialog__caret {
+  color: #6d28d9;
+}
+.pkm-dialog--violet {
+  box-shadow:
+    inset 0 0 0 3px #ddd6fe,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-btn--violet {
+  background: #6d28d9;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+.pkm-ds--crimson .pkm-tab.is-active {
+  color: #7f1d1d;
+}
+.pkm-ds--crimson .pkm-dialog__caret {
+  color: #b91c1c;
+}
+.pkm-dialog--crimson {
+  box-shadow:
+    inset 0 0 0 3px #fecaca,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 600px) {
+  .pkm-mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.pkm-mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 10px;
+  background: #ffffff;
+  color: var(--pkm-ink);
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -3px 0 #e6e0ce, 0 2px 0 rgba(34, 38, 51, 0.24);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.1s ease;
+}
+.pkm-mode-card:hover {
+  background: #fffbeb;
+  transform: translateY(-1px);
+}
+.pkm-mode-card.is-active {
+  background: #fef3c7;
+  border-color: #991b1b;
+  box-shadow: inset 0 -3px 0 #f5c52b, 0 2px 0 #7f1d1d;
+}
+.pkm-ds--indigo .pkm-tab.is-active {
+  color: #1e3a8a;
+}
+.pkm-ds--indigo .pkm-dialog__caret {
+  color: #1d4ed8;
+}
+.pkm-dialog--indigo {
+  box-shadow:
+    inset 0 0 0 3px #bae6fd,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+}
+.pkm-floor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 7px;
+}
+.pkm-floor-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 9px;
+  background: #ffffff;
+  color: var(--pkm-ink);
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -3px 0 #e6e0ce, 0 2px 0 rgba(34, 38, 51, 0.24);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.1s ease;
+}
+.pkm-floor-card:hover:not(:disabled) {
+  background: #eff6ff;
+  transform: translateY(-1px);
+}
+.pkm-floor-card.is-cleared {
+  background: #f0fdf4;
+  border-color: #166534;
+  box-shadow: inset 0 -3px 0 #bbf7d0, 0 2px 0 #166534;
+}
+.pkm-floor-card.is-active {
+  outline: 3px solid #2563eb;
+  outline-offset: -1px;
+}
+.pkm-floor-card:disabled {
+  background: #e2e8f0;
+  color: #64748b;
+  opacity: 0.72;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.pkm-ds--home .pkm-tab.is-active {
+  color: #78350f;
+}
+.pkm-ds--home .pkm-dialog__caret {
+  color: #b45309;
+}
+.pkm-dialog--home {
+  box-shadow:
+    inset 0 0 0 3px #fde68a,
+    inset 0 0 0 5px #ffffff,
+    0 3px 0 var(--pkm-ink);
+}
+
+/* ── Classic HGSS Voltorb Flip 5×5 Puzzle Grid ── */
+.pkm-vflip-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  max-width: 318px;
+  padding: 8px;
+  background: #14532d;
+  border: 3px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #22c55e, 0 3px 0 var(--pkm-ink);
+  user-select: none;
+}
+.pkm-vflip-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  background: #16a34a;
+  color: #f0fdf4;
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.92rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 #15803d;
+  transition: transform 0.06s ease, filter 0.1s ease;
+}
+.pkm-vflip-tile:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.pkm-vflip-tile.is-safe-one {
+  background: #e2e8f0;
+  color: #1e293b;
+  box-shadow: inset 0 -2px 0 #cbd5e1;
+}
+.pkm-vflip-tile.is-mult {
+  background: #fde047;
+  color: #78350f;
+  box-shadow: inset 0 2px 0 #fef9c3, inset 0 -2px 0 #eab308;
+}
+.pkm-vflip-tile.is-bomb {
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 #7f1d1d;
+}
+.pkm-vflip-memo {
+  position: absolute;
+  inset: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 900;
+  border-radius: 3px;
+  background: rgba(24, 20, 37, 0.72);
+  color: #fde047;
+}
+.pkm-vflip-memo[data-memo="X"] {
+  color: #fda4af;
+}
+.pkm-vflip-hint {
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  background: #fbf8ee;
+  color: var(--pkm-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: inset 0 -2px 0 #e6dec8;
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+.pkm-vflip-hint:hover {
+  background: #fef9c3;
+  transform: translateY(-1px);
+}
+.pkm-vflip-hint.is-zero-bomb {
+  background: #dcfce7;
+  box-shadow: inset 0 -2px 0 #86efac;
+}
+.pkm-vflip-hint.is-line-hi {
+  background: #fde047;
+  outline: 2px solid #6d28d9;
+  outline-offset: -1px;
+}
+.pkm-vflip-tile.is-line-hi {
+  box-shadow:
+    inset 0 0 0 2.5px #fde047,
+    0 0 0 1px #fde047;
+}
+.pkm-vflip-hint__sum {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #1e293b;
+  border-bottom: 1.5px solid #cbd5e1;
+  padding-bottom: 1px;
+  width: 78%;
+  text-align: center;
+}
+.pkm-vflip-hint__bomb {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #b91c1c;
+  padding-top: 1px;
+}
+.pkm-vflip-hint.is-zero-bomb .pkm-vflip-hint__bomb {
+  color: #15803d;
+}
+.pkm-vflip-corner {
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  background: #4c1d95;
+  color: #fde047;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Neon Plush Claw Crane Timing Bar (Game Corner) ── */
+.pkm-claw-stage {
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #1e1b4b 0%, #312e81 55%, #1e1b4b 100%);
+  border: 3px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #818cf8, 0 3px 0 var(--pkm-ink);
+  color: #f8fafc;
+}
+.pkm-claw-track {
+  position: relative;
+  height: 30px;
+  border: 2.5px solid #0f172a;
+  border-radius: 5px;
+  background: #334155;
+  overflow: hidden;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+.pkm-claw-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.pkm-claw-zone--good {
+  background: rgba(56, 189, 248, 0.48);
+  border-left: 2px solid #7dd3fc;
+  border-right: 2px solid #7dd3fc;
+}
+.pkm-claw-zone--gold {
+  background: rgba(250, 204, 21, 0.85);
+  border-left: 2px solid #fef08a;
+  border-right: 2px solid #fef08a;
+  box-shadow: inset 0 0 8px rgba(254, 249, 195, 0.9);
+}
+.pkm-claw-cursor {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 8px;
+  transform: translateX(-50%);
+  background: #f43f5e;
+  border: 2px solid #ffffff;
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.95);
+  pointer-events: none;
+}
+.pkm-claw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 7px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+/* ── Pokémon Café Buff Badges & Vinyl Jukebox Deck ── */
+.pkm-buff-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  background: #fff7ed;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+}
+.pkm-buff-pill {
+  padding: 2px 7px;
+  border: 1.5px solid #94a3b8;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #334155;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.pkm-buff-pill.is-active {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+.pkm-vinyl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 520px) {
+  .pkm-vinyl-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.pkm-vinyl-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  background: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #ebe5d5, 0 2px 0 rgba(34, 38, 51, 0.22);
+  text-align: left;
+  cursor: pointer;
+}
+.pkm-vinyl-card:hover {
+  background: #fffbeb;
+}
+.pkm-vinyl-card.is-playing {
+  background: #fef3c7;
+  border-color: #c2591a;
+  box-shadow: inset 0 -2px 0 #f59e0b, 0 2px 0 #7c2d12;
+}
+.pkm-vinyl-card.is-playing canvas {
+  animation: pkmVinylSpin 2.4s linear infinite;
+}
+@keyframes pkmVinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── Grand Contest Scoreboard, Category Tabs & Master Ribbon Case ── */
+.pkm-contest-cats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.pkm-contest-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 3px;
+  background: #ffffff;
+  color: var(--pkm-ink);
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(34, 38, 51, 0.25);
+}
+.pkm-contest-cat.is-active {
+  background: #fdf2f8;
+  outline: 3px solid #d9387a;
+  transform: translateY(-1px);
+}
+.pkm-contest-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 540px) {
+  .pkm-contest-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pkm-contest-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 5px;
+  background: #ffffff;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  text-align: center;
+  box-shadow: inset 0 -2px 0 #ebe5d5;
+}
+.pkm-contest-card.is-player {
+  background: #fffbeb;
+  border-color: #b45309;
+  box-shadow: inset 0 -3px 0 #fde047, 0 2px 0 #b45309;
+}
+.pkm-ribbon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 540px) {
+  .pkm-ribbon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pkm-ribbon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 5px;
+  background: #f1f5f9;
+  border: 2px dashed #94a3b8;
+  border-radius: 5px;
+  text-align: center;
+  opacity: 0.62;
+}
+.pkm-ribbon-tile.is-earned {
+  background: #fffbeb;
+  border: 2.5px solid #b45309;
+  box-shadow: inset 0 0 0 2px #fef08a, 0 2px 0 #222633;
+  opacity: 1;
+}
+
+/* ── DS Berry Plantation 6-Plot Grid & Copper Blender ── */
+.pkm-plot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 520px) {
+  .pkm-plot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.pkm-plot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  background: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -3px 0 #e6dec8, 0 2px 0 rgba(34, 38, 51, 0.22);
+}
+.pkm-plot-card.is-ripe {
+  background: #fefce8;
+  border-color: #166534;
+  box-shadow: inset 0 -3px 0 #fde047, 0 2px 0 #166534;
+}
+.pkm-plot-card.is-focused {
+  outline: 3px solid #ec4899;
+  outline-offset: -1px;
+}
+.pkm-stage-pips {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+.pkm-stage-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pkm-ink);
+  background: #e2e8f0;
+}
+.pkm-stage-pip.is-on {
+  background: #22c55e;
+}
+.pkm-stage-pip.is-ripe {
+  background: #facc15;
+}
+
+.pkm-blender-bowl {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #fff7ed,
+    #fff7ed 8px,
+    #ffedd5 8px,
+    #ffedd5 16px
+  );
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+.pkm-blender-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.pkm-blender-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  background: #ffffff;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 #fef3c7;
+  padding: 4px;
+}
+
+/* ── Gen 4/5 Contest Condition Stat Bars ── */
+.pkm-stat-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 42px;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.pkm-stat-bar-track {
+  height: 10px;
+  background: #e2e8f0;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.pkm-stat-bar-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+/* ── DS Lab Chamber, Progress Meter & Evolution Rows ── */
+.pkm-lab-chamber {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #e9f6f2,
+    #e9f6f2 8px,
+    #dff1eb 8px,
+    #dff1eb 16px
+  );
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+.pkm-fossil-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #ddece7, 0 2px 0 rgba(34, 38, 51, 0.2);
+}
+.pkm-fossil-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pkm-meter-track {
+  width: 100%;
+  height: 12px;
+  background: #d5e2df;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 1px;
+}
+.pkm-meter-fill {
+  height: 100%;
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 70%, #15803d 100%);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+.pkm-evo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #e6e0ce, 0 2px 0 rgba(34, 38, 51, 0.2);
+}
+.pkm-evo-row.is-ready {
+  background: #f0fdf4;
+  border-color: #166534;
+  box-shadow: inset 0 -2px 0 #bbf7d0, 0 2px 0 #166534;
+}
+.pkm-evo-row.is-max {
+  background: #fffbeb;
+  border-color: #b45309;
+  box-shadow: inset 0 -2px 0 #fde68a, 0 2px 0 #b45309;
+}
+
+/* ── DS Shop Shelf Toolbar (Category Sub-Pills + Qty Bar) ── */
+.pkm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #e4eef7;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.pkm-subpills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pkm-subpill {
+  padding: 5px 8px;
+  background: #ffffff;
+  color: #3a4a5e;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(34, 38, 51, 0.25);
+  transition: background 0.08s ease, transform 0.06s ease;
+}
+.pkm-subpill:hover:not(.is-active) {
+  background: #eef6ff;
+}
+.pkm-subpill.is-active {
+  background: var(--pkm-blue);
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 -2px 0 var(--pkm-blue-dark), 0 2px 0 var(--pkm-ink);
+}
+
+.pkm-qty-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  background: #ffffff;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+}
+.pkm-qty-btn {
+  padding: 3px 7px;
+  border: 1.5px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: #334155;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pkm-qty-btn.is-active {
+  background: var(--pkm-gold);
+  color: var(--pkm-ink);
+  border-color: var(--pkm-ink);
+}
+
+/* ── Classic Poké Mart Promo Banner ── */
+.pkm-promo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #fff5f5;
+  border: 2px solid var(--pkm-ink);
+  border-left: 6px solid var(--pkm-red);
+  border-radius: 5px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pkm-ink);
+}
+
+/* ── Authentic DS Poké Mart Item List Rows ── */
+.pkm-shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+.pkm-shop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 7px 9px;
+  background: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #e6e0ce, 0 2px 0 rgba(34, 38, 51, 0.2);
+}
+.pkm-shop-row:hover {
+  background: #f5faff;
+}
+.pkm-shop-row__left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+.pkm-item-icon-box {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  background: #eef4fa;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pkm-item-icon-box canvas {
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
+  display: block;
+}
+.pkm-shop-row__info {
+  min-width: 0;
+  flex: 1;
+}
+.pkm-shop-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.pkm-shop-row__name {
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: var(--pkm-ink);
+}
+.pkm-stock-pill {
+  padding: 1px 6px;
+  background: #eef4fa;
+  border: 1.5px solid #94a3b8;
+  border-radius: 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #334155;
+}
+.pkm-stock-pill.is-owned {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+.pkm-shop-row__desc {
+  margin: 2px 0 0;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #374151;
+}
+.pkm-shop-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* ── Compact DS Bag Pocket Grid ── */
+.pkm-bag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 6px;
+}
+.pkm-bag-tile {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 7px;
+  background: #ffffff;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #ebe5d5;
+}
+.pkm-bag-tile canvas {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+/* ── Legibility Floor for Compact DS Badges & Sub-labels ── */
+.pkm-ds .pkm-header__sub {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.72rem;
+}
+.pkm-ds .pkm-type {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.pkm-ds .pkm-hp-tag,
+.pkm-ds .pkm-box-cell__lv,
+.pkm-ds .pkm-stat-chip__label {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+}
+
+/* ── PokéNav DS AI Transceiver Chat & Oracle Controls ── */
+.pkm-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 256px;
+  overflow-y: auto;
+  padding: 10px;
+  background-color: #f6fbf9;
+  background-image:
+    linear-gradient(to right, rgba(46, 127, 142, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 127, 142, 0.06) 1px, transparent 1px);
+  background-size: 14px 14px;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85);
+}
+.pkm-chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pkm-chat-msg.is-user {
+  flex-direction: row-reverse;
+}
+.pkm-chat-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 5px;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  background: var(--pkm-gold);
+  color: var(--pkm-ink);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  box-shadow: 0 2px 0 rgba(34, 38, 51, 0.25);
+}
+.pkm-chat-msg.is-user .pkm-chat-avatar {
+  background: var(--pkm-teal);
+  color: #ffffff;
+}
+.pkm-chat-bubble {
+  max-width: 84%;
+  padding: 8px 10px;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  background: #ffffff;
+  color: var(--pkm-ink);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.78rem;
+  line-height: 1.48;
+  box-shadow: 0 2px 0 rgba(34, 38, 51, 0.16);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.pkm-chat-msg.is-user .pkm-chat-bubble {
+  background: #e6f4f0;
+  border-color: var(--pkm-teal-dark);
+}
+.pkm-chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: var(--pkm-ink);
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.78rem;
+  box-shadow: inset 0 2px 0 #e6dec8;
+}
+.pkm-chat-input:focus {
+  outline: none;
+  border-color: var(--pkm-teal);
+  background: #f6fbf9;
+}
+.pkm-select {
+  width: 100%;
+  padding: 6px 8px;
+  background: #ffffff;
+  color: var(--pkm-ink);
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pkm-match-banner {
+  padding: 8px 10px;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  background: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pkm-match-banner.is-super {
+  background: #dcfce7;
+  border-color: #166534;
+}
+.pkm-match-banner.is-resist {
+  background: #fef3c7;
+  border-color: #b45309;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GEN 4/5 POKÉ MART — Checkout Drawer, Daily Deal, Interactive Bag & VIP Card
+   ══════════════════════════════════════════════════════════════════ */
+.pkm-shop-list--mart {
+  max-height: 242px;
+  padding: 3px 4px 4px 2px;
+  scroll-padding-top: 6px;
+}
+.pkm-shop-row.is-selectable {
+  cursor: pointer;
+  transition: background 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
+}
+.pkm-shop-row.is-selected {
+  background: linear-gradient(180deg, #eff8ff 0%, #dbeafe 100%);
+  border-color: #1d4ed8;
+  box-shadow: inset 3px 0 0 #2563eb, inset 0 -2px 0 #bfdbfe, 0 2px 0 rgba(29, 78, 216, 0.28);
+}
+.pkm-shop-cursor {
+  width: 12px;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #1d4ed8;
+  text-align: center;
+  visibility: hidden;
+}
+.pkm-shop-row.is-selected .pkm-shop-cursor {
+  visibility: visible;
+}
+.pkm-shop-price-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.pkm-price-main {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: var(--pkm-ink);
+}
+.pkm-price-main.is-discount {
+  color: #15803d;
+}
+.pkm-price-main.is-cant-afford {
+  color: #b91c1c;
+}
+.pkm-price-strike {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+/* Daily Flash Deal Banner */
+.pkm-deal-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  background: linear-gradient(90deg, #fef9c3 0%, #fde68a 100%);
+  border: 2.5px solid #92400e;
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 2px 0 rgba(146, 64, 14, 0.25);
+}
+.pkm-deal-strip__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.pkm-deal-tag {
+  padding: 2px 6px;
+  background: #b45309;
+  color: #fffbeb;
+  border: 1.5px solid #451a03;
+  border-radius: 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.pkm-deal-text {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #451a03;
+  line-height: 1.3;
+}
+
+/* Gen 4/5 Sticky Checkout Confirmation Drawer */
+.pkm-checkout-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef4fa 100%);
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 #cbd5e1, 0 2px 0 var(--pkm-ink);
+}
+.pkm-checkout-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pkm-checkout-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.pkm-checkout-title {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--pkm-ink);
+}
+.pkm-checkout-sub {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.71rem;
+  color: #475569;
+  line-height: 1.3;
+}
+.pkm-checkout-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1.5px dashed #cbd5e1;
+}
+.pkm-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pkm-stepper-btn {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  background: #ffffff;
+  color: var(--pkm-ink);
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--pkm-ink);
+  transition: transform 0.06s ease, background 0.08s ease;
+}
+.pkm-stepper-btn:hover:not(:disabled) {
+  background: #dbeafe;
+}
+.pkm-stepper-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--pkm-ink);
+}
+.pkm-stepper-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pkm-stepper-qty {
+  min-width: 44px;
+  padding: 3px 6px;
+  background: #0f172a;
+  color: #fde047;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+.pkm-checkout-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.pkm-wallet-math {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: #334155;
+}
+.pkm-wallet-math strong {
+  font-size: 0.78rem;
+  color: var(--pkm-ink);
+}
+.pkm-wallet-math .is-deficit {
+  color: #b91c1c;
+  font-weight: 900;
+}
+.pkm-bonus-pill {
+  padding: 2px 6px;
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1.5px solid #2563eb;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  font-weight: 900;
+}
+
+/* Interactive Bag: Live Party HP Target Selector */
+.pkm-mart-party-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.pkm-mart-party-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  background: linear-gradient(180deg, #3b82b6 0%, #275e8c 100%);
+  color: #ffffff;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 var(--pkm-ink);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.08s ease, filter 0.1s ease;
+}
+.pkm-mart-party-chip:hover {
+  filter: brightness(1.07);
+}
+.pkm-mart-party-chip.is-selected {
+  outline: 3px solid #facc15;
+  outline-offset: -1px;
+}
+.pkm-mart-party-chip.is-fainted {
+  background: linear-gradient(180deg, #a6495a 0%, #7d2e3d 100%);
+}
+.pkm-mart-party-chip__sprite {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pkm-mart-party-chip__meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pkm-mart-party-chip__name {
+  font-size: 0.68rem;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pkm-mart-party-chip__hp {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  color: #fef08a;
+}
+.pkm-mart-hpbar {
+  height: 5px;
+  width: 100%;
+  background: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #0f172a;
+}
+.pkm-mart-hpbar__fill {
+  height: 100%;
+  background: #22c55e;
+  transition: width 0.2s ease;
+}
+.pkm-mart-hpbar__fill.is-mid {
+  background: #f59e0b;
+}
+.pkm-mart-hpbar__fill.is-low {
+  background: #ef4444;
+}
+
+/* VIP Loyalty Stamp Card & Badge Discount Ladder */
+.pkm-stamp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+  color: #ffffff;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 7px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 3px 0 var(--pkm-ink);
+}
+.pkm-stamp-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.pkm-stamp-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  background: rgba(15, 23, 42, 0.35);
+  border: 2px dashed rgba(147, 197, 253, 0.6);
+  border-radius: 5px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #bfdbfe;
+}
+.pkm-stamp-slot.is-stamped {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+  border: 2px solid #451a03;
+  color: #451a03;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.pkm-vip-ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 6px;
+}
+.pkm-vip-tier {
+  padding: 6px 7px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 5px;
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.64rem;
+  color: #475569;
+}
+.pkm-vip-tier.is-unlocked {
+  background: #ecfdf5;
+  border-color: #16a34a;
+  color: #166534;
+}
+.pkm-vip-tier.is-current {
+  background: #fef9c3;
+  border-color: #b45309;
+  color: #78350f;
+  box-shadow: 0 2px 0 rgba(180, 83, 9, 0.25);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GEN 4/5 POKÉ CENTER — XP Bar, Party Summary, PC Direct Swap, STAB & Care
+   ══════════════════════════════════════════════════════════════════ */
+.pkm-xp-track {
+  height: 4px;
+  width: 100%;
+  background: #172030;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #0f172a;
+}
+.pkm-xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8 0%, #7dd3fc 100%);
+  transition: width 0.25s ease;
+}
+.pkm-ball-socket.is-chime {
+  background: #fecdd3;
+  box-shadow: 0 0 14px #f43f5e, inset 0 0 5px #ffffff;
+  transform: scale(1.12);
+}
+
+/* DS Party Summary Drawer */
+.pkm-summary-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #fce7f3, 0 2px 0 var(--pkm-ink);
+}
+.pkm-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pkm-summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pkm-summary-moves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.pkm-mini-move {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 7px;
+  background: #f1f5f9;
+  border: 1.5px solid #94a3b8;
+  border-radius: 4px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--pkm-ink);
+}
+
+/* Bill's PC Toolbar, Box Pills & Direct Swap Banner */
+.pkm-pc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pkm-pc-search {
+  flex: 1;
+  min-width: 130px;
+  padding: 5px 8px;
+  background: #ffffff;
+  color: var(--pkm-ink);
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.pkm-pc-search:focus {
+  outline: none;
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+.pkm-pc-boxtabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.pkm-pc-boxtab {
+  padding: 5px 6px;
+  background: #e2e8f0;
+  color: #334155;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  font-weight: 900;
+  cursor: pointer;
+  text-align: center;
+}
+.pkm-pc-boxtab.is-active {
+  background: #fef08a;
+  color: #451a03;
+  box-shadow: 0 2px 0 var(--pkm-ink);
+}
+.pkm-swap-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  background: #fef9c3;
+  border: 2px solid #b45309;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #78350f;
+}
+
+/* Move Tutor STAB Badge & Preview Bar */
+.pkm-stab-pill {
+  padding: 1px 5px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1.5px solid #16a34a;
+  border-radius: 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 900;
+}
+.pkm-move-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: #fffbeb;
+  border: 2px solid #b45309;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  color: #451a03;
+}
+.pkm-move-slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+/* Care & Services Tab (Chansey Care, Friendship Judge, Name Rater & Egg Incubator) */
+.pkm-care-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+  border: 2.5px solid #be123c;
+  border-radius: 6px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 2px 0 var(--pkm-ink);
+}
+.pkm-heart-bar {
+  display: inline-flex;
+  gap: 2px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+.pkm-rename-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pkm-egg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 7px;
+}
+.pkm-egg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 9px;
+  background: #ffffff;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #fef3c7;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GEN 4/5 BERRY GARDEN — Moisture/Mulch, Hoenn Blender Dial & Apiary
+   ══════════════════════════════════════════════════════════════════ */
+.pkm-moisture-bar {
+  height: 4px;
+  width: 100%;
+  background: #e2d5bf;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #8c6a43;
+}
+.pkm-moisture-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%);
+  transition: width 0.25s ease;
+}
+.pkm-mulch-tag {
+  padding: 1px 5px;
+  background: #ecfccb;
+  color: #3f6212;
+  border: 1.5px solid #65a30d;
+  border-radius: 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.54rem;
+  font-weight: 900;
+}
+
+/* Interactive Hoenn/Sinnoh Berry Blender Wheel Stage */
+.pkm-blender-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2.5px solid #92400e;
+  border-radius: 6px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 2px 0 rgba(146, 64, 14, 0.3);
+}
+.pkm-blender-dial-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pkm-blender-dial-canvas {
+  width: 104px;
+  height: 104px;
+  display: block;
+}
+.pkm-blender-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 170px;
+}
+.pkm-hit-pips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pkm-hit-pip {
+  width: 24px;
+  height: 14px;
+  border-radius: 3px;
+  background: #e2e8f0;
+  border: 2px solid var(--pkm-ink);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.55rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+}
+.pkm-hit-pip.is-perfect {
+  background: #facc15;
+  color: #451a03;
+}
+.pkm-hit-pip.is-good {
+  background: #4ade80;
+  color: #052e16;
+}
+.pkm-hit-pip.is-miss {
+  background: #fca5a5;
+  color: #7f1d1d;
+}
+
+/* Poffin Flavor Preference & Readiness */
+.pkm-flavor-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  background: #fdf2f8;
+  border: 2px solid #be185d;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #831843;
+}
+
+/* Combee Honey Apiary & Berry Dex */
+.pkm-hive-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+  border: 2.5px solid #b45309;
+  border-radius: 6px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 2px 0 var(--pkm-ink);
+}
+.pkm-berrydex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 7px;
+}
+.pkm-berrydex-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 8px;
+  background: #ffffff;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #e2e8f0;
+}
+
+/* Live Seed Preview, Growth Timer & Shaking Berry Tree Alert */
+.pkm-seed-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  background: #ffffff;
+  border: 1.5px solid #86efac;
+  border-radius: 4px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.68rem;
+  color: #14532d;
+}
+.pkm-grow-pill {
+  padding: 1px 5px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1.5px solid #93c5fd;
+  border-radius: 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.54rem;
+  font-weight: 900;
+}
+@keyframes pkmTreeShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+.pkm-plot-card.is-shaking {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25), 0 2px 0 var(--pkm-ink);
+}
+.pkm-plot-card.is-shaking .pkm-item-icon-box {
+  animation: pkmTreeShake 0.28s infinite;
+  background: #fee2e2 !important;
+}
+
+/* ── Professor's Lab 4-Tab Sequencer, Evolution Stage & Mini Dex Grid ── */
+.pkm-dna-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px;
+  background: #0d2b26;
+  color: #ecfdf5;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 rgba(153, 246, 228, 0.18);
+}
+.pkm-dna-stage.is-running {
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.28), inset 0 2px 0 rgba(153, 246, 228, 0.35);
+}
+.pkm-dna-bar-track {
+  width: 100%;
+  height: 8px;
+  background: #071916;
+  border: 1.5px solid #14b8a6;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.pkm-dna-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #14b8a6 0%, #38bdf8 60%, #fde047 100%);
+  transition: width 0.28s ease;
+}
+
+@keyframes pkmEvoFlash {
+  0%, 100% { filter: brightness(1); transform: scale(1); }
+  50% { filter: brightness(3.2) contrast(1.4); transform: scale(1.12); }
+}
+.pkm-evo-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  background: linear-gradient(135deg, #1e1b4b 0%, #0f4c41 100%);
+  color: #fef9c3;
+  border: 2.5px solid #facc15;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+}
+.pkm-evo-stage.is-flashing canvas {
+  animation: pkmEvoFlash 0.24s infinite;
+}
+
+.pkm-branch-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.pkm-branch-pill {
+  padding: 2px 6px;
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1.5px solid var(--pkm-ink);
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pkm-branch-pill.is-active {
+  background: #fef08a;
+  color: #78350f;
+  border-color: #b45309;
+  box-shadow: inset 0 -1.5px 0 #f59e0b;
+}
+
+.pkm-dex-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 6px;
+}
+.pkm-dex-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  background: #ffffff;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 -2px 0 #e2e8f0;
+  transition: transform 0.1s ease, border-color 0.12s ease;
+}
+.pkm-dex-cell:hover {
+  transform: translateY(-1px);
+  border-color: #18806d;
+}
+.pkm-dex-cell.is-caught {
+  background: #f0fdf4;
+  border-color: #15803d;
+  box-shadow: inset 0 -2px 0 #bbf7d0;
+}
+.pkm-dex-cell.is-missing canvas {
+  opacity: 0.42;
+  filter: grayscale(1);
+}
+.pkm-dex-cell.is-selected {
+  outline: 2px solid #f59e0b;
+}
+
+.pkm-lab-diploma {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  background: linear-gradient(135deg, #fef9c3 0%, #dcfce7 100%);
+  border: 2.5px solid #b45309;
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #fde047;
+}
+.pkm-type-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ── Silph Spire 5F Battle Shake, Overcharge & Goldenrod Radio Visualizer ── */
+@keyframes pkmHitShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+}
+.pkm-hit-shake {
+  animation: pkmHitShake 0.28s ease;
+}
+.pkm-overcharge-pill {
+  padding: 2px 6px;
+  background: #fef08a;
+  color: #854d0e;
+  border: 1.5px solid #ca8a04;
+  border-radius: 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 900;
+}
+.pkm-radio-console {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  background: #0f172a;
+  color: #e0f2fe;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 rgba(56, 189, 248, 0.22);
+}
+.pkm-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 28px;
+  padding: 3px 5px;
+  background: #071021;
+  border: 1.5px solid #1d4ed8;
+  border-radius: 3px;
+}
+.pkm-eq-bar {
+  flex: 1;
+  min-height: 3px;
+  height: 18%;
+  background: linear-gradient(180deg, #fde047 0%, #38bdf8 55%, #2563eb 100%);
+  border-radius: 1px;
+  transition: height 0.08s linear;
+}
+.pkm-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+}
+
+/* ── Cascade Dojo Super Training Reflex Sparring Gauge ── */
+.pkm-spar-track {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    #fecaca 0%,
+    #fecaca 24%,
+    #bfdbfe 24%,
+    #bfdbfe 41%,
+    #fde047 41%,
+    #fde047 59%,
+    #bfdbfe 59%,
+    #bfdbfe 76%,
+    #fecaca 76%,
+    #fecaca 100%
+  );
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+.pkm-spar-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  border-left: 1.5px solid #ffffff;
+  border-right: 1.5px solid #ffffff;
+  pointer-events: none;
+}
+.pkm-spar-pips {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.pkm-spar-pip {
+  padding: 2px 6px;
+  border: 1.5px solid var(--pkm-ink);
+  border-radius: 3px;
+  background: #f1f5f9;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 900;
+  color: #475569;
+}
+.pkm-spar-pip.is-gold {
+  background: #fef08a;
+  color: #854d0e;
+  border-color: #ca8a04;
+}
+.pkm-spar-pip.is-good {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #2563eb;
+}
+.pkm-spar-pip.is-miss {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #dc2626;
+}
+
+/* ── Pokémon Café Loyalty Card, Pour-Over Brew Lab & Vinyl Spectrum ── */
+.pkm-loyalty-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #fffbeb;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 #fde68a;
+}
+.pkm-loyalty-bar.is-ready {
+  background: #fef3c7;
+  border-color: #b45309;
+  box-shadow: inset 0 0 0 2px #fde047;
+}
+.pkm-loyalty-pips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pkm-loyalty-pip {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 50%;
+  background: #f8fafc;
+  color: #94a3b8;
+  font-size: 0.62rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pkm-loyalty-pip.is-filled {
+  background: #c2591a;
+  color: #fef08a;
+  border-color: #7c2d12;
+}
+.pkm-brew-track {
+  position: relative;
+  height: 24px;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    #fed7aa 0%,
+    #fed7aa 25%,
+    #fbbf24 25%,
+    #fbbf24 41%,
+    #10b981 41%,
+    #10b981 59%,
+    #fbbf24 59%,
+    #fbbf24 75%,
+    #fed7aa 75%,
+    #fed7aa 100%
+  );
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.pkm-brew-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #291407;
+  border-left: 1.5px solid #fffbeb;
+  border-right: 1.5px solid #fffbeb;
+  pointer-events: none;
+}
+.pkm-cafe-spectrum-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #291407;
+  color: #fffbeb;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 rgba(254, 240, 138, 0.14);
+}
+.pkm-cafe-spectrum-canvas {
+  width: 100%;
+  max-width: 240px;
+  height: 44px;
+  background: #140802;
+  border: 1.5px solid #9a5220;
+  border-radius: 4px;
+  image-rendering: pixelated;
+  display: block;
+}

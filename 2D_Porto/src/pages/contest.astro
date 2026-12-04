@@ -1,0 +1,717 @@
+---
+import TownLayout from '../layouts/TownLayout.astro';
+import { MOVES_DB } from '../game/pokemonRpgData';
+---
+
+<TownLayout
+  place="contest"
+  title="Grand Contest Hall · 3-Round Super Contest & Master Ribbons — Zulfan's Town"
+  description="Nintendo DS-style Grand Contest Hall: compete in 3-Round Super Contests across 5 categories (Cool, Beauty, Cute, Smart, Tough), control 2D stage DMX spotlights, and earn all 5 Master Ribbons!"
+>
+  <div class="pkm-ds pkm-ds--rose pb-6" id="pokecontest-root">
+    <!-- ═══════════════ 1. ROSE-QUARTZ GRAND CONTEST DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--rose">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="22" height="22" data-item-icon="contest_mic"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Contest Hall</h1>
+          <span class="pkm-header__sub">SUPER CONTEST · RIBBONS · DMX</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">RIBBONS</span>
+          <span id="contest-total-ribbons">0/5</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="contest-wallet">₽650</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 3-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Grand Contest Hall Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-contest-tab="stage" aria-selected="true">
+          <span>◈</span><span>Stage</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-contest-tab="ribbons" aria-selected="false">
+          <span>★</span><span>Ribbons</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-contest-tab="lights" aria-selected="false">
+          <span>▣</span><span>Lights &amp; FX</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: LIVE 3-ROUND SUPER CONTEST STAGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-contest-pane="stage" id="contest-stage-section">
+          <!-- Contestant Sprite-Chip Selector + Category Picker -->
+          <div class="pkm-win space-y-2" style="background: #fff7fa;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
+              <span style="font-size: 0.66rem; font-weight: 900; color: #9d174d;">
+                1. SELECT PARTY CONTESTANT
+              </span>
+              <span id="contest-pk-stat-bar" class="pkm-stock-pill">COOL 10/100</span>
+            </div>
+            <div id="contest-party-strip" class="pkm-pk-strip"></div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px; border-top: 1.5px dashed #f3c4d8;">
+              <span style="font-size: 0.66rem; font-weight: 900; color: #9d174d;">
+                2. PICK CATEGORY &amp; START
+              </span>
+              <button type="button" id="btn-contest-start" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                ▶ START 3 ROUNDS!
+              </button>
+            </div>
+            <div class="pkm-contest-cats" id="contest-cat-buttons">
+              <button type="button" class="pkm-contest-cat is-active" data-cat="cool">
+                <canvas width="20" height="20" data-item-icon="ribbon_cool" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <span>Cool</span>
+              </button>
+              <button type="button" class="pkm-contest-cat" data-cat="beauty">
+                <canvas width="20" height="20" data-item-icon="ribbon_beauty" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <span>Beauty</span>
+              </button>
+              <button type="button" class="pkm-contest-cat" data-cat="cute">
+                <canvas width="20" height="20" data-item-icon="ribbon_cute" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <span>Cute</span>
+              </button>
+              <button type="button" class="pkm-contest-cat" data-cat="smart">
+                <canvas width="20" height="20" data-item-icon="ribbon_smart" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <span>Smart</span>
+              </button>
+              <button type="button" class="pkm-contest-cat" data-cat="tough">
+                <canvas width="20" height="20" data-item-icon="ribbon_tough" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <span>Tough</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live 3-Round Scoreboard + Crowd Voltage -->
+          <div class="pkm-win space-y-2" id="judges-booth-section">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
+              <span id="contest-round-badge" class="pkm-stat-chip" style="background:#d9387a;color:#ffffff;box-shadow:none;">
+                READY · 3 ROUNDS
+              </span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-family:var(--font-mono,monospace);font-size:0.6rem;font-weight:900;color:#475569;">
+                  CROWD VOLTAGE:
+                </span>
+                <span id="contest-voltage-stars" style="font-size:0.85rem;letter-spacing:2px;color:#d97706;">
+                  ☆☆☆☆☆
+                </span>
+              </div>
+            </div>
+
+            <div id="contest-scoreboard" class="pkm-contest-board"></div>
+
+            <div class="space-y-1.5">
+              <span style="font-size: 0.64rem; font-weight: 900; color: #3a4654; display: block;">
+                CHOOSE THIS ROUND'S APPEAL MOVE (SPECIAL = VOLTAGE +2 · HEAVY PHYSICAL = STARTLE -6):
+              </span>
+              <div id="contest-move-buttons" class="pkm-move-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: MASTER RIBBON CASE & CONDITION STATS ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-contest-pane="ribbons" id="ribbon-vault-section" hidden>
+          <div class="pkm-win space-y-2" style="background: #fffbeb;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
+              <span style="font-size: 0.7rem; font-weight: 900; color: #92400e;">
+                5 MASTER RIBBON SHOWCASE
+              </span>
+              <a href="/garden" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                POFFINS (GARDEN)
+              </a>
+            </div>
+            <div id="contest-ribbon-party-strip" class="pkm-pk-strip"></div>
+            <div id="contest-ribbon-grid" class="pkm-ribbon-grid"></div>
+          </div>
+
+          <!-- Condition Breakdown of Selected Pokémon -->
+          <div class="pkm-win space-y-1.5">
+            <span style="font-size: 0.66rem; font-weight: 900; color: #222633; display: block;">
+              CONTEST CONDITIONS (BOOSTED WITH POFFINS IN BERRY GARDEN)
+            </span>
+            <div id="contest-condition-bars" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: DMX STAGE SPOTLIGHTS & AUDIO CONSOLE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-contest-pane="lights" id="lighting-console-section" hidden>
+          <div class="pkm-win space-y-2.5" style="background: #fdf2f8;">
+            <div>
+              <div style="font-size: 0.72rem; font-weight: 900; color: #9d174d;">
+                2D STAGE DMX SPOTLIGHT CONSOLE
+              </div>
+              <div style="font-family: var(--font-mono, monospace); font-size: 0.6rem; color: #4b5563;">
+                Click a preset below to change live stage spotlights &amp; confetti on the 2D canvas!
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px;">
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-dmx-preset="rainbow">★ RAINBOW</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--red" data-dmx-preset="cool">COOL CRIMSON</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-dmx-preset="beauty">BEAUTY AZURE</button>
+              <button type="button" class="pkm-btn pkm-btn--sm" data-dmx-preset="cute" style="background:#f472b6;color:#fff;">CUTE ROSE</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--green" data-dmx-preset="smart">SMART EMERALD</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-dmx-preset="tough">TOUGH GOLD</button>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div style="font-size: 0.7rem; font-weight: 900; color: #222633;">
+              AUDIO BOOTH &amp; FANFARE FX
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 7px;">
+              <button type="button" id="btn-contest-fanfare" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                ▶ ENCORE FANFARE
+              </button>
+              <button type="button" id="btn-contest-chime" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                ▶ SPOTLIGHT CHIME
+              </button>
+              <button type="button" id="btn-contest-jukebox" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                ▶ OPEN TOWN JUKEBOX
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--rose" role="status" aria-live="polite">
+      <canvas width="24" height="24" data-item-icon="contest_mic" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+      <div id="contest-dialog-text">
+        <strong>MC Fantina &amp; Latios–Latias:</strong> Welcome to the Grand Contest Hall! Choose a Party contestant &amp; category above, then hit START 3 ROUNDS to win Master Ribbons!
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
+    <footer class="pkm-footer-nav">
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="stage-podium">Podium</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="latios">Latios</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="latias">Latias</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="judges-booth">Judges</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="dressup-mirror">Lights</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="ribbon-case">Ribbons</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="sound-booth">Audio</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/garden" class="pkm-btn pkm-btn--sm pkm-btn--gold">Berry Garden</a>
+        <a href="/cafe" class="pkm-btn pkm-btn--sm pkm-btn--blue">Café</a>
+      </div>
+    </footer>
+  </div>
+</TownLayout>
+
+<script define:vars={{ movesDb: MOVES_DB }}>
+  window.__CONTEST_MOVES__ = movesDb;
+</script>
+
+<script>
+  import { gameStore, type GameState } from '../game/store';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { sfx } from '../game/sfx';
+  import type { PokemonMove } from '../game/pokemonRpgData';
+  import type { ContestSpotlightMode } from '../engine/contestScene';
+
+  type ContestCat = 'cool' | 'beauty' | 'cute' | 'smart' | 'tough';
+
+  const CAT_META: Record<
+    ContestCat,
+    { label: string; iconKey: string; ribbon: string; color: string }
+  > = {
+    cool: { label: 'Cool', iconKey: 'ribbon_cool', ribbon: 'Cool Master Ribbon', color: '#e85838' },
+    beauty: { label: 'Beauty', iconKey: 'ribbon_beauty', ribbon: 'Beauty Master Ribbon', color: '#3b8be8' },
+    cute: { label: 'Cute', iconKey: 'ribbon_cute', ribbon: 'Cute Master Ribbon', color: '#ec4899' },
+    smart: { label: 'Smart', iconKey: 'ribbon_smart', ribbon: 'Smart Master Ribbon', color: '#22c55e' },
+    tough: { label: 'Tough', iconKey: 'ribbon_tough', ribbon: 'Tough Master Ribbon', color: '#f59e0b' },
+  };
+
+  const SPOTLIGHT_ORDER: Array<{ preset: ContestSpotlightMode; name: string; color: string }> = [
+    { preset: 'rainbow', name: 'Starlight Rainbow', color: '#facc15' },
+    { preset: 'cool', name: 'Cool Crimson', color: '#ef4444' },
+    { preset: 'beauty', name: 'Beauty Azure', color: '#38bdf8' },
+    { preset: 'cute', name: 'Cute Rose', color: '#f472b6' },
+    { preset: 'smart', name: 'Smart Emerald', color: '#34d399' },
+    { preset: 'tough', name: 'Tough Gold', color: '#f59e0b' },
+  ];
+
+  interface ContestantRow {
+    name: string;
+    speciesId: string;
+    type: string;
+    color: string;
+    isShiny?: boolean;
+    score: number;
+    isPlayer?: boolean;
+  }
+
+  function initContestHall() {
+    const root = document.getElementById('pokecontest-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const movesDb =
+      ((window as unknown as { __CONTEST_MOVES__?: Record<string, PokemonMove> }).__CONTEST_MOVES__) || {};
+
+    const totalRibbonsEl = document.getElementById('contest-total-ribbons');
+    const walletEl = document.getElementById('contest-wallet');
+    const dialogTextEl = document.getElementById('contest-dialog-text');
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-contest-tab]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-contest-pane]'));
+
+    const partyStripEl = document.getElementById('contest-party-strip');
+    const ribbonPartyStripEl = document.getElementById('contest-ribbon-party-strip');
+    const pkStatBarEl = document.getElementById('contest-pk-stat-bar');
+    const roundBadgeEl = document.getElementById('contest-round-badge');
+    const voltageStarsEl = document.getElementById('contest-voltage-stars');
+    const scoreboardEl = document.getElementById('contest-scoreboard');
+    const moveBtnsEl = document.getElementById('contest-move-buttons');
+    const ribbonGridEl = document.getElementById('contest-ribbon-grid');
+    const conditionBarsEl = document.getElementById('contest-condition-bars');
+    const startBtn = document.getElementById('btn-contest-start') as HTMLButtonElement | null;
+
+    let selectedPartyIdx = 0;
+    let selectedCat: ContestCat = 'cool';
+    let spotlightIdx = 0;
+
+    let inProgress = false;
+    let round = 0;
+    let voltage = 0;
+    let contestants: ContestantRow[] = [];
+
+    const say = (speaker: string, msg: string) => {
+      if (dialogTextEl) dialogTextEl.innerHTML = `<strong>${speaker}:</strong> ${msg}`;
+    };
+
+    const emitContestFx = (text: string, color = '#ec4899', preset: ContestSpotlightMode = selectedCat) => {
+      window.dispatchEvent(new CustomEvent('town:contest-fx', { detail: { text, color, preset } }));
+    };
+
+    const paintAllCanvases = (container: HTMLElement) => {
+      container.querySelectorAll<HTMLCanvasElement>('canvas[data-item-icon]').forEach((cv) => {
+        renderPokemonItemIcon(cv, cv.getAttribute('data-item-icon') || 'contest_mic');
+      });
+      container.querySelectorAll<HTMLCanvasElement>('canvas[data-pkm-species]').forEach((cv) => {
+        renderPokemonMiniSprite(cv, {
+          speciesId: cv.getAttribute('data-pkm-species') || '',
+          name: cv.getAttribute('data-pkm-name') || '',
+          type: cv.getAttribute('data-pkm-type') || 'Normal',
+          color: cv.getAttribute('data-pkm-color') || '#d9387a',
+          isShiny: cv.getAttribute('data-pkm-shiny') === '1',
+        });
+      });
+    };
+
+    const switchTab = (tabId: 'stage' | 'ribbons' | 'lights') => {
+      tabs.forEach((t) => {
+        const on = t.getAttribute('data-contest-tab') === tabId;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      panes.forEach((p) => {
+        p.hidden = p.getAttribute('data-contest-pane') !== tabId;
+      });
+    };
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        const id = t.getAttribute('data-contest-tab') as 'stage' | 'ribbons' | 'lights' | null;
+        if (!id) return;
+        sfx.blip();
+        switchTab(id);
+        renderUI(gameStore.getState());
+      });
+    });
+
+    // Quick Canvas Walk-To buttons
+    root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const propId = btn.getAttribute('data-quick');
+        if (!propId) return;
+        sfx.select();
+        window.dispatchEvent(new CustomEvent('town:locate', { detail: { propId } }));
+      });
+    });
+
+    // Category Picker
+    const setCategory = (cat: ContestCat) => {
+      if (inProgress) return;
+      selectedCat = cat;
+      root.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-cat') === selectedCat);
+      });
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (inProgress) return;
+        const cat = (btn.getAttribute('data-cat') as ContestCat) || 'cool';
+        sfx.blip();
+        setCategory(cat);
+        emitContestFx(`CATEGORY: ${CAT_META[cat].label.toUpperCase()}!`, CAT_META[cat].color, cat);
+        renderUI(gameStore.getState());
+      });
+    });
+
+    // DMX Spotlight Controls
+    const applySpotlight = (preset: ContestSpotlightMode) => {
+      const found = SPOTLIGHT_ORDER.find((x) => x.preset === preset) || SPOTLIGHT_ORDER[0];
+      spotlightIdx = SPOTLIGHT_ORDER.indexOf(found);
+      sfx.select();
+      emitContestFx(`DMX: ${found.name.toUpperCase()}!`, found.color, found.preset);
+      say('DMX Lighting Rig', `2D stage spotlights switched to ${found.name} mode!`);
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-dmx-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.getAttribute('data-dmx-preset') as ContestSpotlightMode | null;
+        if (p) applySpotlight(p);
+      });
+    });
+
+    window.addEventListener('contest:cycle-spotlight', () => {
+      spotlightIdx = (spotlightIdx + 1) % SPOTLIGHT_ORDER.length;
+      applySpotlight(SPOTLIGHT_ORDER[spotlightIdx].preset);
+    });
+
+    document.getElementById('btn-contest-fanfare')?.addEventListener('click', () => {
+      sfx.catchSuccess();
+      emitContestFx('ENCORE FANFARE!', '#fde047', 'rainbow');
+      say('Audio Booth', 'Grand Contest fanfare echoes across the entire dome stage!');
+    });
+    document.getElementById('btn-contest-chime')?.addEventListener('click', () => {
+      sfx.confirm();
+      emitContestFx('SPOTLIGHT READY!', '#38bdf8', 'beauty');
+      say('Audio Booth', 'Soundcheck chime is crystal clear — judges and audience are ready!');
+    });
+    document.getElementById('btn-contest-jukebox')?.addEventListener('click', () => {
+      sfx.select();
+      window.dispatchEvent(new CustomEvent('town:open-jukebox'));
+    });
+
+    // Start 3-Round Super Contest
+    const startContest = () => {
+      const s = gameStore.getState();
+      const pk = s.party[selectedPartyIdx] || gameStore.ensureLeadPokemon();
+      const cs = pk.contestStats || { cool: 10, beauty: 10, cute: 10, smart: 10, tough: 10 };
+      const visualBase = Math.round((cs[selectedCat] || 10) * 0.45 + pk.friendship * 0.08);
+
+      inProgress = true;
+      round = 1;
+      voltage = 1;
+      contestants = [
+        {
+          name: pk.nickname || pk.name,
+          speciesId: pk.speciesId,
+          type: pk.type,
+          color: pk.color,
+          isShiny: pk.isShiny,
+          score: visualBase,
+          isPlayer: true,
+        },
+        { name: "May's Beautifly", speciesId: 'beautifly', type: 'Bug', color: '#facc15', score: 16 + Math.floor(Math.random() * 14) },
+        { name: "Dawn's Piplup", speciesId: 'piplup', type: 'Water', color: '#2563eb', score: 15 + Math.floor(Math.random() * 15) },
+        { name: "Wallace's Milotic", speciesId: 'milotic', type: 'Water', color: '#f43f5e', score: 18 + Math.floor(Math.random() * 16) },
+      ];
+
+      sfx.confirm();
+      emitContestFx(`${CAT_META[selectedCat].label.toUpperCase()} CONTEST!`, CAT_META[selectedCat].color, selectedCat);
+      say(
+        'Visual Judging',
+        `${pk.nickname || pk.name} opens the show with ${visualBase} pts! Choose 1 of your 4 Appeal moves for Round 1!`
+      );
+      renderUI(gameStore.getState());
+    };
+
+    startBtn?.addEventListener('click', startContest);
+
+    const performMoveAppeal = (moveId: string) => {
+      if (!inProgress) return;
+      const mv = movesDb[moveId] || { id: 'tackle', name: 'Tackle', type: 'Normal', power: 24, category: 'physical' };
+      const player = contestants[0];
+      const baseAppeal = Math.max(12, Math.round((mv.power || 28) * 0.55));
+      const isStartle = mv.category === 'physical' && mv.power >= 32;
+      const voltageGain = mv.category === 'special' ? 2 : 1;
+
+      voltage = Math.min(5, voltage + voltageGain);
+      let bonus = 0;
+      let extra = '';
+
+      if (voltage >= 5) {
+        bonus += 24;
+        voltage = 0;
+        extra = ' ★ CROWD VOLTAGE MAX (+24 ENCORE)!';
+        sfx.catchSuccess();
+        emitContestFx('VOLTAGE ENCORE +24!', '#facc15', 'rainbow');
+      } else {
+        sfx.select();
+        emitContestFx(`${mv.name.toUpperCase()}!`, CAT_META[selectedCat].color, selectedCat);
+      }
+
+      if (isStartle) {
+        for (let i = 1; i < contestants.length; i++) {
+          contestants[i].score = Math.max(0, contestants[i].score - 6);
+        }
+        extra += ' Rivals startled (-6 pts)!';
+      }
+
+      player.score += baseAppeal + bonus;
+
+      for (let i = 1; i < contestants.length; i++) {
+        contestants[i].score += 14 + Math.floor(Math.random() * 14);
+      }
+
+      if (round >= 3) {
+        inProgress = false;
+        const ranked = [...contestants].sort((a, b) => b.score - a.score);
+        const rank = ranked.findIndex((c) => c.isPlayer) + 1;
+        const meta = CAT_META[selectedCat];
+
+        if (rank === 1) {
+          gameStore.addRibbon(selectedPartyIdx, meta.ribbon);
+          gameStore.addMoney(650);
+          const xpRes = gameStore.awardXpToLead(90);
+          sfx.catchSuccess();
+          emitContestFx(`WINNER! ${meta.label.toUpperCase()} RIBBON!`, '#facc15', 'rainbow');
+          say(
+            'GRAND CONTEST #1 CHAMPION!',
+            `Spectacular! ${player.name} earned the ${meta.ribbon}, +₽650, and +90 XP${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}! Check your collection in the RIBBONS tab!`
+          );
+        } else {
+          gameStore.addMoney(180);
+          gameStore.awardXpToLead(35);
+          sfx.play('back');
+          say(
+            `Finished Rank #${rank}`,
+            `Nice performance! Participation reward: +₽180 & +35 XP. Feed Poffins in the Berry Garden to raise ${meta.label} condition!`
+          );
+        }
+      } else {
+        say(
+          `Round ${round} Complete`,
+          `${player.name} performed ${mv.name} (+${baseAppeal} pts)!${extra} Pick a move for Round ${round + 1}!`
+        );
+        round += 1;
+      }
+
+      renderUI(gameStore.getState());
+    };
+
+    // Listen to 2D Canvas prop jumps
+    window.addEventListener('contest:focus-section', ((
+      e: CustomEvent<{ tab?: 'stage' | 'ribbons' | 'lights'; cat?: ContestCat; autoStart?: boolean }>
+    ) => {
+      window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
+      if (e.detail?.tab) switchTab(e.detail.tab);
+      if (e.detail?.cat) setCategory(e.detail.cat);
+      if (e.detail?.autoStart && !inProgress) {
+        startContest();
+        return;
+      }
+      renderUI(gameStore.getState());
+    }) as EventListener);
+
+    window.addEventListener('contest:perform-appeal', () => {
+      window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
+      switchTab('stage');
+      if (!inProgress) startContest();
+    });
+
+    const renderPartyChips = (container: HTMLElement | null, party: GameState['party']) => {
+      if (!container) return;
+      container.innerHTML = party
+        .map(
+          (p, i) => `
+          <button type="button" data-c-pk="${i}" ${inProgress ? 'disabled' : ''} class="pkm-pk-chip ${i === selectedPartyIdx ? 'is-active' : ''}">
+            <canvas width="24" height="24" data-pkm-species="${p.speciesId}" data-pkm-name="${p.name}" data-pkm-type="${p.type}" data-pkm-color="${p.color}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+            <span>${p.nickname || p.name} <small>Lv.${p.level}</small></span>
+          </button>
+        `
+        )
+        .join('');
+      paintAllCanvases(container);
+      container.querySelectorAll<HTMLButtonElement>('[data-c-pk]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (inProgress) return;
+          selectedPartyIdx = Number(b.getAttribute('data-c-pk')) || 0;
+          sfx.blip();
+          renderUI(gameStore.getState());
+        });
+      });
+    };
+
+    const renderUI = (s: GameState) => {
+      if (walletEl) walletEl.textContent = `₽${s.pokedollars}`;
+      const party = s.party.length > 0 ? s.party : [gameStore.ensureLeadPokemon()];
+      if (selectedPartyIdx >= party.length) selectedPartyIdx = 0;
+      const pk = party[selectedPartyIdx];
+
+      const allRibbons = new Set<string>();
+      party.forEach((p) => (p.ribbons || []).forEach((r) => allRibbons.add(r)));
+      if (totalRibbonsEl) totalRibbonsEl.textContent = `${allRibbons.size}/5`;
+
+      renderPartyChips(partyStripEl, party);
+      renderPartyChips(ribbonPartyStripEl, party);
+
+      const cs = pk.contestStats || { cool: 10, beauty: 10, cute: 10, smart: 10, tough: 10 };
+      const meta = CAT_META[selectedCat];
+      if (pkStatBarEl) {
+        pkStatBarEl.textContent = `${meta.label.toUpperCase()} ${cs[selectedCat]}/100 · BOND ${pk.friendship}`;
+      }
+      if (roundBadgeEl) {
+        roundBadgeEl.textContent = inProgress
+          ? `ROUND ${round}/3 · ${meta.label.toUpperCase()}`
+          : `READY · ${meta.label.toUpperCase()}`;
+      }
+      if (startBtn) {
+        startBtn.disabled = inProgress;
+        startBtn.textContent = inProgress ? `ROUND ${round}/3 ACTIVE` : '▶ START 3 ROUNDS!';
+      }
+      if (voltageStarsEl) {
+        voltageStarsEl.textContent = '★'.repeat(voltage) + '☆'.repeat(Math.max(0, 5 - voltage));
+      }
+
+      if (scoreboardEl) {
+        const board: ContestantRow[] =
+          contestants.length > 0
+            ? contestants
+            : [
+                {
+                  name: pk.nickname || pk.name,
+                  speciesId: pk.speciesId,
+                  type: pk.type,
+                  color: pk.color,
+                  isShiny: pk.isShiny,
+                  score: 0,
+                  isPlayer: true,
+                },
+                { name: "May's Beautifly", speciesId: 'beautifly', type: 'Bug', color: '#facc15', score: 0 },
+                { name: "Dawn's Piplup", speciesId: 'piplup', type: 'Water', color: '#2563eb', score: 0 },
+                { name: "Wallace's Milotic", speciesId: 'milotic', type: 'Water', color: '#f43f5e', score: 0 },
+              ];
+        scoreboardEl.innerHTML = board
+          .map(
+            (c) => `
+          <div class="pkm-contest-card ${c.isPlayer ? 'is-player' : ''}">
+            <canvas width="34" height="34" data-pkm-species="${c.speciesId}" data-pkm-name="${c.name}" data-pkm-type="${c.type}" data-pkm-color="${c.color}" data-pkm-shiny="${c.isShiny ? '1' : '0'}" style="width:34px;height:34px;image-rendering:pixelated;"></canvas>
+            <div style="font-size:0.62rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">
+              ${c.isPlayer ? `★ ${c.name}` : c.name}
+            </div>
+            <div style="font-family:var(--font-mono,monospace);font-size:0.74rem;font-weight:900;color:${c.isPlayer ? '#b45309' : '#334155'};">
+              ${c.score} PTS
+            </div>
+          </div>
+        `
+          )
+          .join('');
+        paintAllCanvases(scoreboardEl);
+      }
+
+      if (moveBtnsEl) {
+        moveBtnsEl.innerHTML = pk.moves
+          .slice(0, 4)
+          .map((mId) => {
+            const mv = movesDb[mId] || { id: mId, name: mId, type: 'Normal', power: 24, category: 'physical' };
+            const appeal = Math.max(12, Math.round((mv.power || 28) * 0.55));
+            const perk =
+              mv.category === 'special'
+                ? 'VOLTAGE +2'
+                : mv.power >= 32
+                  ? 'STARTLE -6'
+                  : 'STEADY';
+            return `
+              <button
+                type="button"
+                data-appeal-move="${mv.id}"
+                ${inProgress ? '' : 'disabled'}
+                class="pkm-move-card"
+                style="opacity:${inProgress ? 1 : 0.55};cursor:${inProgress ? 'pointer' : 'not-allowed'};"
+              >
+                <div class="pkm-move-card__head">
+                  <span class="pkm-move-card__name">${mv.name}</span>
+                  <span class="pkm-type pkm-type--${mv.type.toLowerCase()}">${mv.type}</span>
+                </div>
+                <div class="pkm-move-card__stats">
+                  <span>${perk}</span>
+                  <span style="color:#b45309;font-weight:900;">+${appeal} PTS</span>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+
+        moveBtnsEl.querySelectorAll<HTMLButtonElement>('[data-appeal-move]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mid = btn.getAttribute('data-appeal-move');
+            if (mid) performMoveAppeal(mid);
+          });
+        });
+      }
+
+      if (ribbonGridEl) {
+        const owned = new Set(pk.ribbons || []);
+        ribbonGridEl.innerHTML = (Object.keys(CAT_META) as ContestCat[])
+          .map((k) => {
+            const m = CAT_META[k];
+            const has = owned.has(m.ribbon);
+            return `
+              <div class="pkm-ribbon-tile ${has ? 'is-earned' : ''}">
+                <canvas width="28" height="28" data-item-icon="${m.iconKey}" style="width:28px;height:28px;image-rendering:pixelated;"></canvas>
+                <div style="font-size:0.62rem;font-weight:900;">${m.label.toUpperCase()}</div>
+                <div style="font-family:var(--font-mono,monospace);font-size:0.55rem;font-weight:800;color:${has ? '#166534' : '#64748b'};">
+                  ${has ? '★ EARNED' : 'LOCKED'}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+        paintAllCanvases(ribbonGridEl);
+      }
+
+      if (conditionBarsEl) {
+        const rows = (Object.keys(CAT_META) as ContestCat[]).map((k) => ({
+          label: CAT_META[k].label.toUpperCase(),
+          val: cs[k] || 10,
+          color: CAT_META[k].color,
+        }));
+        conditionBarsEl.innerHTML = rows
+          .map(
+            (r) => `
+            <div class="pkm-stat-row">
+              <span style="color:${r.color};">${r.label}</span>
+              <div class="pkm-stat-bar-track">
+                <div class="pkm-stat-bar-fill" style="width:${Math.min(100, r.val)}%;background:${r.color};"></div>
+              </div>
+              <span style="text-align:right;">${r.val}/100</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+    };
+
+    paintAllCanvases(root);
+    switchTab('stage');
+    gameStore.subscribe(renderUI);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initContestHall);
+  } else {
+    initContestHall();
+  }
+  document.addEventListener('astro:page-load', initContestHall);
+</script>

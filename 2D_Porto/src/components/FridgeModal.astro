@@ -1,26 +1,43 @@
 ---
-// FridgeModal.astro - Retro Refrigerator Visitor Notes Modal
+// FridgeModal.astro - Retro Mint Refrigerator Visitor Notes & Chilled 2F Snack Shelf
 ---
 
 <dialog class="fridge" data-fridge="" aria-labelledby="fridge-title">
   <div class="fridge__door">
     <span class="fridge__handle" aria-hidden="true"></span>
     <div class="fridge__top">
-      <h2 id="fridge-title" class="fridge__title">The fridge</h2>
+      <div class="fridge__title-wrap">
+        <h2 id="fridge-title" class="fridge__title">🧊 2F Retro Fridge</h2>
+        <span class="fridge__badge">ZULFAN'S PLACE · 2F</span>
+      </div>
       <button class="fridge__btn" type="button" data-fridge-close="" aria-label="Close the fridge">✕</button>
     </div>
 
+    <!-- Chilled 2F Snack Shelf -->
+    <section class="fridge__shelf" aria-label="Chilled 2F Snack Shelf">
+      <div class="fridge__shelf-info">
+        <span class="fridge__shelf-title">❄️ Chilled Snack Shelf</span>
+        <span class="fridge__shelf-desc">Grab <strong>1× Fresh Water</strong> (+50 HP) &amp; <strong>1× Oran Berry</strong> (+20 HP)</span>
+      </div>
+      <div class="fridge__shelf-actions">
+        <button class="fridge__btn fridge__btn--snack" type="button" data-fridge-snack="">
+          🥤 Grab Free Snacks
+        </button>
+        <span class="fridge__snack-status" data-fridge-snack-status="" role="status" aria-live="polite">Ready!</span>
+      </div>
+    </section>
+
     <!-- Pinned Visitor Notes -->
     <ul class="fridge__notes" data-fridge-notes="" aria-label="Notes pinned by visitors">
-      <li class="note note--hi" style="--tilt: -2deg;">
+      <li class="note note--hi" style="--tilt: -1.5deg;">
         <span class="magnet" aria-hidden="true"></span>
         <p>Hope you have a good day!</p>
         <p class="note__meta">— a visitor · 👋 hi</p>
       </li>
-      <li class="note note--hi" style="--tilt: 0deg;">
+      <li class="note note--kudos" style="--tilt: 0.5deg;">
         <span class="magnet" aria-hidden="true"></span>
-        <p>Hello I'm Prathana</p>
-        <p class="note__meta">— Prathana · 👋 hi</p>
+        <p>EKANS.EXE on the 2F workstation CRT is such a cool retro touch!</p>
+        <p class="note__meta">— Prathana · ⭐ kudos</p>
       </li>
       <li class="note note--collab" style="--tilt: 1.5deg;">
         <span class="magnet" aria-hidden="true"></span>
@@ -32,14 +49,29 @@
     <!-- Leave a Note Form -->
     <form class="fridge__form note note--new" data-fridge-form="">
       <span class="magnet" aria-hidden="true"></span>
+      <div class="fridge__topics" role="radiogroup" aria-label="Note tag">
+        <label class="fridge__topic">
+          <input type="radio" name="topic" value="hi" checked="" />
+          <span>👋 Hi</span>
+        </label>
+        <label class="fridge__topic">
+          <input type="radio" name="topic" value="collab" />
+          <span>🤝 Collab</span>
+        </label>
+        <label class="fridge__topic">
+          <input type="radio" name="topic" value="kudos" />
+          <span>⭐ Kudos</span>
+        </label>
+      </div>
+
       <label class="visually-hidden" for="fridge-message">Your note</label>
       <textarea
         id="fridge-message"
         name="message"
-        rows="4"
+        rows="3"
         maxlength="600"
         required=""
-        placeholder="Leave Zulfan a note: say hi, pitch a collab, or tell him about a role…"
+        placeholder="Leave Zulfan a note: say hi, pitch a collab, or drop kudos…"
       ></textarea>
 
       <div class="fridge__row">
@@ -58,16 +90,14 @@
         Website <input name="website" tabindex="-1" autocomplete="off" />
       </label>
 
-      <div data-fridge-turnstile=""></div>
-
       <div class="fridge__row fridge__row--end">
         <p class="fridge__status" data-fridge-status="" role="status" aria-live="polite"></p>
-        <button class="fridge__btn fridge__btn--pin" type="submit" data-fridge-send="">📌 Pin it</button>
+        <button class="fridge__btn fridge__btn--pin" type="submit" data-fridge-send="">📌 Pin Note</button>
       </div>
     </form>
 
     <p class="fridge__fine">
-      Notes are reviewed and pinned to the fridge door. Your reply-to details are only shown to Zulfan.
+      Notes are pinned right to the 2F fridge door in your local save. Chilled snacks restock every 5 minutes!
     </p>
   </div>
 </dialog>
@@ -75,9 +105,10 @@
 <style>
   .fridge {
     --ink: #2b1d14;
-    inset: var(--header-h, 56px) var(--panel-w, 50vw) 0 0;
-    width: min(calc((100vw - var(--panel-w, 50vw)) * .92), 640px);
-    max-height: calc(100dvh - var(--header-h, 56px) - 24px);
+    inset: 0;
+    width: min(92vw, 740px);
+    max-width: none;
+    max-height: calc(100dvh - 32px);
     font: 11px / 1.6 var(--font-retro, "Press Start 2P", monospace);
     color: var(--ink);
     background: transparent;
@@ -86,18 +117,18 @@
     padding: 0;
     position: fixed;
     overflow: auto;
-    z-index: 100;
+    z-index: 120;
   }
   .fridge::backdrop {
-    background: #140c068c;
-    backdrop-filter: blur(2px);
+    background: rgba(10, 14, 24, 0.72);
+    backdrop-filter: blur(4px);
   }
   .fridge__door {
     border: 4px solid var(--ink);
     box-shadow: inset 6px 0 0 #d4f0e8, inset -6px -6px 0 #7fb8ab, 0 10px 0 var(--ink);
     background: #9fd3c7;
     border-radius: 16px;
-    padding: 16px 44px 16px 16px;
+    padding: 18px 46px 18px 18px;
     position: relative;
   }
   .fridge__handle {
@@ -105,30 +136,96 @@
     background: #c0c6cc;
     border-radius: 6px;
     width: 10px;
-    height: 120px;
+    height: 126px;
     position: absolute;
-    top: 24px;
+    top: 26px;
     right: 14px;
     box-shadow: inset 2px 0 0 #ffffffaa, inset -2px 0 0 #88889988;
   }
   .fridge__top {
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     margin-bottom: 12px;
     display: flex;
+  }
+  .fridge__title-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
   }
   .fridge__title {
     font: inherit;
     margin: 0;
     font-size: 14px;
     color: var(--ink);
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
   }
+  .fridge__badge {
+    font-size: 8px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #2b1d14;
+    color: #fff3c4;
+    letter-spacing: 0.04em;
+  }
+
+  /* Chilled Snack Shelf */
+  .fridge__shelf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, #e0f7fa 0%, #cffafe 100%);
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: inset 0 3px 0 #ffffff, 3px 3px 0 var(--ink);
+  }
+  .fridge__shelf-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .fridge__shelf-title {
+    font-size: 10px;
+    color: #0e7490;
+    font-weight: 700;
+  }
+  .fridge__shelf-desc {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #164e63;
+  }
+  .fridge__shelf-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fridge__btn--snack {
+    background: #38bdf8;
+    color: #082f49;
+  }
+  .fridge__btn--snack:hover:not(:disabled) {
+    background: #7dd3fc;
+  }
+  .fridge__snack-status {
+    font-size: 8.5px;
+    color: #0e7490;
+    min-width: 64px;
+  }
+
   .fridge__notes {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
     gap: 14px;
-    max-height: 40vh;
-    margin: 0 0 16px;
+    max-height: 32vh;
+    margin: 0 0 14px;
     padding: 10px 4px;
     list-style: none;
     display: grid;
@@ -152,19 +249,20 @@
     padding: 14px 10px 8px;
     position: relative;
     font-family: var(--font-retro, "Press Start 2P", monospace);
-    font-size: 10px;
-    line-height: 1.45;
+    font-size: 9.5px;
+    line-height: 1.5;
   }
   .note p {
     margin: 0;
   }
   .note--collab { --paper: #cfe8ff; }
   .note--hi { --paper: #ffd1dc; }
+  .note--kudos { --paper: #fef08a; }
   .note--unsorted { --paper: #f8f8f0; }
   .note p.note__meta {
-    opacity: .75;
+    opacity: .78;
     margin-top: 6px;
-    font-size: 9px;
+    font-size: 8.5px;
   }
   .magnet {
     border: 2px solid var(--ink);
@@ -189,15 +287,46 @@
     transform: none;
     padding: 14px 12px 10px;
   }
+  .fridge__topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fridge__topic {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .fridge__topic input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .fridge__topic span {
+    display: inline-block;
+    padding: 5px 8px;
+    font-size: 8.5px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  .fridge__topic input:checked + span {
+    background: #fde047;
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
   .fridge__form textarea,
-  .fridge__form input {
+  .fridge__form input[type="text"],
+  .fridge__form input:not([type]) {
     width: 100%;
     min-height: 36px;
     font: inherit;
     font-size: 10px;
     color: var(--ink);
     resize: vertical;
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.78);
     border: 2px dashed #b8a989;
     border-radius: 4px;
     padding: 6px 8px;
@@ -217,7 +346,7 @@
   .fridge__row label {
     gap: 4px;
     display: grid;
-    font-size: 9px;
+    font-size: 8.5px;
     text-transform: uppercase;
   }
   .fridge__row--end {
@@ -239,7 +368,7 @@
     min-width: 36px;
     min-height: 36px;
     font: inherit;
-    font-size: 10px;
+    font-size: 9.5px;
     color: var(--ink);
     border: 3px solid var(--ink);
     cursor: pointer;
@@ -249,21 +378,21 @@
     box-shadow: 2px 2px 0 var(--ink);
     transition: transform 0.05s, background-color 0.1s;
   }
-  .fridge__btn:hover {
+  .fridge__btn:hover:not(:disabled) {
     background: var(--sun, #ffd166);
   }
-  .fridge__btn:active {
+  .fridge__btn:active:not(:disabled) {
     transform: translate(1px, 1px);
     box-shadow: 1px 1px 0 var(--ink);
   }
   .fridge__btn:disabled {
-    opacity: .6;
-    cursor: wait;
+    opacity: .62;
+    cursor: not-allowed;
   }
   .fridge__fine {
-    opacity: .8;
+    opacity: .84;
     margin: 12px 0 0;
-    font-size: 9px;
+    font-size: 8.5px;
     line-height: 1.5;
   }
   .hp {
@@ -280,15 +409,9 @@
     border: 0;
   }
 
-  @media (max-width: 899px) {
-    .fridge {
-      inset: var(--header-h, 56px) 0 0 0;
-      width: min(100vw - 24px, 640px);
-    }
-  }
-  @media (max-width: 480px) {
+  @media (max-width: 560px) {
     .fridge__door {
-      padding-right: 16px;
+      padding: 14px;
     }
     .fridge__handle {
       display: none;
@@ -305,7 +428,20 @@
 </style>
 
 <script>
+  import { gameStore } from '../game/store';
+  import { sfx } from '../game/sfx';
+
+  let fridgeCleanup: (() => void) | null = null;
+  let globalFridgeBound = false;
+
+  const STORAGE_KEY = 'zulfan_town_fridge_notes';
+  const SNACK_AT_KEY = 'zulfan_fridge_snack_at';
+  const SNACK_COOLDOWN_MS = 5 * 60 * 1000;
+
   function initFridge() {
+    fridgeCleanup?.();
+    fridgeCleanup = null;
+
     const dialog = document.querySelector<HTMLDialogElement>('[data-fridge]');
     if (!dialog || dialog.dataset.ready === '1') return;
     dialog.dataset.ready = '1';
@@ -315,29 +451,17 @@
     const statusEl = dialog.querySelector<HTMLElement>('[data-fridge-status]');
     const sendBtn = dialog.querySelector<HTMLButtonElement>('[data-fridge-send]');
     const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-fridge-close]');
+    const snackBtn = dialog.querySelector<HTMLButtonElement>('[data-fridge-snack]');
+    const snackStatusEl = dialog.querySelector<HTMLElement>('[data-fridge-snack-status]');
 
-    // Storage key for local visitors
-    const STORAGE_KEY = 'zulfan_town_fridge_notes';
-
-    // Load initial notes from local storage if available
-    function loadSavedNotes() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved && notesList) {
-          const notes = JSON.parse(saved);
-          if (Array.isArray(notes)) {
-            notes.forEach((n, idx) => {
-              addNoteToDOM(n.message, n.name, n.topic || 'hi', (idx * 7) % 5 - 2);
-            });
-          }
-        }
-      } catch {}
-    }
+    let snackTimer: number | null = null;
 
     function addNoteToDOM(message: string, name: string, topic: string, tilt: number) {
       if (!notesList) return;
+      const safeTopic = topic === 'collab' || topic === 'kudos' ? topic : 'hi';
       const li = document.createElement('li');
-      li.className = `note note--${topic}`;
+      li.className = `note note--${safeTopic}`;
+      li.dataset.savedNote = '1';
       li.style.setProperty('--tilt', `${tilt}deg`);
 
       const magnet = document.createElement('span');
@@ -350,54 +474,141 @@
       const pMeta = document.createElement('p');
       pMeta.className = 'note__meta';
       const author = name.trim() ? name.trim() : 'a visitor';
-      const icon = topic === 'collab' ? '🤝 collab' : '👋 hi';
+      const icon = safeTopic === 'collab' ? '🤝 collab' : safeTopic === 'kudos' ? '⭐ kudos' : '👋 hi';
       pMeta.textContent = `— ${author} · ${icon}`;
 
       li.append(magnet, pMsg, pMeta);
       notesList.appendChild(li);
     }
 
-    loadSavedNotes();
-
-    const d = dialog;
-
-    // Open fridge
-    function openFridge() {
-      if (d && !d.open) {
-        d.showModal();
-        if (statusEl) statusEl.textContent = '';
+    function loadSavedNotes() {
+      if (!notesList) return;
+      notesList.querySelectorAll('[data-saved-note="1"]').forEach((n) => n.remove());
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const notes = JSON.parse(saved);
+          if (Array.isArray(notes)) {
+            notes.forEach((n, idx) => {
+              if (n && typeof n.message === 'string') {
+                addNoteToDOM(n.message, String(n.name || ''), String(n.topic || 'hi'), ((idx * 7) % 5) - 2);
+              }
+            });
+          }
+        }
+      } catch {
+        // ignore parse errors
       }
     }
 
-    // Close handlers
-    closeBtn?.addEventListener('click', () => d?.close());
+    function getSnackCooldownLeft(): number {
+      try {
+        const last = Number(localStorage.getItem(SNACK_AT_KEY) || '0');
+        return Math.max(0, SNACK_COOLDOWN_MS - (Date.now() - last));
+      } catch {
+        return 0;
+      }
+    }
+
+    function refreshSnackShelf() {
+      const leftMs = getSnackCooldownLeft();
+      if (leftMs <= 0) {
+        if (snackBtn) {
+          snackBtn.disabled = false;
+          snackBtn.textContent = '🥤 Grab Free Snacks';
+        }
+        if (snackStatusEl) snackStatusEl.textContent = 'Stocked & Cold!';
+      } else {
+        const secs = Math.ceil(leftMs / 1000);
+        const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+        const ss = String(secs % 60).padStart(2, '0');
+        if (snackBtn) {
+          snackBtn.disabled = true;
+          snackBtn.textContent = `⏳ Restock ${mm}:${ss}`;
+        }
+        if (snackStatusEl) snackStatusEl.textContent = `Chilling (${mm}:${ss})`;
+      }
+    }
+
+    const startSnackTicker = () => {
+      if (snackTimer !== null) window.clearInterval(snackTimer);
+      refreshSnackShelf();
+      snackTimer = window.setInterval(refreshSnackShelf, 1000);
+    };
+
+    const stopSnackTicker = () => {
+      if (snackTimer !== null) {
+        window.clearInterval(snackTimer);
+        snackTimer = null;
+      }
+    };
+
+    loadSavedNotes();
+    refreshSnackShelf();
+
+    function openFridge() {
+      if (!dialog) return;
+      if (!dialog.open) {
+        dialog.showModal();
+        if (statusEl) statusEl.textContent = '';
+        startSnackTicker();
+      }
+    }
+
+    function closeFridge() {
+      stopSnackTicker();
+      if (dialog?.open) dialog.close();
+    }
+
+    snackBtn?.addEventListener('click', () => {
+      if (getSnackCooldownLeft() > 0) {
+        refreshSnackShelf();
+        return;
+      }
+      gameStore.addBagItem('fresh_water', 1);
+      gameStore.addBagItem('oran_berry', 1);
+      try {
+        localStorage.setItem(SNACK_AT_KEY, String(Date.now()));
+      } catch {
+        // ignore quota errors
+      }
+      sfx.catchSuccess();
+      window.dispatchEvent(
+        new CustomEvent('town:home-fx', {
+          detail: { text: 'CHILLED SNACKS +2 🧊', color: '#38bdf8', kind: 'gift', propId: 'home2f-fridge' },
+        })
+      );
+      refreshSnackShelf();
+      if (snackStatusEl) snackStatusEl.textContent = '+1 Fresh Water & +1 Oran Berry!';
+    });
+
+    closeBtn?.addEventListener('click', closeFridge);
     dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
+      if (e.target === dialog) closeFridge();
     });
+    dialog.addEventListener('cancel', stopSnackTicker);
 
-    // Global listener for town:fridge event
-    document.addEventListener('town:fridge', () => {
+    const onTownFridge = () => openFridge();
+    document.addEventListener('town:fridge', onTownFridge);
+
+    const onDocTrigger = (e: Event) => {
+      const target = (e.target as HTMLElement | null)?.closest('[data-fridge-trigger]');
+      if (!target) return;
+      e.preventDefault();
       openFridge();
-    });
+    };
+    document.addEventListener('click', onDocTrigger);
 
-    // Also support any element with [data-fridge-trigger]
-    document.querySelectorAll('[data-fridge-trigger]').forEach((trigger) => {
-      trigger.addEventListener('click', (e) => {
-        e.preventDefault();
-        openFridge();
-      });
-    });
-
-    // Form submission
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
       const fd = new FormData(form);
       const honeypot = String(fd.get('website') ?? '').trim();
-      if (honeypot) return; // bot detected
+      if (honeypot) return;
 
       const message = String(fd.get('message') ?? '').trim();
       const name = String(fd.get('name') ?? '').trim();
       const contact = String(fd.get('contact') ?? '').trim();
+      const chosenTopic = String(fd.get('topic') ?? 'hi');
 
       if (!message) return;
 
@@ -407,32 +618,52 @@
         statusEl.textContent = 'Pinning…';
       }
 
-      setTimeout(() => {
-        // Detect topic
+      window.setTimeout(() => {
         const lower = (message + ' ' + contact).toLowerCase();
-        const topic = lower.includes('collab') || lower.includes('job') || lower.includes('hire') || lower.includes('role') ? 'collab' : 'hi';
+        const topic =
+          chosenTopic === 'collab' || chosenTopic === 'kudos'
+            ? chosenTopic
+            : lower.includes('collab') || lower.includes('job') || lower.includes('hire') || lower.includes('role')
+            ? 'collab'
+            : 'hi';
         const tilt = Math.floor(Math.random() * 5) - 2;
 
         addNoteToDOM(message, name, topic, tilt);
+        sfx.confirm();
 
-        // Save to localStorage
         try {
           const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
           prev.push({ message, name, contact, topic, timestamp: Date.now() });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(prev));
-        } catch {}
+        } catch {
+          // ignore quota errors
+        }
 
         form.reset();
         if (sendBtn) sendBtn.disabled = false;
         if (statusEl) {
           statusEl.className = 'fridge__status fridge__status--success';
-          statusEl.textContent = '📌 Pinned! Thanks for stopping by!';
+          statusEl.textContent = '📌 Pinned to the 2F fridge door!';
         }
-      }, 400);
+      }, 280);
     });
+
+    fridgeCleanup = () => {
+      closeFridge();
+      document.removeEventListener('town:fridge', onTownFridge);
+      document.removeEventListener('click', onDocTrigger);
+      delete dialog.dataset.ready;
+    };
   }
 
-  // Init on DOM ready and Astro page load
-  document.addEventListener('DOMContentLoaded', initFridge);
-  document.addEventListener('astro:page-load', initFridge);
+  if (!globalFridgeBound) {
+    globalFridgeBound = true;
+    document.addEventListener('DOMContentLoaded', initFridge);
+    document.addEventListener('astro:page-load', initFridge);
+    document.addEventListener('astro:before-swap', () => {
+      fridgeCleanup?.();
+      fridgeCleanup = null;
+    });
+  }
+  initFridge();
 </script>

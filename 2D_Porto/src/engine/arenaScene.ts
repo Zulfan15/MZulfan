@@ -81,7 +81,7 @@ export const ARENA_PROPS: ArenaProp[] = [
     y: 3,
     w: 2,
     h: 2,
-    label: '🦁 Trial Gate',
+    label: '🦁 Tower Gate',
     labelLift: 10,
     target: { type: 'event', name: 'algorithm-dojo' },
   },
@@ -135,6 +135,8 @@ export const ARENA_PROPS: ArenaProp[] = [
   },
 ];
 
+export type ArenaEffectKind = 'clash' | 'victory' | 'heal' | 'bp' | 'boss' | 'rune';
+
 interface ArenaWaveEffect {
   x: number;
   y: number;
@@ -143,23 +145,108 @@ interface ArenaWaveEffect {
   color: string;
   text: string;
   alpha: number;
+  kind: ArenaEffectKind;
+}
+
+interface ArenaSpark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  color: string;
+  life: number;
+  maxLife: number;
+  size: number;
+}
+
+interface ArenaVisualState {
+  hasTacticalBadge: boolean;
+  inBattle: boolean;
+  bestStreak: number;
+  activeMode: 'league' | 'tower' | 'boss';
 }
 
 const activeArenaWaves: ArenaWaveEffect[] = [];
+const arenaSparks: ArenaSpark[] = [];
+let highlightedArenaPropId: string | null = null;
+let arenaVisualState: ArenaVisualState = {
+  hasTacticalBadge: false,
+  inBattle: false,
+  bestStreak: 0,
+  activeMode: 'league',
+};
+
+export function setHighlightedArenaStation(propId: string | null) {
+  highlightedArenaPropId = propId;
+}
+
+export function syncArenaVisualState(patch: Partial<ArenaVisualState>) {
+  arenaVisualState = { ...arenaVisualState, ...patch };
+}
 
 export function triggerArenaBattleAnimation(
-  text = 'GLADIATOR CLASH! ⚔️',
-  color = '#d97706'
+  text = 'GLADIATOR CLASH!',
+  color = '#d97706',
+  kind: ArenaEffectKind = 'clash',
+  propId?: string
 ) {
+  let cx = 7.5 * TILE_SIZE;
+  let cy = 6.8 * TILE_SIZE;
+  if (propId) {
+    const p = ARENA_PROPS.find((pr) => pr.id === propId);
+    if (p) {
+      cx = (p.x + p.w / 2) * TILE_SIZE;
+      cy = (p.y + p.h / 2) * TILE_SIZE;
+    }
+  } else if (kind === 'heal') {
+    cx = 2.5 * TILE_SIZE;
+    cy = 6.5 * TILE_SIZE;
+  } else if (kind === 'bp') {
+    cx = 12.5 * TILE_SIZE;
+    cy = 6.5 * TILE_SIZE;
+  } else if (kind === 'rune') {
+    cx = 13 * TILE_SIZE;
+    cy = 9 * TILE_SIZE;
+  } else if (kind === 'boss') {
+    cx = 7.5 * TILE_SIZE;
+    cy = 5.5 * TILE_SIZE;
+  }
+
   activeArenaWaves.push({
-    x: 7.5 * TILE_SIZE,
-    y: 6.5 * TILE_SIZE,
+    x: cx,
+    y: cy,
     radius: 4,
-    maxRadius: 68,
+    maxRadius: kind === 'victory' ? 76 : 58,
     color,
     text,
     alpha: 1,
+    kind,
   });
+
+  const sparkPalette =
+    kind === 'victory'
+      ? ['#fde047', '#f59e0b', '#ffffff', '#ef4444']
+      : kind === 'heal'
+        ? ['#38bdf8', '#4ade80', '#ffffff']
+        : kind === 'boss'
+          ? ['#a855f7', '#ef4444', '#fde047']
+          : [color, '#fde047', '#ffffff'];
+
+  const count = kind === 'victory' ? 28 : 16;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+    const spd = 0.7 + Math.random() * 1.8;
+    arenaSparks.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - 0.5,
+      color: sparkPalette[i % sparkPalette.length],
+      life: 0,
+      maxLife: 0.65 + Math.random() * 0.4,
+      size: Math.random() > 0.45 ? 3 : 2,
+    });
+  }
 }
 
 // Roman Colosseum Palette
@@ -401,7 +488,7 @@ export function createArenaBackgroundCanvas(): HTMLCanvasElement {
   ctx.fillStyle = C_GOLD;
   ctx.fillRect(signX + 1, signY + 1, signW - 2, 1);
   ctx.fillRect(signX + 1, signY + signH - 2, signW - 2, 1);
-  drawPixelText(ctx, 'COLOSSEUM', signX + 12, signY + 4, C_GOLD_LIGHT);
+  drawPixelText(ctx, 'COLOSSEUM', signX + 12, signY + 4, C_GOLD_LIGHT, 1, 'left', '#1e1b4b');
 
   // 4. Center North Imperial Tribune / Champion's Podium (x = 6..8, y = 2)
   drawImperialTribune(ctx, 6 * TILE_SIZE, 2 * TILE_SIZE, 3 * TILE_SIZE, TILE_SIZE);
@@ -455,7 +542,7 @@ export function createArenaBackgroundCanvas(): HTMLCanvasElement {
   ctx.fillRect(6 * TILE_SIZE + 10, 11 * TILE_SIZE + 2, 2 * TILE_SIZE - 4, 12);
   ctx.fillStyle = C_GOLD;
   ctx.fillRect(6 * TILE_SIZE + 12, 11 * TILE_SIZE + 3, 2 * TILE_SIZE - 8, 1);
-  drawPixelText(ctx, 'EXIT', 7 * TILE_SIZE - 3, 11 * TILE_SIZE + 6, C_GOLD_LIGHT);
+  drawPixelText(ctx, 'EXIT', 7 * TILE_SIZE - 3, 11 * TILE_SIZE + 6, C_GOLD_LIGHT, 1, 'left', '#1e1b4b');
 
   return canvas;
 }
@@ -713,17 +800,18 @@ function drawBrazierBase(ctx: CanvasRenderingContext2D, x: number, y: number) {
 export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: number, pmdAnimator?: PokemonPMDAnimator) {
   ctx.save();
 
-  // 1. Roaring Fire Braziers at the 4 Corners of the Sand Pit
+  // 1. Roaring Fire Braziers at the 4 Corners of the Sand Pit (burn taller when Champion or in Battle!)
   const braziers = [
     { x: 4 * TILE_SIZE, y: 3 * TILE_SIZE },
     { x: 10 * TILE_SIZE, y: 3 * TILE_SIZE },
     { x: 4 * TILE_SIZE, y: 9 * TILE_SIZE },
     { x: 10 * TILE_SIZE, y: 9 * TILE_SIZE },
   ];
+  const flameBoost = arenaVisualState.inBattle ? 2.2 : arenaVisualState.hasTacticalBadge ? 1.4 : 0;
 
   braziers.forEach((b, idx) => {
     const flicker = Math.sin(tick * 0.22 + idx * 1.7) * 1.5;
-    const glowR = 16 + Math.sin(tick * 0.15 + idx) * 3;
+    const glowR = 16 + flameBoost * 2.5 + Math.sin(tick * 0.15 + idx) * 3;
 
     // Warm firelight glow on surrounding sand & stone
     const grad = ctx.createRadialGradient(
@@ -734,7 +822,7 @@ export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: numbe
       b.y + 5,
       glowR
     );
-    grad.addColorStop(0, 'rgba(251, 146, 60, 0.38)');
+    grad.addColorStop(0, arenaVisualState.inBattle ? 'rgba(239, 68, 68, 0.48)' : 'rgba(251, 146, 60, 0.38)');
     grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
@@ -742,15 +830,15 @@ export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: numbe
     ctx.fill();
 
     // Outer crimson/orange flame tongue
-    ctx.fillStyle = '#ea580c';
-    ctx.fillRect(b.x + 4, b.y + 2 + Math.round(flicker * 0.4), 8, 4);
-    ctx.fillRect(b.x + 5, b.y + Math.round(flicker * 0.6), 6, 3);
+    ctx.fillStyle = arenaVisualState.inBattle ? '#dc2626' : '#ea580c';
+    ctx.fillRect(b.x + 4, b.y + 2 - flameBoost + Math.round(flicker * 0.4), 8, 4 + flameBoost);
+    ctx.fillRect(b.x + 5, b.y - flameBoost + Math.round(flicker * 0.6), 6, 3 + flameBoost * 0.6);
 
     // Inner golden-yellow flame core
     ctx.fillStyle = '#facc15';
-    ctx.fillRect(b.x + 5, b.y + 3, 6, 3);
+    ctx.fillRect(b.x + 5, b.y + 3 - flameBoost * 0.5, 6, 3 + flameBoost * 0.5);
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(b.x + 6, b.y + 2 + Math.round(flicker * 0.3), 4, 2);
+    ctx.fillRect(b.x + 6, b.y + 2 - flameBoost * 0.4 + Math.round(flicker * 0.3), 4, 2);
 
     // Rising fire ember spark
     const sparkY = (tick + idx * 13) % 24;
@@ -758,12 +846,82 @@ export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: numbe
       ctx.fillStyle = sparkY < 8 ? '#fde047' : '#f97316';
       ctx.fillRect(
         b.x + 7 + Math.round(Math.sin(tick * 0.2 + idx) * 2),
-        b.y + 2 - Math.floor(sparkY * 0.45),
+        b.y + 2 - flameBoost - Math.floor(sparkY * 0.45),
         1.5,
         1.5
       );
     }
   });
+
+  // 1b. Live Battle Pit Combat Ring Pulse (when a Colosseum match is underway!)
+  if (arenaVisualState.inBattle) {
+    const cx = 7.5 * TILE_SIZE;
+    const cy = 7 * TILE_SIZE;
+    const ringColor =
+      arenaVisualState.activeMode === 'boss'
+        ? '#a855f7'
+        : arenaVisualState.activeMode === 'tower'
+          ? '#38bdf8'
+          : '#ef4444';
+    const pulseR = 22 + Math.sin(tick * 0.16) * 5;
+    ctx.strokeStyle = ringColor;
+    ctx.globalAlpha = 0.48 + Math.sin(tick * 0.16) * 0.25;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Swirling battle sparks around pit center
+    for (let i = 0; i < 4; i++) {
+      const a = tick * 0.09 + (i * Math.PI) / 2;
+      ctx.fillStyle = i % 2 === 0 ? '#fde047' : ringColor;
+      ctx.fillRect(Math.round(cx + Math.cos(a) * 26), Math.round(cy + Math.sin(a) * 18), 2, 2);
+    }
+  }
+
+  // 1c. Active Station Spotlight Bracket (synced with 4-Tab Colosseum UI)
+  if (highlightedArenaPropId) {
+    const sp = ARENA_PROPS.find((p) => p.id === highlightedArenaPropId);
+    if (sp) {
+      const isDais = sp.id === 'mewtwo-boss';
+      const sx = (isDais ? 6 : sp.x) * TILE_SIZE - 2;
+      const sy = sp.y * TILE_SIZE - 2;
+      const sw = (isDais ? 3 : sp.w) * TILE_SIZE + 4;
+      const sh = sp.h * TILE_SIZE + 4;
+      const pulse = 0.55 + Math.sin(tick * 0.15) * 0.35;
+
+      ctx.strokeStyle = `rgba(251, 191, 36, ${pulse})`;
+      ctx.lineWidth = 1.6;
+      const cLen = 5;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy + cLen); ctx.lineTo(sx, sy); ctx.lineTo(sx + cLen, sy);
+      ctx.moveTo(sx + sw - cLen, sy); ctx.lineTo(sx + sw, sy); ctx.lineTo(sx + sw, sy + cLen);
+      ctx.moveTo(sx, sy + sh - cLen); ctx.lineTo(sx, sy + sh); ctx.lineTo(sx + cLen, sy + sh);
+      ctx.moveTo(sx + sw - cLen, sy + sh); ctx.lineTo(sx + sw, sy + sh); ctx.lineTo(sx + sw, sy + sh - cLen);
+      ctx.stroke();
+
+      const bounce = Math.sin(tick * 0.18) * 2;
+      const ax = Math.floor(sx + sw / 2);
+      const ay = Math.floor(sy - 5 + bounce);
+      ctx.fillStyle = '#3b2412';
+      ctx.fillRect(ax - 3, ay - 1, 6, 4);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(ax - 2, ay, 4, 2);
+      ctx.fillRect(ax - 1, ay + 2, 2, 1);
+    }
+  }
+
+  // 1d. Champion Golden Laurel Glints along Imperial Plaque when Tactical Badge is Earned
+  if (arenaVisualState.hasTacticalBadge) {
+    for (let i = 0; i < 4; i++) {
+      const gl = (tick + i * 17) % 48;
+      if (gl < 16) {
+        ctx.fillStyle = gl < 8 ? '#ffffff' : '#fde047';
+        ctx.fillRect(5 * TILE_SIZE + 8 + i * 24, 5 + (i % 2) * 7, 2, 2);
+      }
+    }
+  }
 
   // 2. Grand Champion Mewtwo on North Imperial Tribune (x = 7, y = 2)
   const mX = 7 * TILE_SIZE;
@@ -835,6 +993,7 @@ export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: numbe
       pants: '#fef3c7', // Roman toga trim
       shoes: '#92400e', // Leather caligae sandals
       accent: '#fbbf24', // Golden laurel wreath
+      npcSpriteId: 'npc_char_12',
     },
     'left',
     Math.floor(tick / 24) % 2,
@@ -849,7 +1008,7 @@ export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: numbe
   ctx.fillStyle = '#dc2626';
   ctx.fillRect(arbX - 1, arbY + 3 + flagBob, 3, 4);
 
-  // 5. Active Gladiator Clash Shockwaves (triggered by 1v1 Duel or NPC interactions)
+  // 5. Active Gladiator Clash Shockwaves & Burst Sparks
   for (let i = activeArenaWaves.length - 1; i >= 0; i--) {
     const wave = activeArenaWaves[i];
     wave.radius += 2.2;
@@ -862,13 +1021,26 @@ export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: numbe
     ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    if (wave.alpha > 0.25) {
+    if (wave.radius > 10) {
+      ctx.strokeStyle = '#fde047';
+      ctx.globalAlpha = wave.alpha * 0.6;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(wave.x, wave.y, wave.radius * 0.65, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (wave.alpha > 0.22) {
+      const clampedX = Math.max(52, Math.min(ARENA_COLS * TILE_SIZE - 52, wave.x));
       drawPixelText(
         ctx,
         wave.text,
-        Math.max(12, Math.floor(wave.x - wave.text.length * 2.5)),
+        Math.floor(clampedX),
         Math.floor(wave.y - 12 - (1 - wave.alpha) * 16),
-        '#fef08a'
+        '#fef08a',
+        1,
+        'center',
+        '#1e1b4b'
       );
     }
 
@@ -876,6 +1048,21 @@ export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: numbe
       activeArenaWaves.splice(i, 1);
     }
   }
+
+  for (let i = arenaSparks.length - 1; i >= 0; i--) {
+    const sp = arenaSparks[i];
+    sp.life += 0.024;
+    sp.x += sp.vx;
+    sp.y += sp.vy;
+    if (sp.life >= sp.maxLife) {
+      arenaSparks.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = Math.max(0, 1 - sp.life / sp.maxLife);
+    ctx.fillStyle = sp.color;
+    ctx.fillRect(Math.floor(sp.x), Math.floor(sp.y), sp.size, sp.size);
+  }
+  ctx.globalAlpha = 1;
 
   ctx.restore();
 }

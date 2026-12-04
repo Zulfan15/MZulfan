@@ -85,14 +85,22 @@ export function renderGround(
           }
           break;
 
-        case Tile.TALL:
-          ctx.fillStyle = '#599c42';
+        case Tile.TALL: {
+          ctx.fillStyle = '#5da446';
           ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-          ctx.fillStyle = '#3f782c';
-          ctx.fillRect(px + 2, py + 3, 3, 11);
-          ctx.fillRect(px + 7, py + 1, 3, 13);
-          ctx.fillRect(px + 12, py + 4, 3, 10);
+          ctx.fillStyle = '#367c25';
+          ctx.fillRect(px + 1, py + 1, 14, 14);
+          const off = (y & 1) * 2;
+          ctx.fillStyle = '#235917';
+          ctx.fillRect(px + 2 + off, py + 5, 4, 3);
+          ctx.fillRect(px + 9 - off, py + 11, 4, 3);
+          ctx.fillStyle = '#86de54';
+          ctx.fillRect(px + 1 + off, py + 3, 2, 2);
+          ctx.fillRect(px + 5 + off, py + 3, 2, 2);
+          ctx.fillRect(px + 8 - off, py + 9, 2, 2);
+          ctx.fillRect(px + 12 - off, py + 9, 2, 2);
           break;
+        }
 
         case Tile.WATER: {
           const shimmer = Math.sin(tick * 0.05 + x * 0.8 + y * 0.5);

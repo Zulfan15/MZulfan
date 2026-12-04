@@ -11,16 +11,25 @@ import {
   renderHome2FFloor,
   renderHome2FWalls,
   renderHome2FProps,
+  renderHomeAnimations,
 } from '../homeScene';
 import { DEV_COLS, DEV_ROWS, createDevBackgroundCanvas, renderDevAnimations } from '../devScene';
-import { LAB_COLS, LAB_ROWS, createLabBackgroundCanvas, renderLabAnimations } from '../labScene';
+import { LAB_COLS, LAB_ROWS, LAB_FRAME_BG, createLabBackgroundCanvas, renderLabAnimations } from '../labScene';
 import { ARCADE_COLS, ARCADE_ROWS, createArcadeBackgroundCanvas, renderArcadeAnimations } from '../arcadeScene';
-import { RECEPTION_COLS, RECEPTION_ROWS, createReceptionBackgroundCanvas, renderReceptionAnimations } from '../receptionScene';
-import { MART_COLS, MART_ROWS, createMartBackgroundCanvas, renderMartAnimations } from '../martScene';
-import { TOWER_COLS, TOWER_ROWS, createTowerBackgroundCanvas, renderTowerAnimations } from '../towerScene';
-import { CAFE_COLS, CAFE_ROWS, createCafeBackgroundCanvas, renderCafeAnimations } from '../cafeScene';
+import { RECEPTION_COLS, RECEPTION_ROWS, RECEPTION_FRAME_BG, createReceptionBackgroundCanvas, renderReceptionAnimations } from '../receptionScene';
+import { MART_COLS, MART_ROWS, MART_FRAME_BG, createMartBackgroundCanvas, renderMartAnimations } from '../martScene';
+import { TOWER_COLS, TOWER_ROWS, TOWER_FRAME_BG, createTowerBackgroundCanvas, renderTowerAnimations } from '../towerScene';
+import {
+  TOWER_LOUNGE_COLS,
+  TOWER_LOUNGE_ROWS,
+  TOWER_LOUNGE_FRAME_BG,
+  createTowerLoungeBackgroundCanvas,
+  renderTowerLoungeAnimations,
+} from '../towerLoungeScene';
+import { CAFE_COLS, CAFE_ROWS, CAFE_FRAME_BG, createCafeBackgroundCanvas, renderCafeAnimations } from '../cafeScene';
 import { ARENA_COLS, ARENA_ROWS, createArenaBackgroundCanvas, renderArenaAnimations } from '../arenaScene';
-import { GARDEN_COLS, GARDEN_ROWS, createGardenBackgroundCanvas, renderGardenAnimations } from '../gardenScene';
+import { GARDEN_COLS, GARDEN_ROWS, GARDEN_FRAME_BG, createGardenBackgroundCanvas, renderGardenAnimations } from '../gardenScene';
+import { CONTEST_COLS, CONTEST_ROWS, CONTEST_FRAME_BG, createContestBackgroundCanvas, renderContestAnimations } from '../contestScene';
 import { NEIGHBOUR_COLS, NEIGHBOUR_ROWS, createNeighbourBackgroundCanvas, renderNeighbourAnimations } from '../neighbourScene';
 import { renderCathedralScene } from '../cathedralScene';
 import { renderForgeScene } from '../forgeScene';
@@ -41,6 +50,7 @@ const ROOM_DIMENSIONS: Record<string, { cols: number; rows: number }> = {
   cafe: { cols: CAFE_COLS, rows: CAFE_ROWS },
   arena: { cols: ARENA_COLS, rows: ARENA_ROWS },
   garden: { cols: GARDEN_COLS, rows: GARDEN_ROWS },
+  contest: { cols: CONTEST_COLS, rows: CONTEST_ROWS },
   neighbour: { cols: NEIGHBOUR_COLS, rows: NEIGHBOUR_ROWS },
 };
 
@@ -62,7 +72,10 @@ function isCastleStyleInterior(scene: string): boolean {
  */
 export function applyInteriorResizeZoom(engine: TownEngine, dpr: number): boolean {
   const scene = engine.currentScene;
-  const std = ROOM_DIMENSIONS[scene];
+  const std =
+    scene === 'tower' && engine.towerRoom === 'lounge'
+      ? { cols: TOWER_LOUNGE_COLS, rows: TOWER_LOUNGE_ROWS }
+      : ROOM_DIMENSIONS[scene];
   if (std) {
     const targetW = std.cols * TILE_SIZE * 1.05;
     const targetH = std.rows * TILE_SIZE * 1.05;
@@ -154,18 +167,20 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
       if (is2F) {
         renderHome2FFloor(ctx);
         renderHome2FWalls(ctx, engine.tick);
-        renderHome2FProps(ctx, engine.tick);
+        renderHome2FProps(ctx, engine.tick, engine.pmdAnimator);
+        renderHomeAnimations(ctx, engine.tick, '2F');
       } else {
         renderHomeFloor(ctx);
         renderHomeWalls(ctx, engine.tick);
         renderHomeProps(ctx, engine.tick);
+        renderHomeAnimations(ctx, engine.tick, '1F');
       }
     });
     return true;
   }
 
   if (scene === 'dev') {
-    renderFramedInterior(engine, ctx, DEV_COLS, DEV_ROWS, '#070a14', () => {
+    renderFramedInterior(engine, ctx, DEV_COLS, DEV_ROWS, '#1a2236', () => {
       if (!engine.devBackgroundCanvas) {
         engine.devBackgroundCanvas = createDevBackgroundCanvas();
       }
@@ -176,7 +191,17 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
   }
 
   if (scene === 'tower') {
-    renderFramedInterior(engine, ctx, TOWER_COLS, TOWER_ROWS, '#090d16', () => {
+    if (engine.towerRoom === 'lounge') {
+      renderFramedInterior(engine, ctx, TOWER_LOUNGE_COLS, TOWER_LOUNGE_ROWS, TOWER_LOUNGE_FRAME_BG, () => {
+        if (!engine.towerLoungeBackgroundCanvas) {
+          engine.towerLoungeBackgroundCanvas = createTowerLoungeBackgroundCanvas();
+        }
+        ctx.drawImage(engine.towerLoungeBackgroundCanvas, 0, 0);
+        renderTowerLoungeAnimations(ctx, engine.tick, engine.pmdAnimator);
+      });
+      return true;
+    }
+    renderFramedInterior(engine, ctx, TOWER_COLS, TOWER_ROWS, TOWER_FRAME_BG, () => {
       if (!engine.towerBackgroundCanvas) {
         engine.towerBackgroundCanvas = createTowerBackgroundCanvas();
       }
@@ -187,7 +212,7 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
   }
 
   if (scene === 'mart') {
-    renderFramedInterior(engine, ctx, MART_COLS, MART_ROWS, '#0a1128', () => {
+    renderFramedInterior(engine, ctx, MART_COLS, MART_ROWS, MART_FRAME_BG, () => {
       if (!engine.martBackgroundCanvas) {
         engine.martBackgroundCanvas = createMartBackgroundCanvas();
       }
@@ -198,7 +223,7 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
   }
 
   if (scene === 'cafe') {
-    renderFramedInterior(engine, ctx, CAFE_COLS, CAFE_ROWS, '#140c08', () => {
+    renderFramedInterior(engine, ctx, CAFE_COLS, CAFE_ROWS, CAFE_FRAME_BG, () => {
       if (!engine.cafeBackgroundCanvas) {
         engine.cafeBackgroundCanvas = createCafeBackgroundCanvas();
       }
@@ -220,12 +245,23 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
   }
 
   if (scene === 'garden') {
-    renderFramedInterior(engine, ctx, GARDEN_COLS, GARDEN_ROWS, '#0e2414', () => {
+    renderFramedInterior(engine, ctx, GARDEN_COLS, GARDEN_ROWS, GARDEN_FRAME_BG, () => {
       if (!engine.gardenBackgroundCanvas) {
         engine.gardenBackgroundCanvas = createGardenBackgroundCanvas();
       }
       ctx.drawImage(engine.gardenBackgroundCanvas, 0, 0);
       renderGardenAnimations(ctx, engine.tick, engine.pmdAnimator);
+    });
+    return true;
+  }
+
+  if (scene === 'contest') {
+    renderFramedInterior(engine, ctx, CONTEST_COLS, CONTEST_ROWS, CONTEST_FRAME_BG, () => {
+      if (!engine.contestBackgroundCanvas) {
+        engine.contestBackgroundCanvas = createContestBackgroundCanvas();
+      }
+      ctx.drawImage(engine.contestBackgroundCanvas, 0, 0);
+      renderContestAnimations(ctx, engine.tick, engine.pmdAnimator);
     });
     return true;
   }
@@ -265,18 +301,18 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
         engine.neighbourBackgroundCanvas = createNeighbourBackgroundCanvas();
       }
       ctx.drawImage(engine.neighbourBackgroundCanvas, 0, 0);
-      renderNeighbourAnimations(ctx, engine.tick);
+      renderNeighbourAnimations(ctx, engine.tick, engine.pmdAnimator);
     });
     return true;
   }
 
   if (scene === 'reception') {
-    renderFramedInterior(engine, ctx, RECEPTION_COLS, RECEPTION_ROWS, '#0f172a', () => {
+    renderFramedInterior(engine, ctx, RECEPTION_COLS, RECEPTION_ROWS, RECEPTION_FRAME_BG, () => {
       if (!engine.receptionBackgroundCanvas) {
         engine.receptionBackgroundCanvas = createReceptionBackgroundCanvas();
       }
       ctx.drawImage(engine.receptionBackgroundCanvas, 0, 0);
-      renderReceptionAnimations(ctx, engine.tick);
+      renderReceptionAnimations(ctx, engine.tick, engine.pmdAnimator);
     });
     return true;
   }
@@ -293,7 +329,7 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
   }
 
   if (scene === 'lab') {
-    renderFramedInterior(engine, ctx, LAB_COLS, LAB_ROWS, '#06110f', () => {
+    renderFramedInterior(engine, ctx, LAB_COLS, LAB_ROWS, LAB_FRAME_BG, () => {
       if (!engine.labBackgroundCanvas) {
         engine.labBackgroundCanvas = createLabBackgroundCanvas();
       }

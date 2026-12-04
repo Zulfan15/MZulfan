@@ -15,11 +15,11 @@ import { GUESTBOOK_AVATARS, GUESTBOOK_STAMPS } from '../lib/socialClient';
         <span class="gb-head__icon" aria-hidden="true">📖</span>
         <div>
           <h2 id="town-guestbook-title" class="gb-head__title">Trainer Guestbook · Town Board</h2>
-          <p class="gb-head__sub">Tinggalkan catatan singkat &amp; spawn Ghost Trainer Anda di Fountain Plaza</p>
+          <p class="gb-head__sub">Leave a short note &amp; trainer stamp on the Town Guestbook Board</p>
         </div>
       </div>
       <div class="gb-head__right">
-        <span id="gb-sync-pill" class="gb-sync-pill" title="Status koneksi buku tamu">LOCAL CACHE</span>
+        <span id="gb-sync-pill" class="gb-sync-pill" title="Guestbook connection status">LOCAL CACHE</span>
         <button type="button" id="btn-close-town-guestbook" class="gb-close" aria-label="Close Guestbook">✕</button>
       </div>
     </header>
@@ -28,23 +28,23 @@ import { GUESTBOOK_AVATARS, GUESTBOOK_STAMPS } from '../lib/socialClient';
       <form id="town-gb-form" class="gb-form">
         <div class="gb-grid-2">
           <label class="gb-field">
-            <span class="gb-label">Nama *</span>
+            <span class="gb-label">Name *</span>
             <input
               type="text"
               id="town-gb-name"
               maxlength="36"
               required
-              placeholder="Contoh: Maya R."
+              placeholder="e.g. Maya R."
               class="gb-input"
             />
           </label>
           <label class="gb-field">
-            <span class="gb-label">Perusahaan / Komunitas (Opsional)</span>
+            <span class="gb-label">Company / Community (Optional)</span>
             <input
               type="text"
               id="town-gb-org"
               maxlength="44"
-              placeholder="Contoh: PT Tech Cloud"
+              placeholder="e.g. Acme Cloud Corp"
               class="gb-input"
             />
           </label>
@@ -62,7 +62,7 @@ import { GUESTBOOK_AVATARS, GUESTBOOK_STAMPS } from '../lib/socialClient';
           </div>
 
           <div class="gb-field">
-            <span class="gb-label">Avatar Ikon</span>
+            <span class="gb-label">Avatar Icon</span>
             <div class="gb-avatar-row" id="town-gb-avatar-picker">
               {GUESTBOOK_AVATARS.map((av, idx) => (
                 <button
@@ -80,7 +80,7 @@ import { GUESTBOOK_AVATARS, GUESTBOOK_STAMPS } from '../lib/socialClient';
         </div>
 
         <div class="gb-field">
-          <span class="gb-label">Stamp Apresiasi</span>
+          <span class="gb-label">Appreciation Stamp</span>
           <div class="gb-chip-row" id="town-gb-stamp-picker">
             {GUESTBOOK_STAMPS.map((st, idx) => (
               <button
@@ -96,7 +96,7 @@ import { GUESTBOOK_AVATARS, GUESTBOOK_STAMPS } from '../lib/socialClient';
 
         <div class="gb-field">
           <div class="gb-label-row">
-            <label for="town-gb-message" class="gb-label">Pesan Singkat (maks. 160 karakter) *</label>
+            <label for="town-gb-message" class="gb-label">Short Message (max 160 chars) *</label>
             <span id="town-gb-charcount" class="gb-charcount">0 / 160</span>
           </div>
           <textarea
@@ -104,7 +104,7 @@ import { GUESTBOOK_AVATARS, GUESTBOOK_STAMPS } from '../lib/socialClient';
             rows="2"
             maxlength="160"
             required
-            placeholder="Tulis kesan tentang proyek, teknologi, atau kota 2D Zulfan..."
+            placeholder="Share your thoughts on Zulfan's projects, tech stack, or 2D town..."
             class="gb-textarea"
           ></textarea>
         </div>
@@ -112,7 +112,7 @@ import { GUESTBOOK_AVATARS, GUESTBOOK_STAMPS } from '../lib/socialClient';
         <div class="gb-form-footer">
           <span id="town-gb-status" class="gb-status-msg"></span>
           <button type="submit" id="town-gb-submit" class="gb-submit-btn">
-            🖋️ Tandatangani Buku Tamu
+            🖋️ Sign Guestbook
           </button>
         </div>
       </form>
@@ -571,8 +571,8 @@ import { GUESTBOOK_AVATARS, GUESTBOOK_STAMPS } from '../lib/socialClient';
       if (statusEl) {
         statusEl.classList.remove('is-err');
         statusEl.textContent = res.syncedRemote
-          ? '✨ Tersimpan di server & muncul sebagai Ghost Trainer!'
-          : '✨ Tersimpan lokal & muncul sebagai Ghost Trainer!';
+          ? '✨ Saved to the Town Guestbook Board!'
+          : '✨ Saved locally to the Town Guestbook Board!';
         window.setTimeout(() => {
           if (statusEl) statusEl.textContent = '';
         }, 4500);
