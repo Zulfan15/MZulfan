@@ -5,8 +5,8 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
 <TownLayout
   place="arena"
-  title="Battle Colosseum · League Gauntlet, Boss Raids, Battle Tower & BP Exchange — Zulfan's Town"
-  description="Nintendo DS Gen 4/5 Battle Colosseum & Frontier Tower: fight tactical STAB & Type-Matchup bouts, conquer Champion Mewtwo & selectable Legendary Boss Raids, climb endless Battle Tower streaks, and redeem Frontier BP!"
+  title="Battle Colosseum · League, 6 Boss Raids, Relics & Frontier Symbols — Zulfan's Town"
+  description="Nintendo DS Gen 4/5 Battle Colosseum & Frontier Tower: fight tactical STAB & Terrain bouts with Guard, Z-Overdrive & Held Frontier Relics, conquer 6 Legendary Boss Raids, earn Frontier Symbols, and redeem BP!"
 >
   <div class="pkm-ds pkm-ds--crimson pb-6" id="colosseum-root">
     <!-- ═══════════════ 1. CRIMSON-GOLD COLOSSEUM DS HEADER ═══════════════ -->
@@ -17,7 +17,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         </span>
         <div>
           <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Battle Colosseum</h1>
-          <span class="pkm-header__sub">LEAGUE · BOSS RAIDS · BATTLE TOWER · BP EXCHANGE</span>
+          <span class="pkm-header__sub">LEAGUE · 6 BOSS RAIDS · ARMORY · BP EXCHANGE · SYMBOLS</span>
         </div>
       </div>
 
@@ -44,7 +44,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS SCREEN ═══════════════ -->
     <div class="pkm-ds-deck">
       <nav class="pkm-tabs" role="tablist" aria-label="Battle Colosseum Menu">
         <button type="button" role="tab" class="pkm-tab is-active" data-arena-tab="battle" aria-selected="true">
@@ -52,6 +52,9 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         </button>
         <button type="button" role="tab" class="pkm-tab" data-arena-tab="raids" aria-selected="false">
           <span>👑</span><span>Boss Raids</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-arena-tab="armory" aria-selected="false">
+          <span>⚡</span><span>Armory &amp; Trials</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-arena-tab="shop" aria-selected="false">
           <span>★</span><span>BP Exchange</span>
@@ -89,11 +92,23 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             <button type="button" id="arena-jump-raids" class="pkm-mode-card">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
                 <span style="font-size:0.74rem;font-weight:900;color:#6d28d9;">BOSS RAIDS</span>
-                <span id="arena-boss-count-pill" class="pkm-stock-pill" style="background:#f3e8ff;border-color:#7c3aed;color:#5b21b6;">0/4 SLAIN</span>
+                <span id="arena-boss-count-pill" class="pkm-stock-pill" style="background:#f3e8ff;border-color:#7c3aed;color:#5b21b6;">0/6 SLAIN</span>
               </div>
               <p class="pkm-shop-row__desc" style="margin:0;">
-                Pick Groudon, Darkrai, Rayquaza, or Mythic Apex Arceus directly in the Boss Raids tab for up to +55 BP!
+                Pick Groudon, Kyogre, Darkrai, Rayquaza, Giratina, or Apex Arceus for up to +60 BP!
               </p>
+            </button>
+          </div>
+
+          <!-- Pre-Match Tactical Loadout Bar (Equipped Relic + Terrain + Honor Duel) -->
+          <div class="pkm-tactical-bar">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+              <span class="pkm-stock-pill" id="arena-pre-relic">RELIC: NONE</span>
+              <span class="pkm-stock-pill" id="arena-pre-terrain">SAND (1.0×)</span>
+              <button type="button" id="arena-jump-armory" class="pkm-btn pkm-btn--sm pkm-btn--blue">GEAR &amp; BOUNTY →</button>
+            </div>
+            <button type="button" id="arena-toggle-honor" class="pkm-btn pkm-btn--sm" title="Restrict Bag medicine mid-battle for +35% BP & +25% ₽ rewards!">
+              HONOR DUEL: OFF (+35% BP)
             </button>
           </div>
 
@@ -111,12 +126,20 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           <!-- Live Colosseum Battle Window -->
           <div id="arena-battle-box" class="pkm-win space-y-2.5" style="background:#fdf8f6;" hidden>
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:2px solid #e6dec8;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                 <span id="arena-mode-badge" class="pkm-stock-pill" style="background:#b91c1c;border-color:#222633;color:#ffffff;">
                   LEAGUE GAUNTLET
                 </span>
                 <span id="arena-streak-live" class="pkm-stock-pill" style="background:#fef3c7;border-color:#d97706;color:#92400e;">
                   Stage 1 / 3
+                </span>
+                <span id="arena-terrain-pill" class="pkm-stock-pill">TERRAIN: SAND</span>
+                <span id="arena-relic-pill" class="pkm-stock-pill" hidden>RELIC</span>
+                <span id="arena-focus-pill" class="pkm-stock-pill" style="background:#dbeafe;border-color:#2563eb;color:#1e40af;" hidden>
+                  FOCUS +0%
+                </span>
+                <span id="arena-honor-pill" class="pkm-stock-pill" style="background:#fef08a;border-color:#ca8a04;color:#854d0e;" hidden>
+                  HONOR DUEL +35%
                 </span>
                 <span id="arena-boss-phase-pill" class="pkm-stock-pill" style="background:#f3e8ff;border-color:#7c3aed;color:#5b21b6;" hidden>
                   ★ ENRAGED AURA
@@ -180,21 +203,36 @@ import { MOVES_DB } from '../game/pokemonRpgData';
               </div>
             </div>
 
-            <!-- 4-Move Gen 4/5 Command Deck (Live STAB + Matchup Pills) -->
+            <!-- Colosseum Z-Overdrive Meter -->
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 7px;background:#ffffff;border:2px solid #222633;border-radius:5px;">
+              <span style="font-family:var(--font-mono,monospace);font-size:0.62rem;font-weight:900;color:#b45309;white-space:nowrap;">Z-OVERDRIVE</span>
+              <div class="pkm-od-track">
+                <div id="arena-overdrive-bar" class="pkm-od-fill" style="width:0%;"></div>
+              </div>
+              <span id="arena-overdrive-txt" style="font-family:var(--font-mono,monospace);font-size:0.64rem;font-weight:900;color:#78350f;min-width:40px;text-align:right;">0%</span>
+            </div>
+
+            <!-- 4-Move Gen 4/5 Command Deck -->
             <div id="arena-move-grid" class="pkm-move-grid"></div>
 
-            <!-- Tactical Medicine Selector & Party Switch Controls -->
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:4px;">
+            <!-- Tactical Guard, Overdrive, Medicine & Switch Row -->
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:4px;">
+              <button type="button" id="arena-btn-guard" class="pkm-btn pkm-btn--sm pkm-btn--blue" title="Reduce incoming hit by 55%, gain +30% Focus & +28% Overdrive [Key: G]">
+                🛡️ GUARD [G]
+              </button>
+              <button type="button" id="arena-btn-overdrive" class="pkm-btn pkm-btn--sm" title="At 100%, unleash an unmissable 1.85× Guaranteed Crit burst! [Key: O]" disabled>
+                ⚡ Z-OVERDRIVE [O]
+              </button>
               <select
                 id="arena-med-select"
                 aria-label="Choose Bag Medicine"
-                style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;padding:4px 7px;border:2px solid #222633;border-radius:4px;background:#ffffff;color:#222633;max-width:210px;"
+                style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;padding:4px 7px;border:2px solid #222633;border-radius:4px;background:#ffffff;color:#222633;max-width:190px;"
               ></select>
               <button type="button" id="arena-btn-potion" class="pkm-btn pkm-btn--sm pkm-btn--green">
                 Use Item
               </button>
-              <button type="button" id="arena-btn-switch" class="pkm-btn pkm-btn--sm pkm-btn--blue">
-                Switch Next
+              <button type="button" id="arena-btn-switch" class="pkm-btn pkm-btn--sm pkm-btn--blue" title="Switch Lead [Key: S]">
+                Switch [S]
               </button>
               <button type="button" id="arena-btn-forfeit" class="pkm-btn pkm-btn--sm" style="margin-left:auto;">
                 Withdraw
@@ -210,7 +248,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           </div>
         </section>
 
-        <!-- ─────────── TAB 2: SELECTABLE LEGENDARY BOSS RAIDS ─────────── -->
+        <!-- ─────────── TAB 2: 6 SELECTABLE LEGENDARY BOSS RAIDS ─────────── -->
         <section class="pkm-pane space-y-2.5" data-arena-pane="raids" id="arena-raids-section" hidden>
           <div class="pkm-win" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#f5f3ff;">
             <div>
@@ -218,18 +256,46 @@ import { MOVES_DB } from '../game/pokemonRpgData';
                 LEGENDARY BOSS RAID GATE · CHOOSE YOUR TITAN
               </div>
               <div style="font-family:var(--font-sans,sans-serif);font-size:0.71rem;color:#334155;">
-                Challenge any Legendary Boss head-on! Slay all 3 Guardians or earn the Tactical Badge to unlock Mythic Apex Arceus.
+                Challenge any Legendary Boss head-on! Earn the Tactical Badge or slay 3 Guardians to unlock Mythic Apex Arceus.
               </div>
             </div>
             <span id="arena-raid-progress-pill" class="pkm-stock-pill" style="background:#ede9fe;border-color:#7c3aed;color:#5b21b6;">
-              0/4 SEALS
+              0/6 SEALS
             </span>
           </div>
 
           <div id="arena-boss-list" class="pkm-shop-list" style="max-height:none;"></div>
         </section>
 
-        <!-- ─────────── TAB 3: BATTLE FRONTIER BP PRIZE EXCHANGE ─────────── -->
+        <!-- ─────────── TAB 3: ARMORY, DAILY BOUNTY, TERRAIN & RELIC FORGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-arena-pane="armory" id="arena-armory-section" hidden>
+          <!-- Daily Frontier Bounty Contract -->
+          <div class="pkm-win space-y-1.5" style="background:#fefce8;" id="arena-bounty-card"></div>
+
+          <!-- Battlefield Terrain Selector -->
+          <div class="pkm-win space-y-2" style="background:#f0f9ff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-size:0.7rem;font-weight:900;color:#1e3a8a;">
+                ARENA BATTLEFIELD TERRAIN (SYNCED TO 2D SAND PIT)
+              </span>
+              <span id="arena-armory-terrain-pill" class="pkm-stock-pill">GLADIATOR SAND</span>
+            </div>
+            <div id="arena-terrain-grid" class="pkm-armory-grid"></div>
+          </div>
+
+          <!-- Frontier Held Relics Forge & Loadout -->
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-size:0.7rem;font-weight:900;color:#7f1d1d;">
+                FRONTIER HELD RELICS (FORGE WITH BP · EQUIP 1 FOR ALL BOUTS)
+              </span>
+              <span id="arena-armory-bp-pill" class="pkm-stock-pill" style="background:#f5c52b;color:#222633;">0 BP</span>
+            </div>
+            <div id="arena-relic-grid" class="pkm-armory-grid"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: BATTLE FRONTIER BP PRIZE EXCHANGE ─────────── -->
         <section class="pkm-pane space-y-2.5" data-arena-pane="shop" id="arena-shop-section" hidden>
           <div class="pkm-win" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fffbeb;">
             <div style="display:flex;align-items:center;gap:8px;">
@@ -241,16 +307,18 @@ import { MOVES_DB } from '../game/pokemonRpgData';
                   BATTLE FRONTIER BP EXCHANGE COUNTER
                 </div>
                 <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#334155;">
-                  Select a Party Partner for Rare Candy below, or stock up on Full Restores, Revives, Dawn Stones &amp; Master Balls.
+                  Redeem BP for Rare Candy, medicines, Dawn Stones &amp; Master Balls — or forge permanent Relics in Armory &amp; Trials!
                 </div>
               </div>
             </div>
-            <span id="arena-bp-shop-badge" class="pkm-stock-pill" style="background:#f5c52b;border-color:#222633;color:#222633;">
-              0 BP
-            </span>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <button type="button" id="arena-shop-to-armory" class="pkm-btn pkm-btn--sm pkm-btn--blue">FORGE RELICS →</button>
+              <span id="arena-bp-shop-badge" class="pkm-stock-pill" style="background:#f5c52b;border-color:#222633;color:#222633;">
+                0 BP
+              </span>
+            </div>
           </div>
 
-          <!-- Party Partner Selector for Rare Candy Target -->
           <div class="pkm-win space-y-1.5" style="background:#f0f9ff;padding:7px 9px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
               <span style="font-size:0.65rem;font-weight:900;color:#1e40af;">
@@ -404,7 +472,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           </div>
         </section>
 
-        <!-- ─────────── TAB 4: HALL OF VICTORS & OBELISK COMBAT RUNES ─────────── -->
+        <!-- ─────────── TAB 5: HALL OF VICTORS, FRONTIER SYMBOLS & RUNES ─────────── -->
         <section class="pkm-pane space-y-2.5" data-arena-pane="victors" id="arena-victors-section" hidden>
           <!-- Hall of Victors Summary -->
           <div class="pkm-win space-y-2" style="background:#fffbeb;">
@@ -414,7 +482,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
                   HALL OF VICTORS · FRONTIER NOVICE
                 </div>
                 <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#334155;">
-                  Conquer the 3-Round League Gauntlet to auto-induct your team into the Hall of Fame.
+                  Conquer the League Gauntlet &amp; Title Defenses to record your team inside the Hall of Fame.
                 </div>
               </div>
               <button type="button" id="arena-rec-open-hof" class="pkm-btn pkm-btn--sm pkm-btn--gold">
@@ -437,7 +505,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
               </div>
               <div class="pkm-win" style="padding:6px 8px;">
                 <span style="display:block;font-family:var(--font-mono,monospace);font-size:0.59rem;color:#64748b;">BOSS SEALS</span>
-                <strong id="arena-rec-bosses" style="font-size:0.74rem;color:#6d28d9;">0 / 4</strong>
+                <strong id="arena-rec-bosses" style="font-size:0.74rem;color:#6d28d9;">0 / 6</strong>
               </div>
               <div class="pkm-win" style="padding:6px 8px;">
                 <span style="display:block;font-family:var(--font-mono,monospace);font-size:0.59rem;color:#64748b;">HALL RUNS</span>
@@ -446,7 +514,15 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             </div>
           </div>
 
-          <!-- Obelisk Combat Runes (Inspect Any Party Partner EVs & Multipliers) -->
+          <!-- Battle Frontier Symbols & Prints -->
+          <div class="pkm-win space-y-2" style="background:#fefce8;">
+            <div style="font-size:0.72rem;font-weight:900;color:#78350f;">
+              BATTLE FRONTIER SYMBOLS &amp; CROWN PRINTS
+            </div>
+            <div id="arena-symbols-list" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Obelisk Combat Runes -->
           <div class="pkm-win space-y-2">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
               <span id="arena-rune-lead" style="font-size:0.72rem;font-weight:900;color:#222633;">
@@ -504,7 +580,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     <div class="pkm-dialog pkm-dialog--crimson" role="status" aria-live="polite">
       <canvas width="24" height="24" data-item-icon="arena_crest" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
       <div id="arena-dialog-text">
-        <strong>Champion Mewtwo:</strong> Welcome to the Battle Colosseum! Conquer the League Gauntlet, select Legendary Raid Bosses, or climb the endless Battle Tower!
+        <strong>Champion Mewtwo:</strong> Welcome to the Battle Colosseum! Use Guard &amp; Z-Overdrive, forge Frontier Relics, conquer 6 Raid Titans, and claim Frontier Symbols!
       </div>
       <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
     </div>
@@ -537,40 +613,45 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 <script>
   import { gameStore, type BagItemKey, type GameState } from '../game/store';
   import { getTypeMultiplier, type PokemonMove } from '../game/pokemonRpgData';
+  import { hasDualStab, pickSmartFoeMove } from '../game/battleEngine';
+  import { getEffectivenessMeta } from '../game/pokemonTypeChart';
   import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
   import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
   import { sfx } from '../game/sfx';
-
-  interface FoeMoveSpec {
-    name: string;
-    type: string;
-    power: number;
-  }
-
-  interface ArenaFoe {
-    id: string;
-    speciesId: string;
-    name: string;
-    type: string;
-    color: string;
-    level: number;
-    maxHp: number;
-    moves: FoeMoveSpec[];
-    bpReward?: number;
-    moneyReward?: number;
-    xpReward?: number;
-    bonusHeartScale?: boolean;
-    weakHint?: string;
-    requiresUnlock?: boolean;
-  }
-
-  type ArenaTab = 'battle' | 'raids' | 'shop' | 'victors';
-  type ArenaMode = 'league' | 'tower' | 'boss';
+  import {
+    ARENA_BOSS_POOL,
+    ARENA_LEAGUE_ROSTER,
+    ARENA_RELICS,
+    ARENA_SYMBOLS,
+    ARENA_TERRAINS,
+    computeFoeAttackDamage,
+    computePlayerAttackDamage,
+    computePureDuelReward,
+    getArenaRelic,
+    getClaimableArenaSymbols,
+    getDailyFrontierBounty,
+    getFrontierRank,
+    getTerrainTypeModifier,
+    isApexArceusUnlocked,
+    loadArenaTerrain,
+    loadDailyBountyState,
+    loadEquippedArenaRelic,
+    recordDailyBountyWin,
+    saveArenaTerrain,
+    saveDailyBountyState,
+    saveEquippedArenaRelic,
+    spawnArenaTowerFoe,
+    type ArenaFoe,
+    type ArenaMode,
+    type ArenaRelicId,
+    type ArenaTab,
+    type ArenaTerrainId,
+  } from '../game/arenaSystems';
 
   interface MedicineOption {
     key: BagItemKey;
     label: string;
-    heal: number; // 9999 for full restore, -1 for revive
+    heal: number;
   }
 
   const MEDICINE_OPTIONS: MedicineOption[] = [
@@ -586,177 +667,6 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     { key: 'revive', label: 'Revive (50% Ally)', heal: -1 },
   ];
 
-  const LEAGUE_ROSTER: ArenaFoe[] = [
-    {
-      id: 'league-tyranitar',
-      speciesId: 'tyranitar',
-      name: 'Gladiator Tyranitar',
-      type: 'Rock',
-      color: '#4d7c0f',
-      level: 17,
-      maxHp: 122,
-      moves: [
-        { name: 'Rock Slide', type: 'Rock', power: 24 },
-        { name: 'Crunch', type: 'Dark', power: 22 },
-      ],
-      weakHint: 'Weak to Water / Grass / Fighting / Steel',
-    },
-    {
-      id: 'league-garchomp',
-      speciesId: 'garchomp',
-      name: 'Mach Garchomp',
-      type: 'Dragon',
-      color: '#2563eb',
-      level: 21,
-      maxHp: 148,
-      moves: [
-        { name: 'Dragon Pulse', type: 'Dragon', power: 27 },
-        { name: 'Earthquake', type: 'Ground', power: 28 },
-      ],
-      weakHint: 'Weak to Dragon / Fairy / Ice',
-    },
-    {
-      id: 'league-mewtwo',
-      speciesId: 'mewtwo',
-      name: 'Champion Mewtwo',
-      type: 'Psychic',
-      color: '#9333ea',
-      level: 25,
-      maxHp: 185,
-      moves: [
-        { name: 'Psystrike', type: 'Psychic', power: 31 },
-        { name: 'Aura Sphere', type: 'Fighting', power: 26 },
-      ],
-      weakHint: 'Weak to Dark / Ghost / Bug',
-    },
-  ];
-
-  const TOWER_POOL: Array<Omit<ArenaFoe, 'id' | 'level' | 'maxHp'>> = [
-    {
-      speciesId: 'salamence',
-      name: 'Ace Salamence',
-      type: 'Dragon',
-      color: '#dc2626',
-      moves: [
-        { name: 'Dragon Breath', type: 'Dragon', power: 25 },
-        { name: 'Flamethrower', type: 'Fire', power: 24 },
-      ],
-    },
-    {
-      speciesId: 'archaludon',
-      name: 'Aegis Archaludon',
-      type: 'Steel',
-      color: '#475569',
-      moves: [
-        { name: 'Iron Head', type: 'Steel', power: 26 },
-        { name: 'Dragon Pulse', type: 'Dragon', power: 24 },
-      ],
-    },
-    {
-      speciesId: 'kyurem',
-      name: 'Frost Kyurem',
-      type: 'Water',
-      color: '#38bdf8',
-      moves: [
-        { name: 'Ice Beam', type: 'Water', power: 26 },
-        { name: 'Dragon Pulse', type: 'Dragon', power: 25 },
-      ],
-    },
-    {
-      speciesId: 'darkrai',
-      name: 'Shadow Darkrai',
-      type: 'Dark',
-      color: '#334155',
-      moves: [
-        { name: 'Shadow Ball', type: 'Dark', power: 27 },
-        { name: 'Psychic', type: 'Psychic', power: 24 },
-      ],
-    },
-    {
-      speciesId: 'zekrom',
-      name: 'Storm Zekrom',
-      type: 'Electric',
-      color: '#eab308',
-      moves: [
-        { name: 'Thunderbolt', type: 'Electric', power: 27 },
-        { name: 'Dragon Claw', type: 'Dragon', power: 25 },
-      ],
-    },
-  ];
-
-  const BOSS_POOL: ArenaFoe[] = [
-    {
-      id: 'groudon',
-      speciesId: 'groudon',
-      name: 'Primal Groudon',
-      type: 'Fire',
-      color: '#dc2626',
-      level: 28,
-      maxHp: 215,
-      moves: [
-        { name: 'Precipice Earthquake', type: 'Ground', power: 33 },
-        { name: 'Solar Flamethrower', type: 'Fire', power: 30 },
-      ],
-      bpReward: 30,
-      moneyReward: 1200,
-      xpReward: 240,
-      weakHint: 'Weak to Water / Ground / Rock',
-    },
-    {
-      id: 'darkrai',
-      speciesId: 'darkrai',
-      name: 'Nightmare Darkrai',
-      type: 'Dark',
-      color: '#334155',
-      level: 30,
-      maxHp: 230,
-      moves: [
-        { name: 'Nightmare Pulse', type: 'Dark', power: 34 },
-        { name: 'Dream Eater', type: 'Psychic', power: 29 },
-      ],
-      bpReward: 34,
-      moneyReward: 1350,
-      xpReward: 270,
-      weakHint: 'Weak to Fighting / Fairy / Bug',
-    },
-    {
-      id: 'rayquaza',
-      speciesId: 'rayquaza',
-      name: 'Sky Rayquaza',
-      type: 'Dragon',
-      color: '#16a34a',
-      level: 34,
-      maxHp: 265,
-      moves: [
-        { name: 'Dragon Ascent', type: 'Dragon', power: 36 },
-        { name: 'Hyper Beam', type: 'Normal', power: 34 },
-      ],
-      bpReward: 40,
-      moneyReward: 1550,
-      xpReward: 310,
-      weakHint: 'Weak to Dragon / Fairy',
-    },
-    {
-      id: 'arceus',
-      speciesId: 'arceus',
-      name: 'Apex Arceus',
-      type: 'Psychic',
-      color: '#eab308',
-      level: 40,
-      maxHp: 320,
-      moves: [
-        { name: 'Cosmic Judgment', type: 'Psychic', power: 40 },
-        { name: 'Origin Hyper Beam', type: 'Normal', power: 38 },
-      ],
-      bpReward: 55,
-      moneyReward: 2200,
-      xpReward: 420,
-      bonusHeartScale: true,
-      weakHint: 'Unlocked with Tactical Badge or 3 Boss Seals · Weak to Dark',
-      requiresUnlock: true,
-    },
-  ];
-
   function escHtml(raw: string): string {
     return String(raw)
       .replace(/&/g, '&amp;')
@@ -770,17 +680,6 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     if (ratio <= 0.25) return 'pkm-hp-fill is-low';
     if (ratio <= 0.52) return 'pkm-hp-fill is-mid';
     return 'pkm-hp-fill';
-  }
-
-  function getFrontierRank(s: GameState): { short: string; full: string } {
-    const hasBadge = s.badges.includes('tactical');
-    const wins = s.arenaWinsTotal || 0;
-    const bosses = s.defeatedRaidBosses?.length || 0;
-    if (hasBadge && (wins >= 15 || bosses >= 4)) return { short: 'FRONTIER', full: 'FRONTIER BRAIN' };
-    if (hasBadge || (s.arenaLeagueClears || 0) >= 1) return { short: 'CHAMPION', full: 'COLOSSEUM CHAMPION' };
-    if (wins >= 8 || s.arenaStreakBest >= 5) return { short: 'CENTURION', full: 'PRAETORIAN CENTURION' };
-    if (wins >= 3 || s.arenaStreakBest >= 2) return { short: 'GLADIATOR', full: 'ARENA GLADIATOR' };
-    return { short: 'NOVICE', full: 'FRONTIER NOVICE' };
   }
 
   function initColosseum() {
@@ -821,6 +720,10 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     const raidProgressPillEl = document.getElementById('arena-raid-progress-pill');
     const bossListEl = document.getElementById('arena-boss-list');
 
+    const preRelicEl = document.getElementById('arena-pre-relic');
+    const preTerrainEl = document.getElementById('arena-pre-terrain');
+    const honorBtn = document.getElementById('arena-toggle-honor') as HTMLButtonElement | null;
+
     const partyStripEl = document.getElementById('arena-party-strip');
     const partyAliveEl = document.getElementById('arena-party-alive');
     const bpPartyStripEl = document.getElementById('arena-bp-party-strip');
@@ -830,12 +733,20 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     const battleBox = document.getElementById('arena-battle-box');
     const modeBadgeEl = document.getElementById('arena-mode-badge');
     const streakLiveEl = document.getElementById('arena-streak-live');
+    const terrainPillEl = document.getElementById('arena-terrain-pill');
+    const relicPillEl = document.getElementById('arena-relic-pill');
+    const focusPillEl = document.getElementById('arena-focus-pill');
+    const honorPillEl = document.getElementById('arena-honor-pill');
     const bossPhasePillEl = document.getElementById('arena-boss-phase-pill');
+    const overdriveBarEl = document.getElementById('arena-overdrive-bar');
+    const overdriveTxtEl = document.getElementById('arena-overdrive-txt');
     const meCardEl = document.getElementById('arena-me-card');
     const foeCardEl = document.getElementById('arena-foe-card');
     const moveGridEl = document.getElementById('arena-move-grid');
     const logEl = document.getElementById('arena-combat-log');
     const medSelectEl = document.getElementById('arena-med-select') as HTMLSelectElement | null;
+    const guardBtn = document.getElementById('arena-btn-guard') as HTMLButtonElement | null;
+    const overdriveBtn = document.getElementById('arena-btn-overdrive') as HTMLButtonElement | null;
     const potionBtn = document.getElementById('arena-btn-potion') as HTMLButtonElement | null;
     const switchBtn = document.getElementById('arena-btn-switch') as HTMLButtonElement | null;
     const forfeitBtn = document.getElementById('arena-btn-forfeit') as HTMLButtonElement | null;
@@ -844,20 +755,39 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     const leaguePreviewEl = document.getElementById('arena-league-preview');
     const hofListEl = document.getElementById('arena-hof-list');
 
+    const bountyCardEl = document.getElementById('arena-bounty-card');
+    const armoryTerrainPillEl = document.getElementById('arena-armory-terrain-pill');
+    const terrainGridEl = document.getElementById('arena-terrain-grid');
+    const armoryBpPillEl = document.getElementById('arena-armory-bp-pill');
+    const relicGridEl = document.getElementById('arena-relic-grid');
+    const symbolsListEl = document.getElementById('arena-symbols-list');
+
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-arena-tab]'));
     const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-arena-pane]'));
     const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-arena-mode]'));
 
+    let activeTab: ArenaTab = 'battle';
     let activeMode: ArenaMode = 'league';
     let inBattle = false;
     let turnLocked = false;
     let stage = 0;
     let towerStreak = 0;
-    let currentFoe: ArenaFoe = LEAGUE_ROSTER[0];
+    let currentFoe: ArenaFoe = ARENA_LEAGUE_ROSTER[0];
     let foeHp = currentFoe.maxHp;
     let foeEnraged = false;
     let bpTargetIdx = 0;
     let runeInspectIdx = 0;
+
+    // Expanded Tactical States
+    let arenaTerrain: ArenaTerrainId = loadArenaTerrain();
+    let equippedRelic: ArenaRelicId | null = loadEquippedArenaRelic();
+    let honorDuel = false;
+    let overdrivePct = 0;
+    let focusBoost = 0;
+    let playerGuarding = false;
+    let sashUsedThisBout = false;
+    let bountyState = loadDailyBountyState();
+
     const pendingTimers: number[] = [];
 
     const scheduleTimer = (fn: () => void, ms: number) => {
@@ -872,6 +802,19 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         if (id !== undefined) clearTimeout(id);
       }
     };
+
+    const getActiveRelic = (s: GameState): ArenaRelicId | null => {
+      if (!equippedRelic) return null;
+      return (s.arenaRelics || []).includes(equippedRelic) ? equippedRelic : null;
+    };
+
+    const getSymbolStats = (s: GameState) => ({
+      hasTacticalBadge: s.badges.includes('tactical'),
+      leagueClears: s.arenaLeagueClears || 0,
+      bestStreak: s.arenaStreakBest || 0,
+      bossesSlain: (s.defeatedRaidBosses || []).length,
+      winsTotal: s.arenaWinsTotal || 0,
+    });
 
     const shakeCard = (el: HTMLElement | null) => {
       if (!el) return;
@@ -900,6 +843,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     };
 
     const syncArenaCanvasVisual = (s: GameState) => {
+      const claimable = getClaimableArenaSymbols(getSymbolStats(s), s.claimedArenaSymbols || []);
       window.dispatchEvent(
         new CustomEvent('arena:sync-visual', {
           detail: {
@@ -907,6 +851,12 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             inBattle,
             bestStreak: s.arenaStreakBest || 0,
             activeMode,
+            terrain: arenaTerrain,
+            overdrivePct,
+            hasSymbolClaim: claimable.length > 0,
+            foeEnraged,
+            playerSpeciesId: s.party[0]?.speciesId || '',
+            foeSpeciesId: currentFoe.speciesId || '',
           },
         })
       );
@@ -916,6 +866,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       const map: Record<ArenaTab, string> = {
         battle: 'mewtwo-boss',
         raids: 'algorithm-dojo',
+        armory: 'battle-terminal',
         shop: 'referee-dan',
         victors: 'trophy-vault',
       };
@@ -923,6 +874,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     };
 
     const switchTab = (tabName: ArenaTab) => {
+      activeTab = tabName;
       tabs.forEach((t) => {
         const active = t.getAttribute('data-arena-tab') === tabName;
         t.classList.toggle('is-active', active);
@@ -943,7 +895,6 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       });
     });
 
-    // Header chip quick jumps
     document.getElementById('arena-rank-chip')?.addEventListener('click', () => {
       sfx.blip();
       switchTab('victors');
@@ -964,10 +915,30 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       switchTab('raids');
       renderColosseum(gameStore.getState());
     });
+    document.getElementById('arena-jump-armory')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('armory');
+      renderColosseum(gameStore.getState());
+    });
+    document.getElementById('arena-shop-to-armory')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('armory');
+      renderColosseum(gameStore.getState());
+    });
 
-    // Populate League Roster Preview in Tab 4
+    honorBtn?.addEventListener('click', () => {
+      if (inBattle) {
+        sfx.bump();
+        sayDialog('Legatus Arbiter', 'Cannot toggle Honor Duel after a match has started!');
+        return;
+      }
+      honorDuel = !honorDuel;
+      sfx.blip();
+      renderColosseum(gameStore.getState());
+    });
+
     if (leaguePreviewEl) {
-      leaguePreviewEl.innerHTML = LEAGUE_ROSTER.map(
+      leaguePreviewEl.innerHTML = ARENA_LEAGUE_ROSTER.map(
         (foe, idx) => `
         <div class="pkm-win" style="padding:6px 8px;display:flex;align-items:center;gap:7px;">
           <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#fff;">
@@ -997,27 +968,12 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       logEl.prepend(p);
     };
 
-    const spawnTowerFoe = (streakNum: number): ArenaFoe => {
-      const tpl = TOWER_POOL[streakNum % TOWER_POOL.length];
-      const lv = 14 + streakNum * 3;
-      return {
-        id: `tower-${streakNum}-${tpl.speciesId}`,
-        speciesId: tpl.speciesId,
-        name: tpl.name,
-        type: tpl.type,
-        color: tpl.color,
-        level: lv,
-        maxHp: 88 + lv * 5,
-        moves: tpl.moves,
-      };
-    };
-
-    const isArceusUnlocked = (s: GameState): boolean => {
-      if (s.badges.includes('tactical')) return true;
-      const baseSlain = ['groudon', 'darkrai', 'rayquaza'].filter((id) =>
-        (s.defeatedRaidBosses || []).includes(id)
-      ).length;
-      return baseSlain >= 3;
+    const advanceDailyBountyOnWin = (mode: ArenaMode) => {
+      const res = recordDailyBountyWin(mode, honorDuel);
+      bountyState = res.state;
+      if (res.completedNow) {
+        appendLog(`Daily Bounty "${res.spec.title}" ready to claim in Armory & Trials!`, '[BOUNTY]');
+      }
     };
 
     const startModeBattle = (mode: ArenaMode, bossId?: string) => {
@@ -1039,7 +995,6 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         return;
       }
 
-      // If current Lead is fainted, auto-promote first healthy party member cleanly
       if (gs.party[0].hp <= 0) {
         const firstHealthy = gs.party.findIndex((p) => p.hp > 0);
         if (firstHealthy > 0) gameStore.setLeadPartyMember(firstHealthy);
@@ -1047,18 +1002,18 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
       let selectedFoe: ArenaFoe;
       if (mode === 'league') {
-        selectedFoe = LEAGUE_ROSTER[0];
+        selectedFoe = ARENA_LEAGUE_ROSTER[0];
       } else if (mode === 'tower') {
-        selectedFoe = spawnTowerFoe(0);
+        selectedFoe = spawnArenaTowerFoe(0);
       } else {
         const picked = bossId
-          ? BOSS_POOL.find((b) => b.id === bossId) || BOSS_POOL[0]
-          : BOSS_POOL[0];
-        if (picked.requiresUnlock && !isArceusUnlocked(gs)) {
+          ? ARENA_BOSS_POOL.find((b) => b.id === bossId) || ARENA_BOSS_POOL[0]
+          : ARENA_BOSS_POOL[0];
+        if (picked.requiresUnlock && !isApexArceusUnlocked(gs.badges.includes('tactical'), gs.defeatedRaidBosses || [])) {
           sfx.bump();
           sayDialog(
             'Raid Herald',
-            'Apex Arceus is sealed! Earn the Tactical Badge or defeat Groudon, Darkrai, & Rayquaza first.'
+            'Apex Arceus is sealed! Earn the Tactical Badge or defeat 3 Guardian Bosses first.'
           );
           return;
         }
@@ -1074,21 +1029,51 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       currentFoe = selectedFoe;
       foeHp = currentFoe.maxHp;
       foeEnraged = false;
+      overdrivePct = 0;
+      focusBoost = 0;
+      playerGuarding = false;
+      sashUsedThisBout = false;
       if (hofBtn) hofBtn.hidden = true;
 
-      switchTab('battle');
-      if (battleBox) battleBox.hidden = false;
-      if (logEl) logEl.innerHTML = '';
-      sfx.confirm();
       triggerArenaFx(
         `${currentFoe.name.toUpperCase()} ENTERED!`,
         mode === 'boss' ? '#a855f7' : mode === 'tower' ? '#38bdf8' : '#b91c1c',
         mode === 'boss' ? 'boss' : 'clash'
       );
-      appendLog(`vs ${currentFoe.name} (Lv.${currentFoe.level} · ${currentFoe.type})!`, '[START]');
       sayDialog(
         currentFoe.name,
-        `Lv.${currentFoe.level} (${currentFoe.type}) enters the Colosseum sand! Use STAB moves & Type advantages to prevail!`
+        `Lv.${currentFoe.level} (${currentFoe.type}) enters the ${ARENA_TERRAINS[arenaTerrain].name} pit!`
+      );
+
+      // Launch full-screen Gen 4/5 animated Pokémon Fight Mode when EncounterModal is mounted!
+      const hasFightModal = Boolean(document.querySelector('[data-critter-battle]'));
+      if (hasFightModal) {
+        if (battleBox) battleBox.hidden = true;
+        renderColosseum(gameStore.getState());
+        window.dispatchEvent(
+          new CustomEvent('town:colosseum-battle', {
+            detail: {
+              mode,
+              bossId: currentFoe.id,
+              terrain: arenaTerrain,
+              relicId: getActiveRelic(gameStore.getState()),
+              honorDuel,
+            },
+          })
+        );
+        return;
+      }
+
+      switchTab('battle');
+      if (battleBox) {
+        battleBox.hidden = false;
+        battleBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      if (logEl) logEl.innerHTML = '';
+      sfx.confirm();
+      appendLog(
+        `vs ${currentFoe.name} (Lv.${currentFoe.level} · ${currentFoe.type}) on ${ARENA_TERRAINS[arenaTerrain].name}${honorDuel ? ' [HONOR DUEL +35% BP]' : ''}!`,
+        '[START]'
       );
       renderColosseum(gameStore.getState());
     };
@@ -1100,41 +1085,68 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       if (!lead) {
         inBattle = false;
         turnLocked = false;
+        playerGuarding = false;
         renderColosseum(gs);
         return;
       }
 
-      // Boss Raid / Champion Enrage phase below 45% HP
       if ((activeMode === 'boss' || currentFoe.id === 'league-mewtwo') && !foeEnraged && foeHp <= Math.round(currentFoe.maxHp * 0.45)) {
         foeEnraged = true;
         appendLog(`${currentFoe.name}'s Colosseum Aura surged (+18% ATK)!`, '[PHASE 2]');
         triggerArenaFx(`${currentFoe.name.toUpperCase()} ENRAGED!`, '#ef4444', 'boss');
       }
 
-      // Smart 2-move selection: 65% chance to pick better type matchup against player Lead
-      const moves = currentFoe.moves;
-      let chosen = moves[0];
-      if (moves.length > 1) {
-        const m0 = getTypeMultiplier(moves[0].type, lead.type);
-        const m1 = getTypeMultiplier(moves[1].type, lead.type);
-        if (Math.random() < 0.65) {
-          chosen = m1 > m0 ? moves[1] : moves[0];
-        } else {
-          chosen = moves[Math.floor(Math.random() * moves.length)];
-        }
+      const chosen = pickSmartFoeMove(currentFoe.moves, lead.type, lead.secondaryType);
+
+      const wasGuarding = playerGuarding;
+      playerGuarding = false;
+
+      const foeAtk = computeFoeAttackDamage({
+        movePower: chosen.power,
+        moveType: chosen.type,
+        foeLevel: currentFoe.level,
+        foeType: currentFoe.type,
+        foeSecondaryType: currentFoe.secondaryType,
+        defenderType: lead.type,
+        defenderSecondaryType: lead.secondaryType,
+        foeEnraged,
+        terrain: arenaTerrain,
+        playerGuarding: wasGuarding,
+      });
+
+      if (foeAtk.isImmune) {
+        sfx.blip();
+        appendLog(`${currentFoe.name} used ${chosen.name} — It doesn't affect ${lead.nickname || lead.name}! (0× Immune)`, '[IMMUNE]');
+        turnLocked = false;
+        renderColosseum(gameStore.getState());
+        return;
       }
 
-      const foeMult = getTypeMultiplier(chosen.type, lead.type);
-      const foeStab = chosen.type.toLowerCase() === currentFoe.type.toLowerCase() ? 1.15 : 1;
-      const rageMult = foeEnraged ? 1.18 : 1;
-      const rawDmg = (chosen.power * 0.52 + currentFoe.level * 0.92) * foeMult * foeStab * rageMult * (0.88 + Math.random() * 0.24);
-      const dmg = Math.max(6, Math.round(rawDmg));
-      const rem = gameStore.damagePartyMember(0, dmg);
+      const relic = getActiveRelic(gs);
+      let finalDmg = foeAtk.dmg;
+      let triggeredSash = false;
 
+      if (
+        relic === 'focus_sash' &&
+        !sashUsedThisBout &&
+        lead.hp >= Math.ceil(lead.maxHp * 0.5) &&
+        lead.hp - finalDmg <= 0
+      ) {
+        sashUsedThisBout = true;
+        triggeredSash = true;
+        finalDmg = Math.max(0, lead.hp - 1);
+      }
+
+      const rem = gameStore.damagePartyMember(0, finalDmg);
       sfx.bump();
       shakeCard(meCardEl);
-      const effNote = foeMult >= 1.5 ? ' Super Effective!' : foeMult <= 0.7 ? ' Resisted!' : '';
-      appendLog(`${currentFoe.name} used ${chosen.name} (-${dmg} HP)!${effNote}`, '[FOE]');
+      const effMeta = getEffectivenessMeta(foeAtk.mult);
+      const effNote = effMeta.battleLineEn ? ` ${effMeta.battleLineEn}` : '';
+      const guardNote = wasGuarding ? ' (Guarded -55%!)' : '';
+      appendLog(`${currentFoe.name} used ${chosen.name} (-${finalDmg} HP)!${guardNote}${effNote}`, '[FOE]');
+      if (triggeredSash) {
+        appendLog(`${lead.nickname || lead.name} hung on with its Arena Focus Sash (1 HP)!`, '[FOCUS SASH]');
+      }
 
       if (rem <= 0) {
         appendLog(`${lead.nickname || lead.name} fainted!`, '[KO]');
@@ -1143,7 +1155,6 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         if (nextAlive === -1) {
           inBattle = false;
           turnLocked = false;
-          // Stabilize Lead at 1 HP cleanly (no free 100% auto-heal exploit!)
           gameStore.healPartyMember(0, 1);
           appendLog('All Party partners fell! Lead stabilized at 1 HP — heal with Lanista Lucario or Poké Center (/reception).', '[DEFEAT]');
           sayDialog(
@@ -1153,10 +1164,19 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         } else {
           gameStore.setLeadPartyMember(nextAlive);
           const nextLead = gameStore.getState().party[0];
+          sashUsedThisBout = false;
+          focusBoost = 0;
           appendLog(`Go, ${nextLead.nickname || nextLead.name}!`, '[SWITCH]');
           turnLocked = false;
         }
       } else {
+        // End-of-turn Leftovers relic recovery
+        if (relic === 'leftovers' && rem < lead.maxHp) {
+          const leftHeal = Math.max(5, Math.round(lead.maxHp * 0.08));
+          gameStore.healPartyMember(0, leftHeal);
+          appendLog(`${lead.nickname || lead.name} restored +${leftHeal} HP via Leftovers Crown!`, '[RELIC]');
+        }
+        overdrivePct = Math.min(100, overdrivePct + 8);
         turnLocked = false;
       }
       renderColosseum(gameStore.getState());
@@ -1172,11 +1192,13 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
     const handleFoeDefeated = () => {
       if (activeMode === 'league') {
-        if (stage < LEAGUE_ROSTER.length - 1) {
+        if (stage < ARENA_LEAGUE_ROSTER.length - 1) {
           stage += 1;
-          currentFoe = LEAGUE_ROSTER[stage];
+          currentFoe = ARENA_LEAGUE_ROSTER[stage];
           foeHp = currentFoe.maxHp;
           foeEnraged = false;
+          sashUsedThisBout = false;
+          playerGuarding = false;
           turnLocked = false;
           sfx.confirm();
           triggerArenaFx(`ROUND ${stage + 1}: ${currentFoe.name.toUpperCase()}`, '#f59e0b', 'clash');
@@ -1194,30 +1216,28 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         gameStore.addStamp('battle');
         gameStore.recordArenaWin({ leagueClear: true });
 
-        const moneyReward = isFirstClear ? 1500 : 800;
-        const bpReward = isFirstClear ? 25 : 18;
+        const scaled = computePureDuelReward(isFirstClear ? 25 : 18, isFirstClear ? 1500 : 800, honorDuel);
         const xpReward = isFirstClear ? 200 : 160;
-        gameStore.addMoney(moneyReward);
-        gameStore.addBp(bpReward);
+        gameStore.addMoney(scaled.money);
+        gameStore.addBp(scaled.bp);
         const xpRes = gameStore.awardXpToLead(xpReward);
 
-        if (isFirstClear) {
-          gameStore.recordHallOfFame();
-        }
+        // Always record Hall of Fame induction on League Clear OR Title Defense!
+        gameStore.recordHallOfFame();
+        advanceDailyBountyOnWin('league');
+
         sfx.catchSuccess();
         if (hofBtn) hofBtn.hidden = false;
         triggerArenaFx(isFirstClear ? 'NEW COLOSSEUM CHAMPION!' : 'TITLE DEFENDED!', '#fde047', 'victory');
         appendLog(
-          isFirstClear
-            ? `Tactical Badge earned & Team inducted into Hall of Fame! +₽${moneyReward}, +${bpReward} BP, +${xpReward} XP${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}!`
-            : `Title Defense victory! +₽${moneyReward}, +${bpReward} BP, +${xpReward} XP${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}!`,
+          `${isFirstClear ? 'Tactical Badge earned & ' : ''}Team inducted into Hall of Fame! +₽${scaled.money}, +${scaled.bp} BP, +${xpReward} XP${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}!`,
           '[CHAMPION]'
         );
         sayDialog(
           'Champion Mewtwo',
           isFirstClear
-            ? `Extraordinary tactical mastery! You earned the Tactical Badge, Hall of Fame induction, +₽${moneyReward}, & +${bpReward} BP!`
-            : `A worthy Title Defense! Collected +₽${moneyReward} & +${bpReward} BP — view your Hall of Fame plaque anytime!`
+            ? `Extraordinary tactical mastery! Tactical Badge, Hall of Fame induction, +₽${scaled.money} & +${scaled.bp} BP earned!`
+            : `Title Defense complete & recorded in Hall of Fame! Collected +₽${scaled.money} & +${scaled.bp} BP!`
         );
         renderColosseum(gameStore.getState());
         return;
@@ -1228,29 +1248,32 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         gameStore.recordArenaStreak(towerStreak);
         gameStore.recordArenaWin();
         const isMilestone = towerStreak % 3 === 0;
-        const bpGain = isMilestone ? 25 : 15;
-        gameStore.addBp(bpGain);
-        gameStore.addMoney(350);
+        const scaled = computePureDuelReward(isMilestone ? 25 : 15, 350, honorDuel);
+        gameStore.addBp(scaled.bp);
+        gameStore.addMoney(scaled.money);
         if (isMilestone) gameStore.addBagItem('heart_scale', 1);
         gameStore.awardXpToLead(80);
+        advanceDailyBountyOnWin('tower');
 
         sfx.catchSuccess();
-        currentFoe = spawnTowerFoe(towerStreak);
+        currentFoe = spawnArenaTowerFoe(towerStreak);
         foeHp = currentFoe.maxHp;
         foeEnraged = false;
+        sashUsedThisBout = false;
+        playerGuarding = false;
         turnLocked = false;
         triggerArenaFx(
-          isMilestone ? `STREAK #${towerStreak} MILESTONE! +25 BP` : `TOWER STREAK #${towerStreak}! +15 BP`,
+          isMilestone ? `STREAK #${towerStreak} MILESTONE! +${scaled.bp} BP` : `TOWER STREAK #${towerStreak}! +${scaled.bp} BP`,
           '#38bdf8',
           'victory'
         );
         appendLog(
-          `Streak #${towerStreak}! +${bpGain} BP, +₽350${isMilestone ? ', +1 Heart Scale' : ''}! Next: ${currentFoe.name} (Lv.${currentFoe.level})!`,
+          `Streak #${towerStreak}! +${scaled.bp} BP, +₽${scaled.money}${isMilestone ? ', +1 Heart Scale' : ''}! Next: ${currentFoe.name} (Lv.${currentFoe.level})!`,
           '[TOWER]'
         );
         sayDialog(
           'Tower Arbiter',
-          `Streak #${towerStreak} secured (+${bpGain} BP${isMilestone ? ' + Heart Scale Bonus!' : ''})! Facing ${currentFoe.name} (Lv.${currentFoe.level}) next!`
+          `Streak #${towerStreak} secured (+${scaled.bp} BP)! Facing ${currentFoe.name} (Lv.${currentFoe.level}) next!`
         );
         renderColosseum(gameStore.getState());
         return;
@@ -1259,28 +1282,29 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       // Legendary Boss Raid Clear
       inBattle = false;
       turnLocked = false;
-      const bpGain = currentFoe.bpReward || 30;
-      const moneyGain = currentFoe.moneyReward || 1200;
+      const scaled = computePureDuelReward(currentFoe.bpReward || 30, currentFoe.moneyReward || 1200, honorDuel);
       const xpGain = currentFoe.xpReward || 240;
       gameStore.recordArenaWin({ raidBossId: currentFoe.id });
-      gameStore.addBp(bpGain);
-      gameStore.addMoney(moneyGain);
+      gameStore.addBp(scaled.bp);
+      gameStore.addMoney(scaled.money);
       if (currentFoe.bonusHeartScale) gameStore.addBagItem('heart_scale', 1);
       const xpRes = gameStore.awardXpToLead(xpGain);
+      advanceDailyBountyOnWin('boss');
+
       sfx.catchSuccess();
       triggerArenaFx(`${currentFoe.name.toUpperCase()} SLAIN!`, '#a855f7', 'victory');
       appendLog(
-        `${currentFoe.name} conquered! +${bpGain} BP, +₽${moneyGain}, +${xpGain} XP${currentFoe.bonusHeartScale ? ', +1 Heart Scale' : ''}${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}!`,
+        `${currentFoe.name} conquered! +${scaled.bp} BP, +₽${scaled.money}, +${xpGain} XP${currentFoe.bonusHeartScale ? ', +1 Heart Scale' : ''}${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}!`,
         '[RAID CLEAR]'
       );
       sayDialog(
         'Raid Herald',
-        `Legendary ${currentFoe.name} conquered! Seal engraved in Hall of Victors (+${bpGain} BP & +₽${moneyGain})!`
+        `Legendary ${currentFoe.name} conquered! Seal engraved in Hall of Victors (+${scaled.bp} BP & +₽${scaled.money})!`
       );
       renderColosseum(gameStore.getState());
     };
 
-    const executeTurn = (moveId: string) => {
+    const executeTurn = (moveId: string, isOverdrive = false) => {
       if (!inBattle || turnLocked) return;
       const gs = gameStore.getState();
       const lead = gs.party[0];
@@ -1289,8 +1313,8 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       const mv = movesDb[moveId] || movesDb.tackle;
       const leadName = lead.nickname || lead.name;
 
-      // Accuracy Check
-      if (mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
+      // Accuracy Check (Z-Overdrive is always unmissable!)
+      if (!isOverdrive && mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
         sfx.blip();
         appendLog(`${leadName} used ${mv.name}, but the attack missed!`, '[MISS]');
         scheduleEnemyCounter();
@@ -1298,53 +1322,82 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       }
 
       // Pure Status / Heal Move (power === 0)
-      if (mv.effect === 'heal' && mv.power <= 0) {
+      if (!isOverdrive && mv.effect === 'heal' && mv.power <= 0) {
         const heal = Math.max(20, Math.round(lead.maxHp * 0.38));
         gameStore.healPartyMember(0, heal);
+        focusBoost = Math.min(0.5, Number((focusBoost + 0.25).toFixed(2)));
+        overdrivePct = Math.min(100, overdrivePct + 18);
         sfx.heal();
-        appendLog(`${leadName} used ${mv.name} (+${heal} HP)!`, '[HEAL]');
+        appendLog(`${leadName} used ${mv.name} (+${heal} HP & Focus +25%)!`, '[HEAL]');
         scheduleEnemyCounter();
         return;
       }
 
-      // Offensive Attack (including Giga Drain: power > 0 && effect === 'heal'!)
-      const mult = getTypeMultiplier(mv.type, currentFoe.type);
-      const stab = mv.type.toLowerCase() === lead.type.toLowerCase() ? 1.25 : 1;
-      const evAtk = 1 + (lead.evBonus?.atk || 0) * 0.015;
-      const critChance = 0.08 + (lead.evBonus?.crit || 0) * 0.01;
-      const isCrit = Math.random() < critChance;
-      const variance = 0.92 + Math.random() * 0.16;
-      const dmg = Math.max(
-        8,
-        Math.round((mv.power * 0.58 + lead.level * 1.65) * mult * stab * evAtk * (isCrit ? 1.45 : 1) * variance)
-      );
+      const relic = getActiveRelic(gs);
+      const effectivePower = isOverdrive && mv.power <= 0 ? 52 : mv.power;
+      const atkRes = computePlayerAttackDamage({
+        movePower: effectivePower,
+        moveType: mv.type,
+        attackerLevel: lead.level,
+        attackerType: lead.type,
+        attackerSecondaryType: lead.secondaryType,
+        defenderType: currentFoe.type,
+        defenderSecondaryType: currentFoe.secondaryType,
+        evAtk: lead.evBonus?.atk || 0,
+        evCrit: lead.evBonus?.crit || 0,
+        terrain: arenaTerrain,
+        relicId: relic,
+        focusBoost,
+        isOverdrive,
+      });
 
-      foeHp = Math.max(0, foeHp - dmg);
+      focusBoost = 0;
+      if (isOverdrive) overdrivePct = 0;
+      else overdrivePct = Math.min(100, overdrivePct + atkRes.overdriveGain);
+
+      if (atkRes.isImmune) {
+        sfx.blip();
+        appendLog(
+          `${leadName} used ${isOverdrive ? `Z-${mv.name}` : mv.name} — It doesn't affect ${currentFoe.name}! (0× Immune)`,
+          '[IMMUNE]'
+        );
+        scheduleEnemyCounter();
+        return;
+      }
+
+      foeHp = Math.max(0, foeHp - atkRes.dmg);
       sfx.select();
       shakeCard(foeCardEl);
 
-      let extraNote = '';
-      if (stab > 1) extraNote += ' [STAB]';
-      if (isCrit) extraNote += ' CRIT!';
-      if (mult >= 1.5) extraNote += ' Super Effective!';
-      else if (mult <= 0.7) extraNote += ' Resisted...';
+      let extraNote = isOverdrive ? ' [Z-OVERDRIVE 1.85×]' : '';
+      if (atkRes.stab > 1) extraNote += ' [STAB]';
+      if (atkRes.terrainMult > 1) extraNote += ' [TERRAIN+]';
+      if (atkRes.isCrit) extraNote += ' CRIT!';
+      const pEffMeta = getEffectivenessMeta(atkRes.mult);
+      if (pEffMeta.battleLineEn) extraNote += ` ${pEffMeta.battleLineEn}`;
 
-      // Giga Drain life-steal heal (45% of damage dealt)
       if (mv.effect === 'heal' && mv.power > 0) {
-        const drainHeal = Math.max(8, Math.round(dmg * 0.45));
+        const drainHeal = Math.max(8, Math.round(atkRes.dmg * 0.45));
         gameStore.healPartyMember(0, drainHeal);
         extraNote += ` (+${drainHeal} HP drained!)`;
       }
+      if (atkRes.shellBellHeal > 0) {
+        gameStore.healPartyMember(0, atkRes.shellBellHeal);
+        extraNote += ` (Shell Bell +${atkRes.shellBellHeal} HP)`;
+      }
 
-      appendLog(`${leadName} used ${mv.name} (-${dmg} HP)!${extraNote}`, '[HIT]');
+      appendLog(`${leadName} used ${isOverdrive ? `Z-${mv.name}` : mv.name} (-${atkRes.dmg} HP)!${extraNote}`, isOverdrive ? '[OVERDRIVE]' : '[HIT]');
+
+      if (isOverdrive) {
+        triggerArenaFx(`Z-OVERDRIVE: -${atkRes.dmg} HP!`, '#facc15', 'victory');
+      }
 
       if (foeHp <= 0) {
         handleFoeDefeated();
         return;
       }
 
-      // Calm / Stun Effect (28% chance to skip foe counterattack)
-      if (mv.effect === 'calm' && Math.random() < 0.28) {
+      if (!isOverdrive && mv.effect === 'calm' && Math.random() < 0.28) {
         appendLog(`${currentFoe.name} was rattled by ${mv.name} and lost its turn!`, '[STUN]');
         renderColosseum(gameStore.getState());
         return;
@@ -1353,14 +1406,47 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       scheduleEnemyCounter();
     };
 
+    const triggerGuard = () => {
+      if (!inBattle || turnLocked) return;
+      const lead = gameStore.getState().party[0];
+      if (!lead || lead.hp <= 0) return;
+      playerGuarding = true;
+      focusBoost = Math.min(0.5, Number((focusBoost + 0.3).toFixed(2)));
+      overdrivePct = Math.min(100, overdrivePct + 28);
+      sfx.blip();
+      appendLog(`${lead.nickname || lead.name} raised Colosseum Guard (-55% incoming dmg, +30% Focus, +28% Overdrive)!`, '[GUARD]');
+      scheduleEnemyCounter();
+    };
+
+    const triggerZOverdrive = () => {
+      if (!inBattle || turnLocked || overdrivePct < 100) return;
+      const lead = gameStore.getState().party[0];
+      if (!lead || lead.hp <= 0) return;
+      // Pick strongest effective move in lead's kit for the Z-Overdrive burst
+      let bestMoveId = lead.moves[0] || 'hyper_beam';
+      let bestScore = -1;
+      for (const mId of lead.moves) {
+        const mv = movesDb[mId];
+        if (!mv) continue;
+        const mult = getTypeMultiplier(mv.type, currentFoe.type, currentFoe.secondaryType);
+        const stab = hasDualStab(mv.type, lead.type, lead.secondaryType) ? 1.25 : 1;
+        const sc = (mv.power > 0 ? mv.power : 35) * mult * stab;
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestMoveId = mId;
+        }
+      }
+      executeTurn(bestMoveId, true);
+    };
+
     const renderBossRaidsList = (s: GameState) => {
       if (!bossListEl) return;
       const slainSet = new Set(s.defeatedRaidBosses || []);
-      const arceusOpen = isArceusUnlocked(s);
-      if (bossCountPillEl) bossCountPillEl.textContent = `${slainSet.size}/4 SLAIN`;
-      if (raidProgressPillEl) raidProgressPillEl.textContent = `${slainSet.size}/4 SEALS`;
+      const arceusOpen = isApexArceusUnlocked(s.badges.includes('tactical'), s.defeatedRaidBosses || []);
+      if (bossCountPillEl) bossCountPillEl.textContent = `${slainSet.size}/${ARENA_BOSS_POOL.length} SLAIN`;
+      if (raidProgressPillEl) raidProgressPillEl.textContent = `${slainSet.size}/${ARENA_BOSS_POOL.length} SEALS`;
 
-      bossListEl.innerHTML = BOSS_POOL.map((boss) => {
+      bossListEl.innerHTML = ARENA_BOSS_POOL.map((boss) => {
         const slain = slainSet.has(boss.id);
         const locked = Boolean(boss.requiresUnlock && !arceusOpen);
         return `
@@ -1404,6 +1490,150 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       });
     };
 
+    const renderArmoryTab = (s: GameState) => {
+      bountyState = loadDailyBountyState();
+      const bSpec = getDailyFrontierBounty(bountyState.date);
+      const bReady = !bountyState.claimed && bountyState.progress >= bSpec.target;
+
+      if (bountyCardEl) {
+        bountyCardEl.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+            <div>
+              <div style="font-size:0.72rem;font-weight:900;color:#854d0e;">DAILY FRONTIER BOUNTY · ${escHtml(bSpec.title.toUpperCase())}</div>
+              <div style="font-family:var(--font-sans,sans-serif);font-size:0.68rem;color:#713f12;">
+                ${escHtml(bSpec.desc)} Reward: <strong>+${bSpec.bp} BP · +₽${bSpec.money} · +1× Heart Scale</strong>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pkm-stock-pill">${bountyState.progress}/${bSpec.target}</span>
+              <button type="button" id="arena-btn-claim-bounty" class="pkm-btn pkm-btn--sm ${bountyState.claimed ? 'pkm-btn--green' : bReady ? 'pkm-btn--gold' : ''}" ${bountyState.claimed || !bReady ? 'disabled' : ''}>
+                ${bountyState.claimed ? '✓ CLAIMED TODAY' : bReady ? '▶ CLAIM BOUNTY' : 'IN PROGRESS'}
+              </button>
+            </div>
+          </div>
+        `;
+        bountyCardEl.querySelector('#arena-btn-claim-bounty')?.addEventListener('click', () => {
+          bountyState = loadDailyBountyState();
+          if (bountyState.claimed || bountyState.progress < bSpec.target) return;
+          bountyState.claimed = true;
+          saveDailyBountyState(bountyState);
+          gameStore.addBp(bSpec.bp);
+          gameStore.addMoney(bSpec.money);
+          gameStore.addBagItem('heart_scale', 1);
+          sfx.catchSuccess();
+          triggerArenaFx(`BOUNTY COMPLETE! +${bSpec.bp} BP`, '#facc15', 'bp', 'referee-dan');
+          sayDialog('Legatus Arbiter', `Daily Frontier Bounty claimed! +${bSpec.bp} BP, +₽${bSpec.money} & +1× Heart Scale awarded!`);
+          renderColosseum(gameStore.getState());
+        });
+      }
+
+      if (armoryTerrainPillEl) {
+        const spec = ARENA_TERRAINS[arenaTerrain];
+        armoryTerrainPillEl.textContent = `${spec.name.toUpperCase()} (${spec.badge})`;
+      }
+
+      if (terrainGridEl) {
+        terrainGridEl.innerHTML = (Object.keys(ARENA_TERRAINS) as ArenaTerrainId[])
+          .map((tId) => {
+            const spec = ARENA_TERRAINS[tId];
+            const active = arenaTerrain === tId;
+            return `
+              <button type="button" data-arena-terrain="${tId}" class="pkm-armory-card ${active ? 'is-active' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                  <strong style="font-size:0.7rem;color:#1e293b;">${escHtml(spec.name)}</strong>
+                  <span class="pkm-stock-pill ${active ? 'is-owned' : ''}">${active ? 'ACTIVE' : escHtml(spec.badge)}</span>
+                </div>
+                <div style="font-family:var(--font-sans,sans-serif);font-size:0.64rem;color:#475569;text-align:left;line-height:1.3;">
+                  ${escHtml(spec.desc)}
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+        terrainGridEl.querySelectorAll<HTMLButtonElement>('[data-arena-terrain]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const tId = b.getAttribute('data-arena-terrain') as ArenaTerrainId | null;
+            if (!tId || tId === arenaTerrain) return;
+            arenaTerrain = tId;
+            saveArenaTerrain(tId);
+            sfx.select();
+            triggerArenaFx(`TERRAIN: ${ARENA_TERRAINS[tId].name.toUpperCase()}`, ARENA_TERRAINS[tId].accent, 'rune');
+            sayDialog('Colosseum Armory', `Battlefield Terrain set to ${ARENA_TERRAINS[tId].name}! ${ARENA_TERRAINS[tId].desc}`);
+            renderColosseum(gameStore.getState());
+          });
+        });
+      }
+
+      if (armoryBpPillEl) armoryBpPillEl.textContent = `${s.bp || 0} BP`;
+
+      if (relicGridEl) {
+        const ownedSet = new Set(s.arenaRelics || []);
+        const activeId = getActiveRelic(s);
+        relicGridEl.innerHTML = ARENA_RELICS.map((r) => {
+          const owned = ownedSet.has(r.id);
+          const equipped = activeId === r.id;
+          const canBuy = !owned && (s.bp || 0) >= r.costBp;
+          return `
+            <div class="pkm-armory-card ${equipped ? 'is-active' : owned ? 'is-owned' : ''}">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <canvas width="20" height="20" data-item-icon="${r.iconKey}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.7rem;font-weight:900;">${escHtml(r.name)}</div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.56rem;color:#b91c1c;">${escHtml(r.badge)}</div>
+                </div>
+              </div>
+              <p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.64rem;color:#475569;line-height:1.3;">
+                ${escHtml(r.desc)}
+              </p>
+              <button
+                type="button"
+                data-relic-action="${r.id}"
+                class="pkm-btn pkm-btn--sm ${equipped ? 'pkm-btn--green' : owned ? 'pkm-btn--blue' : canBuy ? 'pkm-btn--gold' : ''}"
+                ${!owned && !canBuy ? 'disabled' : ''}
+              >
+                ${equipped ? '✓ EQUIPPED (UNEQUIP)' : owned ? 'EQUIP RELIC' : `FORGE (${r.costBp} BP)`}
+              </button>
+            </div>
+          `;
+        }).join('');
+        paintAllCanvases(relicGridEl);
+        relicGridEl.querySelectorAll<HTMLButtonElement>('[data-relic-action]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const rId = b.getAttribute('data-relic-action') as ArenaRelicId | null;
+            if (!rId) return;
+            const spec = getArenaRelic(rId);
+            if (!spec) return;
+            const gsNow = gameStore.getState();
+            const isOwned = (gsNow.arenaRelics || []).includes(rId);
+
+            if (!isOwned) {
+              if (!gameStore.unlockArenaRelic(rId, spec.costBp)) {
+                sfx.bump();
+                sayDialog('Colosseum Armory', `Need ${spec.costBp} BP to forge ${spec.name}!`);
+                return;
+              }
+              equippedRelic = rId;
+              saveEquippedArenaRelic(rId);
+              sfx.catchSuccess();
+              triggerArenaFx(`FORGED: ${spec.name.toUpperCase()}!`, '#facc15', 'bp', 'battle-terminal');
+              sayDialog('Colosseum Armory', `Forged & equipped ${spec.name}! (${spec.desc})`);
+              renderColosseum(gameStore.getState());
+              return;
+            }
+
+            equippedRelic = equippedRelic === rId ? null : rId;
+            saveEquippedArenaRelic(equippedRelic);
+            sfx.blip();
+            sayDialog(
+              'Colosseum Armory',
+              equippedRelic ? `Equipped ${spec.name} for all Colosseum bouts!` : `Unequipped ${spec.name}.`
+            );
+            renderColosseum(gameStore.getState());
+          });
+        });
+      }
+    };
+
     const renderColosseum = (s: GameState) => {
       const hasBadge = s.badges.includes('tactical');
       const rank = getFrontierRank(s);
@@ -1420,6 +1650,24 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
       syncArenaCanvasVisual(s);
       renderBossRaidsList(s);
+      renderArmoryTab(s);
+
+      // Update Pre-Match Tactical Loadout Bar
+      const activeRelic = getActiveRelic(s);
+      const relicSpec = getArenaRelic(activeRelic);
+      const terrainSpec = ARENA_TERRAINS[arenaTerrain];
+      if (preRelicEl) {
+        preRelicEl.textContent = relicSpec ? `RELIC: ${relicSpec.name.toUpperCase()}` : 'RELIC: NONE';
+        preRelicEl.classList.toggle('is-owned', Boolean(relicSpec));
+      }
+      if (preTerrainEl) {
+        preTerrainEl.textContent = `${terrainSpec.name.toUpperCase()} (${terrainSpec.badge})`;
+      }
+      if (honorBtn) {
+        honorBtn.textContent = honorDuel ? '✓ HONOR DUEL: ON (+35% BP / +25% ₽)' : 'HONOR DUEL: OFF (+35% BP)';
+        honorBtn.classList.toggle('pkm-btn--gold', honorDuel);
+        honorBtn.disabled = inBattle;
+      }
 
       modeBtns.forEach((btn) => {
         btn.classList.toggle('is-active', inBattle && btn.getAttribute('data-arena-mode') === activeMode);
@@ -1433,7 +1681,6 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       if (bpTargetIdx >= s.party.length) bpTargetIdx = 0;
       if (runeInspectIdx >= s.party.length) runeInspectIdx = 0;
 
-      // Tab 1 Active Party Strip (Switching mid-battle properly costs 1 turn!)
       if (partyStripEl) {
         if (!hasParty) {
           partyStripEl.innerHTML =
@@ -1464,6 +1711,8 @@ import { MOVES_DB } from '../game/pokemonRpgData';
                 return;
               }
               gameStore.setLeadPartyMember(idx);
+              sashUsedThisBout = false;
+              focusBoost = 0;
               sfx.select();
               const promoted = gameStore.getState().party[0];
               if (inBattle) {
@@ -1477,7 +1726,6 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         }
       }
 
-      // Live Battle Pit HUD
       if (lead) {
         const meSprite = document.getElementById('arena-me-sprite') as HTMLCanvasElement | null;
         const foeSprite = document.getElementById('arena-foe-sprite') as HTMLCanvasElement | null;
@@ -1553,13 +1801,36 @@ import { MOVES_DB } from '../game/pokemonRpgData';
               ? `Streak: ${towerStreak}`
               : 'Boss Duel';
       }
+      if (terrainPillEl) terrainPillEl.textContent = terrainSpec.name.toUpperCase();
+      if (relicPillEl) {
+        relicPillEl.hidden = !relicSpec;
+        if (relicSpec) relicPillEl.textContent = `★ ${relicSpec.name.toUpperCase()}`;
+      }
+      if (focusPillEl) {
+        focusPillEl.hidden = focusBoost <= 0;
+        if (focusBoost > 0) focusPillEl.textContent = `FOCUS +${Math.round(focusBoost * 100)}%`;
+      }
+      if (honorPillEl) honorPillEl.hidden = !honorDuel;
       if (bossPhasePillEl) bossPhasePillEl.hidden = !inBattle || !foeEnraged;
 
-      // Medicine Selector dropdown (shows all owned Bag medicines cleanly)
+      if (overdriveBarEl) {
+        overdriveBarEl.style.width = `${Math.min(100, overdrivePct)}%`;
+        overdriveBarEl.classList.toggle('is-ready', overdrivePct >= 100);
+      }
+      if (overdriveTxtEl) overdriveTxtEl.textContent = overdrivePct >= 100 ? 'READY!' : `${overdrivePct}%`;
+      if (overdriveBtn) {
+        overdriveBtn.disabled = !inBattle || turnLocked || overdrivePct < 100;
+        overdriveBtn.classList.toggle('pkm-btn--gold', overdrivePct >= 100);
+      }
+      if (guardBtn) guardBtn.disabled = !inBattle || turnLocked;
+
       const ownedMeds = MEDICINE_OPTIONS.filter((m) => (s.bag[m.key] || 0) > 0);
       if (medSelectEl) {
         const prevVal = medSelectEl.value;
-        if (ownedMeds.length === 0) {
+        if (honorDuel) {
+          medSelectEl.innerHTML = '<option value="">HONOR DUEL (NO ITEMS)</option>';
+          medSelectEl.disabled = true;
+        } else if (ownedMeds.length === 0) {
           medSelectEl.innerHTML = '<option value="">No Medicine in Bag</option>';
           medSelectEl.disabled = true;
         } else {
@@ -1571,7 +1842,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         }
       }
       if (potionBtn) {
-        potionBtn.disabled = !inBattle || turnLocked || ownedMeds.length === 0;
+        potionBtn.disabled = !inBattle || turnLocked || honorDuel || ownedMeds.length === 0;
       }
       if (switchBtn) {
         const hasBackup = s.party.some((p, i) => i > 0 && p.hp > 0);
@@ -1581,25 +1852,25 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         forfeitBtn.disabled = !inBattle || turnLocked;
       }
 
-      // 4-Move Deck with live STAB & Type Effectiveness pills
       if (moveGridEl) {
         if (!inBattle || !lead) {
           moveGridEl.innerHTML = '';
         } else {
           moveGridEl.innerHTML = lead.moves
             .slice(0, 4)
-            .map((mId) => {
+            .map((mId, idx) => {
               const mv = movesDb[mId] || movesDb.tackle;
-              const isStab = mv.power > 0 && mv.type.toLowerCase() === lead.type.toLowerCase();
-              const eff = mv.power > 0 ? getTypeMultiplier(mv.type, currentFoe.type) : 1;
+              const isStab = mv.power > 0 && hasDualStab(mv.type, lead.type, lead.secondaryType);
+              const eff =
+                mv.power > 0
+                  ? getTypeMultiplier(mv.type, currentFoe.type, currentFoe.secondaryType)
+                  : 1;
+              const tMult = mv.power > 0 ? getTerrainTypeModifier(mv.type, arenaTerrain) : 1;
+              const effMeta = getEffectivenessMeta(eff);
               const effBadge =
                 mv.power <= 0
-                  ? '<span style="color:#15803d;font-weight:900;">HEAL</span>'
-                  : eff >= 1.5
-                    ? '<span style="color:#15803d;font-weight:900;">2× SUPER</span>'
-                    : eff <= 0.7
-                      ? '<span style="color:#b91c1c;font-weight:900;">0.5× LOW</span>'
-                      : '<span>1×</span>';
+                  ? '<span style="color:#15803d;font-weight:900;">HEAL+FOC</span>'
+                  : `<span style="color:${effMeta.color};font-weight:900;">${effMeta.shortTag}</span>`;
               const pwrText =
                 mv.effect === 'heal' && mv.power > 0
                   ? `PWR ${mv.power} +DRAIN`
@@ -1609,11 +1880,11 @@ import { MOVES_DB } from '../game/pokemonRpgData';
               return `
                 <button type="button" data-col-mv="${escHtml(mv.id)}" class="pkm-move-card" ${turnLocked ? 'disabled' : ''}>
                   <div class="pkm-move-card__head">
-                    <span class="pkm-move-card__name">${escHtml(mv.name)}</span>
+                    <span class="pkm-move-card__name">[${idx + 1}] ${escHtml(mv.name)}</span>
                     <span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>
                   </div>
                   <div class="pkm-move-card__stats">
-                    <span>${pwrText}${isStab ? ' · STAB' : ''}</span>
+                    <span>${pwrText}${isStab ? ' · STAB' : ''}${tMult > 1 ? ' · TER+' : ''}</span>
                     <span>ACC ${mv.accuracy}% · ${effBadge}</span>
                   </div>
                 </button>
@@ -1623,13 +1894,12 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           moveGridEl.querySelectorAll<HTMLButtonElement>('[data-col-mv]').forEach((b) => {
             b.addEventListener('click', () => {
               const mid = b.getAttribute('data-col-mv');
-              if (mid) executeTurn(mid);
+              if (mid) executeTurn(mid, false);
             });
           });
         }
       }
 
-      // Tab 3 BP Exchange Party Strip + Stock Pills + Safe Disable
       if (bpPartyStripEl) {
         if (!hasParty) {
           bpPartyStripEl.innerHTML = '<span style="font-size:0.65rem;color:#475569;">Pick a Starter at /lab to use Rare Candy.</span>';
@@ -1684,7 +1954,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         }
       });
 
-      // Tab 4 Victors, Hall of Fame List & Obelisk Runes Party Selector
+      // Tab 5: Victors, Frontier Symbols, Obelisk Runes, Hall of Fame
       setTxt('arena-rec-title', `HALL OF VICTORS · ${rank.full}`);
       const recBadge = document.getElementById('arena-rec-badge');
       if (recBadge) {
@@ -1693,8 +1963,45 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       }
       setTxt('arena-rec-streak', `${s.arenaStreakBest} Win`);
       setTxt('arena-rec-wins', `${s.arenaWinsTotal || 0} Bouts`);
-      setTxt('arena-rec-bosses', `${(s.defeatedRaidBosses || []).length} / 4`);
+      setTxt('arena-rec-bosses', `${(s.defeatedRaidBosses || []).length} / ${ARENA_BOSS_POOL.length}`);
       setTxt('arena-rec-hof', `${s.hallOfFame.length} Runs`);
+
+      if (symbolsListEl) {
+        const symStats = getSymbolStats(s);
+        const claimedSyms = new Set(s.claimedArenaSymbols || []);
+        symbolsListEl.innerHTML = ARENA_SYMBOLS.map((sym) => {
+          const isClaimed = claimedSyms.has(sym.id);
+          const ready = !isClaimed && sym.isUnlocked(symStats);
+          return `
+            <div class="pkm-symbol-row ${isClaimed ? 'is-done' : ready ? 'is-ready' : ''}">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:0.7rem;font-weight:900;color:#78350f;">${escHtml(sym.title)}</div>
+                <div style="font-family:var(--font-sans,sans-serif);font-size:0.64rem;color:#92400e;">
+                  Goal: ${escHtml(sym.reqDesc)} · Reward: ${escHtml(sym.rewardText)}
+                </div>
+              </div>
+              <button type="button" data-claim-symbol="${sym.id}" class="pkm-btn pkm-btn--sm ${isClaimed ? 'pkm-btn--green' : ready ? 'pkm-btn--gold' : ''}" ${isClaimed || !ready ? 'disabled' : ''}>
+                ${isClaimed ? '✓ PRINTED' : ready ? '▶ CLAIM SYMBOL' : 'LOCKED'}
+              </button>
+            </div>
+          `;
+        }).join('');
+        symbolsListEl.querySelectorAll<HTMLButtonElement>('[data-claim-symbol]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const symId = b.getAttribute('data-claim-symbol');
+            const spec = ARENA_SYMBOLS.find((m) => m.id === symId);
+            if (!spec || !spec.isUnlocked(getSymbolStats(gameStore.getState()))) return;
+            if (!gameStore.claimArenaSymbol(spec.id, spec.money, spec.bp, spec.bagGrants, spec.keyItem)) {
+              sfx.bump();
+              return;
+            }
+            sfx.catchSuccess();
+            triggerArenaFx(`SYMBOL EARNED: ${spec.title.toUpperCase()}!`, '#facc15', 'victory', 'trophy-vault');
+            sayDialog('Hall of Victors', `Claimed ${spec.title}! Received ${spec.rewardText}.`);
+            renderColosseum(gameStore.getState());
+          });
+        });
+      }
 
       if (hofListEl) {
         if (s.hallOfFame.length === 0) {
@@ -1775,9 +2082,11 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       });
     });
 
-    // Selected Medicine Execution
+    guardBtn?.addEventListener('click', triggerGuard);
+    overdriveBtn?.addEventListener('click', triggerZOverdrive);
+
     potionBtn?.addEventListener('click', () => {
-      if (!inBattle || turnLocked || !medSelectEl) return;
+      if (!inBattle || turnLocked || honorDuel || !medSelectEl) return;
       const key = medSelectEl.value as BagItemKey;
       const opt = MEDICINE_OPTIONS.find((m) => m.key === key);
       if (!opt) return;
@@ -1820,7 +2129,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       scheduleEnemyCounter();
     });
 
-    switchBtn?.addEventListener('click', () => {
+    const switchNextBackup = () => {
       if (!inBattle || turnLocked) return;
       const party = gameStore.getState().party;
       const nextIdx = party.findIndex((p, i) => i > 0 && p.hp > 0);
@@ -1830,17 +2139,21 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         return;
       }
       gameStore.setLeadPartyMember(nextIdx);
+      sashUsedThisBout = false;
+      focusBoost = 0;
       sfx.select();
       const nextLead = gameStore.getState().party[0];
       appendLog(`Switched lead to ${nextLead.nickname || nextLead.name}!`, '[SWITCH]');
       scheduleEnemyCounter();
-    });
+    };
+    switchBtn?.addEventListener('click', switchNextBackup);
 
     forfeitBtn?.addEventListener('click', () => {
       if (!inBattle || turnLocked) return;
       clearAllTimers();
       inBattle = false;
       turnLocked = false;
+      playerGuarding = false;
       sfx.blip();
       appendLog('Withdrew from the current Colosseum match.', '[EXIT]');
       sayDialog('Legatus Arbiter', 'Bout ended cleanly. Choose any Colosseum challenge above whenever you are ready!');
@@ -1854,7 +2167,6 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     hofBtn?.addEventListener('click', openHallOfFame);
     document.getElementById('arena-rec-open-hof')?.addEventListener('click', openHallOfFame);
 
-    // BP Shop Purchases (Pre-validated BEFORE spendBp so BP is NEVER wasted!)
     root.querySelectorAll<HTMLButtonElement>('[data-bp-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-bp-id') || '';
@@ -1909,7 +2221,6 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       });
     });
 
-    // Quick Canvas Walk Buttons
     root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-quick');
@@ -1919,7 +2230,35 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       });
     });
 
-    // Canvas Prop Interaction Sync (`arena:focus-section`)
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!inBattle || turnLocked || activeTab !== 'battle') return;
+      const tag = (document.activeElement?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      const lead = gameStore.getState().party[0];
+      if (!lead || lead.hp <= 0) return;
+
+      if (e.key >= '1' && e.key <= '4') {
+        const mId = lead.moves[Number(e.key) - 1];
+        if (mId) {
+          e.preventDefault();
+          executeTurn(mId, false);
+        }
+      } else if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        triggerGuard();
+      } else if (e.key === 'o' || e.key === 'O') {
+        if (overdrivePct >= 100) {
+          e.preventDefault();
+          triggerZOverdrive();
+        }
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        switchNextBackup();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
     const onFocusSection = ((
       e: CustomEvent<{ tab?: ArenaTab; mode?: ArenaMode; bossId?: string; message?: string; speaker?: string }>
     ) => {
@@ -1932,16 +2271,33 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     }) as EventListener;
     window.addEventListener('arena:focus-section', onFocusSection);
 
+    const onArenaBattleEnded = ((
+      e: CustomEvent<{ outcome?: string; summary?: string; speaker?: string; leagueCleared?: boolean }>
+    ) => {
+      inBattle = false;
+      turnLocked = false;
+      foeEnraged = false;
+      playerGuarding = false;
+      if (e.detail?.leagueCleared && hofBtn) hofBtn.hidden = false;
+      if (e.detail?.summary) {
+        sayDialog(e.detail.speaker || 'Colosseum Herald', e.detail.summary);
+      }
+      renderColosseum(gameStore.getState());
+    }) as EventListener;
+    window.addEventListener('arena:battle-ended', onArenaBattleEnded);
+
     switchTab('battle');
     const unsub = gameStore.subscribe(renderColosseum);
 
-    // Full Cleanup on Astro View Transition Swap
     const onBeforeSwap = () => {
       clearAllTimers();
       inBattle = false;
       turnLocked = false;
+      playerGuarding = false;
       unsub();
+      window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('arena:focus-section', onFocusSection);
+      window.removeEventListener('arena:battle-ended', onArenaBattleEnded);
       window.dispatchEvent(new CustomEvent('arena:highlight-station', { detail: { propId: null } }));
       window.dispatchEvent(new CustomEvent('arena:sync-visual', { detail: { inBattle: false } }));
       document.removeEventListener('astro:before-swap', onBeforeSwap);
@@ -1956,3 +2312,75 @@ import { MOVES_DB } from '../game/pokemonRpgData';
   }
   document.addEventListener('astro:page-load', initColosseum);
 </script>
+
+<style>
+  .pkm-tactical-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    background: #ffffff;
+    border: 2px solid var(--pkm-ink, #222633);
+    border-radius: 5px;
+  }
+  .pkm-od-track {
+    flex: 1;
+    height: 10px;
+    background: #fef3c7;
+    border: 2px solid var(--pkm-ink, #222633);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .pkm-od-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    transition: width 0.25s ease;
+  }
+  .pkm-od-fill.is-ready {
+    background: linear-gradient(90deg, #eab308, #fef08a, #f97316);
+  }
+  .pkm-armory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 7px;
+  }
+  .pkm-armory-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid var(--pkm-ink, #222633);
+    border-radius: 5px;
+    text-align: left;
+  }
+  .pkm-armory-card.is-owned {
+    background: #eff6ff;
+    border-color: #2563eb;
+  }
+  .pkm-armory-card.is-active {
+    background: #fef9c3;
+    border-color: #b45309;
+  }
+  .pkm-symbol-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    background: #ffffff;
+    border: 2px solid var(--pkm-ink, #222633);
+    border-radius: 5px;
+  }
+  .pkm-symbol-row.is-ready {
+    background: #fef08a;
+    border-color: #ca8a04;
+  }
+  .pkm-symbol-row.is-done {
+    background: #f0fdf4;
+    border-color: #16a34a;
+  }
+</style>

@@ -17,6 +17,14 @@ import {
   HIDDEN_POKEBALL_ITEMS,
   getFoundHiddenPokeballs,
 } from '../world/townGeography';
+import {
+  CITIZEN_COMPANIONS,
+  buildCitizenInteraction,
+  getCitizenOverheadStatus,
+  getCitizenProximityEmote,
+  type CitizenContextSnapshot,
+  type CitizenHostActions,
+} from '../../game/citizenSystems';
 
 interface GrassLeafParticle {
   x: number;
@@ -133,6 +141,16 @@ export class RpgOverworldController {
     });
   }
 
+  private getCitizenContext(engine: TownEngine, state = gameStore.getState()): CitizenContextSnapshot {
+    return {
+      atmosphere: engine.townAtmosphere,
+      weather: engine.weather,
+      activeFollowerId: engine.activeFollower?.id || null,
+      activeFollowerName: engine.activeFollower?.name || null,
+      state,
+    };
+  }
+
   public interactTownCitizen(engine: TownEngine, citizen: TownCitizen) {
     engine.npcWander.faceToward(
       `town_citizen:${citizen.id}`,
@@ -140,8 +158,33 @@ export class RpgOverworldController {
       engine.playerPos.y,
       5
     );
+    const ctx = this.getCitizenContext(engine);
+    const host: CitizenHostActions = {
+      claimQuest: (questId, opts) => gameStore.claimCitizenQuest(questId, opts),
+      claimDaily: (dailyId, opts) => gameStore.claimCitizenDaily(dailyId, opts),
+      completeTrade: (tradeId, matcher, partnerSpec) =>
+        gameStore.completeCitizenTrade(tradeId, matcher, partnerSpec),
+      showBubble: (speaker, text, actions) =>
+        engine.callbacks.onBubble?.(speaker, text, actions),
+      startTrainerBattle: (trainer) =>
+        window.dispatchEvent(new CustomEvent('town:trainer-battle', { detail: { trainer } })),
+      openBattleBook: (detail) =>
+        window.dispatchEvent(new CustomEvent('town:open-battle-book', { detail })),
+      openModal: (target) =>
+        document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target } })),
+      navigate: (route) => engine.callbacks.onNavigate(route),
+      walkToObject: (id) => engine.walkToObject(id),
+      setAtmosphere: (atmo) => engine.setAtmosphere(atmo),
+      setWeather: (weather) => engine.setWeather(weather),
+      triggerSparkle: (x, y, speciesId) => {
+        engine.spawnFlyBurst(x, y);
+        if (speciesId) engine.triggerSignatureMove(speciesId, x, y);
+      },
+      playSfx: (kind) => sfx[kind](),
+    };
+    const res = buildCitizenInteraction(citizen, ctx, host);
     sfx.select();
-    engine.callbacks.onBubble?.(`${citizen.name} (${citizen.title})`, `"${citizen.dialogue}"`);
+    engine.callbacks.onBubble?.(res.speaker, res.text, res.actions);
   }
 
   public checkRouteTrainerSight(engine: TownEngine): boolean {
@@ -633,11 +676,24 @@ export class RpgOverworldController {
       }
     }
 
-    // 1b. Render 11 Friendly Wandering Town Citizens using Digimon World DS Character NPC sprites!
+    // 1b. Render 11 Living Town Citizens, their PMD Partners, Overhead Badges & Proximity Emotes
+    const citizenCtx = this.getCitizenContext(engine);
     for (const citizen of TOWN_CITIZENS) {
       const pose = this.getCitizenPose(engine, citizen);
       const px = pose.pixelX;
       const py = pose.pixelY;
+
+      // Companion Pokémon beside specialist Citizens (Nox's Gardevoir, Toby's Celebi, etc.)
+      const comp = CITIZEN_COMPANIONS[citizen.id];
+      if (comp) {
+        const cx = px + 8 + comp.offsetX;
+        const cy = py + 12 + comp.offsetY;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 2, 5, 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        engine.pmdAnimator.draw(ctx, comp.speciesId, 'idle', pose.dir, cx, cy, engine.tick, comp.scale);
+      }
 
       ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
       ctx.beginPath();
@@ -663,6 +719,35 @@ export class RpgOverworldController {
         true,
         () => engine.wake()
       );
+
+      // Proximity Emote Capsule OR Overhead Quest / Gift / Trade Indicator
+      const distToPlayer = Math.hypot(pose.tileX - engine.playerPos.x, pose.tileY - engine.playerPos.y);
+      const bob = Math.sin(engine.tick * 0.12 + citizen.x) * 1.4;
+      if (distToPlayer <= 2.35) {
+        const emote = getCitizenProximityEmote(citizen.id, citizenCtx) || '💬';
+        ctx.fillStyle = '#181425';
+        ctx.fillRect(px + 2, py - 27 + bob, 12, 10);
+        ctx.fillStyle = '#fefce8';
+        ctx.fillRect(px + 3, py - 26 + bob, 10, 8);
+        ctx.fillStyle = '#181425';
+        ctx.font = '7px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(emote, px + 8, py - 21.5 + bob);
+      } else {
+        const status = getCitizenOverheadStatus(citizen.id, citizenCtx);
+        if (status.kind) {
+          ctx.fillStyle = '#181425';
+          ctx.fillRect(px + 3, py - 24 + bob, 10, 10);
+          ctx.fillStyle = status.bgColor;
+          ctx.fillRect(px + 4, py - 23 + bob, 8, 8);
+          ctx.fillStyle = status.color;
+          ctx.font = 'bold 7px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(status.symbol, px + 8, py - 18.5 + bob);
+        }
+      }
     }
 
     // 2. Render Roaming Legendary Celebi shimmering at active altar

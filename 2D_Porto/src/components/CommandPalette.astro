@@ -1,305 +1,908 @@
 ---
-// CommandPalette.astro — Pokénav Search (lazy-hydrated from /data/palette.json on first open)
+// CommandPalette.astro — PokéNav Plus Area-Navi Search (lazy-hydrated from /data/palette.json)
 ---
 
-<dialog id="command-palette-modal" class="sheet pokenav-palette-dialog max-w-xl">
-  <!-- Pokénav Header -->
-  <div class="sheet-head bg-[#064e3b] text-emerald-100 flex items-center justify-between border-b-2 border-emerald-500/40 px-4 py-2.5">
-    <div class="flex items-center gap-2">
-      <span class="relative flex h-2.5 w-2.5">
-        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-      </span>
-      <span class="font-pixel text-xs tracking-wider text-emerald-300 uppercase">
-        Pokénav Navi-Search
-      </span>
-      <span class="font-mono text-[9px] px-1.5 py-0.2 rounded bg-emerald-950/80 border border-emerald-500/30 text-emerald-400">
-        v3.0
-      </span>
-    </div>
-    <div class="flex items-center gap-2">
-      <kbd class="kbd text-[9px] bg-emerald-900/60 border-emerald-700/60 text-emerald-200">ESC</kbd>
-      <button id="pokenav-close-btn" type="button" class="text-emerald-300 hover:text-white text-sm p-1 leading-none" aria-label="Close search">
-        ✕
-      </button>
-    </div>
-  </div>
-
-  <div class="p-3 bg-[#0a1120] text-slate-100">
-    <!-- Search Input Bar -->
-    <div class="relative flex items-center mb-2.5">
-      <span class="absolute left-3 text-sm text-emerald-400 pointer-events-none select-none">
-        🔍
-      </span>
-      <input
-        id="pokenav-search-input"
-        type="search"
-        placeholder="Type skills (Rust, Vision), projects, quick actions (CV, Email), or locations..."
-        class="w-full pl-9 pr-16 py-2.5 bg-slate-900/90 border border-emerald-500/50 rounded-lg font-mono text-xs text-emerald-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/50 transition-all"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <span class="absolute right-3 text-[10px] font-mono text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 pointer-events-none">
-        Ctrl+K
-      </span>
-    </div>
-
-    <!-- Category Filter Chips -->
-    <div class="flex items-center gap-1.5 overflow-x-auto pb-2 text-[10px] font-mono scrollbar-none">
-      <button type="button" class="pokenav-chip active" data-filter="all">All</button>
-      <button type="button" class="pokenav-chip" data-filter="action">⚡ Actions</button>
-      <button type="button" class="pokenav-chip" data-filter="skill">💻 Skills</button>
-      <button type="button" class="pokenav-chip" data-filter="project">🚀 Projects</button>
-      <button type="button" class="pokenav-chip" data-filter="place">📍 Places</button>
-      <button type="button" class="pokenav-chip" data-filter="pokemon">🐾 Pokémon</button>
-    </div>
-
-    <!-- Results List View (populated lazily from /data/palette.json) -->
-    <div id="pokenav-results-container" class="max-h-[50vh] overflow-y-auto space-y-1.5 pr-1 mt-1 font-sans"></div>
-
-    <!-- Empty State -->
-    <div id="pokenav-empty-state" class="hidden py-8 text-center text-slate-400 font-mono text-xs">
-      <span class="text-2xl block mb-2">📡</span>
-      No matching results found for your query.
-    </div>
-
-    <!-- Palette Keyboard Footer Hints -->
-    <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-500">
-      <div class="flex items-center gap-2">
-        <span><kbd class="pokenav-kbd">↑</kbd><kbd class="pokenav-kbd">↓</kbd> Select</span>
-        <span><kbd class="pokenav-kbd">↵</kbd> Open</span>
-        <span><kbd class="pokenav-kbd">ESC</kbd> Close</span>
+<dialog
+  id="command-palette-modal"
+  class="pnav-dialog"
+  aria-labelledby="pnav-title"
+>
+  <div class="pkm-ds pkm-ds--teal pnav-shell">
+    <!-- Teal PokéNav Plus Hardware Header -->
+    <header class="pkm-header pkm-header--teal pnav-header">
+      <div class="pkm-header__brand">
+        <div class="pnav-radar-eye" aria-hidden="true"></div>
+        <div class="pnav-sig-bars" aria-hidden="true">
+          <span class="pnav-sig is-1"></span>
+          <span class="pnav-sig is-2"></span>
+          <span class="pnav-sig is-3"></span>
+        </div>
+        <div>
+          <h2 id="pnav-title" class="pkm-header__title">POKÉNAV PLUS · AREA NAVI</h2>
+          <span class="pkm-header__sub">
+            TOWN DIRECTORY · HM02 FLY · SPECIES RADAR · RECRUITER QUICK-JUMP
+          </span>
+        </div>
       </div>
-      <span class="text-emerald-500/80">⚡ Instant Recruiter Access</span>
+
+      <div class="pkm-header__stats">
+        <span id="pnav-match-count" class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">MATCH</span>
+          <strong>0</strong>
+        </span>
+        <kbd class="pnav-esc-badge">ESC</kbd>
+        <button
+          id="pokenav-close-btn"
+          type="button"
+          class="pkm-btn pkm-btn--sm pnav-close-btn"
+          aria-label="Close PokéNav Plus"
+        >
+          X
+        </button>
+      </div>
+    </header>
+
+    <!-- Connected 6-Tab DS Folder Strip -->
+    <div class="pkm-ds-deck pnav-deck">
+      <nav class="pkm-tabs pnav-tabs" aria-label="PokéNav Categories">
+        <button type="button" class="pkm-tab pokenav-chip active is-active" data-filter="all">
+          <canvas class="pnav-tab-icon" width="24" height="24" data-pnav-icon="pokenav" aria-hidden="true"></canvas>
+          <span>ALL</span>
+        </button>
+        <button type="button" class="pkm-tab pokenav-chip" data-filter="action">
+          <canvas class="pnav-tab-icon" width="24" height="24" data-pnav-icon="cmd_skill" aria-hidden="true"></canvas>
+          <span>ACTIONS</span>
+        </button>
+        <button type="button" class="pkm-tab pokenav-chip" data-filter="place">
+          <canvas class="pnav-tab-icon" width="24" height="24" data-pnav-icon="town_map" aria-hidden="true"></canvas>
+          <span>PLACES</span>
+        </button>
+        <button type="button" class="pkm-tab pokenav-chip" data-filter="pokemon">
+          <canvas class="pnav-tab-icon" width="24" height="24" data-pnav-icon="pokeball" aria-hidden="true"></canvas>
+          <span>POKÉMON</span>
+        </button>
+        <button type="button" class="pkm-tab pokenav-chip" data-filter="project">
+          <canvas class="pnav-tab-icon" width="24" height="24" data-pnav-icon="trainer_pc" aria-hidden="true"></canvas>
+          <span>PROJECTS</span>
+        </button>
+        <button type="button" class="pkm-tab pokenav-chip" data-filter="skill">
+          <canvas class="pnav-tab-icon" width="24" height="24" data-pnav-icon="dojo_belt" aria-hidden="true"></canvas>
+          <span>SKILLS</span>
+        </button>
+      </nav>
+
+      <!-- Main PokéNav Screen -->
+      <div class="pkm-screen pnav-screen">
+        <!-- LCD Search Input Deck -->
+        <div class="pnav-lcd-search">
+          <div class="pnav-search-row">
+            <canvas class="pnav-search-icon" width="24" height="24" data-pnav-icon="pokenav" aria-hidden="true"></canvas>
+            <input
+              id="pokenav-search-input"
+              type="search"
+              placeholder="Search skills, facilities, species, or type @place #pokemon /action..."
+              class="pnav-search-input"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span id="pnav-prefix-pill" class="pnav-prefix-pill" hidden></span>
+            <button id="pnav-clear-btn" type="button" class="pnav-clear-btn" hidden>CLEAR</button>
+            <span class="pnav-kbd-tag">CTRL+K</span>
+          </div>
+
+          <div class="pnav-prefix-legend" aria-label="Quick Prefix Shortcuts">
+            <span class="pnav-legend-label">PREFIXES:</span>
+            <button type="button" class="pnav-prefix-chip" data-prefix="@">@ PLACES</button>
+            <button type="button" class="pnav-prefix-chip" data-prefix="#"># POKÉMON</button>
+            <button type="button" class="pnav-prefix-chip" data-prefix="/">/ ACTIONS</button>
+            <button type="button" class="pnav-prefix-chip" data-prefix="$">$ PROJECTS</button>
+            <button type="button" class="pnav-prefix-chip" data-prefix="%">% SKILLS</button>
+          </div>
+        </div>
+
+        <!-- Pinned & Recent Quick-Launch Strip -->
+        <div id="pnav-quick-strip" class="pnav-quick-strip" hidden></div>
+
+        <!-- Dual-Pane Area-Navi Body -->
+        <div class="pnav-split">
+          <!-- Left Results List -->
+          <div class="pnav-results-pane">
+            <div id="pokenav-results-container" class="pnav-results-list" role="listbox"></div>
+            <div id="pokenav-empty-state" class="pnav-empty-state" hidden>
+              <canvas class="pnav-empty-icon" width="24" height="24" data-pnav-icon="dowsing_radar" aria-hidden="true"></canvas>
+              <div class="pnav-empty-title">NO MATCHING AREA OR RECORD FOUND.</div>
+              <div class="pnav-empty-sub">TRY A SUGGESTED SEARCH BELOW:</div>
+              <div id="pnav-suggestions-row" class="pnav-suggestions-row"></div>
+            </div>
+          </div>
+
+          <!-- Right Area-Navi Dossier & Live 100x100 Mini-Radar -->
+          <aside id="pnav-inspector" class="pkm-win pkm-win--teal pnav-inspector" aria-live="polite"></aside>
+        </div>
+      </div>
     </div>
+
+    <!-- Bottom Double-Framed Teal DS Dialogue Footer -->
+    <footer class="pkm-dialog pkm-dialog--teal pnav-footer">
+      <canvas class="pnav-footer-icon" width="24" height="24" data-pnav-icon="dowsing_radar" aria-hidden="true"></canvas>
+      <div id="pnav-footer-msg" class="pnav-footer-msg">
+        Navigate with Arrow keys, press Tab to switch folders, or Enter to launch.
+      </div>
+      <span class="pnav-footer-kbd">UP/DN MOVE · TAB FOLDER · ENTER RUN</span>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </footer>
   </div>
 </dialog>
 
-<style>
-  .pokenav-palette-dialog {
-    background: #0a1120;
-    border: 2px solid #059669;
-    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8), 0 0 25px rgba(16, 185, 129, 0.25);
+<style is:global>
+  #command-palette-modal.pnav-dialog {
+    width: min(96vw, 60rem);
+    max-width: 60rem;
+    max-height: 92dvh;
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: visible;
+  }
+  #command-palette-modal.pnav-dialog::backdrop {
+    background: rgba(12, 19, 30, 0.74);
+    backdrop-filter: blur(2px);
+  }
+  #command-palette-modal .pnav-shell {
+    background: #175c68;
+    border: 3px solid #222633;
+    border-radius: 10px;
+    padding: 9px;
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -4px 0 #0d3a43,
+      0 18px 44px rgba(8, 14, 24, 0.76);
+    height: min(86dvh, 700px);
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #command-palette-modal .pnav-header {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+  }
+  #command-palette-modal .pnav-radar-eye {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid #222633;
+    background: radial-gradient(circle at 35% 32%, #cffafe 0%, #22d3ee 45%, #0284c7 85%, #083344 100%);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 0 0 2px rgba(255, 255, 255, 0.3);
+    flex-shrink: 0;
+  }
+  #command-palette-modal .pnav-sig-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+    margin-right: 2px;
+  }
+  #command-palette-modal .pnav-sig {
+    width: 4px;
+    background: #86efac;
+    border: 1px solid #092025;
+  }
+  #command-palette-modal .pnav-sig.is-1 { height: 6px; }
+  #command-palette-modal .pnav-sig.is-2 { height: 11px; }
+  #command-palette-modal .pnav-sig.is-3 { height: 16px; }
+  #command-palette-modal .pnav-esc-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #10323a;
+    color: #cffafe;
+    border: 1.5px solid #222633;
+  }
+  #command-palette-modal .pnav-close-btn {
+    padding: 4px 10px;
+    font-family: var(--font-pixel, monospace);
+    font-weight: 900;
+    font-size: 0.78rem;
+    line-height: 1.1;
+  }
+
+  /* Connected 6-Tab Folder Strip */
+  #command-palette-modal .pnav-deck {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #command-palette-modal .pnav-tabs {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    overflow: visible;
+  }
+  #command-palette-modal .pnav-tabs .pkm-tab {
+    flex: 1 0 auto;
+    padding: 7px 6px 6px;
+    font-size: 0.66rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  #command-palette-modal .pnav-tabs .pkm-tab.is-active {
+    padding-top: 9px;
+    padding-bottom: 9px;
+    margin-bottom: -3px;
+  }
+  #command-palette-modal .pnav-tab-icon,
+  #command-palette-modal .pnav-footer-icon,
+  #command-palette-modal .pnav-search-icon {
+    width: 16px;
+    height: 16px;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
+  }
+  @media (max-width: 740px) {
+    #command-palette-modal .pnav-tabs {
+      flex-wrap: wrap;
+      row-gap: 4px;
+      padding: 0 2px 6px;
+    }
+    #command-palette-modal .pnav-tabs .pkm-tab {
+      flex: 1 1 30%;
+      border-bottom: 3px solid var(--pkm-ink);
+      border-radius: 5px;
+      padding: 5px 6px;
+    }
+    #command-palette-modal .pnav-tabs .pkm-tab.is-active {
+      margin-bottom: 0;
+      padding: 5px 6px;
+    }
+  }
+
+  /* Main DS Screen Deck (No outer double scroll; split fills remaining height) */
+  #command-palette-modal .pnav-screen {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
     overflow: hidden;
   }
-  .pokenav-chip {
-    padding: 3px 8px;
-    border-radius: 9999px;
-    background: rgba(30, 41, 59, 0.8);
-    border: 1px solid rgba(51, 65, 85, 0.8);
-    color: #94a3b8;
-    cursor: pointer;
+
+  #command-palette-modal .pnav-lcd-search {
+    flex: 0 0 auto;
+    background: #172330;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08);
+  }
+  #command-palette-modal .pnav-search-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #command-palette-modal .pnav-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 8px;
+    background: #0d1621;
+    color: #a7f3d0;
+    border: 1.5px solid #2e7f8e;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.76rem;
+    font-weight: 700;
+    outline: none;
+  }
+  #command-palette-modal .pnav-search-input::placeholder {
+    color: #64748b;
+  }
+  #command-palette-modal .pnav-search-input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+  #command-palette-modal .pnav-prefix-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #facc15;
+    color: #222633;
+    border: 1.5px solid #222633;
     white-space: nowrap;
-    transition: all 0.15s ease;
   }
-  .pokenav-chip:hover {
-    color: #e2e8f0;
-    border-color: #059669;
+  #command-palette-modal .pnav-clear-btn {
+    padding: 3px 7px;
+    background: #334155;
+    color: #f8fafc;
+    border: 1.5px solid #090d16;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    cursor: pointer;
   }
-  .pokenav-chip.active {
-    background: #059669;
-    border-color: #10b981;
+  #command-palette-modal .pnav-clear-btn:hover {
+    background: #475569;
+  }
+  #command-palette-modal .pnav-kbd-tag {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 3px 6px;
+    background: #27374b;
+    color: #bae6fd;
+    border: 1.5px solid #090d16;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  #command-palette-modal .pnav-prefix-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  #command-palette-modal .pnav-legend-label {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #7dd3fc;
+    margin-right: 2px;
+  }
+  #command-palette-modal .pnav-prefix-chip {
+    padding: 2px 6px;
+    background: #223244;
+    color: #cbd5e1;
+    border: 1px solid #3c546d;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #command-palette-modal .pnav-prefix-chip:hover {
+    background: #2e7f8e;
     color: #ffffff;
-    font-weight: 600;
   }
-  .pokenav-item {
+
+  /* Quick Launch Pinned & Recent Strip */
+  #command-palette-modal .pnav-quick-strip {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 5px 8px;
+    background: #e6f2f4;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 5px;
+  }
+  #command-palette-modal .pnav-quick-strip[hidden] {
+    display: none;
+  }
+  #command-palette-modal .pnav-quick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border: 1.5px solid var(--pkm-ink);
+    border-radius: 4px;
+    background: #ffffff;
+    color: var(--pkm-ink);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  #command-palette-modal .pnav-quick-chip:hover {
+    background: #fef08a;
+  }
+  #command-palette-modal .pnav-quick-tag {
+    padding: 0 3px;
+    border-radius: 2px;
+    background: #0f766e;
+    color: #ffffff;
+    font-size: 0.54rem;
+  }
+
+  /* Dual-Pane Split */
+  #command-palette-modal .pnav-split {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.85fr);
+    gap: 9px;
+  }
+  @media (max-width: 780px) {
+    #command-palette-modal .pnav-split {
+      grid-template-columns: 1fr;
+    }
+    #command-palette-modal .pnav-inspector {
+      display: none;
+    }
+  }
+
+  #command-palette-modal .pnav-results-pane {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 2.5px solid var(--pkm-ink);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #f2ede0;
+    overflow: hidden;
+  }
+  #command-palette-modal .pnav-results-list {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  #command-palette-modal .pnav-results-list[hidden] {
+    display: none;
+  }
+  #command-palette-modal .pokenav-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 7px 10px;
-    border-radius: 8px;
-    background: rgba(15, 23, 42, 0.6);
-    border: 1px solid transparent;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 2px solid #cbd5e1;
+    border-radius: 5px;
+    background: var(--pkm-cream);
     cursor: pointer;
-    transition: all 0.12s ease;
+    text-align: left;
     outline: none;
+    transition: background 0.08s ease, border-color 0.08s ease;
   }
-  .pokenav-item:hover,
-  .pokenav-item.is-selected {
-    background: rgba(16, 185, 129, 0.14);
-    border-color: rgba(16, 185, 129, 0.6);
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+  #command-palette-modal .pokenav-item:hover {
+    background: #fffbeb;
+    border-color: #2e7f8e;
   }
-  .pokenav-kbd {
-    display: inline-block;
-    padding: 1px 4px;
-    background: #1e293b;
-    border: 1px solid #334155;
+  #command-palette-modal .pokenav-item.is-selected {
+    background: #fef08a;
+    border-color: var(--pkm-ink);
+    box-shadow: inset 0 -2px 0 #eab308, 0 2px 0 #222633;
+  }
+  #command-palette-modal .pnav-row-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  #command-palette-modal .pnav-row-icon-box {
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--pkm-ink);
     border-radius: 4px;
-    color: #cbd5e1;
-    font-size: 9px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #command-palette-modal .pnav-row-icon {
+    width: 22px;
+    height: 22px;
+    image-rendering: pixelated;
+    display: block;
+  }
+  #command-palette-modal .pnav-row-body {
+    min-width: 0;
+    flex: 1;
+  }
+  #command-palette-modal .pnav-row-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #command-palette-modal .pokenav-item-title {
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--pkm-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 245px;
+  }
+  #command-palette-modal .pokenav-item-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--pkm-ink);
+    background: #e2e8f0;
+    color: #334155;
+    flex-shrink: 0;
+  }
+  #command-palette-modal .pnav-pin-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: #b91c1c;
+    color: #ffffff;
+  }
+  #command-palette-modal .pnav-row-desc {
+    margin: 2px 0 0;
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.69rem;
+    color: #475569;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #command-palette-modal .pokenav-item-action {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1.5px solid var(--pkm-ink);
+    background: #ffffff;
+    color: var(--pkm-ink);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #command-palette-modal .pokenav-item.is-selected .pokenav-item-action {
+    background: #2e7f8e;
+    color: #ffffff;
+  }
+
+  /* Empty State */
+  #command-palette-modal .pnav-empty-state {
+    flex: 1 1 0%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    text-align: center;
+  }
+  #command-palette-modal .pnav-empty-state[hidden] {
+    display: none;
+  }
+  #command-palette-modal .pnav-empty-icon {
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+  }
+  #command-palette-modal .pnav-empty-title {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--pkm-ink);
+  }
+  #command-palette-modal .pnav-empty-sub {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    color: #475569;
+  }
+  #command-palette-modal .pnav-suggestions-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Right Area-Navi Dossier + Mini-Radar */
+  #command-palette-modal .pnav-inspector {
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #command-palette-modal .pnav-insp-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  #command-palette-modal .pnav-insp-icon-frame {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 6px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #command-palette-modal .pnav-insp-icon {
+    width: 36px;
+    height: 36px;
+    image-rendering: pixelated;
+    display: block;
+  }
+  #command-palette-modal .pnav-insp-title {
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--pkm-ink);
+    line-height: 1.2;
+  }
+  #command-palette-modal .pnav-insp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  #command-palette-modal .pnav-tag-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1.5px solid var(--pkm-ink);
+    background: #ffffff;
+    color: var(--pkm-ink);
+  }
+  #command-palette-modal .pnav-insp-desc {
+    margin: 0;
+    padding: 8px;
+    border: 1.5px solid #9ecbd4;
+    border-radius: 5px;
+    background: #ffffff;
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.74rem;
+    line-height: 1.42;
+    color: #1e293b;
+  }
+  #command-palette-modal .pnav-radar-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px;
+    background: #172330;
+    color: #cffafe;
+    border: 2px solid #222633;
+    border-radius: 5px;
+  }
+  #command-palette-modal .pnav-radar-canvas {
+    width: 124px;
+    height: 124px;
+    image-rendering: pixelated;
+    border: 2px solid #2e7f8e;
+    border-radius: 4px;
+    display: block;
+  }
+  #command-palette-modal .pnav-radar-caption {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: #86efac;
+  }
+  #command-palette-modal .pnav-insp-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+
+  /* Bottom DS Dialogue Footer */
+  #command-palette-modal .pnav-footer {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    font-size: 0.72rem;
+  }
+  #command-palette-modal .pnav-footer-msg {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-sans, sans-serif);
+    font-weight: 700;
+    color: var(--pkm-ink);
+  }
+  #command-palette-modal .pnav-footer-kbd {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #475569;
+    white-space: nowrap;
   }
 </style>
 
 <script>
   import { navigateWithMapTransition } from '../lib/mapTransition';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { sfx } from '../game/sfx';
+  import {
+    filterAndRankPokenavItems,
+    formatPokenavActionBadge,
+    parsePokenavQuery,
+    POKENAV_SUGGESTED_QUERIES,
+    type PokenavFilter,
+  } from '../game/pokenavHelpers';
   import type { PaletteItem } from '../pages/data/palette.json';
 
+  const PINNED_STORAGE_KEY = 'pokenav:pinned:v1';
+  const RECENT_STORAGE_KEY = 'pokenav:recent:v1';
+
   function escHtml(str: string): string {
-    return str
+    return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
-  function actionLabelFor(actionType: PaletteItem['actionType']): string {
-    if (actionType === 'download') return 'Download ↗';
-    if (actionType === 'copy') return 'Copy 📋';
-    if (actionType === 'fly') return 'Fly 🦅';
-    if (actionType === 'toggle-bike') return 'Toggle 🚲';
-    if (actionType === 'toggle-minimap') return 'Radar 🧭';
-    if (actionType === 'toggle-editor') return 'Editor 🛠️';
-    return 'Open ↵';
+  function loadStoredIds(key: string): string[] {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveStoredIds(key: string, ids: string[]) {
+    try {
+      localStorage.setItem(key, JSON.stringify(ids));
+    } catch {
+      // ignore storage failure
+    }
+  }
+
+  function hydratePnavPixelIcons(root: ParentNode) {
+    root.querySelectorAll<HTMLCanvasElement>('canvas[data-pnav-icon]').forEach((canvas) => {
+      const key = canvas.dataset.pnavIcon || '';
+      if (!key || canvas.dataset.renderedKey === key) return;
+      canvas.width = 24;
+      canvas.height = 24;
+      renderPokemonItemIcon(canvas, key);
+      canvas.dataset.renderedKey = key;
+    });
+  }
+
+  function drawMiniTownRadar(canvas: HTMLCanvasElement, flyCoords?: { x: number; y: number }) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, w, h);
+
+    // Emerald Hoenn PokéNav grid terrain
+    ctx.fillStyle = '#0e2923';
+    ctx.fillRect(0, 0, w, h);
+
+    // Western sea strip (x: 0..24)
+    ctx.fillStyle = '#154c68';
+    ctx.fillRect(0, 0, Math.round(w * 0.24), h);
+
+    // Town Core & Major Boulevards
+    ctx.fillStyle = '#1d4d3e';
+    ctx.fillRect(Math.round(w * 0.26), Math.round(h * 0.05), Math.round(w * 0.68), Math.round(h * 0.9));
+
+    // Town Grid Lines
+    ctx.strokeStyle = 'rgba(74, 222, 128, 0.22)';
+    ctx.lineWidth = 1;
+    for (let g = 16; g < w; g += 16) {
+      ctx.beginPath();
+      ctx.moveTo(g, 0);
+      ctx.lineTo(g, h);
+      ctx.moveTo(0, g);
+      ctx.lineTo(w, g);
+      ctx.stroke();
+    }
+
+    // Landmark anchors
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(Math.round(w * 0.41), Math.round(h * 0.11), 6, 4); // Dev Center
+    ctx.fillRect(Math.round(w * 0.52), Math.round(h * 0.06), 5, 4); // Lab
+    ctx.fillRect(Math.round(w * 0.31), Math.round(h * 0.54), 5, 5); // Fountain
+    ctx.fillRect(Math.round(w * 0.63), Math.round(h * 0.39), 5, 5); // Colosseum
+
+    if (flyCoords) {
+      const tx = Math.max(4, Math.min(w - 4, Math.round((flyCoords.x / 100) * w)));
+      const ty = Math.max(4, Math.min(h - 4, Math.round((flyCoords.y / 100) * h)));
+
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+      ctx.beginPath();
+      ctx.moveTo(tx, 0);
+      ctx.lineTo(tx, h);
+      ctx.moveTo(0, ty);
+      ctx.lineTo(w, ty);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+      ctx.beginPath();
+      ctx.arc(tx, ty, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(tx - 3, ty - 3, 6, 6);
+      ctx.strokeStyle = '#991b1b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(tx - 3, ty - 3, 6, 6);
+    } else {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+      ctx.fillRect(10, Math.round(h / 2) - 10, w - 20, 20);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SYSTEM COMMAND', w / 2, h / 2);
+      ctx.textAlign = 'left';
+    }
   }
 
   function initCommandPalette() {
     const modal = document.getElementById('command-palette-modal') as HTMLDialogElement | null;
+    if (!modal || modal.dataset.pnavBound === '1') {
+      if (modal) hydratePnavPixelIcons(modal);
+      return;
+    }
+    modal.dataset.pnavBound = '1';
+    hydratePnavPixelIcons(modal);
+
     const input = document.getElementById('pokenav-search-input') as HTMLInputElement | null;
-    const closeBtn = document.getElementById('pokenav-close-btn');
-    const container = document.getElementById('pokenav-results-container');
-    const emptyState = document.getElementById('pokenav-empty-state');
-    const chips = document.querySelectorAll<HTMLButtonElement>('.pokenav-chip');
+    const closeBtn = document.getElementById('pokenav-close-btn') as HTMLButtonElement | null;
+    const clearBtn = document.getElementById('pnav-clear-btn') as HTMLButtonElement | null;
+    const prefixPillEl = document.getElementById('pnav-prefix-pill') as HTMLElement | null;
+    const matchCountEl = document.getElementById('pnav-match-count')?.querySelector('strong') as HTMLElement | null;
+    const quickStripEl = document.getElementById('pnav-quick-strip') as HTMLElement | null;
+    const container = document.getElementById('pokenav-results-container') as HTMLElement | null;
+    const emptyState = document.getElementById('pokenav-empty-state') as HTMLElement | null;
+    const suggestionsRowEl = document.getElementById('pnav-suggestions-row') as HTMLElement | null;
+    const inspectorEl = document.getElementById('pnav-inspector') as HTMLElement | null;
+    const footerMsgEl = document.getElementById('pnav-footer-msg') as HTMLElement | null;
+    const tabs = modal.querySelectorAll<HTMLButtonElement>('.pokenav-chip');
+    const prefixChips = modal.querySelectorAll<HTMLButtonElement>('[data-prefix]');
 
-    if (!modal || !input || !container) return;
+    if (!input || !container) return;
 
-    let activeFilter = 'all';
+    const filterOrder: PokenavFilter[] = ['all', 'action', 'place', 'pokemon', 'project', 'skill'];
+    let allItems: PaletteItem[] = [];
+    let filteredItems: PaletteItem[] = [];
+    let activeFilter: PokenavFilter = 'all';
     let selectedIndex = 0;
-    let loadPromise: Promise<void> | null = null;
+    let loadPromise: Promise<PaletteItem[]> | null = null;
 
-    const ensurePaletteLoaded = (): Promise<void> => {
-      if (container.childElementCount > 0) return Promise.resolve();
+    const ensurePaletteLoaded = (): Promise<PaletteItem[]> => {
+      if (allItems.length > 0) return Promise.resolve(allItems);
       loadPromise ??= fetch('/data/palette.json')
         .then((res) => (res.ok ? res.json() : []))
         .then((items: PaletteItem[]) => {
-          container.innerHTML = items
-            .map(
-              (item, idx) => `
-              <div
-                class="pokenav-item group"
-                data-palette-item
-                data-id="${escHtml(item.id)}"
-                data-category="${escHtml(item.category)}"
-                data-keywords="${escHtml(item.keywords.toLowerCase())}"
-                data-action-type="${escHtml(item.actionType)}"
-                data-target="${escHtml(item.target || '')}"
-                data-fly-x="${item.flyCoords?.x ?? ''}"
-                data-fly-y="${item.flyCoords?.y ?? ''}"
-                data-index="${idx}"
-                tabindex="0"
-                role="option"
-              >
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="pokenav-item-icon text-lg flex-shrink-0 w-8 h-8 rounded flex items-center justify-center bg-slate-800/80 border border-slate-700/60 group-hover:scale-110 transition-transform">${escHtml(item.icon)}</span>
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                      <span class="pokenav-item-title font-pixel text-[11px] text-slate-100 group-hover:text-emerald-300 truncate font-semibold">${escHtml(item.title)}</span>
-                      <span class="pokenav-item-badge text-[9px] font-mono px-1 py-0.2 rounded bg-slate-800 text-emerald-400/90 border border-emerald-900/50 flex-shrink-0">${escHtml(item.categoryLabel)}</span>
-                    </div>
-                    <p class="font-sans text-[10.5px] text-slate-400 group-hover:text-slate-300 truncate mt-0.5 leading-tight">${escHtml(item.desc)}</p>
-                  </div>
-                </div>
-                <span class="pokenav-item-action text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800/60 border border-slate-700/50 text-slate-400 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-500 transition-all flex-shrink-0 ml-2">${actionLabelFor(item.actionType)}</span>
-              </div>`
-            )
-            .join('');
+          allItems = Array.isArray(items) ? items : [];
+          return allItems;
         })
         .catch(() => {
           loadPromise = null;
+          return [];
         });
       return loadPromise;
     };
 
-    const getVisibleItems = (): HTMLElement[] => {
-      return Array.from(container.querySelectorAll<HTMLElement>('[data-palette-item]')).filter(
-        (el) => el.style.display !== 'none'
-      );
-    };
-
-    const updateSelection = (index: number) => {
-      const visible = getVisibleItems();
-      visible.forEach((el, i) => {
-        if (i === index) {
-          el.classList.add('is-selected');
-          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        } else {
-          el.classList.remove('is-selected');
-        }
-      });
-      selectedIndex = Math.max(0, Math.min(index, Math.max(0, visible.length - 1)));
-    };
-
-    const applyFilterAndSearch = () => {
-      const query = input.value.trim().toLowerCase();
-      const allItems = container.querySelectorAll<HTMLElement>('[data-palette-item]');
-      let matchCount = 0;
-
-      allItems.forEach((item) => {
-        const cat = item.getAttribute('data-category') || '';
-        const keywords = item.getAttribute('data-keywords') || '';
-        const title = (item.querySelector('.pokenav-item-title')?.textContent || '').toLowerCase();
-        const desc = (item.querySelector('p')?.textContent || '').toLowerCase();
-
-        const matchCategory = activeFilter === 'all' || cat === activeFilter;
-        const matchQuery =
-          query === '' ||
-          title.includes(query) ||
-          desc.includes(query) ||
-          keywords.includes(query);
-
-        if (matchCategory && matchQuery) {
-          item.style.display = 'flex';
-          matchCount++;
-        } else {
-          item.style.display = 'none';
-        }
-      });
-
-      if (emptyState) {
-        emptyState.classList.toggle('hidden', matchCount > 0);
-      }
-
-      updateSelection(0);
-    };
-
-    chips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        chips.forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        activeFilter = chip.getAttribute('data-filter') || 'all';
-        applyFilterAndSearch();
-      });
-    });
-
-    input.addEventListener('input', applyFilterAndSearch);
-
-    modal.addEventListener('keydown', (e) => {
-      const visible = getVisibleItems();
-      if (visible.length === 0) return;
-
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        selectedIndex = (selectedIndex + 1) % visible.length;
-        updateSelection(selectedIndex);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        selectedIndex = (selectedIndex - 1 + visible.length) % visible.length;
-        updateSelection(selectedIndex);
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        if (visible[selectedIndex]) {
-          executePaletteItem(visible[selectedIndex]);
-        }
-      }
-    });
-
-    const executePaletteItem = (item: HTMLElement) => {
-      const actionType = item.getAttribute('data-action-type');
-      const target = item.getAttribute('data-target') || '';
-      const flyX = item.getAttribute('data-fly-x');
-      const flyY = item.getAttribute('data-fly-y');
-
+    const executePaletteItem = (item: PaletteItem) => {
+      sfx.confirm();
+      const recent = loadStoredIds(RECENT_STORAGE_KEY).filter((id) => id !== item.id);
+      saveStoredIds(RECENT_STORAGE_KEY, [item.id, ...recent].slice(0, 6));
       modal.close();
+
+      const { actionType, target = '', flyCoords, modalTab } = item;
 
       if (actionType === 'download') {
         if (target) window.open(target, '_blank');
@@ -308,24 +911,25 @@
           navigator.clipboard?.writeText(target).then(() => {
             window.dispatchEvent(
               new CustomEvent('town:editor-toast', {
-                detail: `📋 Copied to clipboard: ${target}`,
+                detail: `Copied to clipboard: ${target}`,
               })
             );
           });
         }
       } else if (actionType === 'fly') {
-        if (flyX !== '' && flyY !== '') {
-          const x = Number(flyX);
-          const y = Number(flyY);
-          const isTown = window.location.pathname === '/' || window.location.pathname === '';
+        if (flyCoords) {
+          const isTown =
+            window.location.pathname === '/' ||
+            window.location.pathname === '' ||
+            window.location.pathname === '/town/';
           if (isTown) {
             window.dispatchEvent(
               new CustomEvent('town:fly-to', {
-                detail: { x, y, name: item.querySelector('.pokenav-item-title')?.textContent?.trim() },
+                detail: { x: flyCoords.x, y: flyCoords.y, name: item.title },
               })
             );
           } else {
-            sessionStorage.setItem('town:respawn', `${x},${y}`);
+            sessionStorage.setItem('town:respawn', `${flyCoords.x},${flyCoords.y}`);
             sessionStorage.setItem('town:fly_anim', '1');
             navigateWithMapTransition('/');
           }
@@ -335,7 +939,15 @@
       } else if (actionType === 'navigate') {
         if (target) navigateWithMapTransition(target);
       } else if (actionType === 'modal') {
-        if (target) document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target } }));
+        if (target) {
+          document.dispatchEvent(
+            new CustomEvent('town:open-modal', {
+              detail: modalTab ? { target, tab: modalTab } : { target },
+            })
+          );
+        }
+      } else if (actionType === 'open-battle-book') {
+        window.dispatchEvent(new CustomEvent('town:open-battle-book', { detail: { tab: 'chart' } }));
       } else if (actionType === 'toggle-bike') {
         window.dispatchEvent(new CustomEvent('town:toggle-bike-request'));
       } else if (actionType === 'toggle-minimap') {
@@ -351,7 +963,10 @@
       } else if (actionType === 'toggle-editor') {
         window.dispatchEvent(new CustomEvent('town:toggle-editor'));
       } else if (actionType === 'start-tour') {
-        const isTown = window.location.pathname === '/' || window.location.pathname === '' || window.location.pathname === '/town/';
+        const isTown =
+          window.location.pathname === '/' ||
+          window.location.pathname === '' ||
+          window.location.pathname === '/town/';
         if (isTown) {
           window.dispatchEvent(new CustomEvent('town:start-tour'));
         } else {
@@ -369,20 +984,337 @@
       }
     };
 
-    container.addEventListener('click', (e) => {
-      const item = (e.target as HTMLElement).closest<HTMLElement>('[data-palette-item]');
-      if (item) executePaletteItem(item);
+    const renderQuickStrip = () => {
+      if (!quickStripEl) return;
+      if (input.value.trim().length > 0 || allItems.length === 0) {
+        quickStripEl.hidden = true;
+        return;
+      }
+      const pinned = loadStoredIds(PINNED_STORAGE_KEY);
+      const recent = loadStoredIds(RECENT_STORAGE_KEY);
+      const chips: Array<{ item: PaletteItem; kind: 'PIN' | 'REC' }> = [];
+      const seen = new Set<string>();
+
+      for (const id of pinned) {
+        const found = allItems.find((it) => it.id === id);
+        if (found && !seen.has(id)) {
+          seen.add(id);
+          chips.push({ item: found, kind: 'PIN' });
+        }
+      }
+      for (const id of recent) {
+        if (chips.length >= 6) break;
+        const found = allItems.find((it) => it.id === id);
+        if (found && !seen.has(id)) {
+          seen.add(id);
+          chips.push({ item: found, kind: 'REC' });
+        }
+      }
+
+      if (chips.length === 0) {
+        quickStripEl.hidden = true;
+        return;
+      }
+
+      quickStripEl.hidden = false;
+      quickStripEl.innerHTML = chips
+        .map(
+          ({ item, kind }) => `
+            <button type="button" class="pnav-quick-chip" data-quick-id="${escHtml(item.id)}">
+              <span class="pnav-quick-tag">${kind}</span>
+              <span>${escHtml(item.title.slice(0, 26))}</span>
+            </button>
+          `
+        )
+        .join('');
+
+      quickStripEl.querySelectorAll<HTMLButtonElement>('[data-quick-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = allItems.find((it) => it.id === btn.dataset.quickId);
+          if (item) executePaletteItem(item);
+        });
+      });
+    };
+
+    const renderInspector = () => {
+      if (!inspectorEl) return;
+      const item = filteredItems[selectedIndex];
+      if (!item) {
+        inspectorEl.innerHTML = `
+          <div style="font-size:0.75rem;color:#475569;padding:8px;">
+            Select any Town entry, Pokémon species, or Recruiter shortcut to inspect coordinates &amp; details.
+          </div>
+        `;
+        return;
+      }
+
+      const pinnedIds = loadStoredIds(PINNED_STORAGE_KEY);
+      const isPinned = pinnedIds.includes(item.id);
+      const actionBadge = formatPokenavActionBadge(item.actionType);
+
+      inspectorEl.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="pnav-insp-head">
+            <div class="pnav-insp-icon-frame">
+              <canvas class="pnav-insp-icon" width="24" height="24" data-pnav-icon="${escHtml(item.iconKey)}" aria-hidden="true"></canvas>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div class="pnav-insp-title">${escHtml(item.title)}</div>
+              <div class="pnav-insp-tags">
+                <span class="pnav-tag-pill">${escapeHtmlTag(item.categoryLabel)}</span>
+                ${item.metaBadge ? `<span class="pnav-tag-pill">${escapeHtmlTag(item.metaBadge)}</span>` : ''}
+                ${item.hotkey ? `<span class="pnav-tag-pill">KEY: ${escapeHtmlTag(item.hotkey)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <p class="pnav-insp-desc">${escHtml(item.desc)}</p>
+
+          <div class="pnav-radar-card">
+            <canvas id="pnav-radar-canvas" class="pnav-radar-canvas" width="124" height="124"></canvas>
+            <div class="pnav-radar-caption">
+              ${
+                item.flyCoords
+                  ? `AREA LOCK: (${item.flyCoords.x}, ${item.flyCoords.y}) · READY FOR HM02 FLY`
+                  : item.target
+                    ? `ROUTE / TARGET: ${escapeHtmlTag(item.target)}`
+                    : `DIRECT POKÉNAV COMMAND`
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="pnav-insp-actions">
+          <button type="button" id="pnav-exec-btn" class="pkm-btn pkm-btn--teal pkm-btn--sm">
+            RUN: ${actionBadge} [ENTER]
+          </button>
+          <button type="button" id="pnav-pin-btn" class="pkm-btn pkm-btn--sm ${isPinned ? 'pkm-btn--gold' : ''}">
+            ${isPinned ? 'UNPIN' : 'PIN'}
+          </button>
+        </div>
+      `;
+
+      hydratePnavPixelIcons(inspectorEl);
+      const radarCanvas = document.getElementById('pnav-radar-canvas') as HTMLCanvasElement | null;
+      if (radarCanvas) drawMiniTownRadar(radarCanvas, item.flyCoords);
+
+      document.getElementById('pnav-exec-btn')?.addEventListener('click', () => {
+        executePaletteItem(item);
+      });
+      document.getElementById('pnav-pin-btn')?.addEventListener('click', () => {
+        const cur = loadStoredIds(PINNED_STORAGE_KEY);
+        const next = cur.includes(item.id)
+          ? cur.filter((id) => id !== item.id)
+          : [item.id, ...cur].slice(0, 6);
+        saveStoredIds(PINNED_STORAGE_KEY, next);
+        sfx.blip();
+        renderListAndSelection(false);
+      });
+    };
+
+    const escapeHtmlTag = (s: string) => escHtml(s);
+
+    const updateSelectionHighlight = (index: number, scrollRow: boolean) => {
+      const visibleRows = Array.from(container.querySelectorAll<HTMLElement>('[data-palette-item]'));
+      if (visibleRows.length === 0) {
+        selectedIndex = 0;
+        renderInspector();
+        return;
+      }
+      selectedIndex = Math.max(0, Math.min(index, visibleRows.length - 1));
+      visibleRows.forEach((row, idx) => {
+        const active = idx === selectedIndex;
+        row.classList.toggle('is-selected', active);
+        row.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active && scrollRow) {
+          row.scrollIntoView({ block: 'nearest' });
+        }
+      });
+      const current = filteredItems[selectedIndex];
+      if (footerMsgEl && current) {
+        footerMsgEl.textContent = `${current.title} — ${current.desc}`;
+      }
+      renderInspector();
+    };
+
+    const renderListAndSelection = (resetIndex = true) => {
+      const parsed = parsePokenavQuery(input.value, activeFilter);
+      if (prefixPillEl) {
+        if (parsed.prefixHint) {
+          prefixPillEl.hidden = false;
+          prefixPillEl.textContent = parsed.prefixHint;
+        } else {
+          prefixPillEl.hidden = true;
+        }
+      }
+      if (clearBtn) {
+        clearBtn.hidden = input.value.length === 0;
+      }
+
+      const pinned = loadStoredIds(PINNED_STORAGE_KEY);
+      const recent = loadStoredIds(RECENT_STORAGE_KEY);
+      const pinnedSet = new Set(pinned);
+
+      filteredItems = filterAndRankPokenavItems(allItems, {
+        query: input.value,
+        filter: activeFilter,
+        pinnedIds: pinned,
+        recentIds: recent,
+      });
+
+      if (matchCountEl) {
+        matchCountEl.textContent = String(filteredItems.length);
+      }
+
+      renderQuickStrip();
+
+      if (filteredItems.length === 0) {
+        container.hidden = true;
+        container.innerHTML = '';
+        if (emptyState) emptyState.hidden = false;
+        if (suggestionsRowEl) {
+          suggestionsRowEl.innerHTML = POKENAV_SUGGESTED_QUERIES.map(
+            (q) =>
+              `<button type="button" class="pkm-btn pkm-btn--sm" data-suggest-q="${escHtml(q)}">${escHtml(q)}</button>`
+          ).join('');
+          suggestionsRowEl.querySelectorAll<HTMLButtonElement>('[data-suggest-q]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              input.value = btn.dataset.suggestQ || '';
+              sfx.blip();
+              renderListAndSelection(true);
+              input.focus();
+            });
+          });
+        }
+        renderInspector();
+        return;
+      }
+
+      container.hidden = false;
+      if (emptyState) emptyState.hidden = true;
+
+      container.innerHTML = filteredItems
+        .map((item, idx) => {
+          const isPinned = pinnedSet.has(item.id);
+          const actionLabel = formatPokenavActionBadge(item.actionType);
+          return `
+            <button
+              type="button"
+              class="pokenav-item"
+              data-palette-item
+              data-item-idx="${idx}"
+              role="option"
+              aria-selected="false"
+            >
+              <div class="pnav-row-left">
+                <div class="pnav-row-icon-box">
+                  <canvas class="pnav-row-icon" width="24" height="24" data-pnav-icon="${escHtml(item.iconKey)}" aria-hidden="true"></canvas>
+                </div>
+                <div class="pnav-row-body">
+                  <div class="pnav-row-head">
+                    <span class="pokenav-item-title">${escHtml(item.title)}</span>
+                    <span class="pokenav-item-badge">${escHtml(item.categoryLabel)}</span>
+                    ${isPinned ? '<span class="pnav-pin-badge">PINNED</span>' : ''}
+                  </div>
+                  <p class="pnav-row-desc">${escHtml(item.desc)}</p>
+                </div>
+              </div>
+              <span class="pokenav-item-action">${actionLabel}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      hydratePnavPixelIcons(container);
+
+      container.querySelectorAll<HTMLButtonElement>('[data-palette-item]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const idx = Number(row.dataset.itemIdx || 0);
+          const targetItem = filteredItems[idx];
+          if (targetItem) executePaletteItem(targetItem);
+        });
+      });
+
+      const nextIdx = resetIndex ? 0 : Math.min(selectedIndex, filteredItems.length - 1);
+      updateSelectionHighlight(nextIdx, false);
+    };
+
+    const setFolderFilter = (filter: PokenavFilter, playBlip = true) => {
+      activeFilter = filter;
+      tabs.forEach((btn) => {
+        const isOn = (btn.dataset.filter as PokenavFilter) === filter;
+        btn.classList.toggle('active', isOn);
+        btn.classList.toggle('is-active', isOn);
+      });
+      if (playBlip) sfx.blip();
+      renderListAndSelection(true);
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const next = (tab.dataset.filter || 'all') as PokenavFilter;
+        setFolderFilter(next, true);
+        input.focus();
+      });
+    });
+
+    prefixChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const p = chip.dataset.prefix || '@';
+        input.value = p;
+        sfx.blip();
+        renderListAndSelection(true);
+        input.focus();
+      });
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      input.value = '';
+      sfx.blip();
+      renderListAndSelection(true);
+      input.focus();
+    });
+
+    input.addEventListener('input', () => renderListAndSelection(true));
+
+    modal.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const curIdx = filterOrder.indexOf(activeFilter);
+        const delta = e.shiftKey ? -1 : 1;
+        const nextIdx = (curIdx + delta + filterOrder.length) % filterOrder.length;
+        setFolderFilter(filterOrder[nextIdx], true);
+        return;
+      }
+
+      if (filteredItems.length === 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        sfx.blip();
+        updateSelectionHighlight((selectedIndex + 1) % filteredItems.length, true);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        sfx.blip();
+        updateSelectionHighlight(
+          (selectedIndex - 1 + filteredItems.length) % filteredItems.length,
+          true
+        );
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const selected = filteredItems[selectedIndex];
+        if (selected) executePaletteItem(selected);
+      }
     });
 
     const openModal = () => {
-      modal.showModal();
+      if (!modal.open) modal.showModal();
       input.value = '';
-      activeFilter = 'all';
-      chips.forEach((c) => c.classList.toggle('active', c.getAttribute('data-filter') === 'all'));
+      setFolderFilter('all', false);
       ensurePaletteLoaded().then(() => {
-        applyFilterAndSearch();
+        renderListAndSelection(true);
+        window.setTimeout(() => input.focus(), 40);
       });
-      setTimeout(() => input.focus(), 50);
     };
 
     closeBtn?.addEventListener('click', () => modal.close());
@@ -390,19 +1322,35 @@
       if (e.target === modal) modal.close();
     });
 
-    window.addEventListener('keydown', (e) => {
+    const onGlobalKeydown = (e: KeyboardEvent) => {
+      if (!document.body.contains(modal)) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (modal.open) {
-          modal.close();
-        } else {
-          openModal();
-        }
+        if (modal.open) modal.close();
+        else openModal();
       }
-    });
+    };
+    const onOpenEvent = () => {
+      if (document.body.contains(modal)) openModal();
+    };
 
-    window.addEventListener('town:open-command-palette', openModal);
+    window.addEventListener('keydown', onGlobalKeydown);
+    window.addEventListener('town:open-command-palette', onOpenEvent);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('keydown', onGlobalKeydown);
+        window.removeEventListener('town:open-command-palette', onOpenEvent);
+      },
+      { once: true }
+    );
   }
 
-  document.addEventListener('DOMContentLoaded', initCommandPalette);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCommandPalette);
+  } else {
+    initCommandPalette();
+  }
+  document.addEventListener('astro:page-load', initCommandPalette);
 </script>

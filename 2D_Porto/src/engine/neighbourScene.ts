@@ -51,7 +51,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 3,
     w: 1,
     h: 1,
-    label: 'Rival Maya · Day Care Co-Host 👋',
+    label: 'Rival Maya · Day Care Co-Host',
     target: { type: 'event', name: 'neighbour-maya' },
   },
   {
@@ -60,7 +60,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 3,
     w: 1,
     h: 1,
-    label: 'Eevee · Day Care Mascot 🦊',
+    label: 'Eevee · Day Care Mascot',
     target: { type: 'event', name: 'eevee-companion' },
   },
   {
@@ -69,7 +69,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 3,
     w: 3,
     h: 2,
-    label: 'Mystery Egg Incubator Pods 🥚',
+    label: 'Mystery Egg Incubator Pods',
     target: { type: 'event', name: 'guestbook-board' },
   },
   {
@@ -78,7 +78,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 3,
     w: 3,
     h: 2,
-    label: 'Poké-Link Trade Machine ✨',
+    label: 'Poké-Link Trade Machine',
     target: { type: 'event', name: 'coop-table' },
   },
   {
@@ -87,7 +87,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 6,
     w: 1,
     h: 1,
-    label: 'Fireside Oolong Tea Table 🍵',
+    label: 'Fireside Oolong Tea Table',
     target: { type: 'event', name: 'fireplace-hearth' },
   },
   {
@@ -96,7 +96,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 6,
     w: 1,
     h: 1,
-    label: 'Gardevoir · Day Care Guardian 🧚',
+    label: 'Gardevoir · Day Care Guardian',
     target: { type: 'event', name: 'daycare-gardevoir' },
   },
   {
@@ -105,7 +105,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 7,
     w: 3,
     h: 2,
-    label: 'Rival Sparring Battle TV 🎮',
+    label: 'Rival Sparring Battle TV',
     target: { type: 'event', name: 'retro-console' },
   },
   {
@@ -114,7 +114,7 @@ export const NEIGHBOUR_PROPS: NeighbourProp[] = [
     y: 7,
     w: 3,
     h: 2,
-    label: 'Name Rater & Grooming Shelf 📚',
+    label: 'Name Rater & Grooming Shelf',
     target: { type: 'event', name: 'mentorship-shelf' },
   },
   {
@@ -157,11 +157,13 @@ let neighbourVisualState = {
   eggsReady: 0,
   mayaTradeDone: false,
   inSparring: false,
+  eggColors: [] as string[],
+  boardedSpecies: [] as Array<{ speciesId: string; color: string; isShiny?: boolean }>,
 };
 
 export function triggerNeighbourGardevoirBlessing(durationMs = 1500) {
   gardevoirBlessingUntil = Date.now() + durationMs;
-  triggerNeighbourAnimation('GARDEVOIR FAIRY BLESSING! 🧚', '#f472b6', 'heart', 'daycare-gardevoir');
+  triggerNeighbourAnimation('GARDEVOIR FAIRY BLESSING!', '#f472b6', 'heart', 'daycare-gardevoir');
 }
 
 export function setHighlightedNeighbourStation(propId: string | null) {
@@ -173,6 +175,8 @@ export function syncNeighbourVisualState(patch: {
   eggsReady?: number;
   mayaTradeDone?: boolean;
   inSparring?: boolean;
+  eggColors?: string[];
+  boardedSpecies?: Array<{ speciesId: string; color: string; isShiny?: boolean }>;
 }) {
   if (typeof patch.eggCount === 'number') {
     neighbourVisualState.eggCount = Math.max(0, Math.min(3, Math.floor(patch.eggCount)));
@@ -186,10 +190,16 @@ export function syncNeighbourVisualState(patch: {
   if (typeof patch.inSparring === 'boolean') {
     neighbourVisualState.inSparring = patch.inSparring;
   }
+  if (Array.isArray(patch.eggColors)) {
+    neighbourVisualState.eggColors = patch.eggColors.slice(0, 3);
+  }
+  if (Array.isArray(patch.boardedSpecies)) {
+    neighbourVisualState.boardedSpecies = patch.boardedSpecies.slice(0, 2);
+  }
 }
 
 export function triggerNeighbourAnimation(
-  text = 'FRIENDSHIP LEVEL UP! ♥',
+  text = 'FRIENDSHIP LEVEL UP!',
   color = '#fbbf24',
   kind: NeighbourEffectKind = 'heart',
   propId?: string
@@ -1013,23 +1023,19 @@ export function renderNeighbourAnimations(
   }
 
   // 5b. Live Mystery Eggs Glowing Inside the 3 Glass Incubator Pods (guestbook-board at 1, 3)
-  const shownEggs = Math.max(1, neighbourVisualState.eggCount);
-  const eggSpots = ['#3b82f6', '#ec4899', '#eab308'];
-  for (let i = 0; i < 3; i++) {
-    const hasRealEgg = i < neighbourVisualState.eggCount;
-    const isDemoSlot = neighbourVisualState.eggCount === 0 && i === 1;
-    if (!hasRealEgg && !isDemoSlot) continue;
-    const isReady = hasRealEgg && i < neighbourVisualState.eggsReady;
+  const fallbackEggSpots = ['#3b82f6', '#ec4899', '#eab308'];
+  for (let i = 0; i < neighbourVisualState.eggCount && i < 3; i++) {
+    const isReady = i < neighbourVisualState.eggsReady;
     const wobble = isReady ? Math.sin(tick * 0.35 + i) * 1.3 : Math.sin(tick * 0.09 + i * 2) * 0.45;
     const ex = Math.round(1 * TILE_SIZE + 7 + i * 14 + wobble);
     const ey = 3 * TILE_SIZE + 7 - (isReady ? 1 : 0);
+    const spotColor = neighbourVisualState.eggColors[i] || fallbackEggSpots[i % fallbackEggSpots.length];
     ctx.save();
-    if (isDemoSlot && shownEggs === 1) ctx.globalAlpha = 0.55;
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(ex, ey, 6, 7);
     ctx.fillStyle = isReady ? '#fef08a' : '#ffffff';
     ctx.fillRect(ex + 1, ey + 1, 4, 5);
-    ctx.fillStyle = eggSpots[i % eggSpots.length];
+    ctx.fillStyle = spotColor;
     ctx.fillRect(ex + 2, ey + 2, 2, 2);
     if (isReady && Math.floor(tick / 10) % 2 === 0) {
       ctx.fillStyle = '#fde047';
@@ -1037,6 +1043,46 @@ export function renderNeighbourAnimations(
     }
     ctx.restore();
   }
+
+  // 5b-bis. Live Boarded Day Care Pokémon Playing on the Hearth Lounge Rug
+  const boardSpots = [
+    { cx: 6 * TILE_SIZE + 12, cy: 5 * TILE_SIZE - 1, dir: 'right' as Dir },
+    { cx: 8 * TILE_SIZE + 6, cy: 5 * TILE_SIZE - 1, dir: 'left' as Dir },
+  ];
+  neighbourVisualState.boardedSpecies.slice(0, 2).forEach((mon, idx) => {
+    const spot = boardSpots[idx];
+    const bob = Math.sin(tick * 0.1 + idx * 1.8) * 1.2;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.26)';
+    ctx.beginPath();
+    ctx.ellipse(spot.cx, spot.cy + 4, 7, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const drewBoarded = pmdAnimator?.draw(
+      ctx,
+      mon.speciesId,
+      'idle',
+      spot.dir,
+      spot.cx,
+      spot.cy + bob,
+      tick + idx * 14,
+      0.66
+    );
+    if (!drewBoarded) {
+      ctx.fillStyle = '#181425';
+      ctx.beginPath();
+      ctx.arc(spot.cx, spot.cy - 4 + bob, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = mon.color || '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(spot.cx, spot.cy - 4 + bob, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (mon.isShiny && Math.floor(tick / 16 + idx) % 2 === 0) {
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(spot.cx + 5, spot.cy - 12, 2, 2);
+    }
+    ctx.restore();
+  });
 
   // 5c. Golden Star Ribbon on Trade Machine after Shiny Vee Trade
   if (neighbourVisualState.mayaTradeDone) {

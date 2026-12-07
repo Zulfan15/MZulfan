@@ -1,5 +1,5 @@
 import { STORAGE_KEYS, setStoredActiveFollower } from './storage';
-import { STARTER_CHOICES, getMovesForType } from './pokemonRpgData';
+import { STARTER_CHOICES, getMovesForType, resolveSpeciesTyping } from './pokemonRpgData';
 
 export interface StampMission {
   id: 'dev' | 'twin' | 'battle' | 'critter' | 'arcade';
@@ -150,6 +150,7 @@ export interface PartyPokemon {
   nickname?: string;
   icon: string;
   type: string;
+  secondaryType?: string;
   level: number;
   xp: number;
   maxXp: number;
@@ -172,9 +173,19 @@ export interface PokemonEgg {
   name: string;
   icon: string;
   type: string;
+  secondaryType?: string;
   stepsLeft: number;
   stepsTotal?: number;
   color: string;
+}
+
+export interface DayCareBoardedSlot {
+  id: string;
+  mon: PartyPokemon;
+  depositedLevel: number;
+  stepsWalked: number;
+  xpGained: number;
+  depositedAt: number;
 }
 
 export interface ActiveBuffs {
@@ -251,6 +262,7 @@ export interface GameState {
   defeatedTrainers: string[];
   claimedDexMilestones: number[];
   eggs: PokemonEgg[];
+  dayCareSlots: DayCareBoardedSlot[];
   activeBuffs: ActiveBuffs;
   trainerOutfit: string;
   momGiftClaimedAt: number;
@@ -268,15 +280,29 @@ export interface GameState {
   shinyFossilsFound: number;
   claimedLabQuests: string[];
   towerWinsCount: number;
+  towerOverclockBest: number;
   radioDrawsClaimed: number;
   dojoDrillsCount: number;
   cascadeGymWins: number;
+  claimedDojoBelts: string[];
+  contestWinsCount: number;
+  claimedContestMilestones: string[];
+  contestAccessories: string[];
+  gardenHarvestsTotal: number;
+  gardenBlendsTotal: number;
+  gardenUpgrades: string[];
+  claimedGardenMilestones: string[];
   cafeOrdersCount: number;
   cafeLoyaltyStamps: number;
   cafeBrewsCrafted: number;
   arenaWinsTotal: number;
   arenaLeagueClears: number;
   defeatedRaidBosses: string[];
+  arenaRelics: string[];
+  claimedArenaSymbols: string[];
+  claimedCitizenQuests: string[];
+  citizenDailyCooldowns: Record<string, string>;
+  completedCitizenTrades: string[];
 }
 
 const STORAGE_KEY = 'zulfan_town_save';
@@ -337,6 +363,21 @@ function calcMaxXp(level: number): number {
   return 40 + level * 22;
 }
 
+function grantPokemonXp(mon: PartyPokemon, amount: number): boolean {
+  mon.xp += Math.max(0, Math.round(amount));
+  let up = false;
+  while (mon.xp >= mon.maxXp && mon.level < 99) {
+    mon.xp -= mon.maxXp;
+    mon.level += 1;
+    mon.maxXp = calcMaxXp(mon.level);
+    const oldMax = mon.maxHp;
+    mon.maxHp = calcPokemonMaxHp(mon);
+    mon.hp = Math.min(mon.maxHp, mon.hp + Math.max(4, mon.maxHp - oldMax + 4));
+    up = true;
+  }
+  return up;
+}
+
 export class GameStore {
   private state: GameState = {
     balls: 8,
@@ -358,6 +399,7 @@ export class GameStore {
     defeatedTrainers: [],
     claimedDexMilestones: [],
     eggs: [],
+    dayCareSlots: [],
     activeBuffs: {},
     trainerOutfit: 'classic',
     momGiftClaimedAt: 0,
@@ -375,15 +417,29 @@ export class GameStore {
     shinyFossilsFound: 0,
     claimedLabQuests: [],
     towerWinsCount: 0,
+    towerOverclockBest: 0,
     radioDrawsClaimed: 0,
     dojoDrillsCount: 0,
     cascadeGymWins: 0,
+    claimedDojoBelts: [],
+    contestWinsCount: 0,
+    claimedContestMilestones: [],
+    contestAccessories: [],
+    gardenHarvestsTotal: 0,
+    gardenBlendsTotal: 0,
+    gardenUpgrades: [],
+    claimedGardenMilestones: [],
     cafeOrdersCount: 0,
     cafeLoyaltyStamps: 0,
     cafeBrewsCrafted: 0,
     arenaWinsTotal: 0,
     arenaLeagueClears: 0,
     defeatedRaidBosses: [],
+    arenaRelics: [],
+    claimedArenaSymbols: [],
+    claimedCitizenQuests: [],
+    citizenDailyCooldowns: {},
+    completedCitizenTrades: [],
   };
 
   private listeners: Set<(state: GameState) => void> = new Set();
@@ -408,8 +464,18 @@ export class GameStore {
             badges: Array.isArray(parsed.badges) ? parsed.badges : [],
             hasChosenStarter: Boolean(parsed.hasChosenStarter),
             starterId: typeof parsed.starterId === 'string' ? parsed.starterId : null,
-            party: Array.isArray(parsed.party) ? parsed.party : [],
-            pcBox: Array.isArray(parsed.pcBox) ? parsed.pcBox : [],
+            party: Array.isArray(parsed.party)
+              ? parsed.party.map((mon: PartyPokemon) => {
+                  const typing = resolveSpeciesTyping(mon.speciesId, mon.type, mon.secondaryType, mon.name);
+                  return { ...mon, type: typing.type, secondaryType: typing.secondaryType };
+                })
+              : [],
+            pcBox: Array.isArray(parsed.pcBox)
+              ? parsed.pcBox.map((mon: PartyPokemon) => {
+                  const typing = resolveSpeciesTyping(mon.speciesId, mon.type, mon.secondaryType, mon.name);
+                  return { ...mon, type: typing.type, secondaryType: typing.secondaryType };
+                })
+              : [],
             pokedollars: typeof parsed.pokedollars === 'number' ? parsed.pokedollars : 650,
             coins: typeof parsed.coins === 'number' ? parsed.coins : 120,
             bp: typeof parsed.bp === 'number' ? parsed.bp : 0,
@@ -422,6 +488,7 @@ export class GameStore {
             defeatedTrainers: Array.isArray(parsed.defeatedTrainers) ? parsed.defeatedTrainers : [],
             claimedDexMilestones: Array.isArray(parsed.claimedDexMilestones) ? parsed.claimedDexMilestones : [],
             eggs: Array.isArray(parsed.eggs) ? parsed.eggs : [],
+            dayCareSlots: Array.isArray(parsed.dayCareSlots) ? parsed.dayCareSlots : [],
             activeBuffs: parsed.activeBuffs && typeof parsed.activeBuffs === 'object' ? parsed.activeBuffs : {},
             trainerOutfit: typeof parsed.trainerOutfit === 'string' ? parsed.trainerOutfit : 'classic',
             momGiftClaimedAt: typeof parsed.momGiftClaimedAt === 'number' ? parsed.momGiftClaimedAt : 0,
@@ -439,15 +506,36 @@ export class GameStore {
             shinyFossilsFound: typeof parsed.shinyFossilsFound === 'number' ? parsed.shinyFossilsFound : 0,
             claimedLabQuests: Array.isArray(parsed.claimedLabQuests) ? parsed.claimedLabQuests : [],
             towerWinsCount: typeof parsed.towerWinsCount === 'number' ? parsed.towerWinsCount : 0,
+            towerOverclockBest: typeof parsed.towerOverclockBest === 'number' ? parsed.towerOverclockBest : 0,
             radioDrawsClaimed: typeof parsed.radioDrawsClaimed === 'number' ? parsed.radioDrawsClaimed : 0,
             dojoDrillsCount: typeof parsed.dojoDrillsCount === 'number' ? parsed.dojoDrillsCount : 0,
             cascadeGymWins: typeof parsed.cascadeGymWins === 'number' ? parsed.cascadeGymWins : 0,
+            claimedDojoBelts: Array.isArray(parsed.claimedDojoBelts) ? parsed.claimedDojoBelts : [],
+            contestWinsCount: typeof parsed.contestWinsCount === 'number' ? parsed.contestWinsCount : 0,
+            claimedContestMilestones: Array.isArray(parsed.claimedContestMilestones) ? parsed.claimedContestMilestones : [],
+            contestAccessories: Array.isArray(parsed.contestAccessories) ? parsed.contestAccessories : [],
+            gardenHarvestsTotal: typeof parsed.gardenHarvestsTotal === 'number' ? parsed.gardenHarvestsTotal : 0,
+            gardenBlendsTotal: typeof parsed.gardenBlendsTotal === 'number' ? parsed.gardenBlendsTotal : 0,
+            gardenUpgrades: Array.isArray(parsed.gardenUpgrades) ? parsed.gardenUpgrades : [],
+            claimedGardenMilestones: Array.isArray(parsed.claimedGardenMilestones) ? parsed.claimedGardenMilestones : [],
             cafeOrdersCount: typeof parsed.cafeOrdersCount === 'number' ? parsed.cafeOrdersCount : 0,
             cafeLoyaltyStamps: typeof parsed.cafeLoyaltyStamps === 'number' ? parsed.cafeLoyaltyStamps : 0,
             cafeBrewsCrafted: typeof parsed.cafeBrewsCrafted === 'number' ? parsed.cafeBrewsCrafted : 0,
             arenaWinsTotal: typeof parsed.arenaWinsTotal === 'number' ? parsed.arenaWinsTotal : 0,
             arenaLeagueClears: typeof parsed.arenaLeagueClears === 'number' ? parsed.arenaLeagueClears : 0,
             defeatedRaidBosses: Array.isArray(parsed.defeatedRaidBosses) ? parsed.defeatedRaidBosses : [],
+            arenaRelics: Array.isArray(parsed.arenaRelics) ? parsed.arenaRelics : [],
+            claimedArenaSymbols: Array.isArray(parsed.claimedArenaSymbols) ? parsed.claimedArenaSymbols : [],
+            claimedCitizenQuests: Array.isArray(parsed.claimedCitizenQuests)
+              ? parsed.claimedCitizenQuests
+              : [],
+            citizenDailyCooldowns:
+              parsed.citizenDailyCooldowns && typeof parsed.citizenDailyCooldowns === 'object'
+                ? parsed.citizenDailyCooldowns
+                : {},
+            completedCitizenTrades: Array.isArray(parsed.completedCitizenTrades)
+              ? parsed.completedCitizenTrades
+              : [],
           };
         }
       } catch {
@@ -470,6 +558,8 @@ export class GameStore {
         ...p,
         moves: [...p.moves],
         ribbons: p.ribbons ? [...p.ribbons] : [],
+        contestStats: p.contestStats ? { ...p.contestStats } : undefined,
+        evBonus: p.evBonus ? { ...p.evBonus } : undefined,
       })),
       bag: { ...this.state.bag },
       ownedTms: [...this.state.ownedTms],
@@ -481,7 +571,17 @@ export class GameStore {
       activeBuffs: { ...this.state.activeBuffs },
       hallOfFame: [...this.state.hallOfFame],
       claimedLabQuests: [...this.state.claimedLabQuests],
+      claimedDojoBelts: [...this.state.claimedDojoBelts],
+      claimedContestMilestones: [...this.state.claimedContestMilestones],
+      contestAccessories: [...this.state.contestAccessories],
+      gardenUpgrades: [...this.state.gardenUpgrades],
+      claimedGardenMilestones: [...this.state.claimedGardenMilestones],
       defeatedRaidBosses: [...this.state.defeatedRaidBosses],
+      arenaRelics: [...this.state.arenaRelics],
+      claimedArenaSymbols: [...this.state.claimedArenaSymbols],
+      claimedCitizenQuests: [...this.state.claimedCitizenQuests],
+      citizenDailyCooldowns: { ...this.state.citizenDailyCooldowns },
+      completedCitizenTrades: [...this.state.completedCitizenTrades],
     };
   }
 
@@ -508,12 +608,14 @@ export class GameStore {
     const spec = STARTER_CHOICES.find((s) => s.id === starterId) || STARTER_CHOICES[0];
     const level = 5;
     const maxHp = calcMaxHp(level);
+    const starterTyping = resolveSpeciesTyping(spec.id, spec.type, spec.secondaryType, spec.name);
     const starter: PartyPokemon = {
       uid: `starter_${spec.id}_${Date.now()}`,
       speciesId: spec.id,
       name: spec.name,
       icon: spec.icon,
-      type: spec.type,
+      type: starterTyping.type,
+      ...(starterTyping.secondaryType ? { secondaryType: starterTyping.secondaryType } : {}),
       level,
       xp: 0,
       maxXp: calcMaxXp(level),
@@ -529,12 +631,19 @@ export class GameStore {
     this.state.hasChosenStarter = true;
     this.state.starterId = spec.id;
 
-    // Safely archive any previous trained starter into Bill's PC instead of destroying progress
+    // Safely archive any previous trained starter or 6/6 party overflow into Bill's PC instead of destroying progress
     const prevStarter = this.state.party.find((p) => p.uid.startsWith('starter_'));
     if (prevStarter && this.state.pcBox.length < 60 && (prevStarter.level > 5 || prevStarter.evolved)) {
       this.state.pcBox.push(prevStarter);
     }
-    this.state.party = [starter, ...this.state.party.filter((p) => !p.uid.startsWith('starter_'))].slice(0, 6);
+    const nextList = [starter, ...this.state.party.filter((p) => !p.uid.startsWith('starter_'))];
+    const overflow = nextList.slice(6);
+    for (const extra of overflow) {
+      if (this.state.pcBox.length < 60) {
+        this.state.pcBox.push(extra);
+      }
+    }
+    this.state.party = nextList.slice(0, 6);
 
     // One-time Starter Supply Kit (prevents repeated free-item refill exploits)
     if (isFirstStarter) {
@@ -567,12 +676,14 @@ export class GameStore {
     if (this.state.party.length > 0) return this.state.party[0];
     const fallback = STARTER_CHOICES[0];
     const maxHp = calcMaxHp(5);
+    const typing = resolveSpeciesTyping(fallback.id, fallback.type, fallback.secondaryType, fallback.name);
     return {
       uid: 'temp_lucario',
       speciesId: fallback.id,
       name: fallback.name,
       icon: fallback.icon,
-      type: fallback.type,
+      type: typing.type,
+      ...(typing.secondaryType ? { secondaryType: typing.secondaryType } : {}),
       level: 5,
       xp: 0,
       maxXp: calcMaxXp(5),
@@ -588,6 +699,7 @@ export class GameStore {
     speciesId: string;
     name: string;
     type: string;
+    secondaryType?: string;
     level: number;
     isShiny?: boolean;
     color?: string;
@@ -601,6 +713,10 @@ export class GameStore {
       Fire: '🔥',
       Water: '💧',
       Electric: '⚡',
+      Ice: '❄️',
+      Poison: '☠️',
+      Ground: '🏜️',
+      Flying: '🪽',
       Psychic: '🔮',
       Fairy: '🧚',
       Dragon: '🐉',
@@ -612,12 +728,14 @@ export class GameStore {
       Fighting: '🥊',
       Normal: '⭐',
     };
+    const typing = resolveSpeciesTyping(params.speciesId, params.type, params.secondaryType, params.name);
     const member: PartyPokemon = {
       uid: `pk_${params.speciesId}_${Date.now()}_${Math.floor(Math.random() * 999)}`,
       speciesId: params.speciesId,
       name: params.name,
-      icon: params.icon || typeEmoji[params.type] || '🐾',
-      type: params.type,
+      icon: params.icon || typeEmoji[typing.type] || '🐾',
+      type: typing.type,
+      ...(typing.secondaryType ? { secondaryType: typing.secondaryType } : {}),
       level: params.level,
       xp: 0,
       maxXp: calcMaxXp(params.level),
@@ -625,7 +743,7 @@ export class GameStore {
       maxHp,
       friendship: typeof params.friendship === 'number' ? Math.min(255, params.friendship) : 50,
       isShiny: Boolean(params.isShiny),
-      moves: params.moves ? [...params.moves] : getMovesForType(params.type),
+      moves: params.moves ? [...params.moves] : getMovesForType(typing.type),
       color: params.color || '#38bdf8',
       contestStats: { cool: 10, beauty: 10, cute: 10, smart: 10, tough: 10 },
       ribbons: [],
@@ -710,19 +828,155 @@ export class GameStore {
     return true;
   }
 
-  public recordCenterHeal(): { count: number; ribbonAwarded: boolean } {
+  public sortPcBox(mode: 'level' | 'type' | 'name' | 'shiny' = 'level'): number {
+    if (this.state.pcBox.length <= 1) return this.state.pcBox.length;
+    this.state.pcBox.sort((a, b) => {
+      if (mode === 'shiny') {
+        const shinyDiff = (b.isShiny ? 1 : 0) - (a.isShiny ? 1 : 0);
+        if (shinyDiff !== 0) return shinyDiff;
+        if (b.level !== a.level) return b.level - a.level;
+        return a.name.localeCompare(b.name);
+      }
+      if (mode === 'type') {
+        const typeDiff = a.type.localeCompare(b.type);
+        if (typeDiff !== 0) return typeDiff;
+        if (b.level !== a.level) return b.level - a.level;
+        return a.name.localeCompare(b.name);
+      }
+      if (mode === 'name') {
+        const nameDiff = a.name.localeCompare(b.name);
+        if (nameDiff !== 0) return nameDiff;
+        return b.level - a.level;
+      }
+      if (b.level !== a.level) return b.level - a.level;
+      return a.name.localeCompare(b.name);
+    });
+    this.save();
+    return this.state.pcBox.length;
+  }
+
+  public applyPartyPreset(uids: string[]): { applied: number; missing: number } {
+    if (!Array.isArray(uids) || uids.length === 0) return { applied: 0, missing: 0 };
+    const pool: PartyPokemon[] = [...this.state.party, ...this.state.pcBox];
+    const used = new Set<string>();
+    const nextParty: PartyPokemon[] = [];
+    let missing = 0;
+    for (const uid of uids.slice(0, 6)) {
+      const found = pool.find((p) => p.uid === uid && !used.has(uid));
+      if (found) {
+        nextParty.push(found);
+        used.add(uid);
+      } else {
+        missing += 1;
+      }
+    }
+    if (nextParty.length === 0) return { applied: 0, missing };
+    const nextBox = pool.filter((p) => !used.has(p.uid));
+    while (nextBox.length > 60 && nextParty.length < 6) {
+      const overflow = nextBox.shift();
+      if (!overflow) break;
+      nextParty.push(overflow);
+    }
+    this.state.party = nextParty;
+    this.state.pcBox = nextBox;
+    this.save();
+    return { applied: nextParty.length, missing };
+  }
+
+  public forgetPartyMove(
+    partyIndex: number,
+    moveIndex: number,
+  ): { ok: boolean; forgotten?: string; reason?: string } {
+    const p = this.state.party[partyIndex];
+    if (!p) return { ok: false, reason: 'Party member not found.' };
+    if (p.moves.length <= 1) {
+      return { ok: false, reason: 'A Pokémon must keep at least 1 move!' };
+    }
+    if (moveIndex < 0 || moveIndex >= p.moves.length) {
+      return { ok: false, reason: 'Invalid move slot.' };
+    }
+    const [forgotten] = p.moves.splice(moveIndex, 1);
+    this.save();
+    return { ok: true, forgotten };
+  }
+
+  public wonderTradeBoxPokemon(
+    boxIndex: number,
+    offer: {
+      speciesId: string;
+      name: string;
+      icon: string;
+      type: string;
+      color: string;
+      isShiny?: boolean;
+      moves?: string[];
+      levelDelta?: number;
+    },
+  ): { ok: boolean; sent?: PartyPokemon; received?: PartyPokemon; reason?: string } {
+    if (boxIndex < 0 || boxIndex >= this.state.pcBox.length) {
+      return { ok: false, reason: 'Select a valid Pokémon in Bill\'s PC Box.' };
+    }
+    const sent = this.state.pcBox[boxIndex];
+    const level = Math.max(5, Math.min(100, sent.level + (offer.levelDelta || 0)));
+    const maxHp = calcMaxHp(level) + 4;
+    const wtTyping = resolveSpeciesTyping(offer.speciesId, offer.type, undefined, offer.name);
+    const received: PartyPokemon = {
+      uid: `wt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      speciesId: offer.speciesId,
+      name: offer.name,
+      icon: offer.icon,
+      type: wtTyping.type,
+      ...(wtTyping.secondaryType ? { secondaryType: wtTyping.secondaryType } : {}),
+      level,
+      xp: 0,
+      maxXp: calcMaxXp(level),
+      hp: maxHp,
+      maxHp,
+      friendship: 70,
+      isShiny: Boolean(offer.isShiny),
+      moves: offer.moves && offer.moves.length > 0 ? [...offer.moves.slice(0, 4)] : getMovesForType(wtTyping.type),
+      color: offer.color || '#38bdf8',
+      contestStats: { cool: 14, beauty: 14, cute: 14, smart: 14, tough: 14 },
+      ribbons: ['Wonder Trade Ribbon'],
+      evBonus: { hp: 4, atk: 4, crit: 2 },
+    };
+    this.state.pcBox[boxIndex] = received;
+    if (!this.state.caught.includes(offer.speciesId)) {
+      this.state.caught.push(offer.speciesId);
+    }
+    this.save();
+    return { ok: true, sent, received };
+  }
+
+  public recordCenterHeal(): { count: number; ribbonAwarded: boolean; milestoneText?: string } {
     this.state.centerHealsCount = (this.state.centerHealsCount || 0) + 1;
+    const count = this.state.centerHealsCount;
     let ribbonAwarded = false;
-    if (this.state.centerHealsCount >= 5 && this.state.party[0]) {
-      const lead = this.state.party[0];
+    let milestoneText: string | undefined;
+    const lead = this.state.party[0];
+    if (count >= 5 && lead) {
       if (!lead.ribbons) lead.ribbons = [];
       if (!lead.ribbons.includes('Poké Center Care Ribbon')) {
         lead.ribbons.push('Poké Center Care Ribbon');
         ribbonAwarded = true;
+        milestoneText = `5-Visit Milestone! ${lead.nickname || lead.name} earned the Poké Center Care Ribbon!`;
+      }
+    }
+    if (count === 10) {
+      this.state.bag.hyper_potion = (this.state.bag.hyper_potion || 0) + 2;
+      this.state.bag.heart_scale = (this.state.bag.heart_scale || 0) + 1;
+      milestoneText = '10-Visit VIP Bonus! Nurse Mira gifted 2x Hyper Potion & 1x Heart Scale!';
+    } else if (count >= 20 && lead) {
+      if (!lead.ribbons) lead.ribbons = [];
+      if (!lead.ribbons.includes('Poké Center Master Ribbon')) {
+        lead.ribbons.push('Poké Center Master Ribbon');
+        ribbonAwarded = true;
+        this.state.bag.full_restore = (this.state.bag.full_restore || 0) + 1;
+        milestoneText = `20-Visit Master Milestone! ${lead.nickname || lead.name} earned the Poké Center Master Ribbon + 1x Full Restore!`;
       }
     }
     this.save();
-    return { count: this.state.centerHealsCount, ribbonAwarded };
+    return { count, ribbonAwarded, milestoneText };
   }
 
   public warmEggs(stepReduction = 30): number {
@@ -818,21 +1072,27 @@ export class GameStore {
     return true;
   }
 
-  public evolvePartyMember(
-    partyIndex: number,
+  private applyEvolutionTransform(
+    p: PartyPokemon | undefined,
     evolvedName: string,
     evolvedType: string,
     evolvedIcon: string,
     bonusHp: number,
     newMoveId?: string,
-    options?: { evolvedSpeciesId?: string; evolvedColor?: string; isIntermediate?: boolean }
+    options?: {
+      evolvedSpeciesId?: string;
+      evolvedSecondaryType?: string;
+      evolvedColor?: string;
+      isIntermediate?: boolean;
+    }
   ): boolean {
-    const p = this.state.party[partyIndex];
     if (!p || p.evolved) return false;
     p.name = evolvedName;
-    p.type = evolvedType;
-    p.icon = evolvedIcon;
     if (options?.evolvedSpeciesId) p.speciesId = options.evolvedSpeciesId;
+    const typing = resolveSpeciesTyping(p.speciesId, evolvedType, options?.evolvedSecondaryType, evolvedName);
+    p.type = typing.type;
+    p.secondaryType = typing.secondaryType;
+    p.icon = evolvedIcon;
     if (options?.evolvedColor) p.color = options.evolvedColor;
     p.evolved = !options?.isIntermediate;
     const prevEvoHp = typeof p.evolvedBonusHp === 'number' ? p.evolvedBonusHp : 0;
@@ -849,6 +1109,68 @@ export class GameStore {
       }
     }
     this.state.evolutionsDone = (this.state.evolutionsDone || 0) + 1;
+    this.save();
+    return true;
+  }
+
+  public evolvePartyMember(
+    partyIndex: number,
+    evolvedName: string,
+    evolvedType: string,
+    evolvedIcon: string,
+    bonusHp: number,
+    newMoveId?: string,
+    options?: {
+      evolvedSpeciesId?: string;
+      evolvedSecondaryType?: string;
+      evolvedColor?: string;
+      isIntermediate?: boolean;
+    }
+  ): boolean {
+    return this.applyEvolutionTransform(
+      this.state.party[partyIndex],
+      evolvedName,
+      evolvedType,
+      evolvedIcon,
+      bonusHp,
+      newMoveId,
+      options
+    );
+  }
+
+  public evolveBoxMember(
+    boxIndex: number,
+    evolvedName: string,
+    evolvedType: string,
+    evolvedIcon: string,
+    bonusHp: number,
+    newMoveId?: string,
+    options?: {
+      evolvedSpeciesId?: string;
+      evolvedSecondaryType?: string;
+      evolvedColor?: string;
+      isIntermediate?: boolean;
+    }
+  ): boolean {
+    return this.applyEvolutionTransform(
+      this.state.pcBox[boxIndex],
+      evolvedName,
+      evolvedType,
+      evolvedIcon,
+      bonusHp,
+      newMoveId,
+      options
+    );
+  }
+
+  public exchangeFossils(
+    giveKey: 'helix_fossil' | 'dome_fossil' | 'old_amber',
+    receiveKey: 'helix_fossil' | 'dome_fossil' | 'old_amber'
+  ): boolean {
+    if (giveKey === receiveKey) return false;
+    if ((this.state.bag[giveKey] || 0) < 2) return false;
+    this.state.bag[giveKey] -= 2;
+    this.state.bag[receiveKey] = (this.state.bag[receiveKey] || 0) + 1;
     this.save();
     return true;
   }
@@ -908,6 +1230,9 @@ export class GameStore {
     }
     if (keyItem && !this.state.keyItems.includes(keyItem)) {
       this.state.keyItems.push(keyItem);
+    }
+    if (threshold >= 12 && !this.state.keyItems.includes('lab_diploma')) {
+      this.state.keyItems.push('lab_diploma');
     }
     this.save();
     return true;
@@ -994,6 +1319,68 @@ export class GameStore {
     return this.state.cascadeGymWins;
   }
 
+  public claimDojoBeltReward(
+    beltId: string,
+    money = 0,
+    bp = 0,
+    bagGrants: Array<{ key: BagItemKey; qty: number }> = []
+  ): boolean {
+    if (!beltId || this.state.claimedDojoBelts.includes(beltId)) return false;
+    for (const g of bagGrants) {
+      if (!(g.key in this.state.bag) || g.qty <= 0) return false;
+    }
+    this.state.claimedDojoBelts.push(beltId);
+    if (money > 0) this.state.pokedollars += Math.round(money);
+    if (bp > 0) this.state.bp = Math.max(0, (this.state.bp || 0) + Math.round(bp));
+    let touchedPokeball = false;
+    for (const g of bagGrants) {
+      const addQty = Math.floor(g.qty);
+      this.state.bag[g.key] = (this.state.bag[g.key] || 0) + addQty;
+      if (g.key === 'pokeball') touchedPokeball = true;
+    }
+    if (touchedPokeball) {
+      this.state.balls = this.state.bag.pokeball;
+      this.syncPokeballToDex(this.state.bag.pokeball);
+    }
+    this.save();
+    return true;
+  }
+
+  public swapPartyMoveSlots(partyIndex: number, slotA: number, slotB: number): boolean {
+    const p = this.state.party[partyIndex];
+    if (!p) return false;
+    if (
+      slotA < 0 ||
+      slotB < 0 ||
+      slotA >= p.moves.length ||
+      slotB >= p.moves.length ||
+      slotA === slotB
+    ) {
+      return false;
+    }
+    const next = [...p.moves];
+    const tmp = next[slotA];
+    next[slotA] = next[slotB];
+    next[slotB] = tmp;
+    p.moves = next;
+    this.save();
+    return true;
+  }
+
+  public forgeDojoTm(moveId: string, opts: { money?: number; bp?: number }): boolean {
+    if (!moveId || this.state.ownedTms.includes(moveId)) return false;
+    const costMoney = typeof opts.money === 'number' && opts.money > 0 ? Math.round(opts.money) : 0;
+    const costBp = typeof opts.bp === 'number' && opts.bp > 0 ? Math.round(opts.bp) : 0;
+    if (costMoney <= 0 && costBp <= 0) return false;
+    if (costMoney > 0 && this.state.pokedollars < costMoney) return false;
+    if (costBp > 0 && (this.state.bp || 0) < costBp) return false;
+    if (costMoney > 0) this.state.pokedollars -= costMoney;
+    if (costBp > 0) this.state.bp -= costBp;
+    this.state.ownedTms.push(moveId);
+    this.save();
+    return true;
+  }
+
   public levelUpWithCandy(partyIndex: number): { ok: boolean; name: string; newLevel: number } {
     const p = this.state.party[partyIndex];
     if (!p || p.level >= 99) return { ok: false, name: p?.name || 'Partner', newLevel: p?.level || 5 };
@@ -1019,6 +1406,40 @@ export class GameStore {
     this.state.towerWinsCount = (this.state.towerWinsCount || 0) + 1;
     this.save();
     return this.state.towerWinsCount;
+  }
+
+  public recordTowerOverclockWave(wave: number): number {
+    const clean = Math.max(0, Math.floor(wave));
+    if (clean > (this.state.towerOverclockBest || 0)) {
+      this.state.towerOverclockBest = clean;
+      this.save();
+    }
+    return this.state.towerOverclockBest || 0;
+  }
+
+  public claimTowerBpExchange(
+    costBp: number,
+    grants: Array<{ key: BagItemKey; qty: number }>
+  ): boolean {
+    const cost = Math.round(costBp);
+    if (cost <= 0 || grants.length === 0) return false;
+    if ((this.state.bp || 0) < cost) return false;
+    for (const g of grants) {
+      if (!(g.key in this.state.bag) || g.qty <= 0) return false;
+    }
+    this.state.bp -= cost;
+    let touchedPokeball = false;
+    for (const g of grants) {
+      const addQty = Math.floor(g.qty);
+      this.state.bag[g.key] = (this.state.bag[g.key] || 0) + addQty;
+      if (g.key === 'pokeball') touchedPokeball = true;
+    }
+    if (touchedPokeball) {
+      this.state.balls = this.state.bag.pokeball;
+      this.syncPokeballToDex(this.state.bag.pokeball);
+    }
+    this.save();
+    return true;
   }
 
   public recordRadioDraw(): number {
@@ -1054,6 +1475,238 @@ export class GameStore {
     };
   }
 
+  public unlockArenaRelic(relicId: string, costBp: number): boolean {
+    if (!relicId || this.state.arenaRelics.includes(relicId)) return false;
+    const cost = Math.max(0, Math.round(costBp));
+    if ((this.state.bp || 0) < cost) return false;
+    this.state.bp -= cost;
+    this.state.arenaRelics.push(relicId);
+    this.save();
+    return true;
+  }
+
+  public claimArenaSymbol(
+    symbolId: string,
+    money = 0,
+    bp = 0,
+    bagGrants: Array<{ key: BagItemKey; qty: number }> = [],
+    keyItem?: string
+  ): boolean {
+    if (!symbolId || this.state.claimedArenaSymbols.includes(symbolId)) return false;
+    for (const g of bagGrants) {
+      if (!(g.key in this.state.bag) || g.qty <= 0) return false;
+    }
+    this.state.claimedArenaSymbols.push(symbolId);
+    if (money > 0) this.state.pokedollars += Math.round(money);
+    if (bp > 0) this.state.bp = Math.max(0, (this.state.bp || 0) + Math.round(bp));
+    let touchedPokeball = false;
+    for (const g of bagGrants) {
+      const addQty = Math.floor(g.qty);
+      this.state.bag[g.key] = (this.state.bag[g.key] || 0) + addQty;
+      if (g.key === 'pokeball') touchedPokeball = true;
+    }
+    if (touchedPokeball) {
+      this.state.balls = this.state.bag.pokeball;
+      this.syncPokeballToDex(this.state.bag.pokeball);
+    }
+    if (keyItem && !this.state.keyItems.includes(keyItem)) {
+      this.state.keyItems.push(keyItem);
+    }
+    this.save();
+    return true;
+  }
+
+  private getLocalDateKey(now = new Date()): string {
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  public hasClaimedCitizenQuest(questId: string): boolean {
+    return this.state.claimedCitizenQuests.includes(questId);
+  }
+
+  public claimCitizenQuest(
+    questId: string,
+    opts: {
+      money?: number;
+      bp?: number;
+      xpToLead?: number;
+      friendshipBoost?: number;
+      bagGrants?: Array<{ key: BagItemKey; qty: number }>;
+    } = {}
+  ): boolean {
+    if (!questId || this.state.claimedCitizenQuests.includes(questId)) return false;
+    this.state.claimedCitizenQuests.push(questId);
+    let touchedPokeball = false;
+    if (opts.money && opts.money > 0) {
+      const mult = this.state.keyItems.includes('amulet_coin') ? 1.5 : 1;
+      this.state.pokedollars = Math.max(0, this.state.pokedollars + Math.round(opts.money * mult));
+    }
+    if (opts.bp && opts.bp > 0) {
+      this.state.bp = Math.max(0, (this.state.bp || 0) + Math.round(opts.bp));
+    }
+    if (opts.bagGrants) {
+      for (const g of opts.bagGrants) {
+        if (!(g.key in this.state.bag) || g.qty <= 0) continue;
+        this.state.bag[g.key] = (this.state.bag[g.key] || 0) + Math.floor(g.qty);
+        if (g.key === 'pokeball') touchedPokeball = true;
+      }
+    }
+    if (touchedPokeball) {
+      this.state.balls = this.state.bag.pokeball;
+      this.syncPokeballToDex(this.state.bag.pokeball);
+    }
+    if (opts.friendshipBoost && opts.friendshipBoost > 0 && this.state.party.length > 0) {
+      const mult = this.state.keyItems.includes('soothe_bell') ? 2 : 1;
+      this.state.party[0].friendship = Math.min(
+        255,
+        this.state.party[0].friendship + opts.friendshipBoost * mult
+      );
+    }
+    if (opts.xpToLead && opts.xpToLead > 0 && this.state.party.length > 0) {
+      this.save();
+      this.awardXpToLead(opts.xpToLead);
+      return true;
+    }
+    this.save();
+    return true;
+  }
+
+  public canClaimCitizenDaily(dailyId: string, dateKey = this.getLocalDateKey()): boolean {
+    if (!dailyId) return false;
+    return this.state.citizenDailyCooldowns[dailyId] !== dateKey;
+  }
+
+  public claimCitizenDaily(
+    dailyId: string,
+    opts: {
+      money?: number;
+      healPartyAmt?: number;
+      healFull?: boolean;
+      friendshipBoost?: number;
+      bagGrants?: Array<{ key: BagItemKey; qty: number }>;
+    } = {},
+    dateKey = this.getLocalDateKey()
+  ): boolean {
+    if (!this.canClaimCitizenDaily(dailyId, dateKey)) return false;
+    this.state.citizenDailyCooldowns[dailyId] = dateKey;
+    let touchedPokeball = false;
+    if (opts.money && opts.money > 0) {
+      const mult = this.state.keyItems.includes('amulet_coin') ? 1.5 : 1;
+      this.state.pokedollars = Math.max(0, this.state.pokedollars + Math.round(opts.money * mult));
+    }
+    if (opts.bagGrants) {
+      for (const g of opts.bagGrants) {
+        if (!(g.key in this.state.bag) || g.qty <= 0) continue;
+        this.state.bag[g.key] = (this.state.bag[g.key] || 0) + Math.floor(g.qty);
+        if (g.key === 'pokeball') touchedPokeball = true;
+      }
+    }
+    if (touchedPokeball) {
+      this.state.balls = this.state.bag.pokeball;
+      this.syncPokeballToDex(this.state.bag.pokeball);
+    }
+    if (opts.healFull) {
+      for (const p of this.state.party) p.hp = p.maxHp;
+    } else if (opts.healPartyAmt && opts.healPartyAmt > 0) {
+      for (const p of this.state.party) {
+        p.hp = Math.min(p.maxHp, p.hp + opts.healPartyAmt);
+      }
+    }
+    if (opts.friendshipBoost && opts.friendshipBoost > 0 && this.state.party.length > 0) {
+      const mult = this.state.keyItems.includes('soothe_bell') ? 2 : 1;
+      this.state.party[0].friendship = Math.min(
+        255,
+        this.state.party[0].friendship + opts.friendshipBoost * mult
+      );
+    }
+    this.save();
+    return true;
+  }
+
+  public hasCompletedCitizenTrade(tradeId: string): boolean {
+    return this.state.completedCitizenTrades.includes(tradeId);
+  }
+
+  public findCitizenTradeCandidate(matcher: {
+    wantTypes?: string[];
+    wantSpeciesIds?: string[];
+  }): { location: 'pcBox' | 'party'; index: number; pokemon: PartyPokemon } | null {
+    const totalOwned = this.state.party.length + this.state.pcBox.length;
+    if (totalOwned <= 1) return null;
+
+    const matches = (p: PartyPokemon) => {
+      if (matcher.wantSpeciesIds?.some((id) => id.toLowerCase() === p.speciesId.toLowerCase())) {
+        return true;
+      }
+      if (matcher.wantTypes?.length) {
+        const pTypes = [p.type.toLowerCase(), (p.secondaryType || '').toLowerCase()];
+        return matcher.wantTypes.some((wt) => pTypes.includes(wt.toLowerCase()));
+      }
+      return false;
+    };
+
+    const boxIdx = this.state.pcBox.findIndex(matches);
+    if (boxIdx !== -1) {
+      return { location: 'pcBox', index: boxIdx, pokemon: this.state.pcBox[boxIdx] };
+    }
+    // Check non-lead party first, then lead only if party has another alive Pokémon
+    for (let i = this.state.party.length - 1; i >= 0; i--) {
+      if (i === 0 && this.state.party.length <= 1) continue;
+      if (matches(this.state.party[i])) {
+        return { location: 'party', index: i, pokemon: this.state.party[i] };
+      }
+    }
+    return null;
+  }
+
+  public completeCitizenTrade(
+    tradeId: string,
+    matcher: { wantTypes?: string[]; wantSpeciesIds?: string[] },
+    partnerSpec: {
+      speciesId: string;
+      name: string;
+      type: string;
+      secondaryType?: string;
+      level: number;
+      color: string;
+      icon: string;
+      moves?: string[];
+      friendship?: number;
+      isShiny?: boolean;
+    }
+  ): {
+    ok: boolean;
+    tradedName?: string;
+    intoParty?: boolean;
+    reason?: 'already_done' | 'need_more_pokemon' | 'no_match';
+  } {
+    if (!tradeId || this.state.completedCitizenTrades.includes(tradeId)) {
+      return { ok: false, reason: 'already_done' };
+    }
+    if (this.state.party.length + this.state.pcBox.length <= 1) {
+      return { ok: false, reason: 'need_more_pokemon' };
+    }
+    const candidate = this.findCitizenTradeCandidate(matcher);
+    if (!candidate) {
+      return { ok: false, reason: 'no_match' };
+    }
+
+    const removed =
+      candidate.location === 'pcBox'
+        ? this.state.pcBox.splice(candidate.index, 1)[0]
+        : this.state.party.splice(candidate.index, 1)[0];
+
+    this.state.completedCitizenTrades.push(tradeId);
+    const intoParty = this.addCaughtToParty({
+      ...partnerSpec,
+      friendship: partnerSpec.friendship ?? 90,
+    });
+    return { ok: true, tradedName: removed.name, intoParty };
+  }
+
   public markMayaTradeDone() {
     this.state.mayaTradeDone = true;
     this.save();
@@ -1065,33 +1718,164 @@ export class GameStore {
     return Math.min(0.65, base + boost);
   }
 
+  public hasFlameBodyInParty(): boolean {
+    return this.state.party.some(
+      (mon) =>
+        mon.type.toLowerCase() === 'fire' ||
+        mon.secondaryType?.toLowerCase() === 'fire'
+    );
+  }
+
+  public boardPartyMemberToDayCare(partyIndex: number): {
+    ok: boolean;
+    reason?: string;
+    monName?: string;
+  } {
+    if (this.state.dayCareSlots.length >= 2) {
+      return { ok: false, reason: 'Day Care Boarding Slots are full (max 2 Pokémon).' };
+    }
+    if (this.state.party.length <= 1) {
+      return { ok: false, reason: 'Keep at least 1 Pokémon in your Active Party.' };
+    }
+    if (partyIndex < 0 || partyIndex >= this.state.party.length) {
+      return { ok: false, reason: 'Invalid Party selection.' };
+    }
+    const [picked] = this.state.party.splice(partyIndex, 1);
+    const monCopy: PartyPokemon = { ...picked, moves: [...picked.moves] };
+    this.state.dayCareSlots.push({
+      id: `dc_${monCopy.uid}_${Date.now()}`,
+      mon: monCopy,
+      depositedLevel: monCopy.level,
+      stepsWalked: 0,
+      xpGained: 0,
+      depositedAt: Date.now(),
+    });
+    this.save();
+    return { ok: true, monName: monCopy.nickname || monCopy.name };
+  }
+
+  public withdrawFromDayCare(
+    slotIndex: number,
+    freeFee = false
+  ): {
+    ok: boolean;
+    reason?: string;
+    fee: number;
+    levelsGained: number;
+    intoParty: boolean;
+    monName?: string;
+  } {
+    const slot = this.state.dayCareSlots[slotIndex];
+    if (!slot) {
+      return {
+        ok: false,
+        reason: 'Selected Day Care slot is empty.',
+        fee: 0,
+        levelsGained: 0,
+        intoParty: false,
+      };
+    }
+    const levelsGained = Math.max(0, slot.mon.level - slot.depositedLevel);
+    const fee = freeFee ? 0 : 100 + levelsGained * 100;
+    if (fee > 0 && this.state.pokedollars < fee) {
+      return {
+        ok: false,
+        reason: `You need P${fee} to withdraw ${slot.mon.nickname || slot.mon.name}.`,
+        fee,
+        levelsGained,
+        intoParty: false,
+      };
+    }
+    if (fee > 0) {
+      this.state.pokedollars -= fee;
+    }
+    this.state.dayCareSlots.splice(slotIndex, 1);
+    let intoParty = false;
+    if (this.state.party.length < 6) {
+      this.state.party.push(slot.mon);
+      intoParty = true;
+    } else if (this.state.pcBox.length < 60) {
+      this.state.pcBox.push(slot.mon);
+    } else {
+      this.state.dayCareSlots.splice(slotIndex, 0, slot);
+      if (fee > 0) this.state.pokedollars += fee;
+      return {
+        ok: false,
+        reason: "Both Active Party and Bill's PC Box are full!",
+        fee: 0,
+        levelsGained,
+        intoParty: false,
+      };
+    }
+    this.save();
+    return {
+      ok: true,
+      fee,
+      levelsGained,
+      intoParty,
+      monName: slot.mon.nickname || slot.mon.name,
+    };
+  }
+
+  public trainDayCareBoarded(xpPerMon = 45): {
+    trainedCount: number;
+    totalLevelsGained: number;
+  } {
+    const slots = this.state.dayCareSlots;
+    if (slots.length === 0) return { trainedCount: 0, totalLevelsGained: 0 };
+    let totalLevelsGained = 0;
+    for (const slot of slots) {
+      const beforeLv = slot.mon.level;
+      grantPokemonXp(slot.mon, xpPerMon);
+      slot.xpGained += xpPerMon;
+      totalLevelsGained += Math.max(0, slot.mon.level - beforeLv);
+    }
+    this.save();
+    return { trainedCount: slots.length, totalLevelsGained };
+  }
+
   public tickEggSteps(): Array<{ name: string; icon: string; isShiny: boolean; intoParty: boolean }> {
-    if (this.state.eggs.length === 0) return [];
     const hatched: Array<{ name: string; icon: string; isShiny: boolean; intoParty: boolean }> = [];
-    const remaining: PokemonEgg[] = [];
-    const shinyChance = this.getEggShinyChance();
-    for (const egg of this.state.eggs) {
-      egg.stepsLeft = Math.max(0, egg.stepsLeft - 1);
-      if (egg.stepsLeft === 0) {
-        const isShiny = Math.random() < shinyChance;
-        const intoParty = this.addCaughtToParty({
-          speciesId: egg.speciesId,
-          name: egg.name,
-          type: egg.type,
-          level: 5,
-          isShiny,
-          color: egg.color,
-          icon: egg.icon,
-        });
-        hatched.push({ name: egg.name, icon: egg.icon, isShiny, intoParty });
-      } else {
-        remaining.push(egg);
+    let shouldSave = false;
+
+    if (this.state.eggs.length > 0) {
+      const stepDecrement = this.hasFlameBodyInParty() ? 2 : 1;
+      const remaining: PokemonEgg[] = [];
+      const shinyChance = this.getEggShinyChance();
+      for (const egg of this.state.eggs) {
+        egg.stepsLeft = Math.max(0, egg.stepsLeft - stepDecrement);
+        if (egg.stepsLeft === 0) {
+          const isShiny = Math.random() < shinyChance;
+          const intoParty = this.addCaughtToParty({
+            speciesId: egg.speciesId,
+            name: egg.name,
+            type: egg.type,
+            level: 5,
+            isShiny,
+            color: egg.color,
+            icon: egg.icon,
+          });
+          hatched.push({ name: egg.name, icon: egg.icon, isShiny, intoParty });
+          shouldSave = true;
+        } else {
+          remaining.push(egg);
+          if (egg.stepsLeft % 5 === 0) shouldSave = true;
+        }
+      }
+      this.state.eggs = remaining;
+    }
+
+    if (this.state.dayCareSlots.length > 0) {
+      for (const slot of this.state.dayCareSlots) {
+        slot.stepsWalked += 1;
+        slot.xpGained += 2;
+        if (grantPokemonXp(slot.mon, 2) || slot.stepsWalked % 10 === 0) {
+          shouldSave = true;
+        }
       }
     }
-    this.state.eggs = remaining;
-    if (hatched.length > 0) {
-      this.save();
-    } else if (this.state.eggs.some((e) => e.stepsLeft % 5 === 0)) {
+
+    if (shouldSave) {
       this.save();
     }
     return hatched;
@@ -1227,6 +2011,107 @@ export class GameStore {
     }
   }
 
+  public recordContestWin(): number {
+    this.state.contestWinsCount = (this.state.contestWinsCount || 0) + 1;
+    this.save();
+    return this.state.contestWinsCount;
+  }
+
+  public unlockContestAccessory(accId: string, costMoney: number): boolean {
+    if (!accId || this.state.contestAccessories.includes(accId)) return false;
+    const cost = Math.max(0, Math.round(costMoney));
+    if (this.state.pokedollars < cost) return false;
+    this.state.pokedollars -= cost;
+    this.state.contestAccessories.push(accId);
+    this.save();
+    return true;
+  }
+
+  public claimContestMilestone(
+    milestoneId: string,
+    money = 0,
+    bp = 0,
+    bagGrants: Array<{ key: BagItemKey; qty: number }> = [],
+    keyItem?: string
+  ): boolean {
+    if (!milestoneId || this.state.claimedContestMilestones.includes(milestoneId)) return false;
+    for (const g of bagGrants) {
+      if (!(g.key in this.state.bag) || g.qty <= 0) return false;
+    }
+    this.state.claimedContestMilestones.push(milestoneId);
+    if (money > 0) this.state.pokedollars += Math.round(money);
+    if (bp > 0) this.state.bp = Math.max(0, (this.state.bp || 0) + Math.round(bp));
+    let touchedPokeball = false;
+    for (const g of bagGrants) {
+      const addQty = Math.floor(g.qty);
+      this.state.bag[g.key] = (this.state.bag[g.key] || 0) + addQty;
+      if (g.key === 'pokeball') touchedPokeball = true;
+    }
+    if (touchedPokeball) {
+      this.state.balls = this.state.bag.pokeball;
+      this.syncPokeballToDex(this.state.bag.pokeball);
+    }
+    if (keyItem && !this.state.keyItems.includes(keyItem)) {
+      this.state.keyItems.push(keyItem);
+    }
+    this.save();
+    return true;
+  }
+
+  public recordGardenHarvest(qty: number): number {
+    const add = Math.max(0, Math.floor(qty));
+    this.state.gardenHarvestsTotal = (this.state.gardenHarvestsTotal || 0) + add;
+    this.save();
+    return this.state.gardenHarvestsTotal;
+  }
+
+  public recordGardenBlend(): number {
+    this.state.gardenBlendsTotal = (this.state.gardenBlendsTotal || 0) + 1;
+    this.save();
+    return this.state.gardenBlendsTotal;
+  }
+
+  public unlockGardenUpgrade(upgradeId: string, costMoney: number): boolean {
+    if (!upgradeId || this.state.gardenUpgrades.includes(upgradeId)) return false;
+    const cost = Math.max(0, Math.round(costMoney));
+    if (this.state.pokedollars < cost) return false;
+    this.state.pokedollars -= cost;
+    this.state.gardenUpgrades.push(upgradeId);
+    this.save();
+    return true;
+  }
+
+  public claimGardenMilestone(
+    milestoneId: string,
+    money = 0,
+    bp = 0,
+    bagGrants: Array<{ key: BagItemKey; qty: number }> = [],
+    keyItem?: string
+  ): boolean {
+    if (!milestoneId || this.state.claimedGardenMilestones.includes(milestoneId)) return false;
+    for (const g of bagGrants) {
+      if (!(g.key in this.state.bag) || g.qty <= 0) return false;
+    }
+    this.state.claimedGardenMilestones.push(milestoneId);
+    if (money > 0) this.state.pokedollars += Math.round(money);
+    if (bp > 0) this.state.bp = Math.max(0, (this.state.bp || 0) + Math.round(bp));
+    let touchedPokeball = false;
+    for (const g of bagGrants) {
+      const addQty = Math.floor(g.qty);
+      this.state.bag[g.key] = (this.state.bag[g.key] || 0) + addQty;
+      if (g.key === 'pokeball') touchedPokeball = true;
+    }
+    if (touchedPokeball) {
+      this.state.balls = this.state.bag.pokeball;
+      this.syncPokeballToDex(this.state.bag.pokeball);
+    }
+    if (keyItem && !this.state.keyItems.includes(keyItem)) {
+      this.state.keyItems.push(keyItem);
+    }
+    this.save();
+    return true;
+  }
+
   public setLeadPartyMember(index: number) {
     if (index <= 0 || index >= this.state.party.length) return;
     const [picked] = this.state.party.splice(index, 1);
@@ -1257,47 +2142,36 @@ export class GameStore {
     return p.hp;
   }
 
-  public awardXpToLead(xpGain: number): { leveledUp: boolean; newLevel: number; name: string } {
+  public awardXpToPartyMember(
+    partyIndex: number,
+    xpGain: number
+  ): { leveledUp: boolean; newLevel: number; name: string } {
     if (this.state.party.length === 0) {
       return { leveledUp: false, newLevel: 5, name: 'Partner' };
     }
+    const targetIdx = partyIndex >= 0 && partyIndex < this.state.party.length ? partyIndex : 0;
     const hasXpBuff = Boolean(this.state.activeBuffs.xpBoostUntil && this.state.activeBuffs.xpBoostUntil > Date.now());
     const finalXp = Math.max(1, Math.round(xpGain * (hasXpBuff ? 1.35 : 1)));
     const friendGain = this.state.keyItems.includes('soothe_bell') ? 10 : 5;
 
-    const lead = this.state.party[0];
-    lead.xp += finalXp;
-    lead.friendship = Math.min(255, lead.friendship + friendGain);
-    let leveledUp = false;
-    while (lead.xp >= lead.maxXp && lead.level < 99) {
-      lead.xp -= lead.maxXp;
-      lead.level += 1;
-      lead.maxXp = calcMaxXp(lead.level);
-      const oldMax = lead.maxHp;
-      lead.maxHp = calcPokemonMaxHp(lead);
-      lead.hp = Math.min(lead.maxHp, lead.hp + Math.max(4, lead.maxHp - oldMax + 4));
-      leveledUp = true;
-    }
+    const target = this.state.party[targetIdx];
+    target.friendship = Math.min(255, target.friendship + friendGain);
+    const leveledUp = grantPokemonXp(target, finalXp);
 
-    // Exp. Share gives 50% XP to all benched party Pokémon
     if (this.state.keyItems.includes('exp_share')) {
       const shareXp = Math.max(1, Math.round(finalXp * 0.5));
-      for (let i = 1; i < this.state.party.length; i++) {
-        const sub = this.state.party[i];
-        sub.xp += shareXp;
-        while (sub.xp >= sub.maxXp && sub.level < 99) {
-          sub.xp -= sub.maxXp;
-          sub.level += 1;
-          sub.maxXp = calcMaxXp(sub.level);
-          const oldM = sub.maxHp;
-          sub.maxHp = calcPokemonMaxHp(sub);
-          sub.hp = Math.min(sub.maxHp, sub.hp + Math.max(4, sub.maxHp - oldM + 4));
-        }
+      for (let i = 0; i < this.state.party.length; i++) {
+        if (i === targetIdx) continue;
+        grantPokemonXp(this.state.party[i], shareXp);
       }
     }
 
     this.save();
-    return { leveledUp, newLevel: lead.level, name: lead.name };
+    return { leveledUp, newLevel: target.level, name: target.name };
+  }
+
+  public awardXpToLead(xpGain: number): { leveledUp: boolean; newLevel: number; name: string } {
+    return this.awardXpToPartyMember(0, xpGain);
   }
 
   public boostLeadFriendship(delta = 8): number {
@@ -1353,6 +2227,51 @@ export class GameStore {
     this.state.bag.lemonade = (this.state.bag.lemonade || 0) + 1;
     this.save();
     return true;
+  }
+
+  public purchaseMartBundle(params: {
+    totalCost: number;
+    bagItems?: Array<{ key: BagItemKey; qty: number }>;
+    unlockTms?: string[];
+    keyItems?: string[];
+  }): { ok: boolean; giftsUnlocked: number } {
+    const cost = Math.max(0, Math.round(params.totalCost));
+    if (this.state.pokedollars < cost) {
+      return { ok: false, giftsUnlocked: 0 };
+    }
+    const giftsBefore = this.getMartAvailableGifts();
+    this.state.pokedollars -= cost;
+    if (cost > 0) {
+      this.state.martSpentTotal = (this.state.martSpentTotal || 0) + cost;
+    }
+
+    let touchedPokeball = false;
+    for (const entry of params.bagItems || []) {
+      const addQty = Math.max(0, Math.floor(entry.qty));
+      if (addQty <= 0) continue;
+      this.state.bag[entry.key] = (this.state.bag[entry.key] || 0) + addQty;
+      if (entry.key === 'pokeball') touchedPokeball = true;
+    }
+    if (touchedPokeball) {
+      this.state.balls = this.state.bag.pokeball;
+      this.syncPokeballToDex(this.state.bag.pokeball);
+    }
+
+    for (const tmId of params.unlockTms || []) {
+      if (tmId && !this.state.ownedTms.includes(tmId)) {
+        this.state.ownedTms.push(tmId);
+      }
+    }
+
+    for (const keyItem of params.keyItems || []) {
+      if (keyItem && !this.state.keyItems.includes(keyItem)) {
+        this.state.keyItems.push(keyItem);
+      }
+    }
+
+    const giftsUnlocked = Math.max(0, this.getMartAvailableGifts() - giftsBefore);
+    this.save();
+    return { ok: true, giftsUnlocked };
   }
 
   public boostPartyFriendship(index: number, delta = 6): number {
@@ -1600,6 +2519,7 @@ export class GameStore {
       defeatedTrainers: [],
       claimedDexMilestones: [],
       eggs: [],
+      dayCareSlots: [],
       activeBuffs: {},
       trainerOutfit: 'classic',
       momGiftClaimedAt: 0,
@@ -1617,15 +2537,29 @@ export class GameStore {
       shinyFossilsFound: 0,
       claimedLabQuests: [],
       towerWinsCount: 0,
+      towerOverclockBest: 0,
       radioDrawsClaimed: 0,
       dojoDrillsCount: 0,
       cascadeGymWins: 0,
+      claimedDojoBelts: [],
+      contestWinsCount: 0,
+      claimedContestMilestones: [],
+      contestAccessories: [],
+      gardenHarvestsTotal: 0,
+      gardenBlendsTotal: 0,
+      gardenUpgrades: [],
+      claimedGardenMilestones: [],
       cafeOrdersCount: 0,
       cafeLoyaltyStamps: 0,
       cafeBrewsCrafted: 0,
       arenaWinsTotal: 0,
       arenaLeagueClears: 0,
       defeatedRaidBosses: [],
+      arenaRelics: [],
+      claimedArenaSymbols: [],
+      claimedCitizenQuests: [],
+      citizenDailyCooldowns: {},
+      completedCitizenTrades: [],
     };
     if (typeof window !== 'undefined') {
       setStoredActiveFollower(null);
@@ -1637,9 +2571,15 @@ export class GameStore {
         'arena:elo',
         'arena:solved',
         'arena:wins',
+        'arena_equipped_relic_v1',
+        'arena_terrain_v1',
+        'arena_daily_bounty_v1',
         'garden:blends',
         'garden:harvested',
         'garden:plots:v1',
+        'zulfan_berry_garden_ds_v2',
+        'zulfan_berry_garden_ds_v1',
+        'zulfan_garden_gardevoir_blessing_v1',
         'contest:points',
         'contest:won-categories',
         'town:found_pokeballs_v1',
@@ -1653,6 +2593,8 @@ export class GameStore {
         'daycare_eevee_pet_at',
         'daycare_warm_at',
         'daycare_daily_groom_v1',
+        'daycare_breed_egg_at',
+        'daycare_drill_at',
         'home_studio_stats_v1',
         'home_coffee_at',
         'zulfan_desk_snake_hi',

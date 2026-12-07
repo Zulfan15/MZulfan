@@ -357,7 +357,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
 
     if (engine.currentScene === 'arena') {
       const arenaLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
-        'mewtwo-boss': { x: 7, y: 2, w: 1, h: 1, lift: 1.05 },
+        'mewtwo-boss': { x: 7, y: 2, w: 1, h: 1, lift: 0.45 },
         'lucario-coach': { x: 2, y: 6, w: 1, h: 1, lift: 0.9 },
         'referee-dan': { x: 12, y: 6, w: 1, h: 1, lift: 0.9 },
         'battle-terminal': { x: 1, y: 3, w: 2, h: 2, lift: 0.5 },
@@ -407,6 +407,8 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
         'watering-well': { x: 12, y: 8, w: 2, h: 2, lift: 0.35 },
         'botanical-desk': { x: 2, y: 12, w: 2, h: 2, lift: 0.35 },
         'berry-blender': { x: 10, y: 12, w: 3, h: 2, lift: 0.35 },
+        'botanist-nora': { x: 4, y: 7, w: 1, h: 1, lift: 0.75 },
+        'grower-hana': { x: 10, y: 7, w: 1, h: 1, lift: 0.75 },
       };
 
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
@@ -988,8 +990,8 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
     const labelDefs: Record<string, { x: number; y: number; w: number; h: number; kind: string; lift?: number }> = {
       dev: { x: 10 + ox, y: 1, w: 12, h: 11, kind: 'building', lift: -1.1 },
       lab: { x: 24 + ox, y: 1, w: 9, h: 6, kind: 'building', lift: -0.35 },
-      villa: { x: 25 + ox, y: 20, w: 6, h: 5, kind: 'building', lift: 0.25 },
-      neighbour: { x: 25 + ox, y: 20, w: 6, h: 5, kind: 'building', lift: 0.25 },
+      villa: { x: 83, y: 89, w: 6, h: 5, kind: 'building', lift: 0.25 },
+      neighbour: { x: 83, y: 89, w: 6, h: 5, kind: 'building', lift: 0.25 },
       home: { x: 33 + ox, y: 18, w: 10, h: 7, kind: 'building', lift: 0.35 },
       reception: { x: 35 + ox, y: 11, w: 7, h: 6, kind: 'building', lift: -0.15 },
       office: { x: 36 + ox, y: 0, w: 6, h: 8, kind: 'building', lift: -1.1 },

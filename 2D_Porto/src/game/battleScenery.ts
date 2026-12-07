@@ -1,6 +1,8 @@
 import { sfx } from './sfx';
+import type { BattleWeatherId } from './battleEngine';
 
 export type BattleSkyTheme = 'day' | 'sunset' | 'night';
+export type BattleArenaTheme = 'meadow' | 'colosseum' | 'water' | 'volcanic' | 'cosmic';
 export type BattleStageMode = 'battle' | 'talk';
 export type BattleFxKind = 'absorb' | 'wobble' | 'caught' | 'breakout' | 'berry' | 'scan';
 
@@ -12,6 +14,16 @@ interface AmbientMote {
   size: number;
   phase: number;
   color: string;
+}
+
+interface WeatherParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  len: number;
+  size: number;
+  phase: number;
 }
 
 interface FxParticle {
@@ -51,10 +63,13 @@ export class BattleSceneryRenderer {
   private active = false;
   private rafId: number | null = null;
   private sky: BattleSkyTheme = 'day';
+  private arenaTheme: BattleArenaTheme = 'meadow';
+  private weather: BattleWeatherId = 'clear';
   private mode: BattleStageMode = 'battle';
   private startTime = 0;
   private lastSpriteStep = -1;
   private motes: AmbientMote[] = [];
+  private weatherParticles: WeatherParticle[] = [];
   private fxParticles: FxParticle[] = [];
 
   private readonly W = 400;
@@ -83,13 +98,22 @@ export class BattleSceneryRenderer {
     this.fxCanvas.height = 180;
   }
 
-  public start(mode: BattleStageMode, sky?: BattleSkyTheme) {
+  public start(
+    mode: BattleStageMode,
+    sky?: BattleSkyTheme,
+    arenaTheme?: BattleArenaTheme,
+    weather?: BattleWeatherId
+  ) {
     this.mode = mode;
     this.sky = sky ?? detectBattleSkyTheme();
+    if (arenaTheme) this.arenaTheme = arenaTheme;
+    else if (mode === 'battle') this.arenaTheme = 'meadow';
+    this.weather = weather ?? 'clear';
     this.startTime = performance.now();
     this.lastSpriteStep = -1;
     this.fxParticles = [];
     this.seedAmbientMotes();
+    this.seedWeatherParticles();
     this.renderBattlePads();
 
     if (!this.active) {
@@ -106,6 +130,25 @@ export class BattleSceneryRenderer {
 
   public getSky(): BattleSkyTheme {
     return this.sky;
+  }
+
+  public setArenaTheme(theme: BattleArenaTheme) {
+    this.arenaTheme = theme;
+    this.seedAmbientMotes();
+    this.renderBattlePads();
+  }
+
+  public getArenaTheme(): BattleArenaTheme {
+    return this.arenaTheme;
+  }
+
+  public setWeather(weather: BattleWeatherId) {
+    this.weather = weather;
+    this.seedWeatherParticles();
+  }
+
+  public getWeather(): BattleWeatherId {
+    return this.weather;
   }
 
   public stop() {
@@ -254,10 +297,22 @@ export class BattleSceneryRenderer {
     const count = this.mode === 'talk' ? 22 : 20;
     for (let i = 0; i < count; i++) {
       const color =
-        this.mode === 'talk'
+        this.mode === 'talk' || this.arenaTheme === 'volcanic'
           ? i % 2 === 0
             ? '#fb923c'
             : '#fde047'
+          : this.arenaTheme === 'cosmic'
+          ? i % 2 === 0
+            ? '#c084fc'
+            : '#7dd3fc'
+          : this.arenaTheme === 'water'
+          ? i % 2 === 0
+            ? '#bae6fd'
+            : '#ffffff'
+          : this.arenaTheme === 'colosseum'
+          ? i % 2 === 0
+            ? '#fef08a'
+            : '#93c5fd'
           : this.sky === 'night'
           ? i % 3 === 0
             ? '#bef264'
@@ -271,12 +326,59 @@ export class BattleSceneryRenderer {
       this.motes.push({
         x: Math.random() * this.W,
         y: 95 + Math.random() * (this.H - 100),
-        vx: this.mode === 'talk' ? (Math.random() - 0.5) * 0.25 : 0.18 + Math.random() * 0.28,
-        vy: this.mode === 'talk' ? -0.35 - Math.random() * 0.35 : -0.08 - Math.random() * 0.15,
+        vx:
+          this.mode === 'talk' || this.arenaTheme === 'volcanic'
+            ? (Math.random() - 0.5) * 0.25
+            : 0.16 + Math.random() * 0.24,
+        vy:
+          this.mode === 'talk' || this.arenaTheme === 'volcanic'
+            ? -0.32 - Math.random() * 0.35
+            : -0.07 - Math.random() * 0.14,
         size: Math.random() < 0.35 ? 2 : 1,
         phase: Math.random() * Math.PI * 2,
         color,
       });
+    }
+  }
+
+  private seedWeatherParticles() {
+    this.weatherParticles = [];
+    if (this.weather === 'rain') {
+      for (let i = 0; i < 42; i++) {
+        this.weatherParticles.push({
+          x: Math.random() * this.W,
+          y: Math.random() * this.H,
+          vx: -1.4,
+          vy: 5.2 + Math.random() * 1.6,
+          len: 6 + (i % 3),
+          size: 1,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+    } else if (this.weather === 'sandstorm') {
+      for (let i = 0; i < 38; i++) {
+        this.weatherParticles.push({
+          x: Math.random() * this.W,
+          y: Math.random() * this.H,
+          vx: 3.4 + Math.random() * 1.6,
+          vy: 0.4 + Math.random() * 0.4,
+          len: 3 + (i % 4),
+          size: i % 3 === 0 ? 2 : 1,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+    } else if (this.weather === 'starlight') {
+      for (let i = 0; i < 24; i++) {
+        this.weatherParticles.push({
+          x: Math.random() * this.W,
+          y: 12 + Math.random() * (this.H - 24),
+          vx: (Math.random() - 0.5) * 0.2,
+          vy: -0.15 - Math.random() * 0.2,
+          len: 1,
+          size: i % 3 === 0 ? 2 : 1,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
     }
   }
 
@@ -307,9 +409,20 @@ export class BattleSceneryRenderer {
 
     if (this.mode === 'talk') {
       this.drawPlazaBackdrop(ctx, w, h, t);
+    } else if (this.arenaTheme === 'colosseum') {
+      this.drawColosseumBackdrop(ctx, w, h, t);
+    } else if (this.arenaTheme === 'water') {
+      this.drawWaterBackdrop(ctx, w, h, t);
+    } else if (this.arenaTheme === 'volcanic') {
+      this.drawVolcanicBackdrop(ctx, w, h, t);
+    } else if (this.arenaTheme === 'cosmic') {
+      this.drawCosmicBackdrop(ctx, w, h, t);
     } else {
       this.drawWildMeadowBackdrop(ctx, w, h, t);
     }
+
+    // Weather Overlay VFX
+    this.renderWeatherOverlay(ctx, w, h, t);
 
     // Ambient floating pollen / fireflies / flame embers
     for (const m of this.motes) {
@@ -325,6 +438,68 @@ export class BattleSceneryRenderer {
       ctx.fillRect(Math.round(m.x), Math.round(m.y), m.size, m.size);
     }
     ctx.globalAlpha = 1;
+  }
+
+  private renderWeatherOverlay(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+    if (this.weather === 'clear') return;
+
+    if (this.weather === 'rain') {
+      ctx.fillStyle = 'rgba(15, 34, 68, 0.18)';
+      ctx.fillRect(0, 0, w, h);
+      for (const p of this.weatherParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y > h) {
+          p.y = -8;
+          p.x = Math.random() * (w + 30);
+        }
+        if (p.x < -8) p.x = w + 4;
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.78)';
+        for (let k = 0; k < p.len; k++) {
+          ctx.fillRect(Math.round(p.x - k * 0.25), Math.round(p.y + k), 1, 1);
+        }
+      }
+    } else if (this.weather === 'sun') {
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.12)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      ctx.globalAlpha = 0.14 + Math.sin(t * 2) * 0.03;
+      ctx.fillStyle = '#fef08a';
+      for (let r = 0; r < 4; r++) {
+        const bx = 260 - r * 68;
+        ctx.beginPath();
+        ctx.moveTo(330, 10);
+        ctx.lineTo(bx - 28, h);
+        ctx.lineTo(bx + 18, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (this.weather === 'sandstorm') {
+      ctx.fillStyle = 'rgba(180, 120, 40, 0.14)';
+      ctx.fillRect(0, 0, w, h);
+      for (const p of this.weatherParticles) {
+        p.x += p.vx;
+        p.y += p.vy + Math.sin(t * 6 + p.phase) * 0.25;
+        if (p.x > w + 6) p.x = -6;
+        if (p.y > h) p.y = 0;
+        ctx.fillStyle = p.size > 1 ? 'rgba(245, 194, 107, 0.65)' : 'rgba(254, 243, 199, 0.55)';
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.len, p.size);
+      }
+    } else if (this.weather === 'starlight') {
+      for (const p of this.weatherParticles) {
+        p.y += p.vy;
+        if (p.y < 10) p.y = h - 10;
+        const glow = 0.4 + 0.6 * Math.abs(Math.sin(t * 2.8 + p.phase));
+        ctx.globalAlpha = glow;
+        ctx.fillStyle = p.size > 1 ? '#e9d5ff' : '#bae6fd';
+        const rx = Math.round(p.x);
+        const ry = Math.round(p.y);
+        ctx.fillRect(rx - 1, ry, 3, 1);
+        ctx.fillRect(rx, ry - 1, 1, 3);
+      }
+      ctx.globalAlpha = 1;
+    }
   }
 
   private drawWildMeadowBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
@@ -471,30 +646,54 @@ export class BattleSceneryRenderer {
         : 'rgba(230, 249, 226, 0.42)';
     ctx.fillRect(0, horizonY - 14, w, 14);
 
-    // 5. HGSS Spherical Forest Canopy Treeline
-    const treeDark = this.sky === 'night' ? '#142d2c' : this.sky === 'sunset' ? '#2c3e2e' : '#245836';
-    const treeMid = this.sky === 'night' ? '#1e443d' : this.sky === 'sunset' ? '#496338' : '#3b8244';
-    const treeHi = this.sky === 'night' ? '#2d6153' : this.sky === 'sunset' ? '#8ca047' : '#6cc04a';
+    // 5. Authentic Gen 4/5 Layered Pixel Pine & Oak Treeline (replaces plain circles)
+    const treeDark = this.sky === 'night' ? '#132827' : this.sky === 'sunset' ? '#2c3a2d' : '#1f4d32';
+    const treeMid = this.sky === 'night' ? '#1b3d37' : this.sky === 'sunset' ? '#465e36' : '#31763d';
+    const treeHi = this.sky === 'night' ? '#2a5a4d' : this.sky === 'sunset' ? '#7d9242' : '#56ad49';
+    const trunkCol = this.sky === 'night' ? '#2d241e' : '#5e4028';
 
-    for (let i = -1; i <= 18; i++) {
-      const tx = i * 24 + ((i % 2) * 5);
-      const r = 13 + ((i * 7) % 5);
-      const ty = horizonY - 4 - ((i * 3) % 6);
-      ctx.fillStyle = treeDark;
-      ctx.beginPath();
-      ctx.arc(tx, ty + 3, r, 0, Math.PI * 2);
-      ctx.fill();
+    for (let tx = -6; tx < w + 16; tx += 18) {
+      const idx = Math.floor((tx + 6) / 18);
+      const isPine = idx % 3 === 0;
+      const baseH = 14 + ((idx * 5) % 8);
+      const baseY = horizonY - 2;
+      ctx.fillStyle = trunkCol;
+      ctx.fillRect(tx + 7, baseY - 5, 4, 6);
 
-      ctx.fillStyle = treeMid;
-      ctx.beginPath();
-      ctx.arc(tx, ty, r - 1, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = treeHi;
-      ctx.beginPath();
-      ctx.arc(tx - 2, ty - 3, Math.max(4, r - 5), 0, Math.PI * 2);
-      ctx.fill();
+      if (isPine) {
+        // Stepped pixel spruce tiers
+        for (let tier = 0; tier < 3; tier++) {
+          const halfW = 8 - tier * 2;
+          const ty = baseY - 5 - tier * 6;
+          ctx.fillStyle = treeDark;
+          ctx.fillRect(tx + 9 - halfW, ty - 5, halfW * 2, 6);
+          ctx.fillStyle = treeMid;
+          ctx.fillRect(tx + 9 - halfW + 1, ty - 5, Math.max(2, halfW * 2 - 2), 4);
+          ctx.fillStyle = treeHi;
+          ctx.fillRect(tx + 9 - Math.max(1, halfW - 2), ty - 5, Math.max(2, halfW), 2);
+        }
+      } else {
+        // Pixel leaf crown clusters (Gen 4 Route tiles)
+        ctx.fillStyle = treeDark;
+        ctx.fillRect(tx + 1, baseY - baseH, 16, baseH - 2);
+        ctx.fillRect(tx + 3, baseY - baseH - 3, 12, 4);
+        ctx.fillStyle = treeMid;
+        ctx.fillRect(tx + 2, baseY - baseH, 14, baseH - 5);
+        ctx.fillRect(tx + 4, baseY - baseH - 2, 10, 4);
+        ctx.fillStyle = treeHi;
+        ctx.fillRect(tx + 4, baseY - baseH - 2, 8, 2);
+        ctx.fillRect(tx + 3, baseY - baseH + 1, 5, 3);
+      }
     }
+
+    // Horizontal pixel dither transition in lower sky
+    ctx.fillStyle = this.sky === 'night' ? '#36588a' : this.sky === 'sunset' ? '#fdba74' : '#ffffff';
+    for (let dx = 0; dx < w; dx += 4) {
+      ctx.globalAlpha = 0.14;
+      ctx.fillRect(dx, horizonY - 22, 2, 1);
+      ctx.fillRect(dx + 2, horizonY - 18, 2, 1);
+    }
+    ctx.globalAlpha = 1;
 
     // Wooden Split-Rail Route Fence along treeline edge
     const railCol = this.sky === 'night' ? '#3d332c' : '#8b5e3c';
@@ -638,6 +837,249 @@ export class BattleSceneryRenderer {
     }
   }
 
+  private drawColosseumBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+    const horizonY = 96;
+    // Deep stadium night/twilight dome
+    const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+    sky.addColorStop(0, '#0f172a');
+    sky.addColorStop(0.55, '#1e293b');
+    sky.addColorStop(1, '#334155');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizonY);
+
+    // Arena floodlight towers + glowing beams
+    const towers = [48, 138, 262, 352];
+    for (const tx of towers) {
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(tx - 4, 18, 8, horizonY - 18);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(tx - 10, 12, 20, 8);
+      ctx.fillStyle = '#fef9c3';
+      ctx.fillRect(tx - 7, 14, 5, 4);
+      ctx.fillRect(tx + 2, 14, 5, 4);
+      ctx.save();
+      ctx.globalAlpha = 0.08 + Math.sin(t * 2 + tx) * 0.015;
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath();
+      ctx.moveTo(tx - 6, 20);
+      ctx.lineTo(tx - 58, h);
+      ctx.lineTo(tx + 58, h);
+      ctx.lineTo(tx + 6, 20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Tiered spectator stands + League Banners
+    ctx.fillStyle = '#182234';
+    ctx.fillRect(0, 60, w, 36);
+    ctx.fillStyle = '#253349';
+    ctx.fillRect(0, 68, w, 2);
+    ctx.fillRect(0, 78, w, 2);
+    // Tiny animated pixel crowd glints
+    for (let cx = 6; cx < w; cx += 9) {
+      const bob = Math.round(Math.sin(t * 4 + cx) * 0.6);
+      ctx.fillStyle = cx % 18 === 0 ? '#ef4444' : cx % 27 === 0 ? '#facc15' : '#94a3b8';
+      ctx.fillRect(cx, 64 + bob, 3, 3);
+      ctx.fillRect(cx + 3, 74 - bob, 3, 3);
+    }
+
+    // Crimson & Gold Stadium Wall Banner
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(0, 84, w, 12);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(0, 86, w, 8);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(0, 84, w, 2);
+    ctx.fillRect(0, 94, w, 2);
+    for (let bx = 24; bx < w; bx += 48) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(bx, 88, 6, 4);
+    }
+
+    // Perspective Slate-Marble Stadium Court Floor
+    const floor = ctx.createLinearGradient(0, horizonY, 0, h);
+    floor.addColorStop(0, '#364152');
+    floor.addColorStop(0.5, '#475569');
+    floor.addColorStop(1, '#2b3648');
+    ctx.fillStyle = floor;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    // Perspective court lines
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.28)';
+    for (let r = 0; r < 6; r++) {
+      const ry = horizonY + 8 + r * 20;
+      ctx.fillRect(0, ry, w, 1);
+    }
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.34)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(w / 2, horizonY + 62, 72, 22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 72, horizonY + 62);
+    ctx.lineTo(w / 2 + 72, horizonY + 62);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(220, 38, 38, 0.32)';
+    ctx.beginPath();
+    ctx.arc(w / 2, horizonY + 62, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  private drawWaterBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+    const horizonY = 92;
+    const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+    if (this.sky === 'night') {
+      sky.addColorStop(0, '#091530');
+      sky.addColorStop(1, '#1e3a6d');
+    } else if (this.sky === 'sunset') {
+      sky.addColorStop(0, '#4c1d57');
+      sky.addColorStop(0.6, '#d97706');
+      sky.addColorStop(1, '#fde68a');
+    } else {
+      sky.addColorStop(0, '#1d75d8');
+      sky.addColorStop(0.65, '#60b8f7');
+      sky.addColorStop(1, '#cffafe');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizonY);
+
+    // Drifting clouds
+    const cTop = this.sky === 'night' ? '#334e80' : '#ffffff';
+    const cShade = this.sky === 'night' ? '#203356' : '#bae6fd';
+    this.drawPixelCloud(ctx, Math.round(((40 + t * 2.5) % (w + 60)) - 30), 26, 0.95, cTop, cShade);
+    this.drawPixelCloud(ctx, Math.round(((220 + t * 1.9) % (w + 60)) - 30), 38, 0.8, cTop, cShade);
+
+    // Distant Island & Lighthouse silhouette
+    ctx.fillStyle = this.sky === 'night' ? '#11293c' : '#2e5d6b';
+    ctx.beginPath();
+    ctx.ellipse(90, horizonY, 54, 14, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(102, horizonY - 24, 6, 18);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(102, horizonY - 20, 6, 4);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(103, horizonY - 27, 4, 3);
+
+    // Pixel Ocean Stripes
+    const bands =
+      this.sky === 'night'
+        ? ['#0f2d52', '#133763', '#164173', '#103159', '#194a82']
+        : ['#1e6fc4', '#2784d8', '#3399e6', '#257dcf', '#42abef'];
+    let cy = horizonY;
+    for (let i = 0; i < bands.length; i++) {
+      const bh = i === bands.length - 1 ? h - cy : 26;
+      ctx.fillStyle = bands[i];
+      ctx.fillRect(0, cy, w, bh);
+      cy += bh;
+    }
+
+    // Animated pixel wave specular glints
+    ctx.fillStyle = this.sky === 'night' ? '#7dd3fc' : '#e0f2fe';
+    for (let i = 0; i < 28; i++) {
+      const shift = Math.round(Math.sin(t * 2.4 + i) * 5);
+      const wx = ((i * 47 + 15) % (w - 20)) + shift;
+      const wy = horizonY + 8 + ((i * 23) % (h - horizonY - 14));
+      ctx.fillRect(wx, wy, 10 + (i % 3) * 4, 2);
+    }
+  }
+
+  private drawVolcanicBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+    const horizonY = 98;
+    const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+    sky.addColorStop(0, '#1f0b14');
+    sky.addColorStop(0.5, '#6b1818');
+    sky.addColorStop(0.88, '#c2410c');
+    sky.addColorStop(1, '#fb923c');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizonY);
+
+    // Volcanic Caldera Silhouettes
+    ctx.fillStyle = '#2b1218';
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(54, 46);
+    ctx.lineTo(106, 46);
+    ctx.lineTo(174, 84);
+    ctx.lineTo(256, 42);
+    ctx.lineTo(312, 42);
+    ctx.lineTo(w, 78);
+    ctx.lineTo(w, horizonY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing crater rim
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(58, 46, 44, 3);
+    ctx.fillRect(260, 42, 48, 3);
+
+    // Basalt Floor + Magma Cracks
+    ctx.fillStyle = '#29171c';
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+    ctx.fillStyle = '#3b2126';
+    ctx.fillRect(0, horizonY + 14, w, 24);
+    ctx.fillRect(0, horizonY + 58, w, 28);
+
+    const pulse = 0.55 + 0.35 * Math.sin(t * 3.2);
+    ctx.fillStyle = `rgba(249, 115, 22, ${pulse})`;
+    for (let cx = 22; cx < w; cx += 64) {
+      ctx.fillRect(cx, horizonY + 26, 26, 2);
+      ctx.fillRect(cx + 12, horizonY + 28, 14, 2);
+      ctx.fillRect(cx + 18, horizonY + 72, 22, 2);
+    }
+  }
+
+  private drawCosmicBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+    const horizonY = 102;
+    const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+    sky.addColorStop(0, '#07081a');
+    sky.addColorStop(0.55, '#1d1645');
+    sky.addColorStop(1, '#312e81');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizonY);
+
+    // Nebula glow + twinkling stars
+    ctx.fillStyle = 'rgba(168, 85, 247, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(200, 48, 140, 26, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    for (let i = 0; i < 48; i++) {
+      const sx = (i * 61 + 13) % w;
+      const sy = (i * 37 + 5) % (horizonY - 8);
+      ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.1 + i));
+      ctx.fillStyle = i % 4 === 0 ? '#e9d5ff' : i % 3 === 0 ? '#7dd3fc' : '#ffffff';
+      ctx.fillRect(sx, sy, i % 6 === 0 ? 2 : 1, i % 6 === 0 ? 2 : 1);
+    }
+    ctx.globalAlpha = 1;
+
+    // Hall of Origin Pillars / Anistar Sundial Arch
+    ctx.fillStyle = '#151238';
+    for (const px of [28, 72, 322, 366]) {
+      ctx.fillRect(px, 44, 12, horizonY - 44);
+      ctx.fillStyle = '#6366f1';
+      ctx.fillRect(px + 2, 48, 8, 2);
+      ctx.fillStyle = '#151238';
+    }
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(w / 2, horizonY - 8, 42, Math.PI, 0);
+    ctx.stroke();
+
+    // Astral Marble Floor
+    const floor = ctx.createLinearGradient(0, horizonY, 0, h);
+    floor.addColorStop(0, '#1e1b4b');
+    floor.addColorStop(1, '#111033');
+    ctx.fillStyle = floor;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+    ctx.strokeStyle = 'rgba(129, 140, 248, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(w / 2, h - 42, 118, 28, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   private drawPixelCloud(
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -686,12 +1128,51 @@ export class BattleSceneryRenderer {
 
     const isTalk = this.mode === 'talk';
     const isNight = this.sky === 'night';
+    const theme = isTalk ? 'talk' : this.arenaTheme;
 
-    const earthDark = isTalk ? '#4a2e1b' : isNight ? '#162421' : '#4a3728';
-    const earthMid = isTalk ? '#7c4d2b' : isNight ? '#263c35' : '#735338';
-    const rimCol = isTalk ? '#d97706' : isNight ? '#285948' : '#3d8b37';
-    const turfCol = isTalk ? '#f59e0b' : isNight ? '#37765e' : '#74c947';
-    const centerCol = isTalk ? '#fde68a' : isNight ? '#4a9375' : '#a3e668';
+    let earthDark = '#4a3728';
+    let earthMid = '#735338';
+    let rimCol = '#3d8b37';
+    let turfCol = '#74c947';
+    let centerCol = '#a3e668';
+
+    if (theme === 'talk') {
+      earthDark = '#4a2e1b';
+      earthMid = '#7c4d2b';
+      rimCol = '#d97706';
+      turfCol = '#f59e0b';
+      centerCol = '#fde68a';
+    } else if (theme === 'colosseum') {
+      earthDark = '#1e293b';
+      earthMid = '#334155';
+      rimCol = '#64748b';
+      turfCol = '#cbd5e1';
+      centerCol = '#f8fafc';
+    } else if (theme === 'water') {
+      earthDark = '#164e63';
+      earthMid = '#0e7490';
+      rimCol = '#22d3ee';
+      turfCol = '#38bdf8';
+      centerCol = '#e0f2fe';
+    } else if (theme === 'volcanic') {
+      earthDark = '#1c1014';
+      earthMid = '#451a1a';
+      rimCol = '#c2410c';
+      turfCol = '#573632';
+      centerCol = '#7c4a42';
+    } else if (theme === 'cosmic') {
+      earthDark = '#17153b';
+      earthMid = '#2e236c';
+      rimCol = '#6366f1';
+      turfCol = '#312e81';
+      centerCol = '#4f46e5';
+    } else if (isNight) {
+      earthDark = '#162421';
+      earthMid = '#263c35';
+      rimCol = '#285948';
+      turfCol = '#37765e';
+      centerCol = '#4a9375';
+    }
 
     // 1. Ambient Ground Shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
@@ -733,12 +1214,19 @@ export class BattleSceneryRenderer {
     ctx.ellipse(cx, cy - 1.5, rx * 0.62, ry * 0.54, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Crisp Poké-Arena ring line or meadow grass tufts
-    if (isTalk) {
-      ctx.strokeStyle = '#fffbeb';
+    // Crisp Poké-Arena / Cosmic ring line or meadow grass tufts
+    if (theme === 'talk' || theme === 'colosseum' || theme === 'cosmic' || theme === 'volcanic') {
+      ctx.strokeStyle =
+        theme === 'colosseum'
+          ? '#dc2626'
+          : theme === 'cosmic'
+          ? '#38bdf8'
+          : theme === 'volcanic'
+          ? '#f97316'
+          : '#fffbeb';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.ellipse(cx, cy - 1, rx * 0.7, ry * 0.62, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy - 1, rx * 0.72, ry * 0.64, 0, 0, Math.PI * 2);
       ctx.stroke();
     } else {
       const tuftOffsets = [-0.82, -0.58, 0.56, 0.8];

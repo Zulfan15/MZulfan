@@ -136,6 +136,7 @@ export const ARENA_PROPS: ArenaProp[] = [
 ];
 
 export type ArenaEffectKind = 'clash' | 'victory' | 'heal' | 'bp' | 'boss' | 'rune';
+export type ArenaTerrainId = 'standard' | 'sun' | 'rain' | 'psychic';
 
 interface ArenaWaveEffect {
   x: number;
@@ -159,11 +160,17 @@ interface ArenaSpark {
   size: number;
 }
 
-interface ArenaVisualState {
+export interface ArenaVisualState {
   hasTacticalBadge: boolean;
   inBattle: boolean;
   bestStreak: number;
   activeMode: 'league' | 'tower' | 'boss';
+  terrain: ArenaTerrainId;
+  overdrivePct: number;
+  hasSymbolClaim: boolean;
+  foeEnraged: boolean;
+  playerSpeciesId: string;
+  foeSpeciesId: string;
 }
 
 const activeArenaWaves: ArenaWaveEffect[] = [];
@@ -174,6 +181,12 @@ let arenaVisualState: ArenaVisualState = {
   inBattle: false,
   bestStreak: 0,
   activeMode: 'league',
+  terrain: 'standard',
+  overdrivePct: 0,
+  hasSymbolClaim: false,
+  foeEnraged: false,
+  playerSpeciesId: '',
+  foeSpeciesId: '',
 };
 
 export function setHighlightedArenaStation(propId: string | null) {
@@ -853,7 +866,38 @@ export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: numbe
     }
   });
 
-  // 1b. Live Battle Pit Combat Ring Pulse (when a Colosseum match is underway!)
+  // 1a. Active Battlefield Terrain Atmosphere over the Gladiator Pit (x: 4..11, y: 4..10)
+  if (arenaVisualState.terrain === 'sun') {
+    const sunAlpha = 0.08 + Math.sin(tick * 0.07) * 0.035;
+    ctx.fillStyle = `rgba(251, 146, 60, ${sunAlpha.toFixed(3)})`;
+    ctx.fillRect(4 * TILE_SIZE, 4 * TILE_SIZE, 7 * TILE_SIZE, 6 * TILE_SIZE);
+    for (let e = 0; e < 6; e++) {
+      const ex = 4.5 * TILE_SIZE + ((e * 23 + Math.sin(tick * 0.08 + e) * 6) % (6 * TILE_SIZE));
+      const ey = 10 * TILE_SIZE - ((tick * 0.8 + e * 19) % (5.5 * TILE_SIZE));
+      ctx.fillStyle = e % 2 === 0 ? '#fde047' : '#f97316';
+      ctx.fillRect(Math.round(ex), Math.round(ey), 1.5, 2);
+    }
+  } else if (arenaVisualState.terrain === 'rain') {
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+    ctx.fillRect(4 * TILE_SIZE, 4 * TILE_SIZE, 7 * TILE_SIZE, 6 * TILE_SIZE);
+    ctx.fillStyle = 'rgba(125, 211, 252, 0.65)';
+    for (let r = 0; r < 14; r++) {
+      const rx = 4 * TILE_SIZE + ((r * 19 + tick * 0.7) % (7 * TILE_SIZE));
+      const ry = 4 * TILE_SIZE + ((r * 23 + tick * 2.4) % (6 * TILE_SIZE));
+      ctx.fillRect(Math.round(rx), Math.round(ry), 1, 4);
+    }
+  } else if (arenaVisualState.terrain === 'psychic') {
+    const pAlpha = 0.09 + Math.sin(tick * 0.08) * 0.04;
+    ctx.fillStyle = `rgba(168, 85, 247, ${pAlpha.toFixed(3)})`;
+    ctx.fillRect(4 * TILE_SIZE, 4 * TILE_SIZE, 7 * TILE_SIZE, 6 * TILE_SIZE);
+    ctx.strokeStyle = `rgba(192, 132, 252, ${(0.45 + Math.sin(tick * 0.1) * 0.2).toFixed(2)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(7.5 * TILE_SIZE, 7 * TILE_SIZE, 28 + Math.sin(tick * 0.09) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 1b. Live Battle Pit Combat Ring & Combatant Sprites (when a Colosseum match is underway!)
   if (arenaVisualState.inBattle) {
     const cx = 7.5 * TILE_SIZE;
     const cy = 7 * TILE_SIZE;
@@ -878,6 +922,57 @@ export function renderArenaAnimations(ctx: CanvasRenderingContext2D, tick: numbe
       ctx.fillStyle = i % 2 === 0 ? '#fde047' : ringColor;
       ctx.fillRect(Math.round(cx + Math.cos(a) * 26), Math.round(cy + Math.sin(a) * 18), 2, 2);
     }
+
+    // North Red Slab Combatant (Foe / Boss)
+    const foeSlabX = 7.5 * TILE_SIZE;
+    const foeSlabY = 4 * TILE_SIZE + 13;
+    if (arenaVisualState.foeEnraged) {
+      ctx.strokeStyle = `rgba(239, 68, 68, ${(0.55 + Math.sin(tick * 0.25) * 0.35).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(foeSlabX, foeSlabY - 4, 15, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const foeDrawn = arenaVisualState.foeSpeciesId
+      ? pmdAnimator?.draw(ctx, arenaVisualState.foeSpeciesId, 'idle', 'down', foeSlabX, foeSlabY, tick, 0.85)
+      : false;
+    if (!foeDrawn) {
+      ctx.fillStyle = arenaVisualState.activeMode === 'boss' ? '#a855f7' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(foeSlabX, foeSlabY - 4, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // South Blue Slab Combatant (Player Lead)
+    const playerSlabX = 7.5 * TILE_SIZE;
+    const playerSlabY = 9 * TILE_SIZE + 9;
+    if (arenaVisualState.overdrivePct >= 100) {
+      ctx.strokeStyle = `rgba(250, 204, 21, ${(0.65 + Math.sin(tick * 0.28) * 0.3).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(playerSlabX, playerSlabY - 4, 15, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const playerDrawn = arenaVisualState.playerSpeciesId
+      ? pmdAnimator?.draw(ctx, arenaVisualState.playerSpeciesId, 'idle', 'up', playerSlabX, playerSlabY, tick, 0.85)
+      : false;
+    if (!playerDrawn) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(playerSlabX, playerSlabY - 4, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Bobbing 'SYMBOL!' indicator over Victors Pedestal when Frontier Symbols are claimable
+  if (arenaVisualState.hasSymbolClaim) {
+    const vx = 2 * TILE_SIZE;
+    const vy = Math.floor(7 * TILE_SIZE + 10 + Math.sin(tick * 0.18) * 1.5);
+    ctx.fillStyle = '#3b2412';
+    ctx.fillRect(vx - 15, vy, 30, 8);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(vx - 14, vy + 1, 28, 6);
+    drawPixelText(ctx, 'SYMBOL!', vx, vy + 2, '#fef9c3', 1, 'center');
   }
 
   // 1c. Active Station Spotlight Bracket (synced with 4-Tab Colosseum UI)

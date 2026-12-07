@@ -3,12 +3,14 @@ import { profile, featured, topSkills, places } from '../lib/profile';
 import type { TownData } from '../engine/types';
 import PokeSnapAndTourOverlay from './canvas/PokeSnapAndTourOverlay.astro';
 import TownEditorOverlay from './canvas/TownEditorOverlay.astro';
+import { getCleanPlaceLabel } from '../engine/ui/xMenuHelpers';
 
 interface Props {
   currentPlace?: string;
 }
 
 const { currentPlace = 'town' } = Astro.props;
+const cleanPlaceLabel = getCleanPlaceLabel(currentPlace);
 
 const isWorldScenePlace = ['town', 'digimon', 'kingdom', 'harbour', 'sky-castle', 'dark-castle'].includes(currentPlace);
 const townData: TownData = {
@@ -398,272 +400,396 @@ const dataPlaceRooms = {
   <!-- Top Studio HUD Bar -->
   <header class="town-hud-bar" aria-label="Town controls and status">
     <div class="town-hud-right-actions flex items-center gap-1.5 sm:gap-2">
+      <!-- Pokémon Gen 4/5 Night Mode Status Pill (Moon Phase · HM05 Flash Lantern · Wishing Star) -->
+      <div id="town-night-hud-pill" class="town-night-pill" hidden aria-label="Night mode controls">
+        <button
+          type="button"
+          id="btn-night-moon"
+          class="town-night-pill__btn"
+          title="Cycle Moon Phase (Changes moonlight, water shimmer, meteor rate &amp; Shiny odds)"
+        >
+          ☾ FULL MOON
+        </button>
+        <button
+          type="button"
+          id="btn-night-lantern"
+          class="town-night-pill__btn is-on"
+          title="Toggle HM05 Flash Lantern (Press F)"
+        >
+          FLASH ON
+        </button>
+        <button
+          type="button"
+          id="btn-night-wish"
+          class="town-night-pill__btn town-night-pill__btn--wish"
+          hidden
+          title="A shooting star passed! Click to claim a Starlight Blessing!"
+        >
+          ★ WISH!
+        </button>
+      </div>
+
       <!-- Burger Menu Button & Dropdown -->
       <div class="town-hud-burger-wrap">
       <button
         type="button"
         class="town-hud-btn town-hud-burger-btn"
         id="btn-town-burger"
-        aria-label="Open Navigation Menu"
+        aria-label="Open Pokémon X-Menu"
         aria-expanded="false"
         aria-controls="town-burger-dropdown"
-        title="Town Navigation Menu"
+        title="Pokémon X-Menu"
       >
-        <span class="town-hud-burger-bars" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
-        </span>
-        <span class="town-hud-btn__label">Menu</span>
+        <span class="xmenu-btn__cap" aria-hidden="true">X</span>
+        <span class="town-hud-btn__label">MENU</span>
       </button>
 
       <div
         id="town-burger-dropdown"
-        class="town-burger-dropdown hidden"
+        class="town-burger-dropdown xmenu hidden"
         style="display: none;"
-        role="menu"
-        aria-label="Town Options Menu"
+        role="dialog"
+        aria-label="Pokémon DS X-Menu"
       >
-        <div class="town-burger-dropdown__header">
-          <div class="town-burger-dropdown__title-wrap">
-            <span class="town-hud-pulse" aria-hidden="true"></span>
-            <span class="town-burger-dropdown__title">
-              {currentPlace === 'about'
-                ? '🏠 Home & Studio'
-                : currentPlace === 'dev'
-                ? '🥋 Cascade Dojo'
-                : currentPlace === 'lab'
-                ? "🔬 Professor's Lab"
-                : currentPlace === 'arcade'
-                ? '🕹️ Game Corner'
-                : currentPlace === 'reception'
-                ? '🏥 Poké Center'
-                : currentPlace === 'mart'
-                ? '🏪 Poké Mart'
-                : currentPlace === 'tower'
-                ? '🗼 Silph Spire'
-                : currentPlace === 'cafe'
-                ? '☕ Pokémon Café'
-                : currentPlace === 'arena'
-                ? '⚔️ Battle Colosseum'
-                : currentPlace === 'garden'
-                ? '🌸 Berry Garden'
-                : currentPlace === 'contest'
-                ? '🎪 Contest Hall'
-                : currentPlace === 'neighbour'
-                ? '🥚 Pokémon Day Care'
-                : currentPlace === 'digimon'
-                ? '👾 Digi-Sanctuary'
-                : currentPlace === 'kingdom' || currentPlace.startsWith('kingdom-')
-                ? '🏰 Royal Kingdom'
-                : currentPlace === 'harbour' || currentPlace.startsWith('harbour-')
-                ? '⚓ Harbour Town'
-                : currentPlace === 'sky-castle' || currentPlace.startsWith('sky-')
-                ? '☁️ Sky Castle'
-                : currentPlace === 'dark-castle' || currentPlace.startsWith('dark-')
-                ? '🌑 Dark Castle'
-                : '📍 Town Square'}
-            </span>
-          </div>
-          <button type="button" id="btn-burger-close" class="town-burger-dropdown__close" title="Close Menu">✕</button>
+        <div class="xmenu__header">
+          <canvas class="xmenu__crest" width="24" height="24" data-menu-icon="pokeball" aria-hidden="true"></canvas>
+          <span id="xmenu-place-title" class="xmenu__title">{cleanPlaceLabel}</span>
+          <button type="button" id="btn-burger-close" class="xmenu__close" title="Close Menu (Esc)" aria-label="Close Menu">✕</button>
         </div>
 
-        <div class="town-burger-dropdown__list">
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-search" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">🔍</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Pokénav Search</span>
-              <span class="town-burger-dropdown__item-sub">Find skills, projects &amp; quick actions</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">Ctrl+K</kbd>
-          </button>
+        <div class="xmenu__telemetry" aria-label="Trainer Summary">
+          <span id="xmenu-stat-trainer" class="xmenu__tele-trainer">TRAINER</span>
+          <span id="xmenu-stat-money" class="xmenu__tele-chip">₽650</span>
+          <span id="xmenu-stat-badges" class="xmenu__tele-chip">BDG 0/8</span>
+          <span id="xmenu-stat-dex" class="xmenu__tele-chip">DEX 0/12</span>
+          <span id="xmenu-stat-sky" class="xmenu__sky-chip">DAY</span>
+        </div>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-jobfit" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">🎯</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">AI Job-Fit Analyzer</span>
-              <span class="town-burger-dropdown__item-sub">Check role / JD fit (Recruiter Mode)</span>
-            </div>
-          </button>
+        <div class="xmenu__tabs" role="tablist" aria-label="X-Menu Categories">
+          <button type="button" role="tab" class="xmenu__tab is-active" data-xmenu-tab="play" aria-selected="true">MENU</button>
+          <button type="button" role="tab" class="xmenu__tab" data-xmenu-tab="gear" aria-selected="false">GEAR</button>
+          <button type="button" role="tab" class="xmenu__tab" data-xmenu-tab="sys" aria-selected="false">SYS</button>
+        </div>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-tour" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">🎬</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Guided Auto-Tour (60s)</span>
-              <span class="town-burger-dropdown__item-sub">Auto-tour 5 key town landmarks</span>
-            </div>
-          </button>
+        <!-- TAB 1: MENU (2-Column 8-Tile Core Pokémon & Portfolio Actions) -->
+        <div class="xmenu__pane" data-xmenu-pane="play" role="menu">
+          <div class="xmenu__grid">
+            <button type="button" class="xmenu__tile" id="burger-item-pokedex" role="menuitem" data-xmenu-desc="POKÉDEX · Browse caught species, habitats & Shiny entries">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--red"><canvas width="24" height="24" data-menu-icon="pokedex" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">POKÉDEX</span>
+                <span class="xmenu__tile-meta" id="xmenu-dex-meta">0/12</span>
+              </span>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-guestbook" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">📖</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Trainer Guestbook</span>
-              <span class="town-burger-dropdown__item-sub">Town message board &amp; visitor log</span>
-            </div>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-partner" role="menuitem" data-xmenu-desc="PARTNER · Choose walking Pokémon companion (35 species)">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--green"><canvas width="24" height="24" data-menu-icon="cmd_hub" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">PARTNER</span>
+                <span class="xmenu__tile-meta" id="burger-partner-sub">Pick partner</span>
+              </span>
+              <kbd class="xmenu__kbd">P</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-pokesnap" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">📸</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">PokéSnap Studio</span>
-              <span class="town-burger-dropdown__item-sub">Retro camera mode &amp; PNG export</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">O</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-battlebook" role="menuitem" data-xmenu-desc="TYPE BOOK · 18-Type chart, 4× counter finder & battle quiz">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--purple"><canvas width="24" height="24" data-menu-icon="arena_crest" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">TYPE BOOK</span>
+                <span class="xmenu__tile-meta">18-Type</span>
+              </span>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-bike" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">🚲</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Mach Bike</span>
-              <span class="town-burger-dropdown__item-sub">2.2× speed &amp; bike bell</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">B</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-worldmap" role="menuitem" data-xmenu-desc="TOWN MAP · Interactive world map & instant landmark Fly">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--blue"><canvas width="24" height="24" data-menu-icon="town_map" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">TOWN MAP</span>
+                <span class="xmenu__tile-meta">Fast Fly</span>
+              </span>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-minimap" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">🧭</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Town Radar</span>
-              <span class="town-burger-dropdown__item-sub">Minimap &amp; click-to-teleport</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">M</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-passport" role="menuitem" data-xmenu-desc="TRAINER · Trainer Card, Gym Badges & town stamps">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--gold"><canvas width="24" height="24" data-menu-icon="badge_case" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">TRAINER</span>
+                <span class="xmenu__tile-meta">VIP Card</span>
+              </span>
+              <kbd class="xmenu__kbd">U</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-partner" role="menuitem">
-            <span class="town-burger-dropdown__item-icon" id="burger-partner-icon">🐾</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Poké-Partner Hub</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-partner-sub">Pick companion &amp; skill (35 Pokémon)</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">P</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-search" role="menuitem" data-xmenu-desc="POKÉNAV · Search skills, projects, routes & commands">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--teal"><canvas width="24" height="24" data-menu-icon="pokenav" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">POKÉNAV</span>
+                <span class="xmenu__tile-meta">Search</span>
+              </span>
+              <kbd class="xmenu__kbd">^K</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-passport" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">🎫</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Trainer Passport</span>
-              <span class="town-burger-dropdown__item-sub">Town stamp quest &amp; VIP Trainer Card</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">U</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-jobfit" role="menuitem" data-xmenu-desc="JOB-FIT · Evaluate job description & role fit (Recruiter Mode)">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--amber"><canvas width="24" height="24" data-menu-icon="relic_scope_lens" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">JOB-FIT</span>
+                <span class="xmenu__tile-meta">Recruiter</span>
+              </span>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-skill" role="menuitem">
-            <span class="town-burger-dropdown__item-icon" id="burger-skill-icon">⚡</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Companion Skill</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-skill-sub">Active Pokémon visual burst</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">X</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-save" role="menuitem" data-xmenu-desc="SAVE GAME · Save Trainer progress & view official Save Report">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--navy"><canvas width="24" height="24" data-menu-icon="menu_save" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">SAVE GAME</span>
+                <span class="xmenu__tile-meta">Report</span>
+              </span>
+            </button>
+          </div>
+        </div>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-pokeride" role="menuitem">
-            <span class="town-burger-dropdown__item-icon" id="burger-pokeride-icon">🏇</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Poké Ride</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-pokeride-sub">Ride partner Pokémon</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">R</kbd>
-          </button>
+        <!-- TAB 2: GEAR (Key Items, Field Tools & Camera) -->
+        <div class="xmenu__pane" data-xmenu-pane="gear" role="menu" hidden>
+          <div class="xmenu__grid">
+            <button type="button" class="xmenu__tile" id="burger-item-bike" role="menuitem" data-xmenu-desc="MACH BIKE · Toggle 2.2× sprint bike speed">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--green"><canvas width="24" height="24" data-menu-icon="mach_bike" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">MACH BIKE</span>
+                <span class="xmenu__tile-meta" id="xmenu-bike-meta">2.2× OFF</span>
+              </span>
+              <kbd class="xmenu__kbd">B</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-time" role="menuitem">
-            <span class="town-burger-dropdown__item-icon" id="burger-time-icon">☀️</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title" id="burger-time-title">Town Time</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-time-sub">Daylight (☀️)</span>
-            </div>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-pokeride" role="menuitem" data-xmenu-desc="POKÉ RIDE · Mount or dismount walking Pokémon">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--amber"><canvas width="24" height="24" data-menu-icon="cmd_ride" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">POKÉ RIDE</span>
+                <span class="xmenu__tile-meta" id="burger-pokeride-sub">Mount</span>
+              </span>
+              <kbd class="xmenu__kbd">R</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-weather" role="menuitem">
-            <span class="town-burger-dropdown__item-icon" id="burger-weather-icon">🌸</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title" id="burger-weather-title">Weather FX</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-weather-sub">Sakura (🌸)</span>
-            </div>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-skill" role="menuitem" data-xmenu-desc="SKILL · Unleash partner's overworld signature move">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--gold"><canvas width="24" height="24" data-menu-icon="cmd_skill" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">SKILL</span>
+                <span class="xmenu__tile-meta" id="burger-skill-sub">Burst</span>
+              </span>
+              <kbd class="xmenu__kbd">X</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-bgm" role="menuitem">
-            <span class="town-burger-dropdown__item-icon" id="burger-bgm-icon">🎵</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">8-Bit Background Music</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-bgm-sub">Nostalgic Lo-Fi</span>
-            </div>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-lantern" role="menuitem" data-xmenu-desc="HM FLASH · Toggle nocturnal explorer lantern">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--amber"><canvas width="24" height="24" data-menu-icon="menu_lantern" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">HM FLASH</span>
+                <span class="xmenu__tile-meta" id="burger-lantern-sub">ON</span>
+              </span>
+              <kbd class="xmenu__kbd">F</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-jukebox" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">🎹</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Chiptune Jukebox</span>
-              <span class="town-burger-dropdown__item-sub">6 Tracks + 16-Bar Visualizer</span>
-            </div>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-dowsing" role="menuitem" data-xmenu-desc="DOWSING · Scan nearest hidden Poké Ball treasure">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--teal"><canvas width="24" height="24" data-menu-icon="dowsing_radar" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">DOWSING</span>
+                <span class="xmenu__tile-meta">Scan</span>
+              </span>
+              <kbd class="xmenu__kbd">G</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-labels" role="menuitem">
-            <span class="town-burger-dropdown__item-icon" id="burger-labels-icon">🏷️</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Labels &amp; Badges</span>
-              <span class="town-burger-dropdown__item-sub">Show location names</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">L</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-rod" role="menuitem" data-xmenu-desc="GOOD ROD · Cast or reel fishing line beside water">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--blue"><canvas width="24" height="24" data-menu-icon="good_rod" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">GOOD ROD</span>
+                <span class="xmenu__tile-meta">Fish</span>
+              </span>
+              <kbd class="xmenu__kbd">F</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-recenter" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">🎯</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Recenter Camera</span>
-              <span class="town-burger-dropdown__item-sub">Snap camera to player</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">C</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-minimap" role="menuitem" data-xmenu-desc="RADAR MAP · Floating minimap & click-to-Fly">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--blue"><canvas width="24" height="24" data-menu-icon="town_map" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">RADAR MAP</span>
+                <span class="xmenu__tile-meta">Overlay</span>
+              </span>
+              <kbd class="xmenu__kbd">M</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-guide" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">ℹ️</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Room Guide</span>
-              <span class="town-burger-dropdown__item-sub">Area guide &amp; hints</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">I</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-pokesnap" role="menuitem" data-xmenu-desc="POKÉSNAP · Retro camera filters & PNG snapshot">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--purple"><canvas width="24" height="24" data-menu-icon="menu_camera" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">POKÉSNAP</span>
+                <span class="xmenu__tile-meta">Photo PNG</span>
+              </span>
+              <kbd class="xmenu__kbd">O</kbd>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-fullscreen" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">⛶</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Fullscreen</span>
-              <span class="town-burger-dropdown__item-sub">Toggle fullscreen canvas</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">Alt+F</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-tour" role="menuitem" data-xmenu-desc="AUTO-TOUR · Guided 60s showcase of 5 key town landmarks">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--red"><canvas width="24" height="24" data-menu-icon="menu_tour" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">AUTO-TOUR</span>
+                <span class="xmenu__tile-meta">60s Tour</span>
+              </span>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-toggle-hud" role="menuitem">
-            <span class="town-burger-dropdown__item-icon" id="burger-hud-icon">▲</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title" id="burger-hud-title">Minimize Top Bar</span>
-              <span class="town-burger-dropdown__item-sub" id="burger-hud-sub">Hide top HUD controls</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">H</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-guestbook" role="menuitem" data-xmenu-desc="GUESTBOOK · Sign town message board & visitor log">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--navy"><canvas width="24" height="24" data-menu-icon="lab_diploma" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">GUESTBOOK</span>
+                <span class="xmenu__tile-meta">Logbook</span>
+              </span>
+            </button>
+          </div>
+        </div>
 
-          <!-- Separator for Developer Tools in Burger Menu -->
-          <div class="px-3 py-1.5 text-[9px] font-mono text-emerald-400/80 uppercase tracking-wider border-t border-slate-700/60 mt-1">
-            Developer &amp; Editor Tools
+        <!-- TAB 3: SYS (Sky, Weather, Audio & Dev Tools) -->
+        <div class="xmenu__pane" data-xmenu-pane="sys" role="menu" hidden>
+          <div class="xmenu__env-card">
+            <div class="xmenu__env-row">
+              <span class="xmenu__env-cap">SKY</span>
+              <div class="xmenu__seg-group" id="xmenu-sky-seg">
+                <button type="button" class="xmenu__seg" data-xmenu-atmo="day">DAY</button>
+                <button type="button" class="xmenu__seg" data-xmenu-atmo="sunset">DUSK</button>
+                <button type="button" class="xmenu__seg" data-xmenu-atmo="night">NIGHT</button>
+                <button type="button" class="xmenu__seg xmenu__seg--moon" id="xmenu-moon-chip" hidden title="Cycle Moon Phase">FULL</button>
+              </div>
+            </div>
+            <div class="xmenu__env-row">
+              <span class="xmenu__env-cap">WEATHER</span>
+              <div class="xmenu__seg-group" id="xmenu-weather-seg">
+                <button type="button" class="xmenu__seg" data-xmenu-weather="petals">PETALS</button>
+                <button type="button" class="xmenu__seg" data-xmenu-weather="rain">RAIN</button>
+                <button type="button" class="xmenu__seg" data-xmenu-weather="stars">STARS</button>
+              </div>
+            </div>
           </div>
 
-          <button type="button" class="town-burger-dropdown__item" id="burger-item-xray" role="menuitem">
-            <span class="town-burger-dropdown__item-icon" id="burger-xray-icon">🔬</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">X-Ray Mode</span>
-              <span class="town-burger-dropdown__item-sub">Inspect colliders &amp; remove blockers</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">Shift+X</kbd>
-          </button>
+          <div class="xmenu__grid xmenu__grid--compact">
+            <button type="button" class="xmenu__tile" id="burger-item-bgm" role="menuitem" data-xmenu-desc="8-BIT BGM · Toggle nostalgic chiptune town music">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--purple"><canvas width="24" height="24" data-menu-icon="radio_card" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">8-BIT BGM</span>
+                <span class="xmenu__tile-meta" id="burger-bgm-sub">OFF</span>
+              </span>
+            </button>
 
-          <button type="button" class="town-burger-dropdown__item town-burger-dropdown__item--editor" id="burger-item-editor" role="menuitem">
-            <span class="town-burger-dropdown__item-icon">🛠️</span>
-            <div class="town-burger-dropdown__item-info">
-              <span class="town-burger-dropdown__item-title">Town Editor 6.0</span>
-              <span class="town-burger-dropdown__item-sub">Customize town layout</span>
-            </div>
-            <kbd class="town-burger-dropdown__kbd">E</kbd>
-          </button>
+            <button type="button" class="xmenu__tile" id="burger-item-sfx" role="menuitem" data-xmenu-desc="GAME SFX · Toggle 8-bit sound effects">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--blue"><canvas width="24" height="24" data-menu-icon="menu_sfx" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">GAME SFX</span>
+                <span class="xmenu__tile-meta" id="xmenu-sfx-sub">ON</span>
+              </span>
+            </button>
+
+            <button type="button" class="xmenu__tile" id="burger-item-jukebox" role="menuitem" data-xmenu-desc="JUKEBOX · 6 tracks & 16-bar chiptune visualizer">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--gold"><canvas width="24" height="24" data-menu-icon="vinyl_disc" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">JUKEBOX</span>
+                <span class="xmenu__tile-meta">6 Tracks</span>
+              </span>
+            </button>
+
+            <button type="button" class="xmenu__tile" id="burger-item-labels" role="menuitem" data-xmenu-desc="LABELS · Show or hide floating landmark tags">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--green"><canvas width="24" height="24" data-menu-icon="name_tag" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">LABELS</span>
+                <span class="xmenu__tile-meta" id="xmenu-labels-sub">Shown</span>
+              </span>
+              <kbd class="xmenu__kbd">L</kbd>
+            </button>
+
+            <button type="button" class="xmenu__tile" id="burger-item-recenter" role="menuitem" data-xmenu-desc="RECENTER · Snap camera directly back onto player">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--teal"><canvas width="24" height="24" data-menu-icon="dowsing_radar" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">RECENTER</span>
+                <span class="xmenu__tile-meta">Camera</span>
+              </span>
+              <kbd class="xmenu__kbd">C</kbd>
+            </button>
+
+            <button type="button" class="xmenu__tile" id="burger-item-guide" role="menuitem" data-xmenu-desc="GUIDE · Area room guide, NPCs & objectives">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--red"><canvas width="24" height="24" data-menu-icon="pokedex" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">GUIDE</span>
+                <span class="xmenu__tile-meta">Area Info</span>
+              </span>
+              <kbd class="xmenu__kbd">I</kbd>
+            </button>
+
+            <button type="button" class="xmenu__tile" id="burger-item-fullscreen" role="menuitem" data-xmenu-desc="FULLSCRN · Expand town viewport to fullscreen">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--navy"><canvas width="24" height="24" data-menu-icon="trainer_pc" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">FULLSCRN</span>
+                <span class="xmenu__tile-meta">Canvas</span>
+              </span>
+              <kbd class="xmenu__kbd">A+F</kbd>
+            </button>
+
+            <button type="button" class="xmenu__tile" id="burger-item-toggle-hud" role="menuitem" data-xmenu-desc="HIDE BAR · Minimize or restore top HUD controls">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--amber"><canvas width="24" height="24" data-menu-icon="poketch_watch" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name" id="burger-hud-title">HIDE BAR</span>
+                <span class="xmenu__tile-meta" id="burger-hud-sub">Top HUD</span>
+              </span>
+              <kbd class="xmenu__kbd">H</kbd>
+            </button>
+          </div>
+
+          <div class="xmenu__divider">DEV &amp; EDITOR TOOLS</div>
+
+          <div class="xmenu__grid xmenu__grid--compact">
+            <button type="button" class="xmenu__tile" id="burger-item-xray" role="menuitem" data-xmenu-desc="X-RAY · Inspect collision boxes & clear blockers">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--teal"><canvas width="24" height="24" data-menu-icon="relic_scope_lens" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">X-RAY</span>
+                <span class="xmenu__tile-meta">Colliders</span>
+              </span>
+              <kbd class="xmenu__kbd">⇧X</kbd>
+            </button>
+
+            <button type="button" class="xmenu__tile xmenu__tile--editor" id="burger-item-editor" role="menuitem" data-xmenu-desc="EDITOR 6.0 · Open live pixel town map & building editor">
+              <span class="xmenu__cursor" aria-hidden="true">▶</span>
+              <span class="xmenu__icon-box xmenu__icon-box--gold"><canvas width="24" height="24" data-menu-icon="menu_wrench" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">EDITOR 6.0</span>
+                <span class="xmenu__tile-meta">Builder</span>
+              </span>
+              <kbd class="xmenu__kbd">E</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Official Save Report View -->
+        <div id="xmenu-save-report" class="xmenu__save-card" hidden>
+          <div class="xmenu__save-head">SAVED THE GAME!</div>
+          <div id="xmenu-save-rows" class="xmenu__save-rows"></div>
+          <button type="button" id="xmenu-save-back" class="xmenu__save-back">RETURN TO MENU</button>
+        </div>
+
+        <div class="xmenu__footer">
+          <div id="xmenu-desc" class="xmenu__desc">POKÉDEX · Browse caught species, habitats &amp; Shiny entries</div>
+          <div class="xmenu__keys">↑↓←→ Move · 1-3 Tab · Enter OK · Esc Close</div>
         </div>
       </div>
     </div>
@@ -1156,6 +1282,14 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🍯</span>
           <span class="town-label__text">Berry Blender</span>
         </button>
+        <button type="button" class="town-label town-label--npc" data-id="botanist-nora" aria-label="Talk to Botanist Nora (Crossbreed Lab)">
+          <span class="town-label__icon" aria-hidden="true">🧬</span>
+          <span class="town-label__text">Nora</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="grower-hana" aria-label="Talk to Grower Hana (Guild & Upgrades)">
+          <span class="town-label__icon" aria-hidden="true">🌤️</span>
+          <span class="town-label__text">Hana</span>
+        </button>
       </>
     ) : currentPlace === 'contest' ? (
       <>
@@ -1191,35 +1325,27 @@ const dataPlaceRooms = {
     ) : currentPlace === 'neighbour' ? (
       <>
         <button type="button" class="town-label town-label--npc" data-id="neighbour-maya" aria-label="Talk to Rival Maya">
-          <span class="town-label__icon" aria-hidden="true">👋</span>
           <span class="town-label__text">Rival Maya</span>
         </button>
         <button type="button" class="town-label town-label--npc" data-id="eevee-companion" aria-label="Greet Eevee and boost Friendship">
-          <span class="town-label__icon" aria-hidden="true">🦊</span>
           <span class="town-label__text">Eevee</span>
         </button>
         <button type="button" class="town-label" data-id="guestbook-board" aria-label="Open Mystery Egg Incubator Board">
-          <span class="town-label__icon" aria-hidden="true">🥚</span>
           <span class="town-label__text">Egg Incubator</span>
         </button>
         <button type="button" class="town-label" data-id="coop-table" aria-label="Open Poké-Link Trade Machine">
-          <span class="town-label__icon" aria-hidden="true">✨</span>
           <span class="town-label__text">Link-Trade</span>
         </button>
         <button type="button" class="town-label town-label--coffee" data-id="fireplace-hearth" aria-label="Heal Party at Fireside Oolong Tea">
-          <span class="town-label__icon" aria-hidden="true">🍵</span>
           <span class="town-label__text">Fireside Tea</span>
         </button>
         <button type="button" class="town-label town-label--npc" data-id="daycare-gardevoir" aria-label="Greet Gardevoir Day Care Guardian">
-          <span class="town-label__icon" aria-hidden="true">🧚</span>
           <span class="town-label__text">Gardevoir</span>
         </button>
         <button type="button" class="town-label" data-id="retro-console" aria-label="Challenge Rival Maya on Sparring TV">
-          <span class="town-label__icon" aria-hidden="true">🎮</span>
           <span class="town-label__text">Sparring TV</span>
         </button>
         <button type="button" class="town-label" data-id="mentorship-shelf" aria-label="Open Name Rater and Friendship Books">
-          <span class="town-label__icon" aria-hidden="true">📚</span>
           <span class="town-label__text">Rater Shelf</span>
         </button>
       </>
@@ -1932,6 +2058,15 @@ const dataPlaceRooms = {
   import { getStoredActiveFollower } from '../game/storage';
   import { navigateWithMapTransition } from '../lib/mapTransition';
   import { initPokeSnapAndTourUi } from '../engine/ui/pokesnapAndTour';
+  import { getMoonPhaseProfile, type MoonPhaseId } from '../engine/core/nightLighting';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { consumeTownAutoWalk } from '../game/towerSystems';
+  import {
+    buildXMenuSaveReport,
+    computeXMenuGridNextIndex,
+    formatXMenuTelemetry,
+    type XMenuTabId,
+  } from '../engine/ui/xMenuHelpers';
 
   let engine: TownEngine | null = null;
 
@@ -2035,27 +2170,64 @@ const dataPlaceRooms = {
       });
     };
 
+    const sanitizeDialogueText = (raw: string): string =>
+      raw
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{2604}\u{2606}-\u{27BF}\u{FE0E}\u{FE0F}]/gu, '')
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/ *\n */g, '\n')
+        .trim();
+
+    const inferActionTag = (label: string, explicitTag?: string, href?: string): string | null => {
+      if (explicitTag) return explicitTag;
+      const l = label.toLowerCase();
+      if (l.includes('quest') || l.includes('bonus') || l.includes('prize')) return 'QUEST';
+      if (l.includes('spar') || l.includes('rematch') || l.includes('duel') || l.includes('battle')) return 'DUEL';
+      if (l.includes('trade')) return 'TRADE';
+      if (l.includes('heal') || l.includes('blessing') || l.includes('aid') || l.includes('snack')) return 'HEAL';
+      if (l.includes('matchup') || l.includes('book') || l.includes('scanner') || l.includes('immunities') || l.includes('mechanics')) return 'DEX';
+      if (l.includes('sky') || l.includes('sunset') || l.includes('weather') || l.includes('starfall')) return 'SKY';
+      if (l.includes('gift') || l.includes('pack') || l.includes('treat') || l.includes('water') || l.includes('supply') || l.includes('emergency')) return 'GIFT';
+      if (l.includes('visit') || l.includes('enter') || l.includes('sail') || l.includes('go to') || l.includes('open') || href) return 'GO';
+      return null;
+    };
+
     const showBubble = (
       title: string,
       text: string,
       action?:
-        | { label: string; href?: string; onClick?: () => void }
-        | { label: string; href?: string; onClick?: () => void }[]
+        | { label: string; tag?: string; href?: string; onClick?: () => void }
+        | { label: string; tag?: string; href?: string; onClick?: () => void }[]
     ) => {
       if (!bubble) return;
       if (bubbleTypeTimer !== null) {
         window.clearInterval(bubbleTypeTimer);
         bubbleTypeTimer = null;
       }
+      const cleanTitle = sanitizeDialogueText(title);
+      const cleanText = sanitizeDialogueText(text);
       bubble.innerHTML = '';
       bubbleActionButtons = [];
       bubbleSelectedIdx = 0;
-      bubbleFullText = text;
+      bubbleFullText = cleanText;
       bubbleTyping = true;
 
       const speakerTag = document.createElement('strong');
       speakerTag.className = 'town-bubble__speaker';
-      speakerTag.textContent = title;
+      const roleMatch = /^(.+?)\s*\(([^)]+)\)$/.exec(cleanTitle);
+      if (roleMatch) {
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'town-bubble__speaker-name';
+        nameSpan.textContent = roleMatch[1].trim();
+        const roleSpan = document.createElement('span');
+        roleSpan.className = 'town-bubble__speaker-role';
+        roleSpan.textContent = roleMatch[2].trim();
+        speakerTag.append(nameSpan, roleSpan);
+      } else {
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'town-bubble__speaker-name';
+        nameSpan.textContent = cleanTitle;
+        speakerTag.append(nameSpan);
+      }
       bubble.appendChild(speakerTag);
 
       const textWrap = document.createElement('div');
@@ -2075,29 +2247,66 @@ const dataPlaceRooms = {
       bubble.appendChild(textWrap);
 
       const actionsList = Array.isArray(action) ? action : action ? [action] : [];
+      bubble.dataset.hasActions = actionsList.length > 0 ? 'true' : 'false';
+
       if (actionsList.length > 0) {
         const actionWrap = document.createElement('div');
         actionWrap.className = 'town-bubble__actions';
+        actionWrap.dataset.count = String(actionsList.length);
+        actionWrap.setAttribute('role', 'listbox');
+        actionWrap.setAttribute('aria-label', 'Dialogue choices');
+        actionWrap.onclick = (ev) => ev.stopPropagation();
+
         for (let idx = 0; idx < actionsList.length; idx++) {
           const act = actionsList[idx];
+          const cleanLabel = sanitizeDialogueText(act.label);
+          const tag = inferActionTag(cleanLabel, act.tag, act.href);
+          const buildChoiceContent = (el: HTMLElement) => {
+            const cursor = document.createElement('span');
+            cursor.className = 'town-bubble__cursor';
+            cursor.setAttribute('aria-hidden', 'true');
+            cursor.textContent = '▶';
+            const lbl = document.createElement('span');
+            lbl.className = 'town-bubble__action-label';
+            lbl.textContent = cleanLabel;
+            el.append(cursor, lbl);
+            if (tag) {
+              const badge = document.createElement('span');
+              badge.className = 'town-bubble__tag';
+              badge.dataset.tag = tag;
+              badge.textContent = tag;
+              el.append(badge);
+            }
+          };
+
           if (act.href) {
             const a = document.createElement('a');
             a.className = 'town-bubble__action' + (idx === 0 ? ' is-selected' : '');
             a.href = act.href;
             a.target = act.href.startsWith('http') ? '_blank' : '_self';
             if (a.target === '_blank') a.rel = 'noopener noreferrer';
-            a.innerHTML = `<span class="town-bubble__cursor" aria-hidden="true">▶</span><span>${act.label}</span>`;
+            buildChoiceContent(a);
             a.onmouseenter = () => {
               bubbleSelectedIdx = idx;
               updateBubbleChoiceHighlight();
             };
+            if (act.href.startsWith('/')) {
+              const route = act.href;
+              a.onclick = (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                sfx.door();
+                hideBubble();
+                navigateWithMapTransition(route);
+              };
+            }
             actionWrap.appendChild(a);
             bubbleActionButtons.push(a);
           } else if (act.onClick) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'town-bubble__action' + (idx === 0 ? ' is-selected' : '');
-            btn.innerHTML = `<span class="town-bubble__cursor" aria-hidden="true">▶</span><span>${act.label}</span>`;
+            buildChoiceContent(btn);
             btn.onmouseenter = () => {
               bubbleSelectedIdx = idx;
               updateBubbleChoiceHighlight();
@@ -2114,26 +2323,30 @@ const dataPlaceRooms = {
         bubble.appendChild(actionWrap);
       }
 
-      const hint = document.createElement('span');
-      hint.className = 'town-bubble__hint';
-      hint.innerHTML =
-        actionsList.length > 1
-          ? '<kbd>◀▶</kbd> Select · <kbd>Enter</kbd> OK · <kbd>Esc</kbd> Close'
-          : actionsList.length === 1
-            ? '<kbd>Enter</kbd> Continue · <kbd>Esc</kbd> Close'
-            : '<kbd>Enter</kbd> / <kbd>Space</kbd> Close';
-      bubble.appendChild(hint);
+      const footer = document.createElement('div');
+      footer.className = 'town-bubble__footer';
 
-      const closeBtn = document.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.className = 'town-bubble__close';
-      closeBtn.setAttribute('aria-label', 'Close message');
-      closeBtn.textContent = '×';
-      closeBtn.onclick = (ev) => {
+      const keysSpan = document.createElement('span');
+      keysSpan.className = 'town-bubble__keys';
+      keysSpan.textContent =
+        actionsList.length > 1
+          ? '[▲▼] SELECT · [ENTER] OK'
+          : actionsList.length === 1
+            ? '[ENTER] SELECT'
+            : '[ENTER / SPACE] CONTINUE';
+      footer.appendChild(keysSpan);
+
+      const closeTab = document.createElement('button');
+      closeTab.type = 'button';
+      closeTab.className = 'town-bubble__close-tab';
+      closeTab.setAttribute('aria-label', 'Close dialogue');
+      closeTab.textContent = '[ESC] CLOSE';
+      closeTab.onclick = (ev) => {
         ev.stopPropagation();
         hideBubble();
       };
-      bubble.appendChild(closeBtn);
+      footer.appendChild(closeTab);
+      bubble.appendChild(footer);
 
       bubble.onclick = () => {
         if (bubbleTyping) {
@@ -2149,7 +2362,7 @@ const dataPlaceRooms = {
 
       // Classic Pokémon RPG typewriter reveal
       let charIdx = 0;
-      const chars = Array.from(text);
+      const chars = Array.from(cleanText);
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reducedMotion || chars.length <= 2) {
         finishBubbleTyping();
@@ -2192,14 +2405,28 @@ const dataPlaceRooms = {
         }
 
         if (bubbleActionButtons.length > 1) {
-          if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'd' || e.key === 'D') {
+          if (
+            e.key === 'ArrowRight' ||
+            e.key === 'ArrowDown' ||
+            e.key === 'd' ||
+            e.key === 'D' ||
+            e.key === 's' ||
+            e.key === 'S'
+          ) {
             e.preventDefault();
             bubbleSelectedIdx = (bubbleSelectedIdx + 1) % bubbleActionButtons.length;
             updateBubbleChoiceHighlight();
             sfx.blip();
             return;
           }
-          if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'a' || e.key === 'A') {
+          if (
+            e.key === 'ArrowLeft' ||
+            e.key === 'ArrowUp' ||
+            e.key === 'a' ||
+            e.key === 'A' ||
+            e.key === 'w' ||
+            e.key === 'W'
+          ) {
             e.preventDefault();
             bubbleSelectedIdx = (bubbleSelectedIdx - 1 + bubbleActionButtons.length) % bubbleActionButtons.length;
             updateBubbleChoiceHighlight();
@@ -2216,8 +2443,9 @@ const dataPlaceRooms = {
           }
           const activeBtn = bubbleActionButtons[bubbleSelectedIdx];
           if (activeBtn) {
+            const wasAnchor = activeBtn.tagName === 'A';
             activeBtn.click();
-            hideBubble();
+            if (wasAnchor) hideBubble();
           } else {
             hideBubble();
             canvas.focus();
@@ -2258,6 +2486,38 @@ const dataPlaceRooms = {
       },
     });
 
+    // Consume any queued cross-page Swarm / Quest auto-walk target upon entering Town Square
+    const activeEngine = engine;
+    if (spawnPlace === 'town' && activeEngine) {
+      const queuedWalk = consumeTownAutoWalk();
+      if (queuedWalk) {
+        activeEngine.walkTo(queuedWalk.x, queuedWalk.y, {
+          arrivalLabel: queuedWalk.label,
+          arrivalSpecies: queuedWalk.species,
+        });
+        showToast(
+          `Walking to ${queuedWalk.label}${queuedWalk.species ? ` (${queuedWalk.species.toUpperCase()} Swarm)` : ''}... Press B for Mach Bike or WASD to stop.`
+        );
+      }
+    }
+
+    const onAutoWalkArrived = (e: Event) => {
+      if (!canvas.isConnected) return;
+      const detail = (e as CustomEvent<{ label?: string; species?: string }>).detail;
+      if (!detail?.label) return;
+      showToast(
+        `Arrived at ${detail.label}! Walk through the tall grass to hunt${detail.species ? ` ${detail.species.toUpperCase()} Swarm` : ''}!`
+      );
+    };
+    window.addEventListener('town:autowalk-arrived', onAutoWalkArrived);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('town:autowalk-arrived', onAutoWalkArrived);
+      },
+      { once: true }
+    );
+
     const townSection = document.querySelector('.town') as HTMLElement | null;
     if (townSection && window.ResizeObserver) {
       new ResizeObserver(() => {
@@ -2280,8 +2540,6 @@ const dataPlaceRooms = {
             engine.interactFacing('berry');
           } else if (id === 'contest' || id === 'podium') {
             engine.interactFacing('contest');
-          } else if (id === 'villa' || id === 'neighbour') {
-            engine.interactFacing('neighbour');
           }
           canvas.focus();
         }
@@ -2441,6 +2699,10 @@ const dataPlaceRooms = {
       if (burgerItemLabels) {
         burgerItemLabels.classList.toggle('is-active', !isHidden);
       }
+      const labelsSub = document.getElementById('xmenu-labels-sub');
+      if (labelsSub) {
+        labelsSub.textContent = isHidden ? 'Hidden' : 'Shown';
+      }
       sfx.select();
       showToast(isHidden ? '🏷️ Landmark labels hidden (Press L)' : '🏷️ Landmark labels shown (Press L)');
     };
@@ -2576,7 +2838,7 @@ const dataPlaceRooms = {
 
     window.addEventListener('town:toggle-editor', toggleTownEditor);
 
-    // ─── Retro Hamburger Navigation Menu (Menu Burger) ───
+    // ─── Pokémon DS X-Menu (3-Tab System, Pixel Icons, Save Report & D-Pad Navigation) ───
     const btnTownBurger = document.getElementById('btn-town-burger');
     const burgerDropdown = document.getElementById('town-burger-dropdown');
     const btnBurgerClose = document.getElementById('btn-burger-close');
@@ -2585,8 +2847,161 @@ const dataPlaceRooms = {
     const burgerItemGuide = document.getElementById('burger-item-guide');
     const burgerItemFullscreen = document.getElementById('burger-item-fullscreen');
 
+    const xmenuTabs = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('#town-burger-dropdown [data-xmenu-tab]')
+    );
+    const xmenuPanes = Array.from(
+      document.querySelectorAll<HTMLElement>('#town-burger-dropdown [data-xmenu-pane]')
+    );
+    const xmenuDescEl = document.getElementById('xmenu-desc');
+    const xmenuSaveCard = document.getElementById('xmenu-save-report');
+    const xmenuSaveRows = document.getElementById('xmenu-save-rows');
+    const xmenuSaveBack = document.getElementById('xmenu-save-back');
+    const xmenuFooter = burgerDropdown?.querySelector<HTMLElement>('.xmenu__footer') || null;
+    const xmenuTabsBar = burgerDropdown?.querySelector<HTMLElement>('.xmenu__tabs') || null;
+
+    let activeXMenuTab: XMenuTabId = 'play';
+    let focusedTileIdx = 0;
+
+    const paintXMenuIcons = () => {
+      burgerDropdown?.querySelectorAll<HTMLCanvasElement>('canvas[data-menu-icon]').forEach((c) => {
+        const key = c.getAttribute('data-menu-icon');
+        if (key) renderPokemonItemIcon(c, key);
+      });
+    };
+    paintXMenuIcons();
+
+    const getVisibleXMenuTiles = (): HTMLButtonElement[] => {
+      const pane = xmenuPanes.find((p) => p.getAttribute('data-xmenu-pane') === activeXMenuTab);
+      if (!pane || pane.hidden) return [];
+      return Array.from(pane.querySelectorAll<HTMLButtonElement>('.xmenu__tile'));
+    };
+
+    const setXMenuDescription = (tile?: HTMLButtonElement | null) => {
+      if (!xmenuDescEl) return;
+      const desc = tile?.getAttribute('data-xmenu-desc');
+      if (desc) {
+        xmenuDescEl.textContent = desc;
+      }
+    };
+
+    const focusXMenuIndex = (idx: number, focusDom = false) => {
+      const tiles = getVisibleXMenuTiles();
+      tiles.forEach((t) => t.classList.remove('is-focused'));
+      if (tiles.length === 0) {
+        focusedTileIdx = 0;
+        return;
+      }
+      const clamped = Math.max(0, Math.min(tiles.length - 1, idx));
+      focusedTileIdx = clamped;
+      const tile = tiles[clamped];
+      tile.classList.add('is-focused');
+      setXMenuDescription(tile);
+      if (focusDom) {
+        tile.focus({ preventScroll: true });
+      }
+    };
+
+    const hideSaveReport = () => {
+      if (xmenuSaveCard) xmenuSaveCard.hidden = true;
+      if (xmenuTabsBar) xmenuTabsBar.hidden = false;
+      if (xmenuFooter) xmenuFooter.hidden = false;
+      xmenuPanes.forEach((p) => {
+        p.hidden = p.getAttribute('data-xmenu-pane') !== activeXMenuTab;
+      });
+    };
+
+    const switchXMenuTab = (tabId: XMenuTabId, focusDom = false) => {
+      activeXMenuTab = tabId;
+      hideSaveReport();
+      xmenuTabs.forEach((t) => {
+        const active = t.getAttribute('data-xmenu-tab') === tabId;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      xmenuPanes.forEach((p) => {
+        p.hidden = p.getAttribute('data-xmenu-pane') !== tabId;
+      });
+      focusXMenuIndex(0, focusDom);
+    };
+
+    xmenuTabs.forEach((tabBtn) => {
+      tabBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tid = tabBtn.getAttribute('data-xmenu-tab') as XMenuTabId | null;
+        if (!tid) return;
+        sfx.select();
+        switchXMenuTab(tid, false);
+      });
+    });
+
+    burgerDropdown?.querySelectorAll<HTMLButtonElement>('.xmenu__tile').forEach((tile) => {
+      tile.addEventListener('mouseenter', () => {
+        const tiles = getVisibleXMenuTiles();
+        const idx = tiles.indexOf(tile);
+        if (idx >= 0) focusXMenuIndex(idx, false);
+      });
+    });
+
+    const syncXMenuTelemetry = () => {
+      const s = gameStore.getState();
+      const atmo = engine?.townAtmosphere || 'day';
+      const tele = formatXMenuTelemetry({
+        trainerName: s.trainerName,
+        pokedollars: s.pokedollars,
+        badgesCount: s.badges.length,
+        dexCaught: s.caught.length,
+        atmosphere: atmo,
+      });
+
+      const elTrainer = document.getElementById('xmenu-stat-trainer');
+      const elMoney = document.getElementById('xmenu-stat-money');
+      const elBadges = document.getElementById('xmenu-stat-badges');
+      const elDex = document.getElementById('xmenu-stat-dex');
+      const elSky = document.getElementById('xmenu-stat-sky');
+      const elDexMeta = document.getElementById('xmenu-dex-meta');
+      const elLabelsSub = document.getElementById('xmenu-labels-sub');
+      const elSfxSub = document.getElementById('xmenu-sfx-sub');
+
+      if (elTrainer) elTrainer.textContent = tele.trainer;
+      if (elMoney) elMoney.textContent = tele.money;
+      if (elBadges) elBadges.textContent = tele.badges;
+      if (elDex) elDex.textContent = tele.dex;
+      if (elSky) {
+        elSky.textContent = tele.sky;
+        elSky.setAttribute('data-sky', atmo);
+      }
+      if (elDexMeta) elDexMeta.textContent = `${s.caught.length}/12`;
+      if (elLabelsSub) {
+        elLabelsSub.textContent = labelsContainer?.classList.contains('town-labels--hidden') ? 'Hidden' : 'Shown';
+      }
+      if (elSfxSub) {
+        elSfxSub.textContent = sfx.isEnabled() ? 'ON' : 'OFF';
+        document.getElementById('burger-item-sfx')?.classList.toggle('is-active', sfx.isEnabled());
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('#xmenu-sky-seg [data-xmenu-atmo]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-xmenu-atmo') === atmo);
+      });
+      const weather = engine?.weather || 'petals';
+      document.querySelectorAll<HTMLButtonElement>('#xmenu-weather-seg [data-xmenu-weather]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-xmenu-weather') === weather);
+      });
+      const moonChip = document.getElementById('xmenu-moon-chip');
+      if (moonChip) {
+        const isNight = Boolean(engine && atmo === 'night');
+        moonChip.hidden = !isNight;
+        if (engine) {
+          const prof = getMoonPhaseProfile(engine.moonPhase);
+          moonChip.textContent = prof.shortLabel.replace(' MOON', '');
+          moonChip.title = `${prof.label}: ${prof.perkSummary} (Click to cycle)`;
+        }
+      }
+    };
+
     const closeBurgerMenu = () => {
       if (!burgerDropdown) return;
+      hideSaveReport();
       burgerDropdown.classList.add('hidden');
       burgerDropdown.style.display = 'none';
       btnTownBurger?.setAttribute('aria-expanded', 'false');
@@ -2595,6 +3010,7 @@ const dataPlaceRooms = {
 
     const openBurgerMenu = () => {
       if (!burgerDropdown) return;
+      hideSaveReport();
       burgerDropdown.classList.remove('hidden');
       burgerDropdown.style.display = 'flex';
       btnTownBurger?.setAttribute('aria-expanded', 'true');
@@ -2607,6 +3023,8 @@ const dataPlaceRooms = {
       const isEditorActive = engine?.getEditor()?.isEnabled();
       burgerItemEditor?.classList.toggle('is-active', !!isEditorActive);
 
+      syncXMenuTelemetry();
+      switchXMenuTab(activeXMenuTab, false);
       sfx.select();
     };
 
@@ -2627,6 +3045,128 @@ const dataPlaceRooms = {
     btnBurgerClose?.addEventListener('click', (e) => {
       e.stopPropagation();
       closeBurgerMenu();
+    });
+
+    document.getElementById('burger-item-pokedex')?.addEventListener('click', () => {
+      sfx.select();
+      closeBurgerMenu();
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'dex' } }));
+    });
+
+    document.getElementById('burger-item-battlebook')?.addEventListener('click', () => {
+      sfx.select();
+      closeBurgerMenu();
+      window.dispatchEvent(new CustomEvent('town:open-battle-book'));
+    });
+
+    document.getElementById('burger-item-worldmap')?.addEventListener('click', () => {
+      sfx.select();
+      closeBurgerMenu();
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'map' } }));
+    });
+
+    document.getElementById('burger-item-save')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      gameStore.save();
+      sfx.catchSuccess();
+      const s = gameStore.getState();
+      const partnerId = getActivePartnerId();
+      const companion = partnerId && partnerId !== 'dismiss' ? COMPANIONS_MAP[partnerId] : null;
+      const report = buildXMenuSaveReport({
+        trainerName: s.trainerName,
+        place: spawnPlace,
+        badgesCount: s.badges.length,
+        dexCaught: s.caught.length,
+        pokedollars: s.pokedollars,
+        partnerName: companion?.name || null,
+      });
+
+      if (xmenuSaveRows) {
+        const rows: Array<[string, string]> = [
+          ['PLAYER', report.trainerName],
+          ['LOCATION', report.locationLabel],
+          ['BADGES', `${report.badges}/${report.badgesTotal}`],
+          ['POKÉDEX', `${report.dexCaught}/${report.dexTotal}`],
+          ['MONEY', `₽${report.pokedollars}`],
+          ['PARTNER', report.partnerName],
+          ['SAVED AT', report.savedAt],
+        ];
+        xmenuSaveRows.innerHTML = rows
+          .map(([k, v]) => `<div class="xmenu__save-row"><span>${k}</span><strong>${v}</strong></div>`)
+          .join('');
+      }
+      xmenuPanes.forEach((p) => { p.hidden = true; });
+      if (xmenuTabsBar) xmenuTabsBar.hidden = true;
+      if (xmenuFooter) xmenuFooter.hidden = true;
+      if (xmenuSaveCard) xmenuSaveCard.hidden = false;
+      syncXMenuTelemetry();
+      showToast(`${report.trainerName} saved the game!`);
+    });
+
+    xmenuSaveBack?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfx.select();
+      switchXMenuTab('play', true);
+    });
+
+    document.getElementById('burger-item-dowsing')?.addEventListener('click', () => {
+      closeBurgerMenu();
+      engine?.triggerDowsingRadar();
+    });
+
+    document.getElementById('burger-item-rod')?.addEventListener('click', () => {
+      closeBurgerMenu();
+      engine?.castOrReelFishingRod();
+    });
+
+    document.getElementById('burger-item-sfx')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const on = sfx.toggle();
+      if (on) sfx.select();
+      syncXMenuTelemetry();
+      showToast(on ? 'Game SFX enabled!' : 'Game SFX muted.');
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('#xmenu-sky-seg [data-xmenu-atmo]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mode = btn.getAttribute('data-xmenu-atmo') as 'day' | 'sunset' | 'night' | null;
+        if (!mode || !engine) return;
+        sfx.select();
+        engine.setAtmosphere(mode);
+        updateTimeUI(mode);
+        syncXMenuTelemetry();
+        showToast(formatAtmoSwitchToast(mode));
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('#xmenu-weather-seg [data-xmenu-weather]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const w = btn.getAttribute('data-xmenu-weather') as 'petals' | 'rain' | 'stars' | null;
+        if (!w || !engine) return;
+        engine.setWeather(w);
+        updateWeatherUI(w);
+        syncXMenuTelemetry();
+        const name = w === 'petals' ? 'Sakura Petals' : w === 'rain' ? 'Lo-Fi Drizzle' : 'Meteor Stars';
+        showToast(`Weather changed: ${name}!`);
+      });
+    });
+
+    document.getElementById('xmenu-moon-chip')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!engine) return;
+      const phase = engine.cycleMoonPhase();
+      const profile = getMoonPhaseProfile(phase);
+      updateNightHudUI(engine.townAtmosphere, engine.lanternEnabled, phase);
+      syncXMenuTelemetry();
+      showToast(`${profile.label}: ${profile.perkSummary}`);
+    });
+
+    gameStore.subscribe(() => {
+      if (burgerDropdown && !burgerDropdown.classList.contains('hidden')) {
+        syncXMenuTelemetry();
+      }
     });
 
     burgerItemXray?.addEventListener('click', () => {
@@ -2687,7 +3227,6 @@ const dataPlaceRooms = {
     const burgerItemToggleHud = document.getElementById('burger-item-toggle-hud');
     const burgerItemToggleMode = document.getElementById('burger-item-toggle-mode');
     const burgerHudTitle = document.getElementById('burger-hud-title');
-    const burgerHudIcon = document.getElementById('burger-hud-icon');
     const burgerModeTitle = document.getElementById('burger-mode-title');
     const burgerModeSub = document.getElementById('burger-mode-sub');
 
@@ -2700,14 +3239,8 @@ const dataPlaceRooms = {
       townHudRestoreBtn?.classList.toggle('hidden', !isHudMinimized);
       townHudBar.classList.toggle('is-burger-mode', isHudBurgerMode);
 
-      if (burgerHudTitle && burgerHudIcon) {
-        if (isHudMinimized) {
-          burgerHudTitle.textContent = 'Show Top Bar';
-          burgerHudIcon.textContent = '▼';
-        } else {
-          burgerHudTitle.textContent = 'Minimize Top Bar';
-          burgerHudIcon.textContent = '▲';
-        }
+      if (burgerHudTitle) {
+        burgerHudTitle.textContent = isHudMinimized ? 'SHOW BAR' : 'HIDE BAR';
       }
 
       if (burgerModeTitle && burgerModeSub) {
@@ -2799,6 +3332,10 @@ const dataPlaceRooms = {
       }
       if (burgerItemBike) {
         burgerItemBike.classList.toggle('is-active', active);
+      }
+      const bikeMeta = document.getElementById('xmenu-bike-meta');
+      if (bikeMeta) {
+        bikeMeta.textContent = active ? '2.2× ON' : '2.2× OFF';
       }
     };
 
@@ -2976,8 +3513,8 @@ const dataPlaceRooms = {
       if (companion) {
         if (hudPartnerIcon) hudPartnerIcon.textContent = companion.icon;
         if (hudPartnerLabel) hudPartnerLabel.textContent = companion.name;
-        if (burgerPartnerSub) burgerPartnerSub.textContent = `Partner: ${companion.name} (${companion.icon})`;
-        if (burgerSkillSub) burgerSkillSub.textContent = `${companion.skillName} (Press X)`;
+        if (burgerPartnerSub) burgerPartnerSub.textContent = companion.name;
+        if (burgerSkillSub) burgerSkillSub.textContent = companion.skillName;
         if (btnCastPartnerSkill) {
           btnCastPartnerSkill.style.display = 'inline-flex';
           btnCastPartnerSkill.title = `Use ${companion.skillName} (${companion.name} / Press X)`;
@@ -2985,8 +3522,8 @@ const dataPlaceRooms = {
       } else {
         if (hudPartnerIcon) hudPartnerIcon.textContent = '🐾';
         if (hudPartnerLabel) hudPartnerLabel.textContent = 'Partner';
-        if (burgerPartnerSub) burgerPartnerSub.textContent = 'Pick partner & skill (35 Pokémon)';
-        if (burgerSkillSub) burgerSkillSub.textContent = 'Pick a Pokémon partner first';
+        if (burgerPartnerSub) burgerPartnerSub.textContent = 'Pick partner';
+        if (burgerSkillSub) burgerSkillSub.textContent = 'Needs partner';
         if (btnCastPartnerSkill) {
           btnCastPartnerSkill.style.display = 'none';
           btnCastPartnerSkill.title = 'Pick a Pokémon partner first (Press P)';
@@ -3047,7 +3584,6 @@ const dataPlaceRooms = {
     const townStageRoot = document.querySelector('[data-town]') as HTMLElement | null;
     const burgerItemPokeRide = document.getElementById('burger-item-pokeride');
     const burgerPokeRideSub = document.getElementById('burger-pokeride-sub');
-    const burgerPokeRideIcon = document.getElementById('burger-pokeride-icon');
     const pokeRideHud = document.getElementById('town-pokeride-hud');
     const pokeRideDragHandle = document.getElementById('pokeride-drag-handle');
     const pokeRideHudIcon = document.getElementById('pokeride-hud-icon');
@@ -3268,11 +3804,10 @@ const dataPlaceRooms = {
       }
       if (burgerPokeRideSub) {
         burgerPokeRideSub.textContent = active
-          ? `Riding ${follower?.name || 'Pokémon'} (Press R to dismount)`
-          : 'Ride partner Pokémon (Press R)';
-      }
-      if (burgerPokeRideIcon) {
-        burgerPokeRideIcon.textContent = active ? '🏇' : '🐾';
+          ? 'Riding'
+          : follower
+            ? follower.name
+            : 'Mount';
       }
 
       if (pokeRideHud) {
@@ -3309,30 +3844,61 @@ const dataPlaceRooms = {
     const btnToggleTime = document.getElementById('btn-toggle-time');
     const hudTimeIcon = document.getElementById('hud-time-icon');
     const hudTimeLabel = document.getElementById('hud-time-label');
-    const burgerItemTime = document.getElementById('burger-item-time');
-    const burgerTimeIcon = document.getElementById('burger-time-icon');
-    const burgerTimeSub = document.getElementById('burger-time-sub');
-
     const btnToggleWeather = document.getElementById('btn-toggle-weather');
     const hudWeatherIcon = document.getElementById('hud-weather-icon');
     const hudWeatherLabel = document.getElementById('hud-weather-label');
-    const burgerItemWeather = document.getElementById('burger-item-weather');
-    const burgerWeatherIcon = document.getElementById('burger-weather-icon');
-    const burgerWeatherSub = document.getElementById('burger-weather-sub');
-
     const burgerItemBgm = document.getElementById('burger-item-bgm');
-    const burgerBgmIcon = document.getElementById('burger-bgm-icon');
     const burgerBgmSub = document.getElementById('burger-bgm-sub');
+
+    const nightHudPill = document.getElementById('town-night-hud-pill');
+    const btnNightMoon = document.getElementById('btn-night-moon');
+    const btnNightLantern = document.getElementById('btn-night-lantern');
+    const btnNightWish = document.getElementById('btn-night-wish');
+    const burgerItemLantern = document.getElementById('burger-item-lantern');
+    const burgerLanternSub = document.getElementById('burger-lantern-sub');
+
+    const updateNightHudUI = (
+      atmo: 'day' | 'sunset' | 'night',
+      lanternOn: boolean,
+      moonPhase: MoonPhaseId
+    ) => {
+      const showNight = Boolean(engine?.isWorldScene() && atmo === 'night');
+      if (nightHudPill) {
+        nightHudPill.hidden = !showNight;
+      }
+      const profile = getMoonPhaseProfile(moonPhase);
+      if (btnNightMoon) {
+        btnNightMoon.textContent = `☾ ${profile.shortLabel}`;
+        btnNightMoon.title = `${profile.label}: ${profile.perkSummary} (Click to cycle)`;
+      }
+      if (btnNightLantern) {
+        btnNightLantern.textContent = lanternOn ? 'FLASH ON' : 'FLASH OFF';
+        btnNightLantern.classList.toggle('is-on', lanternOn);
+      }
+      if (burgerLanternSub) {
+        burgerLanternSub.textContent = lanternOn ? 'ON' : 'OFF';
+      }
+      if (burgerItemLantern) {
+        burgerItemLantern.classList.toggle('is-active', lanternOn);
+      }
+      if (!showNight && btnNightWish) {
+        btnNightWish.hidden = true;
+      }
+    };
 
     const updateTimeUI = (atmo: 'day' | 'sunset' | 'night') => {
       const icon = atmo === 'day' ? '☀️' : atmo === 'sunset' ? '🌅' : '🌙';
       const label = atmo === 'day' ? 'Day' : atmo === 'sunset' ? 'Sunset' : 'Night';
       if (hudTimeIcon) hudTimeIcon.textContent = icon;
       if (hudTimeLabel) hudTimeLabel.textContent = label;
-      if (burgerTimeIcon) burgerTimeIcon.textContent = icon;
-      if (burgerTimeSub) burgerTimeSub.textContent = `${label} (${icon})`;
       if (btnToggleTime) {
         btnToggleTime.title = `Town Time: ${label} (Click to switch)`;
+      }
+      if (engine) {
+        updateNightHudUI(atmo, engine.lanternEnabled, engine.moonPhase);
+      }
+      if (burgerDropdown && !burgerDropdown.classList.contains('hidden')) {
+        syncXMenuTelemetry();
       }
     };
 
@@ -3341,16 +3907,16 @@ const dataPlaceRooms = {
       const label = weather === 'petals' ? 'Sakura' : weather === 'rain' ? 'Rain' : 'Stars';
       if (hudWeatherIcon) hudWeatherIcon.textContent = icon;
       if (hudWeatherLabel) hudWeatherLabel.textContent = label;
-      if (burgerWeatherIcon) burgerWeatherIcon.textContent = icon;
-      if (burgerWeatherSub) burgerWeatherSub.textContent = `${label} (${icon})`;
       if (btnToggleWeather) {
         btnToggleWeather.title = `Weather: ${label} (Click to switch)`;
+      }
+      if (burgerDropdown && !burgerDropdown.classList.contains('hidden')) {
+        syncXMenuTelemetry();
       }
     };
 
     const updateBgmBurgerUI = (active: boolean) => {
-      if (burgerBgmIcon) burgerBgmIcon.textContent = active ? '🎵' : '🔇';
-      if (burgerBgmSub) burgerBgmSub.textContent = active ? 'Active (8-Bit Lo-Fi)' : 'Muted / Silent';
+      if (burgerBgmSub) burgerBgmSub.textContent = active ? 'ON' : 'OFF';
       if (burgerItemBgm) {
         burgerItemBgm.classList.toggle('is-active', active);
       }
@@ -3360,25 +3926,52 @@ const dataPlaceRooms = {
     if (engine) {
       updateTimeUI(engine.townAtmosphere);
       updateWeatherUI(engine.weather);
+      updateNightHudUI(engine.townAtmosphere, engine.lanternEnabled, engine.moonPhase);
     }
     updateBgmBurgerUI(sfx.isBgmEnabled());
+
+    const formatAtmoSwitchToast = (atmo: 'day' | 'sunset' | 'night'): string => {
+      if (atmo === 'day') return 'Town time switched to Bright Daylight!';
+      if (atmo === 'sunset') return 'Town time switched to Golden Sunset!';
+      const profile = engine ? getMoonPhaseProfile(engine.moonPhase) : getMoonPhaseProfile('crescent');
+      return `Starry Night (${profile.label}) · Dusk Ball 2.4× · Press F for Flash Lantern!`;
+    };
+
+    const handleToggleLantern = (closeMenu = false) => {
+      if (!engine) return;
+      const on = engine.toggleLantern();
+      updateNightHudUI(engine.townAtmosphere, on, engine.moonPhase);
+      showToast(on ? 'HM05 Flash Lantern: ON (Illuminating darkness)' : 'HM05 Flash Lantern: OFF (Pure moonlight)');
+      if (closeMenu) toggleBurger(false);
+    };
+
+    btnNightMoon?.addEventListener('click', () => {
+      if (!engine) return;
+      const phase = engine.cycleMoonPhase();
+      const profile = getMoonPhaseProfile(phase);
+      updateNightHudUI(engine.townAtmosphere, engine.lanternEnabled, phase);
+      showToast(`${profile.label}: ${profile.perkSummary}`);
+    });
+
+    btnNightLantern?.addEventListener('click', () => {
+      handleToggleLantern(false);
+    });
+
+    burgerItemLantern?.addEventListener('click', () => {
+      handleToggleLantern(true);
+    });
+
+    btnNightWish?.addEventListener('click', () => {
+      if (!engine) return;
+      const res = engine.makeWishingStarWish();
+      showToast(res.rewardText);
+    });
 
     btnToggleTime?.addEventListener('click', () => {
       if (engine) {
         const atmo = engine.cycleAtmosphere();
         updateTimeUI(atmo);
-        const name = atmo === 'day' ? 'Bright Daylight ☀️' : atmo === 'sunset' ? 'Golden Sunset 🌅' : 'Starry Night 🌙';
-        showToast(`🌤️ Town time switched to ${name}!`);
-      }
-    });
-
-    burgerItemTime?.addEventListener('click', () => {
-      if (engine) {
-        const atmo = engine.cycleAtmosphere();
-        updateTimeUI(atmo);
-        const name = atmo === 'day' ? 'Bright Daylight ☀️' : atmo === 'sunset' ? 'Golden Sunset 🌅' : 'Starry Night 🌙';
-        showToast(`🌤️ Town time switched to ${name}!`);
-        toggleBurger(false);
+        showToast(formatAtmoSwitchToast(atmo));
       }
     });
 
@@ -3391,28 +3984,31 @@ const dataPlaceRooms = {
       }
     });
 
-    burgerItemWeather?.addEventListener('click', () => {
-      if (engine) {
-        const w = engine.cycleWeather();
-        updateWeatherUI(w);
-        const name = w === 'petals' ? 'Sakura Petals & Leaves 🌸' : w === 'rain' ? 'Lo-Fi Drizzle 🌧️' : 'Meteor & Starlight ✨';
-        showToast(`🌦️ Weather changed: ${name}!`);
-        toggleBurger(false);
-      }
-    });
-
-    burgerItemBgm?.addEventListener('click', () => {
+    burgerItemBgm?.addEventListener('click', (e) => {
+      e.stopPropagation();
       const on = sfx.toggleBgm();
       updateBgmBurgerUI(on);
       if (on) sfx.select();
       window.dispatchEvent(new CustomEvent('town:bgm-toggled', { detail: { enabled: on } }));
-      showToast(on ? '🎵 8-Bit Lo-Fi BGM enabled!' : '🔇 Background music muted.');
-      toggleBurger(false);
+      showToast(on ? '8-Bit Lo-Fi BGM enabled!' : 'Background music muted.');
     });
 
     window.addEventListener('town:atmosphere-changed', (e: Event) => {
       const detail = (e as CustomEvent).detail;
       if (detail?.atmosphere) updateTimeUI(detail.atmosphere);
+    });
+
+    window.addEventListener('town:night-state-changed', () => {
+      if (engine) {
+        updateNightHudUI(engine.townAtmosphere, engine.lanternEnabled, engine.moonPhase);
+      }
+    });
+
+    window.addEventListener('town:wishing-star-active', (e: Event) => {
+      const active = Boolean((e as CustomEvent<{ active?: boolean }>).detail?.active);
+      if (btnNightWish) {
+        btnNightWish.hidden = !(active && engine?.isWorldScene() && engine?.townAtmosphere === 'night');
+      }
     });
 
     window.addEventListener('town:weather-changed', (e: Event) => {
@@ -3432,9 +4028,80 @@ const dataPlaceRooms = {
       } catch {}
     }
 
-    // Global Town Hotkeys
+    // Global Town Hotkeys + X-Menu D-Pad Navigation
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) return;
+
+      const isXMenuOpen = Boolean(burgerDropdown && !burgerDropdown.classList.contains('hidden'));
+      if (isXMenuOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeBurgerMenu();
+          return;
+        }
+        if (xmenuSaveCard && !xmenuSaveCard.hidden) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            xmenuSaveBack?.click();
+          }
+          return;
+        }
+        if (e.key === '1' || e.key === '2' || e.key === '3') {
+          e.preventDefault();
+          e.stopPropagation();
+          const mapTab: Record<string, XMenuTabId> = { '1': 'play', '2': 'gear', '3': 'sys' };
+          sfx.select();
+          switchXMenuTab(mapTab[e.key], true);
+          return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          e.stopPropagation();
+          const order: XMenuTabId[] = ['play', 'gear', 'sys'];
+          const nextTab = order[(order.indexOf(activeXMenuTab) + (e.shiftKey ? 2 : 1)) % 3];
+          sfx.select();
+          switchXMenuTab(nextTab, true);
+          return;
+        }
+        const dirMap: Record<string, 'up' | 'down' | 'left' | 'right'> = {
+          ArrowUp: 'up',
+          w: 'up',
+          W: 'up',
+          ArrowDown: 'down',
+          s: 'down',
+          S: 'down',
+          ArrowLeft: 'left',
+          a: 'left',
+          A: 'left',
+          ArrowRight: 'right',
+          d: 'right',
+          D: 'right',
+        };
+        const dir = dirMap[e.key];
+        if (dir) {
+          e.preventDefault();
+          e.stopPropagation();
+          const tiles = getVisibleXMenuTiles();
+          if (tiles.length > 0) {
+            const next = computeXMenuGridNextIndex(focusedTileIdx, tiles.length, 2, dir);
+            sfx.select();
+            focusXMenuIndex(next, true);
+          }
+          return;
+        }
+        if (e.key === 'Enter' || e.key === ' ') {
+          const tiles = getVisibleXMenuTiles();
+          const activeTile = tiles[focusedTileIdx];
+          if (activeTile) {
+            e.preventDefault();
+            e.stopPropagation();
+            activeTile.click();
+          }
+          return;
+        }
+      }
 
       const editor = engine?.getEditor();
       const editorActive = editor?.isEnabled() || editor?.isPlaytesting();
@@ -3456,6 +4123,8 @@ const dataPlaceRooms = {
           openPartnerHub();
         } else if (e.key === 'u' || e.key === 'U') {
           openPassport();
+        } else if ((e.key === 'f' || e.key === 'F') && !e.altKey && !e.ctrlKey && !e.metaKey) {
+          handleToggleLantern(false);
         } else if (e.key === 'l' || e.key === 'L') {
           toggleLabels();
         } else if (e.key === 'c' || e.key === 'C') {

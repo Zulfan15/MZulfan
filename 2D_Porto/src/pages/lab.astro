@@ -2,6 +2,7 @@
 import TownLayout from '../layouts/TownLayout.astro';
 import { profile } from '../lib/profile';
 import {
+  ALL_POKE_TYPES,
   CRITTER_HABITAT_HINTS,
   DEX_MILESTONES,
   EVOLUTION_RULES,
@@ -20,22 +21,18 @@ const MILESTONE_ICONS: Record<number, string> = {
   12: 'shiny_charm',
 };
 
-const ALL_TYPES = [
-  'Normal',
-  'Fire',
-  'Water',
-  'Grass',
-  'Electric',
-  'Psychic',
-  'Fairy',
-  'Dragon',
-  'Fighting',
-  'Steel',
-  'Bug',
-  'Dark',
-  'Ghost',
-  'Rock',
-] as const;
+const STONE_NAMES_MAP = (k: string): string =>
+  k === 'fire_stone'
+    ? 'Fire Stone'
+    : k === 'water_stone'
+      ? 'Water Stone'
+      : k === 'thunder_stone'
+        ? 'Thunder Stone'
+        : k === 'dawn_stone'
+          ? 'Dawn Stone'
+          : k;
+
+const ALL_TYPES = ALL_POKE_TYPES;
 ---
 
 <TownLayout
@@ -75,7 +72,7 @@ const ALL_TYPES = [
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS SCREEN ═══════════════ -->
     <div class="pkm-ds-deck">
       <nav class="pkm-tabs" role="tablist" aria-label="Professor's Lab Menu">
         <button type="button" role="tab" class="pkm-tab is-active" data-lab-tab="fossil" aria-selected="true">
@@ -83,6 +80,9 @@ const ALL_TYPES = [
         </button>
         <button type="button" role="tab" class="pkm-tab" data-lab-tab="evo" aria-selected="false">
           <span>★</span><span>Evolution</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-lab-tab="gene" aria-selected="false">
+          <span>🧬</span><span>Gene Lab</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-lab-tab="dex" aria-selected="false">
           <span>▣</span><span>Pokédex</span>
@@ -179,6 +179,15 @@ const ALL_TYPES = [
                 </article>
               ))}
             </div>
+
+            <!-- Prehistoric Specimen Gallery & Recent DNA Revival Log -->
+            <div class="pkm-win space-y-1.5" style="padding: 7px 9px;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+                <span style="font-size: 0.64rem; font-weight: 900; color: #115e50;">PREHISTORIC SPECIMEN STATUS</span>
+                <div id="lab-fossil-collection" class="lab-fossil-coll"></div>
+              </div>
+              <div id="lab-fossil-log" class="lab-fossil-log"></div>
+            </div>
           </div>
         </section>
 
@@ -186,9 +195,45 @@ const ALL_TYPES = [
         <section class="pkm-pane space-y-2.5" data-lab-pane="evo" id="lab-evolution-section" hidden>
           <div class="pkm-win pkm-win--teal" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;" id="lab-stones-strip"></div>
-            <div style="display: flex; gap: 5px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+              <button type="button" id="btn-lab-toggle-chart" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                📖 EVO CHART ({EVOLUTION_RULES.length})
+              </button>
               <a href="/mart" class="pkm-btn pkm-btn--sm pkm-btn--blue">BUY STONES</a>
               <a href="/reception" class="pkm-btn pkm-btn--sm">BILL'S PC</a>
+            </div>
+          </div>
+
+          <!-- Party / PC Box Roster Switcher + Quick Filter -->
+          <div class="lab-roster-bar">
+            <div class="pkm-subpills" id="lab-evo-roster-pills">
+              <button type="button" class="pkm-subpill is-active" data-evo-roster="party" id="btn-evo-roster-party">Party (0)</button>
+              <button type="button" class="pkm-subpill" data-evo-roster="box" id="btn-evo-roster-box">PC Box (0)</button>
+            </div>
+            <div class="pkm-subpills" id="lab-evo-filter-pills">
+              <button type="button" class="pkm-subpill is-active" data-evo-filter="all">All</button>
+              <button type="button" class="pkm-subpill" data-evo-filter="ready">Ready ★</button>
+              <button type="button" class="pkm-subpill" data-evo-filter="stone">Needs Stone</button>
+            </div>
+          </div>
+
+          <!-- Reference Evolution Rules Chart Drawer -->
+          <div id="lab-evo-chart-drawer" class="pkm-win space-y-1.5" hidden>
+            <div style="font-size: 0.66rem; font-weight: 900; color: #115e50;">
+              ALL {EVOLUTION_RULES.length} LAB EVOLUTION &amp; MEGA ASCENSION PATHS
+            </div>
+            <div class="lab-evo-chart">
+              {EVOLUTION_RULES.map((r) => (
+                <div class="lab-chart-cell">
+                  <strong>{r.speciesId.toUpperCase()} → {r.evolvedName}</strong>
+                  <span>
+                    {r.reqStone ? STONE_NAMES_MAP(r.reqStone) : ''}
+                    {r.reqLevel ? `${r.reqStone ? ' / ' : ''}Lv.${r.reqLevel}` : ''}
+                    {r.reqFriendship ? `${r.reqStone || r.reqLevel ? ' / ' : ''}Bond ≥${r.reqFriendship}` : ''}
+                    {' · '}+{r.bonusHp} HP
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -210,6 +255,51 @@ const ALL_TYPES = [
           </div>
 
           <div id="lab-evolution-grid" class="space-y-2" style="max-height: 325px; overflow-y: auto; padding-right: 3px;"></div>
+        </section>
+
+        <!-- ─────────── TAB 3: GENE LAB · EV SERUMS, FOSSIL EXCHANGE & VIVARIUM ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-lab-pane="gene" id="lab-gene-section" hidden>
+          <!-- Part 1: EV Hyper-Training Serum Synthesizer -->
+          <div class="pkm-win pkm-win--teal space-y-2">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.7rem; font-weight: 900; color: #115e50;">
+                EV HYPER-TRAINING SERUM SYNTHESIZER
+              </span>
+              <span id="lab-gene-wallet-pill" class="pkm-stock-pill is-owned">₽0</span>
+            </div>
+            <div id="lab-gene-pk-strip" class="pkm-pk-strip"></div>
+            <div id="lab-gene-ev-bars" class="lab-ev-bars"></div>
+            <div id="lab-gene-serum-grid" class="lab-serum-grid"></div>
+          </div>
+
+          <!-- Part 2: 2-for-1 Ancient Fossil Sample Exchanger -->
+          <div class="pkm-win space-y-2">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.68rem; font-weight: 900; color: #222633;">
+                FOSSIL SPECIMEN EXCHANGER (2 DUPLICATES → 1 CHOICE)
+              </span>
+              <span id="lab-exchange-stock-pill" class="pkm-stock-pill">0 DUPLICATES</span>
+            </div>
+            <div class="lab-exchange-row">
+              <select id="lab-ex-give" class="pkm-select" style="flex: 1; min-width: 130px;" aria-label="Trade 2 of Fossil">
+                <option value="helix_fossil">Give 2× Helix Fossil</option>
+                <option value="dome_fossil">Give 2× Dome Fossil</option>
+                <option value="old_amber">Give 2× Old Amber</option>
+              </select>
+              <span style="font-weight: 900; color: #18806d;">→</span>
+              <select id="lab-ex-receive" class="pkm-select" style="flex: 1; min-width: 130px;" aria-label="Receive 1 of Fossil">
+                <option value="dome_fossil">Get 1× Dome Fossil</option>
+                <option value="old_amber">Get 1× Old Amber</option>
+                <option value="helix_fossil">Get 1× Helix Fossil</option>
+              </select>
+              <button type="button" id="btn-lab-exchange-fossil" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                ⇄ TRADE (2→1)
+              </button>
+            </div>
+          </div>
+
+          <!-- Part 3: Dr. Clara's Daily Bio-Vivarium Ecosystem Study -->
+          <div class="pkm-win pkm-win--coral space-y-2" id="lab-vivarium-card"></div>
         </section>
 
         <!-- ─────────── TAB 3: POKÉDEX EVALUATION, HABITAT TRACKER & MILESTONES ─────────── -->
@@ -260,11 +350,18 @@ const ALL_TYPES = [
 
           <!-- 12-Species Mini Critterdex & Habitat Tracker -->
           <div class="pkm-win space-y-2">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
               <span style="font-size: 0.66rem; font-weight: 900; color: #115e50;">
-                12-SPECIES HABITAT TRACKER · CLICK ANY CRITTER FOR LOCATION
+                12-SPECIES HABITAT TRACKER · CLICK ANY CRITTER
               </span>
-              <span id="lab-missing-count-pill" class="pkm-stock-pill">12 LEFT</span>
+              <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
+                <div class="pkm-subpills" id="lab-dex-filter-pills">
+                  <button type="button" class="pkm-subpill is-active" data-dex-filter="all">All 12</button>
+                  <button type="button" class="pkm-subpill" data-dex-filter="missing">Missing</button>
+                  <button type="button" class="pkm-subpill" data-dex-filter="caught">Caught ✓</button>
+                </div>
+                <span id="lab-missing-count-pill" class="pkm-stock-pill">12 LEFT</span>
+              </div>
             </div>
             <div id="lab-dex-grid" class="pkm-dex-mini-grid"></div>
             <div id="lab-habitat-tip" style="font-family: var(--font-sans, sans-serif); font-size: 0.69rem; padding: 6px 8px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 4px; color: #14532d;">
@@ -329,29 +426,36 @@ const ALL_TYPES = [
               <span style="font-size: 0.7rem; font-weight: 900; color: #222633;">
                 PARTY TYPE COVERAGE &amp; WEAKNESS SCANNER
               </span>
-              <span id="lab-coverage-score-pill" class="pkm-stock-pill">0/14 SE</span>
+              <span id="lab-coverage-score-pill" class="pkm-stock-pill">0/18 SE</span>
             </div>
             <div id="lab-team-analyzer" class="space-y-2"></div>
           </div>
 
-          <!-- Part 3: Interactive Type Matchup Simulator -->
+          <!-- Part 3: Interactive Dual-Type Matchup Simulator -->
           <div class="pkm-win space-y-1.5">
             <div style="font-size: 0.66rem; font-weight: 900; color: #115e50;">
-              LIVE TYPE MATCHUP SIMULATOR (BATTLE ENGINE)
+              LIVE DUAL-TYPE MATCHUP SIMULATOR (BATTLE ENGINE)
             </div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
-              <select id="lab-matchup-atk" class="pkm-select" style="width: auto; flex: 1; min-width: 110px;" aria-label="Attack Move Type">
+              <select id="lab-matchup-atk" class="pkm-select" style="width: auto; flex: 1; min-width: 100px;" aria-label="Attack Move Type">
                 {ALL_TYPES.map((t) => <option value={t} selected={t === 'Electric'}>ATK: {t}</option>)}
               </select>
               <span style="font-weight: 900; font-size: 0.74rem; color: #115e50;">VS</span>
-              <select id="lab-matchup-def" class="pkm-select" style="width: auto; flex: 1; min-width: 110px;" aria-label="Defender Type">
-                {ALL_TYPES.map((t) => <option value={t} selected={t === 'Water'}>DEF: {t}</option>)}
+              <select id="lab-matchup-def" class="pkm-select" style="width: auto; flex: 1; min-width: 100px;" aria-label="Primary Defender Type">
+                {ALL_TYPES.map((t) => <option value={t} selected={t === 'Water'}>DEF 1: {t}</option>)}
+              </select>
+              <select id="lab-matchup-def2" class="pkm-select" style="width: auto; flex: 1; min-width: 98px;" aria-label="Optional Secondary Defender Type">
+                <option value="">DEF 2: None</option>
+                {ALL_TYPES.map((t) => <option value={t}>DEF 2: {t}</option>)}
               </select>
               <span id="lab-matchup-result" class="pkm-stock-pill is-owned" style="font-size: 0.64rem; padding: 4px 8px;">
-                1.65× SUPER EFFECTIVE!
+                2× SUPER EFFECTIVE!
               </span>
             </div>
           </div>
+
+          <!-- Part 4: Prof. Zulfan's Daily Poké-Science Trivia Quiz -->
+          <div class="pkm-win pkm-win--teal space-y-1.5" id="lab-daily-quiz"></div>
         </section>
       </div>
     </div>
@@ -370,10 +474,13 @@ const ALL_TYPES = [
       <div style="display: flex; flex-wrap: wrap; gap: 5px;">
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="prof-zulfan">Prof. Zulfan</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="pheromosa">Pheromosa</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="dr-clara">Dr. Clara</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="starter-tray">Starter</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="jetson-rig">DNA Scan</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lab-bench">Fossil Lab</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lab-whiteboard">Evo Chart</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lab-posters">Dex Board</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="book-spam">Books</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="vivarium">Vivarium</button>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 5px;">
@@ -410,10 +517,26 @@ const ALL_TYPES = [
 </script>
 
 <script>
-  import { gameStore, type BagItemKey, type GameState, type PartyPokemon } from '../game/store';
+  import { gameStore, type BagItemKey, type GameState } from '../game/store';
   import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
   import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
-  import { getTypeMultiplier } from '../game/pokemonRpgData';
+  import {
+    EV_CAPS,
+    GENE_SERUMS,
+    appendFossilLog,
+    computeDualTypeMultiplier,
+    countReadyEvolutions,
+    countRegionalCaught,
+    evaluatePokemonEvolution,
+    getDailyLabQuiz,
+    getDailyVivariumSpecimen,
+    getRecommendedBallForHabitat,
+    isVivariumStudiedToday,
+    loadDailyQuizResult,
+    loadFossilLog,
+    markVivariumStudiedToday,
+    saveDailyQuizResult,
+  } from '../game/labSystems';
   import { sfx } from '../game/sfx';
   import type {
     DexMilestoneReward,
@@ -424,7 +547,10 @@ const ALL_TYPES = [
   } from '../game/pokemonRpgData';
   import type { Critter } from '../lib/schema';
 
-  type LabTab = 'fossil' | 'evo' | 'dex' | 'research';
+  type LabTab = 'fossil' | 'evo' | 'gene' | 'dex' | 'research';
+  type EvoRosterMode = 'party' | 'box';
+  type EvoFilterMode = 'all' | 'ready' | 'stone';
+  type DexFilterMode = 'all' | 'missing' | 'caught';
 
   const STONE_LABELS: Array<{ key: BagItemKey; name: string }> = [
     { key: 'fire_stone', name: 'Fire' },
@@ -443,6 +569,7 @@ const ALL_TYPES = [
   const TAB_STATION_MAP: Record<LabTab, string> = {
     fossil: 'lab-bench',
     evo: 'lab-whiteboard',
+    gene: 'jetson-rig',
     dex: 'lab-posters',
     research: 'prof-zulfan',
   };
@@ -543,6 +670,7 @@ const ALL_TYPES = [
     const movesDb = payload?.movesDb || {};
     const labQuests = payload?.labQuests || [];
     const critters = payload?.critters || [];
+    const regionalIds = critters.map((c) => c.id);
     const habitatHints = payload?.habitatHints || {};
     const allTypes = payload?.allTypes || [];
 
@@ -559,13 +687,29 @@ const ALL_TYPES = [
     const specimenLogPillEl = document.getElementById('lab-specimen-log-pill');
     const dailyScanBtn = document.getElementById('btn-lab-daily-scan') as HTMLButtonElement | null;
     const excavateBtn = document.getElementById('btn-lab-excavate') as HTMLButtonElement | null;
+    const fossilCollectionEl = document.getElementById('lab-fossil-collection');
+    const fossilLogEl = document.getElementById('lab-fossil-log');
 
     const stonesStripEl = document.getElementById('lab-stones-strip');
+    const toggleChartBtn = document.getElementById('btn-lab-toggle-chart') as HTMLButtonElement | null;
+    const evoChartDrawerEl = document.getElementById('lab-evo-chart-drawer');
+    const evoRosterPartyBtn = document.getElementById('btn-evo-roster-party') as HTMLButtonElement | null;
+    const evoRosterBoxBtn = document.getElementById('btn-evo-roster-box') as HTMLButtonElement | null;
     const evoStageEl = document.getElementById('lab-evo-stage');
     const evoStageCanvas = document.getElementById('lab-evo-stage-canvas') as HTMLCanvasElement | null;
     const evoStageTitleEl = document.getElementById('lab-evo-stage-title');
     const evoStageSubEl = document.getElementById('lab-evo-stage-sub');
     const evoGridEl = document.getElementById('lab-evolution-grid');
+
+    const geneWalletPillEl = document.getElementById('lab-gene-wallet-pill');
+    const genePkStripEl = document.getElementById('lab-gene-pk-strip');
+    const geneEvBarsEl = document.getElementById('lab-gene-ev-bars');
+    const geneSerumGridEl = document.getElementById('lab-gene-serum-grid');
+    const exchangeStockPillEl = document.getElementById('lab-exchange-stock-pill');
+    const exGiveSelectEl = document.getElementById('lab-ex-give') as HTMLSelectElement | null;
+    const exReceiveSelectEl = document.getElementById('lab-ex-receive') as HTMLSelectElement | null;
+    const exTradeBtn = document.getElementById('btn-lab-exchange-fossil') as HTMLButtonElement | null;
+    const vivariumCardEl = document.getElementById('lab-vivarium-card');
 
     const dexRankPillEl = document.getElementById('lab-dex-rank-pill');
     const dexProgressPillEl = document.getElementById('lab-dex-progress-pill');
@@ -582,13 +726,19 @@ const ALL_TYPES = [
     const teamAnalyzerEl = document.getElementById('lab-team-analyzer');
     const matchupAtkEl = document.getElementById('lab-matchup-atk') as HTMLSelectElement | null;
     const matchupDefEl = document.getElementById('lab-matchup-def') as HTMLSelectElement | null;
+    const matchupDef2El = document.getElementById('lab-matchup-def2') as HTMLSelectElement | null;
     const matchupResultEl = document.getElementById('lab-matchup-result');
+    const dailyQuizEl = document.getElementById('lab-daily-quiz');
 
     const dialogTextEl = document.getElementById('lab-dialog-text');
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lab-tab]'));
     const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-lab-pane]'));
 
     let activeTab: LabTab = 'fossil';
+    let evoRosterMode: EvoRosterMode = 'party';
+    let evoFilterMode: EvoFilterMode = 'all';
+    let dexFilterMode: DexFilterMode = 'all';
+    let genePartyIdx = 0;
     let isReviving = false;
     let isEvolving = false;
     let selectedCritterId: string | null = null;
@@ -618,7 +768,7 @@ const ALL_TYPES = [
       );
     };
 
-    const triggerCanvasFx = (kind: 'fossil' | 'evo' | 'scan' | 'quest', text?: string, color?: string) => {
+    const triggerCanvasFx = (kind: 'fossil' | 'evo' | 'scan' | 'quest' | 'gene', text?: string, color?: string) => {
       window.dispatchEvent(new CustomEvent('lab:trigger-effect', { detail: { kind, text, color } }));
     };
 
@@ -693,24 +843,85 @@ const ALL_TYPES = [
       if (tabId === 'fossil') {
         say('Fossil Lab', 'Insert Helix Fossil, Dome Fossil, or Old Amber — or run Pheromosa’s Daily Rock Scan!');
       } else if (tabId === 'evo') {
-        say('Evolution Chamber', 'Compare Before → After stats, pick Eevee branches, and evolve via Level, Bond, or Stones!');
+        say('Evolution Chamber', 'Compare Party & PC Box evolutions, pick Eevee branches, and inspect the 18-rule Evo Chart!');
+      } else if (tabId === 'gene') {
+        say('Dr. Clara & Gene Lab', 'Synthesize EV Hyper-Training Serums, exchange duplicate Fossils 2→1, or log the Vivarium Study!');
       } else if (tabId === 'dex') {
         say('Prof. Zulfan', 'Track all 12 regional habitats and claim Exp. Share, Master Ball & the 12/12 Shiny Charm!');
       } else {
-        say('Prof. Zulfan', 'Complete Lab Research Assignments and scan your Active Party for Type Coverage & Weaknesses!');
+        say('Prof. Zulfan', 'Complete Research Assignments, answer today’s Science Quiz, and test Dual-Type matchups!');
       }
       renderState(gameStore.getState());
     };
 
     const onLabFocusSection = ((e: CustomEvent<{ tab?: LabTab }>) => {
       const target = e.detail?.tab;
-      if (target === 'fossil' || target === 'evo' || target === 'dex' || target === 'research') {
+      if (target === 'fossil' || target === 'evo' || target === 'gene' || target === 'dex' || target === 'research') {
         openFromCanvas(target);
       } else {
         openFromCanvas('fossil');
       }
     }) as EventListener;
     window.addEventListener('lab:focus-section', onLabFocusSection);
+
+    toggleChartBtn?.addEventListener('click', () => {
+      if (!evoChartDrawerEl) return;
+      evoChartDrawerEl.hidden = !evoChartDrawerEl.hidden;
+      sfx.blip();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-evo-roster]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        evoRosterMode = (btn.dataset.evoRoster as EvoRosterMode) || 'party';
+        root.querySelectorAll<HTMLButtonElement>('[data-evo-roster]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.evoRoster === evoRosterMode);
+        });
+        sfx.blip();
+        renderEvoTab(gameStore.getState());
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-evo-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        evoFilterMode = (btn.dataset.evoFilter as EvoFilterMode) || 'all';
+        root.querySelectorAll<HTMLButtonElement>('[data-evo-filter]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.evoFilter === evoFilterMode);
+        });
+        sfx.blip();
+        renderEvoTab(gameStore.getState());
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-dex-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dexFilterMode = (btn.dataset.dexFilter as DexFilterMode) || 'all';
+        root.querySelectorAll<HTMLButtonElement>('[data-dex-filter]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.dexFilter === dexFilterMode);
+        });
+        sfx.blip();
+        renderDexTab(gameStore.getState());
+      });
+    });
+
+    exGiveSelectEl?.addEventListener('change', () => renderGeneTab(gameStore.getState()));
+    exReceiveSelectEl?.addEventListener('change', () => renderGeneTab(gameStore.getState()));
+    exTradeBtn?.addEventListener('click', () => {
+      const give = (exGiveSelectEl?.value || 'helix_fossil') as 'helix_fossil' | 'dome_fossil' | 'old_amber';
+      const receive = (exReceiveSelectEl?.value || 'dome_fossil') as 'helix_fossil' | 'dome_fossil' | 'old_amber';
+      if (give === receive) {
+        sfx.bump();
+        say('Fossil Exchanger', 'Choose two different Fossil types to trade 2-for-1!');
+        return;
+      }
+      if (!gameStore.exchangeFossils(give, receive)) {
+        sfx.bump();
+        say('Fossil Exchanger', 'You need at least 2× of the selected Fossil to complete a 2→1 lab exchange!');
+        return;
+      }
+      triggerCanvasFx('scan', 'FOSSIL TRADED!', '#38bdf8');
+      sfx.confirm();
+      say('Dr. Clara', `Converted 2× ${give.replace(/_/g, ' ')} into 1× ${receive.replace(/_/g, ' ')}!`);
+    });
 
     root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -819,6 +1030,14 @@ const ALL_TYPES = [
           });
           gameStore.recordFossilRevived(isShiny);
           gameStore.unlockBadge('vision');
+          appendFossilLog({
+            at: Date.now(),
+            fossilName: spec.fossilName,
+            pokemonName: spec.pokemonName,
+            speciesId: spec.speciesId,
+            type: spec.type,
+            isShiny,
+          });
           isReviving = false;
           if (dnaStageEl) dnaStageEl.classList.remove('is-running');
           if (dnaTitleEl) {
@@ -859,7 +1078,8 @@ const ALL_TYPES = [
         const m = milestones.find((x) => x.threshold === threshold);
         if (!m) return;
         const s = gameStore.getState();
-        if (s.caught.length < m.threshold || s.claimedDexMilestones.includes(m.threshold)) {
+        const regionalCaught = countRegionalCaught(s.caught, regionalIds);
+        if (regionalCaught < m.threshold || s.claimedDexMilestones.includes(m.threshold)) {
           sfx.bump();
           return;
         }
@@ -872,19 +1092,26 @@ const ALL_TYPES = [
       });
     });
 
-    // Live Type Matchup Tester
+    // Live Dual-Type Matchup Tester
     const updateMatchupTester = () => {
       if (!matchupAtkEl || !matchupDefEl || !matchupResultEl) return;
       const atk = matchupAtkEl.value;
       const def = matchupDefEl.value;
-      const mult = getTypeMultiplier(atk, def);
+      const def2 = matchupDef2El?.value || '';
+      const mult = computeDualTypeMultiplier(atk, def, def2 || undefined);
       matchupResultEl.classList.toggle('is-owned', mult > 1);
-      if (mult > 1) {
+      if (mult >= 3.9) {
+        matchupResultEl.textContent = `4× ULTRA EFFECTIVE!`;
+        matchupResultEl.style.color = '#b91c1c';
+      } else if (mult > 1.1) {
         matchupResultEl.textContent = `${mult}× SUPER EFFECTIVE!`;
         matchupResultEl.style.color = '#15803d';
-      } else if (mult < 1) {
+      } else if (mult === 0) {
+        matchupResultEl.textContent = `0× IMMUNE (NO EFFECT)`;
+        matchupResultEl.style.color = '#0f172a';
+      } else if (mult < 0.9) {
         matchupResultEl.textContent = `${mult}× NOT VERY EFFECTIVE`;
-        matchupResultEl.style.color = '#b91c1c';
+        matchupResultEl.style.color = '#b45309';
       } else {
         matchupResultEl.textContent = `1.0× NEUTRAL DAMAGE`;
         matchupResultEl.style.color = '#334155';
@@ -898,34 +1125,19 @@ const ALL_TYPES = [
       sfx.blip();
       updateMatchupTester();
     });
+    matchupDef2El?.addEventListener('change', () => {
+      sfx.blip();
+      updateMatchupTester();
+    });
 
-    // Helper: Evaluate Evolution Rule Requirements cleanly (NO fake Lv.12 bypass on stone/bond rules!)
-    const evaluateEvolution = (p: PartyPokemon, rule: EvolutionRule | null, s: GameState) => {
-      const stoneKey = (rule ? rule.reqStone : 'dawn_stone') as BagItemKey | undefined;
-      const hasStone = stoneKey ? (s.bag[stoneKey] || 0) > 0 : false;
-      const meetsLevel = rule
-        ? typeof rule.reqLevel === 'number'
-          ? p.level >= rule.reqLevel
-          : false
-        : p.level >= 14;
-      const meetsFriend = rule
-        ? typeof rule.reqFriendship === 'number'
-          ? p.friendship >= rule.reqFriendship
-          : false
-        : false;
-      const meetsNatural = meetsLevel || meetsFriend;
-      const canEvolve = meetsNatural || hasStone;
-      return { stoneKey, hasStone, meetsLevel, meetsFriend, meetsNatural, canEvolve };
-    };
-
-    // Animated Evolution Sequence
-    const runEvolutionSequence = (idx: number, rule: EvolutionRule | null) => {
+    // Animated Evolution Sequence (supports both Active Party and Bill's PC Box!)
+    const runEvolutionSequence = (targetSource: EvoRosterMode, idx: number, rule: EvolutionRule | null) => {
       if (isReviving || isEvolving) return;
       const cur = gameStore.getState();
-      const pk = cur.party[idx];
+      const pk = targetSource === 'box' ? cur.pcBox[idx] : cur.party[idx];
       if (!pk || pk.evolved) return;
 
-      const evalRes = evaluateEvolution(pk, rule, cur);
+      const evalRes = evaluatePokemonEvolution(pk, rule, cur.bag);
       if (!evalRes.canEvolve) {
         sfx.bump();
         say('Evolution Chamber', `${pk.nickname || pk.name} does not meet the evolution requirement yet!`);
@@ -995,11 +1207,16 @@ const ALL_TYPES = [
 
       labTimers.push(
         window.setTimeout(() => {
-          const ok = gameStore.evolvePartyMember(idx, newName, newType, newIcon, bonusHp, newMove, {
+          const evoOpts = {
             evolvedSpeciesId: rule?.evolvedSpeciesId,
+            evolvedSecondaryType: rule?.evolvedSecondaryType,
             evolvedColor: rule?.evolvedColor,
             isIntermediate,
-          });
+          };
+          const ok =
+            targetSource === 'box'
+              ? gameStore.evolveBoxMember(idx, newName, newType, newIcon, bonusHp, newMove, evoOpts)
+              : gameStore.evolvePartyMember(idx, newName, newType, newIcon, bonusHp, newMove, evoOpts);
           isEvolving = false;
           if (evoStageEl) evoStageEl.classList.remove('is-flashing');
           if (ok) {
@@ -1023,6 +1240,7 @@ const ALL_TYPES = [
     // Helper: Evaluate Lab Research Quests
     const evaluateQuestProgress = (questId: string, s: GameState): { done: boolean; progressLabel: string } => {
       const uniqueTypes = new Set(s.party.map((p) => (p.type || 'Normal').toLowerCase())).size;
+      const regionalCaught = countRegionalCaught(s.caught, regionalIds);
       switch (questId) {
         case 'lab_q_starter':
           return { done: s.hasChosenStarter, progressLabel: s.hasChosenStarter ? '1/1' : '0/1' };
@@ -1031,7 +1249,7 @@ const ALL_TYPES = [
         case 'lab_q_evo_1':
           return { done: (s.evolutionsDone || 0) >= 1, progressLabel: `${Math.min(1, s.evolutionsDone || 0)}/1` };
         case 'lab_q_dex_6':
-          return { done: s.caught.length >= 6, progressLabel: `${Math.min(6, s.caught.length)}/6` };
+          return { done: regionalCaught >= 6, progressLabel: `${Math.min(6, regionalCaught)}/6` };
         case 'lab_q_team_4':
           return { done: uniqueTypes >= 4, progressLabel: `${Math.min(4, uniqueTypes)}/4 Types` };
         case 'lab_q_master': {
@@ -1044,7 +1262,7 @@ const ALL_TYPES = [
       }
     };
 
-    // Render Tab 2: Evolution Chamber
+    // Render Tab 2: Evolution Chamber (Party + PC Box + Filters)
     const renderEvoTab = (s: GameState) => {
       if (stonesStripEl) {
         stonesStripEl.innerHTML = STONE_LABELS.map((st) => {
@@ -1059,149 +1277,172 @@ const ALL_TYPES = [
         paintAllCanvases(stonesStripEl);
       }
 
+      const partyReadyCount = countReadyEvolutions(s.party, s.bag);
+      const boxReadyCount = countReadyEvolutions(s.pcBox, s.bag);
+      if (evoRosterPartyBtn) {
+        evoRosterPartyBtn.textContent = `Party (${s.party.length})${partyReadyCount > 0 ? ` · ${partyReadyCount}★` : ''}`;
+      }
+      if (evoRosterBoxBtn) {
+        evoRosterBoxBtn.textContent = `PC Box (${s.pcBox.length})${boxReadyCount > 0 ? ` · ${boxReadyCount}★` : ''}`;
+      }
+
       if (!evoGridEl) return;
       const prevScroll = evoGridEl.scrollTop;
+      const sourceRoster = evoRosterMode === 'box' ? s.pcBox : s.party;
 
-      if (s.party.length === 0) {
-        evoGridEl.innerHTML = `
-          <div class="pkm-win" style="text-align: center; padding: 16px;">
-            <div style="font-size: 0.74rem; font-weight: 800; margin-bottom: 8px;">No Pokémon in your Party yet!</div>
-            <button type="button" id="btn-lab-empty-starter" class="pkm-btn pkm-btn--sm pkm-btn--gold">
-              ▶ OPEN STARTER BRIEFCASE
-            </button>
-          </div>
-        `;
+      if (sourceRoster.length === 0) {
+        evoGridEl.innerHTML =
+          evoRosterMode === 'box'
+            ? `<div class="pkm-win" style="text-align: center; padding: 16px;"><div style="font-size: 0.74rem; font-weight: 800;">Bill's PC Box is empty!</div><div style="font-size:0.68rem;color:#64748b;margin-top:4px;">Catch wild Pokémon or revive Fossils while your Party is full to evolve Box partners here.</div></div>`
+            : `
+              <div class="pkm-win" style="text-align: center; padding: 16px;">
+                <div style="font-size: 0.74rem; font-weight: 800; margin-bottom: 8px;">No Pokémon in your Party yet!</div>
+                <button type="button" id="btn-lab-empty-starter" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                  ▶ OPEN STARTER BRIEFCASE
+                </button>
+              </div>
+            `;
         document.getElementById('btn-lab-empty-starter')?.addEventListener('click', () => {
           window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
         });
         return;
       }
 
-      evoGridEl.innerHTML = s.party
-        .map((p, idx) => {
-          if (p.evolved) {
-            const bonusShown = typeof p.evolvedBonusHp === 'number' ? p.evolvedBonusHp : 26;
-            return `
-              <div class="pkm-evo-row is-max">
-                <div style="display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;">
-                  <div class="pkm-item-icon-box" style="width: 42px; height: 42px; background: #fef3c7;">
-                    <canvas width="36" height="36" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
-                  </div>
-                  <div style="min-width: 0;">
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;">
-                      <span class="pkm-shop-row__name">${escHtml((p.nickname || p.name).toUpperCase())}${p.isShiny ? ' ★' : ''}</span>
-                      <span class="${typeClass(p.type)}">${escHtml(p.type)}</span>
-                      <span class="pkm-stock-pill is-owned">+${bonusShown} EVO HP</span>
-                    </div>
-                    <div class="pkm-shop-row__desc">Lv.${p.level} · Max HP ${p.maxHp} · Final / Mega Evolution Active!</div>
-                  </div>
-                </div>
-                <span class="pkm-stock-pill is-owned" style="background:#fef08a;border-color:#b45309;color:#78350f;">★ MAX EVO</span>
-              </div>
-            `;
-          }
-
-          const matchingRules = evoRules.filter((r) => r.speciesId === p.speciesId);
-          let activeRule: EvolutionRule | null = matchingRules[0] || null;
-          if (matchingRules.length > 1) {
-            const savedBranch = selectedBranchByUid[p.uid];
-            activeRule =
-              matchingRules.find((r) => (r.branchId || r.evolvedName) === savedBranch) ||
-              matchingRules.find((r) => evaluateEvolution(p, r, s).canEvolve) ||
-              matchingRules[0];
-            selectedBranchByUid[p.uid] = activeRule.branchId || activeRule.evolvedName;
-          }
-
-          const evalRes = evaluateEvolution(p, activeRule, s);
-          const targetName = activeRule ? activeRule.evolvedName : `${p.name} Apex`;
-          const targetType = activeRule ? activeRule.evolvedType : p.type;
-          const targetSpecies = activeRule?.evolvedSpeciesId || p.speciesId;
-          const targetColor = activeRule?.evolvedColor || p.color;
-          const targetMove = activeRule ? movesDb[activeRule.newMoveId]?.name || activeRule.newMoveId : 'Hyper Beam';
-          const bonusHp = activeRule?.bonusHp || 24;
-
-          const reqBadges: string[] = [];
-          if (activeRule?.reqLevel) {
-            reqBadges.push(
-              `<span class="pkm-stock-pill ${evalRes.meetsLevel ? 'is-owned' : ''}">${evalRes.meetsLevel ? '✓' : '·'} Lv.${p.level}/${activeRule.reqLevel}</span>`
-            );
-          } else if (!activeRule) {
-            reqBadges.push(
-              `<span class="pkm-stock-pill ${evalRes.meetsLevel ? 'is-owned' : ''}">${evalRes.meetsLevel ? '✓' : '·'} Lv.${p.level}/14</span>`
-            );
-          }
-          if (activeRule?.reqFriendship) {
-            reqBadges.push(
-              `<span class="pkm-stock-pill ${evalRes.meetsFriend ? 'is-owned' : ''}">${evalRes.meetsFriend ? '✓' : '·'} Bond ${p.friendship}/${activeRule.reqFriendship}</span>`
-            );
-          }
-          if (evalRes.stoneKey) {
-            const sName = STONE_FULL_NAMES[evalRes.stoneKey] || evalRes.stoneKey;
-            reqBadges.push(
-              `<span class="pkm-stock-pill ${evalRes.hasStone ? 'is-owned' : ''}">${evalRes.hasStone ? '✓' : '·'} ${escHtml(sName)} ×${s.bag[evalRes.stoneKey] || 0}</span>`
-            );
-          }
-
-          const branchHtml =
-            matchingRules.length > 1
-              ? `<div class="pkm-branch-pills">
-                  ${matchingRules
-                    .map((r) => {
-                      const bid = r.branchId || r.evolvedName;
-                      const isSel = bid === (activeRule?.branchId || activeRule?.evolvedName);
-                      const branchReady = evaluateEvolution(p, r, s).canEvolve;
-                      return `<button type="button" class="pkm-branch-pill ${isSel ? 'is-active' : ''}" data-evo-uid="${escHtml(p.uid)}" data-evo-branch="${escHtml(bid)}">${branchReady ? '★ ' : ''}${escHtml(r.evolvedName)} (${escHtml(r.evolvedType)})</button>`;
-                    })
-                    .join('')}
-                </div>`
-              : '';
-
-          const btnLabel = !evalRes.canEvolve
-            ? 'LOCKED'
-            : evalRes.meetsNatural
-              ? '▶ EVOLVE (FREE)'
-              : '▶ EVOLVE (-1 STONE)';
-
-          return `
-            <div class="pkm-evo-row ${evalRes.canEvolve ? 'is-ready' : ''}">
+      const cardsHtml: string[] = [];
+      sourceRoster.forEach((p, idx) => {
+        if (p.evolved) {
+          if (evoFilterMode !== 'all') return;
+          const bonusShown = typeof p.evolvedBonusHp === 'number' ? p.evolvedBonusHp : 26;
+          cardsHtml.push(`
+            <div class="pkm-evo-row is-max">
               <div style="display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;">
-                <div class="pkm-fossil-pair">
-                  <div class="pkm-item-icon-box" style="width: 38px; height: 38px; background: #e8f4f0;">
-                    <canvas width="32" height="32" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:32px;height:32px;image-rendering:pixelated;"></canvas>
-                  </div>
-                  <span style="font-weight: 900; color: #18806d; font-size: 0.72rem;">→</span>
-                  <div class="pkm-item-icon-box" style="width: 38px; height: 38px; background: #fef9c3;">
-                    <canvas width="32" height="32" data-pkm-species="${escHtml(targetSpecies)}" data-pkm-name="${escHtml(targetName)}" data-pkm-type="${escHtml(targetType)}" data-pkm-color="${escHtml(targetColor)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:32px;height:32px;image-rendering:pixelated;"></canvas>
-                  </div>
+                <div class="pkm-item-icon-box" style="width: 42px; height: 42px; background: #fef3c7;">
+                  <canvas width="36" height="36" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
                 </div>
-                <div style="min-width: 0; flex: 1;">
-                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">
-                    <span class="pkm-shop-row__name">${escHtml(p.nickname || p.name)} → ${escHtml(targetName)}</span>
-                    <span class="${typeClass(targetType)}">${escHtml(targetType)}</span>
+                <div style="min-width: 0;">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;">
+                    <span class="pkm-shop-row__name">${escHtml((p.nickname || p.name).toUpperCase())}${p.isShiny ? ' ★' : ''}</span>
+                    <span class="${typeClass(p.type)}">${escHtml(p.type)}</span>
+                    <span class="pkm-stock-pill is-owned">+${bonusShown} EVO HP</span>
                   </div>
-                  <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px;">
-                    ${reqBadges.join('')}
-                  </div>
-                  <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;font-weight:800;color:#115e50;margin-top:3px;">
-                    +${bonusHp} PERMANENT MAX HP · LEARNS ${escHtml(targetMove.toUpperCase())}${activeRule?.isIntermediate ? ' · STAGE 1→2' : ''}
-                  </div>
-                  ${branchHtml}
+                  <div class="pkm-shop-row__desc">Lv.${p.level} · Max HP ${p.maxHp} · Final / Mega Evolution Active!</div>
                 </div>
               </div>
-
-              <button
-                type="button"
-                data-evolve-idx="${idx}"
-                data-evolve-branch="${escHtml(activeRule?.branchId || activeRule?.evolvedName || '')}"
-                ${evalRes.canEvolve && !isEvolving && !isReviving ? '' : 'disabled'}
-                class="pkm-btn pkm-btn--sm ${evalRes.canEvolve ? 'pkm-btn--green' : ''}"
-              >
-                ${btnLabel}
-              </button>
+              <span class="pkm-stock-pill is-owned" style="background:#fef08a;border-color:#b45309;color:#78350f;">★ MAX EVO</span>
             </div>
-          `;
-        })
-        .join('');
+          `);
+          return;
+        }
+
+        const matchingRules = evoRules.filter((r) => r.speciesId === p.speciesId);
+        let activeRule: EvolutionRule | null = matchingRules[0] || null;
+        if (matchingRules.length > 1) {
+          const savedBranch = selectedBranchByUid[p.uid];
+          activeRule =
+            matchingRules.find((r) => (r.branchId || r.evolvedName) === savedBranch) ||
+            matchingRules.find((r) => evaluatePokemonEvolution(p, r, s.bag).canEvolve) ||
+            matchingRules[0];
+          selectedBranchByUid[p.uid] = activeRule.branchId || activeRule.evolvedName;
+        }
+
+        const evalRes = evaluatePokemonEvolution(p, activeRule, s.bag);
+        if (evoFilterMode === 'ready' && !evalRes.canEvolve) return;
+        if (evoFilterMode === 'stone' && !evalRes.stoneKey) return;
+
+        const targetName = activeRule ? activeRule.evolvedName : `${p.name} Apex`;
+        const targetType = activeRule ? activeRule.evolvedType : p.type;
+        const targetSpecies = activeRule?.evolvedSpeciesId || p.speciesId;
+        const targetColor = activeRule?.evolvedColor || p.color;
+        const targetMove = activeRule ? movesDb[activeRule.newMoveId]?.name || activeRule.newMoveId : 'Hyper Beam';
+        const bonusHp = activeRule?.bonusHp || 24;
+
+        const reqBadges: string[] = [];
+        if (activeRule?.reqLevel) {
+          reqBadges.push(
+            `<span class="pkm-stock-pill ${evalRes.meetsLevel ? 'is-owned' : ''}">${evalRes.meetsLevel ? '✓' : '·'} Lv.${p.level}/${activeRule.reqLevel}</span>`
+          );
+        } else if (!activeRule) {
+          reqBadges.push(
+            `<span class="pkm-stock-pill ${evalRes.meetsLevel ? 'is-owned' : ''}">${evalRes.meetsLevel ? '✓' : '·'} Lv.${p.level}/14</span>`
+          );
+        }
+        if (activeRule?.reqFriendship) {
+          reqBadges.push(
+            `<span class="pkm-stock-pill ${evalRes.meetsFriend ? 'is-owned' : ''}">${evalRes.meetsFriend ? '✓' : '·'} Bond ${p.friendship}/${activeRule.reqFriendship}</span>`
+          );
+        }
+        if (evalRes.stoneKey) {
+          const sName = STONE_FULL_NAMES[evalRes.stoneKey] || evalRes.stoneKey;
+          reqBadges.push(
+            `<span class="pkm-stock-pill ${evalRes.hasStone ? 'is-owned' : ''}">${evalRes.hasStone ? '✓' : '·'} ${escHtml(sName)} ×${s.bag[evalRes.stoneKey] || 0}</span>`
+          );
+        }
+
+        const branchHtml =
+          matchingRules.length > 1
+            ? `<div class="pkm-branch-pills">
+                ${matchingRules
+                  .map((r) => {
+                    const bid = r.branchId || r.evolvedName;
+                    const isSel = bid === (activeRule?.branchId || activeRule?.evolvedName);
+                    const branchReady = evaluatePokemonEvolution(p, r, s.bag).canEvolve;
+                    return `<button type="button" class="pkm-branch-pill ${isSel ? 'is-active' : ''}" data-evo-uid="${escHtml(p.uid)}" data-evo-branch="${escHtml(bid)}">${branchReady ? '★ ' : ''}${escHtml(r.evolvedName)} (${escHtml(r.evolvedType)})</button>`;
+                  })
+                  .join('')}
+              </div>`
+            : '';
+
+        const btnLabel = !evalRes.canEvolve
+          ? 'LOCKED'
+          : evalRes.meetsNatural
+            ? '▶ EVOLVE (FREE)'
+            : '▶ EVOLVE (-1 STONE)';
+
+        cardsHtml.push(`
+          <div class="pkm-evo-row ${evalRes.canEvolve ? 'is-ready' : ''}">
+            <div style="display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;">
+              <div class="pkm-fossil-pair">
+                <div class="pkm-item-icon-box" style="width: 38px; height: 38px; background: #e8f4f0;">
+                  <canvas width="32" height="32" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:32px;height:32px;image-rendering:pixelated;"></canvas>
+                </div>
+                <span style="font-weight: 900; color: #18806d; font-size: 0.72rem;">→</span>
+                <div class="pkm-item-icon-box" style="width: 38px; height: 38px; background: #fef9c3;">
+                  <canvas width="32" height="32" data-pkm-species="${escHtml(targetSpecies)}" data-pkm-name="${escHtml(targetName)}" data-pkm-type="${escHtml(targetType)}" data-pkm-color="${escHtml(targetColor)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}" style="width:32px;height:32px;image-rendering:pixelated;"></canvas>
+                </div>
+              </div>
+              <div style="min-width: 0; flex: 1;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">
+                  <span class="pkm-shop-row__name">${escHtml(p.nickname || p.name)} → ${escHtml(targetName)}</span>
+                  <span class="${typeClass(targetType)}">${escHtml(targetType)}</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px;">
+                  ${reqBadges.join('')}
+                </div>
+                <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;font-weight:800;color:#115e50;margin-top:3px;">
+                  +${bonusHp} PERMANENT MAX HP · LEARNS ${escHtml(targetMove.toUpperCase())}${activeRule?.isIntermediate ? ' · STAGE 1→2' : ''}
+                </div>
+                ${branchHtml}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-evolve-idx="${idx}"
+              data-evolve-source="${evoRosterMode}"
+              data-evolve-branch="${escHtml(activeRule?.branchId || activeRule?.evolvedName || '')}"
+              ${evalRes.canEvolve && !isEvolving && !isReviving ? '' : 'disabled'}
+              class="pkm-btn pkm-btn--sm ${evalRes.canEvolve ? 'pkm-btn--green' : ''}"
+            >
+              ${btnLabel}
+            </button>
+          </div>
+        `);
+      });
+
+      evoGridEl.innerHTML =
+        cardsHtml.length > 0
+          ? cardsHtml.join('')
+          : `<div class="pkm-empty">No Pokémon match this Evolution filter right now.</div>`;
 
       evoGridEl.scrollTop = prevScroll;
       paintAllCanvases(evoGridEl);
@@ -1221,60 +1462,233 @@ const ALL_TYPES = [
       evoGridEl.querySelectorAll<HTMLButtonElement>('[data-evolve-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.getAttribute('data-evolve-idx'));
+          const src = (btn.getAttribute('data-evolve-source') as EvoRosterMode) || 'party';
           const branchId = btn.getAttribute('data-evolve-branch') || '';
           const cur = gameStore.getState();
-          const pk = cur.party[idx];
+          const list = src === 'box' ? cur.pcBox : cur.party;
+          const pk = list[idx];
           if (!pk) return;
           const matchingRules = evoRules.filter((r) => r.speciesId === pk.speciesId);
           const rule =
             matchingRules.find((r) => (r.branchId || r.evolvedName) === branchId) ||
             matchingRules[0] ||
             null;
-          runEvolutionSequence(idx, rule);
+          runEvolutionSequence(src, idx, rule);
         });
       });
     };
 
-    // Render Tab 3: Pokédex Evaluation & Habitat Tracker
+    // Render Tab 3: Gene Lab · EV Hyper-Training Serums, 2-for-1 Exchanger & Vivarium Study
+    const renderGeneTab = (s: GameState) => {
+      if (geneWalletPillEl) geneWalletPillEl.textContent = `₽${s.pokedollars.toLocaleString()}`;
+      if (genePartyIdx >= s.party.length) genePartyIdx = 0;
+
+      if (genePkStripEl) {
+        if (s.party.length === 0) {
+          genePkStripEl.innerHTML = '<span style="font-size:0.7rem;color:#64748b;">Pick a Starter Partner first to train EVs!</span>';
+        } else {
+          genePkStripEl.innerHTML = s.party
+            .map(
+              (p, i) => `
+              <button type="button" data-gene-pk="${i}" class="pkm-pk-chip ${i === genePartyIdx ? 'is-active' : ''}">
+                <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                <span>${escHtml(p.nickname || p.name)} <small>Lv.${p.level}</small></span>
+              </button>
+            `
+            )
+            .join('');
+          paintAllCanvases(genePkStripEl);
+          genePkStripEl.querySelectorAll<HTMLButtonElement>('[data-gene-pk]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              genePartyIdx = Number(btn.dataset.genePk) || 0;
+              sfx.blip();
+              renderGeneTab(gameStore.getState());
+            });
+          });
+        }
+      }
+
+      const activeMon = s.party[genePartyIdx];
+      const ev = activeMon?.evBonus || { hp: 0, atk: 0, crit: 0 };
+
+      if (geneEvBarsEl) {
+        if (!activeMon) {
+          geneEvBarsEl.innerHTML = '';
+        } else {
+          const rows = [
+            { label: 'HP EV', val: ev.hp, cap: EV_CAPS.hp, unit: '' },
+            { label: 'ATK EV', val: ev.atk, cap: EV_CAPS.atk, unit: '' },
+            { label: 'CRIT EV', val: ev.crit, cap: EV_CAPS.crit, unit: '%' },
+          ];
+          geneEvBarsEl.innerHTML = rows
+            .map((r) => {
+              const pct = Math.min(100, Math.round((r.val / r.cap) * 100));
+              return `
+                <div class="lab-ev-bar-box">
+                  <div style="display:flex;justify-content:space-between;font-family:var(--font-mono,monospace);font-size:0.6rem;font-weight:800;">
+                    <span>${r.label}</span>
+                    <span>+${r.val}${r.unit} / ${r.cap}${r.unit}</span>
+                  </div>
+                  <div class="lab-ev-track"><div class="lab-ev-fill" style="width:${pct}%"></div></div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      if (geneSerumGridEl) {
+        geneSerumGridEl.innerHTML = GENE_SERUMS.map((ser) => {
+          const curVal = ev[ser.stat] || 0;
+          const cap = EV_CAPS[ser.stat];
+          const atCap = !activeMon || curVal >= cap;
+          const canAfford = s.pokedollars >= ser.cost;
+          return `
+            <div class="lab-serum-card">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <canvas width="22" height="22" data-item-icon="${ser.iconKey}" style="width:20px;height:20px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.68rem;font-weight:900;color:#0f172a;">${escHtml(ser.name)}</div>
+                  <div style="font-family:var(--font-sans,sans-serif);font-size:0.62rem;color:#475569;">${escHtml(ser.desc)}</div>
+                </div>
+              </div>
+              <button type="button" data-apply-serum="${ser.id}" class="pkm-btn pkm-btn--sm ${atCap ? '' : 'pkm-btn--green'}" ${atCap || !canAfford ? 'disabled' : ''}>
+                ${atCap ? (!activeMon ? 'NO PARTY' : 'MAXED') : `▶ INJECT (₽${ser.cost})`}
+              </button>
+            </div>
+          `;
+        }).join('');
+        paintAllCanvases(geneSerumGridEl);
+        geneSerumGridEl.querySelectorAll<HTMLButtonElement>('[data-apply-serum]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const serum = GENE_SERUMS.find((x) => x.id === btn.dataset.applySerum);
+            const live = gameStore.getState();
+            const target = live.party[genePartyIdx];
+            if (!serum || !target) return;
+            if ((target.evBonus?.[serum.stat] || 0) >= EV_CAPS[serum.stat]) {
+              sfx.bump();
+              return;
+            }
+            if (!gameStore.spendMoney(serum.cost)) {
+              sfx.bump();
+              say('Gene Lab', `Need ₽${serum.cost} to synthesize ${serum.name}!`);
+              return;
+            }
+            gameStore.addEvBonus(genePartyIdx, serum.stat, serum.delta);
+            triggerCanvasFx('gene', `+${serum.delta} ${serum.stat.toUpperCase()} EV!`, '#f472b6');
+            sfx.confirm();
+            say('Dr. Clara', `Synthesized ${serum.name} for ${target.nickname || target.name}! ${serum.desc}!`);
+          });
+        });
+      }
+
+      const giveKey = (exGiveSelectEl?.value || 'helix_fossil') as 'helix_fossil' | 'dome_fossil' | 'old_amber';
+      const recKey = (exReceiveSelectEl?.value || 'dome_fossil') as 'helix_fossil' | 'dome_fossil' | 'old_amber';
+      const giveQty = s.bag[giveKey] || 0;
+      const totalDupes = Math.floor((s.bag.helix_fossil || 0) / 2) + Math.floor((s.bag.dome_fossil || 0) / 2) + Math.floor((s.bag.old_amber || 0) / 2);
+      if (exchangeStockPillEl) exchangeStockPillEl.textContent = `HAVE ×${giveQty} · ${totalDupes} PAIR${totalDupes === 1 ? '' : 'S'}`;
+      if (exTradeBtn) exTradeBtn.disabled = giveKey === recKey || giveQty < 2;
+
+      if (vivariumCardEl) {
+        const today = getTodayKey();
+        const spec = getDailyVivariumSpecimen(today, regionalIds);
+        const critter = critters.find((c) => c.id === spec.speciesId);
+        const studied = isVivariumStudiedToday(today);
+        const cName = critter?.name || spec.speciesId;
+        const cType = critter?.type || 'Normal';
+        const cColor = critter?.colors?.[0] || '#10b981';
+
+        vivariumCardEl.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:0.68rem;font-weight:900;color:#9e1f28;">DR. CLARA'S BIO-VIVARIUM DAILY STUDY</span>
+            <span class="pkm-stock-pill ${studied ? 'is-owned' : ''}">${studied ? '✓ STUDIED TODAY' : `REWARD: +₽${spec.rewardMoney} & ${spec.bonusItemLabel}`}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:9px;">
+            <div class="pkm-item-icon-box" style="width:40px;height:40px;background:#f0fdf4;">
+              <canvas width="34" height="34" data-pkm-species="${escHtml(spec.speciesId)}" data-pkm-name="${escHtml(cName)}" data-pkm-type="${escHtml(cType)}" data-pkm-color="${escHtml(cColor)}" style="width:34px;height:34px;image-rendering:pixelated;"></canvas>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <strong style="font-size:0.74rem;">Specimen: ${escHtml(cName)}</strong>
+                <span class="${typeClass(cType)}">${escHtml(cType)}</span>
+              </div>
+              <div style="font-family:var(--font-sans,sans-serif);font-size:0.66rem;color:#475569;">
+                <strong>Zone:</strong> ${escHtml(spec.hint.zone)} — ${escHtml(spec.hint.tip)}
+              </div>
+            </div>
+            <button type="button" id="btn-lab-vivarium-study" class="pkm-btn pkm-btn--sm ${studied ? '' : 'pkm-btn--gold'}" ${studied ? 'disabled' : ''}>
+              ${studied ? '✓ LOGGED' : '▶ OBSERVE SPECIMEN'}
+            </button>
+          </div>
+        `;
+        paintAllCanvases(vivariumCardEl);
+        vivariumCardEl.querySelector('#btn-lab-vivarium-study')?.addEventListener('click', () => {
+          if (isVivariumStudiedToday(today)) return;
+          markVivariumStudiedToday(today);
+          gameStore.addMoney(spec.rewardMoney);
+          gameStore.addBagItem(spec.bonusItemKey, 1);
+          triggerCanvasFx('gene', `+₽${spec.rewardMoney} OBSERVED!`, '#34d399');
+          sfx.catchSuccess();
+          say('Dr. Clara', `Logged ${cName}'s Vivarium ecology! Earned +₽${spec.rewardMoney} (with Amulet bonus if owned) and ${spec.bonusItemLabel}!`);
+          renderGeneTab(gameStore.getState());
+        });
+      }
+    };
+
+    // Render Tab 4: Pokédex Evaluation & Habitat Tracker
     const renderDexTab = (s: GameState) => {
       const caughtSet = new Set(s.caught);
-      const caughtCount = s.caught.length;
+      const regionalCaught = countRegionalCaught(s.caught, regionalIds);
+      const totalCaught = s.caught.length;
       const missingCount = critters.filter((c) => !caughtSet.has(c.id)).length;
-      const evalMeta = dexEvaluationMeta(caughtCount);
+      const evalMeta = dexEvaluationMeta(regionalCaught);
 
       if (dexRankPillEl) dexRankPillEl.textContent = evalMeta.rank;
-      if (dexProgressPillEl) dexProgressPillEl.textContent = `${caughtCount} / 12 SPECIES CAUGHT`;
-      if (dexMeterFillEl) dexMeterFillEl.style.width = `${Math.min(100, Math.round((caughtCount / 12) * 100))}%`;
+      if (dexProgressPillEl) {
+        dexProgressPillEl.textContent = `${regionalCaught} / ${regionalIds.length} REGIONAL CAUGHT${totalCaught > regionalCaught ? ` (${totalCaught} TOTAL)` : ''}`;
+      }
+      if (dexMeterFillEl) {
+        dexMeterFillEl.style.width = `${Math.min(100, Math.round((regionalCaught / Math.max(1, regionalIds.length)) * 100))}%`;
+      }
       if (dexEvalQuoteEl) dexEvalQuoteEl.textContent = `"${evalMeta.quote}"`;
-      if (diplomaBannerEl) diplomaBannerEl.hidden = caughtCount < 12;
+      if (diplomaBannerEl) diplomaBannerEl.hidden = regionalCaught < regionalIds.length;
       if (missingCountPillEl) {
         missingCountPillEl.textContent = missingCount === 0 ? '★ COMPLETE!' : `${missingCount} MISSING`;
         missingCountPillEl.classList.toggle('is-owned', missingCount === 0);
       }
 
       if (dexGridEl) {
-        if (!selectedCritterId && critters.length > 0) {
-          selectedCritterId = critters.find((c) => !caughtSet.has(c.id))?.id || critters[0].id;
+        const visibleCritters = critters.filter((c) => {
+          const isCaught = caughtSet.has(c.id);
+          if (dexFilterMode === 'missing') return !isCaught;
+          if (dexFilterMode === 'caught') return isCaught;
+          return true;
+        });
+        if ((!selectedCritterId || !visibleCritters.some((c) => c.id === selectedCritterId)) && visibleCritters.length > 0) {
+          selectedCritterId = visibleCritters.find((c) => !caughtSet.has(c.id))?.id || visibleCritters[0].id;
         }
-        dexGridEl.innerHTML = critters
-          .map((c) => {
-            const isCaught = caughtSet.has(c.id);
-            const isSel = c.id === selectedCritterId;
-            return `
-              <button type="button" data-dex-id="${escHtml(c.id)}" class="pkm-dex-cell ${isCaught ? 'is-caught' : 'is-missing'} ${isSel ? 'is-selected' : ''}">
-                <canvas width="28" height="28" data-pkm-species="${escHtml(c.id)}" data-pkm-name="${escHtml(c.name)}" data-pkm-type="${escHtml(c.type)}" data-pkm-color="${escHtml(c.colors?.[0] || '#38bdf8')}" style="width:28px;height:28px;image-rendering:pixelated;flex-shrink:0;"></canvas>
-                <div style="min-width:0;flex:1;">
-                  <div style="font-size:0.64rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                    ${escHtml(c.name)}
-                  </div>
-                  <div style="font-family:var(--font-mono,monospace);font-size:0.54rem;font-weight:800;color:${isCaught ? '#15803d' : '#64748b'};">
-                    ${isCaught ? '✓ CAUGHT' : `? ${escHtml(c.type.toUpperCase())}`}
-                  </div>
-                </div>
-              </button>
-            `;
-          })
-          .join('');
+        dexGridEl.innerHTML =
+          visibleCritters.length === 0
+            ? `<div class="pkm-empty" style="grid-column:1/-1;">${dexFilterMode === 'missing' ? '★ All 12 regional species caught!' : 'No caught species match this filter yet.'}</div>`
+            : visibleCritters
+                .map((c) => {
+                  const isCaught = caughtSet.has(c.id);
+                  const isSel = c.id === selectedCritterId;
+                  return `
+                    <button type="button" data-dex-id="${escHtml(c.id)}" class="pkm-dex-cell ${isCaught ? 'is-caught' : 'is-missing'} ${isSel ? 'is-selected' : ''}">
+                      <canvas width="28" height="28" data-pkm-species="${escHtml(c.id)}" data-pkm-name="${escHtml(c.name)}" data-pkm-type="${escHtml(c.type)}" data-pkm-color="${escHtml(c.colors?.[0] || '#38bdf8')}" style="width:28px;height:28px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-size:0.64rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                          ${escHtml(c.name)}
+                        </div>
+                        <div style="font-family:var(--font-mono,monospace);font-size:0.54rem;font-weight:800;color:${isCaught ? '#15803d' : '#64748b'};">
+                          ${isCaught ? '✓ CAUGHT' : `? ${escHtml(c.type.toUpperCase())}`}
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                })
+                .join('');
         paintAllCanvases(dexGridEl);
         dexGridEl.querySelectorAll<HTMLButtonElement>('[data-dex-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1290,11 +1704,18 @@ const ALL_TYPES = [
         const hint = habitatHints[selectedCritterId];
         if (c) {
           const isCaught = caughtSet.has(c.id);
+          const recBall = getRecommendedBallForHabitat(c.id, c.type, c.rarity);
           habitatTipEl.innerHTML = `
-            <strong>${escHtml(c.name)}</strong> (${escHtml(c.type)} · ${escHtml(c.rarity.toUpperCase())}) —
-            <span style="color:${isCaught ? '#15803d' : '#b45309'};font-weight:800;">${isCaught ? 'REGISTERED ✓' : 'NOT YET CAUGHT'}</span><br/>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+              <span><strong>${escHtml(c.name)}</strong> (${escHtml(c.type)} · ${escHtml(c.rarity.toUpperCase())}) — <span style="color:${isCaught ? '#15803d' : '#b45309'};font-weight:800;">${isCaught ? 'REGISTERED ✓' : 'NOT YET CAUGHT'}</span></span>
+              <span class="pkm-stock-pill is-owned" style="display:inline-flex;align-items:center;gap:4px;">
+                <canvas width="14" height="14" data-item-icon="${recBall.ballKey}" style="width:14px;height:14px;image-rendering:pixelated;"></canvas>
+                BEST: ${escHtml(recBall.label)}
+              </span>
+            </div>
             <strong>Habitat:</strong> ${escHtml(hint?.zone || 'Town Wilds')} · ${escHtml(hint?.tip || c.blurb)}
           `;
+          paintAllCanvases(habitatTipEl);
         }
       }
 
@@ -1302,7 +1723,7 @@ const ALL_TYPES = [
         const btn = root.querySelector<HTMLButtonElement>(`[data-milestone-threshold="${m.threshold}"]`);
         if (!btn) return;
         const claimed = s.claimedDexMilestones.includes(m.threshold);
-        const ready = s.caught.length >= m.threshold && !claimed;
+        const ready = regionalCaught >= m.threshold && !claimed;
         btn.disabled = !ready;
         btn.className = `pkm-btn pkm-btn--sm lab-claim-milestone-btn ${ready ? 'pkm-btn--green' : ''}`;
         if (claimed) {
@@ -1310,12 +1731,12 @@ const ALL_TYPES = [
         } else if (ready) {
           btn.textContent = '▶ CLAIM!';
         } else {
-          btn.textContent = `${s.caught.length}/${m.threshold}`;
+          btn.textContent = `${Math.min(regionalCaught, m.threshold)}/${m.threshold}`;
         }
       });
     };
 
-    // Render Tab 4: Research Quests & Party Type Coverage Analyzer
+    // Render Tab 5: Research Quests, Dual-Type Analyzer & Daily Poké-Science Quiz
     const renderResearchTab = (s: GameState) => {
       const claimedCount = labQuests.filter((q) => s.claimedLabQuests.includes(q.id)).length;
       const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'MASTER'];
@@ -1375,10 +1796,10 @@ const ALL_TYPES = [
         });
       }
 
-      // Party Type Coverage & Weakness Scanner
+      // Party Dual-Type Coverage & Weakness Scanner
       if (teamAnalyzerEl) {
         if (s.party.length === 0) {
-          if (coverageScorePillEl) coverageScorePillEl.textContent = '0/14 SE';
+          if (coverageScorePillEl) coverageScorePillEl.textContent = `0/${allTypes.length} SE`;
           teamAnalyzerEl.innerHTML = `<div class="pkm-empty">Pick your Starter Partner first so Prof. Zulfan can analyze your Party's Type Coverage &amp; Weaknesses!</div>`;
         } else {
           const offensiveCovered = new Set<string>();
@@ -1387,7 +1808,7 @@ const ALL_TYPES = [
               const mv = movesDb[mId];
               if (!mv || mv.power <= 0) continue;
               for (const defT of allTypes) {
-                if (getTypeMultiplier(mv.type, defT) > 1) offensiveCovered.add(defT);
+                if (computeDualTypeMultiplier(mv.type, defT) > 1.1) offensiveCovered.add(defT);
               }
             }
           }
@@ -1395,20 +1816,22 @@ const ALL_TYPES = [
 
           const weaknessCounts: Array<{ type: string; hits: number }> = [];
           for (const atkT of allTypes) {
-            const hits = s.party.filter((p) => getTypeMultiplier(atkT, p.type) > 1).length;
+            const hits = s.party.filter(
+              (p) => computeDualTypeMultiplier(atkT, p.type, p.secondaryType) > 1.1
+            ).length;
             if (hits > 0) weaknessCounts.push({ type: atkT, hits });
           }
           weaknessCounts.sort((a, b) => b.hits - a.hits);
 
           if (coverageScorePillEl) {
             coverageScorePillEl.textContent = `${offensiveCovered.size}/${allTypes.length} SE COVERED`;
-            coverageScorePillEl.classList.toggle('is-owned', offensiveCovered.size >= 9);
+            coverageScorePillEl.classList.toggle('is-owned', offensiveCovered.size >= 11);
           }
 
           const topWeak = weaknessCounts[0];
           const advice =
             uncovered.length === 0
-              ? 'Perfect 14/14 offensive coverage! Your squad is Colosseum & Hall of Fame ready!'
+              ? `Perfect ${allTypes.length}/${allTypes.length} offensive coverage! Your squad is Colosseum & Hall of Fame ready!`
               : topWeak && topWeak.hits >= 2
                 ? `Watch out: ${topWeak.hits} teammates are weak to ${topWeak.type}! Consider adding a counter Pokémon or teaching coverage TMs at Poké Center.`
                 : `You lack Super Effective moves vs ${uncovered.slice(0, 3).join(', ')} — try reviving Fossils or unlocking TMs at Poké Mart!`;
@@ -1430,7 +1853,7 @@ const ALL_TYPES = [
             </div>
             <div>
               <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;font-weight:800;color:#b91c1c;margin-bottom:3px;">
-                PARTY DEFENSIVE WEAKNESSES (FOE TYPES HITTING 1.65×)
+                PARTY DEFENSIVE WEAKNESSES (FOE TYPES HITTING SUPER EFFECTIVELY)
               </div>
               <div class="pkm-type-chip-wrap">
                 ${
@@ -1453,16 +1876,75 @@ const ALL_TYPES = [
         }
       }
 
+      if (dailyQuizEl) {
+        const today = getTodayKey();
+        const quiz = getDailyLabQuiz(today);
+        const saved = loadDailyQuizResult(today);
+        const answered = saved && saved.questionId === quiz.id;
+        dailyQuizEl.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:0.68rem;font-weight:900;color:#115e50;">PROF. ZULFAN'S DAILY POKÉ-SCIENCE QUIZ</span>
+            <span class="pkm-stock-pill ${answered ? 'is-owned' : ''}">
+              ${answered ? (saved.correct ? '✓ SOLVED TODAY' : 'ATTEMPTED TODAY') : `REWARD: +₽${quiz.rewardMoney} & ${quiz.rewardItemLabel}`}
+            </span>
+          </div>
+          <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;font-weight:700;color:#0f172a;">
+            ${escHtml(quiz.question)}
+          </div>
+          <div class="lab-quiz-opts">
+            ${quiz.options
+              .map((opt, i) => {
+                const isRight = i === quiz.answerIndex;
+                const isPicked = answered && saved.pickedIndex === i;
+                const cls = answered
+                  ? isRight
+                    ? 'pkm-btn--green'
+                    : isPicked
+                      ? 'pkm-btn--red'
+                      : ''
+                  : '';
+                return `<button type="button" data-quiz-opt="${i}" class="pkm-btn pkm-btn--sm ${cls}" ${answered ? 'disabled' : ''}>${escHtml(opt)}</button>`;
+              })
+              .join('')}
+          </div>
+          ${
+            answered
+              ? `<div style="font-family:var(--font-sans,sans-serif);font-size:0.68rem;color:${saved.correct ? '#15803d' : '#b45309'};font-weight:700;">${escHtml(quiz.explanation)}</div>`
+              : ''
+          }
+        `;
+        dailyQuizEl.querySelectorAll<HTMLButtonElement>('[data-quiz-opt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (loadDailyQuizResult(today)) return;
+            const picked = Number(btn.dataset.quizOpt);
+            const correct = picked === quiz.answerIndex;
+            saveDailyQuizResult({ dateStr: today, questionId: quiz.id, correct, pickedIndex: picked });
+            if (correct) {
+              gameStore.addMoney(quiz.rewardMoney);
+              gameStore.addBagItem(quiz.rewardItem, 1);
+              gameStore.unlockBadge('vision');
+              triggerCanvasFx('quest', 'QUIZ GENIUS!', '#fde047');
+              sfx.catchSuccess();
+              say('Prof. Zulfan', `Correct! ${quiz.explanation} Awarded +₽${quiz.rewardMoney} & ${quiz.rewardItemLabel}!`);
+            } else {
+              sfx.bump();
+              say('Prof. Zulfan', `Not quite! ${quiz.explanation} Come back tomorrow for a new Science Quiz!`);
+            }
+            renderResearchTab(gameStore.getState());
+          });
+        });
+      }
+
       updateMatchupTester();
     };
 
     const renderState = (s: GameState) => {
-      const caughtCount = s.caught.length;
+      const regionalCaught = countRegionalCaught(s.caught, regionalIds);
       const fossilTotal =
         (s.bag.helix_fossil || 0) + (s.bag.dome_fossil || 0) + (s.bag.old_amber || 0);
       const hasShinyCharm = s.keyItems.includes('shiny_charm');
 
-      if (dexStatEl) dexStatEl.textContent = `${caughtCount}/12`;
+      if (dexStatEl) dexStatEl.textContent = `${regionalCaught}/${regionalIds.length}`;
       if (fossilTotalStatEl) fossilTotalStatEl.textContent = `×${fossilTotal}`;
       if (shinyRateStatEl) shinyRateStatEl.textContent = hasShinyCharm ? '24% ★' : '12%';
       if (shinyChipEl) shinyChipEl.classList.toggle('pkm-chip--gold', hasShinyCharm);
@@ -1470,18 +1952,25 @@ const ALL_TYPES = [
         starterBriefcaseBtn.textContent = s.hasChosenStarter && s.party.length > 0 ? '★ PARTNER' : '▶ STARTER';
       }
 
-      // Sync 2D Canvas visuals (Starter Pod taken capsule + Shiny Charm crest sparkle)
+      const readyEvos = countReadyEvolutions(s.party, s.bag) + countReadyEvolutions(s.pcBox, s.bag);
+      const readyQuests =
+        labQuests.filter((q) => evaluateQuestProgress(q.id, s).done && !s.claimedLabQuests.includes(q.id)).length +
+        milestones.filter((m) => regionalCaught >= m.threshold && !s.claimedDexMilestones.includes(m.threshold)).length;
+
+      // Sync 2D Canvas visuals (Starter Pod taken capsule + Shiny Charm crest sparkle + EVO!/QUEST! cues)
       window.dispatchEvent(
         new CustomEvent('lab:sync-visual', {
           detail: {
             starterId: s.starterId,
             hasShinyCharm,
             fossilsRevived: s.fossilsRevived || 0,
+            readyEvos,
+            readyQuests,
           },
         })
       );
 
-      // Update Tab 1 Fossil controls
+      // Update Tab 1 Fossil controls & Collection Strip
       if (specimenLogPillEl) {
         specimenLogPillEl.textContent = `REVIVED ${s.fossilsRevived || 0} · SHINY ${s.shinyFossilsFound || 0} · ODDS ${hasShinyCharm ? '24% ★' : '12%'}`;
       }
@@ -1505,7 +1994,35 @@ const ALL_TYPES = [
         if (btn) btn.disabled = qty <= 0 || isReviving || isEvolving;
       });
 
+      if (fossilCollectionEl) {
+        const ownedSpecies = new Set([
+          ...s.caught,
+          ...s.party.map((p) => p.speciesId),
+          ...s.pcBox.map((p) => p.speciesId),
+        ]);
+        fossilCollectionEl.innerHTML = fossilSpecs
+          .map((f) => {
+            const got = ownedSpecies.has(f.speciesId);
+            return `<span class="pkm-stock-pill ${got ? 'is-owned' : ''}">${got ? '✓' : '·'} ${escHtml(f.pokemonName)}</span>`;
+          })
+          .join('');
+      }
+
+      if (fossilLogEl) {
+        const logs = loadFossilLog();
+        fossilLogEl.innerHTML =
+          logs.length === 0
+            ? '<span style="font-family:var(--font-mono,monospace);font-size:0.59rem;color:#64748b;">Recent DNA revival history will appear here.</span>'
+            : logs
+                .map(
+                  (entry) =>
+                    `<div class="lab-fossil-log-row"><span><strong>${escHtml(entry.fossilName)}</strong> → <strong>${escHtml(entry.pokemonName)}${entry.isShiny ? ' ★SHINY' : ''}</strong></span><span class="${typeClass(entry.type)}">${escHtml(entry.type)}</span></div>`
+                )
+                .join('');
+      }
+
       if (activeTab === 'evo') renderEvoTab(s);
+      if (activeTab === 'gene') renderGeneTab(s);
       if (activeTab === 'dex') renderDexTab(s);
       if (activeTab === 'research') renderResearchTab(s);
     };
@@ -1513,6 +2030,7 @@ const ALL_TYPES = [
     paintAllCanvases(root);
     switchTab('fossil');
     const unsub = gameStore.subscribe(renderState);
+    renderState(gameStore.getState());
 
     document.addEventListener(
       'astro:before-swap',
@@ -1521,6 +2039,11 @@ const ALL_TYPES = [
         unsub();
         window.removeEventListener('lab:focus-section', onLabFocusSection);
         window.dispatchEvent(new CustomEvent('lab:highlight-station', { detail: { propId: null } }));
+        window.dispatchEvent(
+          new CustomEvent('lab:sync-visual', {
+            detail: { starterId: null, hasShinyCharm: false, fossilsRevived: 0, readyEvos: 0, readyQuests: 0 },
+          })
+        );
       },
       { once: true }
     );
@@ -1533,3 +2056,117 @@ const ALL_TYPES = [
   }
   document.addEventListener('astro:page-load', initPokeLab);
 </script>
+
+<style>
+  .lab-fossil-coll {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .lab-fossil-log {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .lab-fossil-log-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 6px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.59rem;
+    color: #0f172a;
+  }
+
+  .lab-roster-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .lab-evo-chart {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 4px;
+    max-height: 145px;
+    overflow-y: auto;
+  }
+
+  .lab-chart-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 6px;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    color: #134e4a;
+  }
+
+  .lab-ev-bars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 6px;
+  }
+
+  .lab-ev-bar-box {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 5px 7px;
+  }
+
+  .lab-ev-track {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 3px;
+  }
+
+  .lab-ev-fill {
+    height: 100%;
+    background: #14b8a6;
+    transition: width 0.25s ease;
+  }
+
+  .lab-serum-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 6px;
+  }
+
+  .lab-serum-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 1.5px solid #222633;
+    border-radius: 4px;
+  }
+
+  .lab-exchange-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lab-quiz-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+</style>

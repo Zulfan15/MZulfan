@@ -6,6 +6,7 @@ import TownCanvas from '../components/TownCanvas.astro';
 import MapModal from '../components/MapModal.astro';
 import WelcomeModal from '../components/WelcomeModal.astro';
 import CritterdexModal from '../components/CritterdexModal.astro';
+import BattleBookModal from '../components/BattleBookModal.astro';
 import EncounterModal from '../components/EncounterModal.astro';
 import FridgeModal from '../components/FridgeModal.astro';
 import DeskModal from '../components/DeskModal.astro';
@@ -233,7 +234,8 @@ const canonicalUrl = Astro.url.toString();
     <WelcomeModal />
     <MapModal />
     <CritterdexModal />
-    {place === 'town' && <EncounterModal />}
+    <BattleBookModal />
+    {['town', 'arena', 'garden', 'neighbour', 'tower', 'arcade'].includes(place) && <EncounterModal />}
     {place === 'about' && <FridgeModal />}
     {place === 'about' && <DeskModal />}
     {place === 'about' && <StudioBoothModal />}

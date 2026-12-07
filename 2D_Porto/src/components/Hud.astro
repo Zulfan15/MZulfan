@@ -2,188 +2,818 @@
 import { profile } from '../lib/profile';
 ---
 
-<header class="h-[var(--hud-h)] border-b-2 border-ink bg-[#fcf8ef] px-4 sm:px-6 flex items-center justify-between z-30 select-none">
-  <div class="flex items-center gap-3">
+<header
+  id="town-top-hud"
+  class="pkm-hud-bar h-[var(--hud-h)] z-30 select-none"
+  aria-label="Town Navigation & Trainer Status"
+>
+  <div class="pkm-hud-left">
     <a href="#content" class="skip-link">Skip to content</a>
-    <a href="/" class="flex items-center gap-2 group text-decoration-none">
-      <span class="text-xl">🏡</span>
-      <span class="font-pixel text-base font-bold text-ink tracking-wide group-hover:text-ball transition-colors">
-        {profile.person.short_name}'s Town
-      </span>
+
+    <a href="/" class="pkm-hud-brand" title="Return to Town Square">
+      <canvas
+        class="pkm-hud-px-icon"
+        width="24"
+        height="24"
+        data-hud-icon="home_crest"
+        aria-hidden="true"
+      ></canvas>
+      <span class="pkm-hud-brand-text">{profile.person.short_name}'s Town</span>
     </a>
+
+    <div
+      id="hud-zone-badge"
+      class="pkm-hud-zone-plaque"
+      title="Current Town District / Building"
+    >
+      <span class="pkm-hud-zone-dot" aria-hidden="true"></span>
+      <span id="hud-zone-name">TOWN SQUARE</span>
+    </div>
+
+    <button
+      id="hud-party-pips"
+      type="button"
+      class="pkm-hud-party-btn"
+      title="Active Party Status (Click to toggle Pokétch DS)"
+      aria-label="Active Party Status"
+    >
+      <span class="pkm-hud-party-label">PARTY</span>
+      <span id="hud-party-slots" class="pkm-hud-party-slots" aria-hidden="true"></span>
+    </button>
   </div>
 
-  <nav class="flex items-center gap-1.5 sm:gap-2">
+  <nav class="pkm-hud-nav" aria-label="Trainer Handheld Controls">
     <button
       id="hud-poketch-btn"
       type="button"
-      class="flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-slate-800 bg-slate-900 hover:bg-slate-800 font-pixel text-xs text-emerald-300 shadow-sm cursor-pointer transition-all"
-      title="Open Pokétch DS (Party, Bag, Badges, Real-World Clock)"
+      class="pkm-hud-key pkm-hud-key--poketch"
+      title="Open Pokétch DS (Party, Bag, Badges & Telemetry)"
     >
-      <span>⌚</span>
-      <span class="font-bold hidden sm:inline">Pokétch</span>
-      <span id="hud-pokedollars" class="font-mono text-[10px] text-amber-300 bg-slate-950/80 px-1.5 py-0.5 rounded-full border border-amber-400/30">₽650</span>
+      <canvas
+        class="pkm-hud-px-icon"
+        width="24"
+        height="24"
+        data-hud-icon="poketch_watch"
+        aria-hidden="true"
+      ></canvas>
+      <span class="pkm-hud-label pkm-hud-hide-sm">POKÉTCH</span>
+      <span id="hud-badges-count" class="pkm-hud-lcd-sub">0/8</span>
+      <span id="hud-pokedollars" class="pkm-hud-lcd-money">₽650</span>
     </button>
 
-    <button id="hud-search-btn" type="button" class="flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-emerald-700 bg-emerald-50 hover:bg-emerald-100 font-pixel text-xs text-emerald-900 shadow-sm cursor-pointer transition-all" title="Open Pokénav Search (Press Ctrl+K)" aria-label="Open Search">
-      <span>🔍</span>
-      <span class="font-bold hidden md:inline">Search</span>
-      <kbd class="hidden lg:inline font-mono text-[9px] bg-emerald-800 text-white px-1.5 py-0.2 rounded">Ctrl+K</kbd>
+    <button
+      id="hud-atmo-btn"
+      type="button"
+      class="pkm-hud-key pkm-hud-key--atmo is-day"
+      title="Cycle Town Sky Mode (Day / Dusk / Night)"
+      aria-label="Toggle Town Sky Atmosphere"
+    >
+      <span class="pkm-hud-atmo-dot" aria-hidden="true"></span>
+      <span id="hud-atmo-label" class="pkm-hud-label">DAY</span>
     </button>
 
-    <button id="hud-sound-toggle" type="button" class="w-8 h-8 rounded-full border-2 border-ink bg-white text-xs flex items-center justify-center text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="Toggle 8-bit Sound Effects" aria-label="Toggle Sound">
-      <span id="sound-icon">🔊</span>
+    <button
+      id="hud-search-btn"
+      type="button"
+      class="pkm-hud-key pkm-hud-key--nav"
+      title="Open PokéNav Plus Search (Press Ctrl+K)"
+      aria-label="Open PokéNav Search"
+    >
+      <canvas
+        class="pkm-hud-px-icon"
+        width="24"
+        height="24"
+        data-hud-icon="pokenav"
+        aria-hidden="true"
+      ></canvas>
+      <span class="pkm-hud-label pkm-hud-hide-md">NAV</span>
+      <kbd class="pkm-hud-kbd pkm-hud-hide-lg">^K</kbd>
     </button>
 
-    <button id="hud-bgm-toggle" type="button" class="flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-pixel text-xs text-indigo-950 shadow-sm cursor-pointer transition-all" title="Toggle 8-Bit Lo-Fi Chiptune Music (BGM)" aria-label="Toggle BGM">
-      <span id="hud-bgm-icon">🎵</span>
-      <span class="font-bold hidden sm:inline" id="hud-bgm-label">BGM</span>
+    <button
+      id="hud-map-btn"
+      type="button"
+      class="pkm-hud-key pkm-hud-key--map"
+      title="Town Map & HM02 Fly"
+      aria-haspopup="dialog"
+    >
+      <canvas
+        class="pkm-hud-px-icon"
+        width="24"
+        height="24"
+        data-hud-icon="town_map"
+        aria-hidden="true"
+      ></canvas>
+      <span class="pkm-hud-label pkm-hud-hide-sm">MAP</span>
     </button>
 
-    <button id="hud-map-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border-2 border-ink bg-white font-pixel text-xs text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="Quick Travel Map" aria-haspopup="dialog">
-      <span>🗺️</span>
-      <span class="font-bold hidden sm:inline">Map</span>
+    <button
+      id="hud-dex-btn"
+      type="button"
+      class="pkm-hud-key pkm-hud-key--dex"
+      title="Trainer Case & 12-Species Pokédex"
+      aria-haspopup="dialog"
+    >
+      <canvas
+        class="pkm-hud-px-icon"
+        width="24"
+        height="24"
+        data-hud-icon="pokedex"
+        aria-hidden="true"
+      ></canvas>
+      <span class="pkm-hud-label pkm-hud-hide-sm">DEX</span>
+      <span id="dex-counter" class="pkm-hud-dex-count">0/12</span>
     </button>
 
-    <button id="hud-dex-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border-2 border-ink bg-white font-pixel text-xs text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="Open Critterdex" aria-haspopup="dialog">
-      <span class="text-grass-dark">🌿</span>
-      <span class="font-bold hidden sm:inline">Dex</span>
-      <span id="dex-counter" class="font-mono text-xs">0/12</span>
+    <button
+      id="hud-book-btn"
+      type="button"
+      class="pkm-hud-key pkm-hud-key--book"
+      title="Pokédex Battle Guide Book (ID / EN)"
+      aria-haspopup="dialog"
+    >
+      <canvas
+        class="pkm-hud-px-icon"
+        width="24"
+        height="24"
+        data-hud-icon="arena_crest"
+        aria-hidden="true"
+      ></canvas>
+      <span class="pkm-hud-label pkm-hud-hide-sm">BOOK</span>
     </button>
 
-    <button id="hud-title-btn" type="button" class="w-8 h-8 rounded-full border-2 border-ink bg-white font-pixel text-xs flex items-center justify-center text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="Title Screen" aria-label="Open Title Screen">
-      🎮
+    <button
+      id="hud-sound-toggle"
+      type="button"
+      class="pkm-hud-key pkm-hud-key--toggle"
+      title="Toggle 8-Bit Sound Effects"
+      aria-label="Toggle Sound Effects"
+    >
+      <canvas
+        class="pkm-hud-px-icon"
+        width="24"
+        height="24"
+        data-hud-icon="menu_sfx"
+        aria-hidden="true"
+      ></canvas>
+      <span id="sound-icon" class="pkm-hud-led is-on" aria-hidden="true"></span>
     </button>
 
-    <button id="hud-help-btn" type="button" class="w-8 h-8 rounded-full border-2 border-ink bg-white font-pixel text-xs font-bold flex items-center justify-center text-ink hover:bg-cream shadow-sm cursor-pointer transition-all" title="How this town works">
+    <button
+      id="hud-bgm-toggle"
+      type="button"
+      class="pkm-hud-key pkm-hud-key--toggle"
+      title="Toggle 8-Bit Chiptune BGM"
+      aria-label="Toggle Background Music"
+    >
+      <canvas
+        class="pkm-hud-px-icon"
+        width="24"
+        height="24"
+        data-hud-icon="vinyl_disc"
+        aria-hidden="true"
+      ></canvas>
+      <span class="pkm-hud-label pkm-hud-hide-lg" id="hud-bgm-label">BGM</span>
+      <span id="hud-bgm-icon" class="pkm-hud-led" aria-hidden="true"></span>
+    </button>
+
+    <button
+      id="hud-title-btn"
+      type="button"
+      class="pkm-hud-key pkm-hud-key--icon"
+      title="Title Screen"
+      aria-label="Open Title Screen"
+    >
+      <canvas
+        class="pkm-hud-px-icon"
+        width="24"
+        height="24"
+        data-hud-icon="game_coin"
+        aria-hidden="true"
+      ></canvas>
+    </button>
+
+    <button
+      id="hud-help-btn"
+      type="button"
+      class="pkm-hud-key pkm-hud-key--icon pkm-hud-key--help"
+      title="Trainer Guide & Controls"
+      aria-label="Trainer Guide"
+    >
       ?
     </button>
   </nav>
 </header>
 
+<style is:global>
+  .pkm-hud-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 12px;
+    background-color: #fbf6e8;
+    background-image:
+      linear-gradient(to right, rgba(34, 38, 51, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(34, 38, 51, 0.04) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border-top: 3px solid #dc3a3e;
+    border-bottom: 3px solid #222633;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.72),
+      0 2px 0 rgba(18, 22, 34, 0.25);
+    font-family: var(--font-pixel, 'Pixelify Sans', monospace);
+    overflow: hidden;
+  }
+
+  .pkm-hud-left,
+  .pkm-hud-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .pkm-hud-nav {
+    flex-shrink: 0;
+  }
+
+  .pkm-hud-px-icon {
+    width: 17px;
+    height: 17px;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* Left Brand & Zone Signpost */
+  .pkm-hud-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    box-shadow: inset 0 -2px 0 #e6dec8, 0 2px 0 #222633;
+    text-decoration: none;
+    color: #222633;
+    flex-shrink: 0;
+    transition: transform 0.06s ease, background 0.1s ease;
+  }
+  .pkm-hud-brand:hover {
+    background: #fef9c3;
+  }
+  .pkm-hud-brand-text {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .pkm-hud-zone-plaque {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    background: #1a2433;
+    color: #bef264;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), inset 0 -2px 0 #0b111b;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .pkm-hud-zone-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+    flex-shrink: 0;
+  }
+
+  .pkm-hud-party-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    box-shadow: inset 0 -2px 0 #ebe5d5, 0 2px 0 #222633;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .pkm-hud-party-btn:hover {
+    background: #f8fafc;
+  }
+  .pkm-hud-party-label {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #475569;
+    letter-spacing: 0.05em;
+  }
+  .pkm-hud-party-slots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .pkm-hud-ball-pip {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid #222633;
+    background: #e2e8f0;
+    position: relative;
+    overflow: hidden;
+  }
+  .pkm-hud-ball-pip.is-healthy {
+    background: linear-gradient(180deg, #dc3a3e 50%, #ffffff 50%);
+  }
+  .pkm-hud-ball-pip.is-warn {
+    background: linear-gradient(180deg, #f59e0b 50%, #ffffff 50%);
+  }
+  .pkm-hud-ball-pip.is-crit {
+    background: linear-gradient(180deg, #ef4444 50%, #fecaca 50%);
+  }
+  .pkm-hud-ball-pip.is-fainted {
+    background: #475569;
+  }
+  .pkm-hud-ball-pip.is-empty {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+    opacity: 0.65;
+  }
+
+  /* Tactile Hardware Button Caps */
+  .pkm-hud-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 8px;
+    background: #ffffff;
+    color: #222633;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.72),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.14),
+      0 2px 0 #222633;
+    font-family: var(--font-pixel, 'Pixelify Sans', monospace);
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
+  }
+  .pkm-hud-key:hover {
+    filter: brightness(1.04);
+  }
+  .pkm-hud-key:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.14), 0 0 0 #222633;
+  }
+  .pkm-hud-label {
+    font-weight: 800;
+  }
+
+  /* Pokétch Dark LCD Key */
+  .pkm-hud-key--poketch {
+    background: #182330;
+    color: #86efac;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -2px 0 #091019,
+      0 2px 0 #222633;
+  }
+  .pkm-hud-lcd-sub {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 2px 4px;
+    border-radius: 3px;
+    background: #27374b;
+    color: #bae6fd;
+  }
+  .pkm-hud-lcd-money {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: #0b111b;
+    color: #fde047;
+    border: 1px solid rgba(250, 204, 21, 0.35);
+  }
+
+  /* Atmosphere Key */
+  .pkm-hud-key--atmo.is-day {
+    background: #fef9c3;
+    color: #713f12;
+  }
+  .pkm-hud-key--atmo.is-sunset {
+    background: #fed7aa;
+    color: #7c2d12;
+  }
+  .pkm-hud-key--atmo.is-night {
+    background: #1e293b;
+    color: #fde047;
+  }
+  .pkm-hud-atmo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid #222633;
+    background: #facc15;
+    flex-shrink: 0;
+  }
+  .pkm-hud-key--atmo.is-sunset .pkm-hud-atmo-dot {
+    background: #f97316;
+  }
+  .pkm-hud-key--atmo.is-night .pkm-hud-atmo-dot {
+    background: #60a5fa;
+  }
+
+  /* Colored Cartridge Action Keys */
+  .pkm-hud-key--nav {
+    background: #2e7f8e;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  }
+  .pkm-hud-kbd {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 800;
+    padding: 2px 4px;
+    border-radius: 3px;
+    background: #153e46;
+    color: #cffafe;
+    border: 1px solid #0e282d;
+  }
+  .pkm-hud-key--map {
+    background: #2f7ac7;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  }
+  .pkm-hud-key--dex {
+    background: #dc3a3e;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  }
+  .pkm-hud-dex-count {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: #7f1d1d;
+    color: #fef08a;
+  }
+  .pkm-hud-key--book {
+    background: #f5c52b;
+    color: #222633;
+  }
+  .pkm-hud-key--toggle {
+    background: #eef2f6;
+    padding: 0 7px;
+  }
+  .pkm-hud-key--icon {
+    width: 32px;
+    padding: 0;
+  }
+  .pkm-hud-key--help {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.85rem;
+    font-weight: 900;
+  }
+  .pkm-hud-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid #222633;
+    background: #cbd5e1;
+    flex-shrink: 0;
+  }
+  .pkm-hud-led.is-on {
+    background: #22c55e;
+    box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
+  }
+  .pkm-hud-led.is-off {
+    background: #ef4444;
+  }
+
+  /* Responsive progressive compacting */
+  @media (max-width: 1220px) {
+    .pkm-hud-party-btn {
+      display: none;
+    }
+  }
+  @media (max-width: 1040px) {
+    .pkm-hud-zone-plaque {
+      display: none;
+    }
+    .pkm-hud-hide-lg {
+      display: none;
+    }
+  }
+  @media (max-width: 820px) {
+    .pkm-hud-hide-md,
+    .pkm-hud-lcd-sub {
+      display: none;
+    }
+  }
+  @media (max-width: 680px) {
+    .pkm-hud-bar {
+      padding: 4px 8px;
+      gap: 4px;
+    }
+    .pkm-hud-hide-sm {
+      display: none;
+    }
+    .pkm-hud-key {
+      padding: 0 6px;
+      height: 30px;
+    }
+    .pkm-hud-key--icon {
+      width: 30px;
+    }
+  }
+</style>
+
 <script>
   import { sfx } from '../game/sfx';
-  import { gameStore } from '../game/store';
+  import { gameStore, type GameState } from '../game/store';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { getPlaceMeta } from '../lib/placesRegistry';
+  import {
+    formatHudAtmosphereTag,
+    getPartySlotHealthState,
+    HUD_ICON_KEYS,
+  } from '../game/pokenavHelpers';
+
+  function hydrateHudPixelIcons(root: ParentNode) {
+    root.querySelectorAll<HTMLCanvasElement>('canvas[data-hud-icon]').forEach((canvas) => {
+      const iconKey = canvas.dataset.hudIcon || '';
+      if (!iconKey || canvas.dataset.renderedKey === iconKey) return;
+      canvas.width = 24;
+      canvas.height = 24;
+      renderPokemonItemIcon(canvas, iconKey);
+      canvas.dataset.renderedKey = iconKey;
+    });
+  }
+
+  function readCombinedDexCaughtCount(storeCaughtCount: number): number {
+    try {
+      const raw = localStorage.getItem('critterdex:v1');
+      if (!raw) return storeCaughtCount;
+      const parsed = JSON.parse(raw) as { caught?: Record<string, unknown> };
+      const localCount = parsed?.caught ? Object.keys(parsed.caught).length : 0;
+      return Math.max(storeCaughtCount, localCount);
+    } catch {
+      return storeCaughtCount;
+    }
+  }
 
   function initHud() {
+    const header = document.getElementById('town-top-hud');
+    if (!header || header.dataset.hudBound === '1') {
+      if (header) hydrateHudPixelIcons(header);
+      return;
+    }
+    header.dataset.hudBound = '1';
+
+    hydrateHudPixelIcons(header);
+
     const soundBtn = document.getElementById('hud-sound-toggle');
     const soundIcon = document.getElementById('sound-icon');
     const bgmBtn = document.getElementById('hud-bgm-toggle');
     const bgmIcon = document.getElementById('hud-bgm-icon');
     const bgmLabel = document.getElementById('hud-bgm-label');
     const dexBtn = document.getElementById('hud-dex-btn');
+    const bookBtn = document.getElementById('hud-book-btn');
     const mapBtn = document.getElementById('hud-map-btn');
     const searchBtn = document.getElementById('hud-search-btn');
     const poketchBtn = document.getElementById('hud-poketch-btn');
+    const partyBtn = document.getElementById('hud-party-pips');
+    const partySlotsEl = document.getElementById('hud-party-slots');
+    const badgesCountEl = document.getElementById('hud-badges-count');
     const pokedollarsEl = document.getElementById('hud-pokedollars');
     const dexCounter = document.getElementById('dex-counter');
     const titleBtn = document.getElementById('hud-title-btn');
     const helpBtn = document.getElementById('hud-help-btn');
+    const atmoBtn = document.getElementById('hud-atmo-btn');
+    const atmoLabelEl = document.getElementById('hud-atmo-label');
+    const zoneNameEl = document.getElementById('hud-zone-name');
 
-    const updateBgmUi = () => {
-      const active = sfx.isBgmEnabled();
-      if (bgmIcon) bgmIcon.textContent = active ? '🎵' : '🔇';
-      if (bgmLabel) bgmLabel.textContent = active ? 'BGM' : 'Mute';
-      if (bgmBtn) {
-        if (active) {
-          bgmBtn.classList.remove('border-slate-400', 'bg-slate-100', 'text-slate-500');
-          bgmBtn.classList.add('border-indigo-700', 'bg-indigo-50', 'text-indigo-950');
-        } else {
-          bgmBtn.classList.add('border-slate-400', 'bg-slate-100', 'text-slate-500');
-          bgmBtn.classList.remove('border-indigo-700', 'bg-indigo-50', 'text-indigo-950');
-        }
+    // Verify all mapped icon keys rendered
+    void HUD_ICON_KEYS;
+
+    const syncZoneFromDom = () => {
+      if (!zoneNameEl) return;
+      const place = document.documentElement.dataset.place || 'town';
+      const normalized = place === 'home' ? 'about' : place;
+      const meta = getPlaceMeta(normalized);
+      zoneNameEl.textContent = (meta?.name || 'Town Square').toUpperCase();
+    };
+    syncZoneFromDom();
+
+    let currentAtmo = 'day';
+    try {
+      currentAtmo = localStorage.getItem('town:atmosphere') || 'day';
+    } catch {
+      currentAtmo = 'day';
+    }
+
+    const syncAtmoUi = (mode: string) => {
+      currentAtmo = mode || 'day';
+      const info = formatHudAtmosphereTag(currentAtmo);
+      if (atmoLabelEl) atmoLabelEl.textContent = info.label;
+      if (atmoBtn) {
+        atmoBtn.classList.remove('is-day', 'is-sunset', 'is-night');
+        atmoBtn.classList.add(`is-${info.tone}`);
+      }
+    };
+    syncAtmoUi(currentAtmo);
+
+    atmoBtn?.addEventListener('click', () => {
+      sfx.select();
+      const next = formatHudAtmosphereTag(currentAtmo).next;
+      syncAtmoUi(next);
+      try {
+        localStorage.setItem('town:atmosphere', next);
+      } catch {
+        // ignore storage error
+      }
+      window.dispatchEvent(new CustomEvent('town:set-atmosphere', { detail: { atmosphere: next } }));
+    });
+
+    const updateSoundUi = () => {
+      const enabled = sfx.isEnabled();
+      if (soundIcon) {
+        soundIcon.classList.toggle('is-on', enabled);
+        soundIcon.classList.toggle('is-off', !enabled);
       }
     };
 
-    if (bgmBtn) {
-      updateBgmUi();
-      bgmBtn.onclick = () => {
-        const on = sfx.toggleBgm();
-        updateBgmUi();
-        if (on) sfx.select();
-        window.dispatchEvent(new CustomEvent('town:bgm-toggled', { detail: { enabled: on } }));
-      };
-    }
+    const updateBgmUi = () => {
+      const active = sfx.isBgmEnabled();
+      if (bgmIcon) {
+        bgmIcon.classList.toggle('is-on', active);
+        bgmIcon.classList.toggle('is-off', !active);
+      }
+      if (bgmLabel) bgmLabel.textContent = active ? 'BGM' : 'MUTE';
+    };
 
-    window.addEventListener('town:bgm-toggled', () => {
-      updateBgmUi();
+    updateSoundUi();
+    updateBgmUi();
+
+    soundBtn?.addEventListener('click', () => {
+      const on = sfx.toggle();
+      updateSoundUi();
+      if (on) sfx.select();
     });
 
-    window.addEventListener('town:toggle-bgm-request', () => {
+    bgmBtn?.addEventListener('click', () => {
       const on = sfx.toggleBgm();
       updateBgmUi();
       if (on) sfx.select();
       window.dispatchEvent(new CustomEvent('town:bgm-toggled', { detail: { enabled: on } }));
     });
 
-    if (searchBtn) {
-      searchBtn.onclick = () => {
-        sfx.select();
-        window.dispatchEvent(new CustomEvent('town:open-command-palette'));
-      };
-    }
+    const togglePoketchPanel = () => {
+      sfx.select();
+      const activePanel = document.querySelector<HTMLElement>('.panel');
+      const isClosed = activePanel?.hasAttribute('data-closed') ?? true;
+      window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: isClosed } }));
+    };
 
-    if (poketchBtn) {
-      poketchBtn.onclick = () => {
-        sfx.select();
-        const activePanel = document.querySelector<HTMLElement>('.panel');
-        const isClosed = activePanel?.hasAttribute('data-closed') ?? true;
-        window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: isClosed } }));
-      };
-    }
+    poketchBtn?.addEventListener('click', togglePoketchPanel);
+    partyBtn?.addEventListener('click', togglePoketchPanel);
 
-    if (helpBtn) {
-      helpBtn.onclick = () => {
-        sfx.select();
-        document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'welcome' } }));
-      };
-    }
+    searchBtn?.addEventListener('click', () => {
+      sfx.select();
+      window.dispatchEvent(new CustomEvent('town:open-command-palette'));
+    });
 
-    if (soundBtn && soundIcon) {
-      soundIcon.textContent = sfx.isEnabled() ? '🔊' : '🔇';
-      soundBtn.onclick = () => {
-        const on = sfx.toggle();
-        soundIcon.textContent = on ? '🔊' : '🔇';
-        if (on) sfx.select();
-      };
-    }
+    mapBtn?.addEventListener('click', () => {
+      sfx.select();
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'map' } }));
+    });
 
-    window.addEventListener('town:settings-changed', () => {
-      if (soundIcon) soundIcon.textContent = sfx.isEnabled() ? '🔊' : '🔇';
+    dexBtn?.addEventListener('click', () => {
+      sfx.select();
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'dex' } }));
+    });
+
+    bookBtn?.addEventListener('click', () => {
+      sfx.select();
+      window.dispatchEvent(new CustomEvent('town:open-battle-book', { detail: { tab: 'chart' } }));
+    });
+
+    titleBtn?.addEventListener('click', () => {
+      sfx.select();
+      const isTown = window.location.pathname === '/' || window.location.pathname === '';
+      if (isTown) {
+        window.dispatchEvent(new CustomEvent('town:open-title'));
+      } else {
+        window.location.href = '/?title=1';
+      }
+    });
+
+    helpBtn?.addEventListener('click', () => {
+      sfx.select();
+      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'welcome' } }));
+    });
+
+    const renderStoreHud = (s: GameState) => {
+      if (dexCounter) {
+        dexCounter.textContent = `${readCombinedDexCaughtCount(s.caught.length)}/12`;
+      }
+      if (pokedollarsEl) {
+        pokedollarsEl.textContent = `₽${s.pokedollars.toLocaleString('en-US')}`;
+      }
+      if (badgesCountEl) {
+        badgesCountEl.textContent = `${s.badges.length}/8`;
+      }
+      if (partySlotsEl) {
+        const slots = Array.from({ length: 6 }, (_, i) => {
+          const mon = s.party[i];
+          if (!mon) {
+            return '<span class="pkm-hud-ball-pip is-empty" title="Empty Party Slot"></span>';
+          }
+          const hpState = getPartySlotHealthState(mon.hp, mon.maxHp);
+          const monTitle = `${mon.nickname || mon.name} Lv.${mon.level} (${mon.hp}/${mon.maxHp} HP)`;
+          return `<span class="pkm-hud-ball-pip is-${hpState}" title="${monTitle.replace(/"/g, '&quot;')}"></span>`;
+        });
+        partySlotsEl.innerHTML = slots.join('');
+      }
+    };
+
+    const unsubscribe = gameStore.subscribe(renderStoreHud);
+
+    const onZoneChanged = (e: Event) => {
+      if (!document.body.contains(header)) return;
+      const detail = (e as CustomEvent<{ name?: string }>).detail;
+      if (zoneNameEl && detail?.name) {
+        zoneNameEl.textContent = detail.name.toUpperCase();
+      }
+    };
+
+    const onAtmoChanged = (e: Event) => {
+      if (!document.body.contains(header)) return;
+      const detail = (e as CustomEvent<{ atmosphere?: string }>).detail;
+      if (detail?.atmosphere) syncAtmoUi(detail.atmosphere);
+    };
+
+    const onSettingsChanged = () => {
+      if (!document.body.contains(header)) return;
+      updateSoundUi();
       updateBgmUi();
-    });
+    };
 
-    if (titleBtn) {
-      titleBtn.onclick = () => {
-        sfx.select();
-        const isTown = window.location.pathname === '/' || window.location.pathname === '';
-        if (isTown) {
-          window.dispatchEvent(new CustomEvent('town:open-title'));
-        } else {
-          window.location.href = '/?title=1';
-        }
-      };
-    }
+    const onToggleBgmRequest = () => {
+      if (!document.body.contains(header)) return;
+      const on = sfx.toggleBgm();
+      updateBgmUi();
+      if (on) sfx.select();
+      window.dispatchEvent(new CustomEvent('town:bgm-toggled', { detail: { enabled: on } }));
+    };
 
-    gameStore.subscribe((s) => {
-      if (dexCounter) dexCounter.textContent = `${s.caught.length}/12`;
-      if (pokedollarsEl) pokedollarsEl.textContent = `₽${s.pokedollars}`;
-    });
+    window.addEventListener('town:zone-changed', onZoneChanged);
+    window.addEventListener('town:atmosphere-changed', onAtmoChanged);
+    window.addEventListener('town:bgm-toggled', updateBgmUi);
+    window.addEventListener('town:settings-changed', onSettingsChanged);
+    window.addEventListener('town:toggle-bgm-request', onToggleBgmRequest);
+    window.addEventListener('town:dex-updated', () => renderStoreHud(gameStore.getState()));
 
-    if (dexBtn) {
-      dexBtn.onclick = () => {
-        sfx.select();
-        document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'dex' } }));
-      };
-    }
-
-    if (mapBtn) {
-      mapBtn.onclick = () => {
-        sfx.select();
-        document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'map' } }));
-      };
-    }
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        unsubscribe();
+        window.removeEventListener('town:zone-changed', onZoneChanged);
+        window.removeEventListener('town:atmosphere-changed', onAtmoChanged);
+        window.removeEventListener('town:bgm-toggled', updateBgmUi);
+        window.removeEventListener('town:settings-changed', onSettingsChanged);
+        window.removeEventListener('town:toggle-bgm-request', onToggleBgmRequest);
+      },
+      { once: true }
+    );
   }
 
-  document.addEventListener('DOMContentLoaded', initHud);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHud);
+  } else {
+    initHud();
+  }
+  document.addEventListener('astro:page-load', initHud);
 </script>

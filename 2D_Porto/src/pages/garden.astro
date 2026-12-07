@@ -4,8 +4,8 @@ import TownLayout from '../layouts/TownLayout.astro';
 
 <TownLayout
   place="garden"
-  title="Berry Garden · 6-Bed Berry Farm, Copper Blender & Combee Apiary — Zulfan's Town"
-  description="Nintendo DS Gen 4/5 Berry Garden: tend 6 Berry plots with Rich Mulch & Sprayduck alongside Gardevoir, Celebi & Aroma Lady Flora, play the Hoenn Copper Berry Blender timing minigame, feed flavor-matched Poffins, and harvest Combee Honey!"
+  title="Berry Garden · 6-Bed Hybrid Farm, Copper Blender & Guild — Zulfan's Town"
+  description="Nintendo DS Gen 4/5 Berry Garden: breed 10 Berry cultivars including Rare Hybrids via Cross-Pollination & Surprise Mulch, adjust Greenhouse Micro-Climates, master the Copper Berry Blender, feed flavor-matched Poffins, and earn Botanical Guild rewards!"
 >
   <div class="pkm-ds pkm-ds--green pb-6" id="berry-garden-root">
     <!-- ═══════════════ 1. ORCHARD LEAF-GREEN DS HEADER ═══════════════ -->
@@ -16,7 +16,7 @@ import TownLayout from '../layouts/TownLayout.astro';
         </span>
         <div>
           <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Berry Garden</h1>
-          <span class="pkm-header__sub">6-BED FARM · BLENDER · POFFINS · APIARY</span>
+          <span class="pkm-header__sub">6-BED HYBRIDS · BLENDER · POFFINS · GUILD</span>
         </div>
       </div>
 
@@ -33,11 +33,13 @@ import TownLayout from '../layouts/TownLayout.astro';
           <span class="pkm-stat-chip__label">POFFIN</span>
           <span id="garden-poffin-stat">×0</span>
         </span>
+        <span class="pkm-stat-chip" id="garden-bp-stat">0 BP</span>
+        <span class="pkm-stat-chip" id="garden-money-stat">₽0</span>
         <span class="pkm-stat-chip" id="garden-rank-chip">SEEDLING</span>
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS SCREEN ═══════════════ -->
     <div class="pkm-ds-deck">
       <nav class="pkm-tabs" role="tablist" aria-label="Berry Garden Menu">
         <button type="button" role="tab" class="pkm-tab is-active" data-garden-tab="farm" aria-selected="true">
@@ -52,16 +54,18 @@ import TownLayout from '../layouts/TownLayout.astro';
         <button type="button" role="tab" class="pkm-tab" data-garden-tab="dex" aria-selected="false">
           <span>✿</span><span>Dex &amp; Hive</span>
         </button>
+        <button type="button" role="tab" class="pkm-tab" data-garden-tab="guild" aria-selected="false">
+          <span>✦</span><span>Guild &amp; Gear</span>
+        </button>
       </nav>
 
       <div class="pkm-screen">
-        <!-- ─────────── TAB 1: 6-BED BERRY PLANTATION ─────────── -->
+        <!-- ─────────── TAB 1: 6-BED BERRY PLANTATION & CROSS-POLLINATION ─────────── -->
         <section class="pkm-pane space-y-2.5" data-garden-pane="farm" id="plantation-sim-section">
-          <!-- Seed Pouch Selector + Mulch + Orchard Controls -->
           <div class="pkm-win space-y-2" style="background: #f5fbf2;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
               <span style="font-size: 0.65rem; font-weight: 900; color: #166534;">
-                1. PICK BERRY SEED &amp; RICH MULCH
+                1. PICK BERRY SEED &amp; CONSERVATORY MULCH
               </span>
               <div style="display: flex; flex-wrap: wrap; gap: 4px;">
                 <button type="button" id="btn-water-all" class="pkm-btn pkm-btn--sm pkm-btn--blue">WATER ALL</button>
@@ -69,13 +73,19 @@ import TownLayout from '../layouts/TownLayout.astro';
                 <button type="button" id="btn-harvest-all" class="pkm-btn pkm-btn--sm pkm-btn--green">▶ HARVEST ALL</button>
               </div>
             </div>
+
             <div id="garden-seed-strip" class="pkm-pk-strip"></div>
             <div class="pkm-seed-info" id="garden-seed-info"></div>
+
+            <!-- Cross-Pollination Live Bed Status Strip -->
+            <div id="garden-mutation-strip" class="pkm-mutation-strip"></div>
+
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px; border-top: 1.5px dashed #bbf7d0;">
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;">
-                <canvas width="18" height="18" data-item-icon="rich_mulch" style="width:18px;height:18px;image-rendering:pixelated;"></canvas>
-                <button type="button" id="btn-toggle-mulch" class="pkm-btn pkm-btn--sm">MULCH: OFF (×0)</button>
-                <button type="button" id="btn-buy-mulch" class="pkm-btn pkm-btn--sm pkm-btn--gold">+2 MULCH (₽80)</button>
+                <canvas id="mulch-mode-icon" width="18" height="18" data-item-icon="rich_mulch" style="width:18px;height:18px;image-rendering:pixelated;"></canvas>
+                <button type="button" id="btn-toggle-mulch" class="pkm-btn pkm-btn--sm">MULCH: OFF</button>
+                <button type="button" id="btn-buy-mulch" class="pkm-btn pkm-btn--sm pkm-btn--gold">+2 RICH (₽80)</button>
+                <button type="button" id="btn-buy-surprise-mulch" class="pkm-btn pkm-btn--sm pkm-btn--purple">+2 SURPRISE (₽120)</button>
               </div>
               <div style="display: flex; flex-wrap: wrap; gap: 5px;">
                 <button type="button" id="btn-plant-empty" class="pkm-btn pkm-btn--sm pkm-btn--green">▶ PLANT EMPTY</button>
@@ -97,10 +107,22 @@ import TownLayout from '../layouts/TownLayout.astro';
                   COPPER BERRY BLENDER · TIMING MINIGAME
                 </div>
                 <div id="blender-rpm-pill" style="font-family: var(--font-mono, monospace); font-size: 0.6rem; font-weight: 800; color: #78350f;">
-                  LOAD 3 BERRIES → HIT THE GOLD ZONE 4× FOR MASTER BLEND!
+                  LOAD 3 BERRIES → HIT GOLD ZONE 4× (SPACE/ENTER) FOR MASTER BLEND!
                 </div>
               </div>
-              <button type="button" id="btn-clear-blender" class="pkm-btn pkm-btn--sm">RESET</button>
+              <div style="display: flex; gap: 4px; align-items: center;">
+                <span id="blender-rotor-badge" class="pkm-stock-pill" style="display:none;">TURBO ROTOR ON</span>
+                <button type="button" id="btn-clear-blender" class="pkm-btn pkm-btn--sm">RESET</button>
+              </div>
+            </div>
+
+            <!-- Quick Blend Presets -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;">
+              <span style="font-size: 0.58rem; font-weight: 900; color: #7c2d12;">QUICK MIX:</span>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--red" data-blend-preset="spicy">SPICY MIX</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-blend-preset="sweet">SWEET MIX</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-blend-preset="dry">DRY MIX</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--purple" data-blend-preset="rainbow" id="btn-preset-rainbow">STARF RAINBOW</button>
             </div>
 
             <!-- 3 Blender Slots -->
@@ -110,7 +132,7 @@ import TownLayout from '../layouts/TownLayout.astro';
               <div class="pkm-blender-slot" id="blender-slot-2"></div>
             </div>
 
-            <!-- 6 Berry Ingredient Picker Chips (Shows Real Pouch Stock!) -->
+            <!-- Berry Ingredient Picker Chips -->
             <div id="blender-ingredient-buttons" class="pkm-pk-strip"></div>
 
             <!-- Interactive Hoenn Timing Wheel + Live RPM HUD -->
@@ -163,7 +185,7 @@ import TownLayout from '../layouts/TownLayout.astro';
           </div>
         </section>
 
-        <!-- ─────────── TAB 3: POFFIN TASTING TABLE (PARTY CONTEST STATS & FLAVOR MATCH) ─────────── -->
+        <!-- ─────────── TAB 3: POFFIN TASTING TABLE (CONTEST STATS & SPECIAL FEASTS) ─────────── -->
         <section class="pkm-pane space-y-2.5" data-garden-pane="poffin" id="garden-poffin-section" hidden>
           <div class="pkm-win space-y-2" style="background: #fdf2f8;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
@@ -178,10 +200,8 @@ import TownLayout from '../layouts/TownLayout.astro';
             <div id="garden-party-strip" class="pkm-pk-strip"></div>
           </div>
 
-          <!-- Favorite Flavor Match + Contest Readiness Banner -->
           <div class="pkm-flavor-banner" id="garden-flavor-banner"></div>
 
-          <!-- 5 Gen 4/5 Contest Condition Bars -->
           <div class="pkm-win space-y-2">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 0.66rem; font-weight: 900; color: #222633;">
@@ -192,7 +212,6 @@ import TownLayout from '../layouts/TownLayout.astro';
             <div id="garden-contest-bars" class="space-y-1.5"></div>
           </div>
 
-          <!-- 3 Pixel Poffin Feed Buttons -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 7px;">
             <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--red" data-feed-poffin="poffin_spicy" style="justify-content: flex-start;">
               <canvas width="20" height="20" data-item-icon="poffin_spicy" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
@@ -208,9 +227,11 @@ import TownLayout from '../layouts/TownLayout.astro';
             </button>
           </div>
 
-          <!-- Direct Fresh Berry Snacks (Heal HP & Bond right at table!) -->
-          <div class="pkm-win" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
-            <span style="font-size: 0.64rem; font-weight: 900; color: #166534;">FRESH BERRY SNACKS (HEAL + BOND):</span>
+          <!-- Direct Fresh Berry & Apiary Feasts (Heal HP, Boost All Conditions & Bond!) -->
+          <div class="pkm-win space-y-2">
+            <span style="font-size: 0.64rem; font-weight: 900; color: #166534; display: block;">
+              3. ORCHARD TREATS &amp; SPECIAL FEASTS (TARGETS SELECTED PARTNER)
+            </span>
             <div style="display: flex; flex-wrap: wrap; gap: 6px;">
               <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--green" id="btn-snack-oran">
                 ORAN (+25 HP) <span id="snack-count-oran">×0</span>
@@ -218,24 +239,70 @@ import TownLayout from '../layouts/TownLayout.astro';
               <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" id="btn-snack-sitrus">
                 SITRUS (+60 HP) <span id="snack-count-sitrus">×0</span>
               </button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" id="btn-snack-honey">
+                HONEY (+10 ALL) <span id="snack-count-honey">×0</span>
+              </button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--purple" id="btn-snack-starf">
+                STARF FEAST (+18 ALL) <span id="snack-count-starf">×0</span>
+              </button>
             </div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 4: BERRY DEX & COMBEE HONEY APIARY ─────────── -->
+        <!-- ─────────── TAB 4: BERRY DEX (10 CULTIVARS) & COMBEE HONEY APIARY ─────────── -->
         <section class="pkm-pane space-y-2.5" data-garden-pane="dex" id="garden-dex-section" hidden>
-          <!-- Combee Honey Apiary Hero -->
           <div class="pkm-hive-hero" id="garden-hive-hero"></div>
-
-          <!-- Berry Master Rank & Blender Record -->
           <div class="pkm-win" id="garden-master-progress"></div>
 
-          <!-- 6-Cultivar Berry Compendium -->
           <div class="space-y-1.5">
-            <span style="font-size: 0.66rem; font-weight: 900; color: #166534; display: block;">
-              CONSERVATORY BERRY DEX (6 CULTIVARS)
-            </span>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size: 0.66rem; font-weight: 900; color: #166534;">
+                CONSERVATORY BERRY DEX (10 CULTIVARS · 4 HYBRIDS)
+              </span>
+              <span id="garden-dex-discovered-pill" class="pkm-stock-pill">0/10 DISCOVERED</span>
+            </div>
             <div class="pkm-berrydex-grid" id="garden-berrydex-grid"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: GUILD, GREENHOUSE CLIMATE, UPGRADES & MARKET ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-garden-pane="guild" id="garden-guild-section" hidden>
+          <!-- Greenhouse Micro-Climates -->
+          <div class="pkm-win space-y-2" style="background: #f0fdf4;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-size: 0.66rem; font-weight: 900; color: #166534;">
+                1. GREENHOUSE MICRO-CLIMATE (LIVE 2D CANVAS ATMOSPHERE)
+              </span>
+              <span id="garden-climate-pill" class="pkm-stock-pill">SUNLIT DEW</span>
+            </div>
+            <div id="garden-climate-grid" class="pkm-guild-grid"></div>
+          </div>
+
+          <!-- Conservatory Permanent Upgrades -->
+          <div class="pkm-win space-y-2">
+            <span style="font-size: 0.66rem; font-weight: 900; color: #1e3a8a; display: block;">
+              2. CONSERVATORY HARDWARE UPGRADES
+            </span>
+            <div id="garden-upgrades-grid" class="pkm-guild-grid"></div>
+          </div>
+
+          <!-- Botanical Guild Milestones -->
+          <div class="pkm-win space-y-2" style="background: #fffbeb;">
+            <span style="font-size: 0.66rem; font-weight: 900; color: #92400e; display: block;">
+              3. BOTANICAL GUILD MILESTONES (₽ · BP · CREST)
+            </span>
+            <div id="garden-milestones-list" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Farmers' Market Basket -->
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-size: 0.66rem; font-weight: 900; color: #166534;">
+                4. FARMERS' MARKET BASKET (SELL POUCH BERRIES FOR ₽)
+              </span>
+              <button type="button" id="btn-sell-surplus" class="pkm-btn pkm-btn--sm pkm-btn--gold">SELL EXCESS (KEEP 3)</button>
+            </div>
+            <div id="garden-market-list" class="pkm-market-grid"></div>
           </div>
         </section>
       </div>
@@ -245,7 +312,7 @@ import TownLayout from '../layouts/TownLayout.astro';
     <div class="pkm-dialog pkm-dialog--green" role="status" aria-live="polite">
       <canvas width="24" height="24" data-item-icon="sprayduck" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
       <div id="garden-dialog-text">
-        <strong>Gardevoir &amp; Celebi:</strong> Welcome to the Berry Garden! Tend 6 plots with Sprayduck &amp; Rich Mulch, ace the Copper Berry Blender dial, and feed flavor-matched Poffins!
+        <strong>Gardevoir &amp; Celebi:</strong> Welcome to the Berry Garden! Tend 6 plots, cross-pollinate Rare Hybrids with Botanist Nora, ace the Copper Berry Blender, and unlock Guild upgrades with Hana!
       </div>
       <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
     </div>
@@ -260,6 +327,8 @@ import TownLayout from '../layouts/TownLayout.astro';
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="berry-blender">Blender</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="botanical-desk">Poffins</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="aroma-lady">Flora</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="botanist-nora">Nora</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="grower-hana">Hana</button>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 5px;">
         <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
@@ -275,23 +344,31 @@ import TownLayout from '../layouts/TownLayout.astro';
   import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
   import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
   import { sfx } from '../game/sfx';
-
-  type GardenTab = 'farm' | 'blender' | 'poffin' | 'dex';
-  type BerryId = 'oran' | 'pecha' | 'sitrus' | 'lum' | 'cheri' | 'leppa';
-  type PoffinFlavor = 'poffin_spicy' | 'poffin_sweet' | 'poffin_dry';
-
-  interface BerryStrain {
-    id: BerryId;
-    name: string;
-    iconKey: string;
-    bagGrant: 'oran_berry' | 'sitrus_berry';
-    flavor: string;
-    poffinAffinity: PoffinFlavor;
-    color: string;
-    yieldMin: number;
-    yieldMax: number;
-    dexNote: string;
-  }
+  import {
+    BERRY_STRAINS,
+    GARDEN_CLIMATES,
+    GARDEN_MILESTONES,
+    GARDEN_UPGRADES,
+    HYBRID_BERRY_IDS,
+    computeBlenderRecipe,
+    computeGardenPoffinBoost,
+    computeMutationChance,
+    evaluateBlenderResult,
+    findBedMutationRecipe,
+    getBedMutationStatuses,
+    getBerryStrain,
+    getClaimableGardenMilestones,
+    getGardenRank,
+    getPartnerPlotIndex,
+    getPreferredFlavor,
+    isGardevoirBlessingClaimedToday,
+    markGardevoirBlessingClaimedToday,
+    type BerryId,
+    type GardenClimate,
+    type GardenMulchMode,
+    type GardenTab,
+    type PoffinFlavor,
+  } from '../game/gardenSystems';
 
   interface GardenPlot {
     bedName: string;
@@ -300,8 +377,25 @@ import TownLayout from '../layouts/TownLayout.astro';
     moisture: number;
     growProgress?: number;
     hasMulch?: boolean;
+    mulchType?: GardenMulchMode;
     hasSparkle?: boolean;
     hasVisitor?: boolean;
+  }
+
+  interface GardenSaveState {
+    plots: GardenPlot[];
+    pouch: Record<BerryId, number>;
+    dexCounts: Record<BerryId, number>;
+    harvestedTotal: number;
+    richMulch: number;
+    surpriseMulch: number;
+    climate: GardenClimate;
+    honey: number;
+    lastHoneyAt: number;
+    bestRpm: number;
+    blendsCount: number;
+    celebiDate: string;
+    celebiCharges: number;
   }
 
   const ORCHARD_WILD_VISITORS = [
@@ -339,105 +433,18 @@ import TownLayout from '../layouts/TownLayout.astro';
     },
   ];
 
-  interface GardenSaveState {
-    plots: GardenPlot[];
-    pouch: Record<BerryId, number>;
-    dexCounts: Record<BerryId, number>;
-    harvestedTotal: number;
-    richMulch: number;
-    honey: number;
-    lastHoneyAt: number;
-    bestRpm: number;
-    blendsCount: number;
-    celebiDate: string;
-    celebiCharges: number;
-  }
-
-  const BERRY_STRAINS: BerryStrain[] = [
-    {
-      id: 'oran',
-      name: 'Oran',
-      iconKey: 'oran_berry',
-      bagGrant: 'oran_berry',
-      flavor: 'Dry/Fresh',
-      poffinAffinity: 'poffin_dry',
-      color: '#2563eb',
-      yieldMin: 2,
-      yieldMax: 4,
-      dexNote: 'Classic blue orchard berry — restores +25 HP in Bag or wild battle.',
-    },
-    {
-      id: 'pecha',
-      name: 'Pecha',
-      iconKey: 'pecha_berry',
-      bagGrant: 'oran_berry',
-      flavor: 'Sweet',
-      poffinAffinity: 'poffin_sweet',
-      color: '#ec4899',
-      yieldMin: 2,
-      yieldMax: 4,
-      dexNote: 'Delicate pink peach berry — ideal Sweet Poffin base for Cute & Beauty.',
-    },
-    {
-      id: 'sitrus',
-      name: 'Sitrus',
-      iconKey: 'sitrus_berry',
-      bagGrant: 'sitrus_berry',
-      flavor: 'Sweet/Gold',
-      poffinAffinity: 'poffin_sweet',
-      color: '#eab308',
-      yieldMin: 2,
-      yieldMax: 3,
-      dexNote: 'Prize golden berry — restores +60 HP in battle and fetches top ₽ at Mart.',
-    },
-    {
-      id: 'lum',
-      name: 'Lum',
-      iconKey: 'lum_berry',
-      bagGrant: 'sitrus_berry',
-      flavor: 'Miracle Dry',
-      poffinAffinity: 'poffin_dry',
-      color: '#16a34a',
-      yieldMin: 1,
-      yieldMax: 3,
-      dexNote: 'Rare emerald miracle berry — creates top-tier Dry Miracle Poffins.',
-    },
-    {
-      id: 'cheri',
-      name: 'Cheri',
-      iconKey: 'cheri_berry',
-      bagGrant: 'oran_berry',
-      flavor: 'Spicy',
-      poffinAffinity: 'poffin_spicy',
-      color: '#dc2626',
-      yieldMin: 2,
-      yieldMax: 4,
-      dexNote: 'Bright crimson berry — fiery Spicy flavor for Cool & Tough Contests.',
-    },
-    {
-      id: 'leppa',
-      name: 'Leppa',
-      iconKey: 'leppa_berry',
-      bagGrant: 'oran_berry',
-      flavor: 'Spicy/PP',
-      poffinAffinity: 'poffin_spicy',
-      color: '#ea580c',
-      yieldMin: 2,
-      yieldMax: 4,
-      dexNote: 'Energizing sunset apple berry — sharpens Spicy Champion Poffins.',
-    },
-  ];
-
   const STORAGE_KEY_V2 = 'zulfan_berry_garden_ds_v2';
   const STORAGE_KEY_V1 = 'zulfan_berry_garden_ds_v1';
-  const HONEY_COOLDOWN_MS = 45_000;
-  const CELEBI_DAILY_MAX = 3;
+  const BASE_HONEY_COOLDOWN_MS = 45_000;
+  const ROYAL_HONEY_COOLDOWN_MS = 22_000;
+  const CELEBI_BASE_MAX = 3;
 
   const TAB_STATION_MAP: Record<GardenTab, string> = {
     farm: 'plot-oran',
     blender: 'berry-blender',
     poffin: 'botanical-desk',
     dex: 'sakura-shrine',
+    guild: 'grower-hana',
   };
 
   function todayStr(): string {
@@ -453,52 +460,57 @@ import TownLayout from '../layouts/TownLayout.astro';
       .replace(/'/g, '&#39;');
   }
 
-  function getStrain(id: string): BerryStrain {
-    return BERRY_STRAINS.find((s) => s.id === id) || BERRY_STRAINS[0];
-  }
+  const DEFAULT_POUCH: Record<BerryId, number> = {
+    oran: 3,
+    pecha: 2,
+    sitrus: 2,
+    lum: 1,
+    cheri: 2,
+    leppa: 2,
+    kelpsy: 0,
+    liechi: 0,
+    salac: 0,
+    starf: 0,
+  };
 
-  function getGardenRank(harvested: number): { label: string; nextAt: number; tier: number } {
-    if (harvested >= 150) return { label: 'BERRY MASTER', nextAt: 150, tier: 5 };
-    if (harvested >= 80) return { label: 'BOTANIST', nextAt: 150, tier: 4 };
-    if (harvested >= 40) return { label: 'GARDENER', nextAt: 80, tier: 3 };
-    if (harvested >= 15) return { label: 'SPROUT', nextAt: 40, tier: 2 };
-    return { label: 'SEEDLING', nextAt: 15, tier: 1 };
-  }
-
-  function getPreferredFlavor(type: string): { key: PoffinFlavor; label: string; stats: string } {
-    const t = (type || '').toLowerCase();
-    if (['fire', 'fighting', 'dragon', 'rock', 'dark'].includes(t)) {
-      return { key: 'poffin_spicy', label: 'SPICY', stats: 'Cool & Tough' };
-    }
-    if (['water', 'fairy', 'normal', 'bug'].includes(t)) {
-      return { key: 'poffin_sweet', label: 'SWEET', stats: 'Cute & Beauty' };
-    }
-    return { key: 'poffin_dry', label: 'DRY', stats: 'Smart & Beauty' };
-  }
+  const DEFAULT_DEX: Record<BerryId, number> = {
+    oran: 0,
+    pecha: 0,
+    sitrus: 0,
+    lum: 0,
+    cheri: 0,
+    leppa: 0,
+    kelpsy: 0,
+    liechi: 0,
+    salac: 0,
+    starf: 0,
+  };
 
   const DEFAULT_PLOTS: GardenPlot[] = [
-    { bedName: 'Plot #1 · Northwest', strainId: 'oran', stage: 3, moisture: 90, hasMulch: false, hasSparkle: false },
-    { bedName: 'Plot #2 · Northeast', strainId: 'sitrus', stage: 2, moisture: 75, hasMulch: false, hasSparkle: false },
-    { bedName: 'Plot #3 · Southwest', strainId: 'cheri', stage: 3, moisture: 85, hasMulch: false, hasSparkle: true },
-    { bedName: 'Plot #4 · North Sakura', strainId: 'pecha', stage: 1, moisture: 70, hasMulch: false, hasSparkle: false },
-    { bedName: 'Plot #5 · Conservatory', strainId: 'lum', stage: 2, moisture: 80, hasMulch: true, hasSparkle: false },
-    { bedName: 'Plot #6 · South Terrace', strainId: 'leppa', stage: 0, moisture: 60, hasMulch: false, hasSparkle: false },
+    { bedName: 'Plot #1 · Northwest', strainId: 'oran', stage: 3, moisture: 90, hasMulch: false, mulchType: 'none', hasSparkle: false },
+    { bedName: 'Plot #2 · Northeast', strainId: 'sitrus', stage: 2, moisture: 75, hasMulch: false, mulchType: 'none', hasSparkle: false },
+    { bedName: 'Plot #3 · Southwest', strainId: 'cheri', stage: 3, moisture: 85, hasMulch: false, mulchType: 'none', hasSparkle: true },
+    { bedName: 'Plot #4 · North Sakura', strainId: 'pecha', stage: 1, moisture: 70, hasMulch: false, mulchType: 'none', hasSparkle: false },
+    { bedName: 'Plot #5 · Conservatory', strainId: 'lum', stage: 2, moisture: 80, hasMulch: true, mulchType: 'rich', hasSparkle: false },
+    { bedName: 'Plot #6 · South Terrace', strainId: 'leppa', stage: 0, moisture: 60, hasMulch: false, mulchType: 'none', hasSparkle: false },
   ];
 
-  function loadGardenState(): GardenSaveState {
+  function loadGardenState(maxCelebi: number): GardenSaveState {
     const today = todayStr();
     const base: GardenSaveState = {
       plots: DEFAULT_PLOTS.map((p) => ({ ...p })),
-      pouch: { oran: 3, pecha: 2, sitrus: 2, lum: 1, cheri: 2, leppa: 2 },
-      dexCounts: { oran: 0, pecha: 0, sitrus: 0, lum: 0, cheri: 0, leppa: 0 },
+      pouch: { ...DEFAULT_POUCH },
+      dexCounts: { ...DEFAULT_DEX },
       harvestedTotal: 0,
       richMulch: 2,
+      surpriseMulch: 1,
+      climate: 'balanced',
       honey: 1,
-      lastHoneyAt: Date.now() - HONEY_COOLDOWN_MS,
+      lastHoneyAt: Date.now() - BASE_HONEY_COOLDOWN_MS,
       bestRpm: 0,
       blendsCount: 0,
       celebiDate: today,
-      celebiCharges: CELEBI_DAILY_MAX,
+      celebiCharges: maxCelebi,
     };
 
     try {
@@ -506,29 +518,51 @@ import TownLayout from '../layouts/TownLayout.astro';
       if (rawV2) {
         const parsed = JSON.parse(rawV2);
         const sameDay = parsed.celebiDate === today;
+        const parsedClimate: GardenClimate =
+          parsed.climate === 'drizzle' || parsed.climate === 'sunbeam' ? parsed.climate : 'balanced';
+        const plots: GardenPlot[] =
+          Array.isArray(parsed.plots) && parsed.plots.length === 6
+            ? parsed.plots.map((p: GardenPlot, idx: number) => ({
+                ...DEFAULT_PLOTS[idx],
+                ...p,
+                strainId: getBerryStrain(p.strainId).id,
+                mulchType:
+                  p.mulchType === 'surprise' || p.mulchType === 'rich'
+                    ? p.mulchType
+                    : p.hasMulch
+                      ? 'rich'
+                      : 'none',
+                hasMulch: p.mulchType === 'rich' || (p.mulchType !== 'surprise' && Boolean(p.hasMulch)),
+              }))
+            : base.plots;
         return {
-          plots: Array.isArray(parsed.plots) && parsed.plots.length === 6 ? parsed.plots : base.plots,
-          pouch: { ...base.pouch, ...(parsed.pouch || {}) },
-          dexCounts: { ...base.dexCounts, ...(parsed.dexCounts || {}) },
+          plots,
+          pouch: { ...DEFAULT_POUCH, ...(parsed.pouch || {}) },
+          dexCounts: { ...DEFAULT_DEX, ...(parsed.dexCounts || {}) },
           harvestedTotal: Number(parsed.harvestedTotal || 0),
           richMulch: typeof parsed.richMulch === 'number' ? parsed.richMulch : base.richMulch,
+          surpriseMulch: typeof parsed.surpriseMulch === 'number' ? parsed.surpriseMulch : base.surpriseMulch,
+          climate: parsedClimate,
           honey: typeof parsed.honey === 'number' ? parsed.honey : base.honey,
           lastHoneyAt: typeof parsed.lastHoneyAt === 'number' ? parsed.lastHoneyAt : base.lastHoneyAt,
           bestRpm: Number(parsed.bestRpm || 0),
           blendsCount: Number(parsed.blendsCount || 0),
           celebiDate: today,
-          celebiCharges: sameDay && typeof parsed.celebiCharges === 'number' ? parsed.celebiCharges : CELEBI_DAILY_MAX,
+          celebiCharges:
+            sameDay && typeof parsed.celebiCharges === 'number'
+              ? Math.min(maxCelebi, Math.max(0, parsed.celebiCharges))
+              : maxCelebi,
         };
       }
-      // Migrate v1 seamlessly if present
       const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
       if (rawV1) {
         const parsed = JSON.parse(rawV1);
         if (Array.isArray(parsed.plots) && parsed.plots.length === 6) {
           base.plots = parsed.plots.map((p: GardenPlot) => ({
             ...p,
-            strainId: getStrain(p.strainId).id,
+            strainId: getBerryStrain(p.strainId).id,
             hasMulch: Boolean(p.hasMulch),
+            mulchType: p.hasMulch ? 'rich' : 'none',
             hasSparkle: Boolean(p.hasSparkle),
           }));
           base.harvestedTotal = Number(parsed.harvestedTotal || 0);
@@ -545,17 +579,21 @@ import TownLayout from '../layouts/TownLayout.astro';
     if (!root || root.dataset.bound === '1') return;
     root.dataset.bound = '1';
 
-    const state = loadGardenState();
+    const hasUpgrade = (id: string) => (gameStore.getState().gardenUpgrades || []).includes(id);
+    const getCelebiMax = () => CELEBI_BASE_MAX + (hasUpgrade('golden_sprayduck') ? 1 : 0);
+    const getHoneyCooldown = () => (hasUpgrade('royal_hive') ? ROYAL_HONEY_COOLDOWN_MS : BASE_HONEY_COOLDOWN_MS);
+
+    const state = loadGardenState(getCelebiMax());
     let activeTab: GardenTab = 'farm';
     let selectedSeedId: BerryId = 'oran';
-    let armMulch = false;
+    let mulchMode: GardenMulchMode = 'none';
     let focusedPlotIdx: number | null = null;
     let blenderSlots: BerryId[] = ['oran', 'sitrus', 'lum'];
     let selectedFeedIdx = 0;
 
     // Interactive Blender Minigame state
     let blenderRunning = false;
-    let blenderAngle = 0; // radians, 0 = top (12 o'clock)
+    let blenderAngle = 0;
     let blenderSpeed = 0.055;
     let blenderRpm = 0;
     let blenderHits: Array<'perfect' | 'good' | 'miss'> = [];
@@ -564,6 +602,8 @@ import TownLayout from '../layouts/TownLayout.astro';
     const harvestStatEl = document.getElementById('garden-harvest-stat');
     const pouchStatEl = document.getElementById('garden-pouch-stat');
     const poffinStatEl = document.getElementById('garden-poffin-stat');
+    const bpStatEl = document.getElementById('garden-bp-stat');
+    const moneyStatEl = document.getElementById('garden-money-stat');
     const rankChipEl = document.getElementById('garden-rank-chip');
     const dialogTextEl = document.getElementById('garden-dialog-text');
 
@@ -571,9 +611,11 @@ import TownLayout from '../layouts/TownLayout.astro';
     const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-garden-pane]'));
     const seedStripEl = document.getElementById('garden-seed-strip');
     const seedInfoEl = document.getElementById('garden-seed-info');
+    const mutationStripEl = document.getElementById('garden-mutation-strip');
     const plotsGridEl = document.getElementById('plantation-plots-grid');
     const ripenAllBtn = document.getElementById('btn-ripen-all') as HTMLButtonElement | null;
     const toggleMulchBtn = document.getElementById('btn-toggle-mulch') as HTMLButtonElement | null;
+    const mulchModeIcon = document.getElementById('mulch-mode-icon') as HTMLCanvasElement | null;
     const plantEmptyBtn = document.getElementById('btn-plant-empty') as HTMLButtonElement | null;
 
     const blenderIngredientsEl = document.getElementById('blender-ingredient-buttons');
@@ -584,6 +626,8 @@ import TownLayout from '../layouts/TownLayout.astro';
     const blenderRpmPill = document.getElementById('blender-rpm-pill');
     const blenderLiveRpm = document.getElementById('blender-live-rpm');
     const blenderHitPipsEl = document.getElementById('blender-hit-pips');
+    const blenderRotorBadge = document.getElementById('blender-rotor-badge');
+    const rainbowPresetBtn = document.getElementById('btn-preset-rainbow') as HTMLButtonElement | null;
     const spinBtn = document.getElementById('btn-spin-blender') as HTMLButtonElement | null;
 
     const partyStripEl = document.getElementById('garden-party-strip');
@@ -593,10 +637,19 @@ import TownLayout from '../layouts/TownLayout.astro';
     const feedBondEl = document.getElementById('garden-feed-bond');
     const snackOranBtn = document.getElementById('btn-snack-oran') as HTMLButtonElement | null;
     const snackSitrusBtn = document.getElementById('btn-snack-sitrus') as HTMLButtonElement | null;
+    const snackHoneyBtn = document.getElementById('btn-snack-honey') as HTMLButtonElement | null;
+    const snackStarfBtn = document.getElementById('btn-snack-starf') as HTMLButtonElement | null;
 
     const hiveHeroEl = document.getElementById('garden-hive-hero');
     const masterProgressEl = document.getElementById('garden-master-progress');
+    const dexDiscoveredPill = document.getElementById('garden-dex-discovered-pill');
     const berryDexGridEl = document.getElementById('garden-berrydex-grid');
+
+    const climatePillEl = document.getElementById('garden-climate-pill');
+    const climateGridEl = document.getElementById('garden-climate-grid');
+    const upgradesGridEl = document.getElementById('garden-upgrades-grid');
+    const milestonesListEl = document.getElementById('garden-milestones-list');
+    const marketListEl = document.getElementById('garden-market-list');
 
     const say = (speaker: string, msg: string) => {
       if (dialogTextEl) dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
@@ -606,10 +659,33 @@ import TownLayout from '../layouts/TownLayout.astro';
       window.dispatchEvent(new CustomEvent('town:garden-fx', { detail: { text, color } }));
     };
 
+    const isCultivarDiscovered = (id: BerryId) =>
+      !getBerryStrain(id).isHybrid || (state.dexCounts[id] || 0) > 0 || (state.pouch[id] || 0) > 0;
+
+    const getGuildStats = () => {
+      let cultivarsDiscovered = 0;
+      let hybridsDiscovered = 0;
+      for (const st of BERRY_STRAINS) {
+        if ((state.dexCounts[st.id] || 0) > 0 || (state.pouch[st.id] || 0) > 0) {
+          cultivarsDiscovered += 1;
+          if (st.isHybrid) hybridsDiscovered += 1;
+        }
+      }
+      return {
+        harvestedTotal: state.harvestedTotal,
+        blendsCount: state.blendsCount,
+        bestRpm: state.bestRpm,
+        hybridsDiscovered,
+        cultivarsDiscovered,
+      };
+    };
+
     const syncStationHighlight = () => {
       let propId = TAB_STATION_MAP[activeTab] || 'plot-oran';
-      if (activeTab === 'farm' && focusedPlotIdx === 1) propId = 'plot-sitrus';
-      if (activeTab === 'farm' && focusedPlotIdx === 2) propId = 'plot-cheri';
+      if (activeTab === 'farm' && focusedPlotIdx !== null) {
+        const bedSlot = focusedPlotIdx % 3;
+        propId = bedSlot === 1 ? 'plot-sitrus' : bedSlot === 2 ? 'plot-cheri' : 'plot-oran';
+      }
       window.dispatchEvent(new CustomEvent('garden:highlight-station', { detail: { propId } }));
     };
 
@@ -624,13 +700,72 @@ import TownLayout from '../layouts/TownLayout.astro';
               strainId: p.strainId,
               stage: p.stage,
               moisture: p.moisture,
-              hasMulch: Boolean(p.hasMulch),
+              hasMulch: p.mulchType === 'rich' || p.mulchType === 'surprise' || Boolean(p.hasMulch),
               hasSparkle: Boolean(p.hasSparkle),
               hasVisitor: Boolean(p.hasVisitor),
             })),
           },
         })
       );
+    };
+
+    const syncVisualToCanvas = () => {
+      const gs = gameStore.getState();
+      const bedStatuses = getBedMutationStatuses(state.plots);
+      const honeyReady = Date.now() - state.lastHoneyAt >= getHoneyCooldown();
+      const claimable = getClaimableGardenMilestones(getGuildStats(), gs.claimedGardenMilestones || []);
+      window.dispatchEvent(
+        new CustomEvent('garden:sync-visual', {
+          detail: {
+            climate: state.climate,
+            hasSprinkler: (gs.gardenUpgrades || []).includes('auto_sprinkler'),
+            hasRoyalHive: (gs.gardenUpgrades || []).includes('royal_hive'),
+            honeyReady,
+            hasGuildClaim: claimable.length > 0,
+            mutationBeds: [bedStatuses[0].active, bedStatuses[1].active, bedStatuses[2].active],
+          },
+        })
+      );
+    };
+
+    const updateGardenHeader = () => {
+      const gs = gameStore.getState();
+      const celebiMax = getCelebiMax();
+      if (harvestStatEl) harvestStatEl.textContent = String(state.harvestedTotal);
+      if (pouchStatEl) pouchStatEl.textContent = `×${totalPouchBerries()}`;
+      if (bpStatEl) bpStatEl.textContent = `${gs.bp || 0} BP`;
+      if (moneyStatEl) moneyStatEl.textContent = `₽${(gs.pokedollars || 0).toLocaleString()}`;
+      const rank = getGardenRank(state.harvestedTotal);
+      if (rankChipEl) {
+        rankChipEl.textContent = rank.label;
+        rankChipEl.classList.toggle('pkm-chip--gold', rank.tier >= 4);
+      }
+      if (ripenAllBtn) {
+        if (state.celebiDate !== todayStr()) {
+          state.celebiDate = todayStr();
+          state.celebiCharges = celebiMax;
+        }
+        ripenAllBtn.textContent = `CELEBI BLOOM (${state.celebiCharges}/${celebiMax})`;
+        ripenAllBtn.disabled = state.celebiCharges <= 0;
+      }
+      if (mulchMode === 'rich' && state.richMulch <= 0) {
+        mulchMode = state.surpriseMulch > 0 ? 'surprise' : 'none';
+      } else if (mulchMode === 'surprise' && state.surpriseMulch <= 0) {
+        mulchMode = 'none';
+      }
+      if (toggleMulchBtn) {
+        toggleMulchBtn.textContent =
+          mulchMode === 'rich'
+            ? `MULCH: RICH +2 (×${state.richMulch})`
+            : mulchMode === 'surprise'
+              ? `MULCH: SURPRISE 85% (×${state.surpriseMulch})`
+              : `MULCH: OFF (R:${state.richMulch} S:${state.surpriseMulch})`;
+        toggleMulchBtn.classList.toggle('pkm-btn--green', mulchMode === 'rich');
+        toggleMulchBtn.classList.toggle('pkm-btn--purple', mulchMode === 'surprise');
+      }
+      if (mulchModeIcon) {
+        renderPokemonItemIcon(mulchModeIcon, mulchMode === 'surprise' ? 'surprise_mulch' : 'rich_mulch');
+      }
     };
 
     const saveGarden = () => {
@@ -641,29 +776,7 @@ import TownLayout from '../layouts/TownLayout.astro';
       }
       updateGardenHeader();
       pushPlotsToCanvas();
-    };
-
-    const updateGardenHeader = () => {
-      if (harvestStatEl) harvestStatEl.textContent = String(state.harvestedTotal);
-      if (pouchStatEl) pouchStatEl.textContent = `×${totalPouchBerries()}`;
-      const rank = getGardenRank(state.harvestedTotal);
-      if (rankChipEl) {
-        rankChipEl.textContent = rank.label;
-        rankChipEl.classList.toggle('pkm-chip--gold', rank.tier >= 4);
-      }
-      if (ripenAllBtn) {
-        if (state.celebiDate !== todayStr()) {
-          state.celebiDate = todayStr();
-          state.celebiCharges = CELEBI_DAILY_MAX;
-        }
-        ripenAllBtn.textContent = `CELEBI BLOOM (${state.celebiCharges}/${CELEBI_DAILY_MAX})`;
-        ripenAllBtn.disabled = state.celebiCharges <= 0;
-      }
-      if (toggleMulchBtn) {
-        if (state.richMulch <= 0) armMulch = false;
-        toggleMulchBtn.textContent = `MULCH: ${armMulch ? 'ON (+2 YIELD)' : 'OFF'} (×${state.richMulch})`;
-        toggleMulchBtn.classList.toggle('pkm-btn--green', armMulch);
-      }
+      syncVisualToCanvas();
     };
 
     const paintAllCanvases = (container: HTMLElement) => {
@@ -725,32 +838,99 @@ import TownLayout from '../layouts/TownLayout.astro';
       });
     });
 
+    // Helper: Apply active mulch to a freshly planted plot
+    const applySelectedMulch = (p: GardenPlot) => {
+      if (mulchMode === 'rich' && state.richMulch > 0) {
+        state.richMulch -= 1;
+        p.mulchType = 'rich';
+        p.hasMulch = true;
+      } else if (mulchMode === 'surprise' && state.surpriseMulch > 0) {
+        state.surpriseMulch -= 1;
+        p.mulchType = 'surprise';
+        p.hasMulch = false;
+      } else {
+        p.mulchType = 'none';
+        p.hasMulch = false;
+      }
+    };
+
+    // Helper: Roll hybrid cross-pollination upon harvesting a plot
+    const checkCrossPollination = (
+      harvestedStrain: BerryId,
+      harvestedMulch: GardenMulchMode | undefined,
+      partnerStrain: BerryId | undefined,
+      partnerStage: number,
+      partnerMulch: GardenMulchMode | undefined
+    ): BerryId | null => {
+      if (!partnerStrain || partnerStage < 2) return null;
+      const recipe = findBedMutationRecipe(harvestedStrain, partnerStrain);
+      if (!recipe) return null;
+      const usesSurprise = harvestedMulch === 'surprise' || partnerMulch === 'surprise';
+      const chance = computeMutationChance(usesSurprise, state.climate);
+      if (Math.random() < chance) {
+        state.pouch[recipe.result] = (state.pouch[recipe.result] || 0) + 1;
+        state.dexCounts[recipe.result] = (state.dexCounts[recipe.result] || 0) + 1;
+        return recipe.result;
+      }
+      return null;
+    };
+
     // ─── TAB 1: SEED SELECTOR, MULCH & 6-BED FARM ───
     const renderSeedStrip = () => {
       if (!seedStripEl) return;
-      seedStripEl.innerHTML = BERRY_STRAINS.map(
-        (st) => `
+      const visibleStrains = BERRY_STRAINS.filter((st) => isCultivarDiscovered(st.id));
+      if (!visibleStrains.some((s) => s.id === selectedSeedId)) {
+        selectedSeedId = 'oran';
+      }
+
+      seedStripEl.innerHTML = visibleStrains
+        .map(
+          (st) => `
         <button type="button" data-seed-id="${st.id}" class="pkm-pk-chip ${st.id === selectedSeedId ? 'is-active' : ''}">
           <canvas width="20" height="20" data-item-icon="${st.iconKey}" style="width:20px;height:20px;"></canvas>
-          <span>${st.name} <small style="opacity:0.75;">×${state.pouch[st.id] || 0}</small></span>
+          <span>${escHtml(st.name)} ${st.isHybrid ? '<small style="color:#a855f7;">★</small>' : ''}<small style="opacity:0.75;">×${state.pouch[st.id] || 0}</small></span>
         </button>
       `
-      ).join('');
+        )
+        .join('');
       paintAllCanvases(seedStripEl);
 
-      const selStrain = getStrain(selectedSeedId);
+      const selStrain = getBerryStrain(selectedSeedId);
       if (seedInfoEl) {
         const emptyCount = state.plots.filter((p) => p.stage === 0).length;
+        const hybridBonus = selStrain.isHybrid ? '✦ RARE HYBRID · ' : '';
         seedInfoEl.innerHTML = `
           <span>
-            <strong>${selStrain.name} Berry</strong> (${selStrain.flavor} · Yield ${selStrain.yieldMin}–${selStrain.yieldMax}) — ${selStrain.dexNote}
+            <strong>${escHtml(selStrain.name)} Berry</strong> (${hybridBonus}${escHtml(selStrain.flavor)} · Yield ${selStrain.yieldMin}–${selStrain.yieldMax} · Sell ₽${selStrain.sellPrice}) — ${escHtml(selStrain.dexNote)}
           </span>
           <span class="pkm-stock-pill">${emptyCount} EMPTY BED${emptyCount === 1 ? '' : 'S'}</span>
         `;
       }
       if (plantEmptyBtn) {
         const emptyCount = state.plots.filter((p) => p.stage === 0).length;
-        plantEmptyBtn.textContent = emptyCount > 0 ? `▶ PLANT ${selStrain.name.toUpperCase()} (${emptyCount})` : `▶ PLANT ${selStrain.name.toUpperCase()}`;
+        plantEmptyBtn.textContent =
+          emptyCount > 0 ? `▶ PLANT ${selStrain.name.toUpperCase()} (${emptyCount})` : `▶ PLANT ${selStrain.name.toUpperCase()}`;
+      }
+
+      if (mutationStripEl) {
+        const statuses = getBedMutationStatuses(state.plots);
+        const pct = Math.round(computeMutationChance(mulchMode === 'surprise', state.climate) * 100);
+        mutationStripEl.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;">
+            <span style="font-size:0.58rem;font-weight:900;color:#6b21a8;">
+              CROSS-POLLINATION LAB (BASE ODDS ${pct}%${state.climate === 'sunbeam' ? ' · SUNBEAM +15%' : ''}):
+            </span>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              ${statuses
+                .map((b) =>
+                  b.active && b.recipe
+                    ? `<span class="pkm-mut-badge is-active">★ ${escHtml(b.bedLabel)}: ${escHtml(b.recipe.label)}</span>`
+                    : `<span class="pkm-mut-badge">${escHtml(b.bedLabel)}: No Pair</span>`
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
       }
 
       seedStripEl.querySelectorAll<HTMLButtonElement>('[data-seed-id]').forEach((b) => {
@@ -765,11 +945,12 @@ import TownLayout from '../layouts/TownLayout.astro';
 
     const renderPlots = () => {
       if (!plotsGridEl) return;
+      const growMult = GARDEN_CLIMATES[state.climate].growMult;
       plotsGridEl.innerHTML = state.plots
         .map((p, idx) => {
-          const st = getStrain(p.strainId);
+          const st = getBerryStrain(p.strainId);
           const prog = Math.max(0, Math.min(99, p.growProgress || 0));
-          const rate = p.moisture >= 50 ? 9 : 3.5;
+          const rate = (p.moisture >= 50 ? 9 : 3.5) * growMult;
           const secsToNext = Math.max(1, Math.ceil((100 - prog) / rate));
           const stageLabel =
             p.stage === 0
@@ -798,11 +979,26 @@ import TownLayout from '../layouts/TownLayout.astro';
               ? `<button type="button" data-plot-act="shake" data-idx="${idx}" class="pkm-btn pkm-btn--sm pkm-btn--red" title="Check what's shaking the ripe Berry tree!">! SHAKE</button>`
               : '';
 
+          const mulchBadge =
+            p.mulchType === 'surprise'
+              ? '<span class="pkm-mulch-tag is-surprise">SURPRISE 85%</span>'
+              : p.mulchType === 'rich' || p.hasMulch
+                ? '<span class="pkm-mulch-tag">MULCH +2</span>'
+                : '';
+
+          const selName = getBerryStrain(selectedSeedId).name.toUpperCase();
+          const mulchSuffix =
+            mulchMode === 'rich' && state.richMulch > 0
+              ? ' +RICH'
+              : mulchMode === 'surprise' && state.surpriseMulch > 0
+                ? ' +SURP'
+                : '';
+
           const actionBtns =
             p.stage === 0
-              ? `<button type="button" data-plot-act="plant" data-idx="${idx}" class="pkm-btn pkm-btn--sm pkm-btn--green" style="flex:1;">▶ PLANT ${getStrain(selectedSeedId).name.toUpperCase()}${armMulch && state.richMulch > 0 ? ' +MULCH' : ''}</button>`
+              ? `<button type="button" data-plot-act="plant" data-idx="${idx}" class="pkm-btn pkm-btn--sm pkm-btn--green" style="flex:1;">▶ PLANT ${escHtml(selName)}${mulchSuffix}</button>`
               : p.stage === 3
-                ? `<button type="button" data-plot-act="harvest" data-idx="${idx}" class="pkm-btn pkm-btn--sm pkm-btn--gold" style="flex:1;">▶ HARVEST ${st.name.toUpperCase()}!</button>${shakeBtn}${sparkleBtn}`
+                ? `<button type="button" data-plot-act="harvest" data-idx="${idx}" class="pkm-btn pkm-btn--sm pkm-btn--gold" style="flex:1;">▶ HARVEST ${escHtml(st.name.toUpperCase())}!</button>${shakeBtn}${sparkleBtn}`
                 : `<button type="button" data-plot-act="water" data-idx="${idx}" class="pkm-btn pkm-btn--sm pkm-btn--blue" style="flex:1;">WATER (+1)</button>${sparkleBtn}<button type="button" data-plot-act="clear" data-idx="${idx}" class="pkm-btn pkm-btn--sm" title="Dig up to plant a different Berry seed">×</button>`;
 
           return `
@@ -814,10 +1010,10 @@ import TownLayout from '../layouts/TownLayout.astro';
                 <div style="min-width:0;flex:1;">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
                     <span style="font-size:0.7rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                      ${p.stage === 0 ? p.bedName : `${st.name} Berry`}
+                      ${p.stage === 0 ? escHtml(p.bedName) : `${escHtml(st.name)} Berry`}
                     </span>
                     <div style="display:flex;align-items:center;gap:3px;">
-                      ${p.hasMulch ? '<span class="pkm-mulch-tag">MULCH +2</span>' : ''}
+                      ${mulchBadge}
                       ${p.stage === 1 || p.stage === 2 ? `<span class="pkm-grow-pill">${p.moisture >= 50 ? `${secsToNext}s` : `DRY ${secsToNext}s`}</span>` : ''}
                     </div>
                   </div>
@@ -847,35 +1043,38 @@ import TownLayout from '../layouts/TownLayout.astro';
           const p = state.plots[idx];
           if (!p) return;
 
+          focusedPlotIdx = idx;
+          syncStationHighlight();
+
           if (act === 'plant') {
             p.strainId = selectedSeedId;
             p.stage = 1;
             p.moisture = 85;
             p.growProgress = 0;
             p.hasVisitor = false;
-            if (armMulch && state.richMulch > 0) {
-              state.richMulch -= 1;
-              p.hasMulch = true;
-            } else {
-              p.hasMulch = false;
-            }
-            const st = getStrain(p.strainId);
+            applySelectedMulch(p);
+            const st = getBerryStrain(p.strainId);
             sfx.blip();
             emitCanvasFx(`PLANTED ${st.name.toUpperCase()}!`, st.color);
+            const partner = state.plots[getPartnerPlotIndex(idx)];
+            const recipe = partner && partner.stage >= 1 ? findBedMutationRecipe(p.strainId, partner.strainId) : null;
             say(
               'Berry Garden',
-              `Planted ${st.name} Berry in ${p.bedName}${p.hasMulch ? ' with Rich Mulch (+2 bonus yield)' : ''}! It will grow automatically in real time (water for 2× speed)!`
+              recipe
+                ? `Planted ${st.name} Berry in ${p.bedName} — Cross-Pollination ACTIVE (${recipe.label})!`
+                : `Planted ${st.name} Berry in ${p.bedName}${p.mulchType === 'surprise' ? ' with Surprise Mulch (85% mutation!)' : p.hasMulch ? ' with Rich Mulch (+2 yield)' : ''}!`
             );
           } else if (act === 'clear') {
-            const oldName = getStrain(p.strainId).name;
+            const oldName = getBerryStrain(p.strainId).name;
             p.stage = 0;
             p.growProgress = 0;
             p.moisture = 55;
             p.hasMulch = false;
+            p.mulchType = 'none';
             p.hasSparkle = false;
             p.hasVisitor = false;
             sfx.play('back');
-            say('Berry Garden', `Cleared ${oldName} sprout from ${p.bedName}. Pick any of the 6 Berry seeds above and plant!`);
+            say('Berry Garden', `Cleared ${oldName} sprout from ${p.bedName}. Pick any cultivar seed above and plant!`);
           } else if (act === 'water') {
             p.moisture = 100;
             p.growProgress = 0;
@@ -884,14 +1083,14 @@ import TownLayout from '../layouts/TownLayout.astro';
               if (Math.random() < 0.3) p.hasSparkle = true;
               if (Math.random() < 0.32) p.hasVisitor = true;
             }
-            const st = getStrain(p.strainId);
+            const st = getBerryStrain(p.strainId);
             sfx.heal();
             window.dispatchEvent(new CustomEvent('garden:water-splash', { detail: { plotIdx: idx } }));
             emitCanvasFx('SPRAYDUCK WATERED!', '#38bdf8');
             say(
               'Sprayduck',
               p.stage === 3 && p.hasVisitor
-                ? `${st.name} Berry ripened — wait, something is shaking the tree! Click "! SHAKE" to investigate!`
+                ? `${st.name} Berry ripened — something is shaking the tree! Click "! SHAKE" to investigate!`
                 : `${st.name} Berry watered to 100% moisture (Stage ${p.stage}/3)!`
             );
           } else if (act === 'sparkle') {
@@ -899,7 +1098,7 @@ import TownLayout from '../layouts/TownLayout.astro';
             state.honey += 1;
             sfx.confirm();
             emitCanvasFx('+1 COMBEE HONEY!', '#facc15');
-            say('Combee', 'Bzz-bzz! A friendly Combee left +1× Fresh Combee Honey on the blossoms! Check the Dex & Hive tab!');
+            say('Combee', 'Bzz-bzz! A friendly Combee left +1× Fresh Combee Honey on the blossoms!');
           } else if (act === 'shake') {
             p.hasVisitor = false;
             saveGarden();
@@ -908,7 +1107,7 @@ import TownLayout from '../layouts/TownLayout.astro';
               const visitor = ORCHARD_WILD_VISITORS[Math.floor(Math.random() * ORCHARD_WILD_VISITORS.length)];
               sfx.encounter();
               emitCanvasFx(`WILD ${visitor.name.toUpperCase()} APPEARED!`, '#ef4444');
-              say('Shaking Berry Tree', `Whoa! A wild ${visitor.name} leaped out of the ripe ${getStrain(p.strainId).name} tree!`);
+              say('Shaking Berry Tree', `Whoa! A wild ${visitor.name} leaped out of the ripe ${getBerryStrain(p.strainId).name} tree!`);
               window.dispatchEvent(
                 new CustomEvent('town:wild-encounter', {
                   detail: {
@@ -927,28 +1126,41 @@ import TownLayout from '../layouts/TownLayout.astro';
               say('Shaking Berry Tree', 'Shook the ripe branches — +1× Heart Scale & +1× Combee Honey tumbled out!');
             }
           } else if (act === 'harvest') {
-            const st = getStrain(p.strainId);
-            const mulchBonus = p.hasMulch ? 2 : 0;
-            const qty = st.yieldMin + Math.floor(Math.random() * (st.yieldMax - st.yieldMin + 1)) + mulchBonus;
+            const st = getBerryStrain(p.strainId);
+            const mulchBonus = p.mulchType === 'rich' || p.hasMulch ? 2 : 0;
+            const heirloomBonus = hasUpgrade('golden_sprayduck') ? 1 : 0;
+            const qty = st.yieldMin + Math.floor(Math.random() * (st.yieldMax - st.yieldMin + 1)) + mulchBonus + heirloomBonus;
+
+            const partner = state.plots[getPartnerPlotIndex(idx)];
+            const mutated = checkCrossPollination(st.id, p.mulchType, partner?.strainId, partner?.stage || 0, partner?.mulchType);
+
             state.harvestedTotal += qty;
             state.pouch[st.id] = (state.pouch[st.id] || 0) + qty;
             state.dexCounts[st.id] = (state.dexCounts[st.id] || 0) + qty;
             gameStore.addBagItem(st.bagGrant, 1);
+            gameStore.recordGardenHarvest(qty);
             gameStore.unlockBadge('botanical');
+
             p.stage = 0;
             p.growProgress = 0;
             p.moisture = 45;
             p.hasMulch = false;
+            p.mulchType = 'none';
             p.hasVisitor = false;
             if (p.hasSparkle) {
               p.hasSparkle = false;
               state.honey += 1;
             }
             sfx.catchSuccess();
-            emitCanvasFx(`+${qty} ${st.name.toUpperCase()}!`, st.color);
+            emitCanvasFx(
+              mutated ? `MUTATION! +1 ${getBerryStrain(mutated).name.toUpperCase()}!` : `+${qty} ${st.name.toUpperCase()}!`,
+              mutated ? '#e879f9' : st.color
+            );
             say(
-              'Berry Harvest',
-              `Harvested +${qty} ${st.name} Berries into your Berry Pouch${mulchBonus ? ' (Rich Mulch +2!)' : ''}! Soil is clear — plant any of the 6 Berry seeds!`
+              mutated ? 'Botanist Nora · Hybrid Discovery!' : 'Berry Harvest',
+              mutated
+                ? `Cross-pollination succeeded! Harvested +${qty} ${st.name} AND bred +1 Rare Hybrid ${getBerryStrain(mutated).name} Berry!`
+                : `Harvested +${qty} ${st.name} Berries into your Pouch${mulchBonus ? ' (Rich Mulch +2)' : ''}${heirloomBonus ? ' (+1 Golden Sprayduck)' : ''}!`
             );
           }
 
@@ -959,35 +1171,58 @@ import TownLayout from '../layouts/TownLayout.astro';
     };
 
     toggleMulchBtn?.addEventListener('click', () => {
-      if (state.richMulch <= 0) {
-        sfx.bump();
-        say('Berry Garden', 'Out of Rich Mulch! Buy +2 Mulch for ₽80 or trade Combee Honey in the Dex & Hive tab.');
-        return;
+      if (mulchMode === 'none') {
+        if (state.richMulch > 0) mulchMode = 'rich';
+        else if (state.surpriseMulch > 0) mulchMode = 'surprise';
+        else {
+          sfx.bump();
+          say('Berry Garden', 'Out of Mulch! Buy Rich Mulch (₽80) or Surprise Mulch (₽120), or trade Honey in Dex & Hive.');
+          return;
+        }
+      } else if (mulchMode === 'rich') {
+        mulchMode = state.surpriseMulch > 0 ? 'surprise' : 'none';
+      } else {
+        mulchMode = 'none';
       }
-      armMulch = !armMulch;
       sfx.blip();
       updateGardenHeader();
+      renderSeedStrip();
       renderPlots();
     });
 
     document.getElementById('btn-buy-mulch')?.addEventListener('click', () => {
       if (!gameStore.spendMoney(80)) {
         sfx.bump();
-        say('Aroma Lady Flora', 'Need ₽80 for +2 Rich Mulch! Sell Combee Honey or treasures at the Poké Mart.');
+        say('Aroma Lady Flora', 'Need ₽80 for +2 Rich Mulch! Sell surplus Berries in Guild & Gear or Honey in Dex & Hive.');
         return;
       }
       state.richMulch += 2;
-      armMulch = true;
+      mulchMode = 'rich';
       sfx.cashRegister();
       emitCanvasFx('+2 RICH MULCH!', '#84cc16');
-      say('Aroma Lady Flora', 'Bought +2× Rich Mulch for ₽80! Armed for your next planting (+2 harvest yield).');
+      say('Aroma Lady Flora', 'Bought +2× Rich Mulch for ₽80! Armed for +2 harvest yield.');
+      saveGarden();
+      renderAll();
+    });
+
+    document.getElementById('btn-buy-surprise-mulch')?.addEventListener('click', () => {
+      if (!gameStore.spendMoney(120)) {
+        sfx.bump();
+        say('Botanist Nora', 'Need ₽120 for +2 Surprise Mulch! Boosts adjacent Cross-Pollination odds to 85%!');
+        return;
+      }
+      state.surpriseMulch += 2;
+      mulchMode = 'surprise';
+      sfx.cashRegister();
+      emitCanvasFx('+2 SURPRISE MULCH!', '#c084fc');
+      say('Botanist Nora', 'Bought +2× Surprise Mulch for ₽120! Cross-pollination rate boosted to 85%!');
       saveGarden();
       renderAll();
     });
 
     const plantAllEmpty = () => {
       let planted = 0;
-      const st = getStrain(selectedSeedId);
+      const st = getBerryStrain(selectedSeedId);
       state.plots.forEach((p) => {
         if (p.stage === 0) {
           p.strainId = selectedSeedId;
@@ -995,26 +1230,18 @@ import TownLayout from '../layouts/TownLayout.astro';
           p.growProgress = 0;
           p.moisture = 85;
           p.hasVisitor = false;
-          if (armMulch && state.richMulch > 0) {
-            state.richMulch -= 1;
-            p.hasMulch = true;
-          } else {
-            p.hasMulch = false;
-          }
+          applySelectedMulch(p);
           planted += 1;
         }
       });
       if (planted === 0) {
         sfx.bump();
-        say(
-          'Berry Garden',
-          `All 6 beds already have crops! Click "×" on any sprout to switch seeds, or click "✿ PLANT 6-MIX" to sow all 6 varieties!`
-        );
+        say('Berry Garden', 'All 6 beds already have crops! Click "×" on any sprout to clear, or harvest ripe trees first.');
         return;
       }
       sfx.confirm();
       emitCanvasFx(`PLANTED ${planted}× ${st.name.toUpperCase()}!`, st.color);
-      say('Berry Garden', `Planted ${st.name} Berry across ${planted} empty bed(s)! Watch them grow live on the 2D garden beds!`);
+      say('Berry Garden', `Planted ${st.name} Berry across ${planted} empty bed(s)!`);
       saveGarden();
       renderAll();
     };
@@ -1024,16 +1251,14 @@ import TownLayout from '../layouts/TownLayout.astro';
       const hasEmpty = state.plots.some((p) => p.stage === 0);
       let planted = 0;
       state.plots.forEach((p, i) => {
-        // Fill empty plots, OR if no empty plots exist, convert non-ripe plots to a diverse 6-variety orchard!
         if (p.stage === 0 || (!hasEmpty && p.stage < 3)) {
           p.strainId = mixOrder[i % mixOrder.length];
           p.stage = 1;
           p.growProgress = 0;
           p.moisture = 90;
           p.hasVisitor = false;
-          if (armMulch && state.richMulch > 0 && !p.hasMulch) {
-            state.richMulch -= 1;
-            p.hasMulch = true;
+          if (p.mulchType === 'none' || !p.mulchType) {
+            applySelectedMulch(p);
           }
           planted += 1;
         }
@@ -1044,10 +1269,10 @@ import TownLayout from '../layouts/TownLayout.astro';
         return;
       }
       sfx.confirm();
-      emitCanvasFx('6-VARIETY RAINBOW ORCHARD!', '#f472b6');
+      emitCanvasFx('6-VARIETY CROSSBREED MIX!', '#e879f9');
       say(
-        'Aroma Lady Flora',
-        `Sowed a vibrant 6-cultivar mix (Oran, Sitrus, Cheri, Pecha, Lum & Leppa) across ${planted} plot(s)!`
+        'Botanist Nora',
+        `Sowed all 3 Cross-Pollination parent pairs across ${planted} plot(s): Oran+Pecha → Kelpsy, Sitrus+Lum → Starf, Cheri+Leppa → Liechi!`
       );
       saveGarden();
       renderAll();
@@ -1083,13 +1308,14 @@ import TownLayout from '../layouts/TownLayout.astro';
     };
 
     const ripenAllPlots = () => {
+      const celebiMax = getCelebiMax();
       if (state.celebiDate !== todayStr()) {
         state.celebiDate = todayStr();
-        state.celebiCharges = CELEBI_DAILY_MAX;
+        state.celebiCharges = celebiMax;
       }
       if (state.celebiCharges <= 0) {
         sfx.bump();
-        say('Celebi', "Bi-biii... Celebi's 3 daily Time Blooms are resting! Use Sprayduck Watering until tomorrow.");
+        say('Celebi', `Bi-biii... Celebi's ${celebiMax} daily Time Blooms are resting! Use Sprayduck Watering until tomorrow.`);
         return;
       }
       const mixOrder: BerryId[] = ['oran', 'sitrus', 'cheri', 'pecha', 'lum', 'leppa'];
@@ -1106,29 +1332,45 @@ import TownLayout from '../layouts/TownLayout.astro';
       emitCanvasFx("CELEBI'S TIME BLOOM!", '#facc15');
       say(
         'Celebi',
-        `Bi-bi-biii! ✨ Celebi's time glow ripened all 6 Berry plots! (${state.celebiCharges}/${CELEBI_DAILY_MAX} daily Time Blooms left)`
+        `Bi-bi-biii! ✨ Celebi's time glow ripened all 6 Berry plots! (${state.celebiCharges}/${celebiMax} daily Time Blooms left)`
       );
       saveGarden();
       renderAll();
     };
 
     const harvestAllRipe = () => {
+      // Snapshot adjacent partners BEFORE clearing plots so simultaneous ripe beds still cross-pollinate!
+      const partnerSnap = state.plots.map((p) => ({
+        strainId: p.strainId,
+        stage: p.stage,
+        mulchType: p.mulchType,
+      }));
+      const heirloomBonus = hasUpgrade('golden_sprayduck') ? 1 : 0;
+
       let beds = 0;
       let totalPicked = 0;
       let bonusHoney = 0;
-      state.plots.forEach((p) => {
+      const discoveredHybrids: string[] = [];
+
+      state.plots.forEach((p, idx) => {
         if (p.stage === 3) {
-          const st = getStrain(p.strainId);
-          const mulchBonus = p.hasMulch ? 2 : 0;
-          const qty = st.yieldMin + Math.floor(Math.random() * (st.yieldMax - st.yieldMin + 1)) + mulchBonus;
+          const st = getBerryStrain(p.strainId);
+          const mulchBonus = p.mulchType === 'rich' || p.hasMulch ? 2 : 0;
+          const qty = st.yieldMin + Math.floor(Math.random() * (st.yieldMax - st.yieldMin + 1)) + mulchBonus + heirloomBonus;
           totalPicked += qty;
           state.pouch[st.id] = (state.pouch[st.id] || 0) + qty;
           state.dexCounts[st.id] = (state.dexCounts[st.id] || 0) + qty;
           beds += 1;
-          p.stage = 0; // Leave clean empty soil so player can choose ANY berry seed!
+
+          const partner = partnerSnap[getPartnerPlotIndex(idx)];
+          const mutated = checkCrossPollination(st.id, p.mulchType, partner?.strainId, partner?.stage || 0, partner?.mulchType);
+          if (mutated) discoveredHybrids.push(getBerryStrain(mutated).name);
+
+          p.stage = 0;
           p.growProgress = 0;
           p.moisture = 50;
           p.hasMulch = false;
+          p.mulchType = 'none';
           p.hasVisitor = false;
           if (p.hasSparkle) {
             p.hasSparkle = false;
@@ -1136,21 +1378,29 @@ import TownLayout from '../layouts/TownLayout.astro';
           }
         }
       });
+
       if (beds === 0) {
         sfx.bump();
         say('Berry Garden', 'No plots are ripe yet (Stage 3). Wait a few seconds for auto-growth, water, or use Celebi Bloom!');
         return;
       }
+
       state.harvestedTotal += totalPicked;
       if (bonusHoney > 0) state.honey += bonusHoney;
       gameStore.addBagItem('oran_berry', Math.max(1, Math.ceil(beds / 2)));
       if (beds >= 2) gameStore.addBagItem('sitrus_berry', Math.floor(beds / 2));
+      gameStore.recordGardenHarvest(totalPicked);
       gameStore.unlockBadge('botanical');
+
       sfx.catchSuccess();
-      emitCanvasFx(`HARVEST +${totalPicked} BERRIES!`, '#4ade80');
+      emitCanvasFx(
+        discoveredHybrids.length > 0 ? `HYBRID BREED: ${discoveredHybrids[0].toUpperCase()}!` : `HARVEST +${totalPicked} BERRIES!`,
+        discoveredHybrids.length > 0 ? '#e879f9' : '#4ade80'
+      );
+      const hybridMsg = discoveredHybrids.length > 0 ? ` ✦ Crossbred Hybrids: ${discoveredHybrids.join(', ')}!` : '';
       say(
         'Bumper Harvest',
-        `Harvested +${totalPicked} Berries across ${beds} plot(s)${bonusHoney > 0 ? ` + ${bonusHoney} Combee Honey` : ''}! Beds are clear — pick any seed or click "✿ PLANT 6-MIX"!`
+        `Harvested +${totalPicked} Berries across ${beds} plot(s)${bonusHoney > 0 ? ` + ${bonusHoney} Combee Honey` : ''}!${hybridMsg}`
       );
       saveGarden();
       renderAll();
@@ -1162,33 +1412,7 @@ import TownLayout from '../layouts/TownLayout.astro';
     document.getElementById('btn-ripen-all')?.addEventListener('click', ripenAllPlots);
     document.getElementById('btn-harvest-all')?.addEventListener('click', harvestAllRipe);
 
-    // ─── TAB 2: HOENN/SINNOH COPPER BERRY BLENDER TIMING MINIGAME ───
-    const computeRecipe = () => {
-      const counts: Record<PoffinFlavor, number> = { poffin_spicy: 0, poffin_sweet: 0, poffin_dry: 0 };
-      for (const sId of blenderSlots) {
-        counts[getStrain(sId).poffinAffinity] += 1;
-      }
-      if (blenderSlots.includes('lum') || counts.poffin_dry >= 2) {
-        return {
-          key: 'poffin_dry' as const,
-          title: 'DRY MIRACLE POFFIN',
-          desc: 'Raises Smart & Beauty (+50% on Psychic/Grass/Electric Pokémon)!',
-        };
-      }
-      if (counts.poffin_sweet >= counts.poffin_spicy && counts.poffin_sweet > 0) {
-        return {
-          key: 'poffin_sweet' as const,
-          title: 'SWEET SAKURA POFFIN',
-          desc: 'Raises Cute & Beauty (+50% on Water/Fairy/Normal Pokémon)!',
-        };
-      }
-      return {
-        key: 'poffin_spicy' as const,
-        title: 'SPICY CHAMPION POFFIN',
-        desc: 'Raises Cool & Tough (+50% on Fire/Fighting/Dragon Pokémon)!',
-      };
-    };
-
+    // ─── TAB 2: COPPER BERRY BLENDER TIMING MINIGAME ───
     const canAffordBlenderSlots = (): boolean => {
       if (blenderSlots.length < 3) return false;
       const needed: Partial<Record<BerryId, number>> = {};
@@ -1208,10 +1432,10 @@ import TownLayout from '../layouts/TownLayout.astro';
       const cx = w / 2;
       const cy = h / 2;
       const r = 44;
+      const hasRotor = hasUpgrade('copper_rotor');
 
       ctx.clearRect(0, 0, w, h);
 
-      // Outer Copper Rim
       ctx.fillStyle = '#78350f';
       ctx.beginPath();
       ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
@@ -1221,36 +1445,34 @@ import TownLayout from '../layouts/TownLayout.astro';
       ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Inner Cream Face
       ctx.fillStyle = '#fffbeb';
       ctx.beginPath();
       ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Target Arcs at Top (-PI/2 = 12 o'clock)
       const topRad = -Math.PI / 2;
-      // Good Zone (Green, ±36 deg = ±0.63 rad)
+      const goodArc = hasRotor ? 0.72 : 0.63;
+      const perfArc = hasRotor ? 0.43 : 0.34;
+
       ctx.fillStyle = 'rgba(74, 222, 128, 0.55)';
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, r - 3, topRad - 0.63, topRad + 0.63);
+      ctx.arc(cx, cy, r - 3, topRad - goodArc, topRad + goodArc);
       ctx.closePath();
       ctx.fill();
 
-      // Gold PERFECT Zone (±18 deg = ±0.31 rad)
       ctx.fillStyle = 'rgba(250, 204, 21, 0.9)';
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, r - 3, topRad - 0.31, topRad + 0.31);
+      ctx.arc(cx, cy, r - 3, topRad - perfArc, topRad + perfArc);
       ctx.closePath();
       ctx.fill();
 
-      // 3 Berry Dots inside wheel
       blenderSlots.forEach((bId, i) => {
         const a = (i * Math.PI * 2) / 3 + (blenderRunning ? blenderAngle * 0.6 : 0);
         const bx = cx + Math.cos(a) * 18;
         const by = cy + Math.sin(a) * 18;
-        ctx.fillStyle = getStrain(bId).color;
+        ctx.fillStyle = getBerryStrain(bId).color;
         ctx.beginPath();
         ctx.arc(bx, by, 5, 0, Math.PI * 2);
         ctx.fill();
@@ -1259,7 +1481,6 @@ import TownLayout from '../layouts/TownLayout.astro';
         ctx.stroke();
       });
 
-      // Top Golden Triangle Marker
       ctx.fillStyle = '#dc2626';
       ctx.beginPath();
       ctx.moveTo(cx, cy - r + 4);
@@ -1268,7 +1489,6 @@ import TownLayout from '../layouts/TownLayout.astro';
       ctx.closePath();
       ctx.fill();
 
-      // Spinning Needle
       const needleRad = topRad + blenderAngle;
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 3.5;
@@ -1301,66 +1521,50 @@ import TownLayout from '../layouts/TownLayout.astro';
 
     const finishBlenderMinigame = () => {
       stopBlenderLoop();
-      const rec = computeRecipe();
-      const perfects = blenderHits.filter((h) => h === 'perfect').length;
-      const goods = blenderHits.filter((h) => h === 'good').length;
       const finalRpm = Math.max(1600, blenderRpm);
+      const evalRes = evaluateBlenderResult(blenderSlots, blenderHits, finalRpm);
 
       state.blendsCount += 1;
       if (finalRpm > state.bestRpm) state.bestRpm = finalRpm;
 
-      let gradeText = 'STANDARD POFFIN';
-      let rewardSummary = '';
-
-      if (perfects === 4) {
-        gradeText = '4/4 MASTER BLEND! ★';
-        gameStore.addBagItem(rec.key, 3);
-        const others: PoffinFlavor[] = (['poffin_spicy', 'poffin_sweet', 'poffin_dry'] as const).filter(
-          (k) => k !== rec.key
-        );
-        others.forEach((k) => gameStore.addBagItem(k, 1));
-        gameStore.addBagItem('heart_scale', 1);
-        gameStore.addMoney(150);
-        rewardSummary = `+3 ${rec.title}, +1 bonus Poffin of each flavor, +1× Heart Scale & +₽150!`;
-      } else if (perfects >= 2 || perfects + goods === 4) {
-        gradeText = 'SUPER GOLD BLEND!';
-        gameStore.addBagItem(rec.key, 3);
-        gameStore.addBagItem('pokeball', 1);
-        rewardSummary = `+3 ${rec.title} & +1× Poké Ball!`;
-      } else {
-        gradeText = 'TASTY POFFIN';
-        gameStore.addBagItem(rec.key, 2);
-        rewardSummary = `+2 ${rec.title} cooked!`;
+      for (const g of evalRes.bagGrants) {
+        gameStore.addBagItem(g.key, g.qty);
       }
-
+      if (evalRes.money > 0) gameStore.addMoney(evalRes.money);
+      if (evalRes.bp > 0) gameStore.addBp(evalRes.bp);
+      gameStore.recordGardenBlend();
       gameStore.unlockBadge('botanical');
       window.dispatchEvent(new CustomEvent('garden:blender-spin-fx', { detail: { rpm: finalRpm } }));
       sfx.catchSuccess();
-      emitCanvasFx(`${gradeText} (${finalRpm} RPM)`, perfects === 4 ? '#facc15' : '#f59e0b');
-      say('Copper Berry Blender', `${gradeText} at ${finalRpm.toLocaleString()} RPM! Received ${rewardSummary}`);
+      emitCanvasFx(`${evalRes.gradeText} (${finalRpm} RPM)`, evalRes.tier === 'master' ? '#facc15' : '#f59e0b');
+      say('Copper Berry Blender', `${evalRes.gradeText} at ${finalRpm.toLocaleString()} RPM! Received ${evalRes.rewardSummary}`);
       saveGarden();
-      renderHitPips(gradeText);
+      renderHitPips(evalRes.gradeText);
       renderAll();
     };
 
     const registerBlenderHit = () => {
       if (!blenderRunning) return;
-      // Shortest signed angle distance from 0 (mod 2*PI)
       let norm = ((blenderAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       if (norm > Math.PI) norm -= Math.PI * 2;
       const dist = Math.abs(norm);
 
+      const hasRotor = hasUpgrade('copper_rotor');
+      const perfThreshold = hasRotor ? 0.43 : 0.34;
+      const goodThreshold = hasRotor ? 0.75 : 0.68;
+      const rotorBonus = hasRotor ? 350 : 0;
+
       let result: 'perfect' | 'good' | 'miss' = 'miss';
-      let label = 'OK!';
-      if (dist <= 0.34) {
+      let label = 'SLIPPED!';
+      if (dist <= perfThreshold) {
         result = 'perfect';
-        blenderRpm += 1150;
+        blenderRpm += 1150 + rotorBonus;
         blenderSpeed += 0.014;
         label = 'GOLD PERFECT! ★';
         sfx.confirm();
-      } else if (dist <= 0.68) {
+      } else if (dist <= goodThreshold) {
         result = 'good';
-        blenderRpm += 750;
+        blenderRpm += 750 + rotorBonus;
         blenderSpeed += 0.008;
         label = 'GREAT HIT!';
         sfx.select();
@@ -1388,26 +1592,26 @@ import TownLayout from '../layouts/TownLayout.astro';
         return;
       }
       if (!canAffordBlenderSlots()) {
-        // Emergency starter berry gift if pouch is totally empty so player is never stuck
         if (totalPouchBerries() < 3) {
           state.pouch.oran += 3;
+          blenderSlots = ['oran', 'oran', 'oran'];
           saveGarden();
-          say('Gardevoir', 'Gardevoir shared 3× emergency Oran Berries from the sanctuary so you can blend!');
+          renderBlender();
+          say('Gardevoir', 'Gardevoir shared 3× emergency Oran Berries and loaded them so you can blend right away!');
         } else {
           sfx.bump();
-          say('Copper Berry Blender', 'Not enough of the chosen Berry type in your Pouch! Harvest more or pick berries you own.');
+          say('Copper Berry Blender', 'Not enough of the chosen Berry type in your Pouch! Use Quick Mix or pick owned Berries.');
           return;
         }
       }
 
-      // Consume 3 berries from real Berry Pouch!
       for (const bId of blenderSlots) {
         state.pouch[bId] = Math.max(0, (state.pouch[bId] || 0) - 1);
       }
       saveGarden();
 
       blenderRunning = true;
-      blenderAngle = Math.PI; // start at bottom so player has half a turn to react!
+      blenderAngle = Math.PI;
       blenderSpeed = 0.052;
       blenderRpm = 900;
       blenderHits = [];
@@ -1415,7 +1619,7 @@ import TownLayout from '../layouts/TownLayout.astro';
       window.dispatchEvent(new CustomEvent('garden:blender-spin-fx', { detail: { rpm: 1800 } }));
 
       if (blenderLiveRpm) blenderLiveRpm.textContent = '900 RPM';
-      if (blenderRpmPill) blenderRpmPill.textContent = 'PRESS HIT! (OR SPACE) WHEN NEEDLE ENTERS THE GOLD ZONE!';
+      if (blenderRpmPill) blenderRpmPill.textContent = 'PRESS HIT! (SPACE / ENTER) WHEN NEEDLE ENTERS THE GOLD ZONE!';
       if (spinBtn) {
         spinBtn.textContent = '▶ HIT GOLD ZONE! (SPACE)';
         spinBtn.classList.remove('pkm-btn--gold');
@@ -1433,16 +1637,77 @@ import TownLayout from '../layouts/TownLayout.astro';
       renderSeedStrip();
     };
 
+    const pickBlendPreset = (preset: 'spicy' | 'sweet' | 'dry' | 'rainbow') => {
+      if (blenderRunning) return;
+      const prefMap: Record<'spicy' | 'sweet' | 'dry', BerryId[]> = {
+        spicy: ['liechi', 'cheri', 'leppa'],
+        sweet: ['salac', 'sitrus', 'pecha'],
+        dry: ['kelpsy', 'lum', 'oran'],
+      };
+
+      const next: BerryId[] = [];
+      if (preset === 'rainbow') {
+        if ((state.pouch.starf || 0) <= 0) {
+          sfx.bump();
+          say('Copper Berry Blender', 'Need at least 1× Starf Berry (bred from Lum + Sitrus) for Starf Rainbow Blend!');
+          return;
+        }
+        next.push('starf');
+        const pool = BERRY_STRAINS.filter((s) => s.id !== 'starf').map((s) => s.id);
+        for (const id of pool) {
+          let avail = state.pouch[id] || 0;
+          while (avail > 0 && next.length < 3) {
+            next.push(id);
+            avail--;
+          }
+          if (next.length >= 3) break;
+        }
+      } else {
+        const order = [...prefMap[preset], ...BERRY_STRAINS.map((s) => s.id)];
+        const tempCount: Record<string, number> = { ...state.pouch };
+        for (const id of order) {
+          while ((tempCount[id] || 0) > 0 && next.length < 3) {
+            next.push(id);
+            tempCount[id] -= 1;
+          }
+          if (next.length >= 3) break;
+        }
+      }
+
+      if (next.length < 3) {
+        sfx.bump();
+        say('Copper Berry Blender', 'Need at least 3 Berries in your Pouch to fill a recipe preset!');
+        return;
+      }
+      blenderSlots = next;
+      sfx.blip();
+      renderBlender();
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-blend-preset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const preset = b.getAttribute('data-blend-preset') as 'spicy' | 'sweet' | 'dry' | 'rainbow' | null;
+        if (preset) pickBlendPreset(preset);
+      });
+    });
+
     const renderBlender = () => {
+      if (blenderRotorBadge) {
+        blenderRotorBadge.style.display = hasUpgrade('copper_rotor') ? 'inline-flex' : 'none';
+      }
+      if (rainbowPresetBtn) {
+        rainbowPresetBtn.disabled = blenderRunning || (state.pouch.starf || 0) <= 0;
+      }
+
       for (let i = 0; i < 3; i++) {
         const slotEl = document.getElementById(`blender-slot-${i}`);
         if (!slotEl) continue;
         const sId = blenderSlots[i];
         if (sId) {
-          const st = getStrain(sId);
+          const st = getBerryStrain(sId);
           slotEl.innerHTML = `
             <canvas width="26" height="26" data-item-icon="${st.iconKey}" style="width:26px;height:26px;image-rendering:pixelated;"></canvas>
-            <span style="font-size:0.62rem;font-weight:900;">${st.name}</span>
+            <span style="font-size:0.62rem;font-weight:900;">${escHtml(st.name)}</span>
           `;
         } else {
           slotEl.innerHTML = `<span style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#94a3b8;">SLOT ${i + 1}</span>`;
@@ -1451,15 +1716,18 @@ import TownLayout from '../layouts/TownLayout.astro';
       }
 
       if (blenderIngredientsEl) {
-        blenderIngredientsEl.innerHTML = BERRY_STRAINS.map((st) => {
-          const cnt = state.pouch[st.id] || 0;
-          return `
+        const visibleIngs = BERRY_STRAINS.filter((st) => isCultivarDiscovered(st.id));
+        blenderIngredientsEl.innerHTML = visibleIngs
+          .map((st) => {
+            const cnt = state.pouch[st.id] || 0;
+            return `
             <button type="button" data-add-berry="${st.id}" class="pkm-pk-chip" ${blenderRunning || cnt <= 0 ? 'disabled' : ''} style="${cnt <= 0 ? 'opacity:0.45;' : ''}">
               <canvas width="20" height="20" data-item-icon="${st.iconKey}" style="width:20px;height:20px;"></canvas>
-              <span>+${st.name} <small>(×${cnt})</small></span>
+              <span>+${escHtml(st.name)} <small>(×${cnt})</small></span>
             </button>
           `;
-        }).join('');
+          })
+          .join('');
         paintAllCanvases(blenderIngredientsEl);
         blenderIngredientsEl.querySelectorAll<HTMLButtonElement>('[data-add-berry]').forEach((b) => {
           b.addEventListener('click', () => {
@@ -1473,7 +1741,7 @@ import TownLayout from '../layouts/TownLayout.astro';
         });
       }
 
-      const rec = computeRecipe();
+      const rec = computeBlenderRecipe(blenderSlots);
       if (blenderPreviewIcon) renderPokemonItemIcon(blenderPreviewIcon, rec.key);
       if (blenderPreviewTitle) blenderPreviewTitle.textContent = rec.title;
       if (blenderPreviewDesc) blenderPreviewDesc.textContent = rec.desc;
@@ -1511,14 +1779,14 @@ import TownLayout from '../layouts/TownLayout.astro';
 
     const onBlenderKeyDown = (e: KeyboardEvent) => {
       if (activeTab !== 'blender' || !blenderRunning) return;
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || (e.code === 'Enter' && document.activeElement !== spinBtn)) {
         e.preventDefault();
         registerBlenderHit();
       }
     };
     window.addEventListener('keydown', onBlenderKeyDown);
 
-    // ─── TAB 3: POFFIN TASTING TABLE + FAVORITE FLAVOR + SNACKS ───
+    // ─── TAB 3: POFFIN TASTING TABLE + SPECIAL TREATS ───
     root.querySelectorAll<HTMLButtonElement>('[data-feed-poffin]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-feed-poffin') as PoffinFlavor | null;
@@ -1535,30 +1803,21 @@ import TownLayout from '../layouts/TownLayout.astro';
         }
         const pk = s.party[selectedFeedIdx];
         const pkName = pk?.nickname || pk?.name || 'Partner';
-        const pref = getPreferredFlavor(pk?.type || 'Normal');
-        const isFav = pref.key === key;
-        const primaryGain = isFav ? 27 : 18;
-        const secondaryGain = isFav ? 21 : 14;
+        const boost = computeGardenPoffinBoost(key, pk?.type || 'Normal');
 
-        if (key === 'poffin_spicy') {
-          gameStore.boostContestStat(selectedFeedIdx, 'cool', primaryGain);
-          gameStore.boostContestStat(selectedFeedIdx, 'tough', secondaryGain);
-        } else if (key === 'poffin_sweet') {
-          gameStore.boostContestStat(selectedFeedIdx, 'cute', primaryGain);
-          gameStore.boostContestStat(selectedFeedIdx, 'beauty', secondaryGain);
-        } else {
-          gameStore.boostContestStat(selectedFeedIdx, 'smart', primaryGain);
-          gameStore.boostContestStat(selectedFeedIdx, 'beauty', secondaryGain);
-        }
-        gameStore.boostPartyFriendship(selectedFeedIdx, isFav ? 12 : 6);
+        // Pass addFriendship = false so Friendship isn't applied 3× across the 2 stats + bond call!
+        gameStore.boostContestStat(selectedFeedIdx, boost.primaryCat, boost.primaryGain, false);
+        gameStore.boostContestStat(selectedFeedIdx, boost.secondaryCat, boost.secondaryGain, false);
+        gameStore.boostPartyFriendship(selectedFeedIdx, boost.bondGain);
+
         sfx.confirm();
         emitCanvasFx(
-          isFav ? `${pkName.toUpperCase()} ADORED IT! +50%` : `${pkName.toUpperCase()} LOVED POFFIN!`,
-          isFav ? '#facc15' : '#ec4899'
+          boost.isFav ? `${pkName.toUpperCase()} ADORED IT! +50%` : `${pkName.toUpperCase()} LOVED POFFIN!`,
+          boost.isFav ? '#facc15' : '#ec4899'
         );
         say(
           'Poffin Table',
-          `${pkName} devoured the Poffin${isFav ? ' — FAVORITE FLAVOR +50% BONUS!' : '!'} Contest Conditions & Bond increased!`
+          `${pkName} devoured the Poffin${boost.isFav ? ' — FAVORITE FLAVOR +50% BONUS!' : '!'} (+${boost.primaryGain} ${boost.primaryCat.toUpperCase()}, +${boost.secondaryGain} ${boost.secondaryCat.toUpperCase()}, +${boost.bondGain} Bond)`
         );
       });
     });
@@ -1592,14 +1851,57 @@ import TownLayout from '../layouts/TownLayout.astro';
       );
     };
 
+    const feedHoneyToSelected = () => {
+      const s = gameStore.getState();
+      const pk = s.party[selectedFeedIdx];
+      if (!pk || state.honey <= 0) {
+        sfx.bump();
+        say('Poffin Table', s.party.length === 0 ? 'Pick a Starter Pokémon first!' : 'Out of Combee Honey!');
+        return;
+      }
+      state.honey -= 1;
+      gameStore.boostAllContestStats(selectedFeedIdx, 10, true);
+      sfx.heal();
+      emitCanvasFx('SWEET HONEY +10 ALL!', '#f472b6');
+      say('Poffin Table', `${pk.nickname || pk.name} licked golden Combee Honey! +10 to ALL 5 Contest Conditions & Bond boosted!`);
+      saveGarden();
+      renderAll();
+    };
+
+    const feedStarfFeast = () => {
+      const s = gameStore.getState();
+      const pk = s.party[selectedFeedIdx];
+      if (!pk || (state.pouch.starf || 0) <= 0) {
+        sfx.bump();
+        say('Poffin Table', !pk ? 'Pick a Starter Pokémon first!' : 'Crossbreed a Starf Berry (Lum + Sitrus) to serve Starf Rainbow Feast!');
+        return;
+      }
+      state.pouch.starf -= 1;
+      gameStore.boostAllContestStats(selectedFeedIdx, 18, false);
+      if (pk.hp > 0 && pk.hp < pk.maxHp) gameStore.healPartyMember(selectedFeedIdx, pk.maxHp);
+      const newBond = gameStore.boostPartyFriendship(selectedFeedIdx, 15);
+      sfx.catchSuccess();
+      emitCanvasFx('STARF FEAST! +18 ALL', '#c084fc');
+      say('Poffin Table', `${pk.nickname || pk.name} savored a Starf Rainbow Feast! +18 to ALL 5 Conditions, HP restored & Bond ${newBond}/255!`);
+      saveGarden();
+      renderAll();
+    };
+
     snackOranBtn?.addEventListener('click', () => feedDirectSnack('oran_berry', 25, 5));
     snackSitrusBtn?.addEventListener('click', () => feedDirectSnack('sitrus_berry', 60, 8));
+    snackHoneyBtn?.addEventListener('click', feedHoneyToSelected);
+    snackStarfBtn?.addEventListener('click', feedStarfFeast);
 
-    // ─── TAB 4: BERRY DEX & COMBEE HONEY APIARY ───
+    // ─── TAB 4: 10-CULTIVAR BERRY DEX & COMBEE HONEY APIARY ───
     const renderDexAndHive = () => {
+      const cooldown = getHoneyCooldown();
       const elapsed = Date.now() - state.lastHoneyAt;
-      const honeyReady = elapsed >= HONEY_COOLDOWN_MS;
-      const secsLeft = Math.max(1, Math.ceil((HONEY_COOLDOWN_MS - elapsed) / 1000));
+      const honeyReady = elapsed >= cooldown;
+      const secsLeft = Math.max(1, Math.ceil((cooldown - elapsed) / 1000));
+      const honeyYield = hasUpgrade('royal_hive') ? 2 : 1;
+
+      const gs = gameStore.getState();
+      const selName = gs.party[selectedFeedIdx]?.nickname || gs.party[selectedFeedIdx]?.name || 'Lead Pokémon';
 
       if (hiveHeroEl) {
         hiveHeroEl.innerHTML = `
@@ -1608,38 +1910,38 @@ import TownLayout from '../layouts/TownLayout.astro';
               <canvas width="28" height="28" data-item-icon="combee_honey"></canvas>
             </div>
             <div style="min-width:0;">
-              <div style="font-size:0.78rem;font-weight:900;color:#78350f;">COMBEE HONEY APIARY · STOCK ×${state.honey}</div>
+              <div style="font-size:0.78rem;font-weight:900;color:#78350f;">COMBEE HONEY APIARY · STOCK ×${state.honey}${hasUpgrade('royal_hive') ? ' · ROYAL 2×' : ''}</div>
               <div style="font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#92400e;">
-                Harvest fresh Honey every 45s or from plot sparkles — trade for Rich Mulch, sell for ₽250, or treat your Lead Pokémon!
+                Harvest +${honeyYield}× Honey every ${Math.round(cooldown / 1000)}s — trade for Rich Mulch, sell for ₽250, or treat ${escHtml(selName)}!
               </div>
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:5px;">
             <button type="button" id="btn-collect-honey" class="pkm-btn pkm-btn--gold pkm-btn--sm" ${honeyReady ? '' : 'disabled'}>
-              ${honeyReady ? '▶ HARVEST +1 HONEY' : `READY IN ${secsLeft}s`}
+              ${honeyReady ? `▶ HARVEST +${honeyYield} HONEY` : `READY IN ${secsLeft}s`}
             </button>
             <button type="button" id="btn-honey-mulch" class="pkm-btn pkm-btn--green pkm-btn--sm" ${state.honey > 0 ? '' : 'disabled'}>
-              1 HONEY → +3 MULCH
+              1 HONEY → +3 RICH MULCH
             </button>
             <button type="button" id="btn-honey-sell" class="pkm-btn pkm-btn--sm" ${state.honey > 0 ? '' : 'disabled'}>
               SELL (+₽250)
             </button>
             <button type="button" id="btn-honey-treat" class="pkm-btn pkm-btn--blue pkm-btn--sm" ${state.honey > 0 ? '' : 'disabled'}>
-              TREAT LEAD (+10 ALL)
+              TREAT ${escHtml(selName.toUpperCase())} (+10 ALL)
             </button>
           </div>
         `;
         paintAllCanvases(hiveHeroEl);
 
         hiveHeroEl.querySelector('#btn-collect-honey')?.addEventListener('click', () => {
-          if (Date.now() - state.lastHoneyAt < HONEY_COOLDOWN_MS) return;
-          state.honey += 1;
+          if (Date.now() - state.lastHoneyAt < getHoneyCooldown()) return;
+          state.honey += honeyYield;
           state.lastHoneyAt = Date.now();
           sfx.confirm();
-          emitCanvasFx('+1 COMBEE HONEY!', '#facc15');
-          say('Combee Apiary', 'Harvested +1× golden Combee Honey straight from the hive!');
+          emitCanvasFx(`+${honeyYield} COMBEE HONEY!`, '#facc15');
+          say('Combee Apiary', `Harvested +${honeyYield}× golden Combee Honey straight from the hive!`);
           saveGarden();
-          renderDexAndHive();
+          renderAll();
         });
         hiveHeroEl.querySelector('#btn-honey-mulch')?.addEventListener('click', () => {
           if (state.honey <= 0) return;
@@ -1661,24 +1963,7 @@ import TownLayout from '../layouts/TownLayout.astro';
           saveGarden();
           renderAll();
         });
-        hiveHeroEl.querySelector('#btn-honey-treat')?.addEventListener('click', () => {
-          const gs = gameStore.getState();
-          if (state.honey <= 0 || gs.party.length === 0) {
-            sfx.bump();
-            say('Combee Apiary', 'Pick a Starter Pokémon first to share Combee Honey!');
-            return;
-          }
-          state.honey -= 1;
-          gameStore.boostAllContestStats(0, 10);
-          sfx.heal();
-          emitCanvasFx('SWEET HONEY +10 ALL!', '#f472b6');
-          say(
-            'Combee Apiary',
-            `${gs.party[0].nickname || gs.party[0].name} licked the golden Combee Honey! +10 to ALL 5 Contest Conditions & Bond boosted!`
-          );
-          saveGarden();
-          renderAll();
-        });
+        hiveHeroEl.querySelector('#btn-honey-treat')?.addEventListener('click', feedHoneyToSelected);
       }
 
       if (masterProgressEl) {
@@ -1695,24 +1980,55 @@ import TownLayout from '../layouts/TownLayout.astro';
         `;
       }
 
+      const gStats = getGuildStats();
+      if (dexDiscoveredPill) {
+        dexDiscoveredPill.textContent = `${gStats.cultivarsDiscovered}/${BERRY_STRAINS.length} DISCOVERED · ${gStats.hybridsDiscovered}/${HYBRID_BERRY_IDS.length} HYBRIDS`;
+        dexDiscoveredPill.classList.toggle('is-owned', gStats.cultivarsDiscovered >= BERRY_STRAINS.length);
+      }
+
       if (berryDexGridEl) {
         berryDexGridEl.innerHTML = BERRY_STRAINS.map((st) => {
           const picked = state.dexCounts[st.id] || 0;
           const inPouch = state.pouch[st.id] || 0;
+          const lockedHybrid = st.isHybrid && picked === 0 && inPouch === 0;
+          const parentNames = st.parents
+            ? `${getBerryStrain(st.parents[0]).name} + ${getBerryStrain(st.parents[1]).name}`
+            : '';
+
+          if (lockedHybrid) {
+            return `
+              <div class="pkm-berrydex-card is-locked">
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <div class="pkm-item-icon-box" style="width:28px;height:28px;background:#f3e8ff;">
+                    <canvas width="22" height="22" data-item-icon="${st.iconKey}" style="opacity:0.35;filter:grayscale(0.7);"></canvas>
+                  </div>
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-size:0.7rem;font-weight:900;color:#6b21a8;">??? Hybrid Cultivar</div>
+                    <div style="font-family:var(--font-mono,monospace);font-size:0.56rem;color:#7e22ce;">CROSSBREED IN SAME BED</div>
+                  </div>
+                  <span class="pkm-stock-pill">LOCKED</span>
+                </div>
+                <p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.66rem;line-height:1.35;color:#6b21a8;">
+                  Plant <strong>${escHtml(parentNames)}</strong> in the top &amp; bottom row of any raised bed, then harvest to discover!
+                </p>
+              </div>
+            `;
+          }
+
           return `
-            <div class="pkm-berrydex-card">
+            <div class="pkm-berrydex-card ${st.isHybrid ? 'is-hybrid' : ''}">
               <div style="display:flex;align-items:center;gap:7px;">
-                <div class="pkm-item-icon-box" style="width:28px;height:28px;background:#f8fafc;">
+                <div class="pkm-item-icon-box" style="width:28px;height:28px;background:${st.isHybrid ? '#faf5ff' : '#f8fafc'};">
                   <canvas width="22" height="22" data-item-icon="${st.iconKey}"></canvas>
                 </div>
                 <div style="min-width:0;flex:1;">
-                  <div style="font-size:0.7rem;font-weight:900;">${st.name} Berry</div>
-                  <div style="font-family:var(--font-mono,monospace);font-size:0.56rem;color:#475569;">${st.flavor} · POUCH ×${inPouch}</div>
+                  <div style="font-size:0.7rem;font-weight:900;">${escHtml(st.name)} Berry ${st.isHybrid ? '<span style="color:#a855f7;">★HYBRID</span>' : ''}</div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.56rem;color:#475569;">${escHtml(st.flavor)} · POUCH ×${inPouch} · ₽${st.sellPrice}</div>
                 </div>
                 <span class="pkm-stock-pill ${picked > 0 ? 'is-owned' : ''}">★${picked}</span>
               </div>
               <p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.66rem;line-height:1.35;color:#475569;">
-                ${st.dexNote}
+                ${escHtml(st.dexNote)}
               </p>
             </div>
           `;
@@ -1720,6 +2036,189 @@ import TownLayout from '../layouts/TownLayout.astro';
         paintAllCanvases(berryDexGridEl);
       }
     };
+
+    // ─── TAB 5: GUILD, GREENHOUSE CLIMATE, UPGRADES & MARKET ───
+    const renderGuildTab = () => {
+      const gs = gameStore.getState();
+      const installed = new Set(gs.gardenUpgrades || []);
+      const claimed = new Set(gs.claimedGardenMilestones || []);
+      const curClimateSpec = GARDEN_CLIMATES[state.climate];
+
+      if (climatePillEl) {
+        climatePillEl.textContent = `${curClimateSpec.name.toUpperCase()} (${curClimateSpec.badge})`;
+      }
+
+      if (climateGridEl) {
+        climateGridEl.innerHTML = (['balanced', 'drizzle', 'sunbeam'] as GardenClimate[])
+          .map((cId) => {
+            const spec = GARDEN_CLIMATES[cId];
+            const active = state.climate === cId;
+            return `
+              <button type="button" data-set-climate="${cId}" class="pkm-guild-card ${active ? 'is-active' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                  <strong style="font-size:0.7rem;">${escHtml(spec.name)}</strong>
+                  <span class="pkm-stock-pill ${active ? 'is-owned' : ''}">${active ? 'ACTIVE' : escHtml(spec.badge)}</span>
+                </div>
+                <div style="font-family:var(--font-sans,sans-serif);font-size:0.65rem;color:#475569;text-align:left;line-height:1.3;">
+                  ${escHtml(spec.desc)}
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+        climateGridEl.querySelectorAll<HTMLButtonElement>('[data-set-climate]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const c = b.getAttribute('data-set-climate') as GardenClimate | null;
+            if (!c || c === state.climate) return;
+            state.climate = c;
+            sfx.select();
+            emitCanvasFx(`CLIMATE: ${GARDEN_CLIMATES[c].name.toUpperCase()}!`, c === 'drizzle' ? '#38bdf8' : c === 'sunbeam' ? '#facc15' : '#4ade80');
+            say('Grower Hana', `Switched Conservatory climate to ${GARDEN_CLIMATES[c].name}! ${GARDEN_CLIMATES[c].desc}`);
+            saveGarden();
+            renderAll();
+          });
+        });
+      }
+
+      if (upgradesGridEl) {
+        upgradesGridEl.innerHTML = GARDEN_UPGRADES.map((up) => {
+          const owned = installed.has(up.id);
+          const canBuy = !owned && (gs.pokedollars || 0) >= up.cost;
+          return `
+            <div class="pkm-guild-card ${owned ? 'is-owned' : ''}">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <canvas width="20" height="20" data-item-icon="${up.iconKey}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.7rem;font-weight:900;">${escHtml(up.name)}</div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.56rem;color:#1e40af;">${escHtml(up.badge)}</div>
+                </div>
+              </div>
+              <p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.65rem;color:#475569;line-height:1.3;">
+                ${escHtml(up.desc)}
+              </p>
+              <button type="button" data-buy-upgrade="${up.id}" class="pkm-btn pkm-btn--sm ${owned ? 'pkm-btn--green' : canBuy ? 'pkm-btn--gold' : ''}" ${owned || !canBuy ? 'disabled' : ''}>
+                ${owned ? '✓ INSTALLED' : `INSTALL (₽${up.cost.toLocaleString()})`}
+              </button>
+            </div>
+          `;
+        }).join('');
+        paintAllCanvases(upgradesGridEl);
+        upgradesGridEl.querySelectorAll<HTMLButtonElement>('[data-buy-upgrade]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const upId = b.getAttribute('data-buy-upgrade');
+            const spec = GARDEN_UPGRADES.find((u) => u.id === upId);
+            if (!spec) return;
+            if (!gameStore.unlockGardenUpgrade(spec.id, spec.cost)) {
+              sfx.bump();
+              say('Grower Hana', `Need ₽${spec.cost.toLocaleString()} to install ${spec.name}!`);
+              return;
+            }
+            sfx.catchSuccess();
+            emitCanvasFx(`UPGRADE: ${spec.badge}!`, '#38bdf8');
+            say('Grower Hana', `Installed ${spec.name}! Its permanent effect is now active in the Berry Garden.`);
+            saveGarden();
+            renderAll();
+          });
+        });
+      }
+
+      if (milestonesListEl) {
+        const gStats = getGuildStats();
+        milestonesListEl.innerHTML = GARDEN_MILESTONES.map((m) => {
+          const isClaimed = claimed.has(m.id);
+          const ready = !isClaimed && m.isUnlocked(gStats);
+          return `
+            <div class="pkm-milestone-row ${isClaimed ? 'is-done' : ready ? 'is-ready' : ''}">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:0.7rem;font-weight:900;color:#78350f;">${escHtml(m.title)}</div>
+                <div style="font-family:var(--font-sans,sans-serif);font-size:0.64rem;color:#92400e;">
+                  Goal: ${escHtml(m.reqDesc)} · Reward: ${escHtml(m.rewardText)}
+                </div>
+              </div>
+              <button type="button" data-claim-milestone="${m.id}" class="pkm-btn pkm-btn--sm ${isClaimed ? 'pkm-btn--green' : ready ? 'pkm-btn--gold' : ''}" ${isClaimed || !ready ? 'disabled' : ''}>
+                ${isClaimed ? '✓ CLAIMED' : ready ? '▶ CLAIM REWARD' : 'IN PROGRESS'}
+              </button>
+            </div>
+          `;
+        }).join('');
+        milestonesListEl.querySelectorAll<HTMLButtonElement>('[data-claim-milestone]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const mId = b.getAttribute('data-claim-milestone');
+            const spec = GARDEN_MILESTONES.find((m) => m.id === mId);
+            if (!spec || !spec.isUnlocked(getGuildStats())) return;
+            if (!gameStore.claimGardenMilestone(spec.id, spec.money, spec.bp, spec.bagGrants, spec.keyItem)) {
+              sfx.bump();
+              return;
+            }
+            if (spec.bonusMulch) state.richMulch += spec.bonusMulch;
+            sfx.catchSuccess();
+            emitCanvasFx(`GUILD REWARD: ${spec.title.toUpperCase()}!`, '#facc15');
+            say('Botanical Guild', `Claimed ${spec.title}! Received ${spec.rewardText}.`);
+            saveGarden();
+            renderAll();
+          });
+        });
+      }
+
+      if (marketListEl) {
+        const stockRows = BERRY_STRAINS.filter((st) => (state.pouch[st.id] || 0) > 0);
+        if (stockRows.length === 0) {
+          marketListEl.innerHTML = '<span style="font-size:0.68rem;color:#475569;">Your Berry Pouch is empty — harvest plots to sell fresh Berries for ₽!</span>';
+        } else {
+          marketListEl.innerHTML = stockRows
+            .map(
+              (st) => `
+            <div class="pkm-market-chip">
+              <canvas width="18" height="18" data-item-icon="${st.iconKey}" style="width:18px;height:18px;image-rendering:pixelated;"></canvas>
+              <span style="font-size:0.64rem;font-weight:900;flex:1;">${escHtml(st.name)} ×${state.pouch[st.id]}</span>
+              <button type="button" data-sell-berry="${st.id}" class="pkm-btn pkm-btn--sm pkm-btn--gold">SELL 1 (+₽${st.sellPrice})</button>
+            </div>
+          `
+            )
+            .join('');
+          paintAllCanvases(marketListEl);
+          marketListEl.querySelectorAll<HTMLButtonElement>('[data-sell-berry]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const bId = b.getAttribute('data-sell-berry') as BerryId | null;
+              if (!bId || (state.pouch[bId] || 0) <= 0) return;
+              const st = getBerryStrain(bId);
+              state.pouch[bId] -= 1;
+              gameStore.addMoney(st.sellPrice);
+              sfx.cashRegister();
+              emitCanvasFx(`+₽${st.sellPrice} MARKET SALE`, '#4ade80');
+              say('Farmers Market', `Sold 1× ${st.name} Berry for +₽${st.sellPrice}!`);
+              saveGarden();
+              renderAll();
+            });
+          });
+        }
+      }
+    };
+
+    document.getElementById('btn-sell-surplus')?.addEventListener('click', () => {
+      let soldQty = 0;
+      let earned = 0;
+      for (const st of BERRY_STRAINS) {
+        const cur = state.pouch[st.id] || 0;
+        if (cur > 3) {
+          const extra = cur - 3;
+          state.pouch[st.id] = 3;
+          soldQty += extra;
+          earned += extra * st.sellPrice;
+        }
+      }
+      if (soldQty === 0) {
+        sfx.bump();
+        say('Farmers Market', 'No surplus above ×3 of any Berry strain right now!');
+        return;
+      }
+      gameStore.addMoney(earned);
+      sfx.cashRegister();
+      emitCanvasFx(`SURPLUS SOLD +₽${earned}!`, '#facc15');
+      say('Farmers Market', `Sold ${soldQty} surplus Berries (keeping ×3 of each strain) for +₽${earned.toLocaleString()}!`);
+      saveGarden();
+      renderAll();
+    });
 
     const renderGameSynced = (s: GameState) => {
       const sp = s.bag.poffin_spicy || 0;
@@ -1742,8 +2241,13 @@ import TownLayout from '../layouts/TownLayout.astro';
       setTxt('poffin-count-dry', `×${dr}`);
       setTxt('snack-count-oran', `×${s.bag.oran_berry || 0}`);
       setTxt('snack-count-sitrus', `×${s.bag.sitrus_berry || 0}`);
+      setTxt('snack-count-honey', `×${state.honey || 0}`);
+      setTxt('snack-count-starf', `×${state.pouch.starf || 0}`);
+
       if (snackOranBtn) snackOranBtn.disabled = (s.bag.oran_berry || 0) <= 0;
       if (snackSitrusBtn) snackSitrusBtn.disabled = (s.bag.sitrus_berry || 0) <= 0;
+      if (snackHoneyBtn) snackHoneyBtn.disabled = (state.honey || 0) <= 0;
+      if (snackStarfBtn) snackStarfBtn.disabled = (state.pouch.starf || 0) <= 0;
 
       if (!partyStripEl || !contestBarsEl) return;
       if (s.party.length === 0) {
@@ -1771,6 +2275,7 @@ import TownLayout from '../layouts/TownLayout.astro';
           selectedFeedIdx = Number(b.getAttribute('data-feed-pk')) || 0;
           sfx.blip();
           renderGameSynced(gameStore.getState());
+          if (activeTab === 'dex') renderDexAndHive();
         });
       });
 
@@ -1819,6 +2324,7 @@ import TownLayout from '../layouts/TownLayout.astro';
       renderBlender();
       renderGameSynced(gameStore.getState());
       renderDexAndHive();
+      renderGuildTab();
     };
 
     // Canvas Event Listeners
@@ -1842,23 +2348,66 @@ import TownLayout from '../layouts/TownLayout.astro';
       renderPlots();
     }) as EventListener;
 
+    const onGardevoirBlessing = () => {
+      const gs = gameStore.getState();
+      if (isGardevoirBlessingClaimedToday()) {
+        waterAllPlots();
+        say('Gardevoir', "Daily Fairy Heal already shared today — watered all 6 Berry plots with morning dew instead!");
+        return;
+      }
+      markGardevoirBlessingClaimedToday();
+      gameStore.healAllParty();
+      for (let i = 0; i < gs.party.length; i++) {
+        gameStore.boostPartyFriendship(i, 5);
+      }
+      waterAllPlots();
+      sfx.heal();
+      emitCanvasFx('FAIRY BLESSING! PARTY HEALED', '#f472b6');
+      say('Gardevoir', 'Gar-de-voir! ✨ Gardevoir healed your entire Party to full HP, raised Friendship +5 & watered every Berry bed!');
+      renderAll();
+    };
+
+    const onCycleClimate = () => {
+      const order: GardenClimate[] = ['balanced', 'drizzle', 'sunbeam'];
+      const next = order[(order.indexOf(state.climate) + 1) % order.length];
+      state.climate = next;
+      sfx.select();
+      emitCanvasFx(`CLIMATE: ${GARDEN_CLIMATES[next].name.toUpperCase()}!`, next === 'drizzle' ? '#38bdf8' : next === 'sunbeam' ? '#facc15' : '#4ade80');
+      say('Grower Hana', `Greenhouse Micro-Climate set to ${GARDEN_CLIMATES[next].name}! ${GARDEN_CLIMATES[next].desc}`);
+      saveGarden();
+      renderAll();
+    };
+
     window.addEventListener('garden:focus-section', onFocusSection);
     window.addEventListener('garden:water-all', waterAllPlots);
     window.addEventListener('garden:ripen-all', ripenAllPlots);
     window.addEventListener('garden:harvest-all', harvestAllRipe);
     window.addEventListener('garden:plant-mix', plantSixMix);
     window.addEventListener('garden:focus-plot', onFocusPlot);
+    window.addEventListener('garden:gardevoir-blessing', onGardevoirBlessing);
+    window.addEventListener('garden:cycle-climate', onCycleClimate);
 
-    // Real-Time Living Ecosystem Tick (1s): Auto-growth, soil evaporation, shaking tree & hive countdown!
+    // Real-Time Living Ecosystem Tick (1s): Auto-growth, climate hydration, auto-irrigator & hive countdown!
     const ecosystemTimer = window.setInterval(() => {
+      const climSpec = GARDEN_CLIMATES[state.climate];
+      const hasSprinkler = hasUpgrade('auto_sprinkler');
       let stageChanged = false;
       let anyGrowing = false;
-      state.plots.forEach((p) => {
+
+      state.plots.forEach((p, idx) => {
         if (p.stage === 1 || p.stage === 2) {
           anyGrowing = true;
-          const rate = p.moisture >= 50 ? 9 : 3.5;
+          if (climSpec.regenPerSec > 0) {
+            p.moisture = Math.min(100, p.moisture + climSpec.regenPerSec);
+          } else {
+            p.moisture = Math.max(25, p.moisture - climSpec.evapPerSec);
+          }
+          if (hasSprinkler && p.moisture < 55) {
+            p.moisture = 85;
+            window.dispatchEvent(new CustomEvent('garden:water-splash', { detail: { plotIdx: idx } }));
+          }
+          const rate = (p.moisture >= 50 ? 9 : 3.5) * climSpec.growMult;
           p.growProgress = (p.growProgress || 0) + rate;
-          p.moisture = Math.max(25, p.moisture - 1.4);
           if (p.growProgress >= 100) {
             p.growProgress = 0;
             p.stage = (p.stage + 1) as 0 | 1 | 2 | 3;
@@ -1866,7 +2415,7 @@ import TownLayout from '../layouts/TownLayout.astro';
             if (p.stage === 3) {
               if (Math.random() < 0.3) p.hasSparkle = true;
               if (Math.random() < 0.28) p.hasVisitor = true;
-              const st = getStrain(p.strainId);
+              const st = getBerryStrain(p.strainId);
               emitCanvasFx(`${st.name.toUpperCase()} RIPENED!`, st.color);
             }
           }
@@ -1882,14 +2431,19 @@ import TownLayout from '../layouts/TownLayout.astro';
       }
 
       if (activeTab === 'dex') renderDexAndHive();
+      syncVisualToCanvas();
     }, 1000);
 
-    const unsub = gameStore.subscribe((st) => renderGameSynced(st));
+    const unsub = gameStore.subscribe((st) => {
+      renderGameSynced(st);
+      if (activeTab === 'guild') renderGuildTab();
+    });
 
     paintAllCanvases(root);
     switchTab('farm');
     renderHitPips('READY');
     pushPlotsToCanvas();
+    syncVisualToCanvas();
     renderAll();
 
     document.addEventListener(
@@ -1905,6 +2459,8 @@ import TownLayout from '../layouts/TownLayout.astro';
         window.removeEventListener('garden:harvest-all', harvestAllRipe);
         window.removeEventListener('garden:plant-mix', plantSixMix);
         window.removeEventListener('garden:focus-plot', onFocusPlot);
+        window.removeEventListener('garden:gardevoir-blessing', onGardevoirBlessing);
+        window.removeEventListener('garden:cycle-climate', onCycleClimate);
         window.dispatchEvent(new CustomEvent('garden:highlight-station', { detail: { propId: null } }));
       },
       { once: true }
@@ -1918,3 +2474,102 @@ import TownLayout from '../layouts/TownLayout.astro';
   }
   document.addEventListener('astro:page-load', initBerryGarden);
 </script>
+
+<style>
+  .pkm-btn--purple {
+    background: #9333ea;
+    color: #ffffff;
+    border-color: #581c87;
+  }
+  .pkm-btn--purple:hover:not(:disabled) {
+    background: #7e22ce;
+  }
+  .pkm-mulch-tag.is-surprise {
+    background: #f3e8ff;
+    color: #6b21a8;
+    border-color: #a855f7;
+  }
+  .pkm-mutation-strip {
+    padding: 5px 7px;
+    background: #faf5ff;
+    border: 1.5px solid #d8b4fe;
+    border-radius: 4px;
+  }
+  .pkm-mut-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+  }
+  .pkm-mut-badge.is-active {
+    background: #f3e8ff;
+    color: #6b21a8;
+    border-color: #a855f7;
+  }
+  .pkm-berrydex-card.is-hybrid {
+    border-color: #a855f7;
+    background: #faf5ff;
+  }
+  .pkm-berrydex-card.is-locked {
+    border-style: dashed;
+    border-color: #c084fc;
+    background: #fdfaff;
+  }
+  .pkm-guild-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 7px;
+  }
+  .pkm-guild-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid var(--pkm-ink, #222633);
+    border-radius: 5px;
+    text-align: left;
+  }
+  .pkm-guild-card.is-active,
+  .pkm-guild-card.is-owned {
+    background: #f0fdf4;
+    border-color: #15803d;
+  }
+  .pkm-milestone-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    background: #ffffff;
+    border: 2px solid var(--pkm-ink, #222633);
+    border-radius: 5px;
+  }
+  .pkm-milestone-row.is-ready {
+    background: #fef9c3;
+    border-color: #ca8a04;
+  }
+  .pkm-milestone-row.is-done {
+    background: #f0fdf4;
+    border-color: #16a34a;
+  }
+  .pkm-market-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 6px;
+  }
+  .pkm-market-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    background: #f8fafc;
+    border: 1.5px solid var(--pkm-ink, #222633);
+    border-radius: 4px;
+  }
+</style>

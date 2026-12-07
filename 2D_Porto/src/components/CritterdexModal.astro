@@ -1,637 +1,2566 @@
 ---
 import { profile } from '../lib/profile';
-import { GYM_BADGES, STAMP_MISSIONS } from '../game/store';
+
 const critters = profile.critters;
+const serializedCritters = JSON.stringify(critters).replace(/</g, '\\u003c');
 ---
 
-<dialog id="dex-modal" class="sheet max-w-2xl w-[min(94vw,40rem)]">
-  <div class="sheet-head bg-ball text-paper border-ink flex items-center justify-between">
-    <div class="flex items-center gap-2">
-      <span class="text-xl">●</span>
-      <h2 class="font-pixel text-xs text-paper uppercase tracking-wide">TRAINER PASSPORT & CRITTERDEX</h2>
-    </div>
-    <button id="dex-modal-close" type="button" class="btn btn-sm btn-ghost p-1 text-paper/80 hover:text-paper" aria-label="Close Dex">
-      ✕
-    </button>
-  </div>
-
-  <div class="sheet-body space-y-4">
-    <!-- Top Nav Tabs -->
-    <div class="flex items-center gap-1.5 border-b-2 border-ink pb-2 font-pixel text-[10px]">
-      <button
-        id="tab-btn-passport"
-        type="button"
-        class="px-3 py-1.5 rounded-lg border-2 border-ink bg-ball text-white shadow-[0_2px_0_0_#1c1726] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
-      >
-        <span>🎫</span> <span>Stamp Rally (Passport)</span>
-      </button>
-      <button
-        id="tab-btn-dex"
-        type="button"
-        class="px-3 py-1.5 rounded-lg border-2 border-ink bg-paper text-ink hover:bg-cream active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
-      >
-        <span>📖</span> <span>Critterdex (12)</span>
-      </button>
-      <button
-        id="tab-btn-card"
-        type="button"
-        class="px-3 py-1.5 rounded-lg border-2 border-ink bg-paper text-ink hover:bg-cream active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
-      >
-        <span>🪪</span> <span>Trainer Card</span>
-      </button>
-    </div>
-
-    <!-- TAB 1: TRAINER PASSPORT (STAMP RALLY) -->
-    <div id="tab-pane-passport" class="space-y-3.5 max-h-[62vh] overflow-y-auto pr-1">
-      <!-- Passport Progress Header -->
-      <div class="p-3.5 rounded-xl border-2 border-ink bg-gradient-to-r from-amber-50 to-orange-50 space-y-2">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h3 class="font-pixel text-xs text-ink uppercase flex items-center gap-1.5">
-              <span>🎫</span> Zulfan's Town Stamp Rally
-            </h3>
-            <p class="font-sans text-[11px] text-ink-soft mt-0.5">
-              Collect exploration stamps around town. Earn at least 3 stamps to unlock the VIP Recruiter Gold Border!
-            </p>
-          </div>
-          <div class="px-2.5 py-1 rounded-md bg-white border-2 border-ink font-pixel text-[11px] text-ink font-bold shadow-xs">
-            STAMPS: <span id="passport-stamp-count" class="text-ball">0</span> / 5
-          </div>
+<dialog
+  id="dex-modal"
+  class="pdex-dialog"
+  aria-labelledby="pdex-modal-title"
+>
+  <div class="pkm-ds pkm-ds--crimson pdex-shell">
+    <!-- DS Crimson Pokédex Top Strip Header -->
+    <header class="pkm-header pkm-header--crimson pdex-header">
+      <div class="pkm-header__brand">
+        <div class="pdex-lens" aria-hidden="true"></div>
+        <div class="pdex-leds" aria-hidden="true">
+          <span class="pdex-led pdex-led--red"></span>
+          <span class="pdex-led pdex-led--gold"></span>
+          <span class="pdex-led pdex-led--green"></span>
         </div>
-
-        <!-- VIP Recruiter Status Pill -->
-        <div id="passport-vip-banner" class="p-2 rounded-lg border border-amber-300 bg-amber-100/70 font-sans text-[11px] text-amber-900 flex items-center gap-2">
-          <span class="text-base" id="passport-vip-icon">🔒</span>
-          <span id="passport-vip-text" class="font-medium">
-            Collect 3 stamps to unlock the VIP Recruiter Gold Border &amp; Champion Title on your Trainer Card!
+        <div>
+          <h2 id="pdex-modal-title" class="pkm-header__title">
+            TRAINER CASE &amp; POKÉDEX
+          </h2>
+          <span class="pkm-header__sub">
+            STAMP RALLY · VELVET BADGE CASE · 12-SPECIES DEX · 5-STAR CARD
           </span>
         </div>
       </div>
 
-      <!-- 5 Stamp Mission Cards -->
-      <div class="space-y-2">
-        {STAMP_MISSIONS.map((m) => (
-          <div
-            id={`stamp-card-${m.id}`}
-            class="p-2.5 sm:p-3 rounded-xl border-2 border-ink bg-paper flex items-center justify-between gap-3 transition-all hover:bg-cream"
-          >
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-lg border-2 border-ink bg-cream flex items-center justify-center text-xl shrink-0 shadow-xs">
-                {m.icon}
+      <div class="pkm-header__stats">
+        <span id="pdex-header-rank" class="pkm-stat-chip pkm-chip--gold">
+          RANK 0/5
+        </span>
+        <span id="pdex-header-dex" class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">DEX</span>
+          <strong id="pdex-header-dex-val">0/12</strong>
+        </span>
+        <button
+          id="dex-modal-close"
+          type="button"
+          class="pkm-btn pkm-btn--sm pdex-close-btn"
+          aria-label="Close Trainer Case & Pokédex"
+        >
+          X
+        </button>
+      </div>
+    </header>
+
+    <!-- Connected 4-Tab DS Folder Deck -->
+    <div class="pkm-ds-deck pdex-deck">
+      <nav class="pkm-tabs pdex-tabs" aria-label="Trainer Case sections">
+        <button
+          id="tab-btn-passport"
+          type="button"
+          class="pkm-tab is-active"
+          data-pdex-tab="passport"
+        >
+          <canvas
+            class="pdex-tab-icon"
+            width="24"
+            height="24"
+            data-pdex-icon="pokenav"
+            aria-hidden="true"
+          ></canvas>
+          <span>STAMP RALLY</span>
+        </button>
+        <button
+          id="tab-btn-badges"
+          type="button"
+          class="pkm-tab"
+          data-pdex-tab="badges"
+        >
+          <canvas
+            class="pdex-tab-icon"
+            width="24"
+            height="24"
+            data-pdex-icon="badge_case"
+            aria-hidden="true"
+          ></canvas>
+          <span>BADGE CASE</span>
+        </button>
+        <button
+          id="tab-btn-dex"
+          type="button"
+          class="pkm-tab"
+          data-pdex-tab="dex"
+        >
+          <canvas
+            class="pdex-tab-icon"
+            width="24"
+            height="24"
+            data-pdex-icon="pokedex"
+            aria-hidden="true"
+          ></canvas>
+          <span>POKÉDEX (<span id="pdex-tab-count">0</span>/12)</span>
+        </button>
+        <button
+          id="tab-btn-card"
+          type="button"
+          class="pkm-tab"
+          data-pdex-tab="card"
+        >
+          <canvas
+            class="pdex-tab-icon"
+            width="24"
+            height="24"
+            data-pdex-icon="frontier_crown"
+            aria-hidden="true"
+          ></canvas>
+          <span>TRAINER CARD</span>
+        </button>
+      </nav>
+
+      <!-- Single Scrollable Handheld Pixel-Grid Screen -->
+      <div id="pdex-screen-scroll" class="pkm-screen pdex-screen-scroll">
+        <!-- TAB 1: STAMP RALLY -->
+        <section id="tab-pane-passport" class="pkm-pane pdex-pane">
+          <div class="pdex-lcd pdex-rally-hero">
+            <div class="pdex-rally-hero__left">
+              <div class="pdex-lcd-eyebrow">ZULFAN TOWN EXPLORER LOG</div>
+              <div class="pdex-rally-count-row">
+                <strong id="pdex-stamp-counter" class="pdex-lcd-big">STAMPS: 0 / 5</strong>
+                <span id="pdex-stamp-pips" class="pdex-pip-row" aria-hidden="true"></span>
               </div>
+              <div id="vip-recruiter-banner" class="pdex-vip-banner">
+                Collect 3 Stamps to unlock the Honorary Gold Border &amp; VIP Recruiter Seal!
+              </div>
+            </div>
+            <div class="pdex-rally-hero__right">
+              <canvas
+                class="pdex-hero-icon"
+                width="24"
+                height="24"
+                data-pdex-icon="frontier_crown"
+                aria-hidden="true"
+              ></canvas>
+            </div>
+          </div>
+
+          <div class="pkm-win">
+            <div class="pdex-win-head">
+              <span>RALLY MILESTONE REWARDS</span>
+              <span class="pdex-sub-tag">CLAIM SUPPLY PACKS</span>
+            </div>
+            <div id="stamp-milestones-grid" class="pdex-milestone-grid"></div>
+          </div>
+
+          <div class="pkm-win pkm-win--coral">
+            <div class="pdex-win-head">
+              <span>5 OFFICIAL TOWN STAMP STATIONS</span>
+              <span class="pdex-sub-tag">FLY DIRECTLY VIA HM02</span>
+            </div>
+            <div id="stamp-missions-list" class="pdex-stamp-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: VELVET BADGE CASE -->
+        <section id="tab-pane-badges" class="pkm-pane pdex-pane" hidden>
+          <div class="pdex-velvet-case">
+            <div class="pdex-velvet-head">
               <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-pixel text-[11px] text-ink">{m.name}</h4>
-                  <span
-                    id={`stamp-badge-${m.id}`}
-                    class="font-pixel text-[8px] px-1.5 py-0.5 rounded border border-ink/40 bg-ink/5 text-ink-soft"
-                  >
-                    ⏳ PENDING
-                  </span>
+                <div class="pdex-velvet-title">PLATINUM VELVET BADGE CASE</div>
+                <div id="pdex-badges-summary" class="pdex-velvet-sub">
+                  0 / 8 GYM BADGES EARNED · CLICK AN EARNED BADGE TO POLISH SHINE
                 </div>
-                <p class="font-sans text-xs text-ink leading-tight mt-0.5">{m.desc}</p>
-                <p class="font-mono text-[10px] text-ink-soft mt-0.5 flex items-center gap-1">
-                  <span>📍</span> <span>{m.hint}</span>
-                </p>
               </div>
+              <button
+                id="btn-polish-all-badges"
+                type="button"
+                class="pkm-btn pkm-btn--gold pkm-btn--sm"
+              >
+                POLISH ALL
+              </button>
             </div>
+            <div id="pdex-badge-slots" class="pdex-badge-grid"></div>
+          </div>
 
-            <button
-              type="button"
-              class="btn-stamp-jump shrink-0 px-2.5 py-1.5 rounded-lg border-2 border-ink bg-white hover:bg-emerald-50 text-ink font-pixel text-[9px] shadow-[0_2px_0_0_#1c1726] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1"
-              data-route={m.targetRoute || ''}
-              data-x={m.targetCoords?.x ?? ''}
-              data-y={m.targetCoords?.y ?? ''}
-              data-name={m.name}
-            >
-              <span>🦅</span> <span class="hidden sm:inline">Fly to</span> Location
-            </button>
-          </div>
-        ))}
-      </div>
+          <div id="badge-dossier" class="pkm-win pdex-badge-dossier"></div>
+        </section>
 
-      <!-- 8 Zulfan Region Tech Gym Badges (Badge Case) -->
-      <div class="p-3 rounded-xl border-2 border-ink bg-slate-950 text-white space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="font-pixel text-[10px] text-amber-300 flex items-center gap-1.5">
-            <span>🏅</span>
-            <span>BADGE CASE (TECH GYM BADGES)</span>
-          </div>
-          <div class="font-pixel text-[10px] text-cyan-300">
-            <span id="passport-badge-count">0</span> / 8
-          </div>
-        </div>
-        <p id="passport-league-banner" class="text-[10px] font-mono text-slate-300">
-          Collect all 8 technical skill badges to earn the ultimate title: 🏆 ZULFAN LEAGUE MASTER.
-        </p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {GYM_BADGES.map((b) => (
-            <a
-              href={b.route}
-              id={`gym-badge-card-${b.id}`}
-              class="gym-badge-slot p-2 rounded-lg border border-slate-700 bg-slate-900/80 hover:border-amber-400 transition-all flex items-center gap-2 opacity-55"
-              title={`${b.name}: ${b.desc}`}
-            >
-              <span class="w-7 h-7 rounded-md flex items-center justify-center text-base border border-slate-700 bg-slate-950 shrink-0">
-                {b.icon}
+        <!-- TAB 3: POKÉDEX -->
+        <section id="tab-pane-dex" class="pkm-pane pdex-pane" hidden>
+          <div class="pdex-lcd pdex-dex-topbar">
+            <div class="pdex-dex-counters">
+              <span class="pdex-dex-metric">
+                SEEN <strong id="dex-seen-num">0</strong>/12
               </span>
-              <div class="min-w-0">
-                <div class="font-pixel text-[8px] text-slate-100 truncate">{b.name.replace(' Badge', '')}</div>
-                <div class="gym-badge-state font-mono text-[8px] text-slate-400 truncate">{b.route}</div>
+              <span class="pdex-dex-metric">
+                CAUGHT <strong id="dex-caught-num">0</strong>/12
+              </span>
+              <span class="pdex-dex-metric is-shiny">
+                SHINY <strong id="dex-shiny-num">0</strong>
+              </span>
+            </div>
+            <div class="pdex-dex-bar-wrap">
+              <div id="dex-progress-fill" class="pdex-dex-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="pkm-win pdex-milestone-strip-win">
+            <div class="pdex-win-head">
+              <span>PROFESSOR POKÉDEX MILESTONES</span>
+              <span class="pdex-sub-tag">CAUGHT SPECIES REWARDS</span>
+            </div>
+            <div id="dex-milestones-row" class="pdex-dex-milestones"></div>
+          </div>
+
+          <div class="pkm-win pdex-filter-bar">
+            <div class="pdex-filter-inputs">
+              <input
+                id="dex-search-input"
+                type="search"
+                class="pdex-input"
+                placeholder="Search #001, name, type, or habitat..."
+                autocomplete="off"
+              />
+              <select id="dex-type-filter" class="pdex-select" aria-label="Filter by element type">
+                <option value="all">ALL TYPES</option>
+              </select>
+            </div>
+            <div class="pdex-status-pills" role="group" aria-label="Filter by catch status">
+              <button type="button" class="pdex-filter-pill is-active" data-dex-status="all">ALL</button>
+              <button type="button" class="pdex-filter-pill" data-dex-status="caught">CAUGHT</button>
+              <button type="button" class="pdex-filter-pill" data-dex-status="seen">SEEN</button>
+              <button type="button" class="pdex-filter-pill" data-dex-status="unseen">UNSEEN</button>
+              <button type="button" class="pdex-filter-pill" data-dex-status="shiny">SHINY</button>
+            </div>
+          </div>
+
+          <div class="pdex-dex-split">
+            <div id="dex-critter-grid" class="pdex-species-grid"></div>
+            <aside id="dex-inspector" class="pkm-win pdex-inspector" aria-live="polite"></aside>
+          </div>
+        </section>
+
+        <!-- TAB 4: 5-STAR TRAINER CARD -->
+        <section id="tab-pane-card" class="pkm-pane pdex-pane" hidden>
+          <div class="pdex-card-workspace">
+            <div class="pdex-card-stage">
+              <div class="pdex-card-frame-wrap">
+                <canvas
+                  id="trainer-card-canvas"
+                  width="380"
+                  height="228"
+                  class="pdex-card-canvas"
+                ></canvas>
               </div>
-            </a>
-          ))}
-        </div>
+              <div class="pdex-card-primary-actions">
+                <button id="btn-card-flip" type="button" class="pkm-btn pkm-btn--blue pkm-btn--sm">
+                  FLIP FRONT / BACK
+                </button>
+                <button id="btn-download-card" type="button" class="pkm-btn pkm-btn--green pkm-btn--sm">
+                  DOWNLOAD PNG
+                </button>
+                <button id="btn-copy-summary" type="button" class="pkm-btn pkm-btn--sm">
+                  COPY SUMMARY
+                </button>
+              </div>
+              <div id="card-action-status" class="pdex-card-status"></div>
+            </div>
+
+            <div class="pdex-card-controls">
+              <div class="pkm-win">
+                <div class="pdex-win-head">
+                  <span>TRAINER REGISTRATION</span>
+                  <span id="card-rank-pill" class="pdex-sub-tag">0 / 5 STARS</span>
+                </div>
+                <label for="trainer-name-input" class="pdex-field-label">
+                  TRAINER CARD NAME (MAX 16 CHARS)
+                </label>
+                <div class="pdex-name-row">
+                  <input
+                    id="trainer-name-input"
+                    type="text"
+                    maxlength="16"
+                    class="pdex-input"
+                    placeholder="TRAINER"
+                  />
+                  <button id="btn-save-card" type="button" class="pkm-btn pkm-btn--red pkm-btn--sm">
+                    SAVE NAME
+                  </button>
+                </div>
+                <p id="card-next-star-hint" class="pdex-hint-text"></p>
+              </div>
+
+              <div class="pkm-win pkm-win--teal">
+                <div class="pdex-win-head">
+                  <span>TRAINER PORTRAIT OUTFIT</span>
+                  <span class="pdex-sub-tag">SYNCED WITH TOWN</span>
+                </div>
+                <div id="pdex-outfit-grid" class="pdex-outfit-grid"></div>
+              </div>
+
+              <div class="pkm-win">
+                <div class="pdex-win-head">
+                  <span>5-STAR CARD CHECKLIST</span>
+                  <span class="pdex-sub-tag">UNOVA / SINNOH TIERS</span>
+                </div>
+                <ul id="pdex-star-checklist" class="pdex-checklist"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
 
-    <!-- TAB 2: CRITTERDEX (12 POKEMON) -->
-    <div id="tab-pane-dex" class="space-y-4 hidden">
-      <!-- Dex Stats Banner -->
-      <div class="flex items-center justify-between p-3 rounded-md border-2 border-ink bg-cream font-pixel text-[10px]">
-        <div>
-          CAUGHT: <span id="dex-caught-count" class="text-ball font-bold">0</span> / 12
-        </div>
-        <div>
-          BALLS: <span id="dex-balls-count" class="text-gold font-bold">5</span>
-        </div>
+    <!-- Double-Framed DS Dialogue Narration Footer -->
+    <footer class="pkm-dialog pkm-dialog--crimson pdex-footer">
+      <canvas
+        class="pdex-footer-icon"
+        width="24"
+        height="24"
+        data-pdex-icon="pokedex"
+        aria-hidden="true"
+      ></canvas>
+      <div id="pdex-footer-msg" class="pdex-footer-msg">
+        Select a Trainer Case folder tab [1-4] or inspect species habitats &amp; badge shine.
       </div>
-
-      <!-- 12 Critters Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[50vh] overflow-y-auto pr-1">
-        {critters.map((c, i) => (
-          <div id={`dex-item-${c.id}`} class="card p-2 text-center opacity-40 transition-all border-2">
-            <canvas id={`dex-canvas-${c.id}`} class="w-14 h-14 mx-auto mb-1"></canvas>
-            <div class="font-pixel text-[9px] text-ink truncate">
-              No.{String(i + 1).padStart(2, '0')} {c.name}
-            </div>
-            <div class="font-mono text-[9px] text-ink-soft">
-              {c.type} · {c.rarity}
-            </div>
-            <div class="font-sans text-[10px] text-ink-soft mt-1 leading-tight hidden dex-blurb">
-              {c.blurb}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <!-- TAB 3: TRAINER CARD GENERATOR -->
-    <div id="tab-pane-card" class="space-y-4 hidden">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="font-pixel text-[11px] text-ink uppercase">OFFICIAL TRAINER CARD</h3>
-          <p class="text-[10px] font-sans text-ink-soft">
-            Official town visitor ID card. Unlock 3 stamps for the VIP Gold Border!
-          </p>
-        </div>
-        <span class="text-[9px] font-mono text-ink-soft">Saved locally</span>
-      </div>
-
-      <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start justify-center">
-        <div class="flex-1 w-full space-y-3">
-          <div>
-            <label for="trainer-name-input" class="block font-pixel text-[9px] text-ink mb-1">
-              NAME ON CARD:
-            </label>
-            <input
-              id="trainer-name-input"
-              type="text"
-              maxlength="12"
-              placeholder="TRAINER"
-              class="w-full px-3 py-2 border-2 border-ink rounded-lg bg-paper font-pixel text-xs text-ink uppercase focus:outline-none focus:border-ball"
-            />
-          </div>
-
-          <div class="p-2.5 rounded-lg border-2 border-ink bg-cream font-mono text-[10px] text-ink space-y-1">
-            <div class="flex justify-between">
-              <span>Stamp Rally:</span>
-              <strong id="card-stamp-status">0 / 5 Stamps</strong>
-            </div>
-            <div class="flex justify-between">
-              <span>License Tier:</span>
-              <strong id="card-tier-status" class="text-ink">Regular Explorer</strong>
-            </div>
-          </div>
-
-          <button id="btn-save-card" type="button" class="btn btn-primary w-full py-2.5 flex items-center justify-center gap-2 cursor-pointer shadow-[0_2px_0_0_#1c1726]">
-            <span>📥</span> <span>Download Trainer Card (PNG)</span>
-          </button>
-        </div>
-
-        <div class="shrink-0 flex justify-center">
-          <canvas id="trainer-card-canvas" width="290" height="170" class="border-[3px] border-ink rounded-xl shadow-lg bg-paper"></canvas>
-        </div>
-      </div>
-    </div>
+      <span class="pdex-kbd-hint">1-4 TAB · ESC CLOSE</span>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </footer>
   </div>
 </dialog>
 
-<script define:vars={{ critters }}>
-  window.__CRITTERS__ = critters;
-</script>
+<script id="dex-critters-json" type="application/json" set:html={serializedCritters}></script>
+
+<style is:global>
+  #dex-modal.pdex-dialog {
+    width: min(96vw, 60rem);
+    max-width: 60rem;
+    max-height: 92dvh;
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: visible;
+  }
+  #dex-modal.pdex-dialog::backdrop {
+    background: rgba(14, 17, 27, 0.74);
+    backdrop-filter: blur(2px);
+  }
+  #dex-modal .pdex-shell {
+    background: #9f1b24;
+    border: 3px solid #222633;
+    border-radius: 10px;
+    padding: 9px;
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -4px 0 #661016,
+      0 18px 44px rgba(8, 12, 22, 0.74);
+    height: min(90dvh, 800px);
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #dex-modal .pdex-header {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+  }
+  #dex-modal .pdex-lens {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2.5px solid #222633;
+    background: radial-gradient(circle at 34% 32%, #e0f2fe 0%, #38bdf8 42%, #0284c7 84%, #0c4a6e 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.7),
+      0 0 0 2px rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+  }
+  #dex-modal .pdex-leds {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-right: 2px;
+  }
+  #dex-modal .pdex-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid #222633;
+  }
+  #dex-modal .pdex-led--red { background: #fca5a5; }
+  #dex-modal .pdex-led--gold { background: #fde047; }
+  #dex-modal .pdex-led--green { background: #4ade80; }
+  #dex-modal .pdex-close-btn {
+    padding: 4px 10px;
+    font-family: var(--font-pixel, monospace);
+    font-weight: 900;
+    font-size: 0.78rem;
+    line-height: 1.1;
+  }
+
+  /* DS Folder Deck & Single Scroll Area (Prevents Double Scroll / Top Clipping) */
+  #dex-modal .pdex-deck {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #dex-modal .pdex-tabs {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    overflow: visible;
+  }
+  #dex-modal .pdex-tabs .pkm-tab {
+    flex: 1 0 auto;
+    padding: 8px 8px 7px;
+    font-size: 0.69rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  #dex-modal .pdex-tabs .pkm-tab.is-active {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-bottom: -3px;
+  }
+  #dex-modal .pdex-tab-icon,
+  #dex-modal .pdex-footer-icon {
+    width: 18px;
+    height: 18px;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
+  }
+  #dex-modal .pdex-hero-icon {
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
+  }
+  #dex-modal .pdex-item-icon {
+    width: 24px;
+    height: 24px;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
+  }
+  @media (max-width: 760px) {
+    #dex-modal .pdex-tabs {
+      flex-wrap: wrap;
+      row-gap: 4px;
+      padding: 0 2px 6px;
+    }
+    #dex-modal .pdex-tabs .pkm-tab {
+      flex: 1 1 46%;
+      border-bottom: 3px solid var(--pkm-ink);
+      border-radius: 5px;
+      padding: 6px 8px;
+    }
+    #dex-modal .pdex-tabs .pkm-tab.is-active {
+      margin-bottom: 0;
+      padding: 6px 8px;
+    }
+  }
+  #dex-modal .pdex-screen-scroll {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #dex-modal .pdex-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #dex-modal .pdex-pane[hidden] {
+    display: none;
+  }
+  #dex-modal .pdex-win-head {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--pkm-ink);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #dex-modal .pdex-sub-tag {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border: 1.5px solid var(--pkm-ink);
+    border-radius: 4px;
+    background: var(--pkm-cream);
+    color: #475569;
+  }
+
+  /* Dark Pokédex LCD Panel */
+  #dex-modal .pdex-lcd {
+    background: #1a2130;
+    color: #f8fafc;
+    border: 2.5px solid #111520;
+    border-radius: 6px;
+    padding: 10px 12px;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.09),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+  }
+  #dex-modal .pdex-rally-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #dex-modal .pdex-rally-hero__left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  #dex-modal .pdex-rally-hero__right {
+    width: 48px;
+    height: 48px;
+    border-radius: 6px;
+    border: 2px solid #475569;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #dex-modal .pdex-lcd-eyebrow {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38bdf8;
+  }
+  #dex-modal .pdex-rally-count-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  #dex-modal .pdex-lcd-big {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.96rem;
+    letter-spacing: 0.04em;
+    color: #fef08a;
+  }
+  #dex-modal .pdex-pip-row {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+  #dex-modal .pdex-pip {
+    width: 14px;
+    height: 9px;
+    border-radius: 2px;
+    border: 1.5px solid #090d16;
+    background: #334155;
+  }
+  #dex-modal .pdex-pip.is-lit {
+    background: #4ade80;
+    box-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
+  }
+  #dex-modal .pdex-vip-banner {
+    padding: 6px 9px;
+    border-radius: 4px;
+    border: 2px solid #475569;
+    background: #253044;
+    color: #e2e8f0;
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  #dex-modal .pdex-vip-banner.is-vip {
+    border-color: #f59e0b;
+    background: linear-gradient(90deg, #451a03 0%, #78350f 100%);
+    color: #fef08a;
+  }
+
+  /* Claimable Rally Milestones */
+  #dex-modal .pdex-milestone-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 720px) {
+    #dex-modal .pdex-milestone-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  #dex-modal .pdex-milestone-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+    padding: 8px;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 5px;
+    background: var(--pkm-cream);
+    box-shadow: inset 0 -2px 0 var(--pkm-cream-dim);
+  }
+  #dex-modal .pdex-milestone-card.is-ready {
+    background: #fef9c3;
+    border-color: #b45309;
+    box-shadow: inset 0 -2px 0 #fde047, 0 2px 0 #92400e;
+  }
+  #dex-modal .pdex-milestone-card.is-claimed {
+    background: #ecfdf5;
+    border-color: #166534;
+    opacity: 0.88;
+  }
+  #dex-modal .pdex-ms-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #dex-modal .pdex-ms-title {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.68rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--pkm-ink);
+  }
+  #dex-modal .pdex-ms-reward {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1.3;
+  }
+  #dex-modal .pdex-ms-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #dex-modal .pdex-ms-state {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: #475569;
+  }
+
+  /* 5 Stamp Mission Cards + Ink Seals */
+  #dex-modal .pdex-stamp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #dex-modal .pdex-stamp-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 2.5px solid var(--pkm-ink);
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: 0 2px 0 rgba(34, 38, 51, 0.2);
+  }
+  #dex-modal .pdex-stamp-card.is-stamped {
+    background: #f0fdf4;
+    border-color: #166534;
+  }
+  #dex-modal .pdex-stamp-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  #dex-modal .pdex-stamp-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 5px;
+    border: 2px solid var(--pkm-ink);
+    background: var(--pkm-cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #dex-modal .pdex-stamp-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #dex-modal .pdex-stamp-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  #dex-modal .pdex-stamp-name {
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--pkm-ink);
+  }
+  #dex-modal .pdex-ink-seal {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 2px solid #94a3b8;
+    color: #475569;
+    background: #f1f5f9;
+    text-transform: uppercase;
+  }
+  #dex-modal .pdex-ink-seal.is-stamped {
+    border-color: #b91c1c;
+    color: #b91c1c;
+    background: #fee2e2;
+    transform: rotate(-3deg);
+    box-shadow: inset 0 0 0 1px rgba(185, 28, 28, 0.25);
+  }
+  #dex-modal .pdex-stamp-desc {
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.74rem;
+    color: #334155;
+    line-height: 1.3;
+  }
+  #dex-modal .pdex-stamp-hint {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    color: #64748b;
+  }
+
+  /* Velvet Platinum Badge Case */
+  #dex-modal .pdex-velvet-case {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 65%),
+      linear-gradient(180deg, #163042 0%, #0d1f2d 100%);
+    border: 3px solid #222633;
+    border-radius: 8px;
+    padding: 12px;
+    color: #f8fafc;
+    box-shadow:
+      inset 0 0 0 2px #29526c,
+      inset 0 0 18px rgba(0, 0, 0, 0.55),
+      0 3px 0 #111520;
+  }
+  #dex-modal .pdex-velvet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  #dex-modal .pdex-velvet-title {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #fde047;
+    text-shadow: 1px 1px 0 #090d16;
+  }
+  #dex-modal .pdex-velvet-sub {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    color: #bae6fd;
+  }
+  #dex-modal .pdex-badge-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+  }
+  @media (max-width: 640px) {
+    #dex-modal .pdex-badge-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  #dex-modal .pdex-badge-slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 6px 8px;
+    border-radius: 6px;
+    border: 2px solid #09131d;
+    background: linear-gradient(180deg, #1b3a50 0%, #102536 100%);
+    box-shadow:
+      inset 0 3px 6px rgba(0, 0, 0, 0.55),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.12s ease;
+  }
+  #dex-modal .pdex-badge-slot:hover {
+    border-color: #7dd3fc;
+    transform: translateY(-1px);
+  }
+  #dex-modal .pdex-badge-slot.is-selected {
+    border-color: #facc15;
+    box-shadow:
+      0 0 0 2px rgba(250, 204, 21, 0.35),
+      inset 0 3px 6px rgba(0, 0, 0, 0.45);
+  }
+  #dex-modal .pdex-badge-slot.is-sparkling {
+    animation: pdexBadgeSparkle 0.45s ease;
+  }
+  @keyframes pdexBadgeSparkle {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.45); transform: scale(1.04); }
+  }
+  #dex-modal .pdex-badge-canvas {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    display: block;
+    transition: filter 0.15s ease;
+  }
+  #dex-modal .pdex-badge-slot.is-locked .pdex-badge-canvas {
+    filter: brightness(0.18) saturate(0.2);
+    opacity: 0.52;
+  }
+  #dex-modal .pdex-badge-slot-name {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.2;
+    color: #f8fafc;
+  }
+  #dex-modal .pdex-badge-slot.is-locked .pdex-badge-slot-name {
+    color: #94a3b8;
+  }
+  #dex-modal .pdex-glint-row {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    min-height: 10px;
+  }
+  #dex-modal .pdex-glint-pip {
+    width: 6px;
+    height: 6px;
+    transform: rotate(45deg);
+    border: 1px solid #09131d;
+    background: #334155;
+  }
+  #dex-modal .pdex-glint-pip.is-lit {
+    background: #fde047;
+    box-shadow: 0 0 5px #facc15;
+  }
+  #dex-modal .pdex-badge-dossier {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Pokédex Filters, Grid & Entry Inspector */
+  #dex-modal .pdex-dex-topbar {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #dex-modal .pdex-dex-counters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+  #dex-modal .pdex-dex-metric strong {
+    color: #4ade80;
+    font-size: 0.88rem;
+  }
+  #dex-modal .pdex-dex-metric.is-shiny strong {
+    color: #fde047;
+  }
+  #dex-modal .pdex-dex-bar-wrap {
+    height: 8px;
+    background: #0f172a;
+    border: 1.5px solid #334155;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  #dex-modal .pdex-dex-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444 0%, #f59e0b 55%, #4ade80 100%);
+    transition: width 0.25s ease;
+  }
+  #dex-modal .pdex-dex-milestones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  #dex-modal .pdex-dex-ms-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 5px;
+    background: var(--pkm-cream);
+    font-size: 0.68rem;
+    flex: 1 1 170px;
+  }
+  #dex-modal .pdex-dex-ms-pill.is-ready {
+    background: #fef9c3;
+    border-color: #b45309;
+  }
+  #dex-modal .pdex-dex-ms-pill.is-claimed {
+    background: #ecfdf5;
+    border-color: #166534;
+    opacity: 0.82;
+  }
+  #dex-modal .pdex-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #dex-modal .pdex-filter-inputs {
+    display: flex;
+    gap: 6px;
+    flex: 1 1 280px;
+  }
+  #dex-modal .pdex-input,
+  #dex-modal .pdex-select {
+    padding: 5px 8px;
+    background: #ffffff;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 4px;
+    box-shadow: inset 0 2px 0 #ebe6d7;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--pkm-ink);
+  }
+  #dex-modal .pdex-input {
+    flex: 1;
+    min-width: 0;
+  }
+  #dex-modal .pdex-select {
+    width: auto;
+    min-width: 112px;
+  }
+  #dex-modal .pdex-status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #dex-modal .pdex-filter-pill {
+    padding: 4px 8px;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 4px;
+    background: var(--pkm-cream);
+    color: var(--pkm-ink);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #dex-modal .pdex-filter-pill.is-active {
+    background: #b91c1c;
+    color: #ffffff;
+  }
+  #dex-modal .pdex-dex-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.95fr);
+    gap: 10px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    #dex-modal .pdex-dex-split {
+      grid-template-columns: 1fr;
+    }
+  }
+  #dex-modal .pdex-species-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  @media (max-width: 520px) {
+    #dex-modal .pdex-species-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  #dex-modal .pdex-species-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 6px;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: inset 0 -2px 0 #ebe5d5, 0 2px 0 rgba(34, 38, 51, 0.2);
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.08s ease, background 0.1s ease;
+  }
+  #dex-modal .pdex-species-card:hover {
+    background: #fffbeb;
+    transform: translateY(-1px);
+  }
+  #dex-modal .pdex-species-card.is-selected {
+    background: #fef08a;
+    border-color: #991b1b;
+    box-shadow: inset 0 -2px 0 #eab308, 0 2px 0 #7f1d1d;
+  }
+  #dex-modal .pdex-species-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  #dex-modal .pdex-critter-canvas {
+    width: 48px;
+    height: 48px;
+    image-rendering: pixelated;
+    display: block;
+  }
+  #dex-modal .pdex-critter-canvas.is-silhouette,
+  #dex-modal .pdex-inspect-canvas.is-silhouette {
+    filter: brightness(0.08) contrast(1.4);
+    opacity: 0.72;
+  }
+  #dex-modal .pdex-species-name {
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--pkm-ink);
+    line-height: 1.15;
+  }
+  #dex-modal .pdex-type-pill {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1.5px solid var(--pkm-ink);
+    color: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  }
+  #dex-modal .pdex-status-tag {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid var(--pkm-ink);
+    background: #e2e8f0;
+    color: #334155;
+  }
+  #dex-modal .pdex-status-tag.is-caught {
+    background: #bbf7d0;
+    border-color: #166534;
+    color: #14532d;
+  }
+  #dex-modal .pdex-status-tag.is-shiny {
+    background: #fef08a;
+    border-color: #b45309;
+    color: #78350f;
+  }
+  #dex-modal .pdex-status-tag.is-seen {
+    background: #bae6fd;
+    border-color: #0369a1;
+    color: #0c4a6e;
+  }
+
+  /* Inspector Card */
+  #dex-modal .pdex-inspector {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #dex-modal .pdex-inspect-stage {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 6px;
+    background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%);
+  }
+  #dex-modal .pdex-inspect-canvas {
+    width: 80px;
+    height: 80px;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.72);
+    border: 2px solid var(--pkm-ink);
+    border-radius: 5px;
+  }
+  #dex-modal .pdex-stat-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 28px;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    font-weight: 800;
+  }
+  #dex-modal .pdex-stat-track {
+    height: 8px;
+    background: #e2e8f0;
+    border: 1.5px solid var(--pkm-ink);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #dex-modal .pdex-stat-bar {
+    height: 100%;
+    background: #22c55e;
+  }
+  #dex-modal .pdex-inspect-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+  }
+  #dex-modal .pdex-meta-cell {
+    padding: 4px 6px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    background: var(--pkm-cream);
+  }
+  #dex-modal .pdex-inspect-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  /* 5-Star Trainer Card Workspace */
+  #dex-modal .pdex-card-workspace {
+    display: grid;
+    grid-template-columns: minmax(290px, 1.05fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    #dex-modal .pdex-card-workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+  #dex-modal .pdex-card-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 2.5px solid var(--pkm-ink);
+    border-radius: 6px;
+    background: #1a2130;
+  }
+  #dex-modal .pdex-card-frame-wrap {
+    width: 100%;
+    max-width: 380px;
+  }
+  #dex-modal .pdex-card-canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 380 / 228;
+    image-rendering: pixelated;
+    display: block;
+    border-radius: 6px;
+    border: 2.5px solid #090d16;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+  #dex-modal .pdex-card-primary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  #dex-modal .pdex-card-status {
+    min-height: 16px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #fde047;
+    text-align: center;
+  }
+  #dex-modal .pdex-card-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #dex-modal .pdex-field-label {
+    display: block;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  #dex-modal .pdex-name-row {
+    display: flex;
+    gap: 6px;
+  }
+  #dex-modal .pdex-hint-text {
+    margin: 6px 0 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 700;
+    color: #334155;
+  }
+  #dex-modal .pdex-outfit-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #dex-modal .pdex-outfit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 4px;
+    background: #ffffff;
+    color: var(--pkm-ink);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #dex-modal .pdex-outfit-btn.is-active {
+    background: #fef08a;
+    border-color: #991b1b;
+  }
+  #dex-modal .pdex-swatch {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--pkm-ink);
+    border-radius: 2px;
+    display: inline-block;
+  }
+  #dex-modal .pdex-checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #dex-modal .pdex-checklist li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 7px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    background: var(--pkm-cream);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 700;
+  }
+  #dex-modal .pdex-checklist li.is-done {
+    background: #ecfdf5;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  /* Bottom DS Dialogue Footer */
+  #dex-modal .pdex-footer {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    font-size: 0.72rem;
+  }
+  #dex-modal .pdex-footer-msg {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-sans, sans-serif);
+    font-weight: 700;
+    color: var(--pkm-ink);
+  }
+  #dex-modal .pdex-kbd-hint {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: #64748b;
+    white-space: nowrap;
+  }
+</style>
 
 <script>
-  import { gameStore, GYM_BADGES, STAMP_MISSIONS } from '../game/store';
+  import { gameStore, STAMP_MISSIONS, GYM_BADGES, type GymBadgeId } from '../game/store';
+  import { DEX_MILESTONES } from '../game/pokemonRpgData';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
   import { renderCritterOnCanvas } from '../game/critterArt';
+  import { TRAINER_OUTFITS, getTrainerOutfitOption, equipTrainerOutfit } from '../game/homeStudio';
   import { sfx } from '../game/sfx';
-  import { navigateWithMapTransition } from '../lib/mapTransition';
+  import {
+    STAMP_ICON_KEYS,
+    GYM_BADGE_ICON_KEYS,
+    STAMP_RALLY_MILESTONES,
+    CRITTER_HABITAT_META,
+    computeTrainerCardRank,
+    filterDexCritters,
+    getCritterDexStatus,
+    getBadgeShineRank,
+    getDexTypeColor,
+    getRouteFlyCoords,
+    type DexStatusFilter,
+    type StampMissionId,
+  } from '../game/passportDexHelpers';
+  import type { Critter } from '../lib/schema';
 
-  function initCritterdex() {
-    const modal = document.getElementById('dex-modal') as HTMLDialogElement;
-    const closeBtn = document.getElementById('dex-modal-close');
-    const caughtSpan = document.getElementById('dex-caught-count');
-    const ballsSpan = document.getElementById('dex-balls-count');
-    const passportStampSpan = document.getElementById('passport-stamp-count');
-    const passportBadgeSpan = document.getElementById('passport-badge-count');
-    const passportLeagueBanner = document.getElementById('passport-league-banner');
-    const passportVipBanner = document.getElementById('passport-vip-banner');
-    const passportVipIcon = document.getElementById('passport-vip-icon');
-    const passportVipText = document.getElementById('passport-vip-text');
-    const cardStampStatus = document.getElementById('card-stamp-status');
-    const cardTierStatus = document.getElementById('card-tier-status');
-    const nameInput = document.getElementById('trainer-name-input') as HTMLInputElement;
-    const saveBtn = document.getElementById('btn-save-card');
-    const cardCanvas = document.getElementById('trainer-card-canvas') as HTMLCanvasElement;
+  type PdexTabId = 'passport' | 'badges' | 'dex' | 'card';
 
-    // Tabs
-    const tabBtnPassport = document.getElementById('tab-btn-passport');
-    const tabBtnDex = document.getElementById('tab-btn-dex');
-    const tabBtnCard = document.getElementById('tab-btn-card');
-    const tabPanePassport = document.getElementById('tab-pane-passport');
-    const tabPaneDex = document.getElementById('tab-pane-dex');
-    const tabPaneCard = document.getElementById('tab-pane-card');
+  interface CritterDexSave {
+    seen?: Record<string, number>;
+    caught?: Record<string, { at: number; shiny?: boolean }>;
+  }
 
-    const switchTab = (tab: 'passport' | 'dex' | 'card') => {
-      sfx.select();
-      const isP = tab === 'passport';
-      const isD = tab === 'dex';
-      const isC = tab === 'card';
+  const STAMP_REWARD_KEY = 'critterdex:stamp-rewards:v1';
+  const CRITTER_SAVE_KEY = 'critterdex:v1';
 
-      tabPanePassport?.classList.toggle('hidden', !isP);
-      tabPaneDex?.classList.toggle('hidden', !isD);
-      tabPaneCard?.classList.toggle('hidden', !isC);
+  function escapeHtml(val: string): string {
+    return String(val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
-      const activeClasses = ['bg-ball', 'text-white'];
-      const inactiveClasses = ['bg-paper', 'text-ink'];
+  function loadClaimedStampMilestones(): string[] {
+    try {
+      const raw = localStorage.getItem(STAMP_REWARD_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
 
-      tabBtnPassport?.classList.remove(...(isP ? inactiveClasses : activeClasses));
-      tabBtnPassport?.classList.add(...(isP ? activeClasses : inactiveClasses));
+  function saveClaimedStampMilestones(ids: string[]) {
+    try {
+      localStorage.setItem(STAMP_REWARD_KEY, JSON.stringify(ids));
+    } catch {
+      // ignore storage failure
+    }
+  }
 
-      tabBtnDex?.classList.remove(...(isD ? inactiveClasses : activeClasses));
-      tabBtnDex?.classList.add(...(isD ? activeClasses : inactiveClasses));
+  function loadCritterDexProgress(): {
+    seenSet: Set<string>;
+    caughtMap: Record<string, { at?: number; shiny?: boolean }>;
+    shinyCount: number;
+  } {
+    let raw: CritterDexSave = {};
+    try {
+      const str = localStorage.getItem(CRITTER_SAVE_KEY);
+      if (str) raw = JSON.parse(str) as CritterDexSave;
+    } catch {
+      raw = {};
+    }
 
-      tabBtnCard?.classList.remove(...(isC ? inactiveClasses : activeClasses));
-      tabBtnCard?.classList.add(...(isC ? activeClasses : inactiveClasses));
+    const seenSet = new Set<string>(Object.keys(raw.seen || {}));
+    const caughtMap: Record<string, { at?: number; shiny?: boolean }> = {};
+    for (const [id, info] of Object.entries(raw.caught || {})) {
+      seenSet.add(id);
+      caughtMap[id] = { at: info?.at, shiny: Boolean(info?.shiny) };
+    }
 
-      if (isC) {
-        const state = gameStore.getState();
-        drawTrainerCard(cardCanvas, state.trainerName, state.caught.length, state.stamps, state.badges);
+    const storeState = gameStore.getState();
+    for (const id of storeState.caught) {
+      seenSet.add(id);
+      if (!caughtMap[id]) {
+        caughtMap[id] = { shiny: false };
       }
-    };
+    }
 
-    tabBtnPassport?.addEventListener('click', () => switchTab('passport'));
-    tabBtnDex?.addEventListener('click', () => switchTab('dex'));
-    tabBtnCard?.addEventListener('click', () => switchTab('card'));
+    const shinyCount = Object.values(caughtMap).filter((c) => c.shiny).length;
+    return { seenSet, caughtMap, shinyCount };
+  }
 
-    const critters = (window as unknown as { __CRITTERS__: any[] }).__CRITTERS__;
-
-    // Render each critter sprite onto its small canvas
-    critters.forEach((c) => {
-      const cvs = document.getElementById(`dex-canvas-${c.id}`) as HTMLCanvasElement;
-      if (cvs) renderCritterOnCanvas(cvs, c, 56);
+  function hydratePdexPixelIcons(root: ParentNode) {
+    root.querySelectorAll<HTMLCanvasElement>('canvas[data-pdex-icon]').forEach((canvas) => {
+      const key = canvas.dataset.pdexIcon || '';
+      if (!key || canvas.dataset.renderedKey === key) return;
+      canvas.width = 24;
+      canvas.height = 24;
+      renderPokemonItemIcon(canvas, key);
+      canvas.dataset.renderedKey = key;
     });
+  }
 
-    const updateUI = () => {
-      const state = gameStore.getState();
-      const stampCount = state.stamps.length;
-      const badgeCount = state.badges.length;
-      const isLeagueMaster = badgeCount >= GYM_BADGES.length;
-      const isVip = stampCount >= 3 || badgeCount >= 4;
+  function drawPixelStar(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    filled: boolean,
+    fillHex: string,
+    outlineHex: string
+  ) {
+    const pts = [
+      [0, -7], [2, -2], [7, -2], [3, 1], [5, 6],
+      [0, 3], [-5, 6], [-3, 1], [-7, -2], [-2, -2],
+    ];
+    ctx.save();
+    ctx.beginPath();
+    pts.forEach(([dx, dy], idx) => {
+      if (idx === 0) ctx.moveTo(cx + dx, cy + dy);
+      else ctx.lineTo(cx + dx, cy + dy);
+    });
+    ctx.closePath();
+    ctx.fillStyle = filled ? fillHex : 'rgba(15, 23, 42, 0.28)';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = filled ? outlineHex : 'rgba(15, 23, 42, 0.45)';
+    ctx.stroke();
+    ctx.restore();
+  }
 
-      if (caughtSpan) caughtSpan.textContent = String(state.caught.length);
-      if (ballsSpan) ballsSpan.textContent = String(state.balls);
-      if (passportStampSpan) passportStampSpan.textContent = String(stampCount);
-      if (passportBadgeSpan) passportBadgeSpan.textContent = String(badgeCount);
-
-      if (cardStampStatus) cardStampStatus.textContent = `${stampCount}/5 Stamps · ${badgeCount}/8 Badges`;
-      if (cardTierStatus) {
-        if (isLeagueMaster) {
-          cardTierStatus.textContent = '🏆 ZULFAN LEAGUE MASTER';
-          cardTierStatus.className = 'text-amber-600 font-bold';
-        } else if (stampCount >= 5) {
-          cardTierStatus.textContent = '👑 Grand Champion';
-          cardTierStatus.className = 'text-amber-600 font-bold';
-        } else if (isVip) {
-          cardTierStatus.textContent = '⭐ VIP Recruiter';
-          cardTierStatus.className = 'text-amber-600 font-bold';
-        } else {
-          cardTierStatus.textContent = 'Regular Explorer';
-          cardTierStatus.className = 'text-ink';
-        }
+  function drawTrainerPixelPortrait(
+    ctx: CanvasRenderingContext2D,
+    px: number,
+    py: number,
+    jacketHex: string,
+    accentHex: string
+  ) {
+    const pxScale = 4;
+    const pixels = [
+      '....oooooo....',
+      '...oaaaaaaa...',
+      '..oawwwwwwao..',
+      '..oaaaaaaaaa..',
+      '...oohhhhho...',
+      '...ohssssho...',
+      '...ohseesho...',
+      '....osssso....',
+      '...oojjjjoo...',
+      '..ojjjjajjjo..',
+      '..ojjjjjjjjo..',
+      '..oshjjjjhso..',
+      '...oooooooo...',
+      '...ooddddoo...',
+    ];
+    const pal: Record<string, string> = {
+      o: '#181425',
+      a: accentHex,
+      w: '#ffffff',
+      h: '#27272a',
+      s: '#fcd3a1',
+      e: '#181425',
+      j: jacketHex,
+      d: '#1e293b',
+    };
+    pixels.forEach((row, rIdx) => {
+      for (let cIdx = 0; cIdx < row.length; cIdx++) {
+        const ch = row[cIdx];
+        if (ch === '.' || !pal[ch]) continue;
+        ctx.fillStyle = pal[ch];
+        ctx.fillRect(px + cIdx * pxScale, py + rIdx * pxScale, pxScale, pxScale);
       }
+    });
+  }
 
-      if (passportLeagueBanner) {
-        passportLeagueBanner.textContent = isLeagueMaster
-          ? '🏆 CONGRATULATIONS! All 8 Tech Gym Badges earned. ZULFAN LEAGUE MASTER title unlocked on your Trainer Card!'
-          : `Collect ${8 - badgeCount} more badge(s) across town buildings to earn the 🏆 ZULFAN LEAGUE MASTER title.`;
-        passportLeagueBanner.className = isLeagueMaster
-          ? 'text-[10px] font-mono text-amber-300 font-bold'
-          : 'text-[10px] font-mono text-slate-300';
-      }
+  function initCritterdexModal() {
+    const modal = document.getElementById('dex-modal') as HTMLDialogElement | null;
+    if (!modal || modal.dataset.pdexBound === '1') return;
+    modal.dataset.pdexBound = '1';
 
-      GYM_BADGES.forEach((b) => {
-        const earned = state.badges.includes(b.id);
-        const slot = document.getElementById(`gym-badge-card-${b.id}`);
-        const sub = slot?.querySelector('.gym-badge-state');
-        if (slot) {
-          slot.classList.toggle('opacity-55', !earned);
-          slot.classList.toggle('border-amber-400', earned);
-          slot.classList.toggle('bg-amber-950/35', earned);
-          slot.classList.toggle('shadow-[0_0_12px_rgba(251,191,36,0.28)]', earned);
-        }
-        if (sub) {
-          sub.textContent = earned ? '✔ EARNED' : b.route;
-          sub.className = earned
-            ? 'gym-badge-state font-mono text-[8px] text-emerald-300 font-bold truncate'
-            : 'gym-badge-state font-mono text-[8px] text-slate-400 truncate';
-        }
-      });
+    let critters: Critter[] = [];
+    try {
+      const jsonEl = document.getElementById('dex-critters-json');
+      critters = jsonEl?.textContent ? (JSON.parse(jsonEl.textContent) as Critter[]) : [];
+    } catch {
+      critters = [];
+    }
 
-      if (passportVipBanner) {
-        if (stampCount >= 5) {
-          passportVipBanner.className = 'p-2 rounded-lg border border-amber-400 bg-amber-200/90 font-sans text-[11px] text-amber-950 flex items-center gap-2 shadow-xs';
-          if (passportVipIcon) passportVipIcon.textContent = '👑';
-          if (passportVipText) passportVipText.textContent = "PERFECT! You've collected all 5 explorer stamps. The Grand Champion Frame is now mounted on your Trainer Card!";
-        } else if (isVip) {
-          passportVipBanner.className = 'p-2 rounded-lg border border-amber-400 bg-amber-100 font-sans text-[11px] text-amber-950 flex items-center gap-2 shadow-xs';
-          if (passportVipIcon) passportVipIcon.textContent = '⭐';
-          if (passportVipText) passportVipText.textContent = 'VIP RECRUITER STATUS ACTIVE! The honorary Gold Border has been unlocked on your Trainer Card.';
-        } else {
-          passportVipBanner.className = 'p-2 rounded-lg border border-amber-300 bg-amber-100/70 font-sans text-[11px] text-amber-900 flex items-center gap-2';
-          if (passportVipIcon) passportVipIcon.textContent = '🔒';
-          if (passportVipText) passportVipText.textContent = `Collect at least 3 stamps (${3 - stampCount} more) to unlock the VIP Recruiter Gold Border on your Trainer Card!`;
-        }
-      }
+    const screenScroll = document.getElementById('pdex-screen-scroll') as HTMLElement | null;
+    const closeBtn = document.getElementById('dex-modal-close') as HTMLButtonElement | null;
+    const headerRankEl = document.getElementById('pdex-header-rank') as HTMLElement | null;
+    const headerDexValEl = document.getElementById('pdex-header-dex-val') as HTMLElement | null;
+    const tabCountEl = document.getElementById('pdex-tab-count') as HTMLElement | null;
+    const footerMsgEl = document.getElementById('pdex-footer-msg') as HTMLElement | null;
 
-      // Update Stamp Badges
-      STAMP_MISSIONS.forEach((m) => {
-        const has = state.stamps.includes(m.id);
-        const card = document.getElementById(`stamp-card-${m.id}`);
-        const badge = document.getElementById(`stamp-badge-${m.id}`);
-        if (has) {
-          card?.classList.add('bg-amber-50/70', 'border-amber-500');
-          card?.classList.remove('bg-paper');
-          if (badge) {
-            badge.textContent = '✔ STAMPED';
-            badge.className = 'font-pixel text-[8px] px-1.5 py-0.5 rounded border border-emerald-600 bg-emerald-100 text-emerald-800 font-bold';
-          }
-        } else {
-          card?.classList.remove('bg-amber-50/70', 'border-amber-500');
-          card?.classList.add('bg-paper');
-          if (badge) {
-            badge.textContent = '⏳ PENDING';
-            badge.className = 'font-pixel text-[8px] px-1.5 py-0.5 rounded border border-ink/40 bg-ink/5 text-ink-soft';
-          }
-        }
-      });
-
-      if (nameInput && !nameInput.value) nameInput.value = state.trainerName;
-
-      // Update critter slots
-      critters.forEach((c) => {
-        const el = document.getElementById(`dex-item-${c.id}`);
-        if (!el) return;
-        const isCaught = state.caught.includes(c.id);
-        if (isCaught) {
-          el.classList.remove('opacity-40');
-          el.classList.add('bg-cream', 'border-gold', 'shadow-sm');
-          el.querySelector('.dex-blurb')?.classList.remove('hidden');
-        } else {
-          el.classList.add('opacity-40');
-          el.classList.remove('bg-cream', 'border-gold', 'shadow-sm');
-          el.querySelector('.dex-blurb')?.classList.add('hidden');
-        }
-      });
-
-      drawTrainerCard(cardCanvas, state.trainerName, state.caught.length, state.stamps, state.badges);
+    const tabButtons = modal.querySelectorAll<HTMLButtonElement>('[data-pdex-tab]');
+    const panes: Record<PdexTabId, HTMLElement | null> = {
+      passport: document.getElementById('tab-pane-passport'),
+      badges: document.getElementById('tab-pane-badges'),
+      dex: document.getElementById('tab-pane-dex'),
+      card: document.getElementById('tab-pane-card'),
     };
 
-    gameStore.subscribe(updateUI);
+    const stampCounterEl = document.getElementById('pdex-stamp-counter') as HTMLElement | null;
+    const stampPipsEl = document.getElementById('pdex-stamp-pips') as HTMLElement | null;
+    const vipBannerEl = document.getElementById('vip-recruiter-banner') as HTMLElement | null;
+    const stampMilestonesEl = document.getElementById('stamp-milestones-grid') as HTMLElement | null;
+    const stampListEl = document.getElementById('stamp-missions-list') as HTMLElement | null;
 
-    // Jump to mission location buttons
-    document.querySelectorAll<HTMLButtonElement>('.btn-stamp-jump').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const route = btn.dataset.route;
-        const x = btn.dataset.x ? Number(btn.dataset.x) : null;
-        const y = btn.dataset.y ? Number(btn.dataset.y) : null;
-        const name = btn.dataset.name || 'Travel Mission';
+    const badgesSummaryEl = document.getElementById('pdex-badges-summary') as HTMLElement | null;
+    const badgeSlotsEl = document.getElementById('pdex-badge-slots') as HTMLElement | null;
+    const badgeDossierEl = document.getElementById('badge-dossier') as HTMLElement | null;
+    const polishAllBtn = document.getElementById('btn-polish-all-badges') as HTMLButtonElement | null;
 
+    const dexSeenNumEl = document.getElementById('dex-seen-num') as HTMLElement | null;
+    const dexCaughtNumEl = document.getElementById('dex-caught-num') as HTMLElement | null;
+    const dexShinyNumEl = document.getElementById('dex-shiny-num') as HTMLElement | null;
+    const dexProgressFillEl = document.getElementById('dex-progress-fill') as HTMLElement | null;
+    const dexMilestonesRowEl = document.getElementById('dex-milestones-row') as HTMLElement | null;
+    const dexSearchInput = document.getElementById('dex-search-input') as HTMLInputElement | null;
+    const dexTypeFilter = document.getElementById('dex-type-filter') as HTMLSelectElement | null;
+    const dexStatusPills = modal.querySelectorAll<HTMLButtonElement>('[data-dex-status]');
+    const dexGridEl = document.getElementById('dex-critter-grid') as HTMLElement | null;
+    const dexInspectorEl = document.getElementById('dex-inspector') as HTMLElement | null;
+
+    const cardCanvas = document.getElementById('trainer-card-canvas') as HTMLCanvasElement | null;
+    const nameInput = document.getElementById('trainer-name-input') as HTMLInputElement | null;
+    const saveCardBtn = document.getElementById('btn-save-card') as HTMLButtonElement | null;
+    const flipCardBtn = document.getElementById('btn-card-flip') as HTMLButtonElement | null;
+    const downloadCardBtn = document.getElementById('btn-download-card') as HTMLButtonElement | null;
+    const copySummaryBtn = document.getElementById('btn-copy-summary') as HTMLButtonElement | null;
+    const cardActionStatusEl = document.getElementById('card-action-status') as HTMLElement | null;
+    const cardRankPillEl = document.getElementById('card-rank-pill') as HTMLElement | null;
+    const nextStarHintEl = document.getElementById('card-next-star-hint') as HTMLElement | null;
+    const outfitGridEl = document.getElementById('pdex-outfit-grid') as HTMLElement | null;
+    const starChecklistEl = document.getElementById('pdex-star-checklist') as HTMLElement | null;
+
+    // Populate unique Pokédex types dynamically
+    if (dexTypeFilter && dexTypeFilter.options.length <= 1) {
+      const uniqueTypes = Array.from(new Set(critters.map((c) => c.type.split('/')[0].trim()))).sort();
+      uniqueTypes.forEach((tp) => {
+        const opt = document.createElement('option');
+        opt.value = tp;
+        opt.textContent = tp.toUpperCase();
+        dexTypeFilter.appendChild(opt);
+      });
+    }
+
+    let activeTab: PdexTabId = 'passport';
+    let selectedBadgeId: GymBadgeId = GYM_BADGES[0].id;
+    let selectedCritterId: string = critters[0]?.id || 'sparkbit';
+    let dexSearchQuery = '';
+    let dexStatusFilter: DexStatusFilter = 'all';
+    let dexTypeQuery = 'all';
+    let inspectShiny = false;
+    let animFrame = 0;
+    let animTimer: number | null = null;
+    let isCardFlipped = false;
+    let suppressResumeOnClose = false;
+
+    const setFooterMsg = (text: string) => {
+      if (footerMsgEl) footerMsgEl.textContent = text;
+    };
+
+    const flyToLocation = (coords: { x: number; y: number; name: string }) => {
+      sfx.confirm();
+      modal.close();
+      const place = document.documentElement.dataset.place || '';
+      const isTown =
+        window.location.pathname === '/' ||
+        window.location.pathname === '' ||
+        window.location.pathname === '/town/' ||
+        place === 'town' ||
+        place === 'twin';
+      if (isTown) {
+        window.dispatchEvent(
+          new CustomEvent('town:fly-to', {
+            detail: { x: coords.x, y: coords.y, name: coords.name },
+          })
+        );
+      } else {
+        try {
+          sessionStorage.setItem('town:respawn', `${coords.x},${coords.y}`);
+          sessionStorage.setItem('town:fly_anim', '1');
+        } catch {
+          // ignore storage failure
+        }
+        window.location.href = '/';
+      }
+    };
+
+    const syncDexAnimationTimer = () => {
+      if (animTimer !== null) {
+        window.clearInterval(animTimer);
+        animTimer = null;
+      }
+      if (modal.open && activeTab === 'dex') {
+        animTimer = window.setInterval(() => {
+          animFrame = (animFrame + 1) % 2;
+          const inspCanvas = document.getElementById('dex-inspect-canvas') as HTMLCanvasElement | null;
+          const activeCritter = critters.find((c) => c.id === selectedCritterId);
+          if (inspCanvas && activeCritter) {
+            renderCritterOnCanvas(inspCanvas, activeCritter, 80, animFrame, { shiny: inspectShiny });
+          }
+        }, 440);
+      }
+    };
+
+    const renderHeader = () => {
+      const state = gameStore.getState();
+      const { caughtMap } = loadCritterDexProgress();
+      const caughtCount = Math.max(state.caught.length, Object.keys(caughtMap).length);
+      const rank = computeTrainerCardRank({
+        stampsCount: state.stamps.length,
+        badgesCount: state.badges.length,
+        caughtCount,
+        hallOfFameCount: state.hallOfFame.length,
+      });
+
+      if (headerRankEl) {
+        headerRankEl.textContent = `${rank.badgeLabel} · ${rank.stars}/5`;
+      }
+      if (headerDexValEl) {
+        headerDexValEl.textContent = `${caughtCount}/${critters.length || 12}`;
+      }
+      if (tabCountEl) {
+        tabCountEl.textContent = String(caughtCount);
+      }
+    };
+
+    const renderPassportTab = () => {
+      const state = gameStore.getState();
+      const stampedIds = new Set(state.stamps);
+      const claimedRewards = new Set(loadClaimedStampMilestones());
+
+      if (stampCounterEl) {
+        stampCounterEl.textContent = `STAMPS: ${state.stamps.length} / ${STAMP_MISSIONS.length}`;
+      }
+      if (stampPipsEl) {
+        stampPipsEl.innerHTML = STAMP_MISSIONS.map(
+          (m) => `<span class="pdex-pip ${stampedIds.has(m.id) ? 'is-lit' : ''}"></span>`
+        ).join('');
+      }
+      if (vipBannerEl) {
+        const isVip = state.stamps.length >= 3;
+        vipBannerEl.classList.toggle('is-vip', isVip);
+        vipBannerEl.textContent = isVip
+          ? 'VIP RECRUITER STATUS ACTIVE! Honorary Gold Border & Seal unlocked on your Trainer Card.'
+          : `Collect ${3 - state.stamps.length} more Stamp(s) to unlock the VIP Recruiter Gold Border!`;
+      }
+
+      if (stampMilestonesEl) {
+        stampMilestonesEl.innerHTML = STAMP_RALLY_MILESTONES.map((ms) => {
+          const unlocked = state.stamps.length >= ms.threshold;
+          const claimed = claimedRewards.has(ms.id);
+          const cardCls = claimed ? 'is-claimed' : unlocked ? 'is-ready' : '';
+          const stateLabel = claimed
+            ? 'CLAIMED'
+            : unlocked
+              ? `${ms.threshold}/${ms.threshold} READY`
+              : `${state.stamps.length}/${ms.threshold}`;
+          return `
+            <div class="pdex-milestone-card ${cardCls}">
+              <div>
+                <div class="pdex-ms-head">
+                  <canvas class="pdex-item-icon" width="24" height="24" data-pdex-icon="${ms.iconKey}" aria-hidden="true"></canvas>
+                  <div class="pdex-ms-title">${escapeHtml(ms.title)}</div>
+                </div>
+                <div class="pdex-ms-reward">${escapeHtml(ms.rewardText)}</div>
+              </div>
+              <div class="pdex-ms-foot">
+                <span class="pdex-ms-state">${stateLabel}</span>
+                ${
+                  claimed
+                    ? `<button type="button" class="pkm-btn pkm-btn--sm" disabled>RECEIVED</button>`
+                    : unlocked
+                      ? `<button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm btn-claim-stamp-ms" data-ms-id="${ms.id}">CLAIM</button>`
+                      : `<button type="button" class="pkm-btn pkm-btn--sm" disabled>LOCKED</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        stampMilestonesEl.querySelectorAll<HTMLButtonElement>('.btn-claim-stamp-ms').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const msId = btn.dataset.msId;
+            const ms = STAMP_RALLY_MILESTONES.find((item) => item.id === msId);
+            if (!ms) return;
+            const current = loadClaimedStampMilestones();
+            if (current.includes(ms.id) || gameStore.getState().stamps.length < ms.threshold) return;
+            if (ms.money > 0) gameStore.addMoney(ms.money);
+            ms.bagGrants.forEach((g) => gameStore.addBagItem(g.key, g.qty));
+            if (ms.buffKey && ms.buffMs) gameStore.extendBuff(ms.buffKey, ms.buffMs);
+            saveClaimedStampMilestones([...current, ms.id]);
+            sfx.catchSuccess();
+            setFooterMsg(`Claimed ${ms.title}: ${ms.rewardText}!`);
+            renderAll();
+          });
+        });
+      }
+
+      if (stampListEl) {
+        stampListEl.innerHTML = STAMP_MISSIONS.map((m) => {
+          const stamped = stampedIds.has(m.id);
+          const iconKey = STAMP_ICON_KEYS[m.id as StampMissionId] || 'pokeball';
+          const coords = m.targetCoords || getRouteFlyCoords(m.targetRoute);
+          const flyName = coords && 'name' in coords && typeof coords.name === 'string' ? coords.name : m.name;
+          return `
+            <div class="pdex-stamp-card ${stamped ? 'is-stamped' : ''}">
+              <div class="pdex-stamp-left">
+                <div class="pdex-stamp-icon-box">
+                  <canvas class="pdex-item-icon" width="24" height="24" data-pdex-icon="${iconKey}" aria-hidden="true"></canvas>
+                </div>
+                <div class="pdex-stamp-meta">
+                  <div class="pdex-stamp-title-row">
+                    <span class="pdex-stamp-name">${escapeHtml(m.name)}</span>
+                    <span class="pdex-ink-seal ${stamped ? 'is-stamped' : ''}">
+                      ${stamped ? 'STAMPED' : 'PENDING'}
+                    </span>
+                  </div>
+                  <div class="pdex-stamp-desc">${escapeHtml(m.desc)}</div>
+                  <div class="pdex-stamp-hint">STATION: ${escapeHtml(m.hint)}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="pkm-btn pkm-btn--sm pkm-btn--teal btn-stamp-jump"
+                data-x="${coords.x}"
+                data-y="${coords.y}"
+                data-name="${escapeHtml(flyName)}"
+                data-route="${escapeHtml(m.targetRoute || '')}"
+              >
+                FLY THERE
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        stampListEl.querySelectorAll<HTMLButtonElement>('.btn-stamp-jump').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const x = Number(btn.dataset.x || 42);
+            const y = Number(btn.dataset.y || 27);
+            const name = btn.dataset.name || 'Stamp Station';
+            flyToLocation({ x, y, name });
+          });
+        });
+      }
+
+      hydratePdexPixelIcons(panes.passport || modal);
+    };
+
+    const renderBadgesTab = (sparkledIds: Set<GymBadgeId> = new Set()) => {
+      const state = gameStore.getState();
+      const earnedSet = new Set<GymBadgeId>(state.badges);
+
+      if (badgesSummaryEl) {
+        badgesSummaryEl.textContent = `${state.badges.length} / ${GYM_BADGES.length} GYM BADGES EARNED · CLICK AN EARNED BADGE TO POLISH SHINE`;
+      }
+      if (polishAllBtn) {
+        polishAllBtn.disabled = state.badges.length === 0;
+      }
+
+      if (badgeSlotsEl) {
+        badgeSlotsEl.innerHTML = GYM_BADGES.map((b) => {
+          const earned = earnedSet.has(b.id);
+          const shine = earned ? (state.badgeShine[b.id] ?? 0) : 0;
+          const rank = getBadgeShineRank(shine);
+          const iconKey = GYM_BADGE_ICON_KEYS[b.id] || 'badge_cascade';
+          const selected = selectedBadgeId === b.id;
+          const sparkling = sparkledIds.has(b.id);
+          const pips = Array.from({ length: 4 }, (_, i) =>
+            `<span class="pdex-glint-pip ${earned && i < rank.stars ? 'is-lit' : ''}"></span>`
+          ).join('');
+          return `
+            <button
+              type="button"
+              class="pdex-badge-slot ${earned ? 'is-earned' : 'is-locked'} ${selected ? 'is-selected' : ''} ${sparkling ? 'is-sparkling' : ''}"
+              data-badge-id="${b.id}"
+            >
+              <canvas
+                class="pdex-badge-canvas"
+                width="24"
+                height="24"
+                data-pdex-icon="${iconKey}"
+                aria-hidden="true"
+              ></canvas>
+              <span class="pdex-badge-slot-name">${escapeHtml(b.name.replace(/\s+Badge$/i, ''))}</span>
+              <span class="pdex-glint-row" title="Shine: ${shine}%">${pips}</span>
+            </button>
+          `;
+        }).join('');
+
+        badgeSlotsEl.querySelectorAll<HTMLButtonElement>('[data-badge-id]').forEach((slot) => {
+          slot.addEventListener('click', () => {
+            const id = slot.dataset.badgeId as GymBadgeId;
+            if (!id) return;
+            selectedBadgeId = id;
+            const currentEarned = gameStore.getState().badges.includes(id);
+            if (currentEarned) {
+              const nextShine = gameStore.polishBadge(id, 18);
+              const badgeName = GYM_BADGES.find((b) => b.id === id)?.name || id;
+              const rank = getBadgeShineRank(nextShine);
+              sfx.confirm();
+              setFooterMsg(`Polished ${badgeName} (${nextShine}% · ${rank.label})!`);
+              renderBadgesTab(new Set([id]));
+              if (activeTab === 'card') renderCardTab();
+            } else {
+              const badge = GYM_BADGES.find((b) => b.id === id);
+              sfx.blip();
+              setFooterMsg(badge ? `Locked: ${badge.desc}` : 'Badge locked.');
+              renderBadgesTab();
+            }
+          });
+        });
+      }
+
+      if (badgeDossierEl) {
+        const activeBadge = GYM_BADGES.find((b) => b.id === selectedBadgeId) || GYM_BADGES[0];
+        const earned = earnedSet.has(activeBadge.id);
+        const shine = earned ? (state.badgeShine[activeBadge.id] ?? 0) : 0;
+        const rank = getBadgeShineRank(shine);
+        const flyTarget = getRouteFlyCoords(activeBadge.route);
+        const iconKey = GYM_BADGE_ICON_KEYS[activeBadge.id] || 'badge_cascade';
+
+        badgeDossierEl.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            <div class="pdex-stamp-icon-box">
+              <canvas class="pdex-item-icon" width="24" height="24" data-pdex-icon="${iconKey}" aria-hidden="true"></canvas>
+            </div>
+            <div style="min-width:0;display:flex;flex-direction:column;gap:3px;">
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+                <strong style="font-size:0.86rem;">${escapeHtml(activeBadge.name)}</strong>
+                <span class="pdex-sub-tag" style="${earned ? `background:#dcfce7;color:#14532d;border-color:#166534;` : ''}">
+                  ${earned ? `${rank.label} · ${shine}%` : 'LOCKED'}
+                </span>
+              </div>
+              <div style="font-size:0.74rem;color:#334155;">${escapeHtml(activeBadge.desc)}</div>
+              <div style="font-family:var(--font-mono,monospace);font-size:0.63rem;color:#64748b;">
+                LOCATION: ${escapeHtml(flyTarget.name)} (${escapeHtml(activeBadge.route)})
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${
+              earned
+                ? `<button type="button" id="btn-polish-selected-badge" class="pkm-btn pkm-btn--gold pkm-btn--sm">POLISH +18%</button>`
+                : ''
+            }
+            <button type="button" id="btn-fly-selected-badge" class="pkm-btn pkm-btn--teal pkm-btn--sm">
+              FLY TO GYM
+            </button>
+          </div>
+        `;
+
+        document.getElementById('btn-polish-selected-badge')?.addEventListener('click', () => {
+          const nextShine = gameStore.polishBadge(activeBadge.id, 18);
+          const nextRank = getBadgeShineRank(nextShine);
+          sfx.confirm();
+          setFooterMsg(`Polished ${activeBadge.name} (${nextShine}% · ${nextRank.label})!`);
+          renderBadgesTab(new Set([activeBadge.id]));
+        });
+
+        document.getElementById('btn-fly-selected-badge')?.addEventListener('click', () => {
+          flyToLocation(flyTarget);
+        });
+      }
+
+      hydratePdexPixelIcons(panes.badges || modal);
+    };
+
+    const renderDexInspector = () => {
+      if (!dexInspectorEl) return;
+      const critter = critters.find((c) => c.id === selectedCritterId) || critters[0];
+      if (!critter) {
+        dexInspectorEl.innerHTML = '<div style="font-size:0.76rem;">No species data loaded.</div>';
+        return;
+      }
+
+      const { seenSet, caughtMap } = loadCritterDexProgress();
+      const status = getCritterDexStatus(critter.id, seenSet, caughtMap);
+      const isUnseen = status === 'unseen';
+      const meta = CRITTER_HABITAT_META[critter.id] || {
+        dexNumber: '000',
+        category: 'Wild Critter',
+        habitat: 'Zulfan Town Meadow',
+        activeTime: 'ALL DAY' as const,
+        height: '0.6 m',
+        weight: '10.0 kg',
+        flyCoords: { x: 39, y: 80, name: 'South Tall Grass' },
+        stats: { hp: 65, atk: 65, spd: 65 },
+      };
+      const typeColor = getDexTypeColor(critter.type);
+      const primaryType = critter.type.split('/')[0].trim();
+
+      dexInspectorEl.innerHTML = `
+        <div class="pdex-win-head" style="margin-bottom:4px;">
+          <span>#${meta.dexNumber} ${escapeHtml(critter.name.toUpperCase())}</span>
+          <span class="pdex-status-tag ${status === 'shiny' ? 'is-shiny' : status === 'caught' ? 'is-caught' : status === 'seen' ? 'is-seen' : ''}">
+            ${status.toUpperCase()}
+          </span>
+        </div>
+
+        <div class="pdex-inspect-stage">
+          <canvas
+            id="dex-inspect-canvas"
+            width="80"
+            height="80"
+            class="pdex-inspect-canvas ${isUnseen && !inspectShiny ? 'is-silhouette' : ''}"
+          ></canvas>
+          <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:5px;">
+            <div style="font-size:0.74rem;font-weight:800;color:#1e293b;">${escapeHtml(meta.category)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+              <span class="pdex-type-pill" style="background:${typeColor};">${escapeHtml(critter.type)}</span>
+              <span class="pdex-sub-tag">${escapeHtml(critter.rarity.toUpperCase())}</span>
+            </div>
+            <button type="button" id="btn-dex-shiny-toggle" class="pkm-btn pkm-btn--sm ${inspectShiny ? 'pkm-btn--gold' : ''}">
+              ${inspectShiny ? 'VIEWING: SHINY' : 'PREVIEW SHINY'}
+            </button>
+          </div>
+        </div>
+
+        <div class="pdex-inspect-meta-grid">
+          <div class="pdex-meta-cell"><strong>HT</strong> ${escapeHtml(meta.height)} · <strong>WT</strong> ${escapeHtml(meta.weight)}</div>
+          <div class="pdex-meta-cell"><strong>ACTIVE</strong> ${escapeHtml(meta.activeTime)}</div>
+          <div class="pdex-meta-cell" style="grid-column:1/-1;">
+            <strong>HABITAT:</strong> ${escapeHtml(meta.habitat)}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div class="pdex-stat-row">
+            <span>HP</span>
+            <div class="pdex-stat-track"><div class="pdex-stat-bar" style="width:${Math.min(100, meta.stats.hp)}%;background:#22c55e;"></div></div>
+            <span>${meta.stats.hp}</span>
+          </div>
+          <div class="pdex-stat-row">
+            <span>ATK</span>
+            <div class="pdex-stat-track"><div class="pdex-stat-bar" style="width:${Math.min(100, meta.stats.atk)}%;background:#ef4444;"></div></div>
+            <span>${meta.stats.atk}</span>
+          </div>
+          <div class="pdex-stat-row">
+            <span>SPD</span>
+            <div class="pdex-stat-track"><div class="pdex-stat-bar" style="width:${Math.min(100, meta.stats.spd)}%;background:#38bdf8;"></div></div>
+            <span>${meta.stats.spd}</span>
+          </div>
+        </div>
+
+        <p style="margin:0;padding:7px 8px;background:var(--pkm-cream);border:1.5px solid #cbd5e1;border-radius:4px;font-size:0.73rem;line-height:1.38;color:#1e293b;">
+          ${escapeHtml(critter.blurb)}
+        </p>
+
+        <div class="pdex-inspect-actions">
+          <button type="button" id="btn-dex-type-matchup" class="pkm-btn pkm-btn--blue pkm-btn--sm">
+            TYPE MATCHUP
+          </button>
+          <button type="button" id="btn-dex-fly-habitat" class="pkm-btn pkm-btn--teal pkm-btn--sm">
+            FLY TO HABITAT
+          </button>
+        </div>
+      `;
+
+      const inspCanvas = document.getElementById('dex-inspect-canvas') as HTMLCanvasElement | null;
+      if (inspCanvas) {
+        renderCritterOnCanvas(inspCanvas, critter, 80, animFrame, { shiny: inspectShiny });
+      }
+
+      document.getElementById('btn-dex-shiny-toggle')?.addEventListener('click', () => {
+        inspectShiny = !inspectShiny;
+        sfx.blip();
+        renderDexInspector();
+      });
+
+      document.getElementById('btn-dex-type-matchup')?.addEventListener('click', () => {
+        sfx.confirm();
+        suppressResumeOnClose = true;
         modal.close();
-        sfx.fly();
+        window.dispatchEvent(
+          new CustomEvent('town:open-battle-book', {
+            detail: { tab: 'chart', defType1: primaryType },
+          })
+        );
+      });
 
-        if (route && window.location.pathname !== route) {
-          navigateWithMapTransition(route);
-        } else if (x !== null && y !== null) {
-          if (window.location.pathname !== '/') {
-            sessionStorage.setItem('town:respawn', `${x},${y}`);
-            navigateWithMapTransition('/');
-          } else {
-            window.dispatchEvent(
-              new CustomEvent('town:fly-to', {
-                detail: { x, y, name },
-              })
-            );
-          }
+      document.getElementById('btn-dex-fly-habitat')?.addEventListener('click', () => {
+        flyToLocation(meta.flyCoords);
+      });
+    };
+
+    const renderDexTab = () => {
+      const state = gameStore.getState();
+      const { seenSet, caughtMap, shinyCount } = loadCritterDexProgress();
+      const caughtCount = Math.max(state.caught.length, Object.keys(caughtMap).length);
+      const totalCount = critters.length || 12;
+
+      if (dexSeenNumEl) dexSeenNumEl.textContent = String(seenSet.size);
+      if (dexCaughtNumEl) dexCaughtNumEl.textContent = String(caughtCount);
+      if (dexShinyNumEl) dexShinyNumEl.textContent = String(shinyCount);
+      if (dexProgressFillEl) {
+        dexProgressFillEl.style.width = `${Math.round((caughtCount / totalCount) * 100)}%`;
+      }
+
+      if (dexMilestonesRowEl) {
+        const claimed = new Set(state.claimedDexMilestones || []);
+        dexMilestonesRowEl.innerHTML = DEX_MILESTONES.map((ms) => {
+          const isClaimed = claimed.has(ms.threshold);
+          const isReady = !isClaimed && caughtCount >= ms.threshold;
+          return `
+            <div class="pdex-dex-ms-pill ${isClaimed ? 'is-claimed' : isReady ? 'is-ready' : ''}">
+              <div>
+                <div style="font-weight:800;color:var(--pkm-ink);">${ms.threshold}/${totalCount} · ${escapeHtml(ms.title)}</div>
+                <div style="font-size:0.61rem;color:#475569;">${escapeHtml(ms.rewardText)}</div>
+              </div>
+              ${
+                isClaimed
+                  ? `<span class="pdex-sub-tag">CLAIMED</span>`
+                  : isReady
+                    ? `<button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm btn-claim-dex-ms" data-ms-threshold="${ms.threshold}">CLAIM</button>`
+                    : `<span class="pdex-sub-tag">${caughtCount}/${ms.threshold}</span>`
+              }
+            </div>
+          `;
+        }).join('');
+
+        dexMilestonesRowEl.querySelectorAll<HTMLButtonElement>('.btn-claim-dex-ms').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const threshold = Number(btn.dataset.msThreshold || 0);
+            const ms = DEX_MILESTONES.find((item) => item.threshold === threshold);
+            if (!ms) return;
+            const ok = gameStore.claimDexMilestone(ms.threshold, ms.money || 0, ms.bagGrants, ms.keyItem);
+            if (ok) {
+              sfx.catchSuccess();
+              setFooterMsg(`Claimed Professor Milestone (${ms.title}): ${ms.rewardText}!`);
+              renderAll();
+            }
+          });
+        });
+      }
+
+      if (dexGridEl) {
+        const filtered = filterDexCritters(critters, {
+          query: dexSearchQuery,
+          status: dexStatusFilter,
+          type: dexTypeQuery,
+          seenIds: seenSet,
+          caughtMap,
+        });
+
+        if (filtered.length === 0) {
+          dexGridEl.innerHTML = `
+            <div class="pkm-win" style="grid-column:1/-1;text-align:center;font-size:0.76rem;color:#475569;">
+              No species match your current Pokédex filter.
+            </div>
+          `;
+        } else {
+          dexGridEl.innerHTML = filtered
+            .map((c) => {
+              const status = getCritterDexStatus(c.id, seenSet, caughtMap);
+              const meta = CRITTER_HABITAT_META[c.id];
+              const isSelected = c.id === selectedCritterId;
+              const typeColor = getDexTypeColor(c.type);
+              const statusLabel = status === 'shiny' ? 'SHINY' : status === 'caught' ? 'CAUGHT' : status === 'seen' ? 'SEEN' : 'UNSEEN';
+              const tagCls = status === 'shiny' ? 'is-shiny' : status === 'caught' ? 'is-caught' : status === 'seen' ? 'is-seen' : '';
+              return `
+                <button
+                  type="button"
+                  class="pdex-species-card ${isSelected ? 'is-selected' : ''}"
+                  data-critter-select="${c.id}"
+                >
+                  <div class="pdex-species-top">
+                    <span>#${meta?.dexNumber || '000'}</span>
+                    <span class="pdex-status-tag ${tagCls}">${statusLabel}</span>
+                  </div>
+                  <canvas
+                    width="48"
+                    height="48"
+                    class="pdex-critter-canvas ${status === 'unseen' ? 'is-silhouette' : ''}"
+                    data-critter-canvas="${c.id}"
+                  ></canvas>
+                  <span class="pdex-species-name">${escapeHtml(c.name)}</span>
+                  <span class="pdex-type-pill" style="background:${typeColor};">${escapeHtml(c.type)}</span>
+                </button>
+              `;
+            })
+            .join('');
+
+          filtered.forEach((c) => {
+            const cCanvas = dexGridEl.querySelector<HTMLCanvasElement>(`[data-critter-canvas="${c.id}"]`);
+            if (cCanvas) {
+              const status = getCritterDexStatus(c.id, seenSet, caughtMap);
+              renderCritterOnCanvas(cCanvas, c, 48, 0, { shiny: status === 'shiny' });
+            }
+          });
+
+          dexGridEl.querySelectorAll<HTMLButtonElement>('[data-critter-select]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.critterSelect;
+              if (!id) return;
+              selectedCritterId = id;
+              inspectShiny = Boolean(caughtMap[id]?.shiny);
+              sfx.blip();
+              const chosen = critters.find((item) => item.id === id);
+              const meta = CRITTER_HABITAT_META[id];
+              if (chosen && meta) {
+                setFooterMsg(`#${meta.dexNumber} ${chosen.name} — Habitat: ${meta.habitat} (${meta.activeTime})`);
+              }
+              dexGridEl.querySelectorAll('.pdex-species-card').forEach((card) => {
+                card.classList.toggle('is-selected', card.getAttribute('data-critter-select') === id);
+              });
+              renderDexInspector();
+            });
+          });
         }
+      }
+
+      renderDexInspector();
+    };
+
+    const drawTrainerCardCanvas = () => {
+      if (!cardCanvas) return;
+      const ctx = cardCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const state = gameStore.getState();
+      const { caughtMap } = loadCritterDexProgress();
+      const caughtCount = Math.max(state.caught.length, Object.keys(caughtMap).length);
+      const rank = computeTrainerCardRank({
+        stampsCount: state.stamps.length,
+        badgesCount: state.badges.length,
+        caughtCount,
+        hallOfFameCount: state.hallOfFame.length,
+      });
+      const outfit = getTrainerOutfitOption(state.trainerOutfit || 'classic');
+      const pal = rank.palette;
+      const w = cardCanvas.width;
+      const h = cardCanvas.height;
+
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, w, h);
+
+      // Base Gradient Background
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, pal.bgTop);
+      grad.addColorStop(1, pal.bgBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle holographic diagonal scanlines on higher tiers
+      ctx.fillStyle = rank.tier === 'champion' ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.22)';
+      for (let sx = -h; sx < w; sx += 22) {
+        ctx.fillRect(sx, 0, 2, h);
+      }
+
+      // Outer & Inner DS Pixel Card Frame
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+
+      // Top Header Ribbon
+      ctx.fillStyle = pal.stripe;
+      ctx.fillRect(8, 8, w - 16, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px monospace';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`ZULFAN TOWN · ${rank.tierName}`, 16, 22);
+
+      // 5 Canvas-Drawn Rank Stars (No OS Emojis!)
+      for (let i = 0; i < 5; i++) {
+        drawPixelStar(ctx, 290 + i * 16, 22, i < rank.stars, '#facc15', '#78350f');
+      }
+
+      if (!isCardFlipped) {
+        // FRONT OF TRAINER CARD
+        const trainerName = (state.trainerName || 'TRAINER').toUpperCase();
+        const leadName = state.party[0]?.nickname || state.party[0]?.name || 'None Yet';
+
+        ctx.fillStyle = pal.chipBg;
+        ctx.fillRect(16, 44, 240, 122);
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(16, 44, 240, 122);
+
+        ctx.fillStyle = pal.titleColor;
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(trainerName, 24, 59);
+
+        ctx.fillStyle = rank.tier === 'champion' ? '#fde047' : '#b91c1c';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(`${rank.badgeLabel}   IDNo.20265`, 24, 75);
+
+        ctx.fillStyle = pal.ink;
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(`MONEY:    P${state.pokedollars.toLocaleString('en-US')}`, 24, 96);
+        ctx.fillText(`POKÉDEX:  ${caughtCount} / ${critters.length || 12} SPECIES`, 24, 114);
+        ctx.fillText(`STAMPS:   ${state.stamps.length} / 5   BADGES: ${state.badges.length} / 8`, 24, 132);
+        ctx.fillText(`PARTNER:  ${leadName.slice(0, 18)}`, 24, 150);
+
+        // Right Portrait Box synced with current Trainer Outfit
+        ctx.fillStyle = outfit.bg;
+        ctx.fillRect(266, 44, 98, 122);
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(266, 44, 98, 122);
+
+        drawTrainerPixelPortrait(ctx, 287, 56, outfit.jacket, outfit.accent);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(outfit.name.slice(0, 15).toUpperCase(), 315, 132);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(outfit.tag, 315, 148);
+        ctx.textAlign = 'left';
+
+        // Bottom 8 Mini Pixel Badge Slots (No OS Emojis!)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fillRect(16, 174, 348, 38);
+        ctx.strokeStyle = pal.border;
+        ctx.strokeRect(16, 174, 348, 38);
+
+        GYM_BADGES.forEach((b, idx) => {
+          const bx = 26 + idx * 42;
+          const by = 180;
+          const earned = state.badges.includes(b.id);
+          ctx.fillStyle = earned ? '#1e293b' : '#0f172a';
+          ctx.fillRect(bx, by, 34, 26);
+          ctx.strokeStyle = earned ? b.color : '#334155';
+          ctx.lineWidth = earned ? 2 : 1;
+          ctx.strokeRect(bx, by, 34, 26);
+
+          if (earned) {
+            // Geometric Diamond Emblem inside Badge Slot
+            const cx = bx + 17;
+            const cy = by + 13;
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 8);
+            ctx.lineTo(cx + 8, cy);
+            ctx.lineTo(cx, cy + 8);
+            ctx.lineTo(cx - 8, cy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(cx - 2, cy - 2, 4, 4);
+          } else {
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(idx + 1), bx + 17, by + 13);
+            ctx.textAlign = 'left';
+          }
+        });
+      } else {
+        // BACK OF TRAINER CARD (5-Star Checklist + Adventure Ledger)
+        ctx.fillStyle = pal.chipBg;
+        ctx.fillRect(16, 44, 348, 96);
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(16, 44, 348, 96);
+
+        ctx.fillStyle = pal.titleColor;
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText('5-STAR RANK PROGRESSION', 24, 57);
+
+        rank.checklist.forEach((item, idx) => {
+          const ry = 73 + idx * 14;
+          ctx.fillStyle = item.done
+            ? rank.tier === 'champion' ? '#4ade80' : '#15803d'
+            : pal.ink;
+          ctx.font = 'bold 10px monospace';
+          const tag = item.done ? '[OK]' : '[  ]';
+          ctx.fillText(`${tag} ${item.label.slice(0, 42)}`, 24, ry);
+        });
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(16, 148, 348, 64);
+        ctx.strokeStyle = pal.border;
+        ctx.strokeRect(16, 148, 348, 64);
+
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('ADVENTURE LEDGER', 26, 161);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(`HALL OF FAME: ${state.hallOfFame.length}`, 26, 178);
+        ctx.fillText(`ARENA WINS:   ${state.arenaWinsTotal}`, 152, 178);
+        ctx.fillText(`TOWER MAX:  FL.${state.towerFloorCleared}`, 262, 178);
+
+        ctx.fillText(`EVOLUTIONS:   ${state.evolutionsDone}`, 26, 196);
+        ctx.fillText(`FOSSILS:      ${state.fossilsRevived}`, 152, 196);
+        ctx.fillText(`PC HEALS:   ${state.centerHealsCount}`, 262, 196);
+      }
+    };
+
+    const renderCardTab = () => {
+      const state = gameStore.getState();
+      const { caughtMap } = loadCritterDexProgress();
+      const caughtCount = Math.max(state.caught.length, Object.keys(caughtMap).length);
+      const rank = computeTrainerCardRank({
+        stampsCount: state.stamps.length,
+        badgesCount: state.badges.length,
+        caughtCount,
+        hallOfFameCount: state.hallOfFame.length,
+      });
+
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = state.trainerName || 'TRAINER';
+      }
+      if (cardRankPillEl) {
+        cardRankPillEl.textContent = `${rank.stars} / 5 STARS · ${rank.tierName}`;
+      }
+      if (nextStarHintEl) {
+        nextStarHintEl.textContent = rank.nextGoal;
+      }
+
+      if (outfitGridEl) {
+        const activeOutfitId = state.trainerOutfit || 'classic';
+        outfitGridEl.innerHTML = TRAINER_OUTFITS.map(
+          (o) => `
+            <button
+              type="button"
+              class="pdex-outfit-btn ${activeOutfitId === o.id ? 'is-active' : ''}"
+              data-outfit-id="${o.id}"
+            >
+              <span class="pdex-swatch" style="background:${o.jacket};"></span>
+              <span>${escapeHtml(o.name)}</span>
+            </button>
+          `
+        ).join('');
+
+        outfitGridEl.querySelectorAll<HTMLButtonElement>('[data-outfit-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.outfitId;
+            if (!id) return;
+            const res = equipTrainerOutfit(id);
+            if (cardActionStatusEl) cardActionStatusEl.textContent = `Equipped ${res.outfit.name}!`;
+            setFooterMsg(`Trainer Portrait synced to ${res.outfit.name}.`);
+            renderCardTab();
+          });
+        });
+      }
+
+      if (starChecklistEl) {
+        starChecklistEl.innerHTML = rank.checklist
+          .map(
+            (item) => `
+              <li class="${item.done ? 'is-done' : ''}">
+                <span>${escapeHtml(item.label)}</span>
+                <span>${item.done ? 'COMPLETE' : 'INCOMPLETE'}</span>
+              </li>
+            `
+          )
+          .join('');
+      }
+
+      drawTrainerCardCanvas();
+    };
+
+    const renderAll = () => {
+      renderHeader();
+      renderPassportTab();
+      renderBadgesTab();
+      renderDexTab();
+      renderCardTab();
+      hydratePdexPixelIcons(modal);
+    };
+
+    const setActiveTab = (tabId: PdexTabId, playSound = false) => {
+      activeTab = tabId;
+      tabButtons.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.pdexTab === tabId);
+      });
+      (Object.keys(panes) as PdexTabId[]).forEach((key) => {
+        const el = panes[key];
+        if (el) el.hidden = key !== tabId;
+      });
+      if (screenScroll) screenScroll.scrollTop = 0;
+      if (playSound) sfx.blip();
+
+      const tabHints: Record<PdexTabId, string> = {
+        passport: 'Complete 5 Town Stamp Stations and claim Explorer supply milestones.',
+        badges: 'Click any earned Gym Badge in the Velvet Case to polish its gleam.',
+        dex: 'Search species, toggle Shiny previews, inspect base stats, or Fly to habitats.',
+        card: 'Flip your Trainer Card to view the 5-Star checklist or export as PNG.',
+      };
+      setFooterMsg(tabHints[tabId]);
+      renderAll();
+      syncDexAnimationTimer();
+    };
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.pdexTab as PdexTabId | undefined;
+        if (id) setActiveTab(id, true);
       });
     });
 
-    nameInput?.addEventListener('input', (e) => {
-      const val = (e.target as HTMLInputElement).value;
-      gameStore.setTrainerName(val);
-      const st = gameStore.getState();
-      drawTrainerCard(cardCanvas, val || 'TRAINER', st.caught.length, st.stamps, st.badges);
+    polishAllBtn?.addEventListener('click', () => {
+      const earned = [...gameStore.getState().badges];
+      if (earned.length === 0) return;
+      earned.forEach((id) => gameStore.polishBadge(id, 25));
+      sfx.catchSuccess();
+      setFooterMsg(`Polished all ${earned.length} earned Gym Badges to a brilliant sheen!`);
+      renderBadgesTab(new Set(earned));
+      renderCardTab();
     });
 
-    saveBtn?.addEventListener('click', () => {
-      sfx.select();
-      const state = gameStore.getState();
-      const isVip = state.stamps.length >= 3;
-      const tierTag = isVip ? 'vip' : 'explorer';
+    dexSearchInput?.addEventListener('input', () => {
+      dexSearchQuery = dexSearchInput.value;
+      renderDexTab();
+    });
+
+    dexTypeFilter?.addEventListener('change', () => {
+      dexTypeQuery = dexTypeFilter.value;
+      renderDexTab();
+    });
+
+    dexStatusPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const status = (pill.dataset.dexStatus || 'all') as DexStatusFilter;
+        dexStatusFilter = status;
+        dexStatusPills.forEach((p) => p.classList.toggle('is-active', p === pill));
+        sfx.blip();
+        renderDexTab();
+      });
+    });
+
+    const handleSaveTrainerName = () => {
+      if (!nameInput) return;
+      const clean = nameInput.value.trim().slice(0, 16) || 'TRAINER';
+      nameInput.value = clean;
+      gameStore.setTrainerName(clean);
+      sfx.confirm();
+      if (cardActionStatusEl) cardActionStatusEl.textContent = `Updated Card Name to ${clean.toUpperCase()}!`;
+      setFooterMsg(`Trainer Card registered under ${clean.toUpperCase()}.`);
+      renderCardTab();
+    };
+
+    saveCardBtn?.addEventListener('click', handleSaveTrainerName);
+    nameInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSaveTrainerName();
+      }
+    });
+
+    flipCardBtn?.addEventListener('click', () => {
+      isCardFlipped = !isCardFlipped;
+      sfx.blip();
+      drawTrainerCardCanvas();
+      if (cardActionStatusEl) {
+        cardActionStatusEl.textContent = isCardFlipped ? 'Viewing Card Back (5-Star Ledger)' : 'Viewing Card Front';
+      }
+    });
+
+    downloadCardBtn?.addEventListener('click', () => {
+      if (!cardCanvas) return;
+      drawTrainerCardCanvas();
       const link = document.createElement('a');
-      link.download = `trainer-card-${tierTag}-${state.trainerName.toLowerCase()}.png`;
+      link.download = `zulfan-town-trainer-card.png`;
       link.href = cardCanvas.toDataURL('image/png');
       link.click();
+      sfx.confirm();
+      if (cardActionStatusEl) cardActionStatusEl.textContent = 'Downloaded Trainer Card PNG!';
     });
 
-    document.addEventListener('town:open-modal', (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail?.target === 'dex' || detail?.target === 'passport') {
-        modal.showModal();
-        if (detail?.target === 'passport') {
-          switchTab('passport');
-        }
-        updateUI();
+    copySummaryBtn?.addEventListener('click', async () => {
+      const state = gameStore.getState();
+      const { caughtMap } = loadCritterDexProgress();
+      const caughtCount = Math.max(state.caught.length, Object.keys(caughtMap).length);
+      const rank = computeTrainerCardRank({
+        stampsCount: state.stamps.length,
+        badgesCount: state.badges.length,
+        caughtCount,
+        hallOfFameCount: state.hallOfFame.length,
+      });
+      const summary = [
+        `ZULFAN TOWN TRAINER CARD · ${(state.trainerName || 'TRAINER').toUpperCase()}`,
+        `Rank: ${rank.tierName} (${rank.stars}/5 Stars - ${rank.badgeLabel})`,
+        `Stamps: ${state.stamps.length}/5 · Gym Badges: ${state.badges.length}/8 · Pokedex: ${caughtCount}/${critters.length || 12}`,
+        `Money: P${state.pokedollars} · Hall of Fame: ${state.hallOfFame.length} · Arena Wins: ${state.arenaWinsTotal}`,
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(summary);
+        sfx.confirm();
+        if (cardActionStatusEl) cardActionStatusEl.textContent = 'Copied Trainer Summary to clipboard!';
+      } catch {
+        if (cardActionStatusEl) cardActionStatusEl.textContent = 'Clipboard unavailable in this browser.';
       }
     });
 
     closeBtn?.addEventListener('click', () => modal.close());
-    modal?.addEventListener('click', (e) => {
+    modal.addEventListener('click', (e) => {
       if (e.target === modal) modal.close();
     });
-  }
 
-  function drawTrainerCard(
-    canvas: HTMLCanvasElement,
-    name: string,
-    caughtCount: number,
-    stamps: string[] = [],
-    badges: string[] = []
-  ) {
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const w = canvas.width;
-    const h = canvas.height;
-    const stampCount = stamps.length;
-    const badgeCount = badges.length;
-    const isLeagueMaster = badgeCount >= 8;
-    const isVip = stampCount >= 3 || badgeCount >= 4;
-    const isMaster = stampCount >= 5 || isLeagueMaster;
-
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, w, h);
-
-    // Background Card Body
-    ctx.fillStyle = isVip ? '#fefce8' : '#f6ecd2';
-    ctx.fillRect(0, 0, w, h);
-
-    // Golden Sheen Pattern for VIP / Champion
-    if (isVip) {
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
-      for (let i = -w; i < w * 2; i += 18) {
-        ctx.fillRect(i, 0, 8, h);
+    modal.addEventListener('close', () => {
+      syncDexAnimationTimer();
+      const skipResume = suppressResumeOnClose;
+      suppressResumeOnClose = false;
+      if (!skipResume && !document.querySelector('[data-critter-battle]:not([hidden])')) {
+        document.dispatchEvent(new CustomEvent('town:resume'));
       }
-    }
-
-    // Top Header Banner
-    const bannerH = 34;
-    if (isMaster) {
-      const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, '#78350f');
-      grad.addColorStop(0.5, '#d97706');
-      grad.addColorStop(1, '#78350f');
-      ctx.fillStyle = grad;
-    } else if (isVip) {
-      const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, '#b45309');
-      grad.addColorStop(0.5, '#f59e0b');
-      grad.addColorStop(1, '#b45309');
-      ctx.fillStyle = grad;
-    } else {
-      ctx.fillStyle = '#e8473f';
-    }
-    ctx.fillRect(0, 0, w, bannerH);
-
-    // Header Text
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 10px monospace';
-    if (isLeagueMaster) {
-      ctx.fillText('🏆 ZULFAN LEAGUE MASTER', 12, 21);
-    } else if (isMaster) {
-      ctx.fillText('👑 GRAND CHAMPION', 14, 21);
-    } else if (isVip) {
-      ctx.fillText('⭐ VIP RECRUITER', 14, 21);
-    } else {
-      ctx.fillText('TRAINER CARD', 14, 21);
-    }
-
-    ctx.font = 'bold 9px monospace';
-    ctx.fillStyle = isVip ? '#fef08a' : '#ffffff';
-    ctx.fillText('ZULFAN REGION', w - 92, 21);
-
-    // Card Borders
-    if (isVip) {
-      // Outer Gold Border
-      ctx.strokeStyle = '#b45309';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(0, 0, w, h);
-
-      // Inner Shiny Border
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(3, 3, w - 6, h - 6);
-
-      // Sparkle Corner Stars
-      ctx.fillStyle = '#f59e0b';
-      ctx.font = 'bold 10px sans-serif';
-      ctx.fillText('✦', 6, 14);
-      ctx.fillText('✦', w - 14, 14);
-      ctx.fillText('✦', 6, h - 6);
-      ctx.fillText('✦', w - 14, h - 6);
-    } else {
-      ctx.strokeStyle = '#1c1726';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(0, 0, w, h);
-    }
-
-    // Photo Box
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(16, 44, 60, 68);
-    ctx.strokeStyle = isVip ? '#b45309' : '#1c1726';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(16, 44, 60, 68);
-
-    // Pixel Avatar
-    ctx.fillStyle = '#1c1726';
-    ctx.fillRect(36, 54, 20, 20); // hair
-    ctx.fillStyle = '#e0b48a';
-    ctx.fillRect(38, 62, 16, 14); // face
-    ctx.fillStyle = isVip ? '#d97706' : '#e8473f';
-    ctx.fillRect(32, 78, 28, 24); // shirt
-
-    // Info Details
-    ctx.fillStyle = '#1c1726';
-    ctx.font = 'bold 10px monospace';
-    ctx.fillText(`NAME: ${(name || 'TRAINER').toUpperCase()}`, 88, 58);
-    ctx.fillText(`IDNo. 290826`, 88, 74);
-    ctx.fillText(`CRITTERS: ${caughtCount} / 12`, 88, 90);
-
-    // Passport & Gym Badges Count on Card
-    ctx.fillStyle = isVip ? '#b45309' : '#6b7280';
-    ctx.font = 'bold 8.5px monospace';
-    ctx.fillText(`STAMPS: ${stampCount}/5 · GYM: ${badgeCount}/8`, 88, 106);
-
-    // Badges Case Strip (8 Tech Gym Badges)
-    ctx.fillStyle = isVip ? '#fef3c7' : '#e5d7bd';
-    ctx.fillRect(16, 126, w - 32, 30);
-    ctx.strokeStyle = isVip ? '#d97706' : '#1c1726';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(16, 126, w - 32, 30);
-
-    const gymOrder = ['cascade', 'vision', 'stratos', 'tactical', 'heuristic', 'sanctuary', 'botanical', 'empathy'];
-    const gymIcons = ['⚡', '👁️', '🗼', '⚔️', '🕹️', '🌐', '🌿', '🤖'];
-
-    gymOrder.forEach((id, i) => {
-      const earned = badges.includes(id);
-      const cx = 31 + i * 31;
-
-      ctx.beginPath();
-      ctx.arc(cx, 141, 10, 0, Math.PI * 2);
-      ctx.fillStyle = earned ? (isVip ? 'rgba(245, 158, 11, 0.28)' : 'rgba(56, 189, 248, 0.22)') : 'rgba(0, 0, 0, 0.06)';
-      ctx.fill();
-      ctx.strokeStyle = earned ? (isVip ? '#d97706' : '#0284c7') : '#cbd5e1';
-      ctx.stroke();
-
-      ctx.fillStyle = earned ? '#1c1726' : '#94a3b8';
-      ctx.font = earned ? '11px sans-serif' : '9px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(earned ? gymIcons[i] : '○', cx, 145);
     });
-    ctx.textAlign = 'start';
+
+    const handleKeydown = (e: KeyboardEvent) => {
+      if (!modal.open) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+        return;
+      }
+      if (e.key === '1') setActiveTab('passport', true);
+      else if (e.key === '2') setActiveTab('badges', true);
+      else if (e.key === '3') setActiveTab('dex', true);
+      else if (e.key === '4') setActiveTab('card', true);
+    };
+    window.addEventListener('keydown', handleKeydown);
+
+    const handleOpenModal = (e: Event) => {
+      const detail = (e as CustomEvent<{ target?: string; tab?: PdexTabId }>).detail;
+      if (!detail || (detail.target !== 'dex' && detail.target !== 'passport')) return;
+      const requestedTab: PdexTabId =
+        detail.tab && panes[detail.tab]
+          ? detail.tab
+          : detail.target === 'passport'
+            ? 'passport'
+            : 'dex';
+      document.dispatchEvent(new CustomEvent('town:pause'));
+      setActiveTab(requestedTab, false);
+      if (!modal.open) {
+        modal.showModal();
+      }
+      syncDexAnimationTimer();
+    };
+
+    window.addEventListener('town:open-modal', handleOpenModal);
+    document.addEventListener('town:open-modal', handleOpenModal);
+
+    const refreshIfOpen = () => {
+      if (modal.open) renderAll();
+    };
+    window.addEventListener('town:stamp-unlocked', refreshIfOpen);
+    window.addEventListener('town:badge-unlocked', refreshIfOpen);
+    window.addEventListener('town:dex-updated', refreshIfOpen);
+
+    // Initial pre-render so DOM is ready immediately
+    renderAll();
   }
 
-  document.addEventListener('DOMContentLoaded', initCritterdex);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCritterdexModal);
+  } else {
+    initCritterdexModal();
+  }
+  document.addEventListener('astro:page-load', initCritterdexModal);
 </script>

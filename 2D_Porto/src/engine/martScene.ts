@@ -835,10 +835,27 @@ interface CashParticle {
   color: string;
 }
 
+export interface MartVisualState {
+  vipPct: number;
+  readyGifts: number;
+  dealSoldOut: boolean;
+  cartCount: number;
+}
+
 let cashParticles: CashParticle[] = [];
 let floatingCashText: { text: string; alpha: number; y: number } | null = null;
 let registerFlashTimer = 0;
 let highlightedMartPropId: string | null = 'services-shelf';
+let martVisual: MartVisualState = { vipPct: 0, readyGifts: 0, dealSoldOut: false, cartCount: 0 };
+let martShelfFx: { propId: string; label: string; color: string; timer: number } | null = null;
+
+export function syncMartVisualState(patch: Partial<MartVisualState>) {
+  martVisual = { ...martVisual, ...patch };
+}
+
+export function triggerMartShelfFx(propId: string, label: string, color = '#38bdf8') {
+  martShelfFx = { propId, label, color, timer: 56 };
+}
 
 export function setHighlightedMartShelf(propId: string | null) {
   highlightedMartPropId = propId;
@@ -1035,10 +1052,35 @@ export function renderMartAnimations(ctx: CanvasRenderingContext2D, frameTick: n
   ctx.fillStyle = 'rgba(192, 132, 252, 0.55)';
   ctx.fillRect(scanX, 4 * TILE_SIZE + 10, 2, 16);
 
-  // ── 6. Right Wall Daily Deal LED Pulse ──
-  if (seqTick % 4 < 2) {
-    ctx.fillStyle = C_EMERALD;
+  // ── 6. Right Wall Daily Deal & VIP Status LED Pulse ──
+  const dealLedColor = martVisual.dealSoldOut
+    ? '#64748b'
+    : martVisual.vipPct >= 20
+      ? C_GOLD_LIT
+      : martVisual.vipPct >= 10
+        ? C_SKY_DOOR
+        : C_EMERALD;
+  if (seqTick % 4 < 2 || martVisual.dealSoldOut) {
+    ctx.fillStyle = dealLedColor;
     ctx.fillRect(11 * TILE_SIZE + 6, 15, 2, 2);
+  }
+
+  // Gift Pack ready beacon above Clerk Kevin & Cart pill on Checkout desk
+  if (martVisual.readyGifts > 0) {
+    const giftBob = Math.round(Math.sin(frameTick * 0.14) * 1.4);
+    drawPixelText(ctx, 'GIFT!', 5.5 * TILE_SIZE, 2 * TILE_SIZE + 8 + giftBob, C_GOLD_LIT, 1, 'center', '#0f172a');
+  }
+  if (martVisual.cartCount > 0) {
+    drawPixelText(
+      ctx,
+      `CART:${martVisual.cartCount}`,
+      7.5 * TILE_SIZE,
+      4 * TILE_SIZE - 5,
+      C_SKY_LIT,
+      1,
+      'center',
+      '#0f172a'
+    );
   }
 
   // ── 6b. Active UI Shelf Spotlight Bracket (Synced with Right Poké Mart Panel) ──
@@ -1130,6 +1172,35 @@ export function renderMartAnimations(ctx: CanvasRenderingContext2D, frameTick: n
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(Math.floor(p.x), Math.floor(p.y), 1, 1);
     ctx.restore();
+  }
+
+  if (martShelfFx && martShelfFx.timer > 0) {
+    martShelfFx.timer -= 1;
+    const fxProp = MART_PROPS.find((p) => p.id === martShelfFx!.propId);
+    if (fxProp) {
+      const progress = 1 - martShelfFx.timer / 56;
+      const fxX = (fxProp.x + fxProp.w / 2) * TILE_SIZE;
+      const fxY = (fxProp.y + fxProp.h / 2) * TILE_SIZE;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - progress);
+      ctx.strokeStyle = martShelfFx.color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(fxX, fxY, 6 + progress * 22, 0, Math.PI * 2);
+      ctx.stroke();
+      drawPixelText(
+        ctx,
+        martShelfFx.label,
+        fxX,
+        fxY - 12 - Math.round(progress * 9),
+        martShelfFx.color,
+        1,
+        'center',
+        '#0f172a'
+      );
+      ctx.restore();
+    }
+    if (martShelfFx.timer <= 0) martShelfFx = null;
   }
 
   ctx.restore();

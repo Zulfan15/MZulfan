@@ -76,7 +76,8 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           id === 'server-rack' ||
           id === 'career-terminal' ||
           id === 'enterprise-hub' ||
-          id === 'holo-architecture';
+          id === 'holo-architecture' ||
+          id === 'zeph-guard';
         if (isLobbyQuickTarget) {
           engine.switchTowerRoom('lobby');
         } else {
@@ -128,6 +129,9 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           break;
         case 'server-rack':
           engine.walkTo(12, 7);
+          break;
+        case 'zeph-guard':
+          engine.walkTo(9, 6);
           break;
         case 'career-terminal':
           engine.walkTo(2, 11);
@@ -301,6 +305,15 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         case 'berry-blender':
           engine.walkTo(11, 14);
           break;
+        case 'aroma-lady':
+          engine.walkTo(9, 12);
+          break;
+        case 'botanist-nora':
+          engine.walkTo(5, 7);
+          break;
+        case 'grower-hana':
+          engine.walkTo(9, 7);
+          break;
         case 'exit':
           engine.walkTo(7, GARDEN_ROWS - 1);
           break;
@@ -335,6 +348,12 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           break;
         case 'sound-booth':
           engine.walkTo(12, 13);
+          break;
+        case 'idol-viola':
+          engine.walkTo(3, 7);
+          break;
+        case 'coord-iris':
+          engine.walkTo(11, 7);
           break;
         case 'exit':
           engine.walkTo(7, CONTEST_ROWS - 1);
@@ -447,6 +466,12 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         case 'claw':
           engine.walkTo(15, 10);
           break;
+        case 'slot-machine':
+          engine.walkTo(2, 11);
+          break;
+        case 'secret-poster':
+          engine.walkTo(3, 2);
+          break;
         case 'plant-l':
           engine.walkTo(2, 12);
           break;
@@ -538,6 +563,9 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           break;
         case 'telemetry':
           engine.walkTo(12, 6);
+          break;
+        case 'dojo-coach':
+          engine.walkTo(11, 7);
           break;
         case 'lebronette':
         case 'snorlax':
@@ -725,8 +753,10 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
             engine.walkTo(destX, destY);
           }
         } else {
+          const destX = cfg.doorX !== undefined ? cfg.doorX : cfg.x + Math.floor(cfg.w / 2);
+          const destY = cfg.doorY !== undefined ? cfg.doorY : cfg.y + cfg.h;
           engine.pendingTarget = null;
-          engine.walkTo(cfg.x + Math.floor(cfg.w / 2), cfg.y + cfg.h);
+          engine.walkTo(destX, destY);
         }
       } else if (cfg.kind === 'npc') {
         engine.pendingTarget = id;

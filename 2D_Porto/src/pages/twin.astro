@@ -3,6 +3,7 @@ import TownLayout from '../layouts/TownLayout.astro';
 import ChatBox from '../components/ChatBox.astro';
 import WhereTo from '../components/WhereTo.astro';
 import {
+  ALL_POKE_TYPES,
   ROAMING_LEGENDARY_SPOTS,
   MOVES_DB,
   type PokeType,
@@ -10,22 +11,7 @@ import {
 import { GYM_BADGES } from '../game/store';
 import { profile } from '../lib/profile';
 
-const POKE_TYPES: PokeType[] = [
-  'Fire',
-  'Water',
-  'Grass',
-  'Electric',
-  'Fighting',
-  'Psychic',
-  'Dragon',
-  'Steel',
-  'Dark',
-  'Ghost',
-  'Rock',
-  'Bug',
-  'Fairy',
-  'Normal',
-];
+const POKE_TYPES: readonly PokeType[] = ALL_POKE_TYPES;
 
 const RARE_ITEM_GUIDES = [
   {
@@ -279,14 +265,19 @@ const MOVE_LIST = Object.values(MOVES_DB);
 
             <div id="twin-match-result" class="pkm-match-banner is-super">
               <div>
-                <strong id="twin-match-title" style="font-size: 0.78rem;">1.65× SUPER EFFECTIVE!</strong>
+                <strong id="twin-match-title" style="font-size: 0.78rem;">2.0× SUPER EFFECTIVE!</strong>
                 <div id="twin-match-sub" style="font-family: var(--font-sans, sans-serif); font-size: 0.72rem; color: #374151; margin-top: 2px;">
-                  Fighting hits Steel for heavy bonus damage.
+                  Fighting hits Steel for 2× Super Effective damage.
                 </div>
               </div>
-              <button type="button" id="twin-btn-ask-match" class="pkm-btn pkm-btn--sm pkm-btn--gold">
-                ASK TWIN →
-              </button>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" id="twin-btn-open-book" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                  📖 BOOK
+                </button>
+                <button type="button" id="twin-btn-ask-match" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                  ASK TWIN →
+                </button>
+              </div>
             </div>
           </div>
 
@@ -517,9 +508,14 @@ const MOVE_LIST = Object.values(MOVES_DB);
       matchBanner.classList.remove('is-super', 'is-resist');
       if (mult > 1.1) {
         matchBanner.classList.add('is-super');
-        matchTitle.textContent = `${mult.toFixed(2)}× SUPER EFFECTIVE!`;
+        matchTitle.textContent = `${mult.toFixed(1)}× SUPER EFFECTIVE!`;
         matchSub.textContent = `${atk} cuts right through ${def} defenses.${moveHint}`;
         if (matchChip) matchChip.textContent = 'ADVANTAGE';
+      } else if (mult === 0) {
+        matchBanner.classList.add('is-resist');
+        matchTitle.textContent = `0× IMMUNE (NO EFFECT)!`;
+        matchSub.textContent = `${def} is completely immune to ${atk} moves — switch moves!${moveHint}`;
+        if (matchChip) matchChip.textContent = 'IMMUNE 0×';
       } else if (mult < 0.9) {
         matchBanner.classList.add('is-resist');
         matchTitle.textContent = `${mult.toFixed(2)}× NOT VERY EFFECTIVE...`;
@@ -531,6 +527,19 @@ const MOVE_LIST = Object.values(MOVES_DB);
         if (matchChip) matchChip.textContent = 'NEUTRAL';
       }
     };
+
+    document.getElementById('twin-btn-open-book')?.addEventListener('click', () => {
+      sfx.select();
+      window.dispatchEvent(
+        new CustomEvent('town:open-battle-book', {
+          detail: {
+            tab: 'chart',
+            atkType: atkSelect?.value || 'Fighting',
+            defType1: defSelect?.value || 'Steel',
+          },
+        })
+      );
+    });
 
     atkSelect?.addEventListener('change', () => {
       sfx.select();

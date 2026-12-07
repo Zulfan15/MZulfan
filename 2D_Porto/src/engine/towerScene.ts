@@ -16,13 +16,24 @@ export const TOWER_ROWS = 16;
 export const TOWER_SPAWN: { x: number; y: number; dir: Dir } = { x: 7, y: 14, dir: 'up' };
 
 export type TowerFloorCode = '1F' | '2F' | '3F' | '4F' | '5F';
-export type TowerEffectKind = 'battle' | 'victory' | 'radio' | 'lucky';
+export type TowerEffectKind = 'battle' | 'victory' | 'radio' | 'lucky' | 'overclock' | 'bp';
+export type TowerRotomFormVisual = 'base' | 'heat' | 'wash' | 'frost' | 'mow';
 
 let highlightedTowerPropId: string | null = null;
-let towerVisualState: { outbreakSpecies: string | null; floorsCleared: number; hasStratosBadge: boolean } = {
+let towerVisualState: {
+  outbreakSpecies: string | null;
+  floorsCleared: number;
+  hasStratosBadge: boolean;
+  rotomForm: TowerRotomFormVisual;
+  overclockBest: number;
+  dailyReady: boolean;
+} = {
   outbreakSpecies: null,
   floorsCleared: 0,
   hasStratosBadge: false,
+  rotomForm: 'base',
+  overclockBest: 0,
+  dailyReady: false,
 };
 let towerEffectTimer = 0;
 let towerEffectMax = 84;
@@ -38,15 +49,22 @@ export function syncTowerVisualState(next: {
   outbreakSpecies?: string | null;
   floorsCleared?: number;
   hasStratosBadge?: boolean;
+  rotomForm?: TowerRotomFormVisual;
+  overclockBest?: number;
+  dailyReady?: boolean;
 }) {
   if (next.outbreakSpecies !== undefined) towerVisualState.outbreakSpecies = next.outbreakSpecies;
   if (typeof next.floorsCleared === 'number') towerVisualState.floorsCleared = next.floorsCleared;
   if (typeof next.hasStratosBadge === 'boolean') towerVisualState.hasStratosBadge = next.hasStratosBadge;
+  if (next.rotomForm !== undefined) towerVisualState.rotomForm = next.rotomForm;
+  if (typeof next.overclockBest === 'number') towerVisualState.overclockBest = next.overclockBest;
+  if (typeof next.dailyReady === 'boolean') towerVisualState.dailyReady = next.dailyReady;
 }
 
 export function triggerTowerEffect(kind: TowerEffectKind, text?: string, color?: string) {
   towerEffectKind = kind;
-  towerEffectMax = kind === 'victory' || kind === 'radio' ? 92 : 76;
+  towerEffectMax =
+    kind === 'victory' || kind === 'radio' || kind === 'overclock' ? 92 : 76;
   towerEffectTimer = towerEffectMax;
   towerEffectText =
     text ||
@@ -56,7 +74,11 @@ export function triggerTowerEffect(kind: TowerEffectKind, text?: string, color?:
         ? 'BROADCAST LIVE!'
         : kind === 'lucky'
           ? 'LUCKY DRAW!'
-          : 'SPIRE BATTLE!');
+          : kind === 'overclock'
+            ? 'OVERCLOCK!'
+            : kind === 'bp'
+              ? 'BP REDEEMED!'
+              : 'SPIRE BATTLE!');
   towerEffectColor =
     color ||
     (kind === 'victory'
@@ -65,7 +87,11 @@ export function triggerTowerEffect(kind: TowerEffectKind, text?: string, color?:
         ? '#38bdf8'
         : kind === 'lucky'
           ? '#34d399'
-          : '#facc15');
+          : kind === 'overclock'
+            ? '#c084fc'
+            : kind === 'bp'
+              ? '#fbbf24'
+              : '#facc15');
 }
 
 // Architectural Palette — Silph-Cobalt, Titanium-Pearl & Sky-Glass HQ
@@ -189,6 +215,19 @@ export const TOWER_PROPS: TowerProp[] = [
     hint: 'Tune Overworld Radio Swarm Channels 📡',
   },
   {
+    id: 'zeph-guard',
+    kind: 'npc',
+    x: 10,
+    y: 6,
+    w: 1,
+    h: 1,
+    target: { type: 'event', name: 'zeph-guard' },
+    label: 'Guard Zeph',
+    style: 'zeph-guard',
+    labelLift: 0.3,
+    hint: 'Talk to Cyber Guard Zeph (Overclock & BP Tech) 🛡️',
+  },
+  {
     id: 'career-terminal',
     kind: 'prop',
     x: 1,
@@ -290,6 +329,7 @@ markTowerSolid(5, 4, 5, 2);   // Curved Pearl & Cobalt Command Desk
 markTowerSolid(6, 3, 3, 1);   // Xurkitree Conductive Stage behind desk
 markTowerSolid(1, 4, 3, 2);   // Rotom Relay Bay (Left Top)
 markTowerSolid(11, 4, 3, 3);  // Radio Swarm Array (Right Top)
+markTowerSolid(10, 6, 1, 1);  // Cyber Guard Zeph station at (10, 6)
 markTowerSolid(1, 9, 3, 2);   // Silph Key Vault (Left Mid)
 markTowerSolid(11, 9, 3, 2);  // Outbreak Radar Console (Right Mid)
 markTowerSolid(1, 12, 3, 2);  // Apex Stratos 3D Holotable (Left Bottom)
@@ -942,11 +982,24 @@ export function renderTowerAnimations(
     ctx.fillStyle = sparkPhase % 2 === 0 ? '#fde047' : '#38bdf8';
   }
 
-  // 2a. Rotom Bay Plasma Pulse at (1..3, 4..5)
+  // 2a. Rotom Bay Plasma Pulse & Tuned Form Core at (1..3, 4..5)
   const rx = 1 * TILE_SIZE;
   const ry = 4 * TILE_SIZE;
+  const rotomFormColors: Record<TowerRotomFormVisual, string> = {
+    base: '#f97316',
+    heat: '#ef4444',
+    wash: '#38bdf8',
+    frost: '#67e8f9',
+    mow: '#22c55e',
+  };
+  const rotomCoreColor = rotomFormColors[towerVisualState.rotomForm] || '#f97316';
+  ctx.fillStyle = rotomCoreColor;
+  ctx.fillRect(rx + 21, ry + 16, 6, 7);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(rx + 22, ry + 18, 1.5, 2);
+  ctx.fillRect(rx + 24.5, ry + 18, 1.5, 2);
   if (Math.floor(tick / 10) % 2 === 0) {
-    ctx.fillStyle = '#7dd3fc';
+    ctx.fillStyle = rotomCoreColor;
     ctx.fillRect(rx + 20, ry + 14, 8, 1);
     ctx.fillRect(rx + 20, ry + 25, 8, 1);
   }
@@ -980,7 +1033,11 @@ export function renderTowerAnimations(
   }
 
   // 2b-bis. Cyber Visor Guardian Zeph (npc_char_26) monitoring Silph Spire Server Racks at (10, 6)
-  drawNpcCharacterOverworld(ctx, 'npc_char_26', 'right', 0, 10 * TILE_SIZE, 6 * TILE_SIZE, 1, false);
+  const zephFrame =
+    towerEffectTimer > 0 && (towerEffectKind === 'radio' || towerEffectKind === 'overclock')
+      ? Math.floor(tick / 10) % 4
+      : 0;
+  drawNpcCharacterOverworld(ctx, 'npc_char_26', 'right', zephFrame, 10 * TILE_SIZE, 6 * TILE_SIZE, 1, false);
 
   // 2c. Silph Vault Security Bars at (1..3, 9..10)
   const kx = 1 * TILE_SIZE;
@@ -1088,13 +1145,27 @@ export function renderTowerAnimations(
     ctx.fillRect(10 * TILE_SIZE - 7, 4, 3, 3);
   }
 
-  // 6. Cloud Stratos Badge Triumph Glint on Apex Holotable when Earned
+  // 6. Cloud Stratos Badge Triumph Glint, Overclock Wave Tag & Daily LIVE! Signal
   if (towerVisualState.hasStratosBadge) {
     const sp = tick * 0.11;
     ctx.fillStyle = '#fde047';
     ctx.fillRect(Math.round(hCx + Math.cos(sp) * 12), Math.round(hCy + Math.sin(sp) * 4), 2, 2);
     ctx.fillStyle = '#38bdf8';
     ctx.fillRect(Math.round(hCx - Math.cos(sp) * 12), Math.round(hCy - Math.sin(sp) * 4), 2, 2);
+  }
+  if ((towerVisualState.overclockBest || 0) > 0) {
+    const ocX = 1 * TILE_SIZE + 24;
+    const ocY = 12 * TILE_SIZE - 6;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.fillRect(ocX - 11, ocY, 22, 8);
+    drawPixelText(ctx, `W${towerVisualState.overclockBest}`, ocX, ocY + 1, '#fde047', 1, 'center', '#0f172a');
+  }
+  if (towerVisualState.dailyReady) {
+    const liveX = 12 * TILE_SIZE + 8;
+    const liveY = 9 * TILE_SIZE - 8 + Math.round(Math.sin(tick * 0.14) * 1.4);
+    ctx.fillStyle = 'rgba(21, 128, 61, 0.94)';
+    ctx.fillRect(liveX - 14, liveY, 28, 8);
+    drawPixelText(ctx, 'LIVE!', liveX, liveY + 1, '#fef08a', 1, 'center', '#052e16');
   }
 
   // 7. Interactive Spire FX
@@ -1116,6 +1187,28 @@ export function renderTowerAnimations(
       ctx.arc(sealCx, sealCy, 8 + progress * 26, 0, Math.PI * 2);
       ctx.stroke();
       drawPixelText(ctx, towerEffectText, sealCx, sealCy - 18, towerEffectColor, 1, 'center', '#0f172a');
+    } else if (towerEffectKind === 'overclock') {
+      ctx.strokeStyle = `rgba(192, 132, 252, ${alpha.toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(sealCx, sealCy, 8 + progress * 34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(250, 204, 21, ${(alpha * 0.85).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(sealCx, sealCy, 4 + progress * 22, 0, Math.PI * 2);
+      ctx.stroke();
+      drawPixelText(ctx, towerEffectText, sealCx, sealCy - 22, '#e9d5ff', 1, 'center', '#3b0764');
+    } else if (towerEffectKind === 'bp') {
+      const vx = Math.round(2.5 * TILE_SIZE);
+      const vy = Math.round(9.5 * TILE_SIZE);
+      for (let i = 0; i < 6; i++) {
+        const ang = progress * 8 + (i * Math.PI) / 3;
+        const r = 6 + progress * 20;
+        ctx.fillStyle = i % 2 === 0 ? '#fbbf24' : '#fef08a';
+        ctx.fillRect(Math.round(vx + Math.cos(ang) * r), Math.round(vy - progress * 10 + Math.sin(ang) * 9), 2, 2);
+      }
+      drawPixelText(ctx, towerEffectText, vx, vy - 18, '#fef08a', 1, 'center', '#78350f');
     } else if (towerEffectKind === 'victory') {
       ctx.strokeStyle = `rgba(250, 204, 21, ${alpha})`;
       ctx.lineWidth = 2.2;

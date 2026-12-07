@@ -120,6 +120,10 @@ const TYPE_VFX_PALETTE: Record<string, { primary: string; bright: string; deep: 
   Dark: { primary: '#64748b', bright: '#c084fc', deep: '#0f172a' },
   Ghost: { primary: '#a855f7', bright: '#f3e8ff', deep: '#3b0764' },
   Rock: { primary: '#d97706', bright: '#fde68a', deep: '#78350f' },
+  Ice: { primary: '#58c8e0', bright: '#e0f2fe', deep: '#0e7490' },
+  Ground: { primary: '#c8a048', bright: '#fef3c7', deep: '#78350f' },
+  Flying: { primary: '#7898e8', bright: '#eff6ff', deep: '#1e40af' },
+  Poison: { primary: '#984098', bright: '#f5d0fe', deep: '#581c87' },
 };
 
 // Arceus's 16 Elemental Multitype Plates orbiting the Alpha Creation Wheel

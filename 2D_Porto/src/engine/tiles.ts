@@ -147,17 +147,21 @@ export interface RenderViewBounds {
   maxY: number;
 }
 
-// Render warm glowing radial light cones from street lamps
+// Render restrained additive glowing light pools from campfires / street lamps
 export function renderLighting(
   ctx: CanvasRenderingContext2D,
   lamps: Lamp[],
-  viewBounds?: RenderViewBounds
+  viewBounds?: RenderViewBounds,
+  intensityScale = 1
 ) {
   ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const clampScale = Math.max(0.1, Math.min(1.5, intensityScale));
+
   for (const l of lamps) {
     const lx = l.x * TILE_SIZE + 8;
     const ly = l.y * TILE_SIZE + 6;
-    const radius = l.radius || 48;
+    const radius = Math.min(42, Math.max(12, l.radius || 38));
 
     if (
       viewBounds &&
@@ -169,32 +173,39 @@ export function renderLighting(
       continue;
     }
 
-    const grad = ctx.createRadialGradient(lx, ly, 3, lx, ly, radius);
+    const grad = ctx.createRadialGradient(lx, ly, 2, lx, ly, radius);
+    const p0 = (0.28 * clampScale).toFixed(2);
+    const p1 = (0.14 * clampScale).toFixed(2);
+    const p2 = (0.05 * clampScale).toFixed(2);
+
     if (l.color === 'cyan') {
-      grad.addColorStop(0, 'rgba(56, 189, 248, 0.7)');
-      grad.addColorStop(0.35, 'rgba(14, 165, 233, 0.4)');
-      grad.addColorStop(0.7, 'rgba(2, 132, 199, 0.15)');
-      grad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+      grad.addColorStop(0, `rgba(125, 211, 252, ${p0})`);
+      grad.addColorStop(0.4, `rgba(56, 189, 248, ${p1})`);
+      grad.addColorStop(0.75, `rgba(14, 165, 233, ${p2})`);
+      grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
     } else if (l.color === 'amber' || l.color === 'orange') {
-      grad.addColorStop(0, 'rgba(251, 146, 60, 0.75)');
-      grad.addColorStop(0.35, 'rgba(249, 115, 22, 0.42)');
-      grad.addColorStop(0.7, 'rgba(234, 88, 12, 0.16)');
+      const amberP0 = (0.32 * clampScale).toFixed(2);
+      grad.addColorStop(0, `rgba(255, 196, 110, ${amberP0})`);
+      grad.addColorStop(0.4, `rgba(251, 146, 60, ${p1})`);
+      grad.addColorStop(0.75, `rgba(234, 88, 12, ${p2})`);
       grad.addColorStop(1, 'rgba(234, 88, 12, 0)');
     } else if (l.color === 'magenta' || l.color === 'purple') {
-      grad.addColorStop(0, 'rgba(236, 72, 153, 0.7)');
-      grad.addColorStop(0.35, 'rgba(217, 70, 239, 0.38)');
-      grad.addColorStop(0.7, 'rgba(192, 38, 211, 0.14)');
-      grad.addColorStop(1, 'rgba(192, 38, 211, 0)');
+      const magP0 = (0.26 * clampScale).toFixed(2);
+      grad.addColorStop(0, `rgba(216, 180, 254, ${magP0})`);
+      grad.addColorStop(0.4, `rgba(192, 132, 252, ${p1})`);
+      grad.addColorStop(0.75, `rgba(168, 85, 247, ${p2})`);
+      grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
     } else if (l.color === 'gold') {
-      grad.addColorStop(0, 'rgba(250, 204, 21, 0.7)');
-      grad.addColorStop(0.35, 'rgba(234, 179, 8, 0.38)');
-      grad.addColorStop(0.7, 'rgba(202, 138, 4, 0.14)');
+      const goldP0 = (0.3 * clampScale).toFixed(2);
+      grad.addColorStop(0, `rgba(254, 224, 120, ${goldP0})`);
+      grad.addColorStop(0.4, `rgba(250, 204, 21, ${p1})`);
+      grad.addColorStop(0.75, `rgba(202, 138, 4, ${p2})`);
       grad.addColorStop(1, 'rgba(202, 138, 4, 0)');
     } else {
-      grad.addColorStop(0, 'rgba(255, 238, 140, 0.55)');
-      grad.addColorStop(0.35, 'rgba(255, 230, 110, 0.32)');
-      grad.addColorStop(0.7, 'rgba(255, 220, 90, 0.12)');
-      grad.addColorStop(1, 'rgba(255, 220, 90, 0)');
+      grad.addColorStop(0, `rgba(255, 232, 152, ${p0})`);
+      grad.addColorStop(0.4, `rgba(253, 224, 110, ${p1})`);
+      grad.addColorStop(0.75, `rgba(234, 179, 8, ${p2})`);
+      grad.addColorStop(1, 'rgba(234, 179, 8, 0)');
     }
 
     ctx.fillStyle = grad;

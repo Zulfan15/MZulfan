@@ -3585,6 +3585,22 @@ class TownConfigManager {
                 existing.x = 31;
                 existing.y = 46;
                 purgedLegacyFound = true;
+              } else if (b.id === 'tree_cy_nw' && b.x === 38 && b.y === 13) {
+                existing.x = 37;
+                existing.y = 12;
+                purgedLegacyFound = true;
+              } else if (b.id === 'tree_cy_sw' && b.x === 38 && b.y === 16) {
+                existing.x = 37;
+                existing.y = 15;
+                purgedLegacyFound = true;
+              } else if (b.id === 'tree_cy_ne' && b.x === 46 && b.y === 13) {
+                existing.x = 46;
+                existing.y = 12;
+                purgedLegacyFound = true;
+              } else if (b.id === 'tree_cy_se' && b.x === 46 && b.y === 16) {
+                existing.x = 46;
+                existing.y = 15;
+                purgedLegacyFound = true;
               } else {
                 existing.x = b.x;
                 existing.y = b.y;

@@ -1,21 +1,14 @@
 import type { Dir } from '../engine/types';
 import type { BgmTheme } from './sfx';
+import {
+  ALL_POKE_TYPES,
+  getDualTypeMultiplier,
+  resolveSpeciesTyping,
+  type PokeType,
+} from './pokemonTypeChart';
 
-export type PokeType =
-  | 'Normal'
-  | 'Fire'
-  | 'Water'
-  | 'Grass'
-  | 'Electric'
-  | 'Psychic'
-  | 'Fairy'
-  | 'Dragon'
-  | 'Fighting'
-  | 'Steel'
-  | 'Bug'
-  | 'Dark'
-  | 'Ghost'
-  | 'Rock';
+export type { PokeType };
+export { ALL_POKE_TYPES, getDualTypeMultiplier, resolveSpeciesTyping };
 
 export interface PokemonMove {
   id: string;
@@ -198,7 +191,7 @@ export const MOVES_DB: Record<string, PokemonMove> = {
   ice_beam: {
     id: 'ice_beam',
     name: 'Ice Beam',
-    type: 'Water',
+    type: 'Ice',
     power: 44,
     accuracy: 100,
     category: 'special',
@@ -207,7 +200,7 @@ export const MOVES_DB: Record<string, PokemonMove> = {
   earthquake: {
     id: 'earthquake',
     name: 'Earthquake',
-    type: 'Rock',
+    type: 'Ground',
     power: 48,
     accuracy: 100,
     category: 'physical',
@@ -325,7 +318,7 @@ export const MOVES_DB: Record<string, PokemonMove> = {
   dragon_ascent: {
     id: 'dragon_ascent',
     name: 'Dragon Ascent',
-    type: 'Dragon',
+    type: 'Flying',
     power: 60,
     accuracy: 100,
     category: 'physical',
@@ -334,7 +327,7 @@ export const MOVES_DB: Record<string, PokemonMove> = {
   precipice_blades: {
     id: 'precipice_blades',
     name: 'Precipice Blades',
-    type: 'Rock',
+    type: 'Ground',
     power: 60,
     accuracy: 95,
     category: 'physical',
@@ -352,7 +345,7 @@ export const MOVES_DB: Record<string, PokemonMove> = {
   aeroblast: {
     id: 'aeroblast',
     name: 'Aeroblast',
-    type: 'Psychic',
+    type: 'Flying',
     power: 58,
     accuracy: 96,
     category: 'special',
@@ -398,7 +391,7 @@ export const MOVES_DB: Record<string, PokemonMove> = {
   glaciate: {
     id: 'glaciate',
     name: 'Glaciate',
-    type: 'Dragon',
+    type: 'Ice',
     power: 56,
     accuracy: 96,
     category: 'special',
@@ -452,7 +445,7 @@ export const MOVES_DB: Record<string, PokemonMove> = {
   headlong_rush: {
     id: 'headlong_rush',
     name: 'Headlong Rush',
-    type: 'Fighting',
+    type: 'Ground',
     power: 56,
     accuracy: 100,
     category: 'physical',
@@ -512,6 +505,42 @@ export const MOVES_DB: Record<string, PokemonMove> = {
     category: 'special',
     desc: 'Gyarados blasts a raging high-pressure column of sea water at the target.',
   },
+  sludge_bomb: {
+    id: 'sludge_bomb',
+    name: 'Sludge Bomb',
+    type: 'Poison',
+    power: 44,
+    accuracy: 100,
+    category: 'special',
+    desc: 'Hurls corrosive toxic sludge that crushes Grass and Fairy defenses (0× vs Steel).',
+  },
+  air_slash: {
+    id: 'air_slash',
+    name: 'Air Slash',
+    type: 'Flying',
+    power: 40,
+    accuracy: 96,
+    category: 'special',
+    desc: 'Slices with a vacuum blade of sky wind; immune to Ground counters.',
+  },
+  earth_power: {
+    id: 'earth_power',
+    name: 'Earth Power',
+    type: 'Ground',
+    power: 44,
+    accuracy: 100,
+    category: 'special',
+    desc: 'Erupts subterranean tectonic energy beneath grounded foes (0× vs Flying).',
+  },
+  blizzard: {
+    id: 'blizzard',
+    name: 'Blizzard',
+    type: 'Ice',
+    power: 54,
+    accuracy: 90,
+    category: 'special',
+    desc: 'A howling sub-zero tempest that shatters Dragon, Grass, Ground, and Flying.',
+  },
 };
 
 export interface OverworldPokemonEncounterSpec {
@@ -519,6 +548,7 @@ export interface OverworldPokemonEncounterSpec {
   name: string;
   title: string;
   type: PokeType;
+  secondaryType?: PokeType;
   rarity: 'rare' | 'legendary';
   minLevel: number;
   maxLevel: number;
@@ -552,7 +582,8 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'dialga',
     name: 'Dialga',
     title: 'Temporal Pokémon',
-    type: 'Dragon',
+    type: 'Steel',
+    secondaryType: 'Dragon',
     rarity: 'legendary',
     minLevel: 8,
     maxLevel: 28,
@@ -568,6 +599,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Palkia',
     title: 'Spatial Pokémon',
     type: 'Water',
+    secondaryType: 'Dragon',
     rarity: 'legendary',
     minLevel: 8,
     maxLevel: 28,
@@ -583,6 +615,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Giratina',
     title: 'Renegade Pokémon',
     type: 'Ghost',
+    secondaryType: 'Dragon',
     rarity: 'legendary',
     minLevel: 8,
     maxLevel: 28,
@@ -597,7 +630,8 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'reshiram',
     name: 'Reshiram',
     title: 'Vast White Pokémon',
-    type: 'Fire',
+    type: 'Dragon',
+    secondaryType: 'Fire',
     rarity: 'legendary',
     minLevel: 8,
     maxLevel: 28,
@@ -612,7 +646,8 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'zekrom',
     name: 'Zekrom',
     title: 'Deep Black Pokémon',
-    type: 'Electric',
+    type: 'Dragon',
+    secondaryType: 'Electric',
     rarity: 'legendary',
     minLevel: 8,
     maxLevel: 28,
@@ -628,6 +663,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Rayquaza',
     title: 'Sky High Pokémon',
     type: 'Dragon',
+    secondaryType: 'Flying',
     rarity: 'legendary',
     minLevel: 9,
     maxLevel: 30,
@@ -642,7 +678,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'groudon',
     name: 'Groudon',
     title: 'Continent Pokémon',
-    type: 'Rock',
+    type: 'Ground',
     rarity: 'legendary',
     minLevel: 9,
     maxLevel: 29,
@@ -673,6 +709,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Lugia',
     title: 'Diving Pokémon',
     type: 'Psychic',
+    secondaryType: 'Flying',
     rarity: 'legendary',
     minLevel: 9,
     maxLevel: 29,
@@ -717,7 +754,8 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'necrozma',
     name: 'Necrozma',
     title: 'Prism Pokémon',
-    type: 'Steel',
+    type: 'Psychic',
+    secondaryType: 'Steel',
     rarity: 'legendary',
     minLevel: 9,
     maxLevel: 30,
@@ -732,7 +770,8 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'lunala',
     name: 'Lunala',
     title: 'Moone Pokémon',
-    type: 'Ghost',
+    type: 'Psychic',
+    secondaryType: 'Ghost',
     rarity: 'legendary',
     minLevel: 9,
     maxLevel: 29,
@@ -747,7 +786,8 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'solgaleo',
     name: 'Solgaleo',
     title: 'Sunne Pokémon',
-    type: 'Steel',
+    type: 'Psychic',
+    secondaryType: 'Steel',
     rarity: 'legendary',
     minLevel: 9,
     maxLevel: 29,
@@ -763,6 +803,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Latios',
     title: 'Eon Pokémon',
     type: 'Dragon',
+    secondaryType: 'Psychic',
     rarity: 'legendary',
     minLevel: 8,
     maxLevel: 26,
@@ -777,7 +818,8 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'latias',
     name: 'Latias',
     title: 'Eon Pokémon',
-    type: 'Psychic',
+    type: 'Dragon',
+    secondaryType: 'Psychic',
     rarity: 'legendary',
     minLevel: 8,
     maxLevel: 26,
@@ -793,6 +835,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Kyurem',
     title: 'Boundary Pokémon',
     type: 'Dragon',
+    secondaryType: 'Ice',
     rarity: 'legendary',
     minLevel: 9,
     maxLevel: 29,
@@ -807,14 +850,15 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'eternatus',
     name: 'Eternatus',
     title: 'Gigantic Pokémon',
-    type: 'Dragon',
+    type: 'Poison',
+    secondaryType: 'Dragon',
     rarity: 'legendary',
     minLevel: 10,
     maxLevel: 30,
     level: 28,
     icon: '☄️',
     color: '#ec4899',
-    moves: ['dynamax_cannon', 'dragon_pulse', 'flamethrower', 'shadow_ball'],
+    moves: ['dynamax_cannon', 'sludge_bomb', 'dragon_pulse', 'flamethrower'],
     zoneName: 'Cosmic Core Border',
     blurb: 'An extraterrestrial dragon pulsing with infinite Dynamax core energy.',
   },
@@ -823,6 +867,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Koraidon',
     title: 'Paradox Pokémon',
     type: 'Fighting',
+    secondaryType: 'Dragon',
     rarity: 'legendary',
     minLevel: 9,
     maxLevel: 29,
@@ -852,7 +897,8 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'urshifu',
     name: 'Urshifu',
     title: 'Wushu Pokémon',
-    type: 'Water',
+    type: 'Fighting',
+    secondaryType: 'Water',
     rarity: 'legendary',
     minLevel: 8,
     maxLevel: 27,
@@ -868,6 +914,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Garchomp',
     title: 'Mach Pokémon',
     type: 'Dragon',
+    secondaryType: 'Ground',
     rarity: 'rare',
     minLevel: 7,
     maxLevel: 25,
@@ -883,6 +930,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Tyranitar',
     title: 'Armor Pokémon',
     type: 'Rock',
+    secondaryType: 'Dark',
     rarity: 'rare',
     minLevel: 7,
     maxLevel: 25,
@@ -913,6 +961,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Empoleon',
     title: 'Emperor Pokémon',
     type: 'Water',
+    secondaryType: 'Steel',
     rarity: 'rare',
     minLevel: 6,
     maxLevel: 24,
@@ -928,6 +977,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Gyarados',
     title: 'Atrocious Pokémon',
     type: 'Water',
+    secondaryType: 'Flying',
     rarity: 'rare',
     minLevel: 7,
     maxLevel: 25,
@@ -958,6 +1008,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Archaludon',
     title: 'Alloy Pokémon',
     type: 'Steel',
+    secondaryType: 'Dragon',
     rarity: 'rare',
     minLevel: 8,
     maxLevel: 26,
@@ -973,13 +1024,14 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Salamence',
     title: 'Dragon Pokémon',
     type: 'Dragon',
+    secondaryType: 'Flying',
     rarity: 'rare',
     minLevel: 7,
     maxLevel: 25,
     level: 22,
     icon: '🐉',
     color: '#dc2626',
-    moves: ['draco_meteor', 'dragon_pulse', 'flamethrower', 'crunch'],
+    moves: ['draco_meteor', 'air_slash', 'flamethrower', 'crunch'],
     zoneName: 'Crimson Wing Cliff',
     blurb: 'A fierce crimson-winged dragon streaking over the eastern cliffs.',
   },
@@ -987,7 +1039,8 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     speciesId: 'greattusk',
     name: 'Great Tusk',
     title: 'Paradox Pokémon',
-    type: 'Fighting',
+    type: 'Ground',
+    secondaryType: 'Fighting',
     rarity: 'rare',
     minLevel: 8,
     maxLevel: 26,
@@ -1003,6 +1056,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Gouging Fire',
     title: 'Paradox Pokémon',
     type: 'Fire',
+    secondaryType: 'Dragon',
     rarity: 'rare',
     minLevel: 8,
     maxLevel: 26,
@@ -1018,6 +1072,7 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Lucario',
     title: 'Aura Pokémon',
     type: 'Fighting',
+    secondaryType: 'Steel',
     rarity: 'rare',
     minLevel: 6,
     maxLevel: 24,
@@ -1033,13 +1088,14 @@ export const OVERWORLD_POKEMON_ENCOUNTERS: Record<string, OverworldPokemonEncoun
     name: 'Charizard',
     title: 'Flame Pokémon',
     type: 'Fire',
+    secondaryType: 'Flying',
     rarity: 'rare',
     minLevel: 6,
     maxLevel: 24,
     level: 18,
     icon: '🔥',
     color: '#f97316',
-    moves: ['flamethrower', 'dragon_pulse', 'dragon_breath', 'quick_attack'],
+    moves: ['flamethrower', 'air_slash', 'dragon_breath', 'quick_attack'],
     zoneName: 'Town Central Plaza',
     blurb: 'A fiery winged dragon blazing proudly across the central plaza.',
   },
@@ -1096,40 +1152,17 @@ export const RECRUITABLE_LEGENDARIES: Record<
   zekrom: OVERWORLD_POKEMON_ENCOUNTERS.zekrom,
 };
 
-const SUPER_EFFECTIVE: Partial<Record<PokeType, PokeType[]>> = {
-  Fire: ['Grass', 'Bug', 'Steel'],
-  Water: ['Fire', 'Rock'],
-  Grass: ['Water', 'Rock'],
-  Electric: ['Water'],
-  Fighting: ['Normal', 'Rock', 'Steel', 'Dark'],
-  Psychic: ['Fighting'],
-  Fairy: ['Dragon', 'Fighting', 'Dark'],
-  Dragon: ['Dragon'],
-  Steel: ['Fairy', 'Rock'],
-  Bug: ['Grass', 'Psychic', 'Dark'],
-  Dark: ['Psychic', 'Ghost'],
-  Ghost: ['Psychic', 'Ghost'],
-  Rock: ['Fire', 'Bug'],
-};
-
-const NOT_EFFECTIVE: Partial<Record<PokeType, PokeType[]>> = {
-  Fire: ['Fire', 'Water', 'Rock', 'Dragon'],
-  Water: ['Water', 'Grass', 'Dragon'],
-  Grass: ['Fire', 'Grass', 'Bug', 'Dragon', 'Steel'],
-  Electric: ['Electric', 'Grass', 'Dragon'],
-  Fighting: ['Psychic', 'Bug', 'Fairy'],
-  Psychic: ['Psychic', 'Steel'],
-  Fairy: ['Fire', 'Steel'],
-  Steel: ['Fire', 'Water', 'Electric', 'Steel'],
-  Normal: ['Rock', 'Steel'],
-};
-
-export function getTypeMultiplier(moveType: string, defType: string): number {
-  const atk = moveType as PokeType;
-  const def = defType as PokeType;
-  if (SUPER_EFFECTIVE[atk]?.includes(def)) return 1.65;
-  if (NOT_EFFECTIVE[atk]?.includes(def)) return 0.65;
-  return 1.0;
+/**
+ * Canonical 18-Type Pokémon effectiveness lookup (supports single or dual types:
+ * `getTypeMultiplier('Water', 'Fire')`, `getTypeMultiplier('Ice', 'Dragon', 'Ground')`,
+ * or `getTypeMultiplier('Rock', 'Fire / Flying')`).
+ */
+export function getTypeMultiplier(
+  moveType: string,
+  defType: string,
+  defType2?: string | null
+): number {
+  return getDualTypeMultiplier(moveType, defType, defType2);
 }
 
 export function getMovesForType(type: string): string[] {
@@ -1137,24 +1170,35 @@ export function getMovesForType(type: string): string[] {
     case 'Fire':
       return ['flamethrower', 'quick_attack', 'rock_slide', 'tackle'];
     case 'Water':
-      return ['surf', 'quick_attack', 'dragon_breath', 'tackle'];
+      return ['surf', 'ice_beam', 'quick_attack', 'tackle'];
     case 'Grass':
-      return ['leaf_blade', 'magical_leaf', 'calm_mind', 'tackle'];
+      return ['leaf_blade', 'magical_leaf', 'giga_drain', 'tackle'];
     case 'Electric':
-      return ['thunderbolt', 'quick_attack', 'metal_claw', 'tackle'];
+      return ['thunderbolt', 'quick_attack', 'iron_head', 'tackle'];
+    case 'Ice':
+      return ['ice_beam', 'blizzard', 'quick_attack', 'surf'];
+    case 'Ground':
+      return ['earthquake', 'earth_power', 'rock_slide', 'tackle'];
+    case 'Flying':
+      return ['air_slash', 'quick_attack', 'dragon_breath', 'tackle'];
+    case 'Poison':
+      return ['sludge_bomb', 'shadow_ball', 'quick_attack', 'tackle'];
     case 'Psychic':
-      return ['luster_purge', 'mist_ball', 'calm_mind', 'quick_attack'];
+      return ['psychic', 'luster_purge', 'calm_mind', 'quick_attack'];
     case 'Dragon':
-      return ['dragon_breath', 'luster_purge', 'flamethrower', 'quick_attack'];
+      return ['dragon_pulse', 'dragon_breath', 'flamethrower', 'quick_attack'];
+    case 'Fighting':
+      return ['aura_sphere', 'force_palm', 'rock_slide', 'quick_attack'];
     case 'Steel':
-      return ['metal_claw', 'aura_sphere', 'rock_slide', 'quick_attack'];
+      return ['iron_head', 'metal_claw', 'aura_sphere', 'quick_attack'];
     case 'Bug':
       return ['x_scissor', 'magical_leaf', 'quick_attack', 'tackle'];
     case 'Ghost':
+      return ['shadow_ball', 'psychic', 'calm_mind', 'quick_attack'];
     case 'Dark':
-      return ['shadow_ball', 'quick_attack', 'calm_mind', 'tackle'];
+      return ['crunch', 'shadow_ball', 'quick_attack', 'tackle'];
     case 'Rock':
-      return ['rock_slide', 'metal_claw', 'tackle', 'quick_attack'];
+      return ['rock_slide', 'earthquake', 'metal_claw', 'tackle'];
     case 'Fairy':
       return ['moonblast', 'magical_leaf', 'calm_mind', 'quick_attack'];
     default:
@@ -1167,6 +1211,7 @@ export interface StarterSpec {
   name: string;
   icon: string;
   type: PokeType;
+  secondaryType?: PokeType;
   subType: string;
   color: string;
   accentBg: string;
@@ -1182,6 +1227,7 @@ export const STARTER_CHOICES: StarterSpec[] = [
     name: 'Lucario',
     icon: '🐺',
     type: 'Fighting',
+    secondaryType: 'Steel',
     subType: 'Fighting / Steel',
     color: '#2563eb',
     accentBg: 'from-blue-600 to-indigo-800',
@@ -1195,12 +1241,13 @@ export const STARTER_CHOICES: StarterSpec[] = [
     name: 'Charizard',
     icon: '🔥',
     type: 'Fire',
+    secondaryType: 'Flying',
     subType: 'Fire / Flying',
     color: '#ea580c',
     accentBg: 'from-orange-500 to-red-700',
     pillar: 'Flame Titan · Striker',
     tagline: 'Fierce flame dragon wielding scorching Flamethrower and soaring above the town via Poké Ride.',
-    moves: ['flamethrower', 'dragon_breath', 'rock_slide', 'quick_attack'],
+    moves: ['flamethrower', 'air_slash', 'dragon_breath', 'quick_attack'],
     spriteUrl: '/assets/pokemon/charizard/Walk-Anim.png',
   },
   {
@@ -1212,8 +1259,8 @@ export const STARTER_CHOICES: StarterSpec[] = [
     color: '#0284c7',
     accentBg: 'from-sky-500 to-blue-800',
     pillar: 'Tidal Blade · Vanguard',
-    tagline: 'Disciplined seamitar samurai mastering Surf, Calm Mind, and swift coastal strikes.',
-    moves: ['surf', 'dragon_breath', 'calm_mind', 'quick_attack'],
+    tagline: 'Disciplined seamitar samurai mastering Surf, Ice Beam, Calm Mind, and swift coastal strikes.',
+    moves: ['surf', 'ice_beam', 'calm_mind', 'quick_attack'],
     spriteUrl: '/assets/pokemon/samurott/Walk-Anim.png',
   },
 ];
@@ -1366,6 +1413,15 @@ export interface RouteTrainer {
   defeatLine: string;
   rewardMoney: number;
   rewardXp: number;
+  arenaTheme?: 'meadow' | 'colosseum' | 'water' | 'volcanic' | 'cosmic';
+  rewardBond?: number;
+  bonusHeartScale?: boolean;
+  defeatHealLine?: string;
+  skipDefeatedMark?: boolean;
+  allowRetreat?: boolean;
+  retreatLine?: string;
+  rotomBonusTypes?: PokeType[];
+  vaultRewardTag?: string;
   team: Array<{
     name: string;
     type: PokeType;
@@ -1373,6 +1429,7 @@ export interface RouteTrainer {
     hp: number;
     critterId?: string;
     color: string;
+    moves?: string[];
   }>;
 }
 
@@ -1805,6 +1862,7 @@ export interface FossilSpec {
   pokemonName: string;
   pokemonIcon: string;
   type: PokeType;
+  secondaryType?: PokeType;
   level: number;
   color: string;
   moves: string[];
@@ -1819,7 +1877,8 @@ export const FOSSIL_REVIVE_SPECS: FossilSpec[] = [
     speciesId: 'omanyte',
     pokemonName: 'Omanyte',
     pokemonIcon: '🐚',
-    type: 'Water',
+    type: 'Rock',
+    secondaryType: 'Water',
     level: 15,
     color: '#0284c7',
     moves: ['surf', 'rock_slide', 'ice_beam', 'tackle'],
@@ -1833,6 +1892,7 @@ export const FOSSIL_REVIVE_SPECS: FossilSpec[] = [
     pokemonName: 'Kabuto',
     pokemonIcon: '🦀',
     type: 'Rock',
+    secondaryType: 'Water',
     level: 15,
     color: '#b45309',
     moves: ['rock_slide', 'surf', 'x_scissor', 'quick_attack'],
@@ -1845,10 +1905,11 @@ export const FOSSIL_REVIVE_SPECS: FossilSpec[] = [
     speciesId: 'aerodactyl',
     pokemonName: 'Aerodactyl',
     pokemonIcon: '🦅',
-    type: 'Dragon',
+    type: 'Rock',
+    secondaryType: 'Flying',
     level: 18,
     color: '#6366f1',
-    moves: ['rock_slide', 'dragon_pulse', 'crunch', 'hyper_beam'],
+    moves: ['rock_slide', 'air_slash', 'earthquake', 'hyper_beam'],
     lore: 'Ferocious prehistoric ruler of the skies resurrected from golden amber!',
   },
 ];
@@ -1859,6 +1920,7 @@ export interface EvolutionRule {
   evolvedSpeciesId?: string;
   evolvedName: string;
   evolvedType: PokeType;
+  evolvedSecondaryType?: PokeType;
   evolvedIcon: string;
   evolvedColor?: string;
   isIntermediate?: boolean;
@@ -1876,6 +1938,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     speciesId: 'lucario',
     evolvedName: 'Mega Lucario',
     evolvedType: 'Fighting',
+    evolvedSecondaryType: 'Steel',
     evolvedIcon: '🐺',
     evolvedColor: '#2563eb',
     reqStone: 'dawn_stone',
@@ -1887,33 +1950,36 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
   {
     speciesId: 'charizard',
     evolvedName: 'Mega Charizard X',
-    evolvedType: 'Dragon',
+    evolvedType: 'Fire',
+    evolvedSecondaryType: 'Dragon',
     evolvedIcon: '🐉',
     evolvedColor: '#0284c7',
     reqStone: 'fire_stone',
     reqLevel: 14,
     bonusHp: 30,
     newMoveId: 'dragon_pulse',
-    desc: 'Awakens blue dragon flames via Fire Stone or Lv. 14.',
+    desc: 'Awakens blue dragon flames (Fire/Dragon) via Fire Stone or Lv. 14.',
   },
   {
     speciesId: 'samurott',
     evolvedName: 'Hisuian Samurott',
     evolvedType: 'Water',
+    evolvedSecondaryType: 'Dark',
     evolvedIcon: '🌊',
     evolvedColor: '#1d4ed8',
     reqStone: 'water_stone',
     reqLevel: 14,
     bonusHp: 28,
     newMoveId: 'crunch',
-    desc: 'Unleashes the dark tidal samurai form via Water Stone or Lv. 14.',
+    desc: 'Unleashes the dark tidal samurai form (Water/Dark) via Water Stone or Lv. 14.',
   },
   // Prehistoric Fossil Evolutions
   {
     speciesId: 'omanyte',
     evolvedSpeciesId: 'omastar',
     evolvedName: 'Omastar',
-    evolvedType: 'Water',
+    evolvedType: 'Rock',
+    evolvedSecondaryType: 'Water',
     evolvedIcon: '🦑',
     evolvedColor: '#0284c7',
     reqStone: 'water_stone',
@@ -1927,6 +1993,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     evolvedSpeciesId: 'kabutops',
     evolvedName: 'Kabutops',
     evolvedType: 'Rock',
+    evolvedSecondaryType: 'Water',
     evolvedIcon: '⚔️',
     evolvedColor: '#b45309',
     reqStone: 'dawn_stone',
@@ -1938,7 +2005,8 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
   {
     speciesId: 'aerodactyl',
     evolvedName: 'Mega Aerodactyl',
-    evolvedType: 'Dragon',
+    evolvedType: 'Rock',
+    evolvedSecondaryType: 'Flying',
     evolvedIcon: '🦅',
     evolvedColor: '#6366f1',
     reqStone: 'dawn_stone',
@@ -2033,7 +2101,8 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     speciesId: 'magnemite',
     evolvedSpeciesId: 'magneton',
     evolvedName: 'Magneton',
-    evolvedType: 'Steel',
+    evolvedType: 'Electric',
+    evolvedSecondaryType: 'Steel',
     evolvedIcon: '🧲',
     evolvedColor: '#64748b',
     isIntermediate: true,
@@ -2047,7 +2116,8 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     speciesId: 'magneton',
     evolvedSpeciesId: 'magnezone',
     evolvedName: 'Magnezone',
-    evolvedType: 'Steel',
+    evolvedType: 'Electric',
+    evolvedSecondaryType: 'Steel',
     evolvedIcon: '🛸',
     evolvedColor: '#475569',
     reqStone: 'thunder_stone',
@@ -2061,6 +2131,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     evolvedSpeciesId: 'lucario',
     evolvedName: 'Lucario',
     evolvedType: 'Fighting',
+    evolvedSecondaryType: 'Steel',
     evolvedIcon: '🐺',
     evolvedColor: '#2563eb',
     isIntermediate: true,
@@ -2075,6 +2146,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     evolvedSpeciesId: 'togetic',
     evolvedName: 'Togetic',
     evolvedType: 'Fairy',
+    evolvedSecondaryType: 'Flying',
     evolvedIcon: '🧚',
     evolvedColor: '#f472b6',
     reqStone: 'dawn_stone',
@@ -2088,6 +2160,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     evolvedSpeciesId: 'dragonite',
     evolvedName: 'Dragonite',
     evolvedType: 'Dragon',
+    evolvedSecondaryType: 'Flying',
     evolvedIcon: '🐉',
     evolvedColor: '#f59e0b',
     reqStone: 'dawn_stone',
@@ -2100,7 +2173,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     speciesId: 'porygon',
     evolvedSpeciesId: 'porygon2',
     evolvedName: 'Porygon2',
-    evolvedType: 'Psychic',
+    evolvedType: 'Normal',
     evolvedIcon: '🔷',
     evolvedColor: '#38bdf8',
     reqStone: 'dawn_stone',
@@ -2114,6 +2187,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     evolvedSpeciesId: 'metagross',
     evolvedName: 'Metagross',
     evolvedType: 'Steel',
+    evolvedSecondaryType: 'Psychic',
     evolvedIcon: '🛡️',
     evolvedColor: '#2563eb',
     reqStone: 'dawn_stone',
@@ -2127,6 +2201,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     evolvedSpeciesId: 'charizard',
     evolvedName: 'Charizard',
     evolvedType: 'Fire',
+    evolvedSecondaryType: 'Flying',
     evolvedIcon: '🔥',
     evolvedColor: '#ea580c',
     isIntermediate: true,
@@ -2141,6 +2216,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     evolvedSpeciesId: 'garchomp',
     evolvedName: 'Garchomp',
     evolvedType: 'Dragon',
+    evolvedSecondaryType: 'Ground',
     evolvedIcon: '🦈',
     evolvedColor: '#1d4ed8',
     isIntermediate: true,
@@ -2154,7 +2230,8 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
   {
     speciesId: 'gardevoir',
     evolvedName: 'Mega Gardevoir',
-    evolvedType: 'Fairy',
+    evolvedType: 'Psychic',
+    evolvedSecondaryType: 'Fairy',
     evolvedIcon: '✨',
     evolvedColor: '#ec4899',
     reqStone: 'dawn_stone',
@@ -2167,6 +2244,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     speciesId: 'garchomp',
     evolvedName: 'Mega Garchomp',
     evolvedType: 'Dragon',
+    evolvedSecondaryType: 'Ground',
     evolvedIcon: '🐉',
     evolvedColor: '#1d4ed8',
     reqStone: 'dawn_stone',
@@ -2179,6 +2257,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     speciesId: 'tyranitar',
     evolvedName: 'Mega Tyranitar',
     evolvedType: 'Rock',
+    evolvedSecondaryType: 'Dark',
     evolvedIcon: '🪨',
     evolvedColor: '#15803d',
     reqStone: 'dawn_stone',
@@ -2191,6 +2270,7 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     speciesId: 'salamence',
     evolvedName: 'Mega Salamence',
     evolvedType: 'Dragon',
+    evolvedSecondaryType: 'Flying',
     evolvedIcon: '🐉',
     evolvedColor: '#2563eb',
     reqStone: 'dawn_stone',
@@ -2203,13 +2283,14 @@ export const EVOLUTION_RULES: EvolutionRule[] = [
     speciesId: 'gyarados',
     evolvedName: 'Mega Gyarados',
     evolvedType: 'Water',
+    evolvedSecondaryType: 'Dark',
     evolvedIcon: '🌊',
     evolvedColor: '#0369a1',
     reqStone: 'water_stone',
     reqLevel: 20,
     bonusHp: 28,
     newMoveId: 'crunch',
-    desc: 'Apex Leviathan Mega form via Water Stone or Lv. 20.',
+    desc: 'Apex Leviathan Mega form (Water/Dark) via Water Stone or Lv. 20.',
   },
 ];
 

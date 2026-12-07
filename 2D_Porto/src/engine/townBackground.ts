@@ -468,8 +468,8 @@ function renderCobbleTile(ctx: CanvasRenderingContext2D, px: number, py: number,
     return;
   }
 
-  // 2. Dev Center Ceremonial Manor Courtyard (local X: 11..20, Y: 11..16)
-  if (lx >= 11 && lx <= 20 && y >= 11 && y <= 16) {
+  // 2. Dev Center Ceremonial Manor Courtyard (local X: 11..20, Y: 11..17)
+  if (lx >= 11 && lx <= 20 && y >= 11 && y <= 17) {
     renderDevCourtyardTile(ctx, px, py, x, y);
     return;
   }
@@ -495,49 +495,54 @@ function renderMeadowGrassTile(ctx: CanvasRenderingContext2D, px: number, py: nu
 }
 
 function renderDevCourtyardTile(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number) {
-  // Palace stone plinth apron (perimeter foundation around Dev Center Manor walls at Y: 1..11)
+  const lx = x - TOWN_OFFSET_X;
+
+  // Central royal ceremonial runner (local X: 15..16 = world X: 41..42, continuous from Manor doors Y=11 to Grand Stairs Y=17)
+  const isCenterRunner = (lx === 15 || lx === 16) && y >= 11 && y <= 17;
+  if (isCenterRunner) {
+    ctx.fillStyle = (x + y) % 2 === 0 ? '#fdfbf6' : '#f6f0e2';
+    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+
+    // Lateral border stripes in imperial gold-bronze with warm champagne highlight
+    if (lx === 15) {
+      ctx.fillStyle = '#c29b38';
+      ctx.fillRect(px, py, 2, TILE_SIZE);
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(px + 2, py, 1, TILE_SIZE);
+    }
+    if (lx === 16) {
+      ctx.fillStyle = '#c29b38';
+      ctx.fillRect(px + 14, py, 2, TILE_SIZE);
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(px + 13, py, 1, TILE_SIZE);
+    }
+
+    ctx.fillStyle = '#d5caa0';
+    ctx.fillRect(px + 3, py + 7, 10, 1);
+    ctx.fillRect(px + 3, py + 15, 10, 1);
+    return;
+  }
+
+  // Palace stone plinth apron flanking the Manor entrance stairs (Y: 11)
   if (y < 12) {
     const isAlt = (x + y) % 2 === 0;
-    ctx.fillStyle = isAlt ? '#d8cbba' : '#cbbea9';
+    ctx.fillStyle = isAlt ? '#ddd1bf' : '#cfc2ae';
     ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.fillRect(px, py, TILE_SIZE, 1);
     ctx.fillRect(px, py, 1, TILE_SIZE);
-    ctx.fillStyle = '#9c8e7c';
+    ctx.fillStyle = '#a39582';
     ctx.fillRect(px, py + 15, TILE_SIZE, 1);
     ctx.fillRect(px + 15, py, 1, TILE_SIZE);
     return;
   }
 
-  // Central royal ceremonial carpet runner (local X: 15..16 centered precisely with Dev Manor door)
-  const lx = x - TOWN_OFFSET_X;
-  const isCenterRunner = (lx === 15 || lx === 16) && y >= 12;
-  if (isCenterRunner) {
-    ctx.fillStyle = (x + y) % 2 === 0 ? '#fdfbf6' : '#f4eee0';
-    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-
-    // Lateral border stripes in imperial gold-bronze
-    if (lx === 15) {
-      ctx.fillStyle = '#c29b38';
-      ctx.fillRect(px, py, 2, TILE_SIZE);
-    }
-    if (lx === 16) {
-      ctx.fillStyle = '#c29b38';
-      ctx.fillRect(px + 14, py, 2, TILE_SIZE);
-    }
-
-    ctx.fillStyle = '#d5caa0';
-    ctx.fillRect(px + 2, py + 7, 12, 1);
-    ctx.fillRect(px + 2, py + 15, 12, 1);
-    return;
-  }
-
-  // Perimeter border of the courtyard
-  const isBorder = lx === 9 || lx === 21 || y === 13 || y === 17;
+  // Clean outer sandstone frame along West (lx=11 / X=37), East (lx=20 / X=46), and South (Y=17 outside 4-tile stairs 40..43)
+  const isBorder = lx === 11 || lx === 20 || (y === 17 && (lx < 14 || lx > 17));
   if (isBorder) {
-    ctx.fillStyle = (x + y) % 2 === 0 ? '#bfae9b' : '#b2a08c';
+    ctx.fillStyle = (x + y) % 2 === 0 ? '#c9b9a6' : '#bca995';
     ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
     ctx.fillRect(px, py, TILE_SIZE, 1);
     ctx.fillRect(px, py, 1, TILE_SIZE);
     ctx.fillStyle = '#9b8a78';
@@ -546,20 +551,25 @@ function renderDevCourtyardTile(ctx: CanvasRenderingContext2D, px: number, py: n
     return;
   }
 
-  // Palace courtyard parterre field
+  // Sunlit palace courtyard parterre flagstones
   const isAlt = (x + y) % 2 === 0;
-  ctx.fillStyle = isAlt ? '#eee6d8' : '#e4dccb';
+  ctx.fillStyle = isAlt ? '#efe8da' : '#e6dece';
   ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
   ctx.fillRect(px + 1, py + 1, 14, 1);
-  ctx.fillStyle = '#c8bcab';
+  ctx.fillStyle = '#cbbca9';
   ctx.fillRect(px, py + 15, TILE_SIZE, 1);
   ctx.fillRect(px + 15, py, 1, TILE_SIZE);
 
-  // Subtle diamond accent
-  if ((x + y) % 3 === 0) {
-    ctx.fillStyle = '#d8cbba';
+  // Geometric sandstone inlay flanking the Royal Runner (world X: 40 & 43) or subtle parterre diamonds
+  if (lx === 14 || lx === 17) {
+    ctx.fillStyle = 'rgba(194, 155, 56, 0.24)';
+    ctx.fillRect(px + 6, py + 6, 4, 4);
+    ctx.fillStyle = '#faf5e8';
+    ctx.fillRect(px + 7, py + 7, 2, 2);
+  } else if ((x + y) % 3 === 0) {
+    ctx.fillStyle = '#dcd0be';
     ctx.fillRect(px + 6, py + 6, 4, 4);
   }
 }
@@ -625,17 +635,17 @@ function renderStreetCobbleTile(ctx: CanvasRenderingContext2D, px: number, py: n
   const stones: readonly [number, number, number, number][] =
     y % 2 === 0
       ? [
-          [1, 1, 7, 6],
-          [9, 1, 6, 6],
-          [0, 9, 5, 6],
-          [6, 9, 9, 6],
-        ]
+        [1, 1, 7, 6],
+        [9, 1, 6, 6],
+        [0, 9, 5, 6],
+        [6, 9, 9, 6],
+      ]
       : [
-          [0, 1, 5, 6],
-          [6, 1, 9, 6],
-          [2, 9, 7, 6],
-          [10, 9, 5, 6],
-        ];
+        [0, 1, 5, 6],
+        [6, 1, 9, 6],
+        [2, 9, 7, 6],
+        [10, 9, 5, 6],
+      ];
 
   for (let i = 0; i < stones.length; i++) {
     const [sx, sy, sw, sh] = stones[i];
@@ -1213,12 +1223,12 @@ export function renderManicuredTownTrees(ctx: CanvasRenderingContext2D, useDefau
       }
     }
   } else if (useDefaultFallbacks) {
-    // Fallback default town trees
+    // Fallback default town trees aligned with canonical courtyard outer corners
     const courtyardTrees = [
-      { x: 12, y: 13 },
-      { x: 12, y: 16 },
-      { x: 20, y: 13 },
-      { x: 20, y: 16 },
+      { x: 11 + TOWN_OFFSET_X, y: 12 },
+      { x: 11 + TOWN_OFFSET_X, y: 15 },
+      { x: 20 + TOWN_OFFSET_X, y: 12 },
+      { x: 20 + TOWN_OFFSET_X, y: 15 },
     ];
     for (const t of courtyardTrees) {
       drawPokemonTownTree(ctx, t.x * TILE_SIZE - 4, t.y * TILE_SIZE - 8);
@@ -2342,30 +2352,69 @@ function drawSingleTent(ctx: CanvasRenderingContext2D, px: number, py: number) {
 
 function renderCourtyardBasin(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
   const radius = 14;
-  ctx.fillStyle = 'rgba(20, 25, 20, 0.4)';
+  ctx.save();
+
+  // Soft courtyard contact shadow
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
   ctx.beginPath();
   ctx.arc(cx, cy + 2, radius + 2, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#9ca3af';
+  // Crisp Gen 4/5 sculpted alabaster-marble basin rim
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 1, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#cbd5e1';
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.fill();
 
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(cx, cy - 0.6, radius - 1.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Golden inner coping hairline
+  ctx.fillStyle = '#d97706';
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - 2.6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Layered crystal basin water
   ctx.fillStyle = '#0284c7';
   ctx.beginPath();
-  ctx.arc(cx, cy, radius - 3, 0, Math.PI * 2);
+  ctx.arc(cx, cy, radius - 3.4, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#38bdf8';
   ctx.beginPath();
-  ctx.arc(cx - 1, cy - 1, radius - 5, 0, Math.PI * 2);
+  ctx.arc(cx - 0.8, cy - 0.8, radius - 5.2, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#e5e7eb';
+  ctx.fillStyle = '#bae6fd';
   ctx.beginPath();
-  ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+  ctx.arc(cx - 2.2, cy - 2.2, radius - 9.2, 0, Math.PI * 2);
   ctx.fill();
+
+  // Sculpted white-marble & gilded centerpiece finial
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath();
+  ctx.arc(cx, cy - 0.3, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
 }
 
 function renderCafePatio(ctx: CanvasRenderingContext2D) {

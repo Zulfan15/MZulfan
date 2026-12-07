@@ -2,6 +2,12 @@
 import TownLayout from '../layouts/TownLayout.astro';
 import { MOVES_DB } from '../game/pokemonRpgData';
 import { BGM_TRACKS } from '../game/sfx';
+import {
+  LOUNGE_SKY_VIEWS,
+  ROTOM_FORMS,
+  SILPH_BP_SHOP,
+  SILPH_SIGNAL_AMPLIFIERS,
+} from '../game/towerSystems';
 
 interface SwarmChannel {
   zoneId: string;
@@ -97,19 +103,19 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
 
 <TownLayout
   place="tower"
-  title="Silph Spire & Goldenrod Radio Tower · 5F Climb, Swarms & PokéGear Studio — Zulfan's Town"
-  description="Nintendo DS Gen 4/5 Silph Spire & Goldenrod Radio Tower: tactical 1F–5F elevator battles (STAB, Type Matchups, Medicine & Boss Overcharge), 6-Channel Mass Outbreak Swarms, Silph Vault, and Live 6-Station Chiptune Radio + Buena's Daily Lucky Draw."
+  title="Silph Spire & Goldenrod Radio Tower · 5F Climb, Overclock, Swarms, BP Shop & 6F Sky Lounge — Zulfan's Town"
+  description="Nintendo DS Gen 4/5 Silph Spire & Goldenrod Radio Tower: tactical 1F–5F + 6F+ Overclock elevator battles (STAB, Rotom Synergy, Stat Stages & Type Scouting), 6-Channel Mass Outbreak Swarms & Signal Amplifiers, Silph BP Tech Counter, Live 6-Station Chiptune Radio + Buena's Quiz + Lucky ID Draw, and 6F Executive Sky Lounge."
 >
   <div class="pkm-ds pkm-ds--indigo pb-6" id="spire-root">
     <!-- ═══════════════ 1. SILPH-COBALT SPIRE DS HEADER ═══════════════ -->
     <header class="pkm-header pkm-header--indigo">
       <div class="pkm-header__brand">
         <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
-          <canvas width="22" height="22" data-item-icon="silph_crest"></canvas>
+          <canvas width="24" height="24" style="width: 22px; height: 22px; image-rendering: pixelated;" data-item-icon="silph_crest"></canvas>
         </span>
         <div>
           <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Silph Spire</h1>
-          <span class="pkm-header__sub">5F ELEVATOR CLIMB · RADIO SWARM · POKÉGEAR STUDIO</span>
+          <span class="pkm-header__sub">5F CLIMB · OVERCLOCK · SWARMS · BP SHOP · 6F VIP</span>
         </div>
       </div>
 
@@ -122,9 +128,13 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
           <span class="pkm-stat-chip__label">BADGE</span>
           <span id="spire-badge-stat">LOCKED</span>
         </button>
-        <button type="button" class="pkm-stat-chip" id="spire-bp-chip" style="cursor: pointer;" title="Battle Points earned">
+        <button type="button" class="pkm-stat-chip" id="spire-bp-chip" style="cursor: pointer;" title="Open Silph BP Tech Counter">
           <span class="pkm-stat-chip__label">BP</span>
           <span id="spire-bp-val">0</span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="spire-room-chip" style="cursor: pointer;" title="Toggle 1F HQ / 6F Sky Lounge">
+          <span class="pkm-stat-chip__label">ROOM</span>
+          <span id="spire-room-val">1F HQ</span>
         </button>
         <span class="pkm-stat-chip">
           <span id="spire-wallet-val">₽650</span>
@@ -132,119 +142,76 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS SCREEN ═══════════════ -->
     <div class="pkm-ds-deck">
       <nav class="pkm-tabs" role="tablist" aria-label="Silph Spire Menu">
         <button type="button" role="tab" class="pkm-tab is-active" data-spire-tab="climb" aria-selected="true">
-          <span>▲</span><span>5F Spire</span>
+          <canvas width="24" height="24" data-item-icon="silph_crest" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Spire</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-spire-tab="radio" aria-selected="false">
-          <span>◎</span><span>Swarms</span>
+          <canvas width="24" height="24" data-item-icon="radio_card" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Swarms</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-spire-tab="vault" aria-selected="false">
-          <span>★</span><span>Vault</span>
+          <canvas width="24" height="24" data-item-icon="bp_medal" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Vault &amp; BP</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-spire-tab="show" aria-selected="false">
-          <span>♫</span><span>Radio Show</span>
+          <canvas width="24" height="24" data-item-icon="menu_sfx" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Radio Show</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-spire-tab="lounge" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="honey_tea" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>6F Lounge</span>
         </button>
       </nav>
 
       <div class="pkm-screen">
-        <!-- ─────────── TAB 1: ELEVATOR 5-FLOOR CLIMB & TACTICAL BATTLE ─────────── -->
+        <!-- ─────────── TAB 1: ELEVATOR 5-FLOOR + 6F+ OVERCLOCK CLIMB ─────────── -->
         <section class="pkm-pane space-y-2.5" data-spire-pane="climb" id="spire-climb-section">
           <div class="pkm-win space-y-2" style="background: #eff6ff;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
               <span id="spire-lead-hint" style="font-size:0.68rem;font-weight:900;color:#1e3a8a;">
                 ELEVATOR DIRECTORY · CLICK PARTY CHIP TO SET LEAD BEFORE BATTLE
               </span>
-              <span id="spire-expshare-pill" class="pkm-stock-pill">EXP. SHARE: LOCKED (3F)</span>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
+                <button type="button" id="spire-rotom-pill" class="pkm-stock-pill is-owned" style="cursor:pointer;" title="Open 6F Lounge Rotom Relay Tuner">
+                  ROTOM: ELECTRIC +12%
+                </button>
+                <span id="spire-expshare-pill" class="pkm-stock-pill">EXP. SHARE: LOCKED (3F)</span>
+                <button type="button" id="spire-quick-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--green" hidden>
+                  <canvas width="24" height="24" data-item-icon="honey_tea" style="width:14px;height:14px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+                  <span>6F VIP Heal</span>
+                </button>
+              </div>
             </div>
             <div id="spire-party-strip" class="pkm-pk-strip"></div>
           </div>
 
-          <div id="spire-floors-grid" class="pkm-floor-grid"></div>
+          <div id="spire-floors-grid" class="spire-floor-grid"></div>
 
-          <!-- Active Spire Floor Battle Box -->
-          <div id="spire-battle-box" class="pkm-win space-y-2.5" style="background: #f8fbff;" hidden>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:2px solid #dbeafe;">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
-                <span id="spire-battle-banner" class="pkm-stock-pill" style="background:#1d4ed8;border-color:#222633;color:#ffffff;">
-                  1F LOBBY GUARDIAN
-                </span>
-                <span id="spire-boss-overcharge" class="pkm-overcharge-pill" hidden>⚡ VOLT OVERCHARGE!</span>
-              </div>
-              <span id="spire-party-ready" class="pkm-stock-pill">READY: 0/0</span>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">
-              <div id="spire-me-card" class="pkm-win space-y-1.5" style="background:#f0fdf4;">
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
-                    <canvas id="spire-me-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
-                  </div>
-                  <div style="flex:1;min-width:0;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                      <span id="spire-me-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">PARTNER</span>
-                      <span id="spire-me-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#15803d;">Lv.5</span>
-                    </div>
-                    <div class="pkm-hp-capsule" style="margin-top:4px;">
-                      <span class="pkm-hp-tag">HP</span>
-                      <div class="pkm-hp-track">
-                        <div id="spire-me-hpbar" class="pkm-hp-fill" style="width:100%;"></div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
-                      <span id="spire-me-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
-                      <span id="spire-me-type" class="pkm-type pkm-type--fighting">FIGHTING</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div id="spire-foe-card" class="pkm-win space-y-1.5" style="background:#eff6ff;">
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
-                    <canvas id="spire-foe-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
-                  </div>
-                  <div style="flex:1;min-width:0;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                      <span id="spire-foe-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">GUARDIAN</span>
-                      <span id="spire-foe-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#1d4ed8;">Lv.10</span>
-                    </div>
-                    <div class="pkm-hp-capsule" style="margin-top:4px;">
-                      <span class="pkm-hp-tag">HP</span>
-                      <div class="pkm-hp-track">
-                        <div id="spire-foe-hpbar" class="pkm-hp-fill is-mid" style="width:100%;"></div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
-                      <span id="spire-foe-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
-                      <span id="spire-foe-type" class="pkm-type pkm-type--electric">ELECTRIC</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div id="spire-move-grid" class="pkm-move-grid"></div>
-
-            <!-- Tactical Medicine Selector, Switch Lead & Retreat -->
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:4px;">
-              <select id="spire-med-select" class="pkm-select" style="width:auto;flex:1;min-width:155px;padding:4px 7px;font-size:0.68rem;" aria-label="Select Medicine Item"></select>
-              <button type="button" id="spire-btn-potion" class="pkm-btn pkm-btn--sm pkm-btn--green">▶ USE ITEM</button>
-              <button type="button" id="spire-btn-switch" class="pkm-btn pkm-btn--sm pkm-btn--blue">⇄ SWITCH</button>
-              <button type="button" id="spire-btn-run" class="pkm-btn pkm-btn--sm pkm-btn--red">◀ RETREAT</button>
-            </div>
-
-            <div
-              id="spire-log"
-              class="pkm-win"
-              style="background:#f8fafc;max-height:112px;overflow-y:auto;font-family:var(--font-mono,monospace);font-size:0.7rem;color:#222633;padding:7px 9px;"
-            ></div>
+          <!-- Tactical Guardian Scout Strip -->
+          <div id="spire-scout-strip" class="spire-scout-strip">
+            Loading Spire Guardian telemetry...
           </div>
+
+          <!-- 6F+ Overclock Post-Wave Controls -->
+          <div id="spire-overclock-next" class="pkm-win" style="background:#faf5ff;border-color:#7e22ce;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;" hidden>
+            <span id="spire-overclock-next-label" style="font-size:0.7rem;font-weight:900;color:#581c87;">
+              WAVE CLEARED! READY FOR NEXT OVERCLOCK GUARDIAN?
+            </span>
+            <div style="display:flex;gap:5px;">
+              <button type="button" id="spire-btn-overclock-next" class="pkm-btn pkm-btn--sm pkm-btn--gold">WAVE 2</button>
+              <button type="button" id="spire-btn-overclock-exit" class="pkm-btn pkm-btn--sm">EXIT OVERCLOCK</button>
+            </div>
+          </div>
+
+          <!-- Last Full-Screen Spire Battle Summary -->
+          <div id="spire-battle-result" class="pkm-win" style="background:#eff6ff;" hidden></div>
         </section>
 
-        <!-- ─────────── TAB 2: 6-CHANNEL GOLDENROD RADIO SWARM TRANSMITTER ─────────── -->
+        <!-- ─────────── TAB 2: 6-CHANNEL RADIO SWARMS & SIGNAL AMPLIFIERS ─────────── -->
         <section class="pkm-pane space-y-2.5" data-spire-pane="radio" id="spire-radio-section" hidden>
           <div class="pkm-radio-console">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
@@ -257,21 +224,21 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
                     SILPH RADIO ARRAY · 6-CHANNEL MASS OUTBREAKS
                   </div>
                   <div style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#cbd5e1;">
-                    Tune any frequency below to summon 60% rare Pokémon swarms in Town tall grass!
+                    Tune any frequency below to summon 60% rare Pokémon swarms — Daily Hotspot gives +₽150 Scout Bounty!
                   </div>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:5px;">
                 <span id="spire-active-swarm" class="pkm-stock-pill">SIGNAL: IDLE</span>
                 <button type="button" id="spire-swarm-clear" class="pkm-btn pkm-btn--sm">OFF</button>
-                <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">HUNT →</a>
+                <button type="button" id="spire-swarm-hunt-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">HUNT →</button>
               </div>
             </div>
           </div>
 
-          <div class="pkm-shop-list" style="max-height: 315px; overflow-y: auto; padding-right: 3px;">
-            {SWARM_BROADCASTS.map((sw) => (
-              <article class="pkm-shop-row" data-swarm-card={sw.zoneId}>
+          <div class="pkm-shop-list" style="max-height: 270px; overflow-y: auto; padding-right: 3px;">
+            {SWARM_BROADCASTS.map((sw, idx) => (
+              <article class="pkm-shop-row" data-swarm-card={sw.zoneId} data-swarm-idx={idx} data-swarm-species={sw.species}>
                 <div class="pkm-shop-row__left">
                   <div class="pkm-item-icon-box" style="width:40px;height:40px;background:#f8fafc;">
                     <canvas
@@ -285,37 +252,89 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
                     ></canvas>
                   </div>
                   <div class="pkm-shop-row__info">
-                    <div class="pkm-shop-row__head">
+                    <div class="pkm-shop-row__head" style="flex-wrap:wrap;">
                       <span class="pkm-stock-pill" style="background:#dbeafe;color:#1e3a8a;border-color:#2563eb;">{sw.freq}</span>
                       <span class="pkm-shop-row__name">{sw.channel}</span>
                       <span class={`pkm-type pkm-type--${sw.type.toLowerCase()}`}>{sw.type}</span>
+                      <span class="pkm-stock-pill spire-dex-badge" data-dex-species={sw.species}>NEW!</span>
+                      <span class="pkm-stock-pill spire-hotspot-pill" data-hotspot-idx={idx} hidden>★ DAILY HOTSPOT (+₽150)</span>
                     </div>
                     <p class="pkm-shop-row__desc"><strong>{sw.loc}:</strong> {sw.desc}</p>
                   </div>
                 </div>
-                <div class="pkm-shop-row__actions">
+                <div class="pkm-shop-row__actions" style="display:flex;align-items:center;gap:4px;">
                   <button
                     type="button"
                     class="pkm-btn pkm-btn--sm pkm-btn--blue spire-swarm-btn"
                     data-swarm-zone={sw.zoneId}
                     data-swarm-species={sw.species}
                     data-swarm-freq={sw.freq}
+                    data-swarm-idx={idx}
                     data-swarm-label={`${sw.channel} (${sw.loc})`}
                   >
                     ▶ ON AIR
+                  </button>
+                  <button
+                    type="button"
+                    class="pkm-btn pkm-btn--sm pkm-btn--green spire-swarm-hunt-row-btn"
+                    data-swarm-zone={sw.zoneId}
+                    data-swarm-species={sw.species}
+                    data-swarm-freq={sw.freq}
+                    data-swarm-idx={idx}
+                    data-swarm-label={`${sw.channel} (${sw.loc})`}
+                    title={`Tune ${sw.channel} & auto-walk directly to ${sw.loc}`}
+                  >
+                    HUNT →
                   </button>
                 </div>
               </article>
             ))}
           </div>
+
+          <!-- Silph Signal Amplifiers -->
+          <div class="pkm-win space-y-2" style="background:#f0f9ff;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:0.7rem;font-weight:900;color:#0369a1;">
+                SILPH SIGNAL AMPLIFIERS (OVERWORLD BUFFS)
+              </span>
+              <span style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;">
+                Active across all Town battles &amp; wild grass for 5 minutes
+              </span>
+            </div>
+            <div class="spire-amp-grid">
+              {SILPH_SIGNAL_AMPLIFIERS.map((amp) => (
+                <div class="pkm-win" style="background:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;">
+                  <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+                    <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#eff6ff;flex-shrink:0;">
+                      <canvas width="24" height="24" style="width:22px;height:22px;image-rendering:pixelated;" data-item-icon={amp.iconKey}></canvas>
+                    </div>
+                    <div style="min-width:0;">
+                      <div style="font-size:0.68rem;font-weight:900;color:#0f172a;">{amp.name}</div>
+                      <div style="font-size:0.6rem;color:#475569;line-height:1.25;">{amp.desc}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">
+                    <span class="pkm-stock-pill" id={`amp-status-${amp.id}`}>IDLE</span>
+                    <button
+                      type="button"
+                      class="pkm-btn pkm-btn--sm pkm-btn--blue spire-amp-btn"
+                      data-amp-id={amp.id}
+                    >
+                      ▶ ₽{amp.cost}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <!-- ─────────── TAB 3: SILPH TREASURE VAULT & CARD KEY ─────────── -->
+        <!-- ─────────── TAB 3: SILPH TREASURE VAULT & EXECUTIVE BP TECH COUNTER ─────────── -->
         <section class="pkm-pane space-y-2.5" data-spire-pane="vault" id="spire-vault-section" hidden>
           <div class="pkm-win" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fffbeb;">
             <div style="display:flex;align-items:center;gap:8px;">
               <div class="pkm-item-icon-box" style="background:#fef3c7;">
-                <canvas width="26" height="26" data-item-icon="elevator_key"></canvas>
+                <canvas width="24" height="24" style="width:24px;height:24px;image-rendering:pixelated;" data-item-icon="elevator_key"></canvas>
               </div>
               <div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -335,7 +354,7 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
               <article class="pkm-shop-row" data-vault-floor={vc.floor}>
                 <div class="pkm-shop-row__left">
                   <div class="pkm-item-icon-box" style={vc.floor === 5 ? 'background:#fef3c7;' : 'background:#eef4fa;'}>
-                    <canvas width="26" height="26" data-item-icon={vc.iconKey}></canvas>
+                    <canvas width="24" height="24" style="width:24px;height:24px;image-rendering:pixelated;" data-item-icon={vc.iconKey}></canvas>
                   </div>
                   <div class="pkm-shop-row__info">
                     <div class="pkm-shop-row__head">
@@ -353,9 +372,46 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
               </article>
             ))}
           </div>
+
+          <!-- Silph Executive BP Tech Counter -->
+          <div class="pkm-win space-y-2" style="background:#eff6ff;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:0.72rem;font-weight:900;color:#1e3a8a;">★ SILPH EXECUTIVE BP TECH COUNTER</span>
+              </div>
+              <span id="vault-bp-balance" class="pkm-stock-pill is-owned">AVAILABLE: 0 BP</span>
+            </div>
+            <div class="pkm-shop-list" style="max-height:230px;overflow-y:auto;padding-right:3px;">
+              {SILPH_BP_SHOP.map((bpItem) => (
+                <article class="pkm-shop-row" data-bp-row={bpItem.id}>
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box" style="width:36px;height:36px;background:#fefce8;">
+                      <canvas width="24" height="24" data-item-icon={bpItem.iconKey}></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head" style="flex-wrap:wrap;">
+                        <span class="pkm-shop-row__name">{bpItem.name}</span>
+                        <span class="pkm-stock-pill" id={`bp-owned-${bpItem.id}`}>BAG ×0</span>
+                      </div>
+                      <p class="pkm-shop-row__desc">{bpItem.desc}</p>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions">
+                    <button
+                      type="button"
+                      class="pkm-btn pkm-btn--sm pkm-btn--gold spire-bp-buy-btn"
+                      data-bp-id={bpItem.id}
+                    >
+                      ▶ {bpItem.costBp} BP
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <!-- ─────────── TAB 4: GOLDENROD POKÉGEAR RADIO SHOW & DAILY LUCKY DRAW ─────────── -->
+        <!-- ─────────── TAB 4: GOLDENROD POKÉGEAR RADIO SHOW, QUIZ & LUCKY ID DRAW ─────────── -->
         <section class="pkm-pane space-y-2.5" data-spire-pane="show" id="spire-show-section" hidden>
           <!-- Live 6-Station Chiptune Radio Tuner with Real Web Audio Visualizer -->
           <div class="pkm-radio-console">
@@ -390,15 +446,15 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
             </div>
           </div>
 
-          <!-- Buena's Daily Radio Trivia & Lucky Number Draw -->
+          <!-- Buena's Daily Radio Quiz -->
           <div class="pkm-win space-y-2" style="background:#fefce8;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
               <div>
                 <div style="font-size:0.74rem;font-weight:900;color:#854d0e;">
-                  ★ BUENA'S DAILY RADIO QUIZ &amp; LUCKY PRIZE DRAW
+                  ★ BUENA'S DAILY RADIO QUIZ
                 </div>
                 <div id="spire-quiz-sub" style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#713f12;">
-                  Answer today's live broadcast question (1×/day) to win Ultra Balls, Heart Scales, Stones &amp; ₽!
+                  Answer today's live broadcast question (1×/day) to win Stones, Ultra Balls, Heart Scales &amp; ₽!
                 </div>
               </div>
               <span id="spire-quiz-status-pill" class="pkm-stock-pill">LIVE TODAY</span>
@@ -411,32 +467,341 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
               Total Radio Prizes Won: 0
             </div>
           </div>
+
+          <!-- Goldenrod Lucky Number ID Draw (1x/day) -->
+          <div class="pkm-win space-y-2" id="spire-lucky-card" style="background:#f0fdf4;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <div>
+                <div style="font-size:0.74rem;font-weight:900;color:#166534;">
+                  ★ GOLDENROD LUCKY NUMBER ID DRAW (1×/DAY)
+                </div>
+                <div id="spire-lucky-sub" style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#15803d;">
+                  Matches trailing digits of Party &amp; PC Box Pokémon IDs · 3+ digits = Dawn Stone + 5 BP + ₽800!
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span id="spire-lucky-status-pill" class="pkm-stock-pill">LIVE TODAY</span>
+                <button type="button" id="spire-lucky-draw-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                  ▶ DRAW LUCKY ID
+                </button>
+              </div>
+            </div>
+            <div id="spire-lucky-tickets" style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#334155;">
+              Active Roster Tickets: 1
+            </div>
+            <div id="spire-lucky-result" class="pkm-win" style="background:#ffffff;padding:7px 9px;" hidden></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: 6F SKY LOUNGE, LATIOS SANCTUARY & ROTOM RELAY TUNER ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-spire-pane="lounge" id="spire-lounge-section" hidden>
+          <!-- 5A. Executive Penthouse Concierge LCD + VIP Rank + Live Window Sky Switcher -->
+          <div class="spire-lcd-panel space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <div class="pkm-item-icon-box" style="width:34px;height:34px;background:#fefce8;border-color:#facc15;flex-shrink:0;">
+                  <canvas width="24" height="24" style="width:24px;height:24px;image-rendering:pixelated;" data-item-icon="silph_crest"></canvas>
+                </div>
+                <div style="min-width:0;">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                    <span style="font-size:0.74rem;font-weight:900;color:#fef08a;">
+                      6F EXECUTIVE SKY LOUNGE
+                    </span>
+                    <span id="lounge-vip-rank" class="spire-gold-pill">SKY GUEST</span>
+                  </div>
+                  <div id="spire-lounge-room-sub" style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#bae6fd;">
+                    Current Canvas Room: 1F Silph HQ Lobby
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="spire-room-switch-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                RIDE TO 6F LOUNGE
+              </button>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span id="lounge-vip-perks" style="font-family:var(--font-sans,sans-serif);font-size:0.66rem;color:#e2e8f0;">
+                Welcome Pass · Enjoy Lounge Brews, Sky Telescope &amp; Daily VIP Gift
+              </span>
+              <span id="lounge-vip-next" style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#fde047;">
+                0 / 8 PTS
+              </span>
+            </div>
+            <div class="spire-vip-track">
+              <div id="lounge-vip-bar" class="spire-vip-fill" style="width:8%;"></div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:1px dashed rgba(148,163,184,0.35);">
+              <span style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#7dd3fc;">
+                PANORAMIC SKYLINE WINDOWS
+              </span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                {LOUNGE_SKY_VIEWS.map((sv) => (
+                  <button
+                    type="button"
+                    class="pkm-btn pkm-btn--sm spire-sky-btn"
+                    data-sky-view={sv.id}
+                    title={sv.desc}
+                  >
+                    {sv.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <!-- 5B. Latios Eon Sky Guardian Sanctuary (Blessing + Follow + 2v2 Full Battle) -->
+          <div class="pkm-win space-y-2" style="background:linear-gradient(180deg,#eff6ff 0%,#f8fafc 100%);">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#1e3a8a;border-color:#eab308;flex-shrink:0;">
+                  <canvas
+                    width="36"
+                    height="36"
+                    data-pkm-species="latios"
+                    data-pkm-name="Latios"
+                    data-pkm-type="Dragon"
+                    data-pkm-color="#38bdf8"
+                    style="width:34px;height:34px;image-rendering:pixelated;"
+                  ></canvas>
+                </div>
+                <div style="min-width:0;">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+                    <span style="font-size:0.76rem;font-weight:900;color:#1e3a8a;">LATIOS · EON SKY SANCTUARY</span>
+                    <span class="pkm-type pkm-type--dragon">DRAGON</span>
+                    <span class="pkm-type pkm-type--psychic">PSYCHIC</span>
+                  </div>
+                  <p style="margin:2px 0 0;font-family:var(--font-sans,sans-serif);font-size:0.68rem;color:#334155;">
+                    Full-Screen 2v2 Eon Spar vs Latias &amp; Latios (+P900, +180 XP, +12 BP, +15 Bond &amp; first-win Heart Scale) or Jet-Stream Speed!
+                  </p>
+                </div>
+              </div>
+              <span id="lounge-eon-record" class="pkm-stock-pill is-owned">RECORD: 0W-0L</span>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-lounge-act="latios">
+                EON JET-STREAM (+60S SPD &amp; HEAL)
+              </button>
+              <button type="button" id="lounge-eon-spar-btn" class="pkm-btn pkm-btn--sm pkm-btn--violet">
+                EON SKY SPAR (2V2 BATTLE)
+              </button>
+              <button type="button" id="lounge-latios-follow-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                FOLLOW PARTNER
+              </button>
+            </div>
+
+            <div id="lounge-eon-result" class="pkm-win" style="background:#ecfdf5;" hidden></div>
+          </div>
+
+          <!-- 5C. Stratosphere Sky Telescope Observatory Scope (Dark CRT LCD) -->
+          <div class="spire-scope-lcd space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#dbeafe;border-color:#38bdf8;flex-shrink:0;">
+                  <canvas width="24" height="24" style="width:22px;height:22px;image-rendering:pixelated;" data-item-icon="relic_scope_lens"></canvas>
+                </div>
+                <div>
+                  <div style="font-size:0.72rem;font-weight:900;color:#7dd3fc;">
+                    STRATOSPHERE TELESCOPE · SKYLINE RADAR
+                  </div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#94a3b8;">
+                    Scan Overworld wind currents every 60s for drift Supply Capsules &amp; Sky Bounties
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span id="lounge-scope-cd-pill" class="pkm-stock-pill">SCOPE READY</span>
+                <button type="button" id="lounge-scope-scan-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                  SCAN HORIZON
+                </button>
+              </div>
+            </div>
+
+            <div class="spire-scope-grid">
+              <div class="spire-scope-cell">
+                <span class="spire-scope-k">HORIZON VIEW</span>
+                <span id="lounge-scope-sky" class="spire-scope-v">SUNSET SKYLINE</span>
+              </div>
+              <div class="spire-scope-cell">
+                <span class="spire-scope-k">ACTIVE SWARM</span>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                  <span id="lounge-scope-swarm" class="spire-scope-v">IDLE</span>
+                  <button type="button" id="lounge-scope-swarm-btn" class="pkm-btn pkm-btn--sm" style="padding:1px 6px;min-height:0;font-size:0.56rem;">SWARMS</button>
+                </div>
+              </div>
+              <div class="spire-scope-cell">
+                <span class="spire-scope-k">SIGNAL AMPS</span>
+                <span id="lounge-scope-amps" class="spire-scope-v">STANDBY</span>
+              </div>
+            </div>
+
+            <div id="lounge-scope-log" style="font-family:var(--font-mono,monospace);font-size:0.62rem;color:#86efac;">
+              Telemetry idle — click SCAN HORIZON or inspect the brass Sky Telescope on 6F.
+            </div>
+          </div>
+
+          <!-- 5D. Barista Vera Espresso Bar, VIP Cloud Sofa & Daily Welcome Gift -->
+          <div class="pkm-win space-y-2" style="background:#fefce8;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.72rem;font-weight:900;color:#854d0e;">
+                BARISTA VERA ESPRESSO BAR &amp; VIP CLOUD SOFA
+              </span>
+              <span id="lounge-sofa-cd-pill" class="pkm-stock-pill">SOFA READY</span>
+            </div>
+
+            <div class="spire-lounge-grid">
+              <article class="pkm-shop-row" style="background:#ffffff;">
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#fff7ed;">
+                    <canvas width="24" height="24" style="width:22px;height:22px;image-rendering:pixelated;" data-item-icon="honey_tea"></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head"><span class="pkm-shop-row__name">Castelia Mocha</span></div>
+                    <p class="pkm-shop-row__desc">+50% Movement Speed for 30s.</p>
+                  </div>
+                </div>
+                <div class="pkm-shop-row__actions">
+                  <button type="button" class="pkm-btn pkm-btn--sm" data-lounge-act="mocha">SERVE</button>
+                </div>
+              </article>
+
+              <article class="pkm-shop-row" style="background:#ffffff;">
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#fefce8;">
+                    <canvas width="24" height="24" style="width:22px;height:22px;image-rendering:pixelated;" data-item-icon="lemonade"></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head"><span class="pkm-shop-row__name">Max Ether Nitro</span></div>
+                    <p class="pkm-shop-row__desc">+50% Movement Speed for 45s.</p>
+                  </div>
+                </div>
+                <div class="pkm-shop-row__actions">
+                  <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-lounge-act="nitro">SERVE</button>
+                </div>
+              </article>
+
+              <article class="pkm-shop-row" style="background:#ffffff;">
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#f0fdf4;">
+                    <canvas width="24" height="24" style="width:22px;height:22px;image-rendering:pixelated;" data-item-icon="fresh_water"></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head"><span class="pkm-shop-row__name">Sky Berry Matcha</span></div>
+                    <p class="pkm-shop-row__desc">Full Party HP Heal &amp; +5 Lead Bond.</p>
+                  </div>
+                </div>
+                <div class="pkm-shop-row__actions">
+                  <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--green" data-lounge-act="matcha">SERVE</button>
+                </div>
+              </article>
+
+              <article class="pkm-shop-row" style="background:#ffffff;">
+                <div class="pkm-shop-row__left">
+                  <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#eff6ff;">
+                    <canvas width="24" height="24" style="width:22px;height:22px;image-rendering:pixelated;" data-item-icon="soothe_bell"></canvas>
+                  </div>
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head"><span class="pkm-shop-row__name">VIP Cloud Sofa</span></div>
+                    <p class="pkm-shop-row__desc">Full Heal &amp; +5 Bond for All Party (45s cd).</p>
+                  </div>
+                </div>
+                <div class="pkm-shop-row__actions">
+                  <button type="button" id="lounge-sofa-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-lounge-act="sofa">REST</button>
+                </div>
+              </article>
+            </div>
+
+            <article class="pkm-shop-row" style="background:#ffffff;border-color:#d97706;">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="width:34px;height:34px;background:#fef3c7;">
+                  <canvas width="24" height="24" style="width:24px;height:24px;image-rendering:pixelated;" data-item-icon="luxuryball"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Daily VIP Welcome Gift (1×/day)</span>
+                    <span id="lounge-vip-gift-status" class="pkm-stock-pill">READY TODAY</span>
+                  </div>
+                  <p id="lounge-vip-gift-desc" class="pkm-shop-row__desc">
+                    Complimentary from Barista Vera: 1× Luxury Ball, 1× Lemonade &amp; +₽250 (+1× Heart Scale with Cloud Stratos Badge)!
+                  </p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" id="lounge-vip-gift-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">CLAIM GIFT</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- 5E. Rotom Relay Appliance Tuner + Live Lead Move Synergy -->
+          <div class="pkm-win space-y-2" style="background:#f0f9ff;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.72rem;font-weight:900;color:#1e3a8a;">
+                ROTOM RELAY APPLIANCE TUNER (+12% MOVE POWER IN SPIRE)
+              </span>
+              <span id="spire-rotom-active-badge" class="pkm-stock-pill is-owned">
+                ACTIVE: PLASMA ROTOM
+              </span>
+            </div>
+            <div id="lounge-rotom-synergy" style="font-family:var(--font-mono,monospace);font-size:0.62rem;padding:5px 8px;background:#ffffff;border:1.5px solid #93c5fd;border-radius:4px;color:#1e3a8a;">
+              Scanning active Lead moves for Rotom resonance...
+            </div>
+            <div class="spire-rotom-grid" id="spire-rotom-grid">
+              {ROTOM_FORMS.map((rf) => (
+                <button
+                  type="button"
+                  class="pkm-floor-card spire-rotom-card"
+                  data-rotom-form={rf.id}
+                >
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                    <span style="font-size:0.7rem;font-weight:900;">{rf.name}</span>
+                    <span class={`pkm-type pkm-type--${rf.boostType.toLowerCase()}`}>{rf.boostType}</span>
+                  </div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;">
+                    {rf.appliance}
+                  </div>
+                  <div style="font-size:0.6rem;font-weight:800;color:#1d4ed8;">
+                    {rf.desc}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
       </div>
     </div>
 
     <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
     <div class="pkm-dialog pkm-dialog--indigo" role="status" aria-live="polite">
-      <canvas width="26" height="26" data-pkm-species="xurkitree" data-pkm-name="Xurkitree" data-pkm-type="Electric" data-pkm-color="#facc15" style="width:26px;height:26px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+      <canvas id="spire-dialog-sprite" width="28" height="28" data-pkm-species="xurkitree" data-pkm-name="Xurkitree" data-pkm-type="Electric" data-pkm-color="#facc15" style="width:26px;height:26px;image-rendering:pixelated;flex-shrink:0;"></canvas>
       <div id="spire-dialog-text">
-        <strong>Xurkitree AI Host:</strong> Welcome to Silph Spire &amp; Radio Tower! Climb 1F–5F for Exp. Share, Old Amber &amp; Cloud Stratos Badge, tune 6 Swarm channels, or join Buena's Daily Radio Show!
+        <strong>Xurkitree AI Host:</strong> Welcome to Silph Spire &amp; Radio Tower! Climb 1F–5F for Exp. Share, Old Amber &amp; Cloud Stratos Badge, unlock 6F+ Overclock, redeem BP at the Tech Counter, or relax in 6F Sky Lounge!
       </div>
       <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
     </div>
 
     <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
     <footer class="pkm-footer-nav">
-      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+      <div id="spire-quick-lobby" style="display:flex;flex-wrap:wrap;gap:5px;">
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="xurkitree">Xurkitree AI</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="robotics-bay">Rotom Bay</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="server-rack">Radio Array</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="zeph-guard">Guard Zeph</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="career-terminal">Vault</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="enterprise-hub">Radar</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="holo-architecture">Apex Holo</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge">Sky Lounge</button>
       </div>
+      <div id="spire-quick-lounge" style="display:flex;flex-wrap:wrap;gap:5px;" hidden>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge-bar">Barista Vera</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge-latios">Latios (Eon)</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge-sofa">VIP Sofa</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge-telescope">Sky Telescope</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge-jukebox">Hi-Fi Vinyl</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge-exit">1F Lobby</button>
+      </div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;">
-        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Hunt Town</a>
+        <a href="/" id="spire-footer-hunt-town" class="pkm-btn pkm-btn--sm pkm-btn--green">← Hunt Town</a>
         <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
         <a href="/lab" class="pkm-btn pkm-btn--sm pkm-btn--blue">Lab</a>
         <a href="/mart" class="pkm-btn pkm-btn--sm pkm-btn--gold">Mart</a>
@@ -451,159 +816,67 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
 
 <script>
   import { gameStore, type BagItemKey, type GameState } from '../game/store';
-  import { getTypeMultiplier, type PokeType, type PokemonMove } from '../game/pokemonRpgData';
+  import { townConfig } from '../engine/townConfig';
+  import { type PokemonMove } from '../game/pokemonRpgData';
   import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
   import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
   import { BGM_TRACKS, sfx, type BgmTheme } from '../game/sfx';
+  import {
+    EON_LOUNGE_BP_REWARD,
+    EON_LOUNGE_TRAINER_ID,
+    LOUNGE_SKY_VIEWS,
+    ROTOM_FORMS,
+    SILPH_BP_SHOP,
+    SILPH_SIGNAL_AMPLIFIERS,
+    SPIRE_FLOORS,
+    SPIRE_FLOOR_TRAINER_PREFIX,
+    SPIRE_OVERCLOCK_TRAINER_PREFIX,
+    buildLatiosEonSparTrainer,
+    buildOverclockWaveGuardian,
+    buildSpireFloorTrainer,
+    buildSpireOverclockTrainer,
+    computePokemonTrainerId,
+    evaluateLeadRotomSynergy,
+    evaluateLuckyNumberDraw,
+    getDailyFeaturedSwarmIndex,
+    getDailyLuckyNumber,
+    getDailyVipGiftSpec,
+    getGuardianWeaknesses,
+    getLoungeVipRank,
+    getSofaRestCooldownRemainingMs,
+    getSwarmHuntDestination,
+    getTelescopeScanCooldownRemainingMs,
+    isDailySwarmBountyClaimed,
+    isDailyVipGiftClaimed,
+    loadDailyLuckyDrawResult,
+    loadLoungeSkyView,
+    loadLoungeStats,
+    loadRotomForm,
+    markDailySwarmBountyClaimed,
+    markDailyVipGiftClaimed,
+    markSofaRestNow,
+    markTelescopeScanNow,
+    queueTownAutoWalk,
+    recordLoungeStat,
+    rollTelescopeSkyCapsule,
+    saveDailyLuckyDrawResult,
+    saveLoungeSkyView,
+    saveRotomForm,
+    type LoungeSkyView,
+    type OverclockGuardian,
+    type RotomFormId,
+    type SpireFloorSpec,
+  } from '../game/towerSystems';
 
-  interface GuardianMove {
-    name: string;
-    type: PokeType;
-    power: number;
-    healPct?: number;
-  }
-
-  interface SpireFloor {
-    floor: number;
-    label: string;
-    speciesId: string;
-    foeName: string;
-    type: PokeType;
-    color: string;
-    level: number;
-    maxHp: number;
-    moves: GuardianMove[];
-    rewardDesc: string;
-    rematchMoney: number;
-    rematchBp: number;
-    canvasFloor: '1F' | '2F' | '3F' | '4F' | '5F';
-  }
-
-  type SpireTab = 'climb' | 'radio' | 'vault' | 'show';
+  type SpireTab = 'climb' | 'radio' | 'vault' | 'show' | 'lounge';
 
   const TAB_STATION_MAP: Record<SpireTab, string> = {
     climb: 'xurkitree',
     radio: 'server-rack',
     vault: 'career-terminal',
     show: 'enterprise-hub',
+    lounge: 'lounge',
   };
-
-  const SPIRE_FLOORS: SpireFloor[] = [
-    {
-      floor: 1,
-      label: '1F Lobby',
-      speciesId: 'magnemite',
-      foeName: 'Guard Magnemite',
-      type: 'Electric',
-      color: '#94a3b8',
-      level: 10,
-      maxHp: 74,
-      moves: [
-        { name: 'Thunderbolt', type: 'Electric', power: 24 },
-        { name: 'Metal Claw', type: 'Steel', power: 20 },
-      ],
-      rewardDesc: '3× Ultra Ball',
-      rematchMoney: 180,
-      rematchBp: 0,
-      canvasFloor: '1F',
-    },
-    {
-      floor: 2,
-      label: '2F Relay',
-      speciesId: 'rotom',
-      foeName: 'Spark Rotom',
-      type: 'Ghost',
-      color: '#f97316',
-      level: 14,
-      maxHp: 98,
-      moves: [
-        { name: 'Shadow Ball', type: 'Ghost', power: 28 },
-        { name: 'Thunderbolt', type: 'Electric', power: 26 },
-        { name: 'Quick Attack', type: 'Normal', power: 20 },
-      ],
-      rewardDesc: '2× Hyper Potion',
-      rematchMoney: 240,
-      rematchBp: 0,
-      canvasFloor: '2F',
-    },
-    {
-      floor: 3,
-      label: '3F Core',
-      speciesId: 'porygon2',
-      foeName: 'Cyber Porygon2',
-      type: 'Psychic',
-      color: '#ef5b78',
-      level: 17,
-      maxHp: 120,
-      moves: [
-        { name: 'Psychic', type: 'Psychic', power: 32 },
-        { name: 'Ice Beam', type: 'Water', power: 30 },
-        { name: 'Recover Pulse', type: 'Psychic', power: 0, healPct: 0.2 },
-      ],
-      rewardDesc: 'Exp. Share',
-      rematchMoney: 320,
-      rematchBp: 2,
-      canvasFloor: '3F',
-    },
-    {
-      floor: 4,
-      label: '4F Skydeck',
-      speciesId: 'magnezone',
-      foeName: 'Magnezone',
-      type: 'Steel',
-      color: '#64748b',
-      level: 20,
-      maxHp: 144,
-      moves: [
-        { name: 'Iron Head', type: 'Steel', power: 35 },
-        { name: 'Thunderbolt', type: 'Electric', power: 34 },
-        { name: 'Rock Slide', type: 'Rock', power: 30 },
-      ],
-      rewardDesc: 'Old Amber Fossil',
-      rematchMoney: 420,
-      rematchBp: 4,
-      canvasFloor: '4F',
-    },
-    {
-      floor: 5,
-      label: '5F Apex',
-      speciesId: 'xurkitree',
-      foeName: 'Boss Xurkitree',
-      type: 'Electric',
-      color: '#facc15',
-      level: 24,
-      maxHp: 182,
-      moves: [
-        { name: 'Thunderbolt', type: 'Electric', power: 40 },
-        { name: 'Giga Drain', type: 'Grass', power: 34 },
-        { name: 'Hyper Beam', type: 'Normal', power: 44 },
-      ],
-      rewardDesc: 'Stratos Badge + ₽1,200 + 20 BP',
-      rematchMoney: 550,
-      rematchBp: 8,
-      canvasFloor: '5F',
-    },
-  ];
-
-  interface MedicineOption {
-    key: BagItemKey;
-    label: string;
-    healAmt: number;
-    fullRestore?: boolean;
-    revive?: boolean;
-    bond?: number;
-  }
-
-  const BATTLE_MEDICINES: MedicineOption[] = [
-    { key: 'potion', label: 'Potion (+30 HP)', healAmt: 30 },
-    { key: 'fresh_water', label: 'Fresh Water (+50 HP)', healAmt: 50 },
-    { key: 'soda_pop', label: 'Soda Pop (+60 HP)', healAmt: 60 },
-    { key: 'super_potion', label: 'Super Potion (+70 HP)', healAmt: 70 },
-    { key: 'lemonade', label: 'Lemonade (+80 HP, +6 Bond)', healAmt: 80, bond: 6 },
-    { key: 'hyper_potion', label: 'Hyper Potion (+150 HP)', healAmt: 150 },
-    { key: 'full_restore', label: 'Full Restore (100% HP)', healAmt: 9999, fullRestore: true },
-    { key: 'revive', label: 'Revive (Revive Fainted Ally 50%)', healAmt: 0, revive: true },
-  ];
 
   interface RadioQuizItem {
     q: string;
@@ -654,8 +927,8 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
       ],
     },
     {
-      q: 'Which Type deals Super Effective (1.65×) damage against Steel-type Magnezone?',
-      choices: ['Psychic', 'Normal', 'Fighting', 'Water'],
+      q: 'Which Type deals 4× ULTRA Effective damage against Electric/Steel Magnezone?',
+      choices: ['Psychic', 'Normal', 'Ground', 'Water'],
       answerIdx: 2,
       prizeText: '2× Ultra Ball + 1× Revive + ₽400',
       money: 400,
@@ -702,14 +975,19 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
       .replace(/'/g, '&#39;');
   }
 
-  function hpFillClass(ratio: number): string {
-    if (ratio <= 0.25) return 'pkm-hp-fill is-low';
-    if (ratio <= 0.52) return 'pkm-hp-fill is-mid';
-    return 'pkm-hp-fill';
+  function getTodayStr(): string {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 
-  function getTodayStr(): string {
-    return new Date().toISOString().slice(0, 10);
+  function formatCountdown(msRemaining: number): string {
+    const totalSec = Math.max(0, Math.ceil(msRemaining / 1000));
+    const min = Math.floor(totalSec / 60);
+    const sec = totalSec % 60;
+    return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
   }
 
   function getDailyQuizIndex(dateStr = getTodayStr()): number {
@@ -745,7 +1023,10 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
     const paintAllCanvases = (scope: ParentNode = root) => {
       scope.querySelectorAll<HTMLCanvasElement>('[data-item-icon]').forEach((c) => {
         const key = c.getAttribute('data-item-icon');
-        if (key) renderPokemonItemIcon(c, key);
+        if (!key) return;
+        c.width = 24;
+        c.height = 24;
+        renderPokemonItemIcon(c, key);
       });
       scope.querySelectorAll<HTMLCanvasElement>('[data-pkm-species]').forEach((c) => {
         const speciesId = c.getAttribute('data-pkm-species') || '';
@@ -765,28 +1046,29 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
     const badgeStat = document.getElementById('spire-badge-stat');
     const badgeChip = document.getElementById('spire-badge-chip');
     const bpValEl = document.getElementById('spire-bp-val');
+    const roomChip = document.getElementById('spire-room-chip');
+    const roomValEl = document.getElementById('spire-room-val');
     const walletValEl = document.getElementById('spire-wallet-val');
     const leadHintEl = document.getElementById('spire-lead-hint');
+    const rotomPillEl = document.getElementById('spire-rotom-pill');
     const expSharePill = document.getElementById('spire-expshare-pill');
+    const quickHealBtn = document.getElementById('spire-quick-heal-btn') as HTMLButtonElement | null;
     const partyStripEl = document.getElementById('spire-party-strip');
-    const partyReadyEl = document.getElementById('spire-party-ready');
     const floorsGrid = document.getElementById('spire-floors-grid');
-    const battleBox = document.getElementById('spire-battle-box');
-    const battleBannerEl = document.getElementById('spire-battle-banner');
-    const bossOverchargeEl = document.getElementById('spire-boss-overcharge');
-    const meCardEl = document.getElementById('spire-me-card');
-    const foeCardEl = document.getElementById('spire-foe-card');
-    const moveGrid = document.getElementById('spire-move-grid');
-    const medSelectEl = document.getElementById('spire-med-select') as HTMLSelectElement | null;
-    const potionBtn = document.getElementById('spire-btn-potion') as HTMLButtonElement | null;
-    const switchBtn = document.getElementById('spire-btn-switch') as HTMLButtonElement | null;
-    const runBtn = document.getElementById('spire-btn-run') as HTMLButtonElement | null;
-    const logEl = document.getElementById('spire-log');
+    const scoutStripEl = document.getElementById('spire-scout-strip');
+    const battleResultEl = document.getElementById('spire-battle-result');
+    const overclockNextBox = document.getElementById('spire-overclock-next');
+    const overclockNextLabelEl = document.getElementById('spire-overclock-next-label');
+    const overclockNextBtn = document.getElementById('spire-btn-overclock-next') as HTMLButtonElement | null;
+    const overclockExitBtn = document.getElementById('spire-btn-overclock-exit') as HTMLButtonElement | null;
     const activeSwarmEl = document.getElementById('spire-active-swarm');
     const clearSwarmBtn = document.getElementById('spire-swarm-clear');
+    const huntSwarmBtn = document.getElementById('spire-swarm-hunt-btn') as HTMLButtonElement | null;
+    const footerHuntTownEl = document.getElementById('spire-footer-hunt-town') as HTMLAnchorElement | null;
     const vaultClearCountEl = document.getElementById('vault-clear-count');
     const vaultCardKeyPillEl = document.getElementById('vault-cardkey-pill');
     const vaultMasterySubEl = document.getElementById('vault-mastery-sub');
+    const vaultBpBalanceEl = document.getElementById('vault-bp-balance');
     const bgmNowEl = document.getElementById('spire-bgm-now');
     const bgmToggleBtn = document.getElementById('spire-bgm-toggle');
     const eqBars = Array.from(root.querySelectorAll<HTMLElement>('#spire-eq-bars .pkm-eq-bar'));
@@ -794,27 +1076,152 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
     const quizOptionsEl = document.getElementById('spire-quiz-options');
     const quizStatusPillEl = document.getElementById('spire-quiz-status-pill');
     const quizFooterEl = document.getElementById('spire-quiz-footer');
+    const luckyStatusPillEl = document.getElementById('spire-lucky-status-pill');
+    const luckyDrawBtn = document.getElementById('spire-lucky-draw-btn') as HTMLButtonElement | null;
+    const luckyTicketsEl = document.getElementById('spire-lucky-tickets');
+    const luckyResultEl = document.getElementById('spire-lucky-result');
+    const loungeRoomSubEl = document.getElementById('spire-lounge-room-sub');
+    const roomSwitchBtn = document.getElementById('spire-room-switch-btn') as HTMLButtonElement | null;
+    const rotomActiveBadgeEl = document.getElementById('spire-rotom-active-badge');
+    const rotomSynergyEl = document.getElementById('lounge-rotom-synergy');
+    const loungeVipRankEl = document.getElementById('lounge-vip-rank');
+    const loungeVipPerksEl = document.getElementById('lounge-vip-perks');
+    const loungeVipNextEl = document.getElementById('lounge-vip-next');
+    const loungeVipBarEl = document.getElementById('lounge-vip-bar');
+    const loungeEonRecordEl = document.getElementById('lounge-eon-record');
+    const loungeEonSparBtn = document.getElementById('lounge-eon-spar-btn') as HTMLButtonElement | null;
+    const loungeLatiosFollowBtn = document.getElementById('lounge-latios-follow-btn') as HTMLButtonElement | null;
+    const loungeEonResultEl = document.getElementById('lounge-eon-result');
+    const loungeScopeCdPillEl = document.getElementById('lounge-scope-cd-pill');
+    const loungeScopeScanBtn = document.getElementById('lounge-scope-scan-btn') as HTMLButtonElement | null;
+    const loungeScopeSkyEl = document.getElementById('lounge-scope-sky');
+    const loungeScopeSwarmEl = document.getElementById('lounge-scope-swarm');
+    const loungeScopeSwarmBtn = document.getElementById('lounge-scope-swarm-btn') as HTMLButtonElement | null;
+    const loungeScopeAmpsEl = document.getElementById('lounge-scope-amps');
+    const loungeScopeLogEl = document.getElementById('lounge-scope-log');
+    const loungeSofaCdPillEl = document.getElementById('lounge-sofa-cd-pill');
+    const loungeSofaBtn = document.getElementById('lounge-sofa-btn') as HTMLButtonElement | null;
+    const loungeVipGiftStatusEl = document.getElementById('lounge-vip-gift-status');
+    const loungeVipGiftDescEl = document.getElementById('lounge-vip-gift-desc');
+    const loungeVipGiftBtn = document.getElementById('lounge-vip-gift-btn') as HTMLButtonElement | null;
+    const quickLobbyEl = document.getElementById('spire-quick-lobby');
+    const quickLoungeEl = document.getElementById('spire-quick-lounge');
+    const dialogSpriteEl = document.getElementById('spire-dialog-sprite') as HTMLCanvasElement | null;
     const dialogTextEl = document.getElementById('spire-dialog-text');
 
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-spire-tab]'));
     const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-spire-pane]'));
 
-    let activeTab: SpireTab = 'climb';
-    let inBattle = false;
-    let turnLocked = false;
-    let activeFloor: SpireFloor = SPIRE_FLOORS[0];
-    let foeHp = 0;
-    let foeHealUsed = false;
-    let foeOvercharged = false;
-    let eqRafId: number | null = null;
-    const spireTimers: number[] = [];
+    type PendingSpireBattle =
+      | { kind: 'floor'; floorSpec: SpireFloorSpec; firstClear: boolean; alreadyHadExpShare: boolean }
+      | { kind: 'overclock'; wave: number; guardian: OverclockGuardian };
 
-    const clearSpireTimers = () => {
-      while (spireTimers.length > 0) {
-        const tid = spireTimers.pop();
-        if (tid !== undefined) window.clearTimeout(tid);
+    let inBattle = false;
+    let inEonBattle = false;
+    let isOverclockBattle = false;
+    let overclockWave = 1;
+    let activeFloor: SpireFloorSpec | OverclockGuardian = SPIRE_FLOORS[0];
+    let pendingSpireBattle: PendingSpireBattle | null = null;
+    let activeRotomForm: RotomFormId = loadRotomForm();
+    let activeSkyView: LoungeSkyView = loadLoungeSkyView();
+    let currentTowerRoom: 'lobby' | 'lounge' =
+      new URLSearchParams(window.location.search).get('room') === 'lounge' ? 'lounge' : 'lobby';
+    let activeTab: SpireTab = currentTowerRoom === 'lounge' ? 'lounge' : 'climb';
+    let eqRafId: number | null = null;
+    let ampIntervalId: number | null = null;
+    let loungeIntervalId: number | null = null;
+
+    const stopAmpLoop = () => {
+      if (ampIntervalId !== null) {
+        window.clearInterval(ampIntervalId);
+        ampIntervalId = null;
       }
-      turnLocked = false;
+    };
+
+    const stopLoungeLoop = () => {
+      if (loungeIntervalId !== null) {
+        window.clearInterval(loungeIntervalId);
+        loungeIntervalId = null;
+      }
+    };
+
+    const syncLoungeCooldowns = (s: GameState = gameStore.getState()) => {
+      const scopeRem = getTelescopeScanCooldownRemainingMs();
+      const sofaRem = getSofaRestCooldownRemainingMs();
+      const today = getTodayStr();
+      const giftClaimed = isDailyVipGiftClaimed(today);
+      const hasBadge = s.badges.includes('stratos');
+      const giftSpec = getDailyVipGiftSpec(hasBadge);
+
+      if (loungeScopeCdPillEl) {
+        loungeScopeCdPillEl.textContent = scopeRem > 0 ? `WAIT ${Math.ceil(scopeRem / 1000)}s` : 'SCOPE READY';
+        loungeScopeCdPillEl.className = scopeRem > 0 ? 'pkm-stock-pill' : 'pkm-stock-pill is-owned';
+      }
+      if (loungeScopeScanBtn) {
+        loungeScopeScanBtn.disabled = scopeRem > 0;
+        loungeScopeScanBtn.textContent = scopeRem > 0 ? `WAIT ${Math.ceil(scopeRem / 1000)}s` : 'SCAN HORIZON';
+      }
+      if (loungeSofaCdPillEl) {
+        loungeSofaCdPillEl.textContent = sofaRem > 0 ? `RESTING ${Math.ceil(sofaRem / 1000)}s` : 'SOFA READY';
+        loungeSofaCdPillEl.className = sofaRem > 0 ? 'pkm-stock-pill' : 'pkm-stock-pill is-owned';
+      }
+      if (loungeSofaBtn) {
+        loungeSofaBtn.disabled = sofaRem > 0;
+        loungeSofaBtn.textContent = sofaRem > 0 ? `${Math.ceil(sofaRem / 1000)}s` : 'REST';
+      }
+      if (loungeVipGiftStatusEl) {
+        loungeVipGiftStatusEl.textContent = giftClaimed ? 'CLAIMED' : 'READY TODAY';
+        loungeVipGiftStatusEl.className = giftClaimed ? 'pkm-stock-pill' : 'pkm-stock-pill is-owned';
+      }
+      if (loungeVipGiftDescEl) {
+        loungeVipGiftDescEl.textContent = `Complimentary from Barista Vera: ${giftSpec.label}${hasBadge ? ' (Stratos Badge Heart Scale Bonus Active!)' : ' (+1× Heart Scale bonus once Cloud Stratos Badge is earned!)'}`;
+      }
+      if (loungeVipGiftBtn) {
+        loungeVipGiftBtn.disabled = giftClaimed;
+        loungeVipGiftBtn.textContent = giftClaimed ? 'CLAIMED' : 'CLAIM GIFT';
+      }
+    };
+
+    const startLoungeLoop = () => {
+      syncLoungeCooldowns(gameStore.getState());
+      if (loungeIntervalId !== null || activeTab !== 'lounge') return;
+      loungeIntervalId = window.setInterval(() => {
+        if (activeTab !== 'lounge') {
+          stopLoungeLoop();
+          return;
+        }
+        syncLoungeCooldowns(gameStore.getState());
+      }, 1000);
+    };
+
+    const syncAmplifierStatus = (s: GameState = gameStore.getState()) => {
+      const now = Date.now();
+      SILPH_SIGNAL_AMPLIFIERS.forEach((amp) => {
+        const pill = document.getElementById(`amp-status-${amp.id}`);
+        const until = s.activeBuffs[amp.buffKey] || 0;
+        const left = until - now;
+        if (pill) {
+          if (left > 0) {
+            pill.textContent = `ON · ${formatCountdown(left)}`;
+            pill.className = 'pkm-stock-pill is-owned';
+          } else {
+            pill.textContent = 'IDLE';
+            pill.className = 'pkm-stock-pill';
+          }
+        }
+      });
+    };
+
+    const startAmpLoop = () => {
+      syncAmplifierStatus(gameStore.getState());
+      if (ampIntervalId !== null || activeTab !== 'radio') return;
+      ampIntervalId = window.setInterval(() => {
+        if (activeTab !== 'radio') {
+          stopAmpLoop();
+          return;
+        }
+        syncAmplifierStatus(gameStore.getState());
+      }, 1000);
     };
 
     const stopEqLoop = () => {
@@ -845,10 +1252,26 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
       eqRafId = requestAnimationFrame(tickEq);
     };
 
+    const syncDialogAvatar = (speaker: string) => {
+      if (!dialogSpriteEl) return;
+      const isEon =
+        activeTab === 'lounge' ||
+        currentTowerRoom === 'lounge' ||
+        speaker.toLowerCase().includes('latios') ||
+        speaker.toLowerCase().includes('vera');
+      renderPokemonMiniSprite(dialogSpriteEl, {
+        speciesId: isEon ? 'latios' : 'xurkitree',
+        name: isEon ? 'Latios' : 'Xurkitree',
+        type: isEon ? 'Dragon' : 'Electric',
+        color: isEon ? '#38bdf8' : '#facc15',
+      });
+    };
+
     const sayDialog = (speaker: string, msg: string) => {
       if (dialogTextEl) {
         dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
       }
+      syncDialogAvatar(speaker);
     };
 
     const syncStationHighlight = () => {
@@ -859,15 +1282,115 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
       );
     };
 
-    const triggerCanvasFx = (kind: 'battle' | 'victory' | 'radio' | 'lucky', text?: string, color?: string) => {
+    const triggerCanvasFx = (
+      kind: 'battle' | 'victory' | 'radio' | 'lucky' | 'overclock' | 'bp',
+      text?: string,
+      color?: string
+    ) => {
       window.dispatchEvent(new CustomEvent('tower:trigger-effect', { detail: { kind, text, color } }));
     };
 
-    const pulseShake = (el: HTMLElement | null) => {
-      if (!el) return;
-      el.classList.remove('pkm-hit-shake');
-      void el.offsetWidth;
-      el.classList.add('pkm-hit-shake');
+    const syncSkyViewUi = () => {
+      root.querySelectorAll<HTMLButtonElement>('[data-sky-view]').forEach((b) => {
+        const active = b.getAttribute('data-sky-view') === activeSkyView;
+        b.classList.toggle('pkm-btn--gold', active);
+      });
+      if (loungeScopeSkyEl) {
+        const viewMeta = LOUNGE_SKY_VIEWS.find((v) => v.id === activeSkyView) || LOUNGE_SKY_VIEWS[0];
+        loungeScopeSkyEl.textContent = `${viewMeta.label} SKYLINE`;
+      }
+    };
+
+    const renderLoungeTelemetry = (s: GameState = gameStore.getState()) => {
+      const st = loadLoungeStats();
+      const hasBadge = s.badges.includes('stratos');
+      const rank = getLoungeVipRank(
+        st,
+        s.towerFloorCleared || 0,
+        hasBadge,
+        s.towerOverclockBest || 0
+      );
+      if (loungeVipRankEl) loungeVipRankEl.textContent = rank.title;
+      if (loungeVipPerksEl) loungeVipPerksEl.textContent = rank.perkSummary;
+      if (loungeVipNextEl) {
+        loungeVipNextEl.textContent =
+          rank.nextTitle && rank.nextThreshold
+            ? `${rank.score} / ${rank.nextThreshold} PTS -> ${rank.nextTitle}`
+            : `${rank.score} PTS · MAX VIP`;
+      }
+      if (loungeVipBarEl) {
+        const pct = rank.nextThreshold
+          ? Math.max(8, Math.min(100, Math.round((rank.score / rank.nextThreshold) * 100)))
+          : 100;
+        loungeVipBarEl.style.width = `${pct}%`;
+      }
+      if (loungeEonRecordEl) {
+        loungeEonRecordEl.textContent = `RECORD: ${st.eonWins}W-${st.eonLosses}L`;
+      }
+
+      if (loungeScopeSwarmEl) {
+        loungeScopeSwarmEl.textContent = s.activeBuffs.outbreakSpecies
+          ? `${s.activeBuffs.outbreakSpecies.toUpperCase()} @ ${s.activeBuffs.outbreakZoneId || 'TOWN'}`
+          : 'IDLE';
+      }
+      if (loungeScopeAmpsEl) {
+        const now = Date.now();
+        const xpOn = (s.activeBuffs.xpBoostUntil || 0) > now;
+        const shOn = (s.activeBuffs.shinyBoostUntil || 0) > now;
+        loungeScopeAmpsEl.textContent =
+          xpOn && shOn
+            ? '1.5× XP + 2× SHINY'
+            : xpOn
+              ? '1.5× XP BOOST'
+              : shOn
+                ? '2× SHINY PULSE'
+                : 'STANDBY';
+      }
+
+      if (rotomSynergyEl) {
+        const lead = s.party[0];
+        const formSpec = ROTOM_FORMS.find((f) => f.id === activeRotomForm) || ROTOM_FORMS[0];
+        if (!lead) {
+          rotomSynergyEl.textContent = 'Pick a Starter Partner to preview Lead move synergy with this Rotom Appliance.';
+        } else {
+          const syn = evaluateLeadRotomSynergy(activeRotomForm, lead.moves, movesDb);
+          const leadName = lead.nickname || lead.name;
+          rotomSynergyEl.textContent =
+            syn.matchedCount > 0
+              ? `LEAD SYNERGY (${leadName}): ${syn.matchedCount}/${syn.totalAttackMoves} attacks boosted +12% (${syn.matchedNames.join(', ')})`
+              : `LEAD SYNERGY (${leadName}): 0/${syn.totalAttackMoves} ${formSpec.boostType} attacks — pick another Rotom form or Lead to match moves!`;
+        }
+      }
+
+      syncSkyViewUi();
+      syncLoungeCooldowns(s);
+    };
+
+    const syncRoomUi = () => {
+      const isLounge = currentTowerRoom === 'lounge';
+      if (roomValEl) {
+        roomValEl.textContent = isLounge ? '6F VIP' : '1F HQ';
+      }
+      if (roomChip) {
+        roomChip.classList.toggle('pkm-chip--gold', isLounge);
+      }
+      if (loungeRoomSubEl) {
+        loungeRoomSubEl.textContent = isLounge
+          ? 'Current Canvas Room: 6F Executive Sky Lounge'
+          : 'Current Canvas Room: 1F Silph HQ Lobby';
+      }
+      if (roomSwitchBtn) {
+        roomSwitchBtn.textContent = isLounge ? 'RETURN TO 1F HQ' : 'RIDE TO 6F LOUNGE';
+      }
+      if (quickLobbyEl) quickLobbyEl.hidden = isLounge;
+      if (quickLoungeEl) quickLoungeEl.hidden = !isLounge;
+      syncDialogAvatar('');
+    };
+
+    const requestRoomSwitch = (targetRoom: 'lobby' | 'lounge') => {
+      currentTowerRoom = targetRoom;
+      syncRoomUi();
+      window.dispatchEvent(new CustomEvent('town:switch-tower-room', { detail: { room: targetRoom } }));
     };
 
     const switchTab = (tabName: SpireTab) => {
@@ -881,11 +1404,25 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
         p.hidden = p.getAttribute('data-spire-pane') !== tabName;
       });
       syncStationHighlight();
+      syncDialogAvatar('');
+      if (tabName === 'radio') {
+        startAmpLoop();
+      } else {
+        stopAmpLoop();
+      }
       if (tabName === 'show') {
         renderRadioShow(gameStore.getState());
         startEqLoop();
       } else {
         stopEqLoop();
+      }
+      if (tabName === 'lounge') {
+        syncRoomUi();
+        syncRotomUi();
+        renderLoungeTelemetry(gameStore.getState());
+        startLoungeLoop();
+      } else {
+        stopLoungeLoop();
       }
     };
 
@@ -910,488 +1447,306 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
       sfx.blip();
       switchTab('vault');
     });
+    roomChip?.addEventListener('click', () => {
+      sfx.door();
+      requestRoomSwitch(currentTowerRoom === 'lounge' ? 'lobby' : 'lounge');
+      switchTab('lounge');
+    });
+    rotomPillEl?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('lounge');
+    });
+    quickHealBtn?.addEventListener('click', () => {
+      if (inBattle) return;
+      sfx.heal();
+      gameStore.healAllParty();
+      gameStore.boostAllPartyFriendship(2);
+      switchTab('lounge');
+      requestRoomSwitch('lounge');
+      window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'rest', text: '6F VIP HEAL!' } }));
+      sayDialog('Barista Vera · 6F Lounge', 'Rested above the clouds! All Party Pokémon HP restored & +2 Bond!');
+    });
 
-    const appendLog = (text: string, isBold = false) => {
-      if (!logEl) return;
-      const p = document.createElement('p');
-      p.style.margin = '0 0 3px';
-      p.innerHTML = isBold ? `<strong>${escHtml(text)}</strong>` : escHtml(text);
-      logEl.prepend(p);
+    const renderSpireBattleSummary = (
+      tone: 'victory' | 'defeat' | 'retreat',
+      title: string,
+      summary: string
+    ) => {
+      if (!battleResultEl) return;
+      battleResultEl.hidden = false;
+      battleResultEl.style.background =
+        tone === 'victory' ? '#ecfdf5' : tone === 'defeat' ? '#fff7ed' : '#f1f5f9';
+      battleResultEl.style.borderColor =
+        tone === 'victory' ? '#16a34a' : tone === 'defeat' ? '#c2410c' : '#475569';
+      const titleColor =
+        tone === 'victory' ? '#166534' : tone === 'defeat' ? '#9a3412' : '#334155';
+      battleResultEl.innerHTML = `<div style="font-size:0.72rem;font-weight:900;color:${titleColor};">${escHtml(title)}</div><p style="margin:2px 0 0;font-family:var(--font-mono,monospace);font-size:0.66rem;color:#1e293b;">${escHtml(summary)}</p>`;
     };
 
-    const syncMedicineDropdown = (s: GameState) => {
-      if (!medSelectEl) return;
-      const prevVal = medSelectEl.value;
-      const available = BATTLE_MEDICINES.filter((m) => (s.bag[m.key] || 0) > 0);
-      if (available.length === 0) {
-        medSelectEl.innerHTML = '<option value="">No Medicine in Bag</option>';
-        medSelectEl.disabled = true;
-      } else {
-        medSelectEl.disabled = !inBattle || turnLocked;
-        medSelectEl.innerHTML = available
-          .map((m) => `<option value="${m.key}">${m.label} ×${s.bag[m.key]}</option>`)
-          .join('');
-        if (available.some((m) => m.key === prevVal)) {
-          medSelectEl.value = prevVal;
-        }
+    const syncRotomUi = () => {
+      const formSpec = ROTOM_FORMS.find((f) => f.id === activeRotomForm) || ROTOM_FORMS[0];
+      if (rotomPillEl) {
+        const labelType = formSpec.altBoostType
+          ? `${formSpec.boostType.toUpperCase()}/${formSpec.altBoostType.toUpperCase()}`
+          : formSpec.boostType.toUpperCase();
+        rotomPillEl.textContent = `ROTOM: ${labelType} +12%`;
       }
-      if (potionBtn) {
-        potionBtn.disabled = !inBattle || turnLocked || available.length === 0;
+      if (rotomActiveBadgeEl) {
+        rotomActiveBadgeEl.textContent = `ACTIVE: ${formSpec.name.toUpperCase()}`;
       }
+      root.querySelectorAll<HTMLButtonElement>('.spire-rotom-card').forEach((card) => {
+        const fid = card.getAttribute('data-rotom-form');
+        const active = fid === activeRotomForm;
+        card.classList.toggle('is-active', active);
+        card.classList.toggle('is-cleared', active);
+      });
     };
 
-    const renderBattle = (s: GameState = gameStore.getState()) => {
-      if (!battleBox) return;
-      if (s.party.length === 0) {
-        battleBox.hidden = true;
-        return;
-      }
-      const lead = s.party[0];
-      const meSprite = document.getElementById('spire-me-sprite') as HTMLCanvasElement | null;
-      const foeSprite = document.getElementById('spire-foe-sprite') as HTMLCanvasElement | null;
-      const meName = document.getElementById('spire-me-name');
-      const meLv = document.getElementById('spire-me-lv');
-      const meBar = document.getElementById('spire-me-hpbar');
-      const meTxt = document.getElementById('spire-me-hptxt');
-      const meType = document.getElementById('spire-me-type');
-      const fName = document.getElementById('spire-foe-name');
-      const fLv = document.getElementById('spire-foe-lv');
-      const fBar = document.getElementById('spire-foe-hpbar');
-      const fTxt = document.getElementById('spire-foe-hptxt');
-      const fType = document.getElementById('spire-foe-type');
-
-      if (battleBannerEl) {
-        battleBannerEl.textContent = `${activeFloor.label.toUpperCase()} · ${activeFloor.foeName.toUpperCase()}`;
-      }
-      if (bossOverchargeEl) {
-        bossOverchargeEl.hidden = !(inBattle && foeOvercharged);
-      }
-      if (partyReadyEl) {
-        const aliveCount = s.party.filter((p) => p.hp > 0).length;
-        partyReadyEl.textContent = `READY: ${aliveCount}/${s.party.length}`;
-      }
-
-      if (meSprite) {
-        renderPokemonMiniSprite(meSprite, {
-          speciesId: lead.speciesId,
-          name: lead.name,
-          type: lead.type,
-          color: lead.color,
-          isShiny: lead.isShiny,
-        });
-      }
-      if (foeSprite) {
-        renderPokemonMiniSprite(foeSprite, {
-          speciesId: activeFloor.speciesId,
-          name: activeFloor.foeName,
-          type: activeFloor.type,
-          color: activeFloor.color,
-        });
-      }
-
-      const meRatio = lead.hp / Math.max(1, lead.maxHp);
-      const foeRatio = foeHp / Math.max(1, activeFloor.maxHp);
-      if (meName) meName.textContent = lead.nickname || lead.name;
-      if (meLv) meLv.textContent = `Lv.${lead.level}`;
-      if (meBar) {
-        meBar.style.width = `${Math.round(meRatio * 100)}%`;
-        meBar.className = hpFillClass(meRatio);
-      }
-      if (meTxt) meTxt.textContent = `${lead.hp}/${lead.maxHp}`;
-      if (meType) {
-        meType.textContent = lead.type.toUpperCase();
-        meType.className = `pkm-type pkm-type--${lead.type.toLowerCase()}`;
-      }
-
-      if (fName) fName.textContent = activeFloor.foeName;
-      if (fLv) fLv.textContent = `Lv.${activeFloor.level}`;
-      if (fBar) {
-        fBar.style.width = `${Math.round(foeRatio * 100)}%`;
-        fBar.className = hpFillClass(foeRatio);
-      }
-      if (fTxt) fTxt.textContent = `${foeHp}/${activeFloor.maxHp}`;
-      if (fType) {
-        fType.textContent = activeFloor.type.toUpperCase();
-        fType.className = `pkm-type pkm-type--${activeFloor.type.toLowerCase()}`;
-      }
-
-      syncMedicineDropdown(s);
-      if (switchBtn) {
-        switchBtn.disabled = !inBattle || turnLocked || !s.party.some((p, i) => i > 0 && p.hp > 0);
-      }
-      if (runBtn) {
-        runBtn.disabled = !inBattle || turnLocked;
-      }
-
-      if (moveGrid) {
-        if (!inBattle) {
-          moveGrid.innerHTML = '';
-        } else {
-          const leadTypeLower = (lead.type || '').toLowerCase();
-          moveGrid.innerHTML = lead.moves
-            .slice(0, 4)
-            .map((mId) => {
-              const mv = movesDb[mId] || movesDb.tackle;
-              const isStab = mv.power > 0 && mv.type.toLowerCase() === leadTypeLower;
-              const mult = mv.power > 0 ? getTypeMultiplier(mv.type, activeFloor.type) : 1;
-              const effTag =
-                mv.power <= 0
-                  ? 'HEAL'
-                  : mult > 1.1
-                    ? 'SE 1.65×'
-                    : mult < 0.9
-                      ? 'NVE 0.65×'
-                      : `PWR ${mv.power}`;
-              return `
-              <button type="button" data-spire-mv="${escHtml(mv.id)}" class="pkm-move-card" ${turnLocked ? 'disabled' : ''}>
-                <div class="pkm-move-card__head">
-                  <span class="pkm-move-card__name">${escHtml(mv.name)}</span>
-                  <span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>
-                </div>
-                <div class="pkm-move-card__stats">
-                  <span style="${mult > 1.1 ? 'color:#15803d;font-weight:900;' : mult < 0.9 ? 'color:#b91c1c;' : ''}">
-                    ${effTag}${isStab ? ' · STAB' : ''}
-                  </span>
-                  <span>ACC ${mv.accuracy}%</span>
-                </div>
-              </button>
-            `;
-            })
-            .join('');
-          moveGrid.querySelectorAll<HTMLButtonElement>('[data-spire-mv]').forEach((b) => {
-            b.addEventListener('click', () => {
-              const mid = b.getAttribute('data-spire-mv');
-              if (mid) runTurn(mid);
-            });
-          });
-        }
-      }
-    };
-
-    const foeCounter = () => {
-      if (!inBattle) return;
-      const curState = gameStore.getState();
-      const lead = curState.party[0];
-      if (!lead) {
-        inBattle = false;
-        turnLocked = false;
-        renderState(curState);
-        return;
-      }
-
-      // Boss 5F Xurkitree Volt Overcharge phase below 45% HP
-      if (activeFloor.floor === 5 && !foeOvercharged && foeHp > 0 && foeHp <= activeFloor.maxHp * 0.45) {
-        foeOvercharged = true;
-        appendLog('⚡ Boss Xurkitree entered VOLT OVERCHARGE (+15% Attack Power)!', true);
-        triggerCanvasFx('battle', 'VOLT OVERCHARGE!', '#fde047');
-      }
-
-      // Guardian AI picks move intelligently (can use Recover Pulse once when <55% HP)
-      let chosenMove = activeFloor.moves[Math.floor(Math.random() * activeFloor.moves.length)];
-      const healMove = activeFloor.moves.find((m) => m.healPct && !foeHealUsed);
-      if (healMove && foeHp < activeFloor.maxHp * 0.55 && Math.random() < 0.55) {
-        chosenMove = healMove;
-      } else if (chosenMove.healPct) {
-        chosenMove = activeFloor.moves.find((m) => !m.healPct) || activeFloor.moves[0];
-      }
-
-      if (chosenMove.healPct) {
-        foeHealUsed = true;
-        const gain = Math.max(12, Math.round(activeFloor.maxHp * chosenMove.healPct));
-        foeHp = Math.min(activeFloor.maxHp, foeHp + gain);
+    const renderScoutStrip = (s: GameState) => {
+      if (!scoutStripEl) return;
+      const nextIdx = Math.min(SPIRE_FLOORS.length - 1, s.towerFloorCleared || 0);
+      const target: SpireFloorSpec | OverclockGuardian = inBattle
+        ? activeFloor
+        : s.towerFloorCleared >= 5
+          ? buildOverclockWaveGuardian(isOverclockBattle ? overclockWave : 1)
+          : SPIRE_FLOORS[nextIdx];
+      const weaknesses = getGuardianWeaknesses(target.type, target.secondaryType);
+      const typeDisplay = target.secondaryType ? `${target.type}/${target.secondaryType}` : target.type;
+      const weakLabel = weaknesses.length > 0 ? weaknesses.join(', ') : 'Balanced';
+      const movePreview = target.moves
+        .map((m) => (m.healPct ? `${m.name} (Heal)` : `${m.name} (${m.type})`))
+        .join(' · ');
+      scoutStripEl.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+          <span><strong>SCOUT:</strong> ${escHtml(target.foeName)} (Lv.${target.level} · HP ${target.maxHp} · ${escHtml(typeDisplay)})</span>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="pkm-stock-pill is-owned" style="font-size:0.58rem;">WEAK TO: ${escHtml(weakLabel.toUpperCase())}</span>
+            <button type="button" id="spire-scout-guide-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" style="padding:1px 6px;min-height:0;font-size:0.56rem;">TYPE GUIDE</button>
+          </div>
+        </div>
+        <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;margin-top:2px;">
+          MOVES: ${escHtml(movePreview)}
+        </div>
+      `;
+      document.getElementById('spire-scout-guide-btn')?.addEventListener('click', () => {
         sfx.blip();
-        appendLog(`${activeFloor.foeName} used ${chosenMove.name} (+${gain} HP)!`);
-      } else {
-        const mult = getTypeMultiplier(chosenMove.type, lead.type);
-        const stab = chosenMove.type.toLowerCase() === activeFloor.type.toLowerCase() ? 1.15 : 1;
-        const bossBoost = foeOvercharged ? 1.15 : 1;
-        const baseDmg = (chosenMove.power * 0.36 + activeFloor.level * 0.85) * mult * stab * bossBoost;
-        const foeDmg = Math.max(5, Math.round(baseDmg * (0.86 + Math.random() * 0.24)));
-        const rem = gameStore.damagePartyMember(0, foeDmg);
-        pulseShake(meCardEl);
-        sfx.bump();
-        appendLog(
-          `${activeFloor.foeName} used ${chosenMove.name} (-${foeDmg} HP)${mult > 1.1 ? ' · Super Effective!' : mult < 0.9 ? ' · Resisted!' : ''}`
+        window.dispatchEvent(
+          new CustomEvent('town:open-battle-book', {
+            detail: { tab: 'chart', defType1: target.type, defType2: target.secondaryType || '' },
+          })
         );
-
-        if (rem <= 0) {
-          appendLog(`${lead.nickname || lead.name} fainted!`, true);
-          const nextIdx = gameStore.getState().party.findIndex((p) => p.hp > 0);
-          if (nextIdx === -1) {
-            inBattle = false;
-            turnLocked = false;
-            // Safely stabilize Lead at 1 HP in Lobby instead of silent free 100% full-heal exploit!
-            gameStore.healPartyMember(0, 1);
-            appendLog('Your team retreated to 1F Lobby! Heal at Poké Center or use Medicine before retrying.', true);
-            sayDialog(
-              'Xurkitree AI Host',
-              'Your squad was overwhelmed and escorted safely to 1F Lobby (Lead stabilized at 1 HP). Heal at Poké Center or stock Medicine at Poké Mart!'
-            );
-            renderState(gameStore.getState());
-            return;
-          } else {
-            gameStore.setLeadPartyMember(nextIdx);
-            const nextLead = gameStore.getState().party[0];
-            if (nextLead) appendLog(`Go, ${nextLead.nickname || nextLead.name}!`, true);
-          }
-        }
-      }
-
-      turnLocked = false;
-      renderState(gameStore.getState());
+      });
     };
 
-    const scheduleFoeCounter = () => {
-      turnLocked = true;
-      renderBattle(gameStore.getState());
-      spireTimers.push(
-        window.setTimeout(() => {
-          foeCounter();
-        }, 320)
-      );
-    };
-
-    const runTurn = (moveId: string) => {
-      if (!inBattle || turnLocked) return;
-      const curState = gameStore.getState();
-      const lead = curState.party[0];
-      if (!lead) return;
-      const mv = movesDb[moveId] || movesDb.tackle;
-      const leadName = lead.nickname || lead.name;
-
-      // Accuracy check
-      if (mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
-        sfx.bump();
-        appendLog(`${leadName} used ${mv.name} — but it missed!`);
-        scheduleFoeCounter();
-        return;
-      }
-
-      let stunnedFoe = false;
-
-      if (mv.power <= 0 && mv.effect === 'heal') {
-        const heal = Math.max(15, Math.round(lead.maxHp * 0.35));
-        gameStore.healPartyMember(0, heal);
-        sfx.select();
-        appendLog(`${leadName} used ${mv.name} (+${heal} HP)!`);
-      } else {
-        const mult = getTypeMultiplier(mv.type, activeFloor.type);
-        const stab = mv.type.toLowerCase() === (lead.type || '').toLowerCase() ? 1.25 : 1;
-        const evAtk = 1 + (lead.evBonus?.atk || 0) * 0.015;
-        const crit = Math.random() < 0.08 + (lead.evBonus?.crit || 0) * 0.01;
-        const dmg = Math.max(9, Math.round((mv.power * 0.54 + lead.level * 1.5) * mult * stab * evAtk * (crit ? 1.4 : 1)));
-        foeHp = Math.max(0, foeHp - dmg);
-        pulseShake(foeCardEl);
-        sfx.select();
-
-        let drainNote = '';
-        if (mv.effect === 'heal' && dmg > 0) {
-          const drain = Math.max(6, Math.round(dmg * 0.45));
-          gameStore.healPartyMember(0, drain);
-          drainNote = ` (+${drain} HP drained!)`;
-        }
-        if (mv.effect === 'calm' && foeHp > 0 && Math.random() < 0.28) {
-          stunnedFoe = true;
-        }
-        appendLog(
-          `${leadName} used ${mv.name} (-${dmg} HP)${stab > 1 ? ' [STAB]' : ''}${crit ? ' CRIT!' : ''}${mult > 1.1 ? ' Super Effective!' : mult < 0.9 ? ' Resisted' : ''}${drainNote}`
-        );
-      }
-
-      if (foeHp <= 0) {
-        inBattle = false;
-        turnLocked = false;
-        const beforeClear = gameStore.getState();
-        const firstClear = beforeClear.towerFloorCleared < activeFloor.floor;
-        const alreadyHadExpShare = beforeClear.keyItems.includes('exp_share');
-        gameStore.markTowerFloorCleared(activeFloor.floor);
-        gameStore.recordTowerWin();
-        const xpRes = gameStore.awardXpToLead(75 + activeFloor.floor * 25);
-
-        let rewardMsg = '';
-        if (firstClear) {
-          if (activeFloor.floor === 1) {
-            gameStore.addBagItem('ultraball', 3);
-            rewardMsg = '1F Chest opened: +3× Ultra Ball!';
-          } else if (activeFloor.floor === 2) {
-            gameStore.addBagItem('hyper_potion', 2);
-            rewardMsg = '2F Chest opened: +2× Hyper Potion!';
-          } else if (activeFloor.floor === 3) {
-            if (alreadyHadExpShare) {
-              gameStore.addBagItem('thunder_stone', 1);
-              gameStore.addBagItem('ultraball', 2);
-              gameStore.addMoney(500);
-              rewardMsg = '3F Vault bonus (Exp. Share already owned!): +1× Thunder Stone, +2× Ultra Ball & +₽500!';
-            } else {
-              gameStore.addKeyItem('exp_share');
-              rewardMsg = '3F Vault opened: Key Item Exp. Share (Party shares 50% XP)!';
-            }
-          } else if (activeFloor.floor === 4) {
-            gameStore.addBagItem('old_amber', 1);
-            rewardMsg = '4F Vault opened: +1× Old Amber Fossil (revive into Aerodactyl at Professor’s Lab)!';
-          } else if (activeFloor.floor === 5) {
-            gameStore.unlockBadge('stratos');
-            gameStore.addMoney(1200);
-            gameStore.addBp(20);
-            rewardMsg = '5F SUMMIT CONQUERED! Earned Cloud Stratos Badge, +₽1,200 & +20 BP!';
-          }
-        } else {
-          gameStore.addMoney(activeFloor.rematchMoney);
-          if (activeFloor.rematchBp > 0) gameStore.addBp(activeFloor.rematchBp);
-          rewardMsg = `Master Rematch reward: +₽${activeFloor.rematchMoney}${activeFloor.rematchBp > 0 ? ` & +${activeFloor.rematchBp} BP` : ''}!`;
-        }
-
-        triggerCanvasFx('victory', activeFloor.floor === 5 ? 'STRATOS CHAMPION!' : `${activeFloor.label.toUpperCase()} CLEAR!`, '#fde047');
-        sfx.catchSuccess();
-        appendLog(
-          `${activeFloor.foeName} defeated! ${rewardMsg}${xpRes.leveledUp ? ` (${xpRes.name} grew to Lv.${xpRes.newLevel}!)` : ''}`,
-          true
-        );
-        sayDialog('Silph Elevator', `${activeFloor.label} cleared! ${rewardMsg}`);
-        renderState(gameStore.getState());
-        return;
-      }
-
-      if (stunnedFoe) {
-        appendLog(`⚡ ${activeFloor.foeName} is paralyzed and couldn't strike back!`, true);
-        renderState(gameStore.getState());
-        return;
-      }
-
-      scheduleFoeCounter();
-    };
-
-    const startFloorBattle = (fl: SpireFloor) => {
+    const ensurePartyReady = (): boolean => {
       const s = gameStore.getState();
       if (s.party.length === 0) {
         sfx.bump();
         sayDialog('Silph Elevator', 'Pick your Starter Partner first before riding the Silph Spire elevator!');
         window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
-        return;
+        return false;
       }
       if (s.party.every((p) => p.hp <= 0)) {
         sfx.bump();
-        sayDialog('Silph Elevator', 'All Party Pokémon have 0 HP! Heal for free at Poké Center before climbing.');
-        return;
+        sayDialog('Silph Elevator', 'All Party Pokémon have 0 HP! Click 6F VIP Heal or visit Poké Center before climbing.');
+        return false;
       }
-      // Ensure Lead is conscious (auto-promote first healthy teammate if slot 0 is fainted)
       if (s.party[0].hp <= 0) {
         const aliveIdx = s.party.findIndex((p) => p.hp > 0);
         if (aliveIdx > 0) gameStore.setLeadPartyMember(aliveIdx);
       }
+      return true;
+    };
 
-      clearSpireTimers();
-      activeFloor = fl;
+    const startFloorBattle = (fl: SpireFloorSpec) => {
+      if (inBattle || inEonBattle) return;
+      if (!ensurePartyReady()) return;
+      const s = gameStore.getState();
+      const firstClear = s.towerFloorCleared < fl.floor;
+      const alreadyHadExpShare = s.keyItems.includes('exp_share');
+      const trainer = buildSpireFloorTrainer(fl, {
+        firstClear,
+        alreadyHadExpShare,
+        rotomForm: activeRotomForm,
+      });
+
+      pendingSpireBattle = {
+        kind: 'floor',
+        floorSpec: fl,
+        firstClear,
+        alreadyHadExpShare,
+      };
       inBattle = true;
-      foeHp = fl.maxHp;
-      foeHealUsed = false;
-      foeOvercharged = false;
+      isOverclockBattle = false;
+      activeFloor = fl;
+      if (overclockNextBox) overclockNextBox.hidden = true;
       switchTab('climb');
-      if (battleBox) battleBox.hidden = false;
-      if (logEl) logEl.innerHTML = '';
       window.dispatchEvent(new CustomEvent('town:tower-floor', { detail: { floor: fl.canvasFloor } }));
       triggerCanvasFx('battle', `${fl.label.toUpperCase()} BATTLE!`, '#38bdf8');
       sfx.confirm();
-      appendLog(`Elevator reached ${fl.label}! Guardian ${fl.foeName} (Lv.${fl.level}) guards the vault!`, true);
       sayDialog(fl.foeName, `Guardian of ${fl.label} (Lv.${fl.level}) challenges you! Victory unlocks: ${fl.rewardDesc}!`);
       renderState(gameStore.getState());
+      window.dispatchEvent(new CustomEvent('town:trainer-battle', { detail: { trainer } }));
     };
 
-    // Tactical Medicine Use
-    potionBtn?.addEventListener('click', () => {
-      if (!inBattle || turnLocked || !medSelectEl) return;
-      const chosenKey = medSelectEl.value as BagItemKey;
-      const spec = BATTLE_MEDICINES.find((m) => m.key === chosenKey);
-      if (!spec) {
+    const startOverclockBattle = (wave = 1) => {
+      if (inBattle || inEonBattle) return;
+      const s = gameStore.getState();
+      if (s.towerFloorCleared < 5) {
         sfx.bump();
-        sayDialog('Silph Attendant', 'No Medicine available! Stock Potions & Drinks at Poké Mart.');
+        sayDialog('Guard Zeph', 'Clear 1F–5F Spire Summit first to unlock 6F+ Overclock Simulation!');
         return;
       }
-      const live = gameStore.getState();
-      if ((live.bag[spec.key] || 0) <= 0) {
-        sfx.bump();
-        return;
-      }
+      if (!ensurePartyReady()) return;
+      const { trainer, guardian } = buildSpireOverclockTrainer(wave, activeRotomForm);
 
-      if (spec.revive) {
-        const faintedIdx = live.party.findIndex((p) => p.hp <= 0);
-        if (faintedIdx === -1) {
-          sfx.bump();
-          sayDialog('Silph Attendant', 'No fainted Party Pokémon needs a Revive right now!');
-          return;
-        }
-        const targetName = live.party[faintedIdx].nickname || live.party[faintedIdx].name;
-        if (gameStore.revivePartyMember(faintedIdx)) {
-          gameStore.useBagItem(spec.key);
-          sfx.confirm();
-          appendLog(`Used Revive! ${targetName} is back in fighting shape (50% HP)!`, true);
-          scheduleFoeCounter();
-        }
-        return;
-      }
+      pendingSpireBattle = {
+        kind: 'overclock',
+        wave: guardian.wave,
+        guardian,
+      };
+      inBattle = true;
+      isOverclockBattle = true;
+      overclockWave = guardian.wave;
+      activeFloor = guardian;
+      if (overclockNextBox) overclockNextBox.hidden = true;
+      switchTab('climb');
+      window.dispatchEvent(new CustomEvent('town:tower-floor', { detail: { floor: '5F' } }));
+      triggerCanvasFx('overclock', `OVERCLOCK W${guardian.wave}!`, '#c084fc');
+      sfx.confirm();
+      sayDialog('Guard Zeph · Overclock', `Wave ${guardian.wave}: Defeat ${guardian.foeName} for +₽${guardian.rematchMoney} & +${guardian.rematchBp} BP!`);
+      renderState(gameStore.getState());
+      window.dispatchEvent(new CustomEvent('town:trainer-battle', { detail: { trainer } }));
+    };
 
-      const lead = live.party[0];
-      if (!lead || lead.hp >= lead.maxHp) {
-        sfx.bump();
-        sayDialog('Silph Attendant', `${lead ? lead.nickname || lead.name : 'Lead'} HP is already full!`);
-        return;
-      }
-      const healAmt = spec.fullRestore ? lead.maxHp : spec.healAmt;
-      if (gameStore.healPartyMember(0, healAmt)) {
-        gameStore.useBagItem(spec.key);
-        if (spec.bond) gameStore.boostLeadFriendship(spec.bond);
-        sfx.select();
-        appendLog(`Used ${spec.label} on ${lead.nickname || lead.name}!`);
-        scheduleFoeCounter();
-      }
+    overclockNextBtn?.addEventListener('click', () => {
+      startOverclockBattle(overclockWave + 1);
     });
 
-    // Tactical Switch Lead (costs 1 turn)
-    switchBtn?.addEventListener('click', () => {
-      if (!inBattle || turnLocked) return;
-      const party = gameStore.getState().party;
-      const nextIdx = party.findIndex((p, i) => i > 0 && p.hp > 0);
-      if (nextIdx === -1) {
-        sfx.bump();
-        sayDialog('Silph Attendant', 'No other healthy backup Pokémon in your Party!');
-        return;
-      }
-      gameStore.setLeadPartyMember(nextIdx);
-      sfx.select();
-      const nextLead = gameStore.getState().party[0];
-      if (nextLead) appendLog(`Switched Lead to ${nextLead.nickname || nextLead.name}!`, true);
-      scheduleFoeCounter();
-    });
-
-    // Safe Retreat from Spire Floor Battle
-    runBtn?.addEventListener('click', () => {
-      if (!inBattle || turnLocked) return;
-      clearSpireTimers();
+    overclockExitBtn?.addEventListener('click', () => {
       inBattle = false;
-      if (battleBox) battleBox.hidden = true;
+      isOverclockBattle = false;
+      pendingSpireBattle = null;
+      if (overclockNextBox) overclockNextBox.hidden = true;
       sfx.play('back');
-      sayDialog('Silph Elevator', `Retreated cleanly from ${activeFloor.label}. Rearrange your Lead or heal up before riding back!`);
+      renderSpireBattleSummary(
+        'retreat',
+        `6F+ OVERCLOCK COMPLETED AT WAVE ${overclockWave}`,
+        'All earned BP & Pokédollars have been banked safely!'
+      );
+      sayDialog('Guard Zeph · Overclock', `Overclock simulation ended at Wave ${overclockWave}. All earned BP & ₽ have been banked!`);
       renderState(gameStore.getState());
     });
 
-    // 6-Channel Swarm Broadcast Buttons
+    // 6-Channel Swarm Broadcast Buttons (+ Daily Hotspot ₽150 Scout Bounty & Direct Auto-Walk Hunt)
+    const todayHotspotIdx = getDailyFeaturedSwarmIndex(getTodayStr(), 6);
+    const tuneSwarmChannel = (opts: {
+      zoneId: string;
+      species: string;
+      freq: string;
+      label: string;
+      idx: number;
+    }) => {
+      gameStore.setBuff({ outbreakZoneId: opts.zoneId, outbreakSpecies: opts.species });
+
+      let bountyNote = '';
+      const today = getTodayStr();
+      if (opts.idx === todayHotspotIdx && !isDailySwarmBountyClaimed(today)) {
+        markDailySwarmBountyClaimed(today);
+        gameStore.addMoney(150);
+        bountyNote = ' + Daily Hotspot Scout Bounty (+₽150)!';
+        renderSwarmTelemetry(gameStore.getState());
+      }
+
+      triggerCanvasFx('radio', `ON AIR: ${opts.species.toUpperCase()}!`, '#38bdf8');
+      sfx.catchSuccess();
+      sayDialog(
+        'Radio Operator',
+        `BROADCAST LIVE (${opts.freq})! ${opts.label}${bountyNote} — click HUNT → to walk straight to the tall grass!`
+      );
+    };
+
+    const departAndWalkToSwarm = (zoneId?: string | null, species?: string | null) => {
+      const dest = getSwarmHuntDestination(zoneId);
+      queueTownAutoWalk(
+        {
+          x: dest.x,
+          y: dest.y,
+          zoneId: dest.zoneId,
+          label: dest.label,
+          species: species || undefined,
+        },
+        townConfig.getExitRespawnForPlace('tower')
+      );
+      sfx.confirm();
+      window.location.href = '/';
+    };
+
     root.querySelectorAll<HTMLButtonElement>('.spire-swarm-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tuneSwarmChannel({
+          zoneId: btn.getAttribute('data-swarm-zone') || '',
+          species: btn.getAttribute('data-swarm-species') || '',
+          freq: btn.getAttribute('data-swarm-freq') || '',
+          label: btn.getAttribute('data-swarm-label') || '',
+          idx: Number(btn.getAttribute('data-swarm-idx') || '-1'),
+        });
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('.spire-swarm-hunt-row-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const zoneId = btn.getAttribute('data-swarm-zone') || '';
         const species = btn.getAttribute('data-swarm-species') || '';
-        const freq = btn.getAttribute('data-swarm-freq') || '';
-        const label = btn.getAttribute('data-swarm-label') || '';
-        gameStore.setBuff({ outbreakZoneId: zoneId, outbreakSpecies: species });
-        triggerCanvasFx('radio', `ON AIR: ${species.toUpperCase()}!`, '#38bdf8');
-        sfx.catchSuccess();
-        sayDialog('Radio Operator', `BROADCAST LIVE (${freq})! ${label} — walk into tall grass there in Town Square to encounter rare swarms!`);
+        tuneSwarmChannel({
+          zoneId,
+          species,
+          freq: btn.getAttribute('data-swarm-freq') || '',
+          label: btn.getAttribute('data-swarm-label') || '',
+          idx: Number(btn.getAttribute('data-swarm-idx') || '-1'),
+        });
+        departAndWalkToSwarm(zoneId, species);
       });
+    });
+
+    huntSwarmBtn?.addEventListener('click', () => {
+      const buffs = gameStore.getState().activeBuffs;
+      departAndWalkToSwarm(buffs.outbreakZoneId, buffs.outbreakSpecies);
+    });
+
+    footerHuntTownEl?.addEventListener('click', (e) => {
+      const buffs = gameStore.getState().activeBuffs;
+      if (!buffs.outbreakZoneId) return;
+      e.preventDefault();
+      departAndWalkToSwarm(buffs.outbreakZoneId, buffs.outbreakSpecies);
     });
 
     clearSwarmBtn?.addEventListener('click', () => {
       gameStore.setBuff({ outbreakZoneId: undefined, outbreakSpecies: undefined });
       sfx.blip();
       sayDialog('Radio Operator', 'Overworld Mass Outbreak signal shut down. Standard wild encounter tables restored.');
+    });
+
+    // Silph Signal Amplifiers
+    root.querySelectorAll<HTMLButtonElement>('.spire-amp-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ampId = btn.getAttribute('data-amp-id');
+        const spec = SILPH_SIGNAL_AMPLIFIERS.find((a) => a.id === ampId);
+        if (!spec) return;
+        const s = gameStore.getState();
+        if (s.pokedollars < spec.cost) {
+          sfx.bump();
+          sayDialog('Silph Signal Ops', `Insufficient Pokédollars! ${spec.name} costs ₽${spec.cost}.`);
+          return;
+        }
+        if (!gameStore.spendMoney(spec.cost)) return;
+        const until = Date.now() + spec.durationMs;
+        gameStore.setBuff({ [spec.buffKey]: until });
+        triggerCanvasFx('radio', 'SIGNAL AMP LIVE!', '#38bdf8');
+        sfx.catchSuccess();
+        syncAmplifierStatus(gameStore.getState());
+        sayDialog('Silph Signal Ops', `Activated ${spec.name} across Zulfan’s Town for 5 minutes!`);
+      });
     });
 
     // Vault Direct Jump Buttons
@@ -1408,6 +1763,26 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
           return;
         }
         startFloorBattle(fl);
+      });
+    });
+
+    // Silph Executive BP Tech Counter Buttons
+    root.querySelectorAll<HTMLButtonElement>('.spire-bp-buy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-bp-id');
+        const item = SILPH_BP_SHOP.find((i) => i.id === id);
+        if (!item) return;
+        const s = gameStore.getState();
+        if ((s.bp || 0) < item.costBp) {
+          sfx.bump();
+          sayDialog('Guard Zeph · BP Counter', `Need ${item.costBp} BP for ${item.name}. Win 3F–5F rematches or 6F+ Overclock waves to earn BP!`);
+          return;
+        }
+        if (gameStore.claimTowerBpExchange(item.costBp, item.grants)) {
+          triggerCanvasFx('bp', `-${item.costBp} BP REDEEMED!`, '#fbbf24');
+          sfx.catchSuccess();
+          sayDialog('Guard Zeph · BP Counter', `Exchanged ${item.costBp} BP for ${item.name}!`);
+        }
       });
     });
 
@@ -1450,14 +1825,96 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
     const onBgmChanged = () => syncBgmButtons();
     window.addEventListener('town:bgm-theme-changed', onBgmChanged);
 
-    // Tab 4: Buena's Daily Radio Quiz & Lucky Prize Draw
+    // Tab 4: Lucky Number ID Draw Renderer & Action
+    const renderLuckyDraw = (s: GameState) => {
+      const today = getTodayStr();
+      const saved = loadDailyLuckyDrawResult(today);
+      const roster = [...s.party, ...s.pcBox];
+      const ticketCount = Math.max(1, roster.length);
+      const previewTickets = roster.length > 0
+        ? roster.slice(0, 4).map((p, idx) => `${p.nickname || p.name} #${computePokemonTrainerId(p.uid || `${p.speciesId}:${p.name}:${idx}`)}`).join(' · ')
+        : 'Trainer Card #00725';
+
+      if (luckyTicketsEl) {
+        luckyTicketsEl.textContent = `Active Roster Tickets (${ticketCount}): ${previewTickets}${roster.length > 4 ? ` (+${roster.length - 4} more)` : ''}`;
+      }
+      if (luckyStatusPillEl) {
+        luckyStatusPillEl.textContent = saved ? '✓ DRAWN TODAY' : 'LIVE TODAY';
+        luckyStatusPillEl.classList.toggle('is-owned', Boolean(saved));
+      }
+      if (luckyDrawBtn) {
+        luckyDrawBtn.disabled = Boolean(saved);
+        luckyDrawBtn.textContent = saved ? '✓ DRAWN' : '▶ DRAW LUCKY ID';
+      }
+      if (luckyResultEl) {
+        if (!saved) {
+          luckyResultEl.hidden = true;
+        } else {
+          luckyResultEl.hidden = false;
+          const digits = saved.winningNumber.split('');
+          const matchStart = Math.max(0, 5 - saved.matchedDigits);
+          const digitHtml = digits
+            .map(
+              (d, i) =>
+                `<span class="spire-lucky-digit ${i >= matchStart && saved.matchedDigits > 0 ? 'is-match' : ''}">${escHtml(d)}</span>`
+            )
+            .join('');
+          luckyResultEl.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:0.64rem;font-weight:900;color:#475569;">TODAY'S WINNING ID</div>
+                <div class="spire-lucky-digits">${digitHtml}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:0.68rem;font-weight:900;color:#166534;">
+                  ${saved.matchedDigits > 0 ? `${saved.matchedDigits} Trailing Match(es) via ${escHtml(saved.bestPokemonName)} (#${escHtml(saved.bestTicketId)})` : 'Consolation Listener Gift'}
+                </div>
+                <div style="font-family:var(--font-mono,monospace);font-size:0.62rem;font-weight:800;color:#1d4ed8;">
+                  Prize: ${escHtml(saved.prizeLabel)}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+    };
+
+    luckyDrawBtn?.addEventListener('click', () => {
+      const today = getTodayStr();
+      if (loadDailyLuckyDrawResult(today)) return;
+      const s = gameStore.getState();
+      const roster = [...s.party, ...s.pcBox].map((p) => ({
+        id: p.uid,
+        speciesId: p.speciesId,
+        name: p.name,
+        nickname: p.nickname,
+      }));
+      const winNum = getDailyLuckyNumber(today);
+      const res = evaluateLuckyNumberDraw(roster, winNum);
+      saveDailyLuckyDrawResult(today, res);
+      if (res.money > 0) gameStore.addMoney(res.money);
+      if (res.bp > 0) gameStore.addBp(res.bp);
+      res.bagGrants.forEach((g) => gameStore.addBagItem(g.key, g.qty));
+      gameStore.recordRadioDraw();
+
+      triggerCanvasFx('lucky', res.matchedDigits >= 2 ? 'ID JACKPOT!' : 'LUCKY ID!', '#34d399');
+      sfx.catchSuccess();
+      sayDialog(
+        'Buena’s Lucky ID Show',
+        `Winning ID #${res.winningNumber}! ${res.matchedDigits > 0 ? `Matched ${res.matchedDigits} trailing digit(s) on ${res.bestPokemonName} (#${res.bestTicketId})!` : 'No trailing digit match today, but enjoy the consolation gift!'} Prize: ${res.prizeLabel}!`
+      );
+      renderState(gameStore.getState());
+    });
+
+    // Tab 4: Buena's Daily Radio Quiz
     const renderRadioShow = (s: GameState) => {
       syncBgmButtons();
+      renderLuckyDraw(s);
       const todayQuiz = RADIO_QUIZ_POOL[getDailyQuizIndex()];
       const claimedStatus = getDailyQuizResult();
 
       if (quizFooterEl) {
-        quizFooterEl.textContent = `Daily Lucky Broadcasts Completed: ${s.radioDrawsClaimed || 0} · Resets every day at 00:00 UTC`;
+        quizFooterEl.textContent = `Daily Radio Prizes Claimed: ${s.radioDrawsClaimed || 0} · Resets daily`;
       }
       if (quizStatusPillEl) {
         quizStatusPillEl.textContent = claimedStatus === 'win' ? '★ PRIZE WON' : claimedStatus === 'miss' ? '✓ PLAYED TODAY' : 'LIVE TODAY';
@@ -1505,11 +1962,377 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
                 `Ooh, close! Today's answer was "${todayQuiz.choices[todayQuiz.answerIdx]}". You still received a listener thank-you gift: 1× Fresh Water + ₽100!`
               );
             }
-            renderRadioShow(gameStore.getState());
+            renderState(gameStore.getState());
           });
         });
       }
     };
+
+    // Tab 5: 6F Lounge Controls, Eon Sky Sparring, Telescope & Rotom Relay Tuner
+    window.dispatchEvent(new CustomEvent('tower:lounge-sky', { detail: { view: activeSkyView } }));
+
+    root.querySelectorAll<HTMLButtonElement>('[data-sky-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const view = btn.getAttribute('data-sky-view') as LoungeSkyView | null;
+        if (!view) return;
+        activeSkyView = view;
+        saveLoungeSkyView(view);
+        syncSkyViewUi();
+        if (currentTowerRoom !== 'lounge') requestRoomSwitch('lounge');
+        window.dispatchEvent(new CustomEvent('tower:lounge-sky', { detail: { view } }));
+        window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'vista', text: `${view.toUpperCase()} SKY!` } }));
+        sfx.select();
+        const desc = LOUNGE_SKY_VIEWS.find((v) => v.id === view)?.desc || '';
+        sayDialog('6F Panoramic Windows', `Switched Penthouse Sky View to ${view.toUpperCase()}: ${desc}.`);
+      });
+    });
+
+    const startEonSparMatch = () => {
+      if (inEonBattle || inBattle) return;
+      if (!ensurePartyReady()) return;
+      const lead = gameStore.getState().party[0];
+      const baseLv = Math.max(10, lead.level);
+      const firstEonWin = loadLoungeStats().eonWins === 0;
+      const trainer = buildLatiosEonSparTrainer(baseLv, firstEonWin);
+
+      inEonBattle = true;
+      switchTab('lounge');
+      if (currentTowerRoom !== 'lounge') requestRoomSwitch('lounge');
+      window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'latios', text: 'EON 2V2 SPAR!' } }));
+      sfx.confirm();
+      sayDialog('Latios · Eon Sky Guardian', trainer.introLine);
+      window.dispatchEvent(new CustomEvent('town:trainer-battle', { detail: { trainer } }));
+    };
+
+    const onTrainerBattleEnded = (e: Event) => {
+      const detail = (
+        e as CustomEvent<{
+          trainerId?: string;
+          outcome?: 'victory' | 'defeat' | 'cancelled';
+          rewardMoney?: number;
+          rewardXp?: number;
+          rewardBond?: number;
+          bonusHeartScale?: boolean;
+          xpRes?: { name: string; leveledUp: boolean; newLevel: number } | null;
+        }>
+      ).detail;
+      const tid = detail?.trainerId || '';
+
+      if (tid === EON_LOUNGE_TRAINER_ID) {
+        inEonBattle = false;
+
+        if (detail.outcome === 'victory') {
+          gameStore.addBp(EON_LOUNGE_BP_REWARD);
+          recordLoungeStat((p) => ({ eonWins: p.eonWins + 1 }));
+          sfx.catchSuccess();
+          window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'latios', text: `EON WIN +${EON_LOUNGE_BP_REWARD} BP!` } }));
+          const money = detail.rewardMoney ?? 900;
+          const xp = detail.rewardXp ?? 180;
+          const bond = detail.rewardBond ?? 15;
+          const lvTxt = detail.xpRes?.leveledUp ? ` (${detail.xpRes.name} -> Lv.${detail.xpRes.newLevel}!)` : '';
+          const scaleTxt = detail.bonusHeartScale ? ' + First Win Bonus: 1× Heart Scale!' : '';
+          const summary = `Earned +P${money}, +${xp} XP, +${EON_LOUNGE_BP_REWARD} BP, +${bond} Bond${lvTxt}${scaleTxt}`;
+          if (loungeEonResultEl) {
+            loungeEonResultEl.hidden = false;
+            loungeEonResultEl.style.background = '#ecfdf5';
+            loungeEonResultEl.innerHTML = `<div style="font-size:0.72rem;font-weight:900;color:#166534;">EON SKY SPAR 2V2 VICTORY</div><p style="margin:2px 0 0;font-family:var(--font-mono,monospace);font-size:0.66rem;color:#1e293b;">${escHtml(summary)}</p>`;
+          }
+          sayDialog('Latios · Eon Sky Guardian', `Soul Dew Harmony! ${summary}`);
+        } else if (detail.outcome === 'defeat') {
+          recordLoungeStat((p) => ({ eonLosses: p.eonLosses + 1 }));
+          if (loungeEonResultEl) {
+            loungeEonResultEl.hidden = false;
+            loungeEonResultEl.style.background = '#fff7ed';
+            loungeEonResultEl.innerHTML = `<div style="font-size:0.72rem;font-weight:900;color:#9a3412;">EON SKY SPAR COMPLETED</div><p style="margin:2px 0 0;font-family:var(--font-mono,monospace);font-size:0.66rem;color:#1e293b;">Latios &amp; Barista Vera restored 100% Party HP with Sky Berry Matcha!</p>`;
+          }
+          sayDialog('Latios · Eon Sky Guardian', 'Valiant flight! Barista Vera served warm Sky Berry Matcha to restore 100% Party HP!');
+        }
+
+        renderLoungeTelemetry(gameStore.getState());
+        renderState(gameStore.getState());
+        return;
+      }
+
+      if (tid.startsWith(SPIRE_FLOOR_TRAINER_PREFIX)) {
+        const ctx = pendingSpireBattle?.kind === 'floor' ? pendingSpireBattle : null;
+        pendingSpireBattle = null;
+        inBattle = false;
+        isOverclockBattle = false;
+        if (overclockNextBox) overclockNextBox.hidden = true;
+
+        const floorNum = Number(tid.slice(SPIRE_FLOOR_TRAINER_PREFIX.length));
+        const fl = ctx?.floorSpec || SPIRE_FLOORS.find((f) => f.floor === floorNum) || SPIRE_FLOORS[0];
+
+        if (detail.outcome === 'victory') {
+          const beforeClear = gameStore.getState();
+          const firstClear = ctx ? ctx.firstClear : beforeClear.towerFloorCleared < fl.floor;
+          const alreadyHadExpShare = ctx
+            ? ctx.alreadyHadExpShare
+            : beforeClear.keyItems.includes('exp_share');
+
+          gameStore.markTowerFloorCleared(fl.floor);
+          gameStore.recordTowerWin();
+
+          let rewardMsg = '';
+          if (firstClear) {
+            if (fl.floor === 1) {
+              gameStore.addBagItem('ultraball', 3);
+              rewardMsg = '1F Chest opened: +3× Ultra Ball!';
+            } else if (fl.floor === 2) {
+              gameStore.addBagItem('hyper_potion', 2);
+              rewardMsg = '2F Chest opened: +2× Hyper Potion!';
+            } else if (fl.floor === 3) {
+              if (alreadyHadExpShare) {
+                gameStore.addBagItem('thunder_stone', 1);
+                gameStore.addBagItem('ultraball', 2);
+                rewardMsg = '3F Vault bonus (Exp. Share already owned!): +1× Thunder Stone, +2× Ultra Ball & +₽500!';
+              } else {
+                gameStore.addKeyItem('exp_share');
+                rewardMsg = '3F Vault opened: Key Item Exp. Share (Party shares 50% XP)!';
+              }
+            } else if (fl.floor === 4) {
+              gameStore.addBagItem('old_amber', 1);
+              rewardMsg = '4F Vault opened: +1× Old Amber Fossil (revive into Aerodactyl at Professor’s Lab)!';
+            } else if (fl.floor === 5) {
+              gameStore.unlockBadge('stratos');
+              gameStore.addBp(20);
+              rewardMsg = '5F SUMMIT CONQUERED! Earned Cloud Stratos Badge, +₽1,200, +20 BP & Unlocked 6F+ Overclock!';
+            }
+          } else {
+            if (fl.rematchBp > 0) gameStore.addBp(fl.rematchBp);
+            rewardMsg = `Master Rematch reward: +₽${fl.rematchMoney}${fl.rematchBp > 0 ? ` & +${fl.rematchBp} BP` : ''}!`;
+          }
+
+          const xpNote = detail.xpRes?.leveledUp
+            ? ` (${detail.xpRes.name} grew to Lv.${detail.xpRes.newLevel}!)`
+            : detail.rewardXp
+              ? ` (+${detail.rewardXp} XP)`
+              : '';
+          triggerCanvasFx(
+            'victory',
+            fl.floor === 5 ? 'STRATOS CHAMPION!' : `${fl.label.toUpperCase()} CLEAR!`,
+            '#fde047'
+          );
+          sfx.catchSuccess();
+          renderSpireBattleSummary(
+            'victory',
+            `${fl.label.toUpperCase()} · ${fl.foeName.toUpperCase()} DEFEATED`,
+            `${rewardMsg}${xpNote}`
+          );
+          sayDialog('Silph Elevator', `${fl.label} cleared! ${rewardMsg}`);
+        } else if (detail.outcome === 'defeat') {
+          renderSpireBattleSummary(
+            'defeat',
+            `${fl.label.toUpperCase()} · SILPH MED-BAY RECOVERY`,
+            'Your squad was escorted safely to 1F Lobby and restored to 100% HP.'
+          );
+          sayDialog(
+            'Xurkitree AI Host',
+            'Your squad was overwhelmed and escorted safely to 1F Lobby (100% HP restored). Reorder your Lead or tune Rotom Relay before retrying!'
+          );
+        } else {
+          renderSpireBattleSummary(
+            'retreat',
+            `${fl.label.toUpperCase()} · RETREATED TO ELEVATOR`,
+            'Rearrange your Lead or heal up before riding back into battle.'
+          );
+          sayDialog('Silph Elevator', `Retreated cleanly from ${fl.label}. Rearrange your Lead or heal up before riding back!`);
+        }
+
+        renderState(gameStore.getState());
+        return;
+      }
+
+      if (tid.startsWith(SPIRE_OVERCLOCK_TRAINER_PREFIX)) {
+        const ctx = pendingSpireBattle?.kind === 'overclock' ? pendingSpireBattle : null;
+        pendingSpireBattle = null;
+        inBattle = false;
+
+        const waveNum = ctx?.wave || Number(tid.slice(SPIRE_OVERCLOCK_TRAINER_PREFIX.length)) || overclockWave;
+        const guardian = ctx?.guardian || buildOverclockWaveGuardian(waveNum);
+
+        if (detail.outcome === 'victory') {
+          overclockWave = waveNum;
+          const best = gameStore.recordTowerOverclockWave(waveNum);
+          gameStore.recordTowerWin();
+          if (guardian.rematchBp > 0) gameStore.addBp(guardian.rematchBp);
+
+          const lvTxt = detail.xpRes?.leveledUp ? ` (${detail.xpRes.name} grew to Lv.${detail.xpRes.newLevel}!)` : '';
+          const rewardMsg = `Overclock Wave ${waveNum} CLEAR! +₽${guardian.rematchMoney} & +${guardian.rematchBp} BP (Record: W${best})!`;
+          triggerCanvasFx('overclock', `WAVE ${waveNum} CLEAR!`, '#c084fc');
+          sfx.catchSuccess();
+          renderSpireBattleSummary(
+            'victory',
+            `6F+ OVERCLOCK W${waveNum} · ${guardian.foeName.toUpperCase()} DEFEATED`,
+            `${rewardMsg}${lvTxt}`
+          );
+          if (overclockNextBox && overclockNextLabelEl && overclockNextBtn) {
+            overclockNextLabelEl.textContent = `WAVE ${waveNum} CLEARED (+${guardian.rematchBp} BP)! ADVANCE TO WAVE ${waveNum + 1}?`;
+            overclockNextBtn.textContent = `WAVE ${waveNum + 1}`;
+            overclockNextBox.hidden = false;
+          }
+          sayDialog('Guard Zeph · Overclock', rewardMsg);
+        } else if (detail.outcome === 'defeat') {
+          isOverclockBattle = false;
+          if (overclockNextBox) overclockNextBox.hidden = true;
+          renderSpireBattleSummary(
+            'defeat',
+            `6F+ OVERCLOCK W${waveNum} · SILPH MED-BAY RECOVERY`,
+            'Simulation halted safely — 100% Party HP restored!'
+          );
+          sayDialog('Guard Zeph · Overclock', `Wave ${waveNum} halted safely! Silph Med-Bay restored 100% Party HP.`);
+        } else {
+          isOverclockBattle = false;
+          if (overclockNextBox) overclockNextBox.hidden = true;
+          renderSpireBattleSummary(
+            'retreat',
+            `6F+ OVERCLOCK W${waveNum} · EXITED CLEANLY`,
+            'All earned BP & Pokédollars from earlier waves remain banked.'
+          );
+          sayDialog('Guard Zeph · Overclock', `Exited Overclock Wave ${waveNum} cleanly!`);
+        }
+
+        renderState(gameStore.getState());
+      }
+    };
+    window.addEventListener('town:trainer-battle-ended', onTrainerBattleEnded);
+
+    loungeEonSparBtn?.addEventListener('click', startEonSparMatch);
+    loungeLatiosFollowBtn?.addEventListener('click', () => {
+      if (currentTowerRoom !== 'lounge') requestRoomSwitch('lounge');
+      window.dispatchEvent(new CustomEvent('town:set-follower', { detail: { followerId: 'latios' } }));
+      window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'latios', text: 'LATIOS JOINED!' } }));
+      sfx.confirm();
+      sayDialog('Latios · Eon Sky Guardian', 'Latios joined your side as your active Walking & Sky Partner!');
+    });
+
+    loungeScopeSwarmBtn?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('radio');
+    });
+
+    loungeScopeScanBtn?.addEventListener('click', () => {
+      const rem = getTelescopeScanCooldownRemainingMs();
+      if (rem > 0) {
+        sfx.bump();
+        sayDialog('Sky Telescope', `Calibration cooling down — ready again in ${Math.ceil(rem / 1000)}s.`);
+        return;
+      }
+      if (currentTowerRoom !== 'lounge') requestRoomSwitch('lounge');
+      const st = loadLoungeStats();
+      const drop = rollTelescopeSkyCapsule(Date.now() + st.telescopeScans);
+      markTelescopeScanNow();
+      if (drop.money > 0) gameStore.addMoney(drop.money);
+      drop.bagGrants.forEach((g) => gameStore.addBagItem(g.key, g.qty));
+      recordLoungeStat((p) => ({ telescopeScans: p.telescopeScans + 1 }));
+      window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'vista', text: `FOUND ${drop.label.toUpperCase()}!` } }));
+      sfx.catchSuccess();
+      if (loungeScopeLogEl) {
+        loungeScopeLogEl.textContent = `SCAN COMPLETE: ${drop.label} — ${drop.desc}`;
+      }
+      sayDialog('Stratosphere Sky Telescope', `${drop.desc} Received ${drop.label}!`);
+      syncLoungeCooldowns(gameStore.getState());
+      renderLoungeTelemetry(gameStore.getState());
+    });
+
+    loungeVipGiftBtn?.addEventListener('click', () => {
+      const today = getTodayStr();
+      if (isDailyVipGiftClaimed(today)) {
+        sfx.bump();
+        sayDialog('Barista Vera · 6F Lounge', "Today's Daily VIP Welcome Gift has already been claimed. Come back tomorrow!");
+        return;
+      }
+      if (currentTowerRoom !== 'lounge') requestRoomSwitch('lounge');
+      const s = gameStore.getState();
+      const spec = getDailyVipGiftSpec(s.badges.includes('stratos'));
+      markDailyVipGiftClaimed(today);
+      if (spec.money > 0) gameStore.addMoney(spec.money);
+      spec.bagGrants.forEach((g) => gameStore.addBagItem(g.key, g.qty));
+      recordLoungeStat((p) => ({ vipGiftsClaimed: p.vipGiftsClaimed + 1 }));
+      window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'brew', text: 'VIP WELCOME GIFT!' } }));
+      sfx.catchSuccess();
+      sayDialog('Barista Vera · 6F Lounge', `Welcome to 6F Executive Sky Lounge! Received ${spec.label}!`);
+      renderLoungeTelemetry(gameStore.getState());
+    });
+
+    roomSwitchBtn?.addEventListener('click', () => {
+      sfx.door();
+      requestRoomSwitch(currentTowerRoom === 'lounge' ? 'lobby' : 'lounge');
+      sayDialog(
+        'Sky Lift Concierge',
+        currentTowerRoom === 'lounge'
+          ? 'Arrived at 6F Executive Sky Lounge! Enjoy Barista Vera brews, Sky Telescope, VIP Gift & Eon Sanctuary.'
+          : 'Returned to 1F Silph Spire HQ Lobby.'
+      );
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-lounge-act]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = btn.getAttribute('data-lounge-act');
+        if (currentTowerRoom !== 'lounge') requestRoomSwitch('lounge');
+        if (act === 'mocha') {
+          window.dispatchEvent(new CustomEvent('town:coffee-boost', { detail: { seconds: 30 } }));
+          window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'brew', text: 'MOCHA +SPEED!' } }));
+          recordLoungeStat((p) => ({ brewsServed: p.brewsServed + 1 }));
+          sfx.confirm();
+          sayDialog('Barista Vera · 6F Lounge', 'Served Castelia Mocha Pour-Over! Movement Speed +50% for 30s!');
+        } else if (act === 'nitro') {
+          window.dispatchEvent(new CustomEvent('town:coffee-boost', { detail: { seconds: 45 } }));
+          window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'brew', text: 'NITRO +45s!' } }));
+          recordLoungeStat((p) => ({ brewsServed: p.brewsServed + 1 }));
+          sfx.confirm();
+          sayDialog('Barista Vera · 6F Lounge', 'Served Max Ether Nitro Brew! Movement Speed +50% for 45s!');
+        } else if (act === 'matcha') {
+          gameStore.healAllParty();
+          gameStore.boostLeadFriendship(5);
+          window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'brew', text: 'PARTY HEALED!' } }));
+          recordLoungeStat((p) => ({ brewsServed: p.brewsServed + 1 }));
+          sfx.heal();
+          sayDialog('Barista Vera · 6F Lounge', 'Sky Berry Matcha served! Full Party HP restored & Lead Bond +5!');
+        } else if (act === 'latios') {
+          window.dispatchEvent(new CustomEvent('town:coffee-boost', { detail: { seconds: 60 } }));
+          gameStore.healAllParty();
+          window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'latios', text: 'JET-STREAM!' } }));
+          recordLoungeStat((p) => ({ brewsServed: p.brewsServed + 1 }));
+          sfx.heal();
+          sayDialog('Latios · Eon Guardian', 'Latios granted Eon Jet-Stream! +50% Speed for 60s & Full Party Heal!');
+        } else if (act === 'sofa') {
+          const rem = getSofaRestCooldownRemainingMs();
+          if (rem > 0) {
+            sfx.bump();
+            sayDialog('VIP Cloud Velvet Lounge', `Sofa suite refreshing — ready again in ${Math.ceil(rem / 1000)}s.`);
+            return;
+          }
+          markSofaRestNow();
+          gameStore.healAllParty();
+          gameStore.boostAllPartyFriendship(5);
+          window.dispatchEvent(new CustomEvent('tower:lounge-fx', { detail: { kind: 'rest', text: 'ALL +5 BOND!' } }));
+          recordLoungeStat((p) => ({ sofaRests: p.sofaRests + 1 }));
+          sfx.heal();
+          sayDialog('VIP Cloud Velvet Lounge', 'Relaxed on plush sky-view sofas! Full Party Heal & +5 Bond for everyone!');
+        }
+        renderLoungeTelemetry(gameStore.getState());
+      });
+    });
+
+    const onLoungeStatsUpdated = () => renderLoungeTelemetry(gameStore.getState());
+    window.addEventListener('tower:lounge-stats-updated', onLoungeStatsUpdated);
+
+    root.querySelectorAll<HTMLButtonElement>('.spire-rotom-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const fid = card.getAttribute('data-rotom-form') as RotomFormId | null;
+        if (!fid) return;
+        const formSpec = ROTOM_FORMS.find((f) => f.id === fid);
+        if (!formSpec) return;
+        activeRotomForm = fid;
+        saveRotomForm(fid);
+        syncRotomUi();
+        sfx.select();
+        triggerCanvasFx('radio', `ROTOM ${formSpec.boostType.toUpperCase()}!`, formSpec.accent);
+        sayDialog('Rotom Relay Bay', `Rewired to ${formSpec.name} (${formSpec.appliance}): ${formSpec.desc}!`);
+        renderState(gameStore.getState());
+      });
+    });
 
     // Quick Canvas Walk Buttons
     root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
@@ -1521,12 +2344,24 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
       });
     });
 
-    // Canvas Prop Sync (`tower:focus-section`)
-    const onTowerFocusSection = ((e: CustomEvent<{ tab?: SpireTab; startFloor?: number; tuneZone?: string; speaker?: string; message?: string }>) => {
+    // Canvas Prop Sync (`tower:focus-section` & `town:tower-room-changed`)
+    const onTowerFocusSection = ((e: CustomEvent<{
+      tab?: SpireTab;
+      startFloor?: number;
+      startOverclock?: boolean;
+      startEonSpar?: boolean;
+      tuneZone?: string;
+      speaker?: string;
+      message?: string;
+    }>) => {
       const detail = e.detail;
       if (!detail) return;
       if (detail.tab) switchTab(detail.tab);
-      if (detail.startFloor) {
+      if (detail.startEonSpar) {
+        startEonSparMatch();
+      } else if (detail.startOverclock) {
+        startOverclockBattle(1);
+      } else if (detail.startFloor) {
         const s = gameStore.getState();
         const unlocked = detail.startFloor === 1 || s.towerFloorCleared >= detail.startFloor - 1;
         const targetFloor = SPIRE_FLOORS.find((f) => f.floor === detail.startFloor);
@@ -1546,8 +2381,48 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
     }) as EventListener;
     window.addEventListener('tower:focus-section', onTowerFocusSection);
 
+    const onTowerRoomChanged = ((e: CustomEvent<{ room?: 'lobby' | 'lounge' }>) => {
+      const r = e.detail?.room;
+      if (r === 'lobby' || r === 'lounge') {
+        currentTowerRoom = r;
+        syncRoomUi();
+        if (r === 'lounge' && !inBattle) {
+          switchTab('lounge');
+        }
+      }
+    }) as EventListener;
+    window.addEventListener('town:tower-room-changed', onTowerRoomChanged);
+
+    const renderSwarmTelemetry = (s: GameState) => {
+      const today = getTodayStr();
+      const hotspotIdx = getDailyFeaturedSwarmIndex(today, 6);
+      const bountyClaimed = isDailySwarmBountyClaimed(today);
+      const caughtSet = new Set(s.caught || []);
+
+      root.querySelectorAll<HTMLElement>('.spire-dex-badge').forEach((badge) => {
+        const sp = badge.getAttribute('data-dex-species') || '';
+        const owned = caughtSet.has(sp) || caughtSet.has(`swarm-${sp}`);
+        badge.textContent = owned ? 'CAUGHT ✓' : 'NEW!';
+        badge.classList.toggle('is-owned', owned);
+      });
+
+      root.querySelectorAll<HTMLElement>('.spire-hotspot-pill').forEach((hpill) => {
+        const idx = Number(hpill.getAttribute('data-hotspot-idx') || '-1');
+        if (idx === hotspotIdx) {
+          hpill.hidden = false;
+          hpill.textContent = bountyClaimed ? '★ DAILY HOTSPOT ✓' : '★ DAILY HOTSPOT (+₽150)';
+          hpill.classList.toggle('is-owned', !bountyClaimed);
+        } else {
+          hpill.hidden = true;
+        }
+      });
+
+      syncAmplifierStatus(s);
+    };
+
     const renderState = (s: GameState) => {
       const hasBadge = s.badges.includes('stratos');
+      const today = getTodayStr();
       if (progressStat) progressStat.textContent = `${s.towerFloorCleared}/5F`;
       if (walletValEl) walletValEl.textContent = `₽${s.pokedollars.toLocaleString()}`;
       if (bpValEl) bpValEl.textContent = String(s.bp || 0);
@@ -1557,7 +2432,10 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
         vaultCardKeyPillEl.textContent = s.towerFloorCleared >= 5 ? 'CARD KEY MASTER' : `CARD KEY LV.${keyLv}`;
       }
       if (vaultMasterySubEl) {
-        vaultMasterySubEl.textContent = `Spire Victories: ${s.towerWinsCount || 0} · BP: ${s.bp || 0} · ${hasBadge ? 'Cloud Stratos Badge EARNED ★' : 'Defeat 5F Boss Xurkitree for Stratos Badge!'}`;
+        vaultMasterySubEl.textContent =
+          hasBadge && s.towerFloorCleared < 5
+            ? `Spire Victories: ${s.towerWinsCount || 0} · BP: ${s.bp || 0} · Stratos Badge earned — clear 1F–5F (${s.towerFloorCleared}/5F) for Vault Chests & 6F+ Overclock!`
+            : `Spire Victories: ${s.towerWinsCount || 0} · Overclock Best: W${s.towerOverclockBest || 0} · BP: ${s.bp || 0} · ${hasBadge ? 'Cloud Stratos Badge EARNED ★' : 'Defeat 5F Boss Xurkitree for Stratos Badge!'}`;
       }
 
       if (badgeStat) {
@@ -1572,13 +2450,44 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
         expSharePill.className = hasExp ? 'pkm-stock-pill is-owned' : 'pkm-stock-pill';
       }
 
-      // Sync 2D Canvas visuals (Radio Swarm Waves + Stratos Badge Trophy Glint)
+      if (quickHealBtn) {
+        const needsHeal = !inBattle && s.party.some((p) => p.hp < p.maxHp);
+        quickHealBtn.hidden = !needsHeal;
+      }
+
+      if (vaultBpBalanceEl) {
+        vaultBpBalanceEl.textContent = `AVAILABLE: ${s.bp || 0} BP`;
+      }
+
+      // Update BP Tech Counter owned counts & affordability
+      SILPH_BP_SHOP.forEach((bpItem) => {
+        const ownedEl = document.getElementById(`bp-owned-${bpItem.id}`);
+        if (ownedEl) {
+          const primaryKey = bpItem.grants[0].key;
+          ownedEl.textContent = `BAG ×${s.bag[primaryKey] || 0}`;
+        }
+        const bBtn = root.querySelector<HTMLButtonElement>(`.spire-bp-buy-btn[data-bp-id="${bpItem.id}"]`);
+        if (bBtn) {
+          bBtn.disabled = (s.bp || 0) < bpItem.costBp;
+        }
+      });
+
+      syncRotomUi();
+      syncRoomUi();
+      renderScoutStrip(s);
+      renderSwarmTelemetry(s);
+
+      // Sync 2D Canvas visuals (Radio Swarm Waves + Stratos Badge Trophy Glint + Rotom Form + Overclock + Daily Ready)
+      const dailyReady = !getDailyQuizResult() || !loadDailyLuckyDrawResult(today);
       window.dispatchEvent(
         new CustomEvent('tower:sync-visual', {
           detail: {
             outbreakSpecies: s.activeBuffs.outbreakSpecies || null,
             floorsCleared: s.towerFloorCleared || 0,
             hasStratosBadge: hasBadge,
+            rotomForm: activeRotomForm,
+            overclockBest: s.towerOverclockBest || 0,
+            dailyReady,
           },
         })
       );
@@ -1591,6 +2500,12 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
           activeSwarmEl.textContent = 'SIGNAL: IDLE';
           activeSwarmEl.className = 'pkm-stock-pill';
         }
+      }
+      if (huntSwarmBtn) {
+        const dest = getSwarmHuntDestination(s.activeBuffs.outbreakZoneId);
+        huntSwarmBtn.title = s.activeBuffs.outbreakSpecies
+          ? `Exit Spire & walk directly to ${dest.label} for ${s.activeBuffs.outbreakSpecies.toUpperCase()} Swarm`
+          : `Exit Spire & walk to ${dest.label}`;
       }
 
       root.querySelectorAll<HTMLElement>('[data-swarm-card]').forEach((card) => {
@@ -1615,7 +2530,7 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
 
       if (leadHintEl) {
         leadHintEl.textContent = inBattle
-          ? 'BATTLE ACTIVE · USE ⇄ SWITCH BUTTON BELOW TO CHANGE LEAD'
+          ? 'BATTLE ACTIVE · CLICK ANY HEALTHY PARTY CHIP TO SWITCH LEAD'
           : 'ELEVATOR DIRECTORY · CLICK PARTY CHIP TO SET LEAD BEFORE BATTLE';
       }
 
@@ -1630,26 +2545,28 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
             window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
           });
         } else {
+          const modalBusy = inBattle || inEonBattle;
           partyStripEl.innerHTML = s.party
-            .map(
-              (p, i) => `
-              <button type="button" class="pkm-pk-chip ${i === 0 ? 'is-active' : ''}" data-spire-lead-idx="${i}" ${inBattle ? 'disabled' : ''}>
+            .map((p, i) => {
+              const chipDisabled = modalBusy || p.hp <= 0;
+              return `
+              <button type="button" class="pkm-pk-chip ${i === 0 ? 'is-active' : ''}" data-spire-lead-idx="${i}" ${chipDisabled ? 'disabled' : ''}>
                 <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
                 <span>${escHtml(p.nickname || p.name)} <small style="opacity:0.75;">Lv.${p.level} · ${p.hp}/${p.maxHp}</small></span>
               </button>
-            `
-            )
+            `;
+            })
             .join('');
           paintAllCanvases(partyStripEl);
           partyStripEl.querySelectorAll<HTMLButtonElement>('[data-spire-lead-idx]').forEach((b) => {
             b.addEventListener('click', () => {
-              if (inBattle) return;
+              if (inBattle || inEonBattle) return;
               const live = gameStore.getState();
               const idx = Number(b.getAttribute('data-spire-lead-idx') || '0');
               if (idx <= 0 || !live.party[idx]) return;
               if (live.party[idx].hp <= 0) {
                 sfx.bump();
-                sayDialog('Xurkitree AI Host', `${live.party[idx].nickname || live.party[idx].name} has 0 HP! Heal at Poké Center before climbing.`);
+                sayDialog('Xurkitree AI Host', `${live.party[idx].nickname || live.party[idx].name} has 0 HP! Heal before switching in.`);
                 return;
               }
               gameStore.setLeadPartyMember(idx);
@@ -1662,16 +2579,17 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
       }
 
       if (floorsGrid) {
-        floorsGrid.innerHTML = SPIRE_FLOORS.map((fl) => {
+        const modalBusy = inBattle || inEonBattle;
+        const floorCardsHtml = SPIRE_FLOORS.map((fl) => {
           const cleared = s.towerFloorCleared >= fl.floor;
           const unlocked = fl.floor === 1 || s.towerFloorCleared >= fl.floor - 1;
-          const isCurrent = inBattle && activeFloor.floor === fl.floor;
+          const isCurrent = inBattle && !isOverclockBattle && activeFloor.floor === fl.floor;
           const rematchTag = `Rematch (+₽${fl.rematchMoney}${fl.rematchBp > 0 ? ` · ${fl.rematchBp} BP` : ''})`;
           return `
             <button
               type="button"
               data-floor-pick="${fl.floor}"
-              ${unlocked && !turnLocked ? '' : 'disabled'}
+              ${unlocked && !modalBusy ? '' : 'disabled'}
               class="pkm-floor-card ${cleared ? 'is-cleared' : ''} ${isCurrent ? 'is-active' : ''}"
             >
               <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
@@ -1695,33 +2613,85 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
             </button>
           `;
         }).join('');
+
+        const ocUnlocked = (s.towerFloorCleared || 0) >= 5;
+        const ocBest = s.towerOverclockBest || 0;
+        const ocProto = buildOverclockWaveGuardian(1);
+        const ocCardHtml = `
+          <button
+            type="button"
+            data-floor-pick="overclock"
+            ${ocUnlocked && !modalBusy ? '' : 'disabled'}
+            class="pkm-floor-card spire-overclock-card ${ocBest > 0 ? 'is-cleared' : ''} ${inBattle && isOverclockBattle ? 'is-active' : ''}"
+          >
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+              <span style="font-size:0.72rem;font-weight:900;">6F+ Overclock</span>
+              <span class="pkm-stock-pill ${ocUnlocked ? 'is-owned' : ''}" style="font-size:0.58rem;">
+                ${ocUnlocked ? `BEST: W${ocBest}` : 'LOCK'}
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="pkm-item-icon-box" style="width:30px;height:30px;background:#faf5ff;">
+                <canvas width="24" height="24" data-pkm-species="${escHtml(ocProto.speciesId)}" data-pkm-name="${escHtml(ocProto.foeName)}" data-pkm-type="${escHtml(ocProto.type)}" data-pkm-color="${escHtml(ocProto.color)}" style="width:24px;height:24px;"></canvas>
+              </div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:0.67rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Endless Gauntlet</div>
+                <div style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#6b21a8;">Lv.26+ · Scaling Bosses</div>
+              </div>
+            </div>
+            <span style="font-family:var(--font-mono,monospace);font-size:0.6rem;font-weight:800;color:${ocUnlocked ? '#7e22ce' : '#64748b'};">
+              ${ocUnlocked ? 'Earn +5..16 BP & +₽470+ / Wave' : 'Clear 5F Apex First'}
+            </span>
+          </button>
+        `;
+
+        floorsGrid.innerHTML = floorCardsHtml + ocCardHtml;
         paintAllCanvases(floorsGrid);
 
         floorsGrid.querySelectorAll<HTMLButtonElement>('[data-floor-pick]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const num = Number(btn.getAttribute('data-floor-pick'));
+            const val = btn.getAttribute('data-floor-pick');
+            if (val === 'overclock') {
+              startOverclockBattle(1);
+              return;
+            }
+            const num = Number(val);
             const fl = SPIRE_FLOORS.find((f) => f.floor === num);
             if (fl) startFloorBattle(fl);
           });
         });
       }
 
-      if (inBattle) renderBattle(s);
       if (activeTab === 'show') renderRadioShow(s);
+      renderLoungeTelemetry(s);
     };
 
     syncStationHighlight();
+    syncRoomUi();
+    syncRotomUi();
+    if (currentTowerRoom === 'lounge') {
+      sayDialog(
+        'Barista Vera & Latios',
+        'Welcome to 6F Executive Sky Lounge! Enjoy espresso brews, Sky Telescope scans, Daily VIP Gift, or challenge Latios & Latias in 2v2 Eon Sky Spar!'
+      );
+    }
+    switchTab(activeTab);
     const unsub = gameStore.subscribe(renderState);
 
     document.addEventListener(
       'astro:before-swap',
       () => {
-        clearSpireTimers();
         stopEqLoop();
+        stopAmpLoop();
+        stopLoungeLoop();
         unsub();
         window.removeEventListener('tower:focus-section', onTowerFocusSection);
         window.removeEventListener('town:bgm-theme-changed', onBgmChanged);
+        window.removeEventListener('town:tower-room-changed', onTowerRoomChanged);
+        window.removeEventListener('town:trainer-battle-ended', onTrainerBattleEnded);
+        window.removeEventListener('tower:lounge-stats-updated', onLoungeStatsUpdated);
         window.dispatchEvent(new CustomEvent('tower:highlight-station', { detail: { propId: null } }));
+        delete root.dataset.bound;
       },
       { once: true }
     );
@@ -1734,3 +2704,146 @@ const RADIO_FREQS = ['88.5 FM', '92.1 FM', '96.4 FM', '100.8 FM', '104.2 FM', '1
   }
   document.addEventListener('astro:page-load', initSpire);
 </script>
+
+<style>
+  /* Authentic Silph Co. & Battle Frontier Sapphire-Steel DS Shell Refinements */
+  #spire-root .pkm-screen {
+    background-image: radial-gradient(rgba(30, 58, 138, 0.05) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  .spire-lcd-panel {
+    background: linear-gradient(180deg, #172554 0%, #0f172a 100%);
+    color: #f8fafc;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 10px 11px;
+    box-shadow: inset 0 2px 0 rgba(186, 230, 253, 0.16), inset 0 -3px 0 #090d16;
+  }
+  .spire-scope-lcd {
+    background: linear-gradient(180deg, #0b132b 0%, #091020 100%);
+    color: #e2e8f0;
+    border: 2.5px solid #1e3a8a;
+    border-radius: 6px;
+    padding: 10px 11px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  }
+  .spire-scope-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (max-width: 620px) {
+    .spire-scope-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .spire-scope-cell {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.5px solid #1e40af;
+    border-radius: 4px;
+    padding: 5px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .spire-scope-k {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 800;
+    color: #7dd3fc;
+    letter-spacing: 0.04em;
+  }
+  .spire-scope-v {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: #fef08a;
+  }
+  .spire-gold-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #eab308;
+    color: #0f172a;
+    border: 1.5px solid #fef08a;
+  }
+  .spire-vip-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 4px;
+    background: #090d16;
+    border: 1.5px solid #334155;
+    overflow: hidden;
+  }
+  .spire-vip-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8 0%, #facc15 100%);
+    transition: width 0.25s ease;
+  }
+  .spire-floor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  @media (max-width: 640px) {
+    .spire-floor-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 400px) {
+    .spire-floor-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .spire-overclock-card {
+    background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);
+    border-color: #6b21a8;
+  }
+  .spire-scout-strip {
+    padding: 6px 9px;
+    background: #ffffff;
+    border: 2px solid var(--pkm-ink, #222633);
+    border-radius: 5px;
+    font-size: 0.65rem;
+    color: #1e293b;
+  }
+  .spire-amp-grid,
+  .spire-lounge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 6px;
+  }
+  .spire-rotom-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 6px;
+  }
+  .spire-lucky-digits {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .spire-lucky-digit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 26px;
+    background: #f1f5f9;
+    border: 2px solid #334155;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .spire-lucky-digit.is-match {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #15803d;
+    box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.25);
+  }
+</style>

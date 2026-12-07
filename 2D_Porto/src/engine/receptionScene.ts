@@ -852,6 +852,26 @@ let healBannerText = 'RESTORED! 100% HP';
 let latiasBlessingUntil = 0;
 let highlightedReceptionPropId: string | null = 'healing-machine';
 
+export type ReceptionSlotStatus = 'healthy' | 'injured' | 'fainted' | 'empty';
+export type ReceptionFxKind = 'trade' | 'scan' | 'spa';
+
+let livePartyStates: ReceptionSlotStatus[] = [];
+let receptionFxKind: ReceptionFxKind = 'scan';
+let receptionFxTimer = 0;
+let receptionFxText = '';
+
+export function syncReceptionVisualState(slots: ReceptionSlotStatus[]) {
+  livePartyStates = slots.slice(0, 6);
+}
+
+export function triggerReceptionStationFx(kind: ReceptionFxKind, label?: string) {
+  receptionFxKind = kind;
+  receptionFxTimer = 64;
+  receptionFxText =
+    label ||
+    (kind === 'trade' ? 'GTS LINK!' : kind === 'spa' ? 'SOOTHE SPA!' : 'SCAN OK!');
+}
+
 export function setHighlightedReceptionStation(propId: string | null) {
   highlightedReceptionPropId = propId;
 }
@@ -988,7 +1008,56 @@ export function renderReceptionAnimations(
     { x: hmX + 39, y: hmY + 24 },
   ];
 
+  const pulseSlow = Math.floor(Date.now() / 340) % 2 === 0;
   slotCoords.forEach((slot, i) => {
+    const liveStatus = !isHealBurst && livePartyStates.length > 0 ? livePartyStates[i] ?? 'empty' : null;
+    if (liveStatus) {
+      if (liveStatus === 'empty') {
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(slot.x, slot.y, 4, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(slot.x, slot.y, 4, 0, Math.PI);
+        ctx.fill();
+        ctx.fillStyle = C_STEEL;
+        ctx.beginPath();
+        ctx.arc(slot.x, slot.y, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      const isFainted = liveStatus === 'fainted';
+      const isInjured = liveStatus === 'injured';
+      ctx.fillStyle = isFainted ? '#64748b' : isInjured ? '#f59e0b' : C_RED_BRIGHT;
+      ctx.beginPath();
+      ctx.arc(slot.x, slot.y, 4, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = isFainted ? '#cbd5e1' : isInjured ? '#fef3c7' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(slot.x, slot.y, 4, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = isFainted ? (pulseSlow ? '#ef4444' : '#334155') : isInjured ? '#fde047' : C_SKY_GLASS;
+      ctx.beginPath();
+      ctx.arc(slot.x, slot.y, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      if (!isFainted || pulseSlow) {
+        ctx.fillStyle = isFainted
+          ? 'rgba(239, 68, 68, 0.35)'
+          : isInjured
+            ? pulseSlow
+              ? 'rgba(245, 158, 11, 0.48)'
+              : 'rgba(250, 204, 21, 0.2)'
+            : i === activeSlot
+              ? 'rgba(56, 189, 248, 0.45)'
+              : 'rgba(34, 197, 94, 0.25)';
+        ctx.beginPath();
+        ctx.arc(slot.x, slot.y, i === activeSlot || isInjured ? 6.8 : 5.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+
     const isLit = isHealBurst
       ? i < litBurstSlots
       : i <= activeSlot && activeSlot < 6;
@@ -1162,5 +1231,34 @@ export function renderReceptionAnimations(
       ctx.fillRect(arrowX - 0.5, arrowY + 1, 1, 1);
       ctx.restore();
     }
+  }
+
+  if (receptionFxTimer > 0) {
+    receptionFxTimer -= 1;
+    const progress = 1 - receptionFxTimer / 64;
+    const fxOrigin =
+      receptionFxKind === 'trade'
+        ? { x: 2 * TILE_SIZE, y: 7 * TILE_SIZE, color: '#38bdf8', shadow: '#082f49' }
+        : receptionFxKind === 'spa'
+          ? { x: 8 * TILE_SIZE + 8, y: 3 * TILE_SIZE, color: '#f472b6', shadow: '#500724' }
+          : { x: 13 * TILE_SIZE + 8, y: 9 * TILE_SIZE + 8, color: '#22c55e', shadow: '#052e16' };
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - progress);
+    ctx.strokeStyle = fxOrigin.color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(fxOrigin.x, fxOrigin.y, 6 + progress * 22, 0, Math.PI * 2);
+    ctx.stroke();
+    drawPixelText(
+      ctx,
+      receptionFxText,
+      fxOrigin.x,
+      fxOrigin.y - 10 - Math.round(progress * 8),
+      fxOrigin.color,
+      1,
+      'center',
+      fxOrigin.shadow,
+    );
+    ctx.restore();
   }
 }

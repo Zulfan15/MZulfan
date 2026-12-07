@@ -65,6 +65,7 @@ let arcadeVisualState = {
   clawGrabTimer: 0,
   clawGrabbing: false,
   clawTargetOffset: 0.5,
+  slotsFever: false,
 };
 
 export function setHighlightedArcadeStation(propId: string | null) {
@@ -75,6 +76,7 @@ export function syncArcadeVisualState(patch: {
   hasHeuristicBadge?: boolean;
   voltorbLevel?: number;
   clawGrabbing?: boolean;
+  slotsFever?: boolean;
 }) {
   if (typeof patch.hasHeuristicBadge === 'boolean') {
     arcadeVisualState.hasHeuristicBadge = patch.hasHeuristicBadge;
@@ -84,6 +86,9 @@ export function syncArcadeVisualState(patch: {
   }
   if (typeof patch.clawGrabbing === 'boolean') {
     arcadeVisualState.clawGrabbing = patch.clawGrabbing;
+  }
+  if (typeof patch.slotsFever === 'boolean') {
+    arcadeVisualState.slotsFever = patch.slotsFever;
   }
 }
 
@@ -152,12 +157,12 @@ export function triggerArcadeAnimation(
   }
 }
 
-// Color Palette for Arcade
-const C_DARK = '#1b1530';
-const C_WALL_BG = '#3a3160';
-const C_WALL_PANEL = '#251d40';
-const C_FLOOR_TILE = '#2a2147';
-const CONFETTI_COLORS = ['#59f0d0', '#ff7a59', '#ffd166', '#c49bff'];
+// Color Palette for Classic DS Pokémon Game Corner
+const C_DARK = '#1b1128';
+const C_WALL_BG = '#43264c';
+const C_WALL_PANEL = '#2b1634';
+const C_FLOOR_TILE = '#321c3b';
+const CONFETTI_COLORS = ['#fbbf24', '#f43f5e', '#38bdf8', '#fde047'];
 const C_ROBOT_BODY = '#d5dde8';
 const C_ROBOT_SHADOW = '#9aa8b8';
 const C_ROBOT_CYAN = '#7df9ff';
@@ -183,7 +188,7 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     label: 'Deoxys',
     style: 'deoxys',
     labelLift: 22,
-    hint: 'Challenge Deoxys to Mancala 🌌',
+    hint: 'Challenge Deoxys (Mancala or Cosmic 2v2)',
   },
   {
     id: 'Stone Muncher',
@@ -228,7 +233,7 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     label: 'Voltorb Flip',
     style: '#22c55e',
     labelLift: 16,
-    hint: 'Play classic HGSS 5×5 Voltorb Flip ⚡',
+    hint: 'Play classic HGSS 5x5 Voltorb Flip',
     hideLabel: false,
   },
   {
@@ -271,11 +276,25 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     w: 1,
     h: 2,
     target: { type: 'event', name: 'arcade-prize' },
-    label: 'Prize Kiosk',
-    style: '#f59e0b',
+    label: 'Prize Corner',
+    style: 'prize-kiosk',
     labelLift: 16,
-    hint: 'Exchange Coins for Eevee, Porygon, Dratini & TMs 🎁',
+    hint: 'Redeem Coins for Riolu, Gible, Eevee, Porygon, TMs & Items',
     hideLabel: false,
+  },
+  {
+    id: 'secret-poster',
+    kind: 'prop',
+    x: 3,
+    y: 1,
+    w: 1,
+    h: 1,
+    target: { type: 'event', name: 'arcade-poster' },
+    label: 'Lucky Poster',
+    style: 'poster',
+    labelLift: 14,
+    hint: 'Inspect behind the Game Corner poster',
+    hideLabel: true,
   },
   {
     id: 'scoreboard',
@@ -288,7 +307,7 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     label: 'Scoreboard',
     style: 'scoreboard',
     labelLift: 18,
-    hint: 'Check live Game Corner records 🏆',
+    hint: 'Check live Game Corner records & Rank',
     hideLabel: false,
   },
   {
@@ -302,7 +321,21 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     label: 'Vending',
     style: 'vending',
     labelLift: 16,
-    hint: 'Buy Fresh Water, Soda Pop & Game Coins 🥤',
+    hint: 'Buy Fresh Water, Soda Pop & Game Coins',
+    hideLabel: false,
+  },
+  {
+    id: 'slot-machine',
+    kind: 'prop',
+    x: 1,
+    y: 9,
+    w: 2,
+    h: 2,
+    target: { type: 'event', name: 'arcade-slots' },
+    label: '777 Slots',
+    style: 'slots',
+    labelLift: 18,
+    hint: 'Spin the 3-Reel 777 Slot Machine Bank',
     hideLabel: false,
   },
   {
@@ -316,7 +349,7 @@ export const ARCADE_PROPS: ArcadeProp[] = [
     label: 'Claw Machine',
     style: 'claw',
     labelLift: 18,
-    hint: 'Try the Plush Claw Machine (20 Coins) 🧸',
+    hint: 'Play Standard or VIP Golden Plush Crane',
     hideLabel: false,
   },
   {
@@ -401,67 +434,97 @@ ARCADE_PROPS.forEach((prop) => {
   }
 });
 
-// Render floor tile with subtle retro confetti specks
+// Render Goldenrod/Veilstone royal diamond carpet & aisle runners
 function renderFloorTile(ctx: CanvasRenderingContext2D, tileX: number, tileY: number) {
   const px = tileX * 16;
   const py = tileY * 16;
-  fill(ctx, C_FLOOR_TILE, px, py, 16, 16);
+  const checker = (tileX + tileY) % 2 === 0;
+  fill(ctx, checker ? C_FLOOR_TILE : '#3b2147', px, py, 16, 16);
 
-  for (let i = 0; i < 2; i++) {
-    if (hashNoise(tileX, tileY, i + 7) < 0.45) continue;
-    const color = CONFETTI_COLORS[Math.floor(hashNoise(tileX, tileY, i + 5) * CONFETTI_COLORS.length)];
-    const cx = px + 1 + Math.floor(hashNoise(tileX, tileY, i) * 13);
-    const cy = py + 1 + Math.floor(hashNoise(tileX, tileY, i + 9) * 13);
-    if (hashNoise(tileX, tileY, i + 2) > 0.5) {
-      fill(ctx, color, cx, cy, 2, 1);
-    } else {
-      fill(ctx, color, cx, cy, 1, 2);
-    }
+  // Subtle woven diamond lattice inside each carpet square
+  fill(ctx, '#4f2c5b', px + 7, py + 2, 2, 2);
+  fill(ctx, '#4f2c5b', px + 7, py + 12, 2, 2);
+  fill(ctx, '#4f2c5b', px + 2, py + 7, 2, 2);
+  fill(ctx, '#4f2c5b', px + 12, py + 7, 2, 2);
+  fill(ctx, '#8b5e34', px + 7, py + 7, 2, 2);
+
+  // Crimson-gold aisle runner down center doorway & cross aisle
+  if (tileX === 9 && tileY >= 10 && tileY <= 12) {
+    fill(ctx, '#d97706', px + 1, py, 14, 16);
+    fill(ctx, '#7f1d1d', px + 2, py, 12, 16);
+    fill(ctx, '#991b1b', px + 3, py, 10, 16);
+    fill(ctx, '#fde047', px + 2, py + 4, 1, 2);
+    fill(ctx, '#fde047', px + 13, py + 4, 1, 2);
+  } else if (tileY === 9 && tileX >= 3 && tileX <= 14) {
+    fill(ctx, '#d97706', px, py + 2, 16, 12);
+    fill(ctx, '#6b1a33', px, py + 3, 16, 10);
+    fill(ctx, '#fbbf24', px + 7, py + 7, 2, 2);
   }
 }
 
-// Render neon arcade marquee on back wall
+// Render Game Corner wainscoted wall, Poké Ball + Coin emblems & neon marquee
 function renderArcadeWall(ctx: CanvasRenderingContext2D) {
   const totalW = ARCADE_COLS * 16;
   fill(ctx, C_WALL_BG, 0, 0, totalW, 32);
-  fill(ctx, C_WALL_PANEL, 0, 22, totalW, 10);
-  fill(ctx, '#59f0d0', 0, 21, totalW, 1);
+  // Rich striped wallpaper panels
+  for (let x = 0; x < totalW; x += 12) {
+    fill(ctx, '#4f2d59', x, 0, 2, 20);
+  }
+  // Oak wainscoting lower band & brass dado rail
+  fill(ctx, '#4a2518', 0, 20, totalW, 12);
+  fill(ctx, '#78350f', 0, 22, totalW, 9);
+  fill(ctx, '#fbbf24', 0, 20, totalW, 1);
+  fill(ctx, '#d97706', 0, 21, totalW, 1);
 
   // Bulbs running across wall top
   for (let x = 4; x < totalW; x += 8) {
-    fill(ctx, (x / 8) % 2 ? '#ffd166' : '#ff7a59', x, 2, 2, 2);
+    fill(ctx, (x / 8) % 2 ? '#fde047' : '#f43f5e', x, 2, 2, 2);
   }
 
-  // Neon "ARCADE" sign centered
-  const signW = 54;
+  // "GAME CORNER" marquee centered above Deoxys (fits cleanly before scoreboard at x=203)
+  const signW = 88;
   const signX = Math.round((totalW - signW) / 2);
-  fill(ctx, C_DARK, signX - 1, 4, signW + 2, 16);
-  fill(ctx, 'rgba(139, 92, 246, 0.45)', signX, 5, signW, 14);
-  drawPixelText(ctx, 'ARCADE', totalW / 2, 7, '#ffd6f0', 2, 'center', '#3b0764');
+  fill(ctx, C_DARK, signX - 1, 4, signW + 2, 15);
+  fill(ctx, '#b45309', signX, 5, signW, 13);
+  fill(ctx, '#4c1d95', signX + 2, 6, signW - 4, 11);
+  fill(ctx, '#fde047', signX + 2, 6, signW - 4, 1);
+  drawPixelText(ctx, 'GAME CORNER', totalW / 2, 9, '#fef08a', 1, 'center', '#1b1128');
 
-  // Neon side accents
+  // Left Mini Poké Ball emblem & Right Mini Coin emblem inside marquee frame
+  const lx = signX + 5;
+  fill(ctx, '#ef4444', lx, 8, 5, 3);
+  fill(ctx, '#f8fafc', lx, 11, 5, 3);
+  fill(ctx, C_DARK, lx, 10, 5, 1);
+  fill(ctx, '#ffffff', lx + 2, 10, 1, 1);
+
+  const rx = signX + signW - 10;
+  fill(ctx, '#fbbf24', rx + 1, 8, 4, 6);
+  fill(ctx, '#fef08a', rx, 9, 6, 4);
+  fill(ctx, '#b45309', rx + 2, 9, 2, 4);
+
+  // Neon side accents on far corners
   for (const [nx, col] of [
-    [34, '#ffd166'],
-    [totalW - 46, '#59f0d0'],
+    [18, '#fbbf24'],
+    [totalW - 30, '#38bdf8'],
   ] as [number, string][]) {
-    fill(ctx, C_DARK, nx, 5, 12, 14);
-    fill(ctx, col, nx + 1, 6, 10, 12);
-    fill(ctx, C_DARK, nx + 3, 9, 6, 1);
-    fill(ctx, C_DARK, nx + 4, 12, 4, 4);
+    fill(ctx, C_DARK, nx, 5, 12, 13);
+    fill(ctx, col, nx + 1, 6, 10, 11);
+    fill(ctx, C_DARK, nx + 3, 8, 6, 7);
+    fill(ctx, '#fef08a', nx + 5, 10, 2, 3);
   }
 
-  // Side pillars
+  // Side oak/plum pillars
   for (let y = 2; y < ARCADE_ROWS; y++) {
     fill(ctx, C_WALL_PANEL, 0, y * 16, 16, 16);
     fill(ctx, C_WALL_PANEL, totalW - 16, y * 16, 16, 16);
   }
-  fill(ctx, '#4b3f78', 15, 32, 1, (ARCADE_ROWS - 3) * 16);
-  fill(ctx, '#4b3f78', totalW - 16, 32, 1, (ARCADE_ROWS - 3) * 16);
+  fill(ctx, '#854d0e', 15, 32, 1, (ARCADE_ROWS - 3) * 16);
+  fill(ctx, '#854d0e', totalW - 16, 32, 1, (ARCADE_ROWS - 3) * 16);
 
   // Bottom edge wall
   const bottomY = (ARCADE_ROWS - 1) * 16;
   fill(ctx, C_WALL_PANEL, 0, bottomY, totalW, 16);
-  fill(ctx, '#4b3f78', 0, bottomY, totalW, 1);
+  fill(ctx, '#854d0e', 0, bottomY, totalW, 1);
 }
 
 // Exit doorway mat
@@ -469,26 +532,40 @@ function renderExitMat(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
   const px = prop.x * 16;
   const py = prop.y * 16;
   fill(ctx, C_FLOOR_TILE, px, py, 16, 16);
-  fill(ctx, '#c4472a', px + 1, py + 1, 14, 13);
-  fill(ctx, '#ff7a59', px + 2, py + 2, 12, 11);
+  fill(ctx, '#991b1b', px + 1, py + 1, 14, 13);
+  fill(ctx, '#dc2626', px + 2, py + 2, 12, 11);
   for (let i = 0; i < 4; i++) {
-    fill(ctx, '#ffd166', px + 4 + i, py + 4 + i, 1, 2);
-    fill(ctx, '#ffd166', px + 11 - i, py + 4 + i, 1, 2);
+    fill(ctx, '#fef08a', px + 4 + i, py + 4 + i, 1, 2);
+    fill(ctx, '#fef08a', px + 11 - i, py + 4 + i, 1, 2);
   }
 }
 
-// Center retro patterned carpet/rug
+// Center royal crimson/gold Poké Ball medallion rug
 function renderCenterRug(ctx: CanvasRenderingContext2D) {
-  fill(ctx, '#ffd166', 112, 60, 80, 80);
-  fill(ctx, '#b8405e', 114, 62, 76, 76);
-  fill(ctx, '#d65a78', 118, 66, 68, 68);
-  for (let x = 116; x < 188; x += 6) {
-    fill(ctx, '#ffd166', x, 63, 2, 1);
-    fill(ctx, '#ffd166', x, 136, 2, 1);
+  fill(ctx, '#fbbf24', 112, 60, 80, 80);
+  fill(ctx, '#881337', 114, 62, 76, 76);
+  fill(ctx, '#be123c', 118, 66, 68, 68);
+  // Gold corner filigree
+  for (const [cx, cy] of [
+    [118, 66],
+    [182, 66],
+    [118, 130],
+    [182, 130],
+  ]) {
+    fill(ctx, '#fde047', cx, cy, 4, 4);
   }
+  for (let x = 118; x < 186; x += 6) {
+    fill(ctx, '#fde047', x, 63, 2, 1);
+    fill(ctx, '#fde047', x, 136, 2, 1);
+  }
+  // Faint baked Poké Ball watermark on southern rug apron
+  fill(ctx, '#9f1239', 142, 118, 20, 14);
+  fill(ctx, '#e11d48', 144, 119, 16, 6);
+  fill(ctx, '#fda4af', 144, 126, 16, 5);
+  fill(ctx, '#fbbf24', 150, 124, 4, 3);
 }
 
-// Arcade cabinet
+// Arcade cabinet with Goldenrod dome trim & cushioned stool edge
 function renderArcadeCabinet(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
   const px = prop.x * 16;
   const py = prop.y * 16 - 10;
@@ -499,7 +576,7 @@ function renderArcadeCabinet(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
   fill(ctx, prop.style, px + 2, py + 1, 12, h - 2);
   fill(ctx, 'rgba(0,0,0,0.25)', px + 12, py + 1, 2, h - 2);
 
-  // Marquee
+  // Marquee topper with warm gold cap
   fill(ctx, '#fff8ee', px + 3, py + 2, 10, 3);
   fill(ctx, prop.style, px + 5, py + 3, 6, 1);
 
@@ -527,9 +604,84 @@ function renderArcadeCabinet(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
   fill(ctx, '#ffd166', px + 8, py + 20, 2, 1);
   fill(ctx, '#59f0d0', px + 11, py + 20, 2, 1);
 
-  // Coin slot door
+  // Coin slot door & plush red cabinet stool edge
   fill(ctx, C_DARK, px + 5, py + 27, 6, 5);
   fill(ctx, '#ff7a59', px + 7, py + 28, 2, 1);
+  fill(ctx, '#78350f', px + 4, py + h - 3, 8, 3);
+  fill(ctx, '#be123c', px + 5, py + h - 4, 6, 2);
+}
+
+// Velvet Poké Ball & TM Prize Showcase Counter
+function renderPrizeShowcase(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
+  const px = prop.x * 16;
+  const py = prop.y * 16 - 10;
+  const h = prop.h * 16 + 10;
+
+  fill(ctx, 'rgba(0,0,0,0.38)', px + 1, py + h - 2, 15, 3);
+  fill(ctx, C_DARK, px, py, 16, h);
+  fill(ctx, '#9f1239', px + 1, py + 1, 14, h - 2);
+  // Gold crown signage
+  fill(ctx, '#fbbf24', px + 2, py + 2, 12, 4);
+  fill(ctx, '#dc2626', px + 5, py + 3, 6, 2);
+  // Glass vitrine displaying miniature Poké Ball, Coin & TM
+  fill(ctx, C_DARK, px + 2, py + 8, 12, 13);
+  fill(ctx, '#cffafe', px + 3, py + 9, 10, 11);
+  // Poké Ball mini
+  fill(ctx, '#ef4444', px + 4, py + 11, 3, 2);
+  fill(ctx, '#ffffff', px + 4, py + 13, 3, 1);
+  // Gold coin mini
+  fill(ctx, '#f59e0b', px + 9, py + 11, 3, 3);
+  // Velvet lower shelf & gold trim
+  fill(ctx, '#fde047', px + 1, py + 22, 14, 1);
+  fill(ctx, '#78350f', px + 2, py + 24, 12, h - 26);
+  fill(ctx, '#fbbf24', px + 6, py + 28, 4, 2);
+}
+
+// 3-Reel 777 Slot Machine Bank (2 tiles wide x 2 tall)
+function renderSlotBank(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
+  const px = prop.x * 16;
+  const py = prop.y * 16 - 10;
+  const w = prop.w * 16;
+  const h = prop.h * 16 + 10;
+
+  fill(ctx, 'rgba(0,0,0,0.4)', px + 2, py + h - 2, w, 3);
+  // Render twin slot machines side-by-side
+  for (let i = 0; i < 2; i++) {
+    const sx = px + i * 16;
+    fill(ctx, C_DARK, sx + 1, py + 2, 13, h - 2);
+    fill(ctx, '#b91c1c', sx + 2, py + 3, 11, h - 4);
+    fill(ctx, '#fbbf24', sx + 2, py + 3, 11, 4);
+    fill(ctx, '#fef08a', sx + 5, py + 4, 5, 2);
+    // Reel glass window
+    fill(ctx, C_DARK, sx + 3, py + 9, 9, 10);
+    fill(ctx, '#fef9c3', sx + 4, py + 10, 7, 8);
+    // Brass buttons + side lever
+    fill(ctx, '#fbbf24', sx + 3, py + 21, 9, 3);
+    fill(ctx, '#ef4444', sx + 4, py + 22, 2, 1);
+    fill(ctx, '#38bdf8', sx + 7, py + 22, 2, 1);
+    fill(ctx, '#22c55e', sx + 10, py + 22, 1, 1);
+    // Side lever shaft + ball
+    fill(ctx, '#94a3b8', sx + 14, py + 11, 1, 8);
+    fill(ctx, '#ef4444', sx + 13, py + 9, 3, 3);
+    // Coin tray
+    fill(ctx, C_DARK, sx + 4, py + 28, 7, 5);
+    fill(ctx, '#fde047', sx + 5, py + 30, 5, 2);
+  }
+}
+
+// Secret Rocket Wall Poster Easter Egg
+function renderSecretPoster(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
+  const px = prop.x * 16;
+  const py = prop.y * 16;
+  fill(ctx, C_DARK, px + 2, py + 1, 12, 13);
+  fill(ctx, '#fef3c7', px + 3, py + 2, 10, 11);
+  // Stylized crimson 'R' / badge crest on poster
+  fill(ctx, '#dc2626', px + 5, py + 4, 6, 2);
+  fill(ctx, '#dc2626', px + 5, py + 6, 2, 5);
+  fill(ctx, '#dc2626', px + 9, py + 6, 2, 2);
+  fill(ctx, '#dc2626', px + 7, py + 8, 2, 1);
+  fill(ctx, '#dc2626', px + 9, py + 9, 2, 2);
+  fill(ctx, '#fbbf24', px + 11, py + 2, 2, 2);
 }
 
 // Vending Machine
@@ -578,16 +730,18 @@ function renderClawMachine(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
   fill(ctx, C_DARK, px + 12, py + 31, 8, 3);
 }
 
-// Plastic potted plant
+// Goldenrod potted palm planter
 function renderArcadePlant(ctx: CanvasRenderingContext2D, prop: ArcadeProp) {
   const px = prop.x * 16;
   const py = prop.y * 16;
-  fill(ctx, '#4f9d4a', px + 3, py - 4, 10, 8);
-  fill(ctx, '#6dbb5b', px + 5, py - 6, 6, 6);
-  fill(ctx, '#3a7a3a', px + 2, py + 1, 3, 3);
-  fill(ctx, '#3a7a3a', px + 11, py + 1, 3, 3);
+  fill(ctx, '#166534', px + 2, py - 3, 12, 6);
+  fill(ctx, '#22c55e', px + 4, py - 6, 8, 7);
+  fill(ctx, '#4ade80', px + 6, py - 7, 4, 4);
+  fill(ctx, '#15803d', px + 1, py, 3, 4);
+  fill(ctx, '#15803d', px + 12, py, 3, 4);
   fill(ctx, C_DARK, px + 4, py + 6, 8, 9);
-  fill(ctx, '#c98f5c', px + 5, py + 7, 6, 7);
+  fill(ctx, '#d97706', px + 5, py + 7, 6, 7);
+  fill(ctx, '#fbbf24', px + 5, py + 7, 6, 1);
 }
 
 // Retro digital scoreboard
@@ -659,24 +813,31 @@ export function renderArcadeAnimations(
 ) {
   const totalW = ARCADE_COLS * 16;
 
-  // 1. Chasing North Wall Marquee Neon Bulbs & Heuristic Badge Shimmer
-  const bulbPhase = Math.floor(tick / 12);
+  // 1. Chasing North Wall Marquee Neon Bulbs, Heuristic Shimmer & 777 Fever Flash
+  const bulbStep = arcadeVisualState.slotsFever ? 5 : 12;
+  const bulbPhase = Math.floor(tick / bulbStep);
   for (let x = 4, idx = 0; x < totalW; x += 8, idx++) {
     const lit = (idx + bulbPhase) % 3 === 0;
-    const bulbColor = arcadeVisualState.hasHeuristicBadge
+    const bulbColor = arcadeVisualState.slotsFever
       ? lit
         ? '#fef08a'
         : idx % 2 === 0
-          ? '#f59e0b'
+          ? '#f43f5e'
           : '#38bdf8'
-      : lit
-        ? '#59f0d0'
-        : idx % 2 === 0
-          ? '#ffd166'
-          : '#ff7a59';
+      : arcadeVisualState.hasHeuristicBadge
+        ? lit
+          ? '#fef08a'
+          : idx % 2 === 0
+            ? '#f59e0b'
+            : '#38bdf8'
+        : lit
+          ? '#59f0d0'
+          : idx % 2 === 0
+            ? '#ffd166'
+            : '#ff7a59';
     fill(ctx, bulbColor, x, 2, 2, 2);
-    if (lit) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    if (lit || arcadeVisualState.slotsFever) {
+      ctx.fillStyle = arcadeVisualState.slotsFever ? 'rgba(253, 224, 71, 0.5)' : 'rgba(255, 255, 255, 0.35)';
       ctx.fillRect(x - 1, 1, 4, 4);
     }
   }
@@ -684,22 +845,46 @@ export function renderArcadeAnimations(
   // 1b. Neon Arcade Tamer Volt (npc_char_20) cheering beside the eastern arcade cabinets
   drawNpcCharacterOverworld(ctx, 'npc_char_20', 'up', 0, 12 * 16, 6 * 16, 1, false);
 
-  // Heuristic Badge golden marquee shimmer next to ARCADE sign
+  // Heuristic Badge golden marquee shimmer next to GAME CORNER sign
   if (arcadeVisualState.hasHeuristicBadge) {
     const glint = 0.45 + 0.55 * Math.abs(Math.sin(tick * 0.08));
     ctx.save();
     ctx.globalAlpha = glint;
     const signCenter = totalW / 2;
-    fill(ctx, '#fde047', Math.round(signCenter - 33), 9, 2, 2);
-    fill(ctx, '#fde047', Math.round(signCenter + 31), 9, 2, 2);
-    fill(ctx, '#ffffff', Math.round(signCenter - 33), 8, 1, 1);
-    fill(ctx, '#ffffff', Math.round(signCenter + 32), 8, 1, 1);
+    fill(ctx, '#fde047', Math.round(signCenter - 47), 9, 2, 2);
+    fill(ctx, '#fde047', Math.round(signCenter + 45), 9, 2, 2);
+    fill(ctx, '#ffffff', Math.round(signCenter - 47), 8, 1, 1);
+    fill(ctx, '#ffffff', Math.round(signCenter + 46), 8, 1, 1);
     ctx.restore();
   }
 
-  // 2. Pulsing CRT Screens on Arcade Cabinets (Voltorb Flip, Prize Kiosk & Retro Cabinets)
+  // 2. Pulsing CRT Screens on Arcade Cabinets + Animated 777 Slot Reels + Secret Poster Glint
   ctx.save();
   for (const prop of ARCADE_PROPS) {
+    if (prop.style === 'slots') {
+      const spx = prop.x * 16;
+      const spy = prop.y * 16 - 10;
+      const reelPhase = Math.floor(tick / (arcadeVisualState.slotsFever ? 5 : 14));
+      for (let m = 0; m < 2; m++) {
+        const mx = spx + m * 16;
+        for (let r = 0; r < 3; r++) {
+          const symIdx = (reelPhase + m + r) % 4;
+          const col = symIdx === 0 ? '#dc2626' : symIdx === 1 ? '#eab308' : symIdx === 2 ? '#38bdf8' : '#ec4899';
+          fill(ctx, col, mx + 4 + r * 2, spy + 12 + ((reelPhase + r) % 2), 2, 3);
+        }
+        if (arcadeVisualState.slotsFever && Math.floor(tick / 6 + m) % 2 === 0) {
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.4)';
+          ctx.fillRect(mx + 2, spy + 3, 11, 4);
+        }
+      }
+      continue;
+    }
+    if (prop.style === 'poster') {
+      if (Math.floor(tick / 18) % 3 === 0) {
+        fill(ctx, '#ffffff', prop.x * 16 + 11, prop.y * 16 + 2, 2, 2);
+      }
+      continue;
+    }
     if (
       prop.kind !== 'prop' ||
       prop.style === 'vending' ||
@@ -711,14 +896,19 @@ export function renderArcadeAnimations(
     }
     const sx = prop.x * 16 + 4;
     const sy = prop.y * 16 - 2;
+    if (prop.style === 'prize-kiosk') {
+      if (Math.floor(tick / 14) % 2 === 0) {
+        fill(ctx, '#ffffff', sx + 1, sy + 2, 2, 1);
+        fill(ctx, '#fde047', sx + 5, sy + 2, 2, 2);
+      }
+      continue;
+    }
     const scanY = sy + (Math.floor(tick / 10 + prop.x) % 8);
     ctx.fillStyle = prop.id === 'voltorb-flip' ? 'rgba(74, 222, 128, 0.45)' : 'rgba(125, 249, 255, 0.28)';
     ctx.fillRect(sx, scanY, 8, 1);
     if (prop.id === 'voltorb-flip' && Math.floor(tick / 18) % 2 === 0) {
       fill(ctx, '#fde047', sx + 2, sy + 2, 2, 2);
       fill(ctx, '#ef4444', sx + 5, sy + 4, 2, 2);
-    } else if (prop.id === 'prize-kiosk' && Math.floor(tick / 16) % 2 === 0) {
-      fill(ctx, '#fde047', sx + 3, sy + 3, 2, 2);
     }
   }
   ctx.restore();
@@ -935,6 +1125,15 @@ export function createArcadeBackgroundCanvas(): HTMLCanvasElement {
         break;
       case 'scoreboard':
         renderScoreboard(ctx, prop);
+        break;
+      case 'prize-kiosk':
+        renderPrizeShowcase(ctx, prop);
+        break;
+      case 'slots':
+        renderSlotBank(ctx, prop);
+        break;
+      case 'poster':
+        renderSecretPoster(ctx, prop);
         break;
       default:
         renderArcadeCabinet(ctx, prop);

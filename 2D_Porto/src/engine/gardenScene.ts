@@ -212,6 +212,26 @@ export const GARDEN_PROPS: GardenProp[] = [
     target: { type: 'event', name: 'aroma-lady' },
   },
   {
+    id: 'botanist-nora',
+    x: 4,
+    y: 7,
+    w: 1,
+    h: 1,
+    label: 'Botanist Nora',
+    labelLift: 0.75,
+    target: { type: 'event', name: 'botanist-nora' },
+  },
+  {
+    id: 'grower-hana',
+    x: 10,
+    y: 7,
+    w: 1,
+    h: 1,
+    label: 'Grower Hana',
+    labelLift: 0.75,
+    target: { type: 'event', name: 'grower-hana' },
+  },
+  {
     id: 'exit',
     x: 7,
     y: 15,
@@ -265,6 +285,8 @@ markGardenSolid(2, 12, 2, 2);   // SW Botanist Potting Bench & Compendium
 markGardenSolid(10, 12, 3, 2);  // SE Hoenn Copper Berry Blender & Combee Apiary
 markGardenSolid(13, 13, 1, 1);  // SE conservatory blossom shrub
 markGardenSolid(9, 11, 1, 1);   // Aroma Lady Flora NPC
+markGardenSolid(4, 7, 1, 1);    // Botanist Nora NPC
+markGardenSolid(10, 7, 1, 1);   // Grower Hana NPC
 
 interface GardenBurstParticle {
   x: number;
@@ -300,7 +322,39 @@ const STRAIN_BERRY_COLOR: Record<string, string> = {
   lum: '#4ade80',
   cheri: '#ef4444',
   leppa: '#fb923c',
+  kelpsy: '#06b6d4',
+  liechi: '#f43f5e',
+  salac: '#a3e635',
+  starf: '#c084fc',
 };
+
+export interface GardenVisualState {
+  climate: 'balanced' | 'drizzle' | 'sunbeam';
+  hasSprinkler: boolean;
+  hasRoyalHive: boolean;
+  honeyReady: boolean;
+  hasGuildClaim: boolean;
+  mutationBeds: [boolean, boolean, boolean];
+}
+
+let gardenVisualState: GardenVisualState = {
+  climate: 'balanced',
+  hasSprinkler: false,
+  hasRoyalHive: false,
+  honeyReady: false,
+  hasGuildClaim: false,
+  mutationBeds: [false, false, false],
+};
+
+export function syncGardenVisualState(next: Partial<GardenVisualState>) {
+  gardenVisualState = {
+    ...gardenVisualState,
+    ...next,
+    mutationBeds: next.mutationBeds
+      ? [Boolean(next.mutationBeds[0]), Boolean(next.mutationBeds[1]), Boolean(next.mutationBeds[2])]
+      : gardenVisualState.mutationBeds,
+  };
+}
 
 const gardenParticles: GardenBurstParticle[] = [];
 let floatingGardenBanner: FloatingGardenBanner | null = null;
@@ -940,6 +994,24 @@ export function renderGardenAnimations(ctx: CanvasRenderingContext2D, tick: numb
   drawNpcCharacterOverworld(ctx, 'npc_char_32', 'right', 0, 4 * TILE_SIZE, 7 * TILE_SIZE, 1, false);
   drawNpcCharacterOverworld(ctx, 'npc_char_9', 'left', 0, 10 * TILE_SIZE, 7 * TILE_SIZE, 1, false);
 
+  if (gardenVisualState.mutationBeds.some(Boolean)) {
+    const nx = 4 * TILE_SIZE + 8;
+    const ny = 6 * TILE_SIZE + 10 + Math.sin(tick * 0.14) * 1.2;
+    ctx.fillStyle = tick % 24 < 12 ? '#e879f9' : '#facc15';
+    ctx.fillRect(nx - 2, ny, 4, 1.5);
+    ctx.fillRect(nx - 0.75, ny - 1.25, 1.5, 4);
+  }
+
+  if (gardenVisualState.hasGuildClaim) {
+    const gx = 10 * TILE_SIZE + 8;
+    const gy = 6 * TILE_SIZE + 2 + Math.sin(tick * 0.2) * 1.5;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(gx - 12, gy, 24, 8);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(gx - 11, gy + 1, 22, 6);
+    drawPixelText(ctx, 'GUILD!', gx, gy + 2, '#fef9c3', 1, 'center');
+  }
+
   // ── 3. Sparkling Spring Water Ripple inside Center Basin (7.5, 3.5) ──
   const rippleR = 3 + ((tick % 40) / 40) * 6;
   const rippleAlpha = (1 - (tick % 40) / 40) * 0.7;
@@ -1023,13 +1095,31 @@ export function renderGardenAnimations(ctx: CanvasRenderingContext2D, tick: numb
         ctx.fillRect(ox + 1, pr.rowY + 5, 1, 1);
         ctx.fillRect(ox + 6, pr.rowY + 4, 1, 1);
 
-        // Harvest-ready golden twinkle
-        if ((tick + pr.plotIdx * 9 + cIdx * 13) % 42 < 10) {
-          ctx.fillStyle = C_GOLD_LIT;
+        // Harvest-ready golden twinkle (Starf glows iridescent violet + gold!)
+        if ((tick + pr.plotIdx * 9 + cIdx * 13) % 42 < 10 || plot.strainId === 'starf') {
+          ctx.fillStyle = plot.strainId === 'starf' && (tick + cIdx * 7) % 16 < 8 ? '#e879f9' : C_GOLD_LIT;
           ctx.fillRect(ox + 4, pr.rowY - 1, 1, 3);
           ctx.fillRect(ox + 3, pr.rowY, 3, 1);
         }
       });
+    }
+
+    // Cross-pollination shimmering arc linking top & bottom rows of an active bed
+    if (pr.plotIdx < 3 && gardenVisualState.mutationBeds[pr.plotIdx]) {
+      const mY = pr.rowY + 11;
+      const pulseX = pr.bedX + 10 + ((tick * 0.7 + pr.plotIdx * 8) % 28);
+      ctx.fillStyle = 'rgba(232, 121, 249, 0.45)';
+      ctx.fillRect(pr.bedX + 8, mY, 3 * TILE_SIZE - 16, 1.5);
+      ctx.fillStyle = '#fdf4ff';
+      ctx.fillRect(Math.round(pulseX), mY - 1, 2, 3);
+    }
+
+    // Auto-Irrigator nozzle mist shimmer over beds when upgraded
+    if (pr.plotIdx < 3 && gardenVisualState.hasSprinkler && (tick + pr.plotIdx * 11) % 30 < 12) {
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.65)';
+      const mPhase = ((tick + pr.plotIdx * 5) % 12) * 0.6;
+      ctx.fillRect(pr.bedX + 14 - mPhase, pr.rowY + 2, 2, 2);
+      ctx.fillRect(pr.bedX + 32 + mPhase, pr.rowY + 2, 2, 2);
     }
 
     // Hovering wild Combee above sparkled plots
@@ -1078,7 +1168,20 @@ export function renderGardenAnimations(ctx: CanvasRenderingContext2D, tick: numb
   ctx.fillStyle = `rgba(186, 230, 253, ${wAlpha})`;
   ctx.fillRect(12 * TILE_SIZE + 6, 8 * TILE_SIZE + 12, 6, 3);
 
-  // ── 5. Drifting Pink Sakura Petals & Pollinator Combees ──
+  // ── 5. Climate Atmosphere, Drifting Pink Sakura Petals & Pollinator Combees ──
+  if (gardenVisualState.climate === 'sunbeam') {
+    const beamAlpha = 0.08 + Math.sin(tick * 0.06) * 0.04;
+    ctx.fillStyle = `rgba(253, 224, 71, ${beamAlpha.toFixed(3)})`;
+    ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, 13 * TILE_SIZE, 12 * TILE_SIZE);
+  } else if (gardenVisualState.climate === 'drizzle') {
+    ctx.fillStyle = 'rgba(125, 211, 252, 0.58)';
+    for (let r = 0; r < 14; r++) {
+      const rx = ((r * 37 + tick * 0.9) % (13 * TILE_SIZE)) + TILE_SIZE;
+      const ry = ((r * 29 + tick * 2.2) % (12 * TILE_SIZE)) + 2 * TILE_SIZE;
+      ctx.fillRect(Math.round(rx), Math.round(ry), 1, 4);
+    }
+  }
+
   for (let i = 0; i < 8; i++) {
     const px = ((tick * 0.42 + i * 38) % (13 * TILE_SIZE)) + TILE_SIZE;
     const py = ((tick * 0.28 + i * 34) % (12 * TILE_SIZE)) + 2 * TILE_SIZE;
@@ -1087,14 +1190,25 @@ export function renderGardenAnimations(ctx: CanvasRenderingContext2D, tick: numb
     ctx.fillRect(Math.round(px + sway), Math.round(py), 2, 2);
   }
 
-  for (let b = 0; b < 2; b++) {
-    const cx = (b === 0 ? 3.0 : 12.2) * TILE_SIZE + Math.cos(tick * 0.05 + b * 2) * 10;
-    const cy = (b === 0 ? 5.2 : 12.8) * TILE_SIZE + Math.sin(tick * 0.08 + b) * 6;
+  const hiveBees = gardenVisualState.hasRoyalHive ? 4 : 2;
+  for (let b = 0; b < hiveBees; b++) {
+    const cx = (b % 2 === 0 ? 3.0 : 12.1) * TILE_SIZE + Math.cos(tick * 0.05 + b * 1.7) * 11;
+    const cy = (b < 2 ? 5.2 : 12.6) * TILE_SIZE + Math.sin(tick * 0.08 + b) * 6;
     const wing = tick % 6 < 3 ? -1 : 1;
-    ctx.fillStyle = '#facc15';
+    ctx.fillStyle = b === 3 ? '#f59e0b' : '#facc15';
     ctx.fillRect(Math.round(cx), Math.round(cy), 3, 2);
     ctx.fillStyle = C_GOLD_LIT;
     ctx.fillRect(Math.round(cx + 1), Math.round(cy + wing), 1, 2);
+  }
+
+  if (gardenVisualState.honeyReady) {
+    const hx = Math.floor(11.7 * TILE_SIZE);
+    const hy = Math.floor(11.5 * TILE_SIZE + Math.sin(tick * 0.18) * 1.4);
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(hx - 12, hy, 24, 8);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(hx - 11, hy + 1, 22, 6);
+    drawPixelText(ctx, 'HONEY!', hx, hy + 2, '#fefce8', 1, 'center');
   }
 
   // ── 5b. Aroma Lady Flora NPC at (9, 11) ──

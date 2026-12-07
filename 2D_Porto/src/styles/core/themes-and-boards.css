@@ -38,6 +38,13 @@
   .panel[data-closed] .panel__tab-arrow {
     transform: rotate(0deg);
   }
+  .stage:has(.town-burger-dropdown:not(.hidden)) .town {
+    z-index: 30;
+  }
+  .stage:has(.town-burger-dropdown:not(.hidden)) .panel[data-closed] .panel__tab {
+    opacity: 0;
+    pointer-events: none;
+  }
 
   .panel[data-closed] {
     width: 0 !important;

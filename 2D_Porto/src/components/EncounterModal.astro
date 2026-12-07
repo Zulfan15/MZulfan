@@ -19,9 +19,22 @@ const critters = profile.critters;
   <canvas class="cb__backdrop" data-backdrop aria-hidden="true"></canvas>
 
   <!-- Top Utility HUD -->
-  <div class="cb__top">
+  <header class="cb__top">
     <div class="cb__top-group">
-      <span class="cb__zone" data-zone-chip>🌿 WILD ROUTE</span>
+      <span class="cb__zone" data-zone-chip>WILD ROUTE</span>
+      <span class="cb__chip" data-turn-chip hidden>TURN 1</span>
+      <span class="cb__chip cb__chip--weather" data-weather-chip hidden>CLEAR</span>
+    </div>
+    <div class="cb__top-group">
+      <button
+        class="cb__btn"
+        type="button"
+        data-speed-btn
+        title="Toggle battle text & animation speed (1× / 2×)"
+        aria-pressed="false"
+      >
+        1× SPD
+      </button>
       <button
         class="cb__btn cb__btn--sky"
         type="button"
@@ -29,14 +42,41 @@ const critters = profile.critters;
         title="Switch battle time-of-day sky"
         aria-label="Switch sky ambiance"
       >
-        ☀️ DAY
+        DAY
       </button>
       <button class="cb__btn" type="button" data-sound aria-label="Sound" aria-pressed="false">
-        ♪ OFF
+        SFX OFF
       </button>
+      <button
+        class="cb__btn"
+        type="button"
+        data-log-btn
+        title="View Battle Action Log"
+        aria-pressed="false"
+      >
+        LOG
+      </button>
+      <button
+        class="cb__btn"
+        type="button"
+        data-battle-book
+        title="Open Pokédex Battle Type & Formula Guide (EN / ID)"
+        aria-label="Open Battle Book"
+      >
+        BOOK
+      </button>
+      <button class="cb__btn cb__btn--leave" type="button" data-leave>RUN</button>
     </div>
-    <button class="cb__btn cb__btn--leave" type="button" data-leave>RUN</button>
-  </div>
+  </header>
+
+  <!-- Toggleable DS Battle Action Log Drawer -->
+  <aside class="cb__log-drawer" data-log-drawer aria-label="Battle Log" hidden>
+    <div class="cb__log-head">
+      <span>BATTLE LOG</span>
+      <button type="button" class="cb__btn" data-log-close aria-label="Close Log">×</button>
+    </div>
+    <ol class="cb__log-list" data-log-list></ol>
+  </aside>
 
   <!-- Main Pokémon 2-Platform Battle Stage -->
   <div class="cb__stage">
@@ -46,10 +86,17 @@ const critters = profile.critters;
         <div class="cb__name-wrap">
           <span class="cb__dex-dot" data-dex-dot title="Critterdex status"></span>
           <span class="cb__name-text" data-name></span>
-          <span class="cb__type" data-type-pill></span>
         </div>
-        <span class="cb__lv" data-level></span>
+        <div class="cb__head-right">
+          <span class="cb__status-pill" data-foe-status hidden></span>
+          <span class="cb__lv" data-level></span>
+        </div>
       </div>
+      <div class="cb__type-row" data-foe-types-row>
+        <span class="cb__type" data-type-pill></span>
+        <span class="cb__type" data-type2-pill hidden></span>
+      </div>
+      <div class="cb__stages-row" data-foe-stages hidden></div>
       <div class="cb__bar-row">
         <span class="cb__bar-tag" data-bar-label>CATCH</span>
         <div class="cb__bar-track">
@@ -57,7 +104,10 @@ const critters = profile.critters;
         </div>
         <span class="cb__rarity" data-rarity></span>
       </div>
-      <p class="cb__owned" data-owned hidden></p>
+      <div class="cb__foe-meta-row">
+        <p class="cb__owned" data-owned hidden></p>
+        <div class="cb__foe-team" data-foe-team hidden aria-hidden="true"></div>
+      </div>
     </section>
 
     <!-- Foe Sprite + 3D Turf Platform + Particle FX + Poké Ball -->
@@ -81,11 +131,19 @@ const critters = profile.critters;
     <section class="cb__info cb__info--me" aria-label="Trainer & Party status">
       <div class="cb__hud-head">
         <div class="cb__name-wrap">
-          <span class="cb__trainer-chip" data-my-role-chip>PARTNER</span>
+          <span class="cb__trainer-chip" data-my-role-chip hidden>TRAINER</span>
           <span class="cb__name-text" data-trainer-name>LUCARIO</span>
         </div>
-        <span class="cb__lv" data-my-lv>Lv.5</span>
+        <div class="cb__head-right">
+          <span class="cb__status-pill" data-my-status hidden></span>
+          <span class="cb__lv" data-my-lv>Lv.5</span>
+        </div>
       </div>
+      <div class="cb__type-row" data-my-types-row>
+        <span class="cb__type" data-my-type-pill>FIGHTING</span>
+        <span class="cb__type" data-my-type2-pill hidden>STEEL</span>
+      </div>
+      <div class="cb__stages-row" data-my-stages hidden></div>
       <div class="cb__bar-row" data-my-hp-row>
         <span class="cb__bar-tag">HP</span>
         <div class="cb__bar-track">
@@ -93,25 +151,65 @@ const critters = profile.critters;
         </div>
         <span class="cb__rarity" data-my-hp-text>56/56</span>
       </div>
+      <div class="cb__exp-row" data-my-exp-row>
+        <span class="cb__exp-tag">EXP</span>
+        <div class="cb__exp-track">
+          <span class="cb__exp-fill" data-my-exp-fill style="width: 0%"></span>
+        </div>
+      </div>
       <div class="cb__belt">
         <div class="cb__belt-slots" data-belt-slots aria-hidden="true"></div>
         <p class="cb__owned cb__owned--balls" data-balls></p>
         <span class="cb__dex-tally" data-dex-tally>DEX 0/12</span>
       </div>
     </section>
+
+    <!-- Floating Damage / Crit / Status Callouts -->
+    <div class="cb__popups-layer" data-popups aria-hidden="true"></div>
   </div>
 
   <!-- Full-stage Pixel Battle Attack VFX Overlay (Judgment, Hyper Beam, Psychic, Earthquake, etc.) -->
   <canvas class="cb__battle-vfx" data-battle-vfx aria-hidden="true"></canvas>
 
-  <!-- Bottom Pokémon Double-Framed Dialogue & Tactical Command Deck -->
-  <div class="cb__deck" data-deck>
-    <div class="cb__dialog" data-dialog>
-      <p class="cb__text" data-text aria-hidden="true"></p>
-      <p class="visually-hidden" data-live aria-live="polite"></p>
-      <span class="cb__more" data-more aria-hidden="true" hidden>▼</span>
+  <!-- Solid Nintendo DS Bottom Battle Console -->
+  <div class="cb__console">
+    <div class="cb__deck" data-deck>
+      <div class="cb__dialog" data-dialog>
+        <p class="cb__text" data-text aria-hidden="true"></p>
+        <p class="visually-hidden" data-live aria-live="polite"></p>
+        <span class="cb__more" data-more aria-hidden="true" hidden>▼</span>
+      </div>
+      <ul class="cb__menu" data-menu role="listbox" aria-label="Choices" hidden></ul>
+
+      <!-- Gen 4/5 2x2 Type-Colored Move Deck + Live Move Inspector -->
+      <div class="cb__moves-panel" data-moves-panel hidden>
+        <div class="cb__moves-left">
+          <button type="button" class="cb__overdrive-btn" data-overdrive-btn hidden>
+            Z-OVERDRIVE BURST · 1.85× CRIT · UNMISSABLE
+          </button>
+          <div class="cb__moves-grid" data-moves-grid role="listbox" aria-label="Moves"></div>
+        </div>
+        <div class="cb__move-inspector" data-move-inspector>
+          <div class="cb__insp-top">
+            <span class="cb__insp-title" data-insp-title>AURA SPHERE</span>
+            <div class="flex items-center gap-1">
+              <span class="cb__type" data-insp-type>FIGHTING</span>
+              <span class="cb__insp-cat" data-insp-cat>SPC</span>
+            </div>
+          </div>
+          <div class="cb__insp-stats" data-insp-stats></div>
+          <p class="cb__insp-desc" data-insp-desc></p>
+          <div class="cb__insp-foot">
+            <span class="font-mono text-[10px] text-slate-400">
+              [WASD/ARROWS] SELECT · [ENTER] USE
+            </span>
+            <button type="button" class="cb__btn cb__moves-back-btn" data-moves-back>
+              BACK [ESC]
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
-    <ul class="cb__menu" data-menu role="listbox" aria-label="Choices" hidden></ul>
   </div>
 
   <!-- Critterdex Registration / Item Reward Modal Card -->
@@ -139,9 +237,35 @@ const critters = profile.critters;
     getMovesForType,
     getTypeMultiplier,
     resolveOverworldEncounterSpec,
+    resolveSpeciesTyping,
+    type PokemonMove,
     type RouteTrainer,
     type TownZoneInfo,
   } from '../game/pokemonRpgData';
+  import {
+    BATTLE_STATUS_META,
+    BATTLE_WEATHER_META,
+    applyEndOfTurnEffects,
+    calculatePokemonBattleDamage,
+    clampStatStage,
+    computeEffectiveSpeed,
+    computeEnhancedCatchOdds,
+    createDefaultStages,
+    evaluatePartySwitchMatchup,
+    getMoveEffectivenessHint,
+    getMoveMaxPp,
+    getMovePriority,
+    getMoveStatEffect,
+    getStatStageMultiplier,
+    getWeatherDamageMultiplier,
+    hasDualStab,
+    pickSmartFoeMove,
+    resolveTurnOrder,
+    rollMoveSecondaryStatus,
+    type BattleStatStages,
+    type BattleStatusId,
+    type BattleWeatherId,
+  } from '../game/battleEngine';
   import { CHARIZARD_QUIZ, type QuizQuestion } from '../game/charizardQuiz';
   import {
     renderBattlePokeball,
@@ -150,16 +274,39 @@ const critters = profile.critters;
     renderEnemyTrainerBattleSprite,
     renderPlayerLeadBattleSprite,
     renderTrainerBackSprite,
+    resolvePmdSpeciesId,
   } from '../game/critterArt';
   import {
     BattleSceneryRenderer,
     detectBattleSkyTheme,
+    type BattleArenaTheme,
     type BattleSkyTheme,
   } from '../game/battleScenery';
   import {
     BattleAttackVfxController,
     type BattleAttackVfxRequest,
   } from '../game/battleAttackVfx';
+  import {
+    detectRealMoonPhase,
+    getMoonPhaseProfile,
+    isValidMoonPhase,
+  } from '../engine/core/nightLighting';
+  import {
+    ARENA_BOSS_POOL,
+    ARENA_LEAGUE_ROSTER,
+    ARENA_TERRAINS,
+    computeFoeAttackDamage,
+    computePlayerAttackDamage,
+    computePureDuelReward,
+    getArenaRelic,
+    getTerrainTypeModifier,
+    recordDailyBountyWin,
+    spawnArenaTowerFoe,
+    type ArenaFoe,
+    type ArenaMode,
+    type ArenaRelicId,
+    type ArenaTerrainId,
+  } from '../game/arenaSystems';
   import type { Critter } from '../lib/schema';
 
   const STORAGE_KEY = 'critterdex:v1';
@@ -177,25 +324,48 @@ const critters = profile.critters;
   interface MenuOption {
     label: string;
     sub?: string;
-    tone?: 'ball' | 'berry' | 'scan' | 'run' | 'default';
+    tone?: 'ball' | 'berry' | 'scan' | 'run' | 'guard' | 'locked' | 'default';
     value: string;
+    badge?: string;
+    badgeTone?: 'counter' | 'resist' | 'weak' | 'status';
+    hpPct?: number;
+    types?: string[];
+    status?: BattleStatusId | null;
+  }
+
+  interface MoveMenuState {
+    lead: PartyPokemon;
+    foeType: string;
+    foeSecondaryType?: string;
+    ppMap: Record<string, number>;
+    weather: BattleWeatherId;
+    terrain?: ArenaTerrainId;
+    overdriveReady: boolean;
+    moves: PokemonMove[];
+    allEmpty: boolean;
+    index: number; // 0..3 for moves, -1 for Overdrive
+    resolve: (val: string) => void;
   }
 
   const TYPE_COLORS: Record<string, string> = {
-    Grass: '#3da34d',
+    Normal: '#78716c',
     Fire: '#ef5236',
     Water: '#3b82f6',
     Electric: '#d99b08',
-    Psychic: '#9333ea',
-    Fairy: '#ec4899',
+    Grass: '#3da34d',
+    Ice: '#0ea5e9',
     Fighting: '#b91c1c',
-    Ghost: '#6d28d9',
-    Dark: '#334155',
-    Rock: '#a16207',
+    Poison: '#7e22ce',
+    Ground: '#ca8a04',
+    Flying: '#38bdf8',
+    Psychic: '#db2777',
     Bug: '#65a30d',
-    Steel: '#64748b',
+    Rock: '#a16207',
+    Ghost: '#6d28d9',
     Dragon: '#5b42f3',
-    Normal: '#78716c',
+    Dark: '#334155',
+    Steel: '#64748b',
+    Fairy: '#ec4899',
   };
 
   let memoryStore: GameData | null = null;
@@ -323,13 +493,21 @@ const critters = profile.critters;
       index: number;
       resolve: (val: string) => void;
     } | null = null;
+    moveDeckState: MoveMenuState | null = null;
 
     activeCritter: Critter | null = null;
     activeEnemyTrainer: RouteTrainer | null = null;
     activePlayerLead: PartyPokemon | null = null;
+    activeFoeType = 'Normal';
+    activeFoeSecondaryType?: string;
     playerThrowing = false;
     activeShiny = false;
     canRun = true;
+    battleSpeed: 1 | 2 = 1;
+    turnCount = 1;
+    weather: BattleWeatherId = 'clear';
+    zoneLabel = 'WILD MEADOW';
+    logEntries: Array<{ turn: number; text: string; tone: string }> = [];
     scenery: BattleSceneryRenderer;
 
     title: HTMLElement;
@@ -350,23 +528,52 @@ const critters = profile.critters;
     lv: HTMLElement;
     owned: HTMLElement;
     dexDot: HTMLElement;
+    foeStatusEl: HTMLElement;
+    foeStagesEl: HTMLElement;
+    foeTeamEl: HTMLElement;
     typePill: HTMLElement;
+    type2Pill: HTMLElement;
     barLabel: HTMLElement;
     barFill: HTMLElement;
     rarityEl: HTMLElement;
     trainerNameEl: HTMLElement;
     myRoleChipEl: HTMLElement;
+    myStatusEl: HTMLElement;
+    myTypesRowEl: HTMLElement;
+    myTypePillEl: HTMLElement;
+    myType2PillEl: HTMLElement;
+    myStagesEl: HTMLElement;
     myLvEl: HTMLElement;
     myHpRowEl: HTMLElement;
     myHpFillEl: HTMLElement;
     myHpTextEl: HTMLElement;
+    myExpRowEl: HTMLElement;
+    myExpFillEl: HTMLElement;
     dexTallyEl: HTMLElement;
     beltSlotsEl: HTMLElement;
     balls: HTMLElement;
+    popupsLayer: HTMLElement;
     zoneChip: HTMLElement;
+    turnChip: HTMLElement;
+    weatherChip: HTMLElement;
+    speedBtn: HTMLButtonElement;
     skyBtn: HTMLButtonElement;
     sound: HTMLButtonElement;
+    logBtn: HTMLButtonElement;
+    logDrawer: HTMLElement;
+    logCloseBtn: HTMLButtonElement;
+    logListEl: HTMLElement;
+    bookBtn: HTMLButtonElement;
     leaveBtn: HTMLButtonElement;
+    movesPanelEl: HTMLElement;
+    overdriveBtnEl: HTMLButtonElement;
+    movesGridEl: HTMLElement;
+    inspTitleEl: HTMLElement;
+    inspTypeEl: HTMLElement;
+    inspCatEl: HTMLElement;
+    inspStatsEl: HTMLElement;
+    inspDescEl: HTMLElement;
+    movesBackBtnEl: HTMLButtonElement;
     popupEl: HTMLElement;
     popupTitle: HTMLElement;
     popupArt: HTMLCanvasElement;
@@ -394,27 +601,63 @@ const critters = profile.critters;
       this.lv = q('[data-level]');
       this.owned = q('[data-owned]');
       this.dexDot = q('[data-dex-dot]');
+      this.foeStatusEl = q('[data-foe-status]');
+      this.foeStagesEl = q('[data-foe-stages]');
+      this.foeTeamEl = q('[data-foe-team]');
       this.typePill = q('[data-type-pill]');
+      this.type2Pill = q('[data-type2-pill]');
       this.barLabel = q('[data-bar-label]');
       this.barFill = q('[data-bar-fill]');
       this.rarityEl = q('[data-rarity]');
       this.trainerNameEl = q('[data-trainer-name]');
       this.myRoleChipEl = q('[data-my-role-chip]');
+      this.myStatusEl = q('[data-my-status]');
+      this.myTypesRowEl = q('[data-my-types-row]');
+      this.myTypePillEl = q('[data-my-type-pill]');
+      this.myType2PillEl = q('[data-my-type2-pill]');
+      this.myStagesEl = q('[data-my-stages]');
       this.myLvEl = q('[data-my-lv]');
       this.myHpRowEl = q('[data-my-hp-row]');
       this.myHpFillEl = q('[data-my-hp-fill]');
       this.myHpTextEl = q('[data-my-hp-text]');
+      this.myExpRowEl = q('[data-my-exp-row]');
+      this.myExpFillEl = q('[data-my-exp-fill]');
       this.dexTallyEl = q('[data-dex-tally]');
       this.beltSlotsEl = q('[data-belt-slots]');
       this.balls = q('[data-balls]');
+      this.popupsLayer = q('[data-popups]');
       this.zoneChip = q('[data-zone-chip]');
+      this.turnChip = q('[data-turn-chip]');
+      this.weatherChip = q('[data-weather-chip]');
+      this.speedBtn = q('[data-speed-btn]');
       this.skyBtn = q('[data-sky-btn]');
       this.sound = q('[data-sound]');
+      this.logBtn = q('[data-log-btn]');
+      this.logDrawer = q('[data-log-drawer]');
+      this.logCloseBtn = q('[data-log-close]');
+      this.logListEl = q('[data-log-list]');
+      this.bookBtn = q('[data-battle-book]');
       this.leaveBtn = q('[data-leave]');
+      this.movesPanelEl = q('[data-moves-panel]');
+      this.overdriveBtnEl = q('[data-overdrive-btn]');
+      this.movesGridEl = q('[data-moves-grid]');
+      this.inspTitleEl = q('[data-insp-title]');
+      this.inspTypeEl = q('[data-insp-type]');
+      this.inspCatEl = q('[data-insp-cat]');
+      this.inspStatsEl = q('[data-insp-stats]');
+      this.inspDescEl = q('[data-insp-desc]');
+      this.movesBackBtnEl = q('[data-moves-back]');
       this.popupEl = q('[data-popup]');
       this.popupTitle = q('[data-popup-title]');
       this.popupArt = q('[data-popup-art]');
       this.popupBody = q('[data-popup-body]');
+
+      try {
+        if (localStorage.getItem('town:battle-speed') === '2') {
+          this.battleSpeed = 2;
+        }
+      } catch {}
+      this.updateSpeedUi();
 
       this.scenery = new BattleSceneryRenderer({
         backdrop: q<HTMLCanvasElement>('[data-backdrop]'),
@@ -446,6 +689,161 @@ const critters = profile.critters;
 
     get isOpen() {
       return !this.root.hidden;
+    }
+
+    setBattleKind(kind: 'wild' | 'trainer' | 'colosseum' | 'talk') {
+      this.root.dataset.battleKind = kind;
+      const isBattle = kind !== 'talk';
+      this.turnChip.hidden = !isBattle;
+      this.weatherChip.hidden = !isBattle;
+      this.logBtn.hidden = !isBattle;
+      this.leaveBtn.dataset.locked = String(kind === 'trainer');
+    }
+
+    setZoneLabel(label: string) {
+      this.zoneLabel = label;
+      this.zoneChip.textContent = label;
+    }
+
+    setTurn(n: number) {
+      this.turnCount = Math.max(1, n);
+      this.turnChip.textContent = `TURN ${this.turnCount}`;
+    }
+
+    setWeather(w: BattleWeatherId) {
+      this.weather = w;
+      const meta = BATTLE_WEATHER_META[w] || BATTLE_WEATHER_META.clear;
+      this.weatherChip.textContent = meta.shortTag;
+      this.weatherChip.title = `${meta.label}: ${meta.hint}`;
+      this.weatherChip.style.borderColor = meta.color;
+      this.scenery.setWeather(w);
+    }
+
+    setArenaTheme(theme: BattleArenaTheme) {
+      this.scenery.setArenaTheme(theme);
+    }
+
+    setFoeTyping(type: string, secondaryType?: string) {
+      this.activeFoeType = type || 'Normal';
+      this.activeFoeSecondaryType = secondaryType;
+      this.typePill.textContent = this.activeFoeType.toUpperCase();
+      this.typePill.style.background = TYPE_COLORS[this.activeFoeType] || '#64748b';
+      if (secondaryType && secondaryType.toLowerCase() !== this.activeFoeType.toLowerCase()) {
+        this.type2Pill.textContent = secondaryType.toUpperCase();
+        this.type2Pill.style.background = TYPE_COLORS[secondaryType] || '#64748b';
+        this.type2Pill.hidden = false;
+      } else {
+        this.type2Pill.hidden = true;
+      }
+    }
+
+    renderStatusBadge(el: HTMLElement, status: BattleStatusId | null) {
+      if (!status) {
+        el.hidden = true;
+        el.textContent = '';
+        return;
+      }
+      const meta = BATTLE_STATUS_META[status];
+      el.textContent = meta.shortTag;
+      el.title = meta.label;
+      el.style.background = meta.color;
+      el.style.color = meta.textColor;
+      el.hidden = false;
+    }
+
+    setFoeStatus(status: BattleStatusId | null) {
+      this.renderStatusBadge(this.foeStatusEl, status);
+    }
+
+    setMyStatus(status: BattleStatusId | null) {
+      this.renderStatusBadge(this.myStatusEl, status);
+    }
+
+    renderStageBadges(el: HTMLElement, stages: BattleStatStages, extraTags: Array<{ label: string; tone: 'tactic' | 'aura' }> = []) {
+      const chips: HTMLElement[] = [];
+      const keys: Array<{ key: keyof BattleStatStages; label: string }> = [
+        { key: 'atk', label: 'ATK' },
+        { key: 'def', label: 'DEF' },
+        { key: 'spd', label: 'SPD' },
+      ];
+      for (const k of keys) {
+        const val = stages[k.key];
+        if (!val) continue;
+        const span = document.createElement('span');
+        span.className = `cb__stage-chip ${val > 0 ? 'cb__stage-chip--up' : 'cb__stage-chip--down'}`;
+        span.textContent = `${k.label} ${val > 0 ? `+${val}` : val}`;
+        chips.push(span);
+      }
+      for (const ex of extraTags) {
+        const span = document.createElement('span');
+        span.className = `cb__stage-chip cb__stage-chip--${ex.tone}`;
+        span.textContent = ex.label;
+        chips.push(span);
+      }
+      el.replaceChildren(...chips);
+      el.hidden = chips.length === 0;
+    }
+
+    setFoeStages(stages: BattleStatStages, extraTags: Array<{ label: string; tone: 'tactic' | 'aura' }> = []) {
+      this.renderStageBadges(this.foeStagesEl, stages, extraTags);
+    }
+
+    setMyStages(stages: BattleStatStages, extraTags: Array<{ label: string; tone: 'tactic' | 'aura' }> = []) {
+      this.renderStageBadges(this.myStagesEl, stages, extraTags);
+    }
+
+    setFoeTeamDots(total: number, activeIdx: number, defeatedCount: number) {
+      if (total <= 1) {
+        this.foeTeamEl.hidden = true;
+        this.foeTeamEl.replaceChildren();
+        return;
+      }
+      const dots: HTMLElement[] = [];
+      for (let i = 0; i < total; i++) {
+        const ball = document.createElement('span');
+        ball.className =
+          'cb__foe-ball' +
+          (i < defeatedCount ? ' is-fainted' : i === activeIdx ? ' is-active' : '');
+        dots.push(ball);
+      }
+      this.foeTeamEl.replaceChildren(...dots);
+      this.foeTeamEl.hidden = false;
+    }
+
+    spawnPopup(
+      side: 'foe' | 'player',
+      text: string,
+      tone: 'damage' | 'crit' | 'super' | 'resist' | 'immune' | 'heal' | 'status' = 'damage'
+    ) {
+      const el = document.createElement('span');
+      el.className = `cb__float-pop cb__float-pop--${side}`;
+      el.dataset.tone = tone;
+      el.textContent = text;
+      this.popupsLayer.appendChild(el);
+      setTimeout(() => el.remove(), 940);
+    }
+
+    addLog(text: string, tone: 'player' | 'foe' | 'status' | 'crit' | 'system' = 'system') {
+      this.logEntries.push({ turn: this.turnCount, text, tone });
+      if (this.logEntries.length > 60) this.logEntries.shift();
+      this.renderLogList();
+    }
+
+    renderLogList() {
+      const items = [...this.logEntries].reverse().map((e) => {
+        const li = document.createElement('li');
+        li.className = 'cb__log-item';
+        li.dataset.tone = e.tone;
+        li.textContent = `[T${e.turn}] ${e.text}`;
+        return li;
+      });
+      this.logListEl.replaceChildren(...items);
+    }
+
+    updateSpeedUi() {
+      this.speedBtn.textContent = this.battleSpeed === 2 ? '2× SPD' : '1× SPD';
+      this.speedBtn.setAttribute('aria-pressed', String(this.battleSpeed === 2));
+      this.speedBtn.classList.toggle('is-on', this.battleSpeed === 2);
     }
 
     setPlayerLead(lead: PartyPokemon | null) {
@@ -487,32 +885,31 @@ const critters = profile.critters;
 
     updateSkyUi(sky: BattleSkyTheme, mode: string) {
       this.root.dataset.sky = sky;
+      this.bookBtn.hidden = mode === 'talk';
       if (mode === 'talk') {
-        this.zoneChip.textContent = '🔥 CENTRAL PLAZA';
+        this.setZoneLabel('CENTRAL PLAZA');
         this.skyBtn.hidden = true;
       } else {
         this.skyBtn.hidden = false;
-        if (sky === 'night') {
-          this.zoneChip.textContent = '🌙 MOONLIT GRASS';
-          this.skyBtn.textContent = '🌙 NIGHT';
-        } else if (sky === 'sunset') {
-          this.zoneChip.textContent = '🌅 SUNSET MEADOW';
-          this.skyBtn.textContent = '🌅 DUSK';
-        } else {
-          this.zoneChip.textContent = '🌿 WILD MEADOW';
-          this.skyBtn.textContent = '☀️ DAY';
-        }
+        this.skyBtn.textContent = sky === 'night' ? 'NIGHT' : sky === 'sunset' ? 'DUSK' : 'DAY';
       }
     }
 
     async play(
-      config: { mode: 'battle' | 'talk'; title: string; leave: { label: string; line: string } },
+      config: {
+        mode: 'battle' | 'talk';
+        title: string;
+        leave: { label: string; line: string };
+        arenaTheme?: BattleArenaTheme;
+        weather?: BattleWeatherId;
+      },
       action: () => Promise<void>
     ) {
       if (!this.root.hidden) return;
       getStore(true);
       const currentSession = ++this.session;
       this.root.dataset.mode = config.mode;
+      this.setBattleKind(config.mode === 'talk' ? 'talk' : 'wild');
       this.title.textContent = config.title;
       this.leaveBtn.textContent = config.leave.label;
       this.leaveLine = config.leave.line;
@@ -524,13 +921,28 @@ const critters = profile.critters;
       this.activeEnemyTrainer = null;
       this.activePlayerLead = null;
       this.playerThrowing = false;
+      this.logEntries = [];
+      this.renderLogList();
+      this.logDrawer.hidden = true;
+      this.logBtn.classList.remove('is-on');
+      this.popupsLayer.replaceChildren();
+      this.setTurn(1);
+      this.setFoeStatus(null);
+      this.setMyStatus(null);
+      this.setFoeStages(createDefaultStages());
+      this.setMyStages(createDefaultStages());
+      this.setFoeTeamDots(0, 0, 0);
+      this.setFoeTyping('Normal');
       renderTrainerBackSprite(this.player, 'idle');
       renderBattlePokeball(this.ballArt, 'closed');
       this.showBalls();
 
       const sky = detectBattleSkyTheme();
+      const theme = config.arenaTheme || 'meadow';
+      const initWeather = config.weather || 'clear';
+      this.scenery.start(config.mode, sky, theme, initWeather);
+      this.setWeather(initWeather);
       this.updateSkyUi(sky, config.mode);
-      this.scenery.start(config.mode, sky);
 
       this.root.hidden = false;
 
@@ -554,12 +966,14 @@ const critters = profile.critters;
 
     async wait(ms: number) {
       const s = this.session;
-      await sleep(ms);
+      const scaled = this.battleSpeed === 2 ? Math.max(90, Math.round(ms * 0.56)) : ms;
+      await sleep(scaled);
       this.check(s);
     }
 
     async popup(title: string, drawFn: (canvas: HTMLCanvasElement) => void, lines: string[]) {
       const s = this.session;
+      this.logDrawer.hidden = true;
       this.popupTitle.textContent = title;
       drawFn(this.popupArt);
       this.popupBody.replaceChildren(
@@ -599,6 +1013,7 @@ const critters = profile.critters;
       this.activeEnemyTrainer = null;
       this.activePlayerLead = null;
       this.playerThrowing = false;
+      this.logDrawer.hidden = true;
       this.root.hidden = true;
       this.ball.hidden = true;
       document.dispatchEvent(new CustomEvent('town:resume'));
@@ -610,7 +1025,9 @@ const critters = profile.critters;
       this.waiter?.reject(CANCEL_TOKEN);
       this.waiter = null;
       this.menu = null;
+      this.moveDeckState = null;
       this.menuEl.hidden = true;
+      this.movesPanelEl.hidden = true;
       this.deck.removeAttribute('data-menu-open');
       this.more.hidden = true;
       this.popupEl.hidden = true;
@@ -652,17 +1069,36 @@ const critters = profile.critters;
       const lead = gameStore.ensureLeadPokemon();
 
       if (isBattle) {
-        this.myRoleChipEl.textContent = lead.icon || '🐾';
-        this.trainerNameEl.textContent = lead.name.toUpperCase();
+        this.myRoleChipEl.hidden = true;
+        this.trainerNameEl.textContent = (lead.nickname || lead.name).toUpperCase();
         this.myLvEl.textContent = `Lv.${lead.level}`;
         this.myLvEl.hidden = false;
         this.myHpRowEl.hidden = false;
+        this.myExpRowEl.hidden = false;
+        this.myTypesRowEl.hidden = false;
+
+        const leadTyping = resolveSpeciesTyping(lead.speciesId, lead.type, lead.secondaryType, lead.name);
+        this.myTypePillEl.textContent = leadTyping.type.toUpperCase();
+        this.myTypePillEl.style.background = TYPE_COLORS[leadTyping.type] || '#64748b';
+        if (leadTyping.secondaryType && leadTyping.secondaryType.toLowerCase() !== leadTyping.type.toLowerCase()) {
+          this.myType2PillEl.textContent = leadTyping.secondaryType.toUpperCase();
+          this.myType2PillEl.style.background = TYPE_COLORS[leadTyping.secondaryType] || '#64748b';
+          this.myType2PillEl.hidden = false;
+        } else {
+          this.myType2PillEl.hidden = true;
+        }
+
+        const expPct = Math.max(0, Math.min(100, Math.round((lead.xp / Math.max(1, lead.maxXp)) * 100)));
+        this.myExpFillEl.style.width = `${expPct}%`;
         this.setMyHp(lead.hp, lead.maxHp);
       } else {
         this.myRoleChipEl.textContent = 'TRAINER';
+        this.myRoleChipEl.hidden = false;
         this.trainerNameEl.textContent = (store.name || rpg.trainerName || 'TRAINER').toUpperCase();
         this.myLvEl.hidden = true;
         this.myHpRowEl.hidden = true;
+        this.myExpRowEl.hidden = true;
+        this.myTypesRowEl.hidden = true;
       }
 
       this.dexTallyEl.textContent = caughtCount > 12 ? `DEX ${caughtCount} ★` : `DEX ${caughtCount}/12`;
@@ -672,8 +1108,20 @@ const critters = profile.critters;
       const slots: HTMLElement[] = [];
       for (let i = 0; i < 6; i++) {
         const dot = document.createElement('span');
-        const filled = isBattle ? i < partyCount && (rpg.party[i]?.hp ?? 1) > 0 : i < totalBalls;
-        dot.className = 'cb__belt-ball' + (filled ? ' is-filled' : '');
+        if (isBattle) {
+          const member = rpg.party[i];
+          if (!member || i >= partyCount) {
+            dot.className = 'cb__belt-ball';
+          } else if (member.hp <= 0) {
+            dot.className = 'cb__belt-ball is-fainted';
+          } else if (member.hp / Math.max(1, member.maxHp) <= 0.25) {
+            dot.className = 'cb__belt-ball is-low';
+          } else {
+            dot.className = 'cb__belt-ball is-filled';
+          }
+        } else {
+          dot.className = 'cb__belt-ball' + (i < totalBalls ? ' is-filled' : '');
+        }
         slots.push(dot);
       }
       this.beltSlotsEl.replaceChildren(...slots);
@@ -699,12 +1147,73 @@ const critters = profile.critters;
         'keydown',
         (e) => {
           if (this.root.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (document.getElementById('battle-book-modal')?.hasAttribute('open')) return;
+
           if (e.key === 'Escape') {
+            if (!this.logDrawer.hidden) {
+              this.logDrawer.hidden = true;
+              this.logBtn.classList.remove('is-on');
+              e.preventDefault();
+              return;
+            }
+            if (this.moveDeckState) {
+              this.cancelMoveMenu();
+              e.preventDefault();
+              return;
+            }
+            if (this.menu) {
+              const backIdx = this.menu.options.findIndex((o) => o.value === '__back');
+              if (backIdx !== -1) {
+                this.pickMenu(backIdx);
+                e.preventDefault();
+                return;
+              }
+            }
             e.preventDefault();
             void this.leave();
             return;
           }
+
           if (e.target instanceof HTMLButtonElement && e.target.closest('.cb__top')) return;
+
+          if (this.moveDeckState) {
+            if (e.key === 'Backspace') {
+              this.cancelMoveMenu();
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            const mm = this.moveDeckState;
+            const len = mm.moves.length;
+            let nextIdx = mm.index;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+              if (mm.index >= 0) nextIdx = (mm.index + len - 1) % len;
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+              if (mm.index >= 0) nextIdx = (mm.index + 1) % len;
+            } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+              if (mm.index >= 2) nextIdx = mm.index - 2;
+              else if (mm.overdriveReady && mm.index >= 0) nextIdx = -1;
+            } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+              if (mm.index === -1) nextIdx = 0;
+              else if (mm.index + 2 < len) nextIdx = mm.index + 2;
+            }
+
+            if (nextIdx !== mm.index) {
+              mm.index = nextIdx;
+              sfx.play('move');
+              this.renderMoveMenu();
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            if (KEY_CONFIRM.has(e.key)) {
+              this.pickMoveIndex(mm.index);
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            return;
+          }
 
           if (this.menu) {
             const isGrid = this.menu.layout === 'grid' && this.menu.options.length === 4;
@@ -748,13 +1257,70 @@ const critters = profile.critters;
         { signal: this.abort.signal }
       );
 
+      this.movesBackBtnEl.addEventListener('click', () => this.cancelMoveMenu(), {
+        signal: this.abort.signal,
+      });
+      this.overdriveBtnEl.addEventListener('click', () => this.pickMoveIndex(-1), {
+        signal: this.abort.signal,
+      });
+
       this.popupEl.addEventListener('click', () => this.advance(), { signal: this.abort.signal });
       this.leaveBtn.addEventListener('click', () => void this.leave(), { signal: this.abort.signal });
+      this.speedBtn.addEventListener(
+        'click',
+        () => {
+          this.battleSpeed = this.battleSpeed === 1 ? 2 : 1;
+          try {
+            localStorage.setItem('town:battle-speed', String(this.battleSpeed));
+          } catch {}
+          this.updateSpeedUi();
+          sfx.play('move');
+        },
+        { signal: this.abort.signal }
+      );
+      this.logBtn.addEventListener(
+        'click',
+        () => {
+          const open = this.logDrawer.hidden;
+          this.logDrawer.hidden = !open;
+          this.logBtn.classList.toggle('is-on', open);
+          this.logBtn.setAttribute('aria-pressed', String(open));
+          sfx.play('move');
+        },
+        { signal: this.abort.signal }
+      );
+      this.logCloseBtn.addEventListener(
+        'click',
+        () => {
+          this.logDrawer.hidden = true;
+          this.logBtn.classList.remove('is-on');
+          this.logBtn.setAttribute('aria-pressed', 'false');
+        },
+        { signal: this.abort.signal }
+      );
       this.sound.addEventListener(
         'click',
         () => {
           sfx.toggle();
           this.updateSound();
+        },
+        { signal: this.abort.signal }
+      );
+      this.bookBtn.addEventListener(
+        'click',
+        (e) => {
+          e.stopPropagation();
+          sfx.play('select');
+          window.dispatchEvent(
+            new CustomEvent('town:open-battle-book', {
+              detail: {
+                tab: 'chart',
+                defType1: this.activeFoeType || 'Normal',
+                defType2: this.activeFoeSecondaryType || '',
+                fromBattle: true,
+              },
+            })
+          );
         },
         { signal: this.abort.signal }
       );
@@ -772,7 +1338,7 @@ const critters = profile.critters;
     }
 
     advance() {
-      if (!this.menu) {
+      if (!this.menu && !this.moveDeckState) {
         if (this.typing) {
           this.skip = true;
         } else if (this.waiter) {
@@ -785,23 +1351,27 @@ const critters = profile.critters;
     }
 
     updateSound() {
-      this.sound.textContent = sfx.on ? '♪ SFX ON' : '♪ SFX OFF';
+      this.sound.textContent = sfx.on ? 'SFX ON' : 'SFX OFF';
       this.sound.setAttribute('aria-pressed', String(sfx.on));
     }
 
     async say(msg: string, waitInput = false) {
       const s = this.session;
+      if (this.root.dataset.mode === 'battle') {
+        this.addLog(msg, msg.includes('critical') || msg.includes('ULTRA') ? 'crit' : 'system');
+      }
       const chars = [...msg];
       this.live.textContent = msg;
       this.more.hidden = true;
       this.typing = true;
       this.skip = false;
+      const charDelay = this.battleSpeed === 2 ? 8 : 20;
 
       for (let i = 1; i <= chars.length; i++) {
         if (this.skip) i = chars.length;
         this.text.textContent = chars.slice(0, i).join('');
         if (i % 3 === 0) sfx.play('blip');
-        if (i < chars.length) await sleep(22);
+        if (i < chars.length) await sleep(charDelay);
         this.check(s);
       }
 
@@ -815,7 +1385,7 @@ const critters = profile.critters;
         });
         this.more.hidden = true;
       } else {
-        await sleep(420);
+        await sleep(this.battleSpeed === 2 ? 210 : 380);
       }
       this.check(s);
     }
@@ -852,10 +1422,54 @@ const critters = profile.critters;
           btn.setAttribute('role', 'option');
           btn.setAttribute('aria-selected', String(idx === m.index));
 
+          const topRow = document.createElement('div');
+          topRow.className = 'cb__option-main';
           const mainSpan = document.createElement('span');
           mainSpan.className = 'cb__option-label';
           mainSpan.textContent = opt.label;
-          btn.append(mainSpan);
+          topRow.append(mainSpan);
+
+          if (opt.badge) {
+            const bSpan = document.createElement('span');
+            bSpan.className = `cb__switch-badge cb__switch-badge--${opt.badgeTone || 'neutral'}`;
+            bSpan.textContent = opt.badge;
+            topRow.append(bSpan);
+          }
+          btn.append(topRow);
+
+          if (typeof opt.hpPct === 'number') {
+            const metaRow = document.createElement('div');
+            metaRow.className = 'cb__option-meta';
+            if (opt.types) {
+              for (const tp of opt.types) {
+                const tPill = document.createElement('span');
+                tPill.className = 'cb__type';
+                tPill.style.fontSize = '0.58em';
+                tPill.style.minWidth = '42px';
+                tPill.style.background = TYPE_COLORS[tp] || '#64748b';
+                tPill.textContent = tp.toUpperCase();
+                metaRow.append(tPill);
+              }
+            }
+            if (opt.status) {
+              const stMeta = BATTLE_STATUS_META[opt.status];
+              const sPill = document.createElement('span');
+              sPill.className = 'cb__status-pill';
+              sPill.textContent = stMeta.shortTag;
+              sPill.style.background = stMeta.color;
+              sPill.style.color = stMeta.textColor;
+              metaRow.append(sPill);
+            }
+            const track = document.createElement('span');
+            track.className = 'cb__switch-hp-track';
+            const fill = document.createElement('span');
+            fill.className = 'cb__switch-hp-fill';
+            fill.style.width = `${Math.max(0, Math.min(100, opt.hpPct))}%`;
+            fill.style.background = opt.hpPct > 50 ? '#22c55e' : opt.hpPct > 20 ? '#f59e0b' : '#ef4444';
+            track.append(fill);
+            metaRow.append(track);
+            btn.append(metaRow);
+          }
 
           if (opt.sub) {
             const subSpan = document.createElement('span');
@@ -894,6 +1508,230 @@ const critters = profile.critters;
         sfx.play('select');
         m.resolve(m.options[idx].value);
       }
+    }
+
+    async chooseMove(params: {
+      lead: PartyPokemon;
+      foeType: string;
+      foeSecondaryType?: string;
+      ppMap: Record<string, number>;
+      weather: BattleWeatherId;
+      terrain?: ArenaTerrainId;
+      overdriveReady?: boolean;
+    }): Promise<string> {
+      const s = this.session;
+      const moves = params.lead.moves.slice(0, 4).map((id) => MOVES_DB[id] || MOVES_DB.tackle);
+      if (moves.length === 0) moves.push(MOVES_DB.tackle);
+      const allEmpty = moves.every((mv) => (params.ppMap[mv.id] ?? getMoveMaxPp(mv)) <= 0);
+
+      this.deck.dataset.menuOpen = 'moves';
+      this.movesPanelEl.hidden = false;
+      const chosen = await new Promise<string>((resolve) => {
+        this.moveDeckState = {
+          lead: params.lead,
+          foeType: params.foeType,
+          foeSecondaryType: params.foeSecondaryType,
+          ppMap: params.ppMap,
+          weather: params.weather,
+          terrain: params.terrain,
+          overdriveReady: Boolean(params.overdriveReady),
+          moves,
+          allEmpty,
+          index: params.overdriveReady ? -1 : 0,
+          resolve,
+        };
+        this.renderMoveMenu();
+      });
+      this.movesPanelEl.hidden = true;
+      this.deck.removeAttribute('data-menu-open');
+      this.check(s);
+      return chosen;
+    }
+
+    renderMoveMenu() {
+      const mm = this.moveDeckState;
+      if (!mm) return;
+      this.overdriveBtnEl.hidden = !mm.overdriveReady;
+      this.overdriveBtnEl.classList.toggle('is-current', mm.overdriveReady && mm.index === -1);
+
+      this.movesGridEl.replaceChildren(
+        ...mm.moves.map((mv, idx) => {
+          const maxPp = getMoveMaxPp(mv);
+          const curPp = mm.ppMap[mv.id] ?? maxPp;
+          const hint = getMoveEffectivenessHint(mv.power, mv.type, mm.foeType, mm.foeSecondaryType);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `cb__move-btn${mm.index === idx ? ' is-current' : ''}`;
+          btn.style.setProperty('--mv-color', TYPE_COLORS[mv.type] || '#64748b');
+          if (curPp <= 0 && !mm.allEmpty) btn.dataset.empty = 'true';
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('aria-selected', String(mm.index === idx));
+
+          const head = document.createElement('div');
+          head.className = 'cb__move-head';
+          const nameEl = document.createElement('span');
+          nameEl.className = 'cb__move-name';
+          nameEl.textContent = mm.allEmpty ? 'STRUGGLE' : mv.name.toUpperCase();
+          const typeEl = document.createElement('span');
+          typeEl.className = 'cb__type';
+          typeEl.style.fontSize = '0.56em';
+          typeEl.style.minWidth = '42px';
+          typeEl.style.background = TYPE_COLORS[mm.allEmpty ? 'Normal' : mv.type] || '#64748b';
+          typeEl.textContent = mm.allEmpty ? 'NORMAL' : mv.type.toUpperCase();
+          head.append(nameEl, typeEl);
+
+          const foot = document.createElement('div');
+          foot.className = 'cb__move-foot';
+          const ppEl = document.createElement('span');
+          ppEl.className = 'cb__move-pp';
+          if (curPp <= 0) ppEl.dataset.empty = 'true';
+          else if (curPp <= Math.max(2, Math.floor(maxPp * 0.3))) ppEl.dataset.low = 'true';
+          ppEl.textContent = mm.allEmpty ? 'RECOIL' : `PP ${curPp}/${maxPp}`;
+
+          const effEl = document.createElement('span');
+          effEl.className = 'cb__move-eff';
+          effEl.dataset.tier = mv.power <= 0 ? 'neutral' : hint.tier;
+          effEl.textContent =
+            mm.allEmpty
+              ? '1×'
+              : mv.power <= 0
+                ? 'STATUS'
+                : hint.shortTag || `${hint.multiplier}×`;
+
+          foot.append(ppEl, effEl);
+          btn.append(head, foot);
+
+          btn.addEventListener('mouseenter', () => {
+            if (this.moveDeckState && this.moveDeckState.index !== idx) {
+              this.moveDeckState.index = idx;
+              this.renderMoveMenu();
+            }
+          });
+          btn.addEventListener('click', () => this.pickMoveIndex(idx));
+          return btn;
+        })
+      );
+
+      // Update Live Move Inspector
+      if (mm.index === -1 && mm.overdriveReady) {
+        this.inspTitleEl.textContent = 'Z-OVERDRIVE BURST';
+        this.inspTypeEl.textContent = mm.lead.type.toUpperCase();
+        this.inspTypeEl.style.background = TYPE_COLORS[mm.lead.type] || '#64748b';
+        this.inspCatEl.textContent = 'Z-MOVE';
+        this.inspCatEl.className = 'cb__insp-cat cb__insp-cat--physical';
+        this.inspStatsEl.innerHTML = '';
+        for (const tag of ['1.85× BURST', '100% CRIT', 'PRIO +1', 'UNMISSABLE']) {
+          const sp = document.createElement('span');
+          sp.className = 'cb__insp-stat cb__insp-stat--prio';
+          sp.textContent = tag;
+          this.inspStatsEl.append(sp);
+        }
+        this.inspDescEl.textContent =
+          'Unleashes full 100% Colosseum Overdrive with your strongest type matchup!';
+        return;
+      }
+
+      const activeMv = mm.moves[Math.max(0, mm.index)] || mm.moves[0];
+      if (mm.allEmpty) {
+        this.inspTitleEl.textContent = 'STRUGGLE';
+        this.inspTypeEl.textContent = 'NORMAL';
+        this.inspTypeEl.style.background = TYPE_COLORS.Normal;
+        this.inspCatEl.textContent = 'PHY';
+        this.inspCatEl.className = 'cb__insp-cat cb__insp-cat--physical';
+        this.inspStatsEl.replaceChildren();
+        const s1 = document.createElement('span');
+        s1.className = 'cb__insp-stat';
+        s1.textContent = 'PWR 35 · ACC 100%';
+        this.inspStatsEl.append(s1);
+        this.inspDescEl.textContent = 'All move PP depleted! Strikes desperately with 15% recoil.';
+        return;
+      }
+
+      const maxPp = getMoveMaxPp(activeMv);
+      const curPp = mm.ppMap[activeMv.id] ?? maxPp;
+      const hint = getMoveEffectivenessHint(activeMv.power, activeMv.type, mm.foeType, mm.foeSecondaryType);
+      const isStab =
+        activeMv.power > 0 && hasDualStab(activeMv.type, mm.lead.type, mm.lead.secondaryType);
+      const prio = getMovePriority(activeMv.id);
+      const wxMult =
+        activeMv.power > 0
+          ? mm.terrain
+            ? getTerrainTypeModifier(activeMv.type, mm.terrain)
+            : getWeatherDamageMultiplier(mm.weather, activeMv.type)
+          : 1;
+
+      this.inspTitleEl.textContent = activeMv.name.toUpperCase();
+      this.inspTypeEl.textContent = activeMv.type.toUpperCase();
+      this.inspTypeEl.style.background = TYPE_COLORS[activeMv.type] || '#64748b';
+      this.inspCatEl.textContent =
+        activeMv.category === 'physical' ? 'PHY' : activeMv.category === 'special' ? 'SPC' : 'STA';
+      this.inspCatEl.className = `cb__insp-cat cb__insp-cat--${activeMv.category}`;
+
+      const chips: HTMLElement[] = [];
+      const pushStat = (txt: string, cls = '') => {
+        const sp = document.createElement('span');
+        sp.className = `cb__insp-stat${cls ? ` ${cls}` : ''}`;
+        sp.textContent = txt;
+        chips.push(sp);
+      };
+      pushStat(activeMv.power > 0 ? `PWR ${activeMv.power}` : 'STATUS');
+      pushStat(`ACC ${activeMv.accuracy}%`);
+      pushStat(`PP ${curPp}/${maxPp}`);
+      if (isStab) pushStat('STAB 1.25×', 'cb__insp-stat--stab');
+      if (prio > 0) pushStat(`PRIO +${prio}`, 'cb__insp-stat--prio');
+      if (wxMult > 1) pushStat(`BOOST ${wxMult}×`, 'cb__insp-stat--stab');
+      else if (wxMult < 1) pushStat(`DAMP ${wxMult}×`);
+      if (activeMv.power > 0) {
+        pushStat(hint.badgeEn);
+      }
+      this.inspStatsEl.replaceChildren(...chips);
+
+      this.inspDescEl.textContent =
+        curPp <= 0 ? 'No PP remaining! Choose another move.' : activeMv.desc;
+    }
+
+    pickMoveIndex(idx: number) {
+      const mm = this.moveDeckState;
+      if (!mm) return;
+      if (idx === -1 && mm.overdriveReady) {
+        this.moveDeckState = null;
+        this.movesPanelEl.hidden = true;
+        this.deck.removeAttribute('data-menu-open');
+        sfx.play('select');
+        mm.resolve('__overdrive');
+        return;
+      }
+      const mv = mm.moves[idx];
+      if (!mv) return;
+      if (mm.allEmpty) {
+        this.moveDeckState = null;
+        this.movesPanelEl.hidden = true;
+        this.deck.removeAttribute('data-menu-open');
+        sfx.play('select');
+        mm.resolve('__struggle');
+        return;
+      }
+      const curPp = mm.ppMap[mv.id] ?? getMoveMaxPp(mv);
+      if (curPp <= 0) {
+        sfx.play('bump');
+        this.inspDescEl.textContent = 'No PP remaining! Choose another move.';
+        return;
+      }
+      this.moveDeckState = null;
+      this.movesPanelEl.hidden = true;
+      this.deck.removeAttribute('data-menu-open');
+      sfx.play('select');
+      mm.resolve(mv.id);
+    }
+
+    cancelMoveMenu() {
+      const mm = this.moveDeckState;
+      if (!mm) return;
+      this.moveDeckState = null;
+      this.movesPanelEl.hidden = true;
+      this.deck.removeAttribute('data-menu-open');
+      sfx.play('back');
+      mm.resolve('__back');
     }
   }
 
@@ -1102,6 +1940,21 @@ const critters = profile.critters;
     return gameStore.getState().party[0];
   }
 
+  function resolveEffectivenessVfx(mult: number): 'super' | 'weak' | 'normal' {
+    if (mult >= 1.5) return 'super';
+    if (mult < 1) return 'weak';
+    return 'normal';
+  }
+
+  function formatEffectivenessSentence(mult: number): string {
+    if (mult === 0) return " It doesn't affect the target... (0× IMMUNE!)";
+    if (mult >= 4) return " IT'S QUAD SUPER EFFECTIVE! (4× ULTRA!)";
+    if (mult >= 1.5) return " It's super effective! (2×)";
+    if (mult <= 0.25) return " Barely a scratch... (0.25×)";
+    if (mult < 1) return " It's not very effective... (0.5×)";
+    return '';
+  }
+
   function calcMoveDamage(
     attackerLevel: number,
     movePower: number,
@@ -1109,23 +1962,368 @@ const critters = profile.critters;
     attackerType: string,
     defenderType: string,
     atkBoost = 1,
-    evBonus?: { hp: number; atk: number; crit: number }
-  ): { dmg: number; mult: number; crit: boolean } {
-    const mult = getTypeMultiplier(moveType, defenderType);
-    const stab = moveType === attackerType ? 1.2 : 1.0;
-    const critRate = 0.08 + (evBonus?.crit || 0) * 0.01;
-    const crit = Math.random() < critRate;
-    const variance = 0.88 + Math.random() * 0.24;
-    const evAtkMult = 1 + (evBonus?.atk || 0) * 0.015;
-    const raw =
-      (movePower * 0.48 + attackerLevel * 1.35) *
-      mult *
-      stab *
-      atkBoost *
-      evAtkMult *
-      (crit ? 1.45 : 1) *
-      variance;
-    return { dmg: Math.max(4, Math.round(raw)), mult, crit };
+    evBonus?: { hp: number; atk: number; crit: number },
+    attackerSecondaryType?: string,
+    defenderSecondaryType?: string,
+    extra?: {
+      moveCategory?: 'physical' | 'special' | 'status';
+      attackerStatus?: BattleStatusId | null;
+      weatherMult?: number;
+      defenseMult?: number;
+    }
+  ): { dmg: number; mult: number; isImmune: boolean; crit: boolean } {
+    const res = calculatePokemonBattleDamage({
+      movePower,
+      moveType,
+      attackerLevel,
+      attackerType,
+      attackerSecondaryType,
+      defenderType,
+      defenderSecondaryType,
+      evAtk: evBonus?.atk || 0,
+      evCrit: evBonus?.crit || 0,
+      atkBoost,
+      defenseMult: extra?.defenseMult,
+      weatherOrTerrainMult: extra?.weatherMult,
+      attackerStatus: extra?.attackerStatus,
+      moveCategory: extra?.moveCategory,
+    });
+    return {
+      dmg: res.damage,
+      mult: res.typeMultiplier,
+      isImmune: res.isImmune,
+      crit: res.isCrit,
+    };
+  }
+
+  function ensureMonPp(
+    ppMapByUid: Map<string, Record<string, number>>,
+    mon: PartyPokemon
+  ): Record<string, number> {
+    let rec = ppMapByUid.get(mon.uid);
+    if (!rec) {
+      rec = {};
+      ppMapByUid.set(mon.uid, rec);
+    }
+    for (const mId of mon.moves) {
+      if (typeof rec[mId] !== 'number') {
+        const mv = MOVES_DB[mId] || MOVES_DB.tackle;
+        rec[mId] = getMoveMaxPp(mv);
+      }
+    }
+    return rec;
+  }
+
+  function consumeMonPp(ppMap: Record<string, number>, mv: PokemonMove) {
+    if (typeof ppMap[mv.id] !== 'number') ppMap[mv.id] = getMoveMaxPp(mv);
+    ppMap[mv.id] = Math.max(0, ppMap[mv.id] - 1);
+  }
+
+  function popupForHit(
+    modal: CritterBattleModal,
+    side: 'foe' | 'player',
+    dmg: number,
+    mult: number,
+    isImmune: boolean,
+    isCrit: boolean
+  ) {
+    if (isImmune) {
+      modal.spawnPopup(side, '0× IMMUNE', 'immune');
+      return;
+    }
+    const label = isCrit
+      ? `-${dmg} CRIT!`
+      : mult >= 2
+        ? `-${dmg} SUPER!`
+        : mult < 1
+          ? `-${dmg} RESIST`
+          : `-${dmg}`;
+    const tone = isCrit ? 'crit' : mult >= 2 ? 'super' : mult < 1 ? 'resist' : 'damage';
+    modal.spawnPopup(side, label, tone);
+  }
+
+  function resolveWildArenaTheme(
+    opts: WildEncounterOptions,
+    critter: Critter,
+    sky: BattleSkyTheme
+  ): { theme: BattleArenaTheme; weather: BattleWeatherId } {
+    const zId = (opts.zone?.id || '').toLowerCase();
+    const zName = (opts.zone?.name || '').toLowerCase();
+    const sp = critter.id.toLowerCase();
+    if (
+      opts.habitat === 'water' ||
+      zId.includes('lagoon') ||
+      zId.includes('harbour') ||
+      zName.includes('lagoon') ||
+      zName.includes('lake')
+    ) {
+      return { theme: 'water', weather: sky === 'night' ? 'starlight' : 'clear' };
+    }
+    if (zId.includes('ember') || zName.includes('ember') || zName.includes('volcano')) {
+      return { theme: 'volcanic', weather: 'sun' };
+    }
+    if (
+      zId.includes('starlight') ||
+      zName.includes('starlight') ||
+      opts.habitat === 'roaming' ||
+      (opts.habitat === 'static' && critter.rarity === 'legendary') ||
+      ['arceus', 'dialga', 'palkia', 'giratina', 'rayquaza', 'lunala', 'solgaleo', 'mewtwo', 'deoxys', 'darkrai'].some(
+        (id) => sp.includes(id)
+      )
+    ) {
+      return { theme: 'cosmic', weather: 'starlight' };
+    }
+    return { theme: 'meadow', weather: sky === 'night' ? 'starlight' : 'clear' };
+  }
+
+  function resolveTrainerArenaTheme(
+    trainer: RouteTrainer
+  ): { theme: BattleArenaTheme; weather: BattleWeatherId } {
+    if (trainer.arenaTheme) {
+      return {
+        theme: trainer.arenaTheme,
+        weather: trainer.arenaTheme === 'cosmic' ? 'starlight' : 'clear',
+      };
+    }
+    const hay = `${trainer.id} ${trainer.title}`.toLowerCase();
+    if (hay.includes('nox') || hay.includes('twilight') || hay.includes('star') || hay.includes('psychic')) {
+      return { theme: 'cosmic', weather: 'starlight' };
+    }
+    if (hay.includes('swimmer') || hay.includes('angler') || hay.includes('water')) {
+      return { theme: 'water', weather: 'rain' };
+    }
+    if (hay.includes('pyro') || hay.includes('fire') || hay.includes('ember')) {
+      return { theme: 'volcanic', weather: 'sun' };
+    }
+    return { theme: 'colosseum', weather: 'clear' };
+  }
+
+  function buildPartySwitchOptions(
+    partyNow: PartyPokemon[],
+    foeType: string,
+    foeSecondaryType: string | undefined,
+    statusByUid: Map<string, BattleStatusId | null>,
+    showCancel = true
+  ): MenuOption[] {
+    const opts: MenuOption[] = partyNow.map((p, idx) => {
+      const typing = resolveSpeciesTyping(p.speciesId, p.type, p.secondaryType, p.name);
+      const types = typing.secondaryType ? [typing.type, typing.secondaryType] : [typing.type];
+      const m = evaluatePartySwitchMatchup(
+        { type: typing.type, secondaryType: typing.secondaryType, moves: p.moves },
+        foeType,
+        foeSecondaryType,
+        MOVES_DB
+      );
+      const st = p.hp > 0 ? statusByUid.get(p.uid) || null : null;
+      const badge =
+        p.hp <= 0
+          ? 'FAINTED'
+          : m.badge === 'counter'
+            ? 'COUNTER'
+            : m.badge === 'resist'
+              ? 'RESIST'
+              : m.badge === 'weak'
+                ? 'WEAK'
+                : undefined;
+      const badgeTone =
+        p.hp <= 0
+          ? 'weak'
+          : m.badge === 'counter'
+            ? 'counter'
+            : m.badge === 'resist'
+              ? 'resist'
+              : m.badge === 'weak'
+                ? 'weak'
+                : undefined;
+
+      return {
+        label: `${(p.nickname || p.name).toUpperCase()} Lv.${p.level}`,
+        sub: idx === 0 ? `ACTIVE LEAD · HP ${p.hp}/${p.maxHp}` : `HP ${p.hp}/${p.maxHp}`,
+        tone: idx === 0 ? 'scan' : p.hp > 0 ? 'berry' : 'locked',
+        value: String(idx),
+        hpPct: Math.round((p.hp / Math.max(1, p.maxHp)) * 100),
+        types,
+        status: st,
+        badge,
+        badgeTone,
+      };
+    });
+    if (showCancel) {
+      opts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
+    }
+    return opts;
+  }
+
+  function buildBagHealOptions(
+    bagNow: Record<string, number>,
+    partyNow: PartyPokemon[],
+    includeRevive: boolean
+  ): MenuOption[] {
+    const healSpecs: Array<{ key: BagItemKey; label: string; amt: number }> = [
+      { key: 'full_restore', label: 'FULL RESTORE', amt: 9999 },
+      { key: 'hyper_potion', label: 'HYPER POTION', amt: 150 },
+      { key: 'lemonade', label: 'LEMONADE', amt: 80 },
+      { key: 'super_potion', label: 'SUPER POTION', amt: 70 },
+      { key: 'soda_pop', label: 'SODA POP', amt: 60 },
+      { key: 'sitrus_berry', label: 'SITRUS BERRY', amt: 60 },
+      { key: 'fresh_water', label: 'FRESH WATER', amt: 50 },
+      { key: 'potion', label: 'POTION', amt: 30 },
+      { key: 'oran_berry', label: 'ORAN BERRY', amt: 25 },
+    ];
+    const opts: MenuOption[] = [];
+    for (const h of healSpecs) {
+      const qty = bagNow[h.key] || 0;
+      if (qty > 0) {
+        opts.push({
+          label: `${h.label} ×${qty}`,
+          sub: h.amt >= 9999 ? 'FULL HP + CURE STATUS' : `+${h.amt} HP`,
+          tone: 'berry',
+          badgeTone: 'status',
+          value: `heal:${h.key}:${h.amt}`,
+        });
+      }
+    }
+    if (includeRevive && (bagNow.revive || 0) > 0 && partyNow.some((p) => p.hp <= 0)) {
+      opts.push({
+        label: `REVIVE ×${bagNow.revive}`,
+        sub: 'REVIVE FAINTED ALLY 50% HP',
+        tone: 'scan',
+        value: 'revive:revive:0',
+      });
+    }
+    return opts;
+  }
+
+  async function resolvePreTurnStatusCheck(opts: {
+    modal: CritterBattleModal;
+    side: 'player' | 'foe';
+    monName: string;
+    status: BattleStatusId | null;
+    sleepTurns: number;
+    setStatus: (next: BattleStatusId | null) => void;
+    setSleepTurns: (n: number) => void;
+  }): Promise<boolean> {
+    if (!opts.status) return true;
+    if (opts.status === 'SLP') {
+      if (opts.sleepTurns >= 2 || (opts.sleepTurns >= 1 && Math.random() < 0.5)) {
+        opts.setStatus(null);
+        opts.setSleepTurns(0);
+        opts.modal.spawnPopup(opts.side, 'WOKE UP', 'heal');
+        await opts.modal.say(`${opts.monName} woke up!`, true);
+        return true;
+      }
+      opts.setSleepTurns(opts.sleepTurns + 1);
+      opts.modal.spawnPopup(opts.side, 'SLEEP', 'status');
+      await opts.modal.say(`${opts.monName} is fast asleep...`, true);
+      return false;
+    }
+    if (opts.status === 'FRZ') {
+      if (Math.random() < 0.35) {
+        opts.setStatus(null);
+        opts.modal.spawnPopup(opts.side, 'THAWED', 'heal');
+        await opts.modal.say(`${opts.monName} thawed out!`, true);
+        return true;
+      }
+      opts.modal.spawnPopup(opts.side, 'FROZEN', 'status');
+      await opts.modal.say(`${opts.monName} is frozen solid!`, true);
+      return false;
+    }
+    if (opts.status === 'PAR') {
+      if (Math.random() < 0.22) {
+        opts.modal.spawnPopup(opts.side, 'PARALYZED', 'status');
+        await opts.modal.say(`${opts.monName} is paralyzed! It can't move!`, true);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  async function applyMoveSecondaryEffects(opts: {
+    modal: CritterBattleModal;
+    mv: PokemonMove;
+    attackerSide: 'player' | 'foe';
+    defenderSide: 'player' | 'foe';
+    attackerName: string;
+    defenderName: string;
+    defenderHp: number;
+    defenderTyping: { type: string; secondaryType?: string };
+    attackerStages: BattleStatStages;
+    defenderStages: BattleStatStages;
+    defenderStatus: BattleStatusId | null;
+    setAttackerStages: (s: BattleStatStages) => void;
+    setDefenderStages: (s: BattleStatStages) => void;
+    setDefenderStatus: (next: BattleStatusId | null) => void;
+  }) {
+    if (opts.defenderHp > 0 && opts.defenderStatus === 'FRZ' && opts.mv.type === 'Fire' && opts.mv.power > 0) {
+      opts.setDefenderStatus(null);
+      opts.modal.spawnPopup(opts.defenderSide, 'THAWED', 'heal');
+      await opts.modal.say(`${opts.defenderName} thawed out from the flames!`, true);
+    }
+
+    const statEff = getMoveStatEffect(opts.mv.id);
+    if (statEff && Math.random() < statEff.chance) {
+      const onSelf = statEff.target === 'self';
+      const targetStages = onSelf ? opts.attackerStages : opts.defenderStages;
+      const prev = targetStages[statEff.stat];
+      const next = clampStatStage(prev + statEff.delta);
+      if (next !== prev) {
+        const updated = { ...targetStages, [statEff.stat]: next };
+        if (onSelf) opts.setAttackerStages(updated);
+        else opts.setDefenderStages(updated);
+        const tag = `${statEff.stat.toUpperCase()} ${statEff.delta > 0 ? '+1' : '-1'}`;
+        opts.modal.spawnPopup(onSelf ? opts.attackerSide : opts.defenderSide, tag, statEff.delta > 0 ? 'heal' : 'status');
+        const subj = onSelf ? opts.attackerName : opts.defenderName;
+        const verb = statEff.delta > 0 ? 'rose' : 'fell';
+        await opts.modal.say(`${subj}'s ${statEff.stat.toUpperCase()} ${verb}!`, true);
+      }
+    }
+
+    if (opts.defenderHp > 0 && opts.mv.power > 0) {
+      const inflicted = rollMoveSecondaryStatus(opts.mv, opts.defenderTyping, opts.defenderStatus);
+      if (inflicted) {
+        opts.setDefenderStatus(inflicted);
+        const meta = BATTLE_STATUS_META[inflicted];
+        opts.modal.spawnPopup(opts.defenderSide, meta.shortTag, 'status');
+        await opts.modal.say(`${opts.defenderName} became ${meta.label}!`, true);
+      }
+    }
+  }
+
+  async function applyEndOfTurnTick(opts: {
+    modal: CritterBattleModal;
+    side: 'player' | 'foe';
+    monName: string;
+    maxHp: number;
+    currentHp: number;
+    status: BattleStatusId | null;
+    weather: BattleWeatherId;
+    types: string[];
+    applyDamage: (dmg: number) => number;
+    refreshHud: () => void;
+  }): Promise<boolean> {
+    if (opts.currentHp <= 0) return false;
+    const eff = applyEndOfTurnEffects({
+      maxHp: opts.maxHp,
+      status: opts.status,
+      weather: opts.weather,
+      types: opts.types,
+    });
+    let hp = opts.currentHp;
+    if (eff.statusDmg > 0) {
+      hp = opts.applyDamage(eff.statusDmg);
+      opts.refreshHud();
+      opts.modal.spawnPopup(opts.side, `-${eff.statusDmg} ${opts.status}`, 'status');
+      await opts.modal.say(`${opts.monName} is ${eff.statusLabel} (-${eff.statusDmg} HP)!`, true);
+      if (hp <= 0) return true;
+    }
+    if (eff.weatherDmg > 0) {
+      hp = opts.applyDamage(eff.weatherDmg);
+      opts.refreshHud();
+      opts.modal.spawnPopup(opts.side, `-${eff.weatherDmg} SAND`, 'resist');
+      await opts.modal.say(`${opts.monName} was ${eff.weatherLabel} (-${eff.weatherDmg} HP)!`, true);
+      if (hp <= 0) return true;
+    }
+    return false;
   }
 
   async function triggerBattleWipe() {
@@ -1167,22 +2365,41 @@ const critters = profile.critters;
     }
     modal.canRun = true;
     isWildStarting = false;
+    const wildEnv = resolveWildArenaTheme(
+      opts,
+      critter,
+      opts.atmosphere || detectBattleSkyTheme()
+    );
     return modal.play(
       {
         mode: 'battle',
         title: `Wild ${critter.name}`,
         leave: { label: 'RUN', line: 'Got away safely!' },
+        arenaTheme: wildEnv.theme,
+        weather: wildEnv.weather,
       },
       async () => {
         ensurePartyLeadReady();
+        modal.setBattleKind('wild');
         const store = getStore(true);
         store.seen[critter.id] = Date.now();
         saveStore();
 
         const isCaughtBefore = Boolean(store.caught[critter.id]);
         const hasShinyBuff = (gameStore.getState().activeBuffs.shinyBoostUntil || 0) > Date.now();
+        const isNightEncounter =
+          opts.atmosphere === 'night' || modal.scenery.getSky() === 'night';
+        let moonShinyMult = 1;
+        if (isNightEncounter) {
+          let moonId = detectRealMoonPhase();
+          try {
+            const saved = localStorage.getItem('town:moonPhase');
+            if (isValidMoonPhase(saved)) moonId = saved;
+          } catch {}
+          moonShinyMult = getMoonPhaseProfile(moonId).shinyBonusMult;
+        }
         const baseShinyChance = opts.superRod ? 0.14 : opts.habitat === 'roaming' ? 0.18 : 0.06;
-        const shinyChance = Math.min(0.45, baseShinyChance * (hasShinyBuff ? 2 : 1));
+        const shinyChance = Math.min(0.45, baseShinyChance * (hasShinyBuff ? 2 : 1) * moonShinyMult);
         const isShiny = Math.random() < shinyChance;
         const meta = rarityMeta(critter.rarity);
         const leadLv = Math.max(5, gameStore.getState().party[0]?.level || 5);
@@ -1208,6 +2425,15 @@ const critters = profile.critters;
           (critter.rarity === 'legendary' ? (opts.habitat === 'static' ? 22 : 28) : 0);
         let foeHp = foeMaxHp;
         let atkBoost = 1.0;
+        let turnNum = 1;
+        let foeStatus: BattleStatusId | null = null;
+        let foeSleepTurns = 0;
+        let foeStages = createDefaultStages();
+        let playerStages = createDefaultStages();
+        let playerSleepTurns = 0;
+        const ppByUid = new Map<string, Record<string, number>>();
+        const playerStatusByUid = new Map<string, BattleStatusId | null>();
+        const activeWeather = wildEnv.weather;
 
         modal.activeCritter = critter;
         modal.activeShiny = isShiny;
@@ -1221,28 +2447,33 @@ const critters = profile.critters;
         else modal.foe.removeAttribute('data-shiny');
         modal.foe.removeAttribute('data-state');
 
+        const wildTyping = resolveSpeciesTyping(critter.id, critter.type, undefined, critter.name);
+        const foeTypesList = wildTyping.secondaryType
+          ? [wildTyping.type, wildTyping.secondaryType]
+          : [wildTyping.type];
         modal.name.textContent = critter.name.toUpperCase();
         modal.lv.textContent = `Lv.${wildLevel}`;
         modal.dexDot.dataset.caught = String(isCaughtBefore);
-        modal.typePill.textContent = critter.type.toUpperCase();
-        modal.typePill.style.background = TYPE_COLORS[critter.type] || '#64748b';
+        modal.setFoeTyping(wildTyping.type, wildTyping.secondaryType);
         modal.barLabel.textContent = 'HP';
         modal.rarityEl.textContent = `${foeHp}/${foeMaxHp}`;
 
         if (opts.habitat === 'static') {
-          modal.zoneChip.textContent = opts.zone?.name
-            ? `${opts.zone.icon || '⚔️'} ${opts.zone.name.toUpperCase()}`
-            : critter.rarity === 'legendary'
-              ? '✦ LEGENDARY ENCOUNTER'
-              : '⚔️ GUARDIAN ENCOUNTER';
+          modal.setZoneLabel(
+            opts.zone?.name
+              ? opts.zone.name.toUpperCase()
+              : critter.rarity === 'legendary'
+                ? 'LEGENDARY SHRINE'
+                : 'GUARDIAN SHRINE'
+          );
         } else if (opts.habitat === 'roaming') {
-          modal.zoneChip.textContent = opts.zone?.name
-            ? `✨ ${opts.zone.name.toUpperCase()}`
-            : '✨ ROAMING LEGEND';
+          modal.setZoneLabel(opts.zone?.name ? opts.zone.name.toUpperCase() : 'ROAMING LEGEND');
         } else if (opts.zone?.name) {
-          modal.zoneChip.textContent = `${opts.zone.icon || '🌿'} ${opts.zone.name.toUpperCase()}`;
+          modal.setZoneLabel(opts.zone.name.toUpperCase());
         } else if (opts.habitat === 'water') {
-          modal.zoneChip.textContent = '🎣 FISHING ENCOUNTER';
+          modal.setZoneLabel('LAGOON SHORE');
+        } else {
+          modal.setZoneLabel('WILD MEADOW');
         }
 
         const isNightOrVolcano =
@@ -1251,9 +2482,25 @@ const critters = profile.critters;
           opts.zone?.id === 'starlight-glade' ||
           opts.zone?.id === 'ember-ridge';
 
-        const computeCatchOdds = (ballMult: number) => {
-          const hpWeakBonus = ((foeMaxHp - foeHp) / Math.max(1, foeMaxHp)) * 0.42;
-          return Math.min(0.96, (meta.baseOdds + hpWeakBonus) * ballMult);
+        const computeCatchOdds = (ballMult: number) =>
+          computeEnhancedCatchOdds({
+            baseOdds: meta.baseOdds,
+            hp: foeHp,
+            maxHp: foeMaxHp,
+            ballMult,
+            status: foeStatus,
+          });
+
+        const getLeadStatus = () => {
+          const ld = gameStore.ensureLeadPokemon();
+          return playerStatusByUid.get(ld.uid) || null;
+        };
+
+        const setLeadStatus = (st: BattleStatusId | null) => {
+          const ld = gameStore.ensureLeadPokemon();
+          playerStatusByUid.set(ld.uid, st);
+          if (st !== 'SLP') playerSleepTurns = 0;
+          modal.setMyStatus(st);
         };
 
         const refreshBattleHud = () => {
@@ -1261,10 +2508,14 @@ const critters = profile.critters;
           const tone = hpPct > 50 ? 'high' : hpPct > 20 ? 'mid' : 'low';
           modal.setGauge(hpPct, tone);
           modal.rarityEl.textContent = `${foeHp}/${foeMaxHp}`;
+          modal.setFoeStatus(foeStatus);
+          modal.setFoeStages(foeStages);
+          modal.setMyStatus(getLeadStatus());
+          modal.setMyStages(playerStages);
 
           const statusParts: string[] = [];
-          if (isCaughtBefore) statusParts.push('✓ DEX');
-          if (isShiny) statusParts.push('✦ SHINY');
+          if (isCaughtBefore) statusParts.push('DEX ✓');
+          if (isShiny) statusParts.push('SHINY');
           statusParts.push(meta.stars);
           modal.owned.textContent = statusParts.join(' · ');
           modal.owned.hidden = false;
@@ -1272,39 +2523,132 @@ const critters = profile.critters;
         };
         refreshBattleHud();
 
-        await modal.wait(500);
+        await modal.wait(420);
         const lead0 = gameStore.ensureLeadPokemon();
         const appearMsg =
           opts.habitat === 'static'
             ? critter.rarity === 'legendary'
-              ? `✦ A legendary presence shakes the ground! Wild ${critter.name} (Lv.${wildLevel}) challenged you!`
-              : `⚔️ ${critter.name} (Lv.${wildLevel}) stepped forward to test your strength!`
+              ? `A legendary presence shakes the ground! Wild ${critter.name} (Lv.${wildLevel}) challenged you!`
+              : `${critter.name} (Lv.${wildLevel}) stepped forward to test your strength!`
             : opts.habitat === 'roaming'
-              ? `✨ A dazzling emerald glow! Roaming Legendary ${critter.name} (Lv.${wildLevel}) appeared!`
+              ? `A dazzling emerald glow! Roaming Legendary ${critter.name} (Lv.${wildLevel}) appeared!`
               : opts.habitat === 'water'
-                ? `🎣 A strong tug on the line! Wild ${critter.name} (Lv.${wildLevel}) leapt from the water!`
+                ? `A strong tug on the line! Wild ${critter.name} (Lv.${wildLevel}) leapt from the water!`
                 : isShiny
-                  ? `✦ A rare shimmer! Shiny Wild ${critter.name} (Lv.${wildLevel}) appeared!`
+                  ? `A rare shimmer! Shiny Wild ${critter.name} (Lv.${wildLevel}) appeared!`
                   : `Wild ${critter.name} (Lv.${wildLevel}) appeared from the tall grass!`;
         await modal.say(appearMsg, true);
         modal.setPlayerLead(lead0);
         await modal.say(`Go, ${lead0.name}!`, false);
 
-        const foeCounterAttack = async (): Promise<boolean> => {
-          const activeLead = gameStore.ensureLeadPokemon();
+        const pickFoeMove = () => {
           const foeMoveIds =
             opts.forcedMoves && opts.forcedMoves.length > 0
               ? opts.forcedMoves
-              : getMovesForType(critter.type);
-          const foeMove = MOVES_DB[pickRandom(foeMoveIds)] || MOVES_DB.tackle;
+              : getMovesForType(wildTyping.type);
+          const candidateMoves = foeMoveIds.map((id) => MOVES_DB[id] || MOVES_DB.tackle);
+          const activeLead = gameStore.ensureLeadPokemon();
+          return pickSmartFoeMove(candidateMoves, activeLead.type, activeLead.secondaryType);
+        };
+
+        const handlePlayerSwitchAfterFaint = async (): Promise<boolean> => {
+          const activeLead = gameStore.ensureLeadPokemon();
+          sfx.play('lose');
+          await modal.say(`${activeLead.name} fainted!`, true);
+          const partyNow = gameStore.getState().party;
+          const aliveCount = partyNow.filter((p) => p.hp > 0).length;
+          if (aliveCount === 0) {
+            await modal.say('Your whole team is out of energy! You scurried back to the Poké Center to heal...', true);
+            gameStore.healAllParty();
+            return true;
+          }
+          const swOpts = buildPartySwitchOptions(
+            partyNow,
+            wildTyping.type,
+            wildTyping.secondaryType,
+            playerStatusByUid,
+            false
+          );
+          let nextIdx = partyNow.findIndex((p) => p.hp > 0);
+          if (aliveCount > 1) {
+            const pick = await modal.choose('Choose next Pokémon to send out:', swOpts, 'list');
+            const parsed = Number(pick);
+            if (!Number.isNaN(parsed) && (partyNow[parsed]?.hp ?? 0) > 0) nextIdx = parsed;
+          }
+          gameStore.setLeadPartyMember(nextIdx);
+          const switched = gameStore.ensureLeadPokemon();
+          atkBoost = 1.0;
+          playerStages = createDefaultStages();
+          playerSleepTurns = 0;
+          modal.setPlayerLead(switched);
+          refreshBattleHud();
+          await modal.say(`Go, ${switched.name}!`, true);
+          return false;
+        };
+
+        const handleWildFoeDefeated = async (): Promise<void> => {
+          modal.foe.dataset.state = 'fled';
+          sfx.play('win');
+          const xpGain = Math.round(28 + wildLevel * 7 + (critter.rarity === 'legendary' ? 80 : 0));
+          const moneyGain = Math.round(60 + wildLevel * 14);
+          const xpRes = gameStore.awardXpToLead(xpGain);
+          gameStore.addMoney(moneyGain);
+          refreshBattleHud();
+          await modal.say(
+            `Wild ${critter.name} fainted! ${xpRes.name} gained +${xpGain} XP & ₽${moneyGain}!`,
+            true
+          );
+          if (xpRes.leveledUp) {
+            sfx.catchSuccess();
+            await modal.say(`LEVEL UP! ${xpRes.name} grew to Level ${xpRes.newLevel}!`, true);
+          }
+        };
+
+        const runFoeTurn = async (forcedMove?: PokemonMove): Promise<boolean> => {
+          if (foeHp <= 0) return false;
+          const activeLead = gameStore.ensureLeadPokemon();
+          const canMove = await resolvePreTurnStatusCheck({
+            modal,
+            side: 'foe',
+            monName: `Wild ${critter.name}`,
+            status: foeStatus,
+            sleepTurns: foeSleepTurns,
+            setStatus: (st) => {
+              foeStatus = st;
+              modal.setFoeStatus(st);
+            },
+            setSleepTurns: (n) => {
+              foeSleepTurns = n;
+            },
+          });
+          if (!canMove) return false;
+
+          const foeMove = forcedMove || pickFoeMove();
+          if (foeMove.accuracy < 100 && Math.random() * 100 > foeMove.accuracy) {
+            sfx.blip();
+            modal.spawnPopup('player', 'MISSED', 'resist');
+            await modal.say(`Wild ${critter.name} used ${foeMove.name}, but it missed!`, true);
+            return false;
+          }
+
           const res = calcMoveDamage(
             wildLevel,
             Math.max(18, foeMove.power || 22),
             foeMove.type,
-            critter.type,
+            wildTyping.type,
             activeLead.type,
-            opts.habitat === 'static' ? 0.54 : 0.78
+            (opts.habitat === 'static' ? 0.56 : 0.78) * getStatStageMultiplier(foeStages.atk),
+            undefined,
+            wildTyping.secondaryType,
+            activeLead.secondaryType,
+            {
+              moveCategory: foeMove.category,
+              attackerStatus: foeStatus,
+              weatherMult: getWeatherDamageMultiplier(activeWeather, foeMove.type),
+              defenseMult: 1 / getStatStageMultiplier(playerStages.def),
+            }
           );
+
           await modal.say(`Wild ${critter.name} used ${foeMove.name}!`, false);
           let remHp = activeLead.hp;
           await modal.playAttackVfx({
@@ -1312,36 +2656,259 @@ const critters = profile.critters;
             moveType: foeMove.type,
             attackerSide: 'foe',
             attackerSpeciesId: critter.id,
-            effectiveness: res.mult > 1.2 ? 'super' : res.mult < 0.85 ? 'weak' : 'normal',
+            effectiveness: resolveEffectivenessVfx(res.mult),
             isCrit: res.crit,
             onImpact: () => {
-              remHp = gameStore.damagePartyMember(0, res.dmg);
-              refreshBattleHud();
+              if (!res.isImmune) {
+                remHp = gameStore.damagePartyMember(0, res.dmg);
+                refreshBattleHud();
+              }
+              popupForHit(modal, 'player', res.dmg, res.mult, res.isImmune, res.crit);
             },
           });
-          let line = `${activeLead.name} took -${res.dmg} HP!`;
-          if (res.crit) line += ' A critical hit!';
-          if (res.mult > 1.2) line += " It's super effective!";
-          else if (res.mult < 0.85) line += " It's not very effective...";
+
+          let line = res.isImmune
+            ? `It doesn't affect ${activeLead.name}! (0× IMMUNE!)`
+            : `${activeLead.name} took -${res.dmg} HP!`;
+          if (!res.isImmune) {
+            if (res.crit) line += ' A critical hit!';
+            line += formatEffectivenessSentence(res.mult);
+          }
           await modal.say(line, true);
 
+          if (!res.isImmune && remHp > 0) {
+            await applyMoveSecondaryEffects({
+              modal,
+              mv: foeMove,
+              attackerSide: 'foe',
+              defenderSide: 'player',
+              attackerName: `Wild ${critter.name}`,
+              defenderName: activeLead.name,
+              defenderHp: remHp,
+              defenderTyping: resolveSpeciesTyping(
+                activeLead.speciesId,
+                activeLead.type,
+                activeLead.secondaryType,
+                activeLead.name
+              ),
+              attackerStages: foeStages,
+              defenderStages: playerStages,
+              defenderStatus: getLeadStatus(),
+              setAttackerStages: (s) => {
+                foeStages = s;
+                modal.setFoeStages(s);
+              },
+              setDefenderStages: (s) => {
+                playerStages = s;
+                modal.setMyStages(s);
+              },
+              setDefenderStatus: setLeadStatus,
+            });
+          }
+
           if (remHp <= 0) {
-            sfx.play('lose');
-            await modal.say(`${activeLead.name} fainted!`, true);
-            const nextAlive = gameStore.getState().party.findIndex((p) => p.hp > 0);
-            if (nextAlive === -1) {
-              await modal.say('Your whole team is out of energy! You scurried back to the Poké Center to heal...', true);
-              gameStore.healAllParty();
-              return true;
-            }
-            gameStore.setLeadPartyMember(nextAlive);
-            const switched = gameStore.ensureLeadPokemon();
-            atkBoost = 1.0;
-            modal.setPlayerLead(switched);
-            refreshBattleHud();
-            await modal.say(`Go, ${switched.name}!`, true);
+            return await handlePlayerSwitchAfterFaint();
           }
           return false;
+        };
+
+        const runPlayerMove = async (pickedMoveId: string): Promise<'continue' | 'won'> => {
+          const lead = gameStore.ensureLeadPokemon();
+          const ppMap = ensureMonPp(ppByUid, lead);
+          const isStruggle = pickedMoveId === '__struggle';
+          const mv: PokemonMove = isStruggle
+            ? {
+                id: 'struggle',
+                name: 'Struggle',
+                type: 'Normal',
+                power: 35,
+                accuracy: 100,
+                category: 'physical',
+                desc: 'Desperate recoil attack when PP is depleted.',
+              }
+            : MOVES_DB[pickedMoveId] || MOVES_DB.tackle;
+
+          const canMove = await resolvePreTurnStatusCheck({
+            modal,
+            side: 'player',
+            monName: lead.name,
+            status: getLeadStatus(),
+            sleepTurns: playerSleepTurns,
+            setStatus: setLeadStatus,
+            setSleepTurns: (n) => {
+              playerSleepTurns = n;
+            },
+          });
+          if (!canMove) return 'continue';
+
+          if (!isStruggle) consumeMonPp(ppMap, mv);
+
+          if (mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
+            sfx.blip();
+            modal.spawnPopup('foe', 'MISSED', 'resist');
+            await modal.say(`${lead.name} used ${mv.name}, but the attack missed!`, true);
+            return 'continue';
+          }
+
+          if (mv.effect === 'heal' && mv.power === 0) {
+            const healAmt = Math.max(12, Math.round(lead.maxHp * 0.35));
+            await modal.say(`${lead.name} used ${mv.name}!`, false);
+            await modal.playAttackVfx({
+              moveId: mv.id,
+              moveType: mv.type,
+              attackerSide: 'player',
+              attackerSpeciesId: lead.speciesId,
+              onImpact: () => {
+                gameStore.healPartyMember(0, healAmt);
+                atkBoost = Math.min(1.6, atkBoost + 0.25);
+                playerStages = { ...playerStages, atk: clampStatStage(playerStages.atk + 1) };
+                modal.scenery.triggerFx('berry');
+                modal.spawnPopup('player', `+${healAmt} HP`, 'heal');
+                refreshBattleHud();
+              },
+            });
+            await modal.say(`${lead.name} restored +${healAmt} HP & ATK rose!`, true);
+            return 'continue';
+          }
+
+          const res = calcMoveDamage(
+            lead.level,
+            mv.power,
+            mv.type,
+            lead.type,
+            wildTyping.type,
+            atkBoost * getStatStageMultiplier(playerStages.atk),
+            lead.evBonus,
+            lead.secondaryType,
+            wildTyping.secondaryType,
+            {
+              moveCategory: mv.category,
+              attackerStatus: getLeadStatus(),
+              weatherMult: isStruggle ? 1 : getWeatherDamageMultiplier(activeWeather, mv.type),
+              defenseMult: 1 / getStatStageMultiplier(foeStages.def),
+            }
+          );
+          const drainAmt = !res.isImmune && mv.effect === 'heal' ? Math.max(8, Math.round(res.dmg * 0.5)) : 0;
+
+          await modal.say(`${lead.name} used ${mv.name}!`, false);
+          await modal.playAttackVfx({
+            moveId: mv.id === 'struggle' ? 'tackle' : mv.id,
+            moveType: mv.type,
+            attackerSide: 'player',
+            attackerSpeciesId: lead.speciesId,
+            effectiveness: resolveEffectivenessVfx(res.mult),
+            isCrit: res.crit,
+            onImpact: () => {
+              if (!res.isImmune) {
+                foeHp = Math.max(0, foeHp - res.dmg);
+                if (drainAmt > 0) gameStore.healPartyMember(0, drainAmt);
+                refreshBattleHud();
+              }
+              popupForHit(modal, 'foe', res.dmg, res.mult, res.isImmune, res.crit);
+            },
+          });
+
+          let msg = res.isImmune
+            ? `It doesn't affect Wild ${critter.name}! (0× IMMUNE!)`
+            : `${critter.name} took -${res.dmg} HP!`;
+          if (!res.isImmune) {
+            if (drainAmt > 0) msg += ` Drained +${drainAmt} HP!`;
+            if (res.crit) msg += ' A critical hit!';
+            msg += formatEffectivenessSentence(res.mult);
+          }
+          await modal.say(msg, true);
+
+          if (!res.isImmune && foeHp > 0) {
+            await applyMoveSecondaryEffects({
+              modal,
+              mv,
+              attackerSide: 'player',
+              defenderSide: 'foe',
+              attackerName: lead.name,
+              defenderName: `Wild ${critter.name}`,
+              defenderHp: foeHp,
+              defenderTyping: wildTyping,
+              attackerStages: playerStages,
+              defenderStages: foeStages,
+              defenderStatus: foeStatus,
+              setAttackerStages: (s) => {
+                playerStages = s;
+                modal.setMyStages(s);
+              },
+              setDefenderStages: (s) => {
+                foeStages = s;
+                modal.setFoeStages(s);
+              },
+              setDefenderStatus: (st) => {
+                foeStatus = st;
+                if (st !== 'SLP') foeSleepTurns = 0;
+                modal.setFoeStatus(st);
+              },
+            });
+          }
+
+          if (isStruggle) {
+            const recoil = Math.max(4, Math.round(lead.maxHp * 0.15));
+            const remAfterRecoil = gameStore.damagePartyMember(0, recoil);
+            refreshBattleHud();
+            modal.spawnPopup('player', `-${recoil} RECOIL`, 'resist');
+            await modal.say(`${lead.name} was damaged by recoil (-${recoil} HP)!`, true);
+            if (remAfterRecoil <= 0) {
+              const allDead = await handlePlayerSwitchAfterFaint();
+              if (allDead) return 'won';
+            }
+          }
+
+          if (foeHp <= 0) {
+            await handleWildFoeDefeated();
+            return 'won';
+          }
+          return 'continue';
+        };
+
+        const runEndOfTurnPhase = async (): Promise<'continue' | 'ended'> => {
+          const foeDied = await applyEndOfTurnTick({
+            modal,
+            side: 'foe',
+            monName: `Wild ${critter.name}`,
+            maxHp: foeMaxHp,
+            currentHp: foeHp,
+            status: foeStatus,
+            weather: activeWeather,
+            types: foeTypesList,
+            applyDamage: (d) => {
+              foeHp = Math.max(0, foeHp - d);
+              return foeHp;
+            },
+            refreshHud: refreshBattleHud,
+          });
+          if (foeDied) {
+            await handleWildFoeDefeated();
+            return 'ended';
+          }
+
+          const leadNow = gameStore.ensureLeadPokemon();
+          const pTyping = resolveSpeciesTyping(leadNow.speciesId, leadNow.type, leadNow.secondaryType, leadNow.name);
+          const pTypes = pTyping.secondaryType ? [pTyping.type, pTyping.secondaryType] : [pTyping.type];
+          const pDied = await applyEndOfTurnTick({
+            modal,
+            side: 'player',
+            monName: leadNow.name,
+            maxHp: leadNow.maxHp,
+            currentHp: leadNow.hp,
+            status: getLeadStatus(),
+            weather: activeWeather,
+            types: pTypes,
+            applyDamage: (d) => gameStore.damagePartyMember(0, d),
+            refreshHud: refreshBattleHud,
+          });
+          if (pDied) {
+            const lostAll = await handlePlayerSwitchAfterFaint();
+            if (lostAll) return 'ended';
+          }
+          turnNum++;
+          modal.setTurn(turnNum);
+          return 'continue';
         };
 
         // Authentic 4-Command Turn-Based Pokémon Battle Loop
@@ -1362,10 +2929,10 @@ const critters = profile.critters;
           const choice = await modal.choose(
             `What will ${lead.name} do?`,
             [
-              { label: '⚔️ FIGHT', sub: '4 MOVES', tone: 'ball', value: 'fight' },
-              { label: '🎒 BAG', sub: `BALLS ×${totalBalls}`, tone: 'berry', value: 'bag' },
-              { label: '🐾 POKÉMON', sub: `PARTY ${rpg.party.length}/6`, tone: 'scan', value: 'pokemon' },
-              { label: '🏃 RUN', sub: 'ESCAPE', tone: 'run', value: 'run' },
+              { label: 'FIGHT', sub: '4 MOVES', tone: 'ball', value: 'fight' },
+              { label: 'BAG', sub: `BALLS ×${totalBalls}`, tone: 'berry', value: 'bag' },
+              { label: 'POKÉMON', sub: `PARTY ${rpg.party.length}/6`, tone: 'scan', value: 'pokemon' },
+              { label: 'RUN', sub: 'ESCAPE', tone: 'run', value: 'run' },
             ],
             'grid'
           );
@@ -1377,87 +2944,53 @@ const critters = profile.critters;
           }
 
           if (choice === 'fight') {
-            const moveOpts: MenuOption[] = lead.moves.slice(0, 4).map((mId) => {
-              const mv = MOVES_DB[mId] || MOVES_DB.tackle;
-              return {
-                label: mv.name.toUpperCase(),
-                sub: mv.power > 0 ? `${mv.type.toUpperCase()} · PWR ${mv.power}` : `${mv.type.toUpperCase()} · HEAL`,
-                tone: mv.effect === 'heal' ? 'berry' : 'ball',
-                value: mv.id,
-              };
+            const ppMap = ensureMonPp(ppByUid, lead);
+            const pickedMoveId = await modal.chooseMove({
+              lead,
+              foeType: wildTyping.type,
+              foeSecondaryType: wildTyping.secondaryType,
+              ppMap,
+              weather: activeWeather,
             });
-            moveOpts.push({ label: '← BACK', sub: 'MAIN MENU', tone: 'run', value: '__back' });
-
-            const pickedMoveId = await modal.choose(`Choose a move for ${lead.name}:`, moveOpts, 'list');
             if (pickedMoveId === '__back') continue;
 
-            const mv = MOVES_DB[pickedMoveId] || MOVES_DB.tackle;
-            if (mv.effect === 'heal' && mv.power === 0) {
-              const healAmt = Math.max(12, Math.round(lead.maxHp * 0.35));
-              await modal.say(`${lead.name} used ${mv.name}!`, false);
-              await modal.playAttackVfx({
-                moveId: mv.id,
-                moveType: mv.type,
-                attackerSide: 'player',
-                attackerSpeciesId: lead.speciesId,
-                onImpact: () => {
-                  gameStore.healPartyMember(0, healAmt);
-                  atkBoost = Math.min(1.6, atkBoost + 0.25);
-                  modal.scenery.triggerFx('berry');
-                  refreshBattleHud();
-                },
-              });
-              await modal.say(
-                `${lead.name} restored +${healAmt} HP & boosted attack power!`,
-                true
-              );
+            const foeMove = pickFoeMove();
+            const pSpd = computeEffectiveSpeed({
+              level: lead.level,
+              speciesId: lead.speciesId,
+              type: lead.type,
+              secondaryType: lead.secondaryType,
+              status: getLeadStatus(),
+              spdStage: playerStages.spd,
+            });
+            const fSpd = computeEffectiveSpeed({
+              level: wildLevel,
+              speciesId: critter.id,
+              type: wildTyping.type,
+              secondaryType: wildTyping.secondaryType,
+              status: foeStatus,
+              spdStage: foeStages.spd,
+            });
+            const pPrio = pickedMoveId === '__struggle' ? 0 : getMovePriority(pickedMoveId);
+            const fPrio = getMovePriority(foeMove.id);
+            const first = resolveTurnOrder(
+              { speed: pSpd, priority: pPrio },
+              { speed: fSpd, priority: fPrio }
+            );
+
+            if (first === 'player') {
+              const pRes = await runPlayerMove(pickedMoveId);
+              if (pRes === 'won') return;
+              const blackedOut = await runFoeTurn(foeMove);
+              if (blackedOut) return;
             } else {
-              const res = calcMoveDamage(lead.level, mv.power, mv.type, lead.type, critter.type, atkBoost, lead.evBonus);
-              const drainAmt = mv.effect === 'heal' ? Math.max(8, Math.round(res.dmg * 0.5)) : 0;
-              await modal.say(`${lead.name} used ${mv.name}!`, false);
-              await modal.playAttackVfx({
-                moveId: mv.id,
-                moveType: mv.type,
-                attackerSide: 'player',
-                attackerSpeciesId: lead.speciesId,
-                effectiveness: res.mult > 1.2 ? 'super' : res.mult < 0.85 ? 'weak' : 'normal',
-                isCrit: res.crit,
-                onImpact: () => {
-                  foeHp = Math.max(0, foeHp - res.dmg);
-                  if (drainAmt > 0) gameStore.healPartyMember(0, drainAmt);
-                  refreshBattleHud();
-                },
-              });
-
-              let msg = `${critter.name} took -${res.dmg} HP!`;
-              if (drainAmt > 0) msg += ` Drained +${drainAmt} HP!`;
-              if (res.crit) msg += ' A critical hit!';
-              if (res.mult > 1.2) msg += " It's super effective!";
-              else if (res.mult < 0.85) msg += " It's not very effective...";
-              await modal.say(msg, true);
-
-              if (foeHp <= 0) {
-                modal.foe.dataset.state = 'fled';
-                sfx.play('win');
-                const xpGain = Math.round(28 + wildLevel * 7 + (critter.rarity === 'legendary' ? 80 : 0));
-                const moneyGain = Math.round(60 + wildLevel * 14);
-                const xpRes = gameStore.awardXpToLead(xpGain);
-                gameStore.addMoney(moneyGain);
-                refreshBattleHud();
-                await modal.say(
-                  `Wild ${critter.name} fainted! ${xpRes.name} gained +${xpGain} XP & you found ₽${moneyGain}!`,
-                  true
-                );
-                if (xpRes.leveledUp) {
-                  sfx.catchSuccess();
-                  await modal.say(`🎉 LEVEL UP! ${xpRes.name} grew to Level ${xpRes.newLevel}!`, true);
-                }
-                return;
-              }
+              const blackedOut = await runFoeTurn(foeMove);
+              if (blackedOut) return;
+              const pRes = await runPlayerMove(pickedMoveId);
+              if (pRes === 'won') return;
             }
 
-            const blackedOut = await foeCounterAttack();
-            if (blackedOut) return;
+            if ((await runEndOfTurnPhase()) === 'ended') return;
             continue;
           }
 
@@ -1466,15 +2999,15 @@ const critters = profile.critters;
             const bagOpts: MenuOption[] = [];
             const isWaterOrBug = critter.type === 'Water' || critter.type === 'Bug';
             const ballSpecs: Array<{ key: BagItemKey; label: string; mult: number }> = [
-              { key: 'masterball', label: '🟣 MASTER BALL', mult: 99 },
-              { key: 'pokeball', label: '🔴 POKé BALL', mult: 1.0 },
-              { key: 'premierball', label: '⚪ PREMIER BALL', mult: 1.25 },
-              { key: 'greatball', label: '🔵 GREAT BALL', mult: 1.5 },
-              { key: 'ultraball', label: '🟡 ULTRA BALL', mult: 2.0 },
-              { key: 'duskball', label: '🟢 DUSK BALL', mult: isNightOrVolcano ? 2.4 : 1.1 },
-              { key: 'netball', label: '🕸️ NET BALL', mult: isWaterOrBug ? 2.2 : 1.0 },
-              { key: 'quickball', label: '⚡ QUICK BALL', mult: 2.1 },
-              { key: 'luxuryball', label: '🖤 LUXURY BALL', mult: 2.1 },
+              { key: 'masterball', label: 'MASTER BALL', mult: 99 },
+              { key: 'pokeball', label: 'POKé BALL', mult: 1.0 },
+              { key: 'premierball', label: 'PREMIER BALL', mult: 1.25 },
+              { key: 'greatball', label: 'GREAT BALL', mult: 1.5 },
+              { key: 'ultraball', label: 'ULTRA BALL', mult: 2.0 },
+              { key: 'duskball', label: 'DUSK BALL', mult: isNightOrVolcano ? 2.4 : 1.1 },
+              { key: 'netball', label: 'NET BALL', mult: isWaterOrBug ? 2.2 : 1.0 },
+              { key: 'quickball', label: 'QUICK BALL', mult: 2.1 },
+              { key: 'luxuryball', label: 'LUXURY BALL', mult: 2.1 },
             ];
             for (const b of ballSpecs) {
               const qty = bagNow[b.key] || 0;
@@ -1482,54 +3015,64 @@ const critters = profile.critters;
                 const pct = b.key === 'masterball' ? 100 : Math.round(computeCatchOdds(b.mult) * 100);
                 bagOpts.push({
                   label: `${b.label} ×${qty}`,
-                  sub: `ODDS ${pct}%`,
+                  sub: foeStatus ? `ODDS ${pct}% (${foeStatus} BONUS)` : `ODDS ${pct}%`,
                   tone: 'ball',
                   value: `ball:${b.key}:${b.mult}`,
                 });
               }
             }
-            const healSpecs: Array<{ key: BagItemKey; label: string; amt: number }> = [
-              { key: 'full_restore', label: '✨ FULL RESTORE', amt: 9999 },
-              { key: 'hyper_potion', label: '🧬 HYPER POTION', amt: 150 },
-              { key: 'lemonade', label: '🍋 LEMONADE', amt: 80 },
-              { key: 'super_potion', label: '⚗️ SUPER POTION', amt: 70 },
-              { key: 'soda_pop', label: '🥤 SODA POP', amt: 60 },
-              { key: 'sitrus_berry', label: '🍋 SITRUS BERRY', amt: 60 },
-              { key: 'fresh_water', label: '💧 FRESH WATER', amt: 50 },
-              { key: 'potion', label: '🧪 POTION', amt: 30 },
-              { key: 'oran_berry', label: '🫐 ORAN BERRY', amt: 25 },
-            ];
-            for (const h of healSpecs) {
-              const qty = bagNow[h.key] || 0;
-              if (qty > 0) {
-                bagOpts.push({
-                  label: `${h.label} ×${qty}`,
-                  sub: h.amt >= 9999 ? 'FULL HP' : `+${h.amt} HP`,
-                  tone: 'berry',
-                  value: `heal:${h.key}:${h.amt}`,
-                });
-              }
-            }
+            bagOpts.push(...buildBagHealOptions(bagNow as unknown as Record<string, number>, rpg.party, true));
             bagOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
 
             const bagChoice = await modal.choose('Choose an item from Bag:', bagOpts, 'list');
             if (bagChoice === '__back') continue;
 
+            if (bagChoice.startsWith('revive:')) {
+              const fIdx = gameStore.getState().party.findIndex((p) => p.hp <= 0);
+              if (fIdx === -1) {
+                await modal.say('No fainted Pokémon to Revive!', true);
+                continue;
+              }
+              const target = gameStore.getState().party[fIdx];
+              const revAmt = Math.max(10, Math.round(target.maxHp * 0.5));
+              if (!gameStore.useBagItem('revive')) continue;
+              gameStore.healPartyMember(fIdx, revAmt);
+              playerStatusByUid.set(target.uid, null);
+              modal.scenery.triggerFx('berry');
+              sfx.play('store');
+              refreshBattleHud();
+              await modal.say(`Used Revive! ${target.name} recovered +${revAmt} HP!`, true);
+              const blackedOut = await runFoeTurn();
+              if (blackedOut) return;
+              if ((await runEndOfTurnPhase()) === 'ended') return;
+              continue;
+            }
+
             if (bagChoice.startsWith('heal:')) {
               const [, keyStr, amtStr] = bagChoice.split(':');
               const key = keyStr as BagItemKey;
               const amt = Number(amtStr);
-              if (!gameStore.healPartyMember(0, amt)) {
-                await modal.say(`${lead.name}'s HP is already full!`, true);
+              const curStatus = getLeadStatus();
+              const cured = key === 'full_restore' && curStatus !== null;
+              if (!gameStore.healPartyMember(0, amt) && !cured) {
+                await modal.say(`${lead.name}'s HP & status are already full!`, true);
                 continue;
               }
               gameStore.useBagItem(key);
+              if (key === 'full_restore') setLeadStatus(null);
               modal.scenery.triggerFx('berry');
+              modal.spawnPopup('player', key === 'full_restore' ? 'FULL RESTORE' : `+${amt} HP`, 'heal');
               sfx.play('store');
               refreshBattleHud();
-              await modal.say(`${lead.name} recovered +${amt} HP!`, true);
-              const blackedOut = await foeCounterAttack();
+              await modal.say(
+                cured
+                  ? `${lead.name}'s HP and ${BATTLE_STATUS_META[curStatus!].label} condition were restored!`
+                  : `${lead.name} recovered +${amt} HP!`,
+                true
+              );
+              const blackedOut = await runFoeTurn();
               if (blackedOut) return;
+              if ((await runEndOfTurnPhase()) === 'ended') return;
               continue;
             }
 
@@ -1568,7 +3111,8 @@ const critters = profile.critters;
                 const addedParty = gameStore.addCaughtToParty({
                   speciesId: critter.id,
                   name: critter.name,
-                  type: critter.type,
+                  type: wildTyping.type,
+                  secondaryType: wildTyping.secondaryType,
                   level: wildLevel,
                   isShiny,
                   color: critter.colors?.[0] || '#38bdf8',
@@ -1600,7 +3144,7 @@ const critters = profile.critters;
                 }
                 if (xpRes.leveledUp) {
                   sfx.catchSuccess();
-                  await modal.say(`🎉 LEVEL UP! ${xpRes.name} grew to Level ${xpRes.newLevel}!`, true);
+                  await modal.say(`LEVEL UP! ${xpRes.name} grew to Level ${xpRes.newLevel}!`, true);
                 }
 
                 if (wasNew) {
@@ -1620,25 +3164,25 @@ const critters = profile.critters;
               const missQuotes = [
                 'Oh no! The wild Pokémon broke free!',
                 'Aww! It appeared to be caught!',
-                'Aargh! Almost had it — try lowering its HP first!',
+                'Aargh! Almost had it — try lowering its HP or inflicting a status!',
               ];
               await modal.say(missQuotes[wobbles], true);
-              const blackedOut = await foeCounterAttack();
+              const blackedOut = await runFoeTurn();
               if (blackedOut) return;
+              if ((await runEndOfTurnPhase()) === 'ended') return;
               continue;
             }
           }
 
           if (choice === 'pokemon') {
             const partyNow = gameStore.getState().party;
-            const pkOpts: MenuOption[] = partyNow.map((p, idx) => ({
-              label: `${p.icon} ${p.name.toUpperCase()} Lv.${p.level}`,
-              sub: idx === 0 ? `LEAD · HP ${p.hp}/${p.maxHp}` : `HP ${p.hp}/${p.maxHp}`,
-              tone: idx === 0 ? 'scan' : p.hp > 0 ? 'berry' : 'run',
-              value: String(idx),
-            }));
-            pkOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
-
+            const pkOpts = buildPartySwitchOptions(
+              partyNow,
+              wildTyping.type,
+              wildTyping.secondaryType,
+              playerStatusByUid,
+              true
+            );
             const switchChoice = await modal.choose('Choose a Pokémon to send out:', pkOpts, 'list');
             if (switchChoice === '__back') continue;
             const targetIdx = Number(switchChoice);
@@ -1649,11 +3193,14 @@ const critters = profile.critters;
             }
             gameStore.setLeadPartyMember(targetIdx);
             atkBoost = 1.0;
+            playerStages = createDefaultStages();
+            playerSleepTurns = 0;
             modal.setPlayerLead(gameStore.ensureLeadPokemon());
             refreshBattleHud();
             await modal.say(`Come back! Go, ${gameStore.ensureLeadPokemon().name}!`, true);
-            const blackedOut = await foeCounterAttack();
+            const blackedOut = await runFoeTurn();
             if (blackedOut) return;
+            if ((await runEndOfTurnPhase()) === 'ended') return;
           }
         }
       }
@@ -1662,21 +3209,41 @@ const critters = profile.critters;
 
   async function startTrainerBattle(modal: CritterBattleModal, trainer: RouteTrainer) {
     await triggerBattleWipe();
-    modal.canRun = false;
+    modal.canRun = Boolean(trainer.allowRetreat);
+    const trainerEnv = resolveTrainerArenaTheme(trainer);
     return modal.play(
       {
         mode: 'battle',
         title: `Trainer Battle · ${trainer.name}`,
-        leave: { label: 'DUEL', line: "Can't run from a Trainer Battle!" },
+        leave: trainer.allowRetreat
+          ? {
+              label: 'RETREAT',
+              line: trainer.retreatLine || `Retreated safely from ${trainer.title}!`,
+            }
+          : { label: 'DUEL', line: "Can't run from a Trainer Battle!" },
+        arenaTheme: trainerEnv.theme,
+        weather: trainerEnv.weather,
       },
       async () => {
+        let battleOutcome: 'victory' | 'defeat' | 'cancelled' = 'cancelled';
+        let battleXpRes: { name: string; leveledUp: boolean; newLevel: number } | null = null;
+        try {
         ensurePartyLeadReady();
+        modal.setBattleKind('trainer');
         const crittersPool =
           (window as unknown as { __BATTLE_CRITTERS__?: Critter[] }).__BATTLE_CRITTERS__ || [];
-        modal.zoneChip.textContent = `⚔️ ${trainer.title.toUpperCase()}`;
+        modal.setZoneLabel(trainer.title.toUpperCase());
+
+        const ppByUid = new Map<string, Record<string, number>>();
+        const playerStatusByUid = new Map<string, BattleStatusId | null>();
+        const activeWeather = trainerEnv.weather;
+        let turnNum = 1;
+        let atkBoost = 1.0;
+        let playerStages = createDefaultStages();
+        let playerSleepTurns = 0;
 
         // Render the opponent Trainer on the foe pad + fill Trainer Challenge HUD before intro dialogue!
-        const showOpponentTrainer = (remainingCount: number) => {
+        const showOpponentTrainer = (remainingCount: number, defeatedCount: number) => {
           modal.activeCritter = null;
           modal.activeEnemyTrainer = trainer;
           modal.activeShiny = false;
@@ -1693,28 +3260,36 @@ const critters = profile.critters;
           modal.dexDot.dataset.caught = 'false';
           modal.typePill.textContent = 'TRAINER';
           modal.typePill.style.background = trainer.capColor || '#6d28d9';
+          modal.type2Pill.hidden = true;
+          modal.setFoeStatus(null);
+          modal.setFoeStages(createDefaultStages());
           modal.barLabel.textContent = 'TEAM';
           const teamPct = Math.round((remainingCount / Math.max(1, trainer.team.length)) * 100);
           modal.setGauge(teamPct, remainingCount > 0 ? 'gold' : 'low');
           modal.rarityEl.textContent = `${remainingCount}/${trainer.team.length}`;
-          modal.owned.textContent = `⚔️ ${trainer.title.toUpperCase()} · REWARD ₽${trainer.rewardMoney}`;
+          modal.owned.textContent =
+            trainer.rewardMoney > 0
+              ? `${trainer.title.toUpperCase()} · REWARD ₽${trainer.rewardMoney}`
+              : `${trainer.title.toUpperCase()} · ${(trainer.vaultRewardTag || 'VAULT CHALLENGE').toUpperCase()}`;
           modal.owned.hidden = false;
+          modal.setFoeTeamDots(trainer.team.length, defeatedCount, defeatedCount);
           modal.showBalls();
         };
 
         modal.setPlayerLead(null);
-        showOpponentTrainer(trainer.team.length);
+        showOpponentTrainer(trainer.team.length, 0);
         await modal.say(`${trainer.name} wants to battle! "${trainer.introLine}"`, true);
-
-        let atkBoost = 1.0;
 
         for (let tIdx = 0; tIdx < trainer.team.length; tIdx++) {
           const foeSpec = trainer.team[tIdx];
+          const pmdId =
+            (foeSpec.critterId && resolvePmdSpeciesId(foeSpec.critterId)) ||
+            resolvePmdSpeciesId(foeSpec.name);
           const matchedArt =
             crittersPool.find((c) => c.type.toLowerCase() === foeSpec.type.toLowerCase()) ||
             crittersPool[tIdx % Math.max(1, crittersPool.length)];
           const foeCritter: Critter = {
-            id: matchedArt?.id || `tr_${foeSpec.name.toLowerCase()}`,
+            id: pmdId || foeSpec.critterId || matchedArt?.id || `tr_${foeSpec.name.toLowerCase()}`,
             name: foeSpec.name,
             type: foeSpec.type,
             rarity: 'rare',
@@ -1724,6 +3299,10 @@ const critters = profile.critters;
 
           const foeMaxHp = foeSpec.hp;
           let foeHp = foeMaxHp;
+          let foeStatus: BattleStatusId | null = null;
+          let foeSleepTurns = 0;
+          let foeStages = createDefaultStages();
+
           modal.activeEnemyTrainer = null;
           modal.activeCritter = foeCritter;
           modal.activeShiny = false;
@@ -1732,18 +3311,38 @@ const critters = profile.critters;
           modal.foe.removeAttribute('data-shiny');
           modal.foe.removeAttribute('data-state');
 
+          const foeTyping = resolveSpeciesTyping(foeSpec.critterId, foeSpec.type, undefined, foeSpec.name);
+          const foeTypesList = foeTyping.secondaryType
+            ? [foeTyping.type, foeTyping.secondaryType]
+            : [foeTyping.type];
           modal.name.textContent = foeSpec.name.toUpperCase();
           modal.lv.textContent = `Lv.${foeSpec.level}`;
           modal.dexDot.dataset.caught = 'false';
-          modal.typePill.textContent = foeSpec.type.toUpperCase();
-          modal.typePill.style.background = TYPE_COLORS[foeSpec.type] || '#64748b';
+          modal.setFoeTyping(foeTyping.type, foeTyping.secondaryType);
+          modal.setFoeTeamDots(trainer.team.length, tIdx, tIdx);
           modal.barLabel.textContent = 'HP';
+
+          const getLeadStatus = () => {
+            const ld = gameStore.ensureLeadPokemon();
+            return playerStatusByUid.get(ld.uid) || null;
+          };
+
+          const setLeadStatus = (st: BattleStatusId | null) => {
+            const ld = gameStore.ensureLeadPokemon();
+            playerStatusByUid.set(ld.uid, st);
+            if (st !== 'SLP') playerSleepTurns = 0;
+            modal.setMyStatus(st);
+          };
 
           const refreshTrainerHud = () => {
             const pct = Math.round((foeHp / Math.max(1, foeMaxHp)) * 100);
             modal.setGauge(pct, pct > 50 ? 'high' : pct > 20 ? 'mid' : 'low');
             modal.rarityEl.textContent = `${foeHp}/${foeMaxHp}`;
-            modal.owned.textContent = `⚔️ ${trainer.name.toUpperCase()} · POKÉMON ${tIdx + 1}/${trainer.team.length}`;
+            modal.setFoeStatus(foeStatus);
+            modal.setFoeStages(foeStages);
+            modal.setMyStatus(getLeadStatus());
+            modal.setMyStages(playerStages);
+            modal.owned.textContent = `${trainer.name.toUpperCase()} · POKÉMON ${tIdx + 1}/${trainer.team.length}`;
             modal.owned.hidden = false;
             modal.showBalls();
           };
@@ -1755,19 +3354,102 @@ const critters = profile.critters;
           if (tIdx === 0) {
             const openingLead = gameStore.ensureLeadPokemon();
             modal.setPlayerLead(openingLead);
+            refreshTrainerHud();
             await modal.say(`Go, ${openingLead.name}!`, false);
           }
 
-          const foeTurn = async (): Promise<boolean> => {
+          const pickTrainerFoeMove = () => {
             const lead = gameStore.ensureLeadPokemon();
-            const mv = MOVES_DB[pickRandom(getMovesForType(foeSpec.type))] || MOVES_DB.tackle;
+            const moveIds =
+              foeSpec.moves && foeSpec.moves.length > 0
+                ? foeSpec.moves
+                : getMovesForType(foeTyping.type);
+            const trainerMoves = moveIds.map((id) => MOVES_DB[id] || MOVES_DB.tackle);
+            return pickSmartFoeMove(trainerMoves, lead.type, lead.secondaryType);
+          };
+
+          const handleTrainerPlayerFaint = async (): Promise<boolean> => {
+            const lead = gameStore.ensureLeadPokemon();
+            sfx.play('lose');
+            await modal.say(`${lead.name} fainted!`, true);
+            const partyNow = gameStore.getState().party;
+            const aliveCount = partyNow.filter((p) => p.hp > 0).length;
+            if (aliveCount === 0) {
+              battleOutcome = 'defeat';
+              await modal.say(
+                trainer.defeatHealLine ||
+                  `You lost to ${trainer.name}... Your team was rushed to the Poké Center!`,
+                true
+              );
+              gameStore.healAllParty();
+              return true;
+            }
+            const swOpts = buildPartySwitchOptions(
+              partyNow,
+              foeTyping.type,
+              foeTyping.secondaryType,
+              playerStatusByUid,
+              false
+            );
+            let nextAlive = partyNow.findIndex((p) => p.hp > 0);
+            if (aliveCount > 1) {
+              const sw = await modal.choose('Choose next Pokémon to send out:', swOpts, 'list');
+              const parsed = Number(sw);
+              if (!Number.isNaN(parsed) && (partyNow[parsed]?.hp ?? 0) > 0) nextAlive = parsed;
+            }
+            gameStore.setLeadPartyMember(nextAlive);
+            atkBoost = 1.0;
+            playerStages = createDefaultStages();
+            playerSleepTurns = 0;
+            modal.setPlayerLead(gameStore.ensureLeadPokemon());
+            refreshTrainerHud();
+            await modal.say(`Go, ${gameStore.ensureLeadPokemon().name}!`, true);
+            return false;
+          };
+
+          const foeTurn = async (forcedMv?: PokemonMove): Promise<boolean> => {
+            if (foeHp <= 0) return false;
+            const canMove = await resolvePreTurnStatusCheck({
+              modal,
+              side: 'foe',
+              monName: `${trainer.name}'s ${foeSpec.name}`,
+              status: foeStatus,
+              sleepTurns: foeSleepTurns,
+              setStatus: (st) => {
+                foeStatus = st;
+                modal.setFoeStatus(st);
+              },
+              setSleepTurns: (n) => {
+                foeSleepTurns = n;
+              },
+            });
+            if (!canMove) return false;
+
+            const lead = gameStore.ensureLeadPokemon();
+            const mv = forcedMv || pickTrainerFoeMove();
+            if (mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
+              sfx.blip();
+              modal.spawnPopup('player', 'MISSED', 'resist');
+              await modal.say(`${trainer.name}'s ${foeSpec.name} used ${mv.name}, but it missed!`, true);
+              return false;
+            }
+
             const res = calcMoveDamage(
               foeSpec.level,
               Math.max(20, mv.power || 24),
               mv.type,
-              foeSpec.type,
+              foeTyping.type,
               lead.type,
-              0.84
+              0.84 * getStatStageMultiplier(foeStages.atk),
+              undefined,
+              foeTyping.secondaryType,
+              lead.secondaryType,
+              {
+                moveCategory: mv.category,
+                attackerStatus: foeStatus,
+                weatherMult: getWeatherDamageMultiplier(activeWeather, mv.type),
+                defenseMult: 1 / getStatStageMultiplier(playerStages.def),
+              }
             );
             await modal.say(`${trainer.name}'s ${foeSpec.name} used ${mv.name}!`, false);
             let remHp = lead.hp;
@@ -1776,38 +3458,251 @@ const critters = profile.critters;
               moveType: mv.type,
               attackerSide: 'foe',
               attackerSpeciesId: foeSpec.critterId || foeSpec.name.toLowerCase(),
-              effectiveness: res.mult > 1.2 ? 'super' : res.mult < 0.85 ? 'weak' : 'normal',
+              effectiveness: resolveEffectivenessVfx(res.mult),
               isCrit: res.crit,
               onImpact: () => {
-                remHp = gameStore.damagePartyMember(0, res.dmg);
-                refreshTrainerHud();
+                if (!res.isImmune) {
+                  remHp = gameStore.damagePartyMember(0, res.dmg);
+                  refreshTrainerHud();
+                }
+                popupForHit(modal, 'player', res.dmg, res.mult, res.isImmune, res.crit);
               },
             });
-            let line = `${lead.name} took -${res.dmg} HP!`;
-            if (res.crit) line += ' A critical hit!';
-            if (res.mult > 1.2) line += " It's super effective!";
-            else if (res.mult < 0.85) line += " It's not very effective...";
+            let line = res.isImmune
+              ? `It doesn't affect ${lead.name}! (0× IMMUNE!)`
+              : `${lead.name} took -${res.dmg} HP!`;
+            if (!res.isImmune) {
+              if (res.crit) line += ' A critical hit!';
+              line += formatEffectivenessSentence(res.mult);
+            }
             await modal.say(line, true);
 
+            if (!res.isImmune && remHp > 0) {
+              await applyMoveSecondaryEffects({
+                modal,
+                mv,
+                attackerSide: 'foe',
+                defenderSide: 'player',
+                attackerName: `${trainer.name}'s ${foeSpec.name}`,
+                defenderName: lead.name,
+                defenderHp: remHp,
+                defenderTyping: resolveSpeciesTyping(lead.speciesId, lead.type, lead.secondaryType, lead.name),
+                attackerStages: foeStages,
+                defenderStages: playerStages,
+                defenderStatus: getLeadStatus(),
+                setAttackerStages: (s) => {
+                  foeStages = s;
+                  modal.setFoeStages(s);
+                },
+                setDefenderStages: (s) => {
+                  playerStages = s;
+                  modal.setMyStages(s);
+                },
+                setDefenderStatus: setLeadStatus,
+              });
+            }
+
             if (remHp <= 0) {
-              sfx.play('lose');
-              await modal.say(`${lead.name} fainted!`, true);
-              const nextAlive = gameStore.getState().party.findIndex((p) => p.hp > 0);
-              if (nextAlive === -1) {
-                await modal.say(
-                  `You lost to ${trainer.name}... Your team was rushed to the Poké Center!`,
-                  true
-                );
-                gameStore.healAllParty();
-                return true;
-              }
-              gameStore.setLeadPartyMember(nextAlive);
-              atkBoost = 1.0;
-              modal.setPlayerLead(gameStore.ensureLeadPokemon());
-              refreshTrainerHud();
-              await modal.say(`Go, ${gameStore.ensureLeadPokemon().name}!`, true);
+              return await handleTrainerPlayerFaint();
             }
             return false;
+          };
+
+          const runPlayerMove = async (pickedId: string): Promise<'continue' | 'foe_fainted' | 'player_lost'> => {
+            const lead = gameStore.ensureLeadPokemon();
+            const ppMap = ensureMonPp(ppByUid, lead);
+            const isStruggle = pickedId === '__struggle';
+            const mv: PokemonMove = isStruggle
+              ? {
+                  id: 'struggle',
+                  name: 'Struggle',
+                  type: 'Normal',
+                  power: 35,
+                  accuracy: 100,
+                  category: 'physical',
+                  desc: 'Desperate recoil attack when PP is depleted.',
+                }
+              : MOVES_DB[pickedId] || MOVES_DB.tackle;
+
+            const canMove = await resolvePreTurnStatusCheck({
+              modal,
+              side: 'player',
+              monName: lead.name,
+              status: getLeadStatus(),
+              sleepTurns: playerSleepTurns,
+              setStatus: setLeadStatus,
+              setSleepTurns: (n) => {
+                playerSleepTurns = n;
+              },
+            });
+            if (!canMove) return 'continue';
+
+            if (!isStruggle) consumeMonPp(ppMap, mv);
+
+            if (mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
+              sfx.blip();
+              modal.spawnPopup('foe', 'MISSED', 'resist');
+              await modal.say(`${lead.name} used ${mv.name}, but the attack missed!`, true);
+              return 'continue';
+            }
+
+            if (mv.effect === 'heal' && mv.power === 0) {
+              const healAmt = Math.max(12, Math.round(lead.maxHp * 0.35));
+              await modal.say(`${lead.name} used ${mv.name}!`, false);
+              await modal.playAttackVfx({
+                moveId: mv.id,
+                moveType: mv.type,
+                attackerSide: 'player',
+                attackerSpeciesId: lead.speciesId,
+                onImpact: () => {
+                  gameStore.healPartyMember(0, healAmt);
+                  atkBoost = Math.min(1.6, atkBoost + 0.25);
+                  playerStages = { ...playerStages, atk: clampStatStage(playerStages.atk + 1) };
+                  modal.scenery.triggerFx('berry');
+                  modal.spawnPopup('player', `+${healAmt} HP`, 'heal');
+                  refreshTrainerHud();
+                },
+              });
+              await modal.say(`${lead.name} restored +${healAmt} HP & ATK ↑!`, true);
+              return 'continue';
+            }
+
+            const hasRotomBoost = Boolean(
+              !isStruggle &&
+                trainer.rotomBonusTypes?.some((t) => t.toLowerCase() === mv.type.toLowerCase())
+            );
+            const rotomMult = hasRotomBoost ? 1.12 : 1;
+            const res = calcMoveDamage(
+              lead.level,
+              mv.power,
+              mv.type,
+              lead.type,
+              foeTyping.type,
+              atkBoost * getStatStageMultiplier(playerStages.atk) * rotomMult,
+              lead.evBonus,
+              lead.secondaryType,
+              foeTyping.secondaryType,
+              {
+                moveCategory: mv.category,
+                attackerStatus: getLeadStatus(),
+                weatherMult: isStruggle ? 1 : getWeatherDamageMultiplier(activeWeather, mv.type),
+                defenseMult: 1 / getStatStageMultiplier(foeStages.def),
+              }
+            );
+            const drainAmt = !res.isImmune && mv.effect === 'heal' ? Math.max(8, Math.round(res.dmg * 0.5)) : 0;
+            await modal.say(`${lead.name} used ${mv.name}!`, false);
+            await modal.playAttackVfx({
+              moveId: mv.id === 'struggle' ? 'tackle' : mv.id,
+              moveType: mv.type,
+              attackerSide: 'player',
+              attackerSpeciesId: lead.speciesId,
+              effectiveness: resolveEffectivenessVfx(res.mult),
+              isCrit: res.crit,
+              onImpact: () => {
+                if (!res.isImmune) {
+                  foeHp = Math.max(0, foeHp - res.dmg);
+                  if (drainAmt > 0) gameStore.healPartyMember(0, drainAmt);
+                  refreshTrainerHud();
+                }
+                popupForHit(modal, 'foe', res.dmg, res.mult, res.isImmune, res.crit);
+              },
+            });
+            let msg = res.isImmune
+              ? `It doesn't affect ${trainer.name}'s ${foeSpec.name}! (0× IMMUNE!)`
+              : `${foeSpec.name} took -${res.dmg} HP!`;
+            if (!res.isImmune) {
+              if (hasRotomBoost) msg += ' [ROTOM +12%]';
+              if (drainAmt > 0) msg += ` Drained +${drainAmt} HP!`;
+              if (res.crit) msg += ' A critical hit!';
+              msg += formatEffectivenessSentence(res.mult);
+            }
+            await modal.say(msg, true);
+
+            if (!res.isImmune && foeHp > 0) {
+              await applyMoveSecondaryEffects({
+                modal,
+                mv,
+                attackerSide: 'player',
+                defenderSide: 'foe',
+                attackerName: lead.name,
+                defenderName: `${trainer.name}'s ${foeSpec.name}`,
+                defenderHp: foeHp,
+                defenderTyping: foeTyping,
+                attackerStages: playerStages,
+                defenderStages: foeStages,
+                defenderStatus: foeStatus,
+                setAttackerStages: (s) => {
+                  playerStages = s;
+                  modal.setMyStages(s);
+                },
+                setDefenderStages: (s) => {
+                  foeStages = s;
+                  modal.setFoeStages(s);
+                },
+                setDefenderStatus: (st) => {
+                  foeStatus = st;
+                  if (st !== 'SLP') foeSleepTurns = 0;
+                  modal.setFoeStatus(st);
+                },
+              });
+            }
+
+            if (isStruggle) {
+              const recoil = Math.max(4, Math.round(lead.maxHp * 0.15));
+              const remAfter = gameStore.damagePartyMember(0, recoil);
+              refreshTrainerHud();
+              modal.spawnPopup('player', `-${recoil} RECOIL`, 'resist');
+              await modal.say(`${lead.name} took recoil damage (-${recoil} HP)!`, true);
+              if (remAfter <= 0) {
+                if (await handleTrainerPlayerFaint()) return 'player_lost';
+              }
+            }
+
+            if (foeHp <= 0) {
+              return 'foe_fainted';
+            }
+            return 'continue';
+          };
+
+          const runTrainerEndOfTurn = async (): Promise<'continue' | 'foe_fainted' | 'player_lost'> => {
+            const fDead = await applyEndOfTurnTick({
+              modal,
+              side: 'foe',
+              monName: `${trainer.name}'s ${foeSpec.name}`,
+              maxHp: foeMaxHp,
+              currentHp: foeHp,
+              status: foeStatus,
+              weather: activeWeather,
+              types: foeTypesList,
+              applyDamage: (d) => {
+                foeHp = Math.max(0, foeHp - d);
+                return foeHp;
+              },
+              refreshHud: refreshTrainerHud,
+            });
+            if (fDead) return 'foe_fainted';
+
+            const leadNow = gameStore.ensureLeadPokemon();
+            const pTyping = resolveSpeciesTyping(leadNow.speciesId, leadNow.type, leadNow.secondaryType, leadNow.name);
+            const pTypes = pTyping.secondaryType ? [pTyping.type, pTyping.secondaryType] : [pTyping.type];
+            const pDead = await applyEndOfTurnTick({
+              modal,
+              side: 'player',
+              monName: leadNow.name,
+              maxHp: leadNow.maxHp,
+              currentHp: leadNow.hp,
+              status: getLeadStatus(),
+              weather: activeWeather,
+              types: pTypes,
+              applyDamage: (d) => gameStore.damagePartyMember(0, d),
+              refreshHud: refreshTrainerHud,
+            });
+            if (pDead) {
+              if (await handleTrainerPlayerFaint()) return 'player_lost';
+            }
+            turnNum++;
+            modal.setTurn(turnNum);
+            return 'continue';
           };
 
           while (foeHp > 0) {
@@ -1816,38 +3711,768 @@ const critters = profile.critters;
             const choice = await modal.choose(
               `Trainer Battle · ${lead.name}'s turn!`,
               [
-                { label: '⚔️ FIGHT', sub: 'ATTACK', tone: 'ball', value: 'fight' },
-                { label: '🎒 BAG', sub: 'POTION / BERRY', tone: 'berry', value: 'bag' },
-                { label: '🐾 POKÉMON', sub: `PARTY ${rpg.party.length}/6`, tone: 'scan', value: 'pokemon' },
-                { label: '🏃 RUN', sub: 'LOCKED', tone: 'run', value: 'run' },
+                { label: 'FIGHT', sub: 'ATTACK', tone: 'ball', value: 'fight' },
+                { label: 'BAG', sub: 'POTION / BERRY', tone: 'berry', value: 'bag' },
+                { label: 'POKÉMON', sub: `PARTY ${rpg.party.length}/6`, tone: 'scan', value: 'pokemon' },
+                trainer.allowRetreat
+                  ? { label: 'RETREAT', sub: 'ELEVATOR', tone: 'run', value: 'run' }
+                  : { label: 'RUN', sub: 'LOCKED', tone: 'locked', value: 'run' },
               ],
               'grid'
             );
 
             if (choice === 'run') {
+              if (trainer.allowRetreat) {
+                battleOutcome = 'cancelled';
+                modal.canRun = true;
+                sfx.play('back');
+                await modal.say(
+                  trainer.retreatLine || `Retreated safely from ${trainer.title}!`,
+                  true
+                );
+                return;
+              }
               sfx.play('bump');
               await modal.say("No! There's no running from a Trainer Battle!", true);
               continue;
             }
 
             if (choice === 'fight') {
-              const moveOpts: MenuOption[] = lead.moves.slice(0, 4).map((mId) => {
-                const mv = MOVES_DB[mId] || MOVES_DB.tackle;
-                return {
-                  label: mv.name.toUpperCase(),
-                  sub: mv.power > 0 ? `${mv.type.toUpperCase()} · PWR ${mv.power}` : 'HEAL + BOOST',
-                  tone: mv.effect === 'heal' ? 'berry' : 'ball',
-                  value: mv.id,
-                };
+              const ppMap = ensureMonPp(ppByUid, lead);
+              const pickedId = await modal.chooseMove({
+                lead,
+                foeType: foeTyping.type,
+                foeSecondaryType: foeTyping.secondaryType,
+                ppMap,
+                weather: activeWeather,
               });
-              moveOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
-              const pickedId = await modal.choose(`Choose a move for ${lead.name}:`, moveOpts, 'list');
               if (pickedId === '__back') continue;
 
-              const mv = MOVES_DB[pickedId] || MOVES_DB.tackle;
-              if (mv.effect === 'heal' && mv.power === 0) {
-                const healAmt = Math.max(12, Math.round(lead.maxHp * 0.35));
-                await modal.say(`${lead.name} used ${mv.name}!`, false);
+              const foeMv = pickTrainerFoeMove();
+              const pSpd = computeEffectiveSpeed({
+                level: lead.level,
+                speciesId: lead.speciesId,
+                type: lead.type,
+                secondaryType: lead.secondaryType,
+                status: getLeadStatus(),
+                spdStage: playerStages.spd,
+              });
+              const fSpd = computeEffectiveSpeed({
+                level: foeSpec.level,
+                speciesId: foeSpec.critterId || foeSpec.name,
+                type: foeTyping.type,
+                secondaryType: foeTyping.secondaryType,
+                status: foeStatus,
+                spdStage: foeStages.spd,
+              });
+              const pPrio = pickedId === '__struggle' ? 0 : getMovePriority(pickedId);
+              const fPrio = getMovePriority(foeMv.id);
+              const first = resolveTurnOrder(
+                { speed: pSpd, priority: pPrio },
+                { speed: fSpd, priority: fPrio }
+              );
+
+              if (first === 'player') {
+                const pRes = await runPlayerMove(pickedId);
+                if (pRes === 'player_lost') return;
+                if (pRes === 'foe_fainted') break;
+                if (await foeTurn(foeMv)) return;
+              } else {
+                if (await foeTurn(foeMv)) return;
+                const pRes = await runPlayerMove(pickedId);
+                if (pRes === 'player_lost') return;
+                if (pRes === 'foe_fainted') break;
+              }
+
+              const eot = await runTrainerEndOfTurn();
+              if (eot === 'player_lost') return;
+              if (eot === 'foe_fainted') break;
+              continue;
+            }
+
+            if (choice === 'bag') {
+              const bagNow = gameStore.getState().bag;
+              const healOpts = buildBagHealOptions(
+                bagNow as unknown as Record<string, number>,
+                rpg.party,
+                true
+              );
+              healOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
+              const pickHeal = await modal.choose(
+                'Healing items (Poké Balls disabled in Trainer Battles):',
+                healOpts,
+                'list'
+              );
+              if (pickHeal === '__back') continue;
+              const [kind, k, a] = pickHeal.split(':');
+              if (kind === 'revive') {
+                const fIdx = gameStore.getState().party.findIndex((p) => p.hp <= 0);
+                if (fIdx === -1) {
+                  await modal.say('No fainted Pokémon to Revive!', true);
+                  continue;
+                }
+                const target = gameStore.getState().party[fIdx];
+                const revAmt = Math.max(10, Math.round(target.maxHp * 0.5));
+                if (!gameStore.useBagItem('revive')) continue;
+                gameStore.healPartyMember(fIdx, revAmt);
+                playerStatusByUid.set(target.uid, null);
+                modal.scenery.triggerFx('berry');
+                sfx.play('store');
+                refreshTrainerHud();
+                await modal.say(`Used Revive! ${target.name} recovered +${revAmt} HP!`, true);
+              } else {
+                const curStatus = getLeadStatus();
+                const cured = k === 'full_restore' && curStatus !== null;
+                if (!gameStore.healPartyMember(0, Number(a)) && !cured) {
+                  await modal.say(`${lead.name}'s HP is already full!`, true);
+                  continue;
+                }
+                gameStore.useBagItem(k as BagItemKey);
+                if (k === 'full_restore') setLeadStatus(null);
+                modal.scenery.triggerFx('berry');
+                modal.spawnPopup('player', k === 'full_restore' ? 'FULL RESTORE' : `+${a} HP`, 'heal');
+                sfx.play('store');
+                refreshTrainerHud();
+                await modal.say(
+                  cured
+                    ? `${lead.name}'s HP and status were restored!`
+                    : `${lead.name} recovered +${a} HP!`,
+                  true
+                );
+              }
+              if (await foeTurn()) return;
+              const eot = await runTrainerEndOfTurn();
+              if (eot === 'player_lost') return;
+              if (eot === 'foe_fainted') break;
+              continue;
+            }
+
+            if (choice === 'pokemon') {
+              const partyNow = gameStore.getState().party;
+              const pkOpts = buildPartySwitchOptions(
+                partyNow,
+                foeTyping.type,
+                foeTyping.secondaryType,
+                playerStatusByUid,
+                true
+              );
+              const sw = await modal.choose('Switch active Pokémon:', pkOpts, 'list');
+              if (sw === '__back') continue;
+              const idx = Number(sw);
+              if (idx === 0 || Number.isNaN(idx) || (partyNow[idx]?.hp ?? 0) <= 0) continue;
+              gameStore.setLeadPartyMember(idx);
+              atkBoost = 1.0;
+              playerStages = createDefaultStages();
+              playerSleepTurns = 0;
+              modal.setPlayerLead(gameStore.ensureLeadPokemon());
+              refreshTrainerHud();
+              await modal.say(`Go, ${gameStore.ensureLeadPokemon().name}!`, true);
+              if (await foeTurn()) return;
+              const eot = await runTrainerEndOfTurn();
+              if (eot === 'player_lost') return;
+              if (eot === 'foe_fainted') break;
+            }
+          }
+
+          // Foe fainted!
+          modal.foe.dataset.state = 'fled';
+          sfx.play('win');
+          await modal.say(`${trainer.name}'s ${foeSpec.name} was defeated!`, true);
+
+          // Authentic Trainer Battle Shift-Mode Switch Prompt before next Pokémon
+          if (tIdx + 1 < trainer.team.length) {
+            const nextSpec = trainer.team[tIdx + 1];
+            const nextTyping = resolveSpeciesTyping(
+              nextSpec.critterId,
+              nextSpec.type,
+              undefined,
+              nextSpec.name
+            );
+            const typeText = nextTyping.secondaryType
+              ? `${nextTyping.type}/${nextTyping.secondaryType}`
+              : nextTyping.type;
+            const partyNow = gameStore.getState().party;
+            const healthyCount = partyNow.filter((p) => p.hp > 0).length;
+            if (healthyCount >= 2) {
+              const leadNow = gameStore.ensureLeadPokemon();
+              const shiftPick = await modal.choose(
+                `${trainer.name} is about to send out ${nextSpec.name} (${typeText}). Switch Pokémon?`,
+                [
+                  { label: 'SWITCH POKÉMON', sub: 'FREE COUNTER SWAP', tone: 'scan', value: 'switch' },
+                  {
+                    label: `KEEP ${leadNow.name.toUpperCase()}`,
+                    sub: 'STAY IN BATTLE',
+                    tone: 'ball',
+                    value: 'stay',
+                  },
+                ],
+                'grid'
+              );
+              if (shiftPick === 'switch') {
+                const pkOpts = buildPartySwitchOptions(
+                  partyNow,
+                  nextTyping.type,
+                  nextTyping.secondaryType,
+                  playerStatusByUid,
+                  true
+                );
+                const sw = await modal.choose(`Send out counter vs ${nextSpec.name}:`, pkOpts, 'list');
+                const idx = Number(sw);
+                if (sw !== '__back' && idx !== 0 && !Number.isNaN(idx) && (partyNow[idx]?.hp ?? 0) > 0) {
+                  gameStore.setLeadPartyMember(idx);
+                  atkBoost = 1.0;
+                  playerStages = createDefaultStages();
+                  playerSleepTurns = 0;
+                  modal.setPlayerLead(gameStore.ensureLeadPokemon());
+                  refreshTrainerHud();
+                  await modal.say(`Go, ${gameStore.ensureLeadPokemon().name}!`, true);
+                }
+              }
+            }
+          }
+        }
+
+        // Trainer Defeated! Show opponent Trainer back on the foe pad for their closing quote
+        battleOutcome = 'victory';
+        modal.canRun = true;
+        showOpponentTrainer(0, trainer.team.length);
+        sfx.catchSuccess();
+        if (!trainer.skipDefeatedMark) {
+          gameStore.markTrainerDefeated(trainer.id);
+        }
+        if (trainer.rewardMoney > 0) {
+          gameStore.addMoney(trainer.rewardMoney);
+        }
+        const xpRes = gameStore.awardXpToLead(trainer.rewardXp);
+        battleXpRes = xpRes;
+        if (trainer.rewardBond && trainer.rewardBond > 0) {
+          gameStore.boostLeadFriendship(trainer.rewardBond);
+        }
+        if (trainer.bonusHeartScale) {
+          gameStore.addBagItem('heart_scale', 1);
+        }
+        modal.showBalls();
+        await modal.say(
+          `You defeated ${trainer.name}! "${trainer.defeatLine}"`,
+          true
+        );
+        const rewardParts: string[] = [];
+        if (trainer.rewardMoney > 0) rewardParts.push(`+₽${trainer.rewardMoney}`);
+        rewardParts.push(`+${trainer.rewardXp} XP to ${xpRes.name}`);
+        if (trainer.rewardBond) rewardParts.push(`+${trainer.rewardBond} Bond`);
+        if (trainer.vaultRewardTag) rewardParts.push(trainer.vaultRewardTag);
+        if (trainer.bonusHeartScale) rewardParts.push('1x Heart Scale');
+        await modal.say(
+          `Victory reward: ${rewardParts.join(', ')}`,
+          true
+        );
+        if (xpRes.leveledUp) {
+          sfx.catchSuccess();
+          await modal.say(`LEVEL UP! ${xpRes.name} grew to Level ${xpRes.newLevel}!`, true);
+        }
+        } finally {
+          window.dispatchEvent(
+            new CustomEvent('town:trainer-battle-ended', {
+              detail: {
+                trainerId: trainer.id,
+                outcome: battleOutcome,
+                rewardMoney: trainer.rewardMoney,
+                rewardXp: trainer.rewardXp,
+                rewardBond: trainer.rewardBond || 0,
+                bonusHeartScale: Boolean(trainer.bonusHeartScale),
+                xpRes: battleXpRes,
+              },
+            })
+          );
+        }
+      }
+    );
+  }
+
+  interface ColosseumBattleRequest {
+    mode: ArenaMode;
+    bossId?: string;
+    terrain: ArenaTerrainId;
+    relicId: ArenaRelicId | null;
+    honorDuel: boolean;
+  }
+
+  let isColosseumStarting = false;
+
+  async function startColosseumBattle(modal: CritterBattleModal, req: ColosseumBattleRequest) {
+    if (modal.isOpen || isColosseumStarting) return;
+    const gsInit = gameStore.getState();
+    if (gsInit.party.length === 0 || gsInit.party.every((p) => p.hp <= 0)) return;
+
+    isColosseumStarting = true;
+    try {
+      await triggerBattleWipe();
+    } catch {
+      isColosseumStarting = false;
+      return;
+    }
+    if (modal.isOpen) {
+      isColosseumStarting = false;
+      return;
+    }
+
+    modal.canRun = true;
+    isColosseumStarting = false;
+
+    const modeTitle =
+      req.mode === 'boss'
+        ? 'Colosseum Boss Raid'
+        : req.mode === 'tower'
+          ? 'Battle Tower Streak'
+          : 'Colosseum League';
+
+    const colArenaTheme: BattleArenaTheme =
+      req.terrain === 'sun'
+        ? 'volcanic'
+        : req.terrain === 'rain'
+          ? 'water'
+          : req.terrain === 'psychic'
+            ? 'cosmic'
+            : 'colosseum';
+    const colWeather: BattleWeatherId =
+      req.terrain === 'sun'
+        ? 'sun'
+        : req.terrain === 'rain'
+          ? 'rain'
+          : req.terrain === 'psychic'
+            ? 'starlight'
+            : 'clear';
+
+    return modal.play(
+      {
+        mode: 'battle',
+        title: modeTitle,
+        leave: { label: 'WITHDRAW', line: 'Withdrew from the Colosseum bout.' },
+        arenaTheme: colArenaTheme,
+        weather: colWeather,
+      },
+      async () => {
+        const endDetail: {
+          outcome: 'victory' | 'defeat' | 'withdraw';
+          summary?: string;
+          speaker?: string;
+          leagueCleared?: boolean;
+        } = { outcome: 'withdraw' };
+
+        try {
+          modal.setBattleKind('colosseum');
+          // Promote first healthy lead if needed without full-healing
+          const startParty = gameStore.getState().party;
+          if (startParty[0] && startParty[0].hp <= 0) {
+            const firstHealthy = startParty.findIndex((p) => p.hp > 0);
+            if (firstHealthy > 0) gameStore.setLeadPartyMember(firstHealthy);
+          }
+
+          const terrainSpec = ARENA_TERRAINS[req.terrain] || ARENA_TERRAINS.standard;
+          const terrainSky: BattleSkyTheme =
+            req.terrain === 'sun'
+              ? 'sunset'
+              : req.terrain === 'rain' || req.terrain === 'psychic'
+                ? 'night'
+                : 'day';
+          modal.scenery.setSky(terrainSky);
+          modal.updateSkyUi(terrainSky, 'battle');
+          const relicSpec = getArenaRelic(req.relicId);
+          const ppByUid = new Map<string, Record<string, number>>();
+          const playerStatusByUid = new Map<string, BattleStatusId | null>();
+          let turnNum = 1;
+
+          let towerStreak = 0;
+          const rounds: ArenaFoe[] =
+            req.mode === 'league'
+              ? ARENA_LEAGUE_ROSTER
+              : req.mode === 'boss'
+                ? [ARENA_BOSS_POOL.find((b) => b.id === req.bossId) || ARENA_BOSS_POOL[0]]
+                : [spawnArenaTowerFoe(0)];
+
+          for (let rIdx = 0; rIdx < rounds.length; rIdx++) {
+            const foe = rounds[rIdx];
+            const foeMaxHp = foe.maxHp;
+            let foeHp = foeMaxHp;
+            let foeEnraged = false;
+            let overdrivePct = 0;
+            let focusBoost = 0;
+            let playerGuarding = false;
+            let sashUsedThisBout = false;
+            let foeStatus: BattleStatusId | null = null;
+            let foeSleepTurns = 0;
+            let foeStages = createDefaultStages();
+            let playerStages = createDefaultStages();
+            let playerSleepTurns = 0;
+
+            const foeCritter: Critter = {
+              id: foe.speciesId,
+              name: foe.name,
+              type: foe.type,
+              rarity: 'legendary',
+              colors: [foe.color, '#1e293b'],
+              blurb: foe.weakHint || `${foe.name} awaits inside the Colosseum pit!`,
+            };
+
+            const colTyping = resolveSpeciesTyping(foe.speciesId, foe.type, foe.secondaryType, foe.name);
+            const foeTypesList = colTyping.secondaryType
+              ? [colTyping.type, colTyping.secondaryType]
+              : [colTyping.type];
+
+            const getLeadStatus = () => {
+              const ld = gameStore.getState().party[0];
+              return ld ? playerStatusByUid.get(ld.uid) || null : null;
+            };
+
+            const setLeadStatus = (st: BattleStatusId | null) => {
+              const ld = gameStore.getState().party[0];
+              if (!ld) return;
+              playerStatusByUid.set(ld.uid, st);
+              if (st !== 'SLP') playerSleepTurns = 0;
+              modal.setMyStatus(st);
+            };
+
+            const syncArenaScene = () => {
+              const leadNow = gameStore.getState().party[0];
+              window.dispatchEvent(
+                new CustomEvent('arena:sync-visual', {
+                  detail: {
+                    inBattle: true,
+                    activeMode: req.mode,
+                    overdrivePct,
+                    foeEnraged,
+                    playerSpeciesId: leadNow?.speciesId || '',
+                    foeSpeciesId: foe.speciesId,
+                  },
+                })
+              );
+            };
+
+            const refreshHud = () => {
+              const hpPct = Math.round((foeHp / Math.max(1, foeMaxHp)) * 100);
+              modal.setGauge(hpPct, hpPct > 50 ? 'high' : hpPct > 20 ? 'mid' : 'low');
+              modal.rarityEl.textContent = `${foeHp}/${foeMaxHp}`;
+              const badges: string[] = [];
+              if (req.mode === 'league') badges.push(`ROUND ${rIdx + 1}/3`);
+              else if (req.mode === 'tower') badges.push(`STREAK #${towerStreak + 1}`);
+              else badges.push('BOSS RAID');
+              badges.push(terrainSpec.name.toUpperCase());
+              if (relicSpec) badges.push(`★ ${relicSpec.name.toUpperCase()}`);
+              if (req.honorDuel) badges.push('HONOR +35%');
+              modal.owned.textContent = badges.join(' · ');
+              modal.owned.hidden = false;
+
+              modal.setFoeStatus(foeStatus);
+              modal.setFoeStages(
+                foeStages,
+                foeEnraged ? [{ label: 'ENRAGE +18%', tone: 'aura' }] : []
+              );
+              modal.setMyStatus(getLeadStatus());
+              const myTags: Array<{ label: string; tone: 'tactic' | 'aura' }> = [];
+              if (playerGuarding) myTags.push({ label: 'GUARD -55%', tone: 'tactic' });
+              if (focusBoost > 0) myTags.push({ label: `FOCUS +${Math.round(focusBoost * 100)}%`, tone: 'tactic' });
+              myTags.push({ label: `OVR ${overdrivePct}%`, tone: 'aura' });
+              modal.setMyStages(playerStages, myTags);
+              modal.showBalls();
+              syncArenaScene();
+            };
+
+            modal.setZoneLabel(
+              req.mode === 'boss'
+                ? `RAID · ${terrainSpec.name.toUpperCase()}`
+                : req.mode === 'tower'
+                  ? `TOWER #${towerStreak + 1} · ${terrainSpec.name.toUpperCase()}`
+                  : `LEAGUE ${rIdx + 1}/3 · ${terrainSpec.name.toUpperCase()}`
+            );
+            modal.setFoeTeamDots(rounds.length, rIdx, rIdx);
+
+            modal.activeEnemyTrainer = null;
+            modal.activeCritter = foeCritter;
+            modal.activeShiny = false;
+            renderCritterOnCanvas(modal.critter, foeCritter, 96, 0, { inBattle: true, shiny: false });
+            modal.foe.dataset.critter = foeCritter.id;
+            modal.foe.removeAttribute('data-shiny');
+            modal.foe.removeAttribute('data-state');
+
+            modal.name.textContent = foe.name.toUpperCase();
+            modal.lv.textContent = `Lv.${foe.level}`;
+            modal.dexDot.dataset.caught = 'false';
+            modal.setFoeTyping(colTyping.type, colTyping.secondaryType);
+            modal.barLabel.textContent = 'HP';
+
+            if (rIdx === 0) modal.setPlayerLead(null);
+            refreshHud();
+            sfx.encounter();
+            const typeLabel = colTyping.secondaryType
+              ? `${colTyping.type}/${colTyping.secondaryType}`
+              : colTyping.type;
+            await modal.say(
+              `${foe.name} (Lv.${foe.level} · ${typeLabel}) strides into the ${terrainSpec.name} Colosseum!`,
+              true
+            );
+
+            if (rIdx === 0) {
+              const openingLead = gameStore.getState().party[0];
+              modal.setPlayerLead(openingLead);
+              refreshHud();
+              await modal.say(`Go, ${openingLead.nickname || openingLead.name}!`, false);
+            }
+
+            const handleColosseumPlayerFaint = async (): Promise<boolean> => {
+              const lead = gameStore.getState().party[0];
+              sfx.play('lose');
+              await modal.say(`${lead?.nickname || lead?.name || 'Partner'} fainted!`, true);
+              const partyNow = gameStore.getState().party;
+              const aliveCount = partyNow.filter((p) => p.hp > 0).length;
+              if (aliveCount === 0) {
+                gameStore.healPartyMember(0, 1);
+                endDetail.outcome = 'defeat';
+                endDetail.speaker = 'Legatus Arbiter';
+                endDetail.summary =
+                  'Your Party was defeated! Your Lead was stabilized at 1 HP — heal with Lanista Lucario or Poké Center (/reception).';
+                await modal.say('All Party partners fell! Returning to the Colosseum entrance (Lead at 1 HP)...', true);
+                return true;
+              }
+              const swOpts = buildPartySwitchOptions(
+                partyNow,
+                colTyping.type,
+                colTyping.secondaryType,
+                playerStatusByUid,
+                false
+              );
+              let nextAlive = partyNow.findIndex((p) => p.hp > 0);
+              if (aliveCount > 1) {
+                const sw = await modal.choose('Choose next Pokémon to send out:', swOpts, 'list');
+                const parsed = Number(sw);
+                if (!Number.isNaN(parsed) && (partyNow[parsed]?.hp ?? 0) > 0) nextAlive = parsed;
+              }
+              gameStore.setLeadPartyMember(nextAlive);
+              sashUsedThisBout = false;
+              focusBoost = 0;
+              playerGuarding = false;
+              playerStages = createDefaultStages();
+              playerSleepTurns = 0;
+              const nextLead = gameStore.getState().party[0];
+              modal.setPlayerLead(nextLead);
+              refreshHud();
+              await modal.say(`Go, ${nextLead.nickname || nextLead.name}!`, true);
+              return false;
+            };
+
+            const foeTurn = async (prePicked?: ArenaFoe['moves'][number]): Promise<boolean> => {
+              if (foeHp <= 0) return false;
+              const lead = gameStore.getState().party[0];
+              if (!lead) return true;
+
+              if (
+                (req.mode === 'boss' || foe.id === 'league-mewtwo') &&
+                !foeEnraged &&
+                foeHp <= Math.round(foeMaxHp * 0.45)
+              ) {
+                foeEnraged = true;
+                refreshHud();
+                sfx.encounter();
+                await modal.say(`${foe.name}'s Colosseum Aura surged (+18% ATK)!`, true);
+              }
+
+              const canMove = await resolvePreTurnStatusCheck({
+                modal,
+                side: 'foe',
+                monName: foe.name,
+                status: foeStatus,
+                sleepTurns: foeSleepTurns,
+                setStatus: (st) => {
+                  foeStatus = st;
+                  modal.setFoeStatus(st);
+                },
+                setSleepTurns: (n) => {
+                  foeSleepTurns = n;
+                },
+              });
+              if (!canMove) {
+                playerGuarding = false;
+                refreshHud();
+                return false;
+              }
+
+              const chosen = prePicked || pickSmartFoeMove(foe.moves, lead.type, lead.secondaryType);
+              const chosenId = chosen.vfxMoveId || chosen.name.toLowerCase().replace(/\s+/g, '_');
+              const dbMatch = MOVES_DB[chosenId];
+
+              const wasGuarding = playerGuarding;
+              playerGuarding = false;
+
+              const foeAtk = computeFoeAttackDamage({
+                movePower: chosen.power,
+                moveType: chosen.type,
+                foeLevel: foe.level,
+                foeType: colTyping.type,
+                foeSecondaryType: colTyping.secondaryType,
+                defenderType: lead.type,
+                defenderSecondaryType: lead.secondaryType,
+                foeEnraged,
+                terrain: req.terrain,
+                playerGuarding: wasGuarding,
+              });
+
+              const stageScale =
+                getStatStageMultiplier(foeStages.atk) / getStatStageMultiplier(playerStages.def);
+              const burnScale =
+                foeStatus === 'BRN' && dbMatch?.category === 'physical' ? 0.75 : 1;
+
+              let finalDmg = foeAtk.isImmune
+                ? 0
+                : Math.max(6, Math.round(foeAtk.dmg * stageScale * burnScale));
+              let triggeredSash = false;
+              if (
+                !foeAtk.isImmune &&
+                req.relicId === 'focus_sash' &&
+                !sashUsedThisBout &&
+                lead.hp >= Math.ceil(lead.maxHp * 0.5) &&
+                lead.hp - finalDmg <= 0
+              ) {
+                sashUsedThisBout = true;
+                triggeredSash = true;
+                finalDmg = Math.max(0, lead.hp - 1);
+              }
+
+              await modal.say(`${foe.name} used ${chosen.name}!`, false);
+              let remHp = lead.hp;
+              await modal.playAttackVfx({
+                moveId: chosenId,
+                moveType: chosen.type,
+                attackerSide: 'foe',
+                attackerSpeciesId: foe.speciesId,
+                effectiveness: resolveEffectivenessVfx(foeAtk.mult),
+                onImpact: () => {
+                  if (!foeAtk.isImmune && finalDmg > 0) {
+                    remHp = gameStore.damagePartyMember(0, finalDmg);
+                    refreshHud();
+                  }
+                  popupForHit(modal, 'player', finalDmg, foeAtk.mult, foeAtk.isImmune, false);
+                },
+              });
+
+              let line = foeAtk.isImmune
+                ? `It doesn't affect ${lead.nickname || lead.name}! (0× IMMUNE!)`
+                : `${lead.nickname || lead.name} took -${finalDmg} HP!`;
+              if (!foeAtk.isImmune) {
+                if (wasGuarding) line += ' Guarded (-55%)!';
+                line += formatEffectivenessSentence(foeAtk.mult);
+              }
+              await modal.say(line, true);
+
+              if (!foeAtk.isImmune && remHp > 0) {
+                const synthMove: PokemonMove = dbMatch || {
+                  id: chosenId,
+                  name: chosen.name,
+                  type: chosen.type as PokemonMove['type'],
+                  power: chosen.power,
+                  accuracy: 100,
+                  category: 'special',
+                  desc: '',
+                };
+                await applyMoveSecondaryEffects({
+                  modal,
+                  mv: synthMove,
+                  attackerSide: 'foe',
+                  defenderSide: 'player',
+                  attackerName: foe.name,
+                  defenderName: lead.nickname || lead.name,
+                  defenderHp: remHp,
+                  defenderTyping: resolveSpeciesTyping(lead.speciesId, lead.type, lead.secondaryType, lead.name),
+                  attackerStages: foeStages,
+                  defenderStages: playerStages,
+                  defenderStatus: getLeadStatus(),
+                  setAttackerStages: (s) => {
+                    foeStages = s;
+                    refreshHud();
+                  },
+                  setDefenderStages: (s) => {
+                    playerStages = s;
+                    refreshHud();
+                  },
+                  setDefenderStatus: setLeadStatus,
+                });
+              }
+
+              if (triggeredSash) {
+                modal.scenery.triggerFx('berry');
+                modal.spawnPopup('player', 'FOCUS SASH 1 HP', 'heal');
+                await modal.say(`${lead.nickname || lead.name} endured with its Arena Focus Sash (1 HP)!`, true);
+              }
+
+              if (remHp <= 0) {
+                return await handleColosseumPlayerFaint();
+              }
+              overdrivePct = Math.min(100, overdrivePct + 8);
+              refreshHud();
+              return false;
+            };
+
+            const runColosseumPlayerMove = async (
+              picked: string
+            ): Promise<'continue' | 'foe_defeated' | 'player_lost' | 'flinched'> => {
+              const lead = gameStore.getState().party[0];
+              if (!lead) return 'player_lost';
+              const ppMap = ensureMonPp(ppByUid, lead);
+              const isOverdrive = picked === '__overdrive';
+              const isStruggle = picked === '__struggle';
+
+              const canMove = await resolvePreTurnStatusCheck({
+                modal,
+                side: 'player',
+                monName: lead.nickname || lead.name,
+                status: getLeadStatus(),
+                sleepTurns: playerSleepTurns,
+                setStatus: setLeadStatus,
+                setSleepTurns: (n) => {
+                  playerSleepTurns = n;
+                },
+              });
+              if (!canMove) return 'continue';
+
+              let moveIdToUse = picked;
+              if (isOverdrive) {
+                let bestScore = -1;
+                moveIdToUse = lead.moves[0] || 'hyper_beam';
+                for (const mId of lead.moves) {
+                  const candidate = MOVES_DB[mId];
+                  if (!candidate) continue;
+                  const mult = getTypeMultiplier(candidate.type, colTyping.type, colTyping.secondaryType);
+                  const stab = hasDualStab(candidate.type, lead.type, lead.secondaryType) ? 1.25 : 1;
+                  const sc = (candidate.power > 0 ? candidate.power : 35) * mult * stab;
+                  if (sc > bestScore) {
+                    bestScore = sc;
+                    moveIdToUse = mId;
+                  }
+                }
+              }
+
+              const mv: PokemonMove = isStruggle
+                ? {
+                    id: 'struggle',
+                    name: 'Struggle',
+                    type: 'Normal',
+                    power: 35,
+                    accuracy: 100,
+                    category: 'physical',
+                    desc: 'Desperate recoil attack when PP is depleted.',
+                  }
+                : MOVES_DB[moveIdToUse] || MOVES_DB.tackle;
+
+              if (!isOverdrive && !isStruggle) consumeMonPp(ppMap, mv);
+
+              if (!isOverdrive && mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
+                sfx.blip();
+                modal.spawnPopup('foe', 'MISSED', 'resist');
+                await modal.say(`${lead.nickname || lead.name} used ${mv.name}, but the attack missed!`, true);
+                return 'continue';
+              }
+
+              if (!isOverdrive && mv.effect === 'heal' && mv.power <= 0) {
+                const healAmt = Math.max(20, Math.round(lead.maxHp * 0.38));
+                await modal.say(`${lead.nickname || lead.name} used ${mv.name}!`, false);
                 await modal.playAttackVfx({
                   moveId: mv.id,
                   moveType: mv.type,
@@ -1855,127 +4480,503 @@ const critters = profile.critters;
                   attackerSpeciesId: lead.speciesId,
                   onImpact: () => {
                     gameStore.healPartyMember(0, healAmt);
-                    atkBoost = Math.min(1.6, atkBoost + 0.25);
+                    focusBoost = Math.min(0.5, Number((focusBoost + 0.25).toFixed(2)));
+                    playerStages = { ...playerStages, atk: clampStatStage(playerStages.atk + 1) };
+                    overdrivePct = Math.min(100, overdrivePct + 18);
                     modal.scenery.triggerFx('berry');
-                    refreshTrainerHud();
+                    modal.spawnPopup('player', `+${healAmt} HP`, 'heal');
+                    refreshHud();
                   },
                 });
-                await modal.say(`${lead.name} restored +${healAmt} HP & ATK ↑!`, true);
-              } else {
-                const res = calcMoveDamage(lead.level, mv.power, mv.type, lead.type, foeSpec.type, atkBoost, lead.evBonus);
-                const drainAmt = mv.effect === 'heal' ? Math.max(8, Math.round(res.dmg * 0.5)) : 0;
-                await modal.say(`${lead.name} used ${mv.name}!`, false);
-                await modal.playAttackVfx({
-                  moveId: mv.id,
-                  moveType: mv.type,
+                await modal.say(
+                  `${lead.nickname || lead.name} restored +${healAmt} HP, ATK ↑ & Focus +25% (Overdrive ${overdrivePct}%)!`,
+                  true
+                );
+                return 'continue';
+              }
+
+              const effectivePower = isOverdrive && mv.power <= 0 ? 52 : mv.power;
+              const atkRes = computePlayerAttackDamage({
+                movePower: effectivePower,
+                moveType: mv.type,
+                attackerLevel: lead.level,
+                attackerType: lead.type,
+                attackerSecondaryType: lead.secondaryType,
+                defenderType: colTyping.type,
+                defenderSecondaryType: colTyping.secondaryType,
+                evAtk: lead.evBonus?.atk || 0,
+                evCrit: lead.evBonus?.crit || 0,
+                terrain: req.terrain,
+                relicId: req.relicId,
+                focusBoost,
+                isOverdrive,
+              });
+
+              const stageScale = isOverdrive
+                ? 1
+                : getStatStageMultiplier(playerStages.atk) / getStatStageMultiplier(foeStages.def);
+              const burnScale =
+                !isOverdrive && getLeadStatus() === 'BRN' && mv.category === 'physical' ? 0.75 : 1;
+              const finalDmg = atkRes.isImmune
+                ? 0
+                : Math.max(8, Math.round(atkRes.dmg * stageScale * burnScale));
+
+              const drainHeal =
+                !atkRes.isImmune && mv.effect === 'heal' && mv.power > 0
+                  ? Math.max(8, Math.round(finalDmg * 0.45))
+                  : 0;
+
+              await modal.say(
+                isOverdrive
+                  ? `${lead.nickname || lead.name} unleashed Z-OVERDRIVE ${mv.name}!`
+                  : `${lead.nickname || lead.name} used ${mv.name}!`,
+                false
+              );
+
+              focusBoost = 0;
+              if (isOverdrive) overdrivePct = 0;
+              else overdrivePct = Math.min(100, overdrivePct + atkRes.overdriveGain);
+
+              await modal.playAttackVfx({
+                moveId: mv.id === 'struggle' ? 'tackle' : mv.id,
+                moveType: mv.type,
+                attackerSide: 'player',
+                attackerSpeciesId: lead.speciesId,
+                effectiveness: resolveEffectivenessVfx(atkRes.mult),
+                isCrit: atkRes.isCrit,
+                onImpact: () => {
+                  if (!atkRes.isImmune) {
+                    foeHp = Math.max(0, foeHp - finalDmg);
+                    if (drainHeal > 0) gameStore.healPartyMember(0, drainHeal);
+                    if (atkRes.shellBellHeal > 0) gameStore.healPartyMember(0, atkRes.shellBellHeal);
+                  }
+                  refreshHud();
+                  popupForHit(modal, 'foe', finalDmg, atkRes.mult, atkRes.isImmune, atkRes.isCrit);
+                },
+              });
+
+              let msg = atkRes.isImmune
+                ? `It doesn't affect ${foe.name}! (0× IMMUNE!)`
+                : `${foe.name} took -${finalDmg} HP!`;
+              if (!atkRes.isImmune) {
+                if (atkRes.isCrit) msg += ' A critical hit!';
+                msg += formatEffectivenessSentence(atkRes.mult);
+                if (drainHeal > 0) msg += ` Drained +${drainHeal} HP!`;
+                if (atkRes.shellBellHeal > 0) msg += ` Shell Bell +${atkRes.shellBellHeal} HP!`;
+              }
+              await modal.say(msg, true);
+
+              if (!atkRes.isImmune && foeHp > 0) {
+                await applyMoveSecondaryEffects({
+                  modal,
+                  mv,
                   attackerSide: 'player',
-                  attackerSpeciesId: lead.speciesId,
-                  effectiveness: res.mult > 1.2 ? 'super' : res.mult < 0.85 ? 'weak' : 'normal',
-                  isCrit: res.crit,
-                  onImpact: () => {
-                    foeHp = Math.max(0, foeHp - res.dmg);
-                    if (drainAmt > 0) gameStore.healPartyMember(0, drainAmt);
-                    refreshTrainerHud();
+                  defenderSide: 'foe',
+                  attackerName: lead.nickname || lead.name,
+                  defenderName: foe.name,
+                  defenderHp: foeHp,
+                  defenderTyping: colTyping,
+                  attackerStages: playerStages,
+                  defenderStages: foeStages,
+                  defenderStatus: foeStatus,
+                  setAttackerStages: (s) => {
+                    playerStages = s;
+                    refreshHud();
+                  },
+                  setDefenderStages: (s) => {
+                    foeStages = s;
+                    refreshHud();
+                  },
+                  setDefenderStatus: (st) => {
+                    foeStatus = st;
+                    if (st !== 'SLP') foeSleepTurns = 0;
+                    refreshHud();
                   },
                 });
-                let msg = `${foeSpec.name} took -${res.dmg} HP!`;
-                if (drainAmt > 0) msg += ` Drained +${drainAmt} HP!`;
-                if (res.crit) msg += ' A critical hit!';
-                if (res.mult > 1.2) msg += " It's super effective!";
-                else if (res.mult < 0.85) msg += " It's not very effective...";
-                await modal.say(msg, true);
               }
 
-              if (foeHp <= 0) {
-                modal.foe.dataset.state = 'fled';
-                sfx.play('win');
-                await modal.say(`${trainer.name}'s ${foeSpec.name} was defeated!`, true);
-                break;
-              }
-
-              if (await foeTurn()) return;
-              continue;
-            }
-
-            if (choice === 'bag') {
-              const bagNow = gameStore.getState().bag;
-              const healOpts: MenuOption[] = [];
-              const specs: Array<{ key: BagItemKey; label: string; amt: number }> = [
-                { key: 'potion', label: '🧪 POTION', amt: 30 },
-                { key: 'super_potion', label: '⚗️ SUPER POTION', amt: 70 },
-                { key: 'hyper_potion', label: '🧬 HYPER POTION', amt: 150 },
-                { key: 'oran_berry', label: '🫐 ORAN BERRY', amt: 25 },
-                { key: 'sitrus_berry', label: '🍋 SITRUS BERRY', amt: 60 },
-              ];
-              for (const h of specs) {
-                if ((bagNow[h.key] || 0) > 0) {
-                  healOpts.push({
-                    label: `${h.label} ×${bagNow[h.key]}`,
-                    sub: `+${h.amt} HP`,
-                    tone: 'berry',
-                    value: `${h.key}:${h.amt}`,
-                  });
+              if (isStruggle) {
+                const recoil = Math.max(4, Math.round(lead.maxHp * 0.15));
+                const remAfter = gameStore.damagePartyMember(0, recoil);
+                refreshHud();
+                modal.spawnPopup('player', `-${recoil} RECOIL`, 'resist');
+                await modal.say(`${lead.nickname || lead.name} took recoil (-${recoil} HP)!`, true);
+                if (remAfter <= 0) {
+                  if (await handleColosseumPlayerFaint()) return 'player_lost';
                 }
               }
-              healOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
-              const pickHeal = await modal.choose('Healing items (Poké Balls disabled in Trainer Battles):', healOpts, 'list');
-              if (pickHeal === '__back') continue;
-              const [k, a] = pickHeal.split(':');
-              if (!gameStore.healPartyMember(0, Number(a))) {
-                await modal.say(`${lead.name}'s HP is already full!`, true);
+
+              if (foeHp <= 0) return 'foe_defeated';
+              if (!isOverdrive && mv.effect === 'calm' && Math.random() < 0.25) {
+                await modal.say(`${foe.name} was rattled by ${mv.name} and lost its turn!`, true);
+                return 'flinched';
+              }
+              return 'continue';
+            };
+
+            const runColosseumEndOfTurn = async (): Promise<'continue' | 'foe_defeated' | 'player_lost'> => {
+              const fDead = await applyEndOfTurnTick({
+                modal,
+                side: 'foe',
+                monName: foe.name,
+                maxHp: foeMaxHp,
+                currentHp: foeHp,
+                status: foeStatus,
+                weather: colWeather,
+                types: foeTypesList,
+                applyDamage: (d) => {
+                  foeHp = Math.max(0, foeHp - d);
+                  return foeHp;
+                },
+                refreshHud,
+              });
+              if (fDead) return 'foe_defeated';
+
+              const leadNow = gameStore.getState().party[0];
+              if (leadNow && leadNow.hp > 0) {
+                const pTyping = resolveSpeciesTyping(leadNow.speciesId, leadNow.type, leadNow.secondaryType, leadNow.name);
+                const pTypes = pTyping.secondaryType ? [pTyping.type, pTyping.secondaryType] : [pTyping.type];
+                const pDead = await applyEndOfTurnTick({
+                  modal,
+                  side: 'player',
+                  monName: leadNow.nickname || leadNow.name,
+                  maxHp: leadNow.maxHp,
+                  currentHp: leadNow.hp,
+                  status: getLeadStatus(),
+                  weather: colWeather,
+                  types: pTypes,
+                  applyDamage: (d) => gameStore.damagePartyMember(0, d),
+                  refreshHud,
+                });
+                if (pDead) {
+                  if (await handleColosseumPlayerFaint()) return 'player_lost';
+                } else if (req.relicId === 'leftovers' && leadNow.hp < leadNow.maxHp) {
+                  const leftHeal = Math.max(5, Math.round(leadNow.maxHp * 0.08));
+                  gameStore.healPartyMember(0, leftHeal);
+                  modal.scenery.triggerFx('berry');
+                  modal.spawnPopup('player', `+${leftHeal} LEFTOVERS`, 'heal');
+                  refreshHud();
+                  await modal.say(
+                    `${leadNow.nickname || leadNow.name} restored +${leftHeal} HP via Leftovers Crown!`,
+                    true
+                  );
+                }
+              }
+              turnNum++;
+              modal.setTurn(turnNum);
+              return 'continue';
+            };
+
+            let defeatedAll = false;
+            while (foeHp > 0) {
+              const lead = gameStore.getState().party[0];
+              if (!lead || lead.hp <= 0) break;
+              const rpg = gameStore.getState();
+
+              const choice = await modal.choose(
+                `${lead.nickname || lead.name}'s turn! (Overdrive ${overdrivePct}%${focusBoost > 0 ? ` · Focus +${Math.round(focusBoost * 100)}%` : ''})`,
+                [
+                  { label: 'FIGHT', sub: overdrivePct >= 100 ? 'Z-OVERDRIVE READY!' : '4 MOVES', tone: 'ball', value: 'fight' },
+                  { label: 'GUARD', sub: '-55% DMG · +FOCUS', tone: 'guard', value: 'guard' },
+                  { label: 'BAG', sub: req.honorDuel ? 'HONOR LOCKED' : 'MEDICINE', tone: req.honorDuel ? 'locked' : 'berry', value: 'bag' },
+                  { label: 'POKÉMON', sub: `PARTY ${rpg.party.length}/6`, tone: 'scan', value: 'pokemon' },
+                ],
+                'grid'
+              );
+
+              if (choice === 'guard') {
+                playerGuarding = true;
+                focusBoost = Math.min(0.5, Number((focusBoost + 0.3).toFixed(2)));
+                overdrivePct = Math.min(100, overdrivePct + 28);
+                sfx.blip();
+                modal.spawnPopup('player', 'GUARD UP', 'heal');
+                refreshHud();
+                await modal.say(
+                  `${lead.nickname || lead.name} braced in Colosseum Guard (-55% DMG, Focus +${Math.round(focusBoost * 100)}%, Overdrive ${overdrivePct}%)!`,
+                  true
+                );
+                if (await foeTurn()) return;
+                const eot = await runColosseumEndOfTurn();
+                if (eot === 'player_lost') return;
+                if (eot === 'foe_defeated') break;
                 continue;
               }
-              gameStore.useBagItem(k as BagItemKey);
-              modal.scenery.triggerFx('berry');
-              sfx.play('store');
-              refreshTrainerHud();
-              await modal.say(`${lead.name} recovered +${a} HP!`, true);
-              if (await foeTurn()) return;
-              continue;
+
+              if (choice === 'fight') {
+                const ppMap = ensureMonPp(ppByUid, lead);
+                const picked = await modal.chooseMove({
+                  lead,
+                  foeType: colTyping.type,
+                  foeSecondaryType: colTyping.secondaryType,
+                  ppMap,
+                  weather: colWeather,
+                  terrain: req.terrain,
+                  overdriveReady: overdrivePct >= 100,
+                });
+                if (picked === '__back') continue;
+
+                const foeChosen = pickSmartFoeMove(foe.moves, lead.type, lead.secondaryType);
+                const foeChosenId = foeChosen.vfxMoveId || foeChosen.name.toLowerCase().replace(/\s+/g, '_');
+                const pSpd = computeEffectiveSpeed({
+                  level: lead.level,
+                  speciesId: lead.speciesId,
+                  type: lead.type,
+                  secondaryType: lead.secondaryType,
+                  status: getLeadStatus(),
+                  spdStage: playerStages.spd,
+                });
+                const fSpd = computeEffectiveSpeed({
+                  level: foe.level,
+                  speciesId: foe.speciesId,
+                  type: colTyping.type,
+                  secondaryType: colTyping.secondaryType,
+                  status: foeStatus,
+                  spdStage: foeStages.spd,
+                });
+                const pPrio = picked === '__overdrive' ? 1 : picked === '__struggle' ? 0 : getMovePriority(picked);
+                const fPrio = getMovePriority(foeChosenId);
+                const first = resolveTurnOrder(
+                  { speed: pSpd, priority: pPrio },
+                  { speed: fSpd, priority: fPrio }
+                );
+
+                if (first === 'player') {
+                  const pRes = await runColosseumPlayerMove(picked);
+                  if (pRes === 'player_lost') return;
+                  if (pRes === 'foe_defeated') break;
+                  if (pRes !== 'flinched') {
+                    if (await foeTurn(foeChosen)) return;
+                  }
+                } else {
+                  if (await foeTurn(foeChosen)) return;
+                  const pRes = await runColosseumPlayerMove(picked);
+                  if (pRes === 'player_lost') return;
+                  if (pRes === 'foe_defeated') break;
+                }
+
+                const eot = await runColosseumEndOfTurn();
+                if (eot === 'player_lost') return;
+                if (eot === 'foe_defeated') break;
+                continue;
+              }
+
+              if (choice === 'bag') {
+                if (req.honorDuel) {
+                  sfx.play('bump');
+                  await modal.say('Honor Duel active (+35% BP / +25% ₽) — Bag items are sealed for pure tactics!', true);
+                  continue;
+                }
+                const bagNow = gameStore.getState().bag;
+                const healOpts = buildBagHealOptions(
+                  bagNow as unknown as Record<string, number>,
+                  rpg.party,
+                  true
+                );
+                healOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
+                const pickBag = await modal.choose('Colosseum Medicine Bag:', healOpts, 'list');
+                if (pickBag === '__back') continue;
+
+                const [actType, k, a] = pickBag.split(':');
+                if (actType === 'revive') {
+                  const fIdx = gameStore.getState().party.findIndex((p) => p.hp <= 0);
+                  if (fIdx === -1) {
+                    await modal.say('No fainted Pokémon to Revive!', true);
+                    continue;
+                  }
+                  const target = gameStore.getState().party[fIdx];
+                  const revAmt = Math.max(10, Math.round(target.maxHp * 0.5));
+                  if (!gameStore.useBagItem('revive')) continue;
+                  gameStore.healPartyMember(fIdx, revAmt);
+                  playerStatusByUid.set(target.uid, null);
+                  modal.scenery.triggerFx('berry');
+                  sfx.play('store');
+                  refreshHud();
+                  await modal.say(`Used Revive! ${target.nickname || target.name} recovered +${revAmt} HP!`, true);
+                } else {
+                  const healAmt = Number(a) >= 9999 ? lead.maxHp : Number(a);
+                  const curStatus = getLeadStatus();
+                  const cured = k === 'full_restore' && curStatus !== null;
+                  if (!gameStore.healPartyMember(0, healAmt) && !cured) {
+                    await modal.say(`${lead.nickname || lead.name}'s HP is already full!`, true);
+                    continue;
+                  }
+                  gameStore.useBagItem(k as BagItemKey);
+                  if (k === 'full_restore') setLeadStatus(null);
+                  modal.scenery.triggerFx('berry');
+                  modal.spawnPopup('player', k === 'full_restore' ? 'FULL RESTORE' : `+${healAmt} HP`, 'heal');
+                  sfx.play('store');
+                  refreshHud();
+                  await modal.say(
+                    cured
+                      ? `${lead.nickname || lead.name}'s HP and status were restored!`
+                      : `${lead.nickname || lead.name} recovered HP!`,
+                    true
+                  );
+                }
+                if (await foeTurn()) return;
+                const eot = await runColosseumEndOfTurn();
+                if (eot === 'player_lost') return;
+                if (eot === 'foe_defeated') break;
+                continue;
+              }
+
+              if (choice === 'pokemon') {
+                const partyNow = gameStore.getState().party;
+                const pkOpts = buildPartySwitchOptions(
+                  partyNow,
+                  colTyping.type,
+                  colTyping.secondaryType,
+                  playerStatusByUid,
+                  true
+                );
+                const sw = await modal.choose('Switch active Lead Pokémon:', pkOpts, 'list');
+                if (sw === '__back') continue;
+                const idx = Number(sw);
+                if (idx === 0 || Number.isNaN(idx) || (partyNow[idx]?.hp ?? 0) <= 0) continue;
+                gameStore.setLeadPartyMember(idx);
+                sashUsedThisBout = false;
+                focusBoost = 0;
+                playerGuarding = false;
+                playerStages = createDefaultStages();
+                playerSleepTurns = 0;
+                const nextLead = gameStore.getState().party[0];
+                modal.setPlayerLead(nextLead);
+                refreshHud();
+                await modal.say(`Go, ${nextLead.nickname || nextLead.name}!`, true);
+                if (await foeTurn()) return;
+                const eot = await runColosseumEndOfTurn();
+                if (eot === 'player_lost') return;
+                if (eot === 'foe_defeated') break;
+              }
             }
 
-            if (choice === 'pokemon') {
-              const partyNow = gameStore.getState().party;
-              const pkOpts: MenuOption[] = partyNow.map((p, idx) => ({
-                label: `${p.icon} ${p.name.toUpperCase()} Lv.${p.level}`,
-                sub: idx === 0 ? `LEAD · HP ${p.hp}/${p.maxHp}` : `HP ${p.hp}/${p.maxHp}`,
-                tone: idx === 0 ? 'scan' : p.hp > 0 ? 'berry' : 'run',
-                value: String(idx),
-              }));
-              pkOpts.push({ label: '← BACK', sub: 'CANCEL', tone: 'run', value: '__back' });
-              const sw = await modal.choose('Switch active Pokémon:', pkOpts, 'list');
-              if (sw === '__back') continue;
-              const idx = Number(sw);
-              if (idx === 0 || Number.isNaN(idx) || (partyNow[idx]?.hp ?? 0) <= 0) continue;
-              gameStore.setLeadPartyMember(idx);
-              atkBoost = 1.0;
-              modal.setPlayerLead(gameStore.ensureLeadPokemon());
-              refreshTrainerHud();
-              await modal.say(`Go, ${gameStore.ensureLeadPokemon().name}!`, true);
-              if (await foeTurn()) return;
+            if (foeHp <= 0) {
+              modal.foe.dataset.state = 'fled';
+              sfx.play('win');
+              await modal.say(`${foe.name} was defeated!`, true);
+            }
+
+            // Round Cleared — handle League progression, Tower continuation, or Boss Raid rewards!
+            if (req.mode === 'league') {
+              if (rIdx < rounds.length - 1) {
+                sfx.confirm();
+                window.dispatchEvent(
+                  new CustomEvent('town:arena-fx', {
+                    detail: { text: `ROUND ${rIdx + 1} CLEARED!`, color: '#f59e0b', kind: 'clash' },
+                  })
+                );
+                await modal.say(`Round ${rIdx + 1} cleared! Prepare for the next Colosseum challenger!`, true);
+                continue;
+              }
+              defeatedAll = true;
+            } else if (req.mode === 'tower') {
+              towerStreak += 1;
+              gameStore.recordArenaStreak(towerStreak);
+              gameStore.recordArenaWin();
+              const isMilestone = towerStreak % 3 === 0;
+              const scaled = computePureDuelReward(isMilestone ? 25 : 15, 350, req.honorDuel);
+              gameStore.addBp(scaled.bp);
+              gameStore.addMoney(scaled.money);
+              if (isMilestone) gameStore.addBagItem('heart_scale', 1);
+              const xpRes = gameStore.awardXpToLead(80);
+              recordDailyBountyWin('tower', req.honorDuel);
+
+              sfx.catchSuccess();
+              window.dispatchEvent(
+                new CustomEvent('town:arena-fx', {
+                  detail: { text: `TOWER STREAK #${towerStreak}! +${scaled.bp} BP`, color: '#38bdf8', kind: 'victory' },
+                })
+              );
+              await modal.say(
+                `Tower Streak #${towerStreak} won! +${scaled.bp} BP, +₽${scaled.money}${isMilestone ? ', +1 Heart Scale' : ''}${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}!`,
+                true
+              );
+
+              const nextPick = await modal.choose(
+                `Streak #${towerStreak} cleared! Keep climbing Battle Tower?`,
+                [
+                  { label: `FIGHT STREAK #${towerStreak + 1}`, sub: 'HIGHER LEVEL & BP', tone: 'ball', value: 'next' },
+                  { label: 'CASH OUT & EXIT', sub: 'BANK REWARDS', tone: 'berry', value: 'exit' },
+                ],
+                'grid'
+              );
+              if (nextPick === 'next') {
+                rounds.push(spawnArenaTowerFoe(towerStreak));
+                continue;
+              }
+              endDetail.outcome = 'victory';
+              endDetail.speaker = 'Tower Arbiter';
+              endDetail.summary = `Completed Battle Tower Streak #${towerStreak}! Rewards banked.`;
+              return;
+            } else {
+              defeatedAll = true;
+            }
+
+            if (defeatedAll) {
+              if (req.mode === 'league') {
+                const gsBefore = gameStore.getState();
+                const isFirstClear = !gsBefore.badges.includes('tactical');
+                gameStore.unlockBadge('tactical');
+                gameStore.addStamp('battle');
+                gameStore.recordArenaWin({ leagueClear: true });
+                const scaled = computePureDuelReward(isFirstClear ? 25 : 18, isFirstClear ? 1500 : 800, req.honorDuel);
+                const xpReward = isFirstClear ? 200 : 160;
+                gameStore.addMoney(scaled.money);
+                gameStore.addBp(scaled.bp);
+                const xpRes = gameStore.awardXpToLead(xpReward);
+                gameStore.recordHallOfFame();
+                recordDailyBountyWin('league', req.honorDuel);
+
+                sfx.catchSuccess();
+                window.dispatchEvent(
+                  new CustomEvent('town:arena-fx', {
+                    detail: {
+                      text: isFirstClear ? 'NEW COLOSSEUM CHAMPION!' : 'TITLE DEFENDED!',
+                      color: '#fde047',
+                      kind: 'victory',
+                    },
+                  })
+                );
+                endDetail.outcome = 'victory';
+                endDetail.leagueCleared = true;
+                endDetail.speaker = 'Champion Mewtwo';
+                endDetail.summary = isFirstClear
+                  ? `Tactical Badge, Hall of Fame induction, +₽${scaled.money} & +${scaled.bp} BP earned!`
+                  : `Title Defense complete! Inducted into Hall of Fame (+₽${scaled.money}, +${scaled.bp} BP)!`;
+                await modal.say(`${endDetail.summary}${xpRes.leveledUp ? ` ${xpRes.name} grew to Lv.${xpRes.newLevel}!` : ''}`, true);
+                return;
+              }
+
+              // Legendary Boss Raid Victory
+              const scaled = computePureDuelReward(foe.bpReward || 30, foe.moneyReward || 1200, req.honorDuel);
+              const xpGain = foe.xpReward || 240;
+              gameStore.recordArenaWin({ raidBossId: foe.id });
+              gameStore.addBp(scaled.bp);
+              gameStore.addMoney(scaled.money);
+              if (foe.bonusHeartScale) gameStore.addBagItem('heart_scale', 1);
+              const xpRes = gameStore.awardXpToLead(xpGain);
+              recordDailyBountyWin('boss', req.honorDuel);
+
+              sfx.catchSuccess();
+              window.dispatchEvent(
+                new CustomEvent('town:arena-fx', {
+                  detail: { text: `${foe.name.toUpperCase()} SLAIN!`, color: '#a855f7', kind: 'victory' },
+                })
+              );
+              endDetail.outcome = 'victory';
+              endDetail.speaker = 'Raid Herald';
+              endDetail.summary = `Legendary ${foe.name} conquered! +${scaled.bp} BP, +₽${scaled.money}, +${xpGain} XP${foe.bonusHeartScale ? ', +1 Heart Scale' : ''}!`;
+              await modal.say(`${endDetail.summary}${xpRes.leveledUp ? ` ${xpRes.name} grew to Lv.${xpRes.newLevel}!` : ''}`, true);
+              return;
             }
           }
-        }
-
-        // Trainer Defeated! Show opponent Trainer back on the foe pad for their closing quote
-        modal.canRun = true;
-        showOpponentTrainer(0);
-        sfx.catchSuccess();
-        gameStore.markTrainerDefeated(trainer.id);
-        gameStore.addMoney(trainer.rewardMoney);
-        const xpRes = gameStore.awardXpToLead(trainer.rewardXp);
-        modal.showBalls();
-        await modal.say(
-          `🏆 You defeated ${trainer.name}! "${trainer.defeatLine}"`,
-          true
-        );
-        await modal.say(
-          `Victory reward: +₽${trainer.rewardMoney} & +${trainer.rewardXp} XP to ${xpRes.name}!`,
-          true
-        );
-        if (xpRes.leveledUp) {
-          sfx.catchSuccess();
-          await modal.say(`🎉 LEVEL UP! ${xpRes.name} grew to Level ${xpRes.newLevel}!`, true);
+        } finally {
+          window.dispatchEvent(
+            new CustomEvent('arena:sync-visual', {
+              detail: { inBattle: false, overdrivePct: 0, foeEnraged: false },
+            })
+          );
+          window.dispatchEvent(new CustomEvent('arena:battle-ended', { detail: endDetail }));
         }
       }
     );
@@ -1994,6 +4995,17 @@ const critters = profile.critters;
         preferredTypes.some((t) => c.type.toLowerCase() === t.toLowerCase())
       );
       if (matched.length > 0) pool = matched;
+    }
+    if (atmosphere === 'night') {
+      const nocturnalTypes = new Set(['dark', 'ghost', 'psychic', 'fairy', 'dragon']);
+      const nocturnalMatches = pool.filter((c) => nocturnalTypes.has(c.type.toLowerCase()));
+      const nocturnalFallback =
+        nocturnalMatches.length > 0
+          ? nocturnalMatches
+          : list.filter((c) => nocturnalTypes.has(c.type.toLowerCase()));
+      if (nocturnalFallback.length > 0 && Math.random() < 0.45) {
+        pool = nocturnalFallback;
+      }
     }
     if (superRod || atmosphere === 'night') {
       const rarePool = pool.filter((c) => c.rarity === 'rare' || c.rarity === 'uncommon' || c.rarity === 'legendary');
@@ -2261,10 +5273,18 @@ const critters = profile.critters;
     window.addEventListener('town:wild-encounter', handleWildEncounter);
 
     window.addEventListener('town:trainer-battle', (e: Event) => {
-      if (modal.isOpen) return;
+      if (!root.isConnected || modal.isOpen) return;
       const trainer = (e as CustomEvent<{ trainer?: RouteTrainer }>).detail?.trainer;
       if (trainer) {
         void startTrainerBattle(modal, trainer);
+      }
+    });
+
+    window.addEventListener('town:colosseum-battle', (e: Event) => {
+      if (!root.isConnected || modal.isOpen) return;
+      const detail = (e as CustomEvent<ColosseumBattleRequest>).detail;
+      if (detail) {
+        void startColosseumBattle(modal, detail);
       }
     });
   }

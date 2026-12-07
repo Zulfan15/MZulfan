@@ -1041,7 +1041,7 @@
     0 3px 0 var(--pkm-ink);
 }
 
-/* ── Classic HGSS Voltorb Flip 5×5 Puzzle Grid ── */
+/* ── Classic HGSS Voltorb Flip 5x5 Puzzle Grid ── */
 .pkm-vflip-board {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1060,7 +1060,7 @@
   aspect-ratio: 1 / 1;
   border: 2.5px solid var(--pkm-ink);
   border-radius: 5px;
-  background: #16a34a;
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
   color: #f0fdf4;
   font-family: var(--font-pixel, monospace);
   font-size: 0.92rem;
@@ -1069,44 +1069,69 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  overflow: hidden;
   box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -3px 0 #15803d;
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 #14532d;
   transition: transform 0.06s ease, filter 0.1s ease;
+}
+.pkm-vflip-tile:not(.is-revealed)::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  border: 1.5px solid rgba(240, 253, 244, 0.28);
+  background: rgba(20, 83, 45, 0.25);
+  pointer-events: none;
+}
+.pkm-vflip-tile.is-safe-hint:not(.is-revealed) {
+  box-shadow:
+    inset 0 0 0 2px #bbf7d0,
+    inset 0 -3px 0 #14532d;
 }
 .pkm-vflip-tile:hover:not(:disabled) {
   filter: brightness(1.08);
   transform: translateY(-1px);
 }
 .pkm-vflip-tile.is-safe-one {
-  background: #e2e8f0;
+  background: #f1f5f9;
   color: #1e293b;
   box-shadow: inset 0 -2px 0 #cbd5e1;
 }
 .pkm-vflip-tile.is-mult {
   background: #fde047;
   color: #78350f;
-  box-shadow: inset 0 2px 0 #fef9c3, inset 0 -2px 0 #eab308;
+  box-shadow: inset 0 2px 0 #fef9c3, inset 0 -2px 0 #ca8a04;
 }
 .pkm-vflip-tile.is-bomb {
   background: #dc2626;
   color: #ffffff;
   box-shadow: inset 0 -2px 0 #7f1d1d;
 }
-.pkm-vflip-memo {
+.pkm-vflip-memo-grid {
   position: absolute;
   inset: 2px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
   align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.7rem;
-  font-weight: 900;
-  border-radius: 3px;
-  background: rgba(24, 20, 37, 0.72);
-  color: #fde047;
+  justify-items: center;
+  pointer-events: none;
 }
-.pkm-vflip-memo[data-memo="X"] {
+.pkm-vflip-memo-corner {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(240, 253, 244, 0.22);
+}
+.pkm-vflip-memo-corner.is-on {
+  color: #fef08a;
+  text-shadow: 1px 1px 0 #052e16;
+}
+.pkm-vflip-memo-corner[data-mark="X"].is-on {
   color: #fda4af;
 }
 .pkm-vflip-hint {
@@ -1119,24 +1144,44 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  line-height: 1.1;
+  line-height: 1.05;
   padding: 0;
   cursor: pointer;
-  box-shadow: inset 0 -2px 0 #e6dec8;
+  box-shadow: inset 0 -2px 0 #cbd5e1;
   transition: transform 0.08s ease, background 0.12s ease;
 }
+.pkm-vflip-hint--c0 {
+  background: #fed7aa;
+  box-shadow: inset 0 -2px 0 #f97316;
+}
+.pkm-vflip-hint--c1 {
+  background: #bbf7d0;
+  box-shadow: inset 0 -2px 0 #22c55e;
+}
+.pkm-vflip-hint--c2 {
+  background: #fef08a;
+  box-shadow: inset 0 -2px 0 #eab308;
+}
+.pkm-vflip-hint--c3 {
+  background: #bfdbfe;
+  box-shadow: inset 0 -2px 0 #3b82f6;
+}
+.pkm-vflip-hint--c4 {
+  background: #f5d0fe;
+  box-shadow: inset 0 -2px 0 #c026d3;
+}
 .pkm-vflip-hint:hover {
-  background: #fef9c3;
+  filter: brightness(1.04);
   transform: translateY(-1px);
 }
 .pkm-vflip-hint.is-zero-bomb {
-  background: #dcfce7;
-  box-shadow: inset 0 -2px 0 #86efac;
+  outline: 2px solid #16a34a;
+  outline-offset: -3px;
 }
 .pkm-vflip-hint.is-line-hi {
-  background: #fde047;
-  outline: 2px solid #6d28d9;
+  outline: 2.5px solid var(--pkm-ink);
   outline-offset: -1px;
+  filter: brightness(1.06);
 }
 .pkm-vflip-tile.is-line-hi {
   box-shadow:
@@ -1147,28 +1192,28 @@
   font-family: var(--font-mono, monospace);
   font-size: 0.76rem;
   font-weight: 900;
-  color: #1e293b;
-  border-bottom: 1.5px solid #cbd5e1;
+  color: #181425;
+  border-bottom: 1.5px solid rgba(24, 20, 37, 0.25);
   padding-bottom: 1px;
   width: 78%;
   text-align: center;
 }
 .pkm-vflip-hint__bomb {
   font-family: var(--font-mono, monospace);
-  font-size: 0.66rem;
-  font-weight: 800;
-  color: #b91c1c;
+  font-size: 0.64rem;
+  font-weight: 900;
+  color: #991b1b;
   padding-top: 1px;
 }
 .pkm-vflip-hint.is-zero-bomb .pkm-vflip-hint__bomb {
-  color: #15803d;
+  color: #14532d;
 }
 .pkm-vflip-corner {
   aspect-ratio: 1 / 1;
   border: 2px solid var(--pkm-ink);
   border-radius: 5px;
-  background: #4c1d95;
-  color: #fde047;
+  background: #991b1b;
+  color: #fef08a;
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
   font-weight: 900;
@@ -1177,18 +1222,125 @@
   justify-content: center;
 }
 
-/* ── Neon Plush Claw Crane Timing Bar (Game Corner) ── */
-.pkm-claw-stage {
+/* ── Game Corner DS LCD Counter Strip, 777 Slots, Claw & Shelf ── */
+.pkm-gc-lcd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #0f1f14;
+  color: #86efac;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 #052e16;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.pkm-gc-lcd strong {
+  color: #fef08a;
+}
+
+.pkm-slot-cabinet {
   padding: 10px 12px;
-  background: linear-gradient(180deg, #1e1b4b 0%, #312e81 55%, #1e1b4b 100%);
+  background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 100%);
   border: 3px solid var(--pkm-ink);
   border-radius: 6px;
-  box-shadow: inset 0 0 0 2px #818cf8, 0 3px 0 var(--pkm-ink);
-  color: #f8fafc;
+  box-shadow: inset 0 0 0 2px #fbbf24, 0 3px 0 var(--pkm-ink);
+  color: #fef3c7;
+}
+.pkm-slot-marquee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  margin-bottom: 8px;
+  background: #450a0a;
+  border: 2px solid #fbbf24;
+  border-radius: 4px;
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.74rem;
+  color: #fef08a;
+}
+.pkm-slot-marquee.is-fever {
+  background: linear-gradient(90deg, #b91c1c, #d97706, #b91c1c);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+}
+.pkm-slot-canvas-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 6px;
+  background: #111827;
+  border: 3px solid #181425;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px #d97706;
+}
+.pkm-slot-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  max-width: 312px;
+  height: auto;
+  image-rendering: pixelated;
+}
+.pkm-slot-stops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.pkm-slot-payout-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+.pkm-slot-payout-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 7px;
+  background: #fbf8ee;
+  color: #181425;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.pkm-claw-stage {
+  padding: 10px 12px;
+  background: #fffbeb;
+  border: 3px solid var(--pkm-ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #f59e0b, 0 3px 0 var(--pkm-ink);
+  color: #181425;
+}
+.pkm-claw-canvas-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 4px;
+  background: #1e293b;
+  border: 2.5px solid var(--pkm-ink);
+  border-radius: 5px;
+  margin-bottom: 8px;
+}
+.pkm-claw-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  image-rendering: pixelated;
 }
 .pkm-claw-track {
   position: relative;
-  height: 30px;
+  height: 28px;
   border: 2.5px solid #0f172a;
   border-radius: 5px;
   background: #334155;
@@ -1234,6 +1386,80 @@
   font-family: var(--font-mono, monospace);
   font-size: 0.66rem;
   font-weight: 800;
+}
+
+.pkm-plush-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.pkm-plush-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 6px 5px;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 5px;
+  background: #ffffff;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+}
+.pkm-plush-card.is-collected {
+  background: #fef9c3;
+  box-shadow: inset 0 -2px 0 #fde047;
+}
+.pkm-plush-card.is-locked {
+  background: #f1f5f9;
+  opacity: 0.72;
+}
+.pkm-plush-card.is-locked canvas {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.pkm-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pkm-filter-btn {
+  padding: 4px 8px;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #181425;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.pkm-filter-btn.is-active {
+  background: #b91c1c;
+  color: #fef08a;
+  box-shadow: inset 0 -2px 0 #7f1d1d;
+}
+
+.pkm-gc-mission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.pkm-gc-mission-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 2px solid var(--pkm-ink);
+  border-radius: 4px;
+  background: #f8fafc;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+}
+.pkm-gc-mission-item.is-done {
+  background: #dcfce7;
+  border-color: #166534;
 }
 
 /* ── Pokémon Café Buff Badges & Vinyl Jukebox Deck ── */

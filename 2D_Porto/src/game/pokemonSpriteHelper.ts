@@ -617,6 +617,14 @@ function drawTypeSilhouette(ctx: CanvasRenderingContext2D, w: number, h: number,
  *  4) Bespoke 24x24 Critterdex sprite via renderCritterOnCanvas
  *  5) Colored pixel monster silhouette fallback (never raw Unicode emojis!)
  */
+export function hasPokemonMiniSprite(speciesId: string): boolean {
+  const cleanSid = (speciesId || '')
+    .toLowerCase()
+    .replace(/^(swarm-|roaming-)/, '')
+    .replace('-roaming', '');
+  return Boolean(resolvePmdSpeciesId(cleanSid) || COMPANIONS_MAP[cleanSid]?.imageSrc || MINI_PIXEL_MAP[cleanSid]);
+}
+
 export function renderPokemonMiniSprite(
   canvas: HTMLCanvasElement,
   params: { speciesId: string; name?: string; type?: string; color?: string; isShiny?: boolean }

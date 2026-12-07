@@ -1,14 +1,13 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
 import { MOVES_DB } from '../game/pokemonRpgData';
-
-const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam', 'giga_drain', 'iron_head'];
+import { SIM_DUMMIES } from '../game/dojoSystems';
 ---
 
 <TownLayout
   place="dev"
-  title="Cascade Dojo & Gym · EV Drills, Move Tutor, Gym Trial & Super Sparring — Zulfan's Town"
-  description="Nintendo DS Gen 4/5 Cascade Dojo: train permanent EV stats (+HP, +ATK, +CRIT) with EV Reset Bag, master 6 Dojo Ultimate Moves with STAB indicators, conquer Grandmaster Snorlax & Eternatus Gym Trials, and earn FREE EVs in Super Training Reflex Sparring!"
+  title="Cascade Dojo & Gym · EV Drills, Move & TM Forge, Gym Trial, Sparring & Mastery Sim — Zulfan's Town"
+  description="Nintendo DS Gen 4/5 Cascade Dojo: train single or ×3 batch permanent EVs (+HP, +ATK, +CRIT), forge & reorder STAB Ultimate TMs, conquer Master Snorlax & Eternatus Gym Trials, earn FREE EVs in Super Sparring, and claim Belt Rank Rewards & simulate DPS builds!"
 >
   <div class="pkm-ds pkm-ds--blue pb-6" id="dojo-root">
     <!-- ═══════════════ 1. COBALT CASCADE DOJO DS HEADER ═══════════════ -->
@@ -19,7 +18,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         </span>
         <div>
           <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Cascade Dojo</h1>
-          <span class="pkm-header__sub">EV DRILLS · MOVE TUTOR · GYM TRIAL · SPARRING</span>
+          <span class="pkm-header__sub">EV DRILLS · TM FORGE · GYM TRIAL · SPARRING · SIM</span>
         </div>
       </div>
 
@@ -28,9 +27,13 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
           <span class="pkm-stat-chip__label">BADGE</span>
           <span id="dojo-badge-pill">LOCKED</span>
         </button>
-        <button type="button" class="pkm-stat-chip" id="dojo-belt-chip" style="cursor: pointer;" title="Dojo Belt Rank — Train EVs & Spar to Rank Up!">
+        <button type="button" class="pkm-stat-chip" id="dojo-belt-chip" style="cursor: pointer;" title="Open Belt Mastery Ladder">
           <span class="pkm-stat-chip__label">BELT</span>
           <span id="dojo-belt-pill">WHITE</span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="dojo-bp-chip" style="cursor: pointer;" title="Battle Points · Open Mastery & Sim">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="dojo-bp-val">0</span>
         </button>
         <button type="button" class="pkm-stat-chip" id="dojo-party-chip" style="cursor: pointer;" title="Active Party">
           <span class="pkm-stat-chip__label">PARTY</span>
@@ -42,14 +45,14 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS SCREEN ═══════════════ -->
     <div class="pkm-ds-deck">
       <nav class="pkm-tabs" role="tablist" aria-label="Cascade Dojo Menu">
         <button type="button" role="tab" class="pkm-tab is-active" data-dojo-tab="ev" aria-selected="true">
           <span>◈</span><span>EV Drills</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-dojo-tab="tutor" aria-selected="false">
-          <span>★</span><span>Move Tutor</span>
+          <span>★</span><span>Move &amp; TM</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-dojo-tab="gym" aria-selected="false">
           <span>▣</span><span>Gym Trial</span>
@@ -57,10 +60,14 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         <button type="button" role="tab" class="pkm-tab" data-dojo-tab="spar" aria-selected="false">
           <span>🥊</span><span>Sparring</span>
         </button>
+        <button type="button" role="tab" class="pkm-tab" data-dojo-tab="mastery" aria-selected="false">
+          <span>⚡</span><span>Mastery &amp; Sim</span>
+          <span id="dojo-mastery-badge" class="pkm-stock-pill is-owned" style="font-size:0.54rem;margin-left:2px;" hidden>0</span>
+        </button>
       </nav>
 
       <div class="pkm-screen">
-        <!-- ─────────── TAB 1: PARTY EV TRAINING DRILLS ─────────── -->
+        <!-- ─────────── TAB 1: PARTY EV TRAINING DRILLS (SINGLE & x3 BATCH) ─────────── -->
         <section class="pkm-pane space-y-2.5" data-dojo-pane="ev" id="dojo-ev-section">
           <div class="pkm-win space-y-2" style="background: #f0f7ff;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
@@ -72,14 +79,17 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
             <div id="dojo-party-strip" class="pkm-pk-strip"></div>
           </div>
 
-          <!-- Permanent EV Growth Gauges + Effective Combat Preview -->
+          <!-- Permanent EV Growth Gauges + Quick Poké Flute Rest + Reset EVs -->
           <div class="pkm-win space-y-2">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
               <span style="font-size: 0.7rem; font-weight: 900; color: #222633;">
                 2. PERMANENT EFFORT VALUE (EV) GROWTH
               </span>
-              <div style="display: flex; align-items: center; gap: 5px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;">
                 <span id="dojo-ev-total-pill" class="pkm-stock-pill">TOTAL 0/115</span>
+                <button type="button" id="btn-dojo-flute-quick" class="pkm-btn pkm-btn--sm pkm-btn--green" hidden title="Snorlax Daily Poké Flute Rest (1×/day)">
+                  🎵 Poké Flute Rest
+                </button>
                 <button type="button" id="btn-dojo-reset-ev" class="pkm-btn pkm-btn--sm" title="Reset EVs for free to re-spec">
                   RESET EVs
                 </button>
@@ -111,7 +121,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
             </div>
           </div>
 
-          <!-- 3 Training Station Cards -->
+          <!-- 3 Training Station Cards (Single ₽220 + ×3 Batch) -->
           <div class="pkm-shop-list" style="max-height: none;">
             <article class="pkm-shop-row">
               <div class="pkm-shop-row__left">
@@ -126,8 +136,9 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
                   <p class="pkm-shop-row__desc">Vitality resistance training! Permanently increases Max HP (+8) &amp; Bond (+5 / +10 w/ Soothe Bell).</p>
                 </div>
               </div>
-              <div class="pkm-shop-row__actions">
+              <div class="pkm-shop-row__actions dojo-batch-group">
                 <button type="button" data-ev-drill="hp" class="pkm-btn pkm-btn--sm pkm-btn--green dojo-drill-btn">₽220</button>
+                <button type="button" data-ev-batch="hp" class="pkm-btn pkm-btn--sm" title="Train up to 3× at once">×3 · ₽660</button>
               </div>
             </article>
 
@@ -144,8 +155,9 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
                   <p class="pkm-shop-row__desc">Offensive form training! Adds +5 ATK EV (+7.5% permanent move damage) &amp; Bond.</p>
                 </div>
               </div>
-              <div class="pkm-shop-row__actions">
+              <div class="pkm-shop-row__actions dojo-batch-group">
                 <button type="button" data-ev-drill="atk" class="pkm-btn pkm-btn--sm pkm-btn--red dojo-drill-btn">₽220</button>
+                <button type="button" data-ev-batch="atk" class="pkm-btn pkm-btn--sm" title="Train up to 3× at once">×3 · ₽660</button>
               </div>
             </article>
 
@@ -162,8 +174,9 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
                   <p class="pkm-shop-row__desc">Speed reflex drills! Permanently adds +4% Critical Hit Rate in every battle &amp; Bond.</p>
                 </div>
               </div>
-              <div class="pkm-shop-row__actions">
+              <div class="pkm-shop-row__actions dojo-batch-group">
                 <button type="button" data-ev-drill="crit" class="pkm-btn pkm-btn--sm pkm-btn--gold dojo-drill-btn">₽220</button>
+                <button type="button" data-ev-batch="crit" class="pkm-btn pkm-btn--sm" title="Train up to 3× at once">×3 · ₽660</button>
               </div>
             </article>
           </div>
@@ -174,50 +187,44 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
           <div class="pkm-win space-y-2" style="background: #f0f7ff;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
               <span style="font-size: 0.7rem; font-weight: 900; color: #1c4e85;">
-                1. PICK PARTNER &amp; MOVE SLOT (1–4) · <span id="dojo-tutor-target-name">PARTNER</span>
+                1. PICK PARTNER &amp; REORDER SLOTS (1–4) · <span id="dojo-tutor-target-name">PARTNER</span>
               </span>
-              <span class="pkm-stock-pill">TM = FREE · TUTOR = ₽400</span>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
+                <span id="dojo-move-coverage" class="pkm-stock-pill is-owned">COVERAGE: 0/14 TYPES SE</span>
+                <span class="pkm-stock-pill">TM = FREE · TUTOR = ₽400</span>
+              </div>
             </div>
             <div id="dojo-tutor-party-strip" class="pkm-pk-strip"></div>
             <div id="dojo-current-moves" class="pkm-move-grid"></div>
           </div>
 
-          <div class="pkm-shop-list" style="max-height: 225px; overflow-y: auto; padding-right: 3px;">
-            {DOJO_ULTIMATES.map((mId) => {
-              const mv = MOVES_DB[mId];
-              return (
-                <article class="pkm-shop-row" data-tutor-row={mv.id} data-tutor-type={mv.type.toLowerCase()}>
-                  <div class="pkm-shop-row__left">
-                    <div class="pkm-item-icon-box" style="background: #eef4fa;">
-                      <canvas width="26" height="26" data-item-icon={`tm_${mv.id}`}></canvas>
-                    </div>
-                    <div class="pkm-shop-row__info">
-                      <div class="pkm-shop-row__head">
-                        <span class="pkm-shop-row__name">{mv.name}</span>
-                        <span class={`pkm-type pkm-type--${mv.type.toLowerCase()}`}>{mv.type}</span>
-                        <span class="pkm-stock-pill">PWR {mv.power}</span>
-                        <span class="pkm-stab-pill" data-tutor-stab={mv.id} hidden>STAB +25%</span>
-                      </div>
-                      <p class="pkm-shop-row__desc">{mv.desc}</p>
-                    </div>
-                  </div>
-                  <div class="pkm-shop-row__actions">
-                    <button
-                      type="button"
-                      data-tutor-move={mv.id}
-                      class="pkm-btn pkm-btn--sm pkm-btn--blue dojo-tutor-btn"
-                    >
-                      Teach · ₽400
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+            <div class="pkm-subpills" id="dojo-tutor-filter-pills">
+              <button type="button" class="pkm-subpill is-active" data-tutor-filter="ultimates">Dojo Ultimates (6)</button>
+              <button type="button" class="pkm-subpill" data-tutor-filter="tactical">Tactical Tutor (+6)</button>
+              <button type="button" class="pkm-subpill" data-tutor-filter="owned">Owned TMs (FREE)</button>
+              <button type="button" class="pkm-subpill" data-tutor-filter="stab">STAB Match</button>
+            </div>
+            <span style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;">
+              Forge permanent Dojo TMs for ₽900!
+            </span>
           </div>
+
+          <div id="dojo-tutor-catalog" class="pkm-shop-list" style="max-height: 225px; overflow-y: auto; padding-right: 3px;"></div>
         </section>
 
         <!-- ─────────── TAB 3: CASCADE GYM TRIAL + ETERNATUS BONUS TRIAL ─────────── -->
         <section class="pkm-pane space-y-2.5" data-dojo-pane="gym" id="dojo-gym-section" hidden>
+          <div class="pkm-win space-y-2" style="background: #f0f7ff;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span id="dojo-gym-lead-hint" style="font-size:0.68rem;font-weight:900;color:#1c4e85;">
+                TATAMI LINEUP · CLICK PARTY CHIP TO SET LEAD OR SWITCH MID-BATTLE
+              </span>
+              <span id="dojo-gym-party-ready-chip" class="pkm-stock-pill">READY: 0/0</span>
+            </div>
+            <div id="dojo-gym-party-strip" class="pkm-pk-strip"></div>
+          </div>
+
           <div class="pkm-win space-y-2" style="background: #fffbeb;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
               <div>
@@ -237,6 +244,11 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
                 </button>
               </div>
             </div>
+          </div>
+
+          <!-- Tactical Gym Opponent Scout Strip -->
+          <div id="dojo-gym-scout" class="dojo-scout-strip">
+            Loading Cascade Gym scout intel...
           </div>
 
           <div id="dojo-gym-arena" class="space-y-2" hidden>
@@ -266,9 +278,12 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
                         <div id="dojo-my-hp-bar" class="pkm-hp-fill" style="width: 100%;"></div>
                       </div>
                     </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:2px;">
                       <span id="dojo-my-hp-txt" style="font-family: var(--font-mono, monospace); font-size: 0.65rem; color: #334155;">0/0</span>
-                      <span id="dojo-my-type" class="pkm-type pkm-type--fighting">FIGHTING</span>
+                      <div style="display:flex;align-items:center;gap:3px;">
+                        <span id="dojo-my-boost" class="pkm-stock-pill is-owned" style="font-size:0.55rem;" hidden>ATK +25%</span>
+                        <span id="dojo-my-type" class="pkm-type pkm-type--fighting">FIGHTING</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -329,20 +344,25 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
                   🥊 SUPER TRAINING REFLEX SPARRING (FREE EVs!)
                 </div>
                 <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;">
-                  Hit the GOLD center zone across 3 strikes to earn FREE permanent EVs &amp; Belt Rank!
+                  Hit GOLD center across 3 strikes (press <strong>Space / Enter</strong> or click) for FREE EVs!
                 </div>
               </div>
               <span id="spar-daily-pill" class="pkm-stock-pill is-owned">5/5 FREE TODAY</span>
             </div>
 
-            <!-- Pick Target Stat for Free Sparring -->
+            <div id="dojo-spar-party-strip" class="pkm-pk-strip"></div>
+
+            <!-- Target Stat + Standard / Master Difficulty Toggle -->
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
               <div class="pkm-subpills" id="spar-stat-pills">
                 <button type="button" class="pkm-subpill is-active" data-spar-stat="hp">Train HP EV</button>
                 <button type="button" class="pkm-subpill" data-spar-stat="atk">Train ATK EV</button>
                 <button type="button" class="pkm-subpill" data-spar-stat="crit">Train CRIT EV</button>
               </div>
-              <span id="spar-target-pk-pill" class="pkm-stock-pill">PARTNER: —</span>
+              <div class="pkm-subpills" id="spar-diff-pills">
+                <button type="button" class="pkm-subpill is-active" data-spar-diff="standard">Standard 1×</button>
+                <button type="button" class="pkm-subpill" data-spar-diff="master">Master 1.45× (+2 EV &amp; ₽120 on 3★)</button>
+              </div>
             </div>
           </div>
 
@@ -354,9 +374,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
                 <span class="pkm-spar-pip" data-pip="1">HIT 2: —</span>
                 <span class="pkm-spar-pip" data-pip="2">HIT 3: —</span>
               </div>
-              <span style="font-family:var(--font-mono,monospace);font-size:0.58rem;font-weight:800;color:#b45309;">
-                GOLD = PERFECT · BLUE = GOOD · RED = MISS
-              </span>
+              <span id="spar-streak-pill" class="pkm-stock-pill">STREAK: 0 · BEST 3★: 0</span>
             </div>
 
             <div class="pkm-spar-track" id="spar-track">
@@ -374,6 +392,80 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
             </div>
           </div>
         </section>
+
+        <!-- ─────────── TAB 5: BELT MASTERY LADDER, DPS SIMULATOR & FLOOR AMENITIES ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-dojo-pane="mastery" id="dojo-mastery-section" hidden>
+          <!-- Belt Rank Mastery Ladder -->
+          <div class="pkm-win space-y-2" style="background:#fefce8;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.72rem;font-weight:900;color:#854d0e;">
+                🥋 DOJO BELT RANK MASTERY LADDER
+              </span>
+              <span id="mastery-belt-summary" class="pkm-stock-pill is-owned">RANK: WHITE BELT</span>
+            </div>
+            <div id="dojo-belt-ladder" class="dojo-belt-grid"></div>
+          </div>
+
+          <!-- Live Combat DPS & Build Simulator -->
+          <div class="pkm-win space-y-2" style="background:#f0f7ff;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.72rem;font-weight:900;color:#1c4e85;">
+                ⚡ LIVE COMBAT DPS &amp; EV BUILD SIMULATOR
+              </span>
+              <button type="button" id="btn-sim-strike" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                ▶ TEST STRIKE ON DUMMY
+              </button>
+            </div>
+            <div class="dojo-sim-grid">
+              <div>
+                <label for="sim-partner-select" style="display:block;font-size:0.58rem;font-weight:900;color:#475569;margin-bottom:2px;">ATTACKER</label>
+                <select id="sim-partner-select" class="pkm-select" style="width:100%;font-size:0.66rem;padding:4px 6px;"></select>
+              </div>
+              <div>
+                <label for="sim-move-select" style="display:block;font-size:0.58rem;font-weight:900;color:#475569;margin-bottom:2px;">MOVE</label>
+                <select id="sim-move-select" class="pkm-select" style="width:100%;font-size:0.66rem;padding:4px 6px;"></select>
+              </div>
+              <div>
+                <label for="sim-dummy-select" style="display:block;font-size:0.58rem;font-weight:900;color:#475569;margin-bottom:2px;">TARGET DUMMY</label>
+                <select id="sim-dummy-select" class="pkm-select" style="width:100%;font-size:0.66rem;padding:4px 6px;">
+                  {SIM_DUMMIES.map((d) => (
+                    <option value={d.id}>{d.name} · HP {d.maxHp} ({d.type})</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label for="sim-stage-select" style="display:block;font-size:0.58rem;font-weight:900;color:#475569;margin-bottom:2px;">ATK STAGE</label>
+                <select id="sim-stage-select" class="pkm-select" style="width:100%;font-size:0.66rem;padding:4px 6px;">
+                  <option value="0">Stage +0 (1.00×)</option>
+                  <option value="1">Stage +1 (1.25×)</option>
+                  <option value="2">Stage +2 (1.50×)</option>
+                  <option value="3">Stage +3 (1.75×)</option>
+                </select>
+              </div>
+            </div>
+            <div id="dojo-sim-output" class="pkm-win" style="background:#ffffff;padding:7px 9px;font-family:var(--font-mono,monospace);font-size:0.64rem;color:#1e293b;">
+              Calculating combat benchmark...
+            </div>
+          </div>
+
+          <!-- Dojo Floor Amenities -->
+          <div class="pkm-win space-y-2" style="background:#f8fafc;">
+            <span style="font-size:0.7rem;font-weight:900;color:#222633;">
+              🍵 DOJO FLOOR AMENITIES &amp; RECOVERY
+            </span>
+            <div class="dojo-amenity-row">
+              <button type="button" id="btn-dojo-flute-mastery" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                🎵 Snorlax Poké Flute (1×/day Heal +8 Bond)
+              </button>
+              <button type="button" id="btn-dojo-samovar" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                ☕ Espresso Samovar (+50% Speed · 30s)
+              </button>
+              <button type="button" id="btn-dojo-overclock" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                ⚡ Eternatus Overclock (+50% Speed · 30s)
+              </button>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -381,7 +473,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
     <div class="pkm-dialog pkm-dialog--blue" role="status" aria-live="polite">
       <canvas width="24" height="24" data-item-icon="dojo_belt" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
       <div id="dojo-dialog-text">
-        <strong>Grandmaster Snorlax:</strong> Welcome to Cascade Dojo! Train permanent EVs, learn STAB Ultimate Moves, earn FREE EVs via Reflex Sparring, or conquer the Gym Trial!
+        <strong>Grandmaster Snorlax:</strong> Welcome to Cascade Dojo! Train permanent EVs (single or ×3 batch), forge STAB TMs, claim Belt Rank rewards, spar for FREE EVs, or benchmark builds on the DPS Simulator!
       </div>
       <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
     </div>
@@ -396,6 +488,9 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="console-edge">+ATK</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="console-static">+CRIT</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="telemetry">Tutor</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="dojo-coach">Coach Julian</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="rack">TM Forge</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="coffee">Samovar</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="eternatus">Eternatus</button>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 5px;">
@@ -408,15 +503,46 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
   </div>
 </TownLayout>
 
+<script define:vars={{ movesDb: MOVES_DB }}>
+  window.__DOJO_MOVES__ = movesDb;
+</script>
+
 <script>
   import { gameStore, type BagItemKey, type GameState } from '../game/store';
-  import { MOVES_DB, getTypeMultiplier, type PokeType } from '../game/pokemonRpgData';
+  import { type PokeType, type PokemonMove } from '../game/pokemonRpgData';
   import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
   import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
   import { sfx } from '../game/sfx';
+  import { calculatePokemonBattleDamage, hasDualStab, pickSmartFoeMove } from '../game/battleEngine';
+  import { getEffectivenessMeta } from '../game/pokemonTypeChart';
+  import {
+    DOJO_BELT_MILESTONES,
+    DOJO_EV_CAPS,
+    DOJO_EV_DELTAS,
+    DOJO_TACTICAL_MOVES,
+    DOJO_ULTIMATE_MOVES,
+    EV_DRILL_COST,
+    SIM_DUMMIES,
+    TM_FORGE_COST,
+    computeBatchDrillPlan,
+    computeDojoBelt,
+    computeDojoTypeMultiplier,
+    computeMoveCoverage,
+    computeSparringReward,
+    getClaimableBeltMilestones,
+    getDojoWeaknesses,
+    isDojoFluteUsedToday,
+    loadBestSparPerfectStreak,
+    markDojoFluteUsedToday,
+    resolveDojoTmIcon,
+    saveBestSparPerfectStreak,
+    simulateDojoStrike,
+    type EvStat,
+    type SparDifficulty,
+  } from '../game/dojoSystems';
 
-  type DojoTab = 'ev' | 'tutor' | 'gym' | 'spar';
-  type EvStat = 'hp' | 'atk' | 'crit';
+  type DojoTab = 'ev' | 'tutor' | 'gym' | 'spar' | 'mastery';
+  type TutorFilter = 'ultimates' | 'tactical' | 'owned' | 'stab';
 
   interface GymOpponentMove {
     name: string;
@@ -429,6 +555,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
     speciesId: string;
     name: string;
     type: PokeType;
+    secondaryType?: PokeType;
     level: number;
     maxHp: number;
     color: string;
@@ -441,6 +568,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       speciesId: 'magneton',
       name: 'Magneton',
       type: 'Electric',
+      secondaryType: 'Steel',
       level: 12,
       maxHp: 90,
       color: '#94a3b8',
@@ -453,6 +581,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       speciesId: 'metang',
       name: 'Metang',
       type: 'Steel',
+      secondaryType: 'Psychic',
       level: 15,
       maxHp: 112,
       color: '#3b82f6',
@@ -471,7 +600,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       auraLabel: '★ BELLY DRUM AURA!',
       moves: [
         { name: 'Hyper Beam', type: 'Normal', power: 38 },
-        { name: 'Earthquake', type: 'Rock', power: 34 },
+        { name: 'Earthquake', type: 'Ground', power: 34 },
         { name: 'Dojo Rest', type: 'Normal', power: 0, healPct: 0.25 },
       ],
     },
@@ -481,14 +610,15 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
     {
       speciesId: 'eternatus',
       name: 'Eternatus Core',
-      type: 'Dragon',
+      type: 'Poison',
+      secondaryType: 'Dragon',
       level: 26,
       maxHp: 215,
       color: '#a855f7',
       auraLabel: '🌌 ASTRAL OVERDRIVE!',
       moves: [
         { name: 'Dragon Pulse', type: 'Dragon', power: 44 },
-        { name: 'Shadow Ball', type: 'Ghost', power: 38 },
+        { name: 'Sludge Bomb', type: 'Poison', power: 42 },
         { name: 'Hyper Beam', type: 'Normal', power: 48 },
       ],
     },
@@ -514,13 +644,12 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
     { key: 'revive', label: 'Revive (Revive Fainted Ally 50%)', healAmt: 0, revive: true },
   ];
 
-  const EV_CAPS: Record<EvStat, number> = { hp: 60, atk: 30, crit: 25 };
-  const EV_DRILL_DELTAS: Record<EvStat, number> = { hp: 8, atk: 5, crit: 4 };
   const TAB_STATION_MAP: Record<DojoTab, string> = {
     ev: 'radar',
     tutor: 'telemetry',
     gym: 'snorlax',
     spar: 'console-edge',
+    mastery: 'dojo-coach',
   };
 
   function escHtml(s: string): string {
@@ -560,46 +689,42 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
     return next;
   }
 
-  function computeDojoBelt(s: GameState): { label: string; nextHint: string } {
-    const drills = s.dojoDrillsCount || 0;
-    const hasBadge = s.badges.includes('cascade');
-    if (hasBadge && drills >= 20) {
-      return { label: 'MASTER', nextHint: 'Peak Cascade Grandmaster rank achieved!' };
-    }
-    if (hasBadge || drills >= 14) {
-      return { label: 'BLACK', nextHint: `Complete ${Math.max(0, 20 - drills)} more EV drills${hasBadge ? '' : ' & win Cascade Badge'} for MASTER Belt!` };
-    }
-    if (drills >= 7) {
-      return { label: 'BLUE', nextHint: `${14 - drills} more drills (or win Cascade Badge) to earn BLACK Belt!` };
-    }
-    if (drills >= 3) {
-      return { label: 'GREEN', nextHint: `${7 - drills} more drills to earn BLUE Belt!` };
-    }
-    return { label: 'WHITE', nextHint: `${3 - drills} more EV drills or Sparring sessions to earn GREEN Belt!` };
-  }
-
   function initDojo() {
     const root = document.getElementById('dojo-root');
     if (!root || root.dataset.bound === '1') return;
     root.dataset.bound = '1';
 
+    const movesDb =
+      ((window as unknown as { __DOJO_MOVES__?: Record<string, PokemonMove> }).__DOJO_MOVES__) || {};
+
     const badgePill = document.getElementById('dojo-badge-pill');
     const badgeChip = document.getElementById('dojo-badge-chip');
     const beltPill = document.getElementById('dojo-belt-pill');
     const beltChip = document.getElementById('dojo-belt-chip');
+    const bpChip = document.getElementById('dojo-bp-chip');
+    const bpValEl = document.getElementById('dojo-bp-val');
     const partyCountEl = document.getElementById('dojo-party-count');
     const walletVal = document.getElementById('dojo-wallet-val');
+    const masteryBadgeEl = document.getElementById('dojo-mastery-badge');
     const activeNameTag = document.getElementById('dojo-active-name-tag');
     const tutorTargetNameEl = document.getElementById('dojo-tutor-target-name');
+    const moveCoverageEl = document.getElementById('dojo-move-coverage');
+    const tutorCatalogEl = document.getElementById('dojo-tutor-catalog');
     const evTotalPillEl = document.getElementById('dojo-ev-total-pill');
+    const quickFluteBtn = document.getElementById('btn-dojo-flute-quick') as HTMLButtonElement | null;
     const resetEvBtn = document.getElementById('btn-dojo-reset-ev') as HTMLButtonElement | null;
     const combatPreviewEl = document.getElementById('dojo-combat-preview');
     const partyStripEl = document.getElementById('dojo-party-strip');
     const tutorPartyStripEl = document.getElementById('dojo-tutor-party-strip');
+    const gymPartyStripEl = document.getElementById('dojo-gym-party-strip');
+    const sparPartyStripEl = document.getElementById('dojo-spar-party-strip');
+    const gymLeadHintEl = document.getElementById('dojo-gym-lead-hint');
+    const gymPartyReadyChipEl = document.getElementById('dojo-gym-party-ready-chip');
     const currentMovesEl = document.getElementById('dojo-current-moves');
     const dialogTextEl = document.getElementById('dojo-dialog-text');
 
     const gymArena = document.getElementById('dojo-gym-arena');
+    const gymScoutEl = document.getElementById('dojo-gym-scout');
     const gymDescEl = document.getElementById('dojo-gym-desc');
     const gymStartBtn = document.getElementById('btn-dojo-gym-start') as HTMLButtonElement | null;
     const eternatusStartBtn = document.getElementById('btn-dojo-eternatus-start') as HTMLButtonElement | null;
@@ -608,6 +733,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
     const gymReadyPill = document.getElementById('dojo-gym-ready-pill');
     const myCardEl = document.getElementById('dojo-my-card');
     const foeCardEl = document.getElementById('dojo-foe-card');
+    const myBoostEl = document.getElementById('dojo-my-boost');
     const gymMovesEl = document.getElementById('dojo-gym-moves');
     const medSelectEl = document.getElementById('dojo-med-select') as HTMLSelectElement | null;
     const useMedBtn = document.getElementById('dojo-btn-use-med') as HTMLButtonElement | null;
@@ -616,16 +742,29 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
     const gymLogEl = document.getElementById('dojo-gym-log');
 
     const sparDailyPill = document.getElementById('spar-daily-pill');
-    const sparTargetPkPill = document.getElementById('spar-target-pk-pill');
+    const sparStreakPill = document.getElementById('spar-streak-pill');
     const sparCursorEl = document.getElementById('spar-cursor');
     const sparActionBtn = document.getElementById('btn-spar-action') as HTMLButtonElement | null;
     const sparBeltCard = document.getElementById('spar-belt-card');
     const sparPips = Array.from(root.querySelectorAll<HTMLElement>('[data-pip]'));
 
+    const beltLadderEl = document.getElementById('dojo-belt-ladder');
+    const masteryBeltSummaryEl = document.getElementById('mastery-belt-summary');
+    const simPartnerSelect = document.getElementById('sim-partner-select') as HTMLSelectElement | null;
+    const simMoveSelect = document.getElementById('sim-move-select') as HTMLSelectElement | null;
+    const simDummySelect = document.getElementById('sim-dummy-select') as HTMLSelectElement | null;
+    const simStageSelect = document.getElementById('sim-stage-select') as HTMLSelectElement | null;
+    const simOutputEl = document.getElementById('dojo-sim-output');
+    const simStrikeBtn = document.getElementById('btn-sim-strike') as HTMLButtonElement | null;
+    const fluteMasteryBtn = document.getElementById('btn-dojo-flute-mastery') as HTMLButtonElement | null;
+    const samovarBtn = document.getElementById('btn-dojo-samovar') as HTMLButtonElement | null;
+    const overclockBtn = document.getElementById('btn-dojo-overclock') as HTMLButtonElement | null;
+
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dojo-tab]'));
     const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-dojo-pane]'));
 
     let activeTab: DojoTab = 'ev';
+    let tutorFilter: TutorFilter = 'ultimates';
     let selectedIdx = 0;
     let selectedSlot = 3;
     let confirmResetEvUid: string | null = null;
@@ -635,17 +774,21 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
     let gymTurnLocked = false;
     let gymMode: 'cascade' | 'eternatus' = 'cascade';
     let gymStage = 0;
+    let playerAtkStage = 0;
     let foeHp = 0;
     let foeHealUsed = false;
     let foeAuraActive = false;
 
     // Super Training Sparring State
     let sparStat: EvStat = 'hp';
+    let sparDiff: SparDifficulty = 'standard';
     let sparRunning = false;
     let sparCursorPos = 50; // 0..100
     let sparDir = 1;
     let sparSpeed = 1.65;
     let sparHits: Array<'gold' | 'good' | 'miss'> = [];
+    let sparPerfectStreak = 0;
+    let bestSparStreak = loadBestSparPerfectStreak();
     let sparRafId: number | null = null;
     let sparLastTs = 0;
     const dojoTimers: number[] = [];
@@ -678,7 +821,11 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       );
     };
 
-    const triggerDojoFx = (text: string, color: string, kind: 'ev' | 'tutor' | 'gym' | 'sparring') => {
+    const triggerDojoFx = (
+      text: string,
+      color: string,
+      kind: 'ev' | 'tutor' | 'gym' | 'sparring' | 'belt' | 'sim'
+    ) => {
       window.dispatchEvent(new CustomEvent('town:dev-fx', { detail: { text, color, kind } }));
     };
 
@@ -704,6 +851,27 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       });
     };
     paintAllCanvases();
+
+    const triggerDailyPokeFluteRest = () => {
+      const today = getTodayStr();
+      if (isDojoFluteUsedToday(today)) {
+        sfx.blip();
+        say(
+          'Grandmaster Snorlax',
+          'Zzz... Today’s Dojo Poké Flute rest was already claimed! Visit the Poké Center for unlimited free heals anytime.'
+        );
+        return;
+      }
+      markDojoFluteUsedToday(today);
+      gameStore.healAllParty();
+      gameStore.boostAllPartyFriendship(8);
+      sfx.heal();
+      triggerDojoFx('POKE FLUTE HEAL!', '#4ade80', 'gym');
+      say(
+        'Grandmaster Snorlax',
+        'A serene Poké Flute melody echoes across the tatami! Full Party HP restored & +8 Friendship!'
+      );
+    };
 
     const switchTab = (tabId: DojoTab) => {
       activeTab = tabId;
@@ -736,7 +904,11 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
     });
     beltChip?.addEventListener('click', () => {
       sfx.blip();
-      switchTab('spar');
+      switchTab('mastery');
+    });
+    bpChip?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('mastery');
     });
     document.getElementById('dojo-party-chip')?.addEventListener('click', () => {
       sfx.blip();
@@ -758,7 +930,9 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       });
     });
 
-    // ── TAB 1: EV Training Drills (Validated BEFORE spending money — ZERO Amulet Coin refund exploit!) ──
+    // ── TAB 1: EV Training Drills (Single & ×3 Batch + Quick Poké Flute Rest) ──
+    quickFluteBtn?.addEventListener('click', triggerDailyPokeFluteRest);
+
     root.querySelectorAll<HTMLButtonElement>('[data-ev-drill]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const stat = btn.getAttribute('data-ev-drill') as EvStat | null;
@@ -769,19 +943,19 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
           say('Dojo Sensei', 'Pick your Starter Pokémon first before starting EV drills!');
           return;
         }
-        const cap = EV_CAPS[stat];
+        const cap = DOJO_EV_CAPS[stat];
         const curVal = pk.evBonus?.[stat] || 0;
         if (curVal >= cap) {
           sfx.blip();
           say('Dojo Sensei', `${pk.nickname || pk.name} has already reached its maximum ${stat.toUpperCase()} EV cap (+${cap})!`);
           return;
         }
-        if (!gameStore.spendMoney(220)) {
+        if (!gameStore.spendMoney(EV_DRILL_COST)) {
           sfx.bump();
           say('Dojo Sensei', 'Not enough Pokédollars (need ₽220 — or try FREE Super Training in the Sparring tab!).');
           return;
         }
-        const delta = EV_DRILL_DELTAS[stat];
+        const delta = DOJO_EV_DELTAS[stat];
         const actualGain = Math.min(delta, cap - curVal);
         gameStore.addEvBonus(selectedIdx, stat, delta);
         const bondGain = s.keyItems.includes('soothe_bell') ? 10 : 5;
@@ -789,6 +963,48 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         confirmResetEvUid = null;
         triggerDojoFx(`+${actualGain} ${stat.toUpperCase()} EV!`, '#38bdf8', 'ev');
         say('Dojo Sensei', `Training complete! ${pk.nickname || pk.name} gained +${actualGain} permanent ${stat.toUpperCase()} EV & +${bondGain} Friendship!`);
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-ev-batch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const stat = btn.getAttribute('data-ev-batch') as EvStat | null;
+        const s = gameStore.getState();
+        const pk = s.party[selectedIdx];
+        if (!stat || !pk) {
+          sfx.bump();
+          say('Dojo Sensei', 'Pick your Starter Pokémon first before batch EV training!');
+          return;
+        }
+        const curVal = pk.evBonus?.[stat] || 0;
+        const cap = DOJO_EV_CAPS[stat];
+        const delta = DOJO_EV_DELTAS[stat];
+        const plan = computeBatchDrillPlan(curVal, cap, delta, EV_DRILL_COST, s.pokedollars, 3);
+        if (plan.sessions <= 0) {
+          sfx.bump();
+          say(
+            'Dojo Sensei',
+            curVal >= cap
+              ? `${pk.nickname || pk.name} already maxed ${stat.toUpperCase()} EV (+${cap})!`
+              : 'Need at least ₽220 Pokédollars for EV training!'
+          );
+          return;
+        }
+        let ran = 0;
+        for (let i = 0; i < plan.sessions; i++) {
+          if (!gameStore.spendMoney(EV_DRILL_COST)) break;
+          gameStore.addEvBonus(selectedIdx, stat, delta);
+          ran += 1;
+        }
+        if (ran > 0) {
+          confirmResetEvUid = null;
+          sfx.catchSuccess();
+          triggerDojoFx(`+${plan.totalGain} ${stat.toUpperCase()} EV!`, '#38bdf8', 'ev');
+          say(
+            'Dojo Sensei',
+            `Batch Drill ×${ran} complete! ${pk.nickname || pk.name} gained +${plan.totalGain} permanent ${stat.toUpperCase()} EV!`
+          );
+        }
       });
     });
 
@@ -816,37 +1032,144 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       }
     });
 
-    // ── TAB 2: Move Tutor Forge (Validated BEFORE spending money — ZERO Amulet Coin refund exploit!) ──
-    root.querySelectorAll<HTMLButtonElement>('[data-tutor-move]').forEach((btn) => {
+    // ── TAB 2: Move Tutor & TM Forge Filter Controls ──
+    root.querySelectorAll<HTMLButtonElement>('[data-tutor-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const moveId = btn.getAttribute('data-tutor-move');
-        const s = gameStore.getState();
-        const pk = s.party[selectedIdx];
-        if (!moveId || !pk) {
-          sfx.bump();
-          say('Move Tutor', 'You need a Party Pokémon before learning Dojo Ultimate Moves!');
-          return;
-        }
-        if (pk.moves.includes(moveId)) {
-          sfx.blip();
-          say('Move Tutor', `${pk.nickname || pk.name} already knows ${MOVES_DB[moveId]?.name || moveId}!`);
-          return;
-        }
-        const isFree = s.ownedTms.includes(moveId);
-        if (!isFree && !gameStore.spendMoney(400)) {
-          sfx.bump();
-          say('Move Tutor', 'Need ₽400 (or buy its TM at Poké Mart to unlock FREE teaching!).');
-          return;
-        }
-        const targetSlot = selectedSlot < pk.moves.length ? selectedSlot : Math.min(3, pk.moves.length);
-        if (gameStore.teachMoveToParty(selectedIdx, targetSlot, moveId)) {
-          sfx.catchSuccess();
-          const moveName = MOVES_DB[moveId]?.name || moveId;
-          triggerDojoFx(`LEARNED ${moveName.toUpperCase()}!`, '#fde047', 'tutor');
-          say('Move Tutor', `${pk.nickname || pk.name} mastered ${moveName} in Slot #${targetSlot + 1}!`);
-        }
+        const nextFilter = (btn.getAttribute('data-tutor-filter') as TutorFilter) || 'ultimates';
+        tutorFilter = nextFilter;
+        root.querySelectorAll<HTMLButtonElement>('[data-tutor-filter]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-tutor-filter') === nextFilter);
+        });
+        sfx.blip();
+        renderDojo(gameStore.getState());
       });
     });
+
+    const renderTutorCatalog = (s: GameState) => {
+      if (!tutorCatalogEl) return;
+      const pk = s.party[selectedIdx];
+      const pkTypeLower = (pk?.type || '').toLowerCase();
+
+      let candidateIds: string[] = [];
+      if (tutorFilter === 'ultimates') {
+        candidateIds = [...DOJO_ULTIMATE_MOVES];
+      } else if (tutorFilter === 'tactical') {
+        candidateIds = [...DOJO_TACTICAL_MOVES];
+      } else if (tutorFilter === 'owned') {
+        candidateIds = s.ownedTms.filter((id) => Boolean(movesDb[id]));
+      } else {
+        const pool = Array.from(new Set([...DOJO_ULTIMATE_MOVES, ...DOJO_TACTICAL_MOVES, ...s.ownedTms]));
+        candidateIds = pool.filter((id) => {
+          const mv = movesDb[id];
+          return Boolean(mv && pkTypeLower && mv.type.toLowerCase() === pkTypeLower);
+        });
+      }
+
+      if (candidateIds.length === 0) {
+        tutorCatalogEl.innerHTML = `<div class="pkm-empty">${tutorFilter === 'owned' ? 'No TMs forged or owned yet! Forge a Dojo Ultimate TM below or visit Poké Mart.' : 'No STAB moves found in current filter — try switching partners or viewing Dojo Ultimates!'}</div>`;
+        return;
+      }
+
+      const ultimateSet = new Set<string>(DOJO_ULTIMATE_MOVES);
+
+      tutorCatalogEl.innerHTML = candidateIds
+        .map((mId) => {
+          const mv = movesDb[mId];
+          if (!mv) return '';
+          const iconKey = resolveDojoTmIcon(mv.id, mv.type);
+          const isStab = Boolean(pk && mv.power > 0 && hasDualStab(mv.type, pk.type, pk.secondaryType));
+          const known = Boolean(pk?.moves.includes(mv.id));
+          const free = s.ownedTms.includes(mv.id);
+          const canTeach = !known && Boolean(pk) && (free || s.pokedollars >= 400);
+          const showForge = ultimateSet.has(mv.id) && !free;
+          const canForge = s.pokedollars >= TM_FORGE_COST;
+
+          return `
+            <article class="pkm-shop-row">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background: #eef4fa;">
+                  <canvas width="26" height="26" data-item-icon="${escHtml(iconKey)}"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head" style="flex-wrap:wrap;">
+                    <span class="pkm-shop-row__name">${escHtml(mv.name)}</span>
+                    <span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>
+                    <span class="pkm-stock-pill">${mv.power > 0 ? `PWR ${mv.power}` : mv.effect === 'boost' ? 'BOOST' : 'STATUS'}</span>
+                    ${isStab ? '<span class="pkm-stab-pill">STAB +25%</span>' : ''}
+                    ${free ? '<span class="pkm-stock-pill is-owned">TM OWNED</span>' : ''}
+                  </div>
+                  <p class="pkm-shop-row__desc">${escHtml(mv.desc)}</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions dojo-batch-group">
+                <button
+                  type="button"
+                  data-tutor-teach="${escHtml(mv.id)}"
+                  class="pkm-btn pkm-btn--sm pkm-btn--blue"
+                  ${canTeach ? '' : 'disabled'}
+                >
+                  ${known ? 'KNOWN' : free ? 'FREE (TM)' : 'Teach · ₽400'}
+                </button>
+                ${
+                  showForge
+                    ? `<button type="button" data-forge-tm="${escHtml(mv.id)}" class="pkm-btn pkm-btn--sm pkm-btn--gold" ${canForge ? '' : 'disabled'} title="Unlock permanent FREE teaching across all partners">🔨 TM · ₽${TM_FORGE_COST}</button>`
+                    : ''
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      paintAllCanvases(tutorCatalogEl);
+
+      tutorCatalogEl.querySelectorAll<HTMLButtonElement>('[data-tutor-teach]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const moveId = btn.getAttribute('data-tutor-teach');
+          const live = gameStore.getState();
+          const curPk = live.party[selectedIdx];
+          if (!moveId || !curPk) {
+            sfx.bump();
+            say('Move Tutor', 'You need a Party Pokémon before learning Dojo Moves!');
+            return;
+          }
+          if (curPk.moves.includes(moveId)) {
+            sfx.blip();
+            say('Move Tutor', `${curPk.nickname || curPk.name} already knows ${movesDb[moveId]?.name || moveId}!`);
+            return;
+          }
+          const isFree = live.ownedTms.includes(moveId);
+          if (!isFree && !gameStore.spendMoney(400)) {
+            sfx.bump();
+            say('Move Tutor', 'Need ₽400 (or forge/buy its TM to unlock FREE teaching!).');
+            return;
+          }
+          const targetSlot = selectedSlot < curPk.moves.length ? selectedSlot : Math.min(3, curPk.moves.length);
+          if (gameStore.teachMoveToParty(selectedIdx, targetSlot, moveId)) {
+            sfx.catchSuccess();
+            const moveName = movesDb[moveId]?.name || moveId;
+            triggerDojoFx(`LEARNED ${moveName.toUpperCase()}!`, '#fde047', 'tutor');
+            say('Move Tutor', `${curPk.nickname || curPk.name} mastered ${moveName} in Slot #${targetSlot + 1}!`);
+          }
+        });
+      });
+
+      tutorCatalogEl.querySelectorAll<HTMLButtonElement>('[data-forge-tm]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const moveId = btn.getAttribute('data-forge-tm');
+          if (!moveId) return;
+          if (!gameStore.forgeDojoTm(moveId, { money: TM_FORGE_COST })) {
+            sfx.bump();
+            say('TM Forge', `Need ₽${TM_FORGE_COST} to forge a permanent Dojo TM disc.`);
+            return;
+          }
+          sfx.catchSuccess();
+          const mvName = movesDb[moveId]?.name || moveId;
+          triggerDojoFx(`FORGED ${mvName.toUpperCase()} TM!`, '#fbbf24', 'tutor');
+          say('TM Forge', `Forged TM ${mvName}! You can now teach ${mvName} for FREE to any teammate forever!`);
+        });
+      });
+    };
 
     // ── TAB 3: Cascade Gym Trial & Eternatus Bonus Trial ──
     const currentSquad = () => (gymMode === 'eternatus' ? ETERNATUS_TRIAL : GYM_SQUAD);
@@ -876,6 +1199,31 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       if (useMedBtn) useMedBtn.disabled = !gymActive || gymTurnLocked || available.length === 0;
     };
 
+    const renderGymScout = (s: GameState) => {
+      if (!gymScoutEl) return;
+      const hasBadge = s.badges.includes('cascade');
+      const target = gymActive
+        ? currentSquad()[gymStage]
+        : hasBadge
+          ? ETERNATUS_TRIAL[0]
+          : GYM_SQUAD[0];
+      const weaknesses = getDojoWeaknesses(target.type, target.secondaryType);
+      const targetTypeLabel = target.secondaryType ? `${target.type}/${target.secondaryType}` : target.type;
+      const weakLabel = weaknesses.length > 0 ? weaknesses.join(', ') : 'Balanced';
+      const movePreview = target.moves
+        .map((m) => (m.healPct ? `${m.name} (Heal)` : `${m.name} (${m.type})`))
+        .join(' · ');
+      gymScoutEl.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+          <span><strong>SCOUT:</strong> ${escHtml(target.name)} (Lv.${target.level} · HP ${target.maxHp} · ${escHtml(targetTypeLabel)})</span>
+          <span class="pkm-stock-pill is-owned" style="font-size:0.58rem;">WEAK TO: ${escHtml(weakLabel.toUpperCase())}</span>
+        </div>
+        <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;margin-top:2px;">
+          MOVES: ${escHtml(movePreview)}
+        </div>
+      `;
+    };
+
     const renderGymArena = (s: GameState = gameStore.getState()) => {
       if (!gymArena || !gymActive || s.party.length === 0) return;
       const lead = s.party[0];
@@ -888,6 +1236,12 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       if (bossAuraPill) {
         bossAuraPill.hidden = !foeAuraActive;
         if (foe.auraLabel) bossAuraPill.textContent = foe.auraLabel;
+      }
+      if (myBoostEl) {
+        myBoostEl.hidden = playerAtkStage <= 0;
+        if (playerAtkStage > 0) {
+          myBoostEl.textContent = `ATK +${playerAtkStage * 25}%`;
+        }
       }
       if (gymReadyPill) {
         const alive = s.party.filter((p) => p.hp > 0).length;
@@ -949,21 +1303,21 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       if (runBtn) runBtn.disabled = !gymActive || gymTurnLocked;
 
       if (gymMovesEl) {
-        const leadTypeLower = (lead.type || '').toLowerCase();
         gymMovesEl.innerHTML = lead.moves
           .slice(0, 4)
           .map((mId) => {
-            const mv = MOVES_DB[mId] || MOVES_DB.tackle;
-            const isStab = mv.power > 0 && mv.type.toLowerCase() === leadTypeLower;
-            const mult = mv.power > 0 ? getTypeMultiplier(mv.type, foe.type) : 1;
+            const mv = movesDb[mId] || movesDb.tackle;
+            const isStab = mv.power > 0 && hasDualStab(mv.type, lead.type, lead.secondaryType);
+            const mult = mv.power > 0 ? computeDojoTypeMultiplier(mv.type, foe.type, foe.secondaryType) : 1;
+            const meta = getEffectivenessMeta(mult);
             const effLabel =
               mv.power <= 0
-                ? 'HEAL'
-                : mult > 1.1
-                  ? 'SE 1.65×'
-                  : mult < 0.9
-                    ? 'NVE 0.65×'
-                    : `PWR ${mv.power}`;
+                ? mv.effect === 'boost'
+                  ? 'BOOST +25%'
+                  : 'HEAL'
+                : mult === 1
+                  ? `PWR ${mv.power}`
+                  : meta.shortTag;
             return `
               <button type="button" data-gym-mv="${escHtml(mv.id)}" class="pkm-move-card" ${gymTurnLocked ? 'disabled' : ''}>
                 <div class="pkm-move-card__head">
@@ -971,7 +1325,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
                   <span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>
                 </div>
                 <div class="pkm-move-card__stats">
-                  <span style="${mult > 1.1 ? 'color:#15803d;font-weight:900;' : mult < 0.9 ? 'color:#b91c1c;' : ''}">
+                  <span style="${mult === 0 ? 'color:#475569;font-weight:900;' : mult > 1.1 ? 'color:#15803d;font-weight:900;' : mult < 0.9 ? 'color:#b91c1c;' : ''}">
                     ${effLabel}${isStab ? ' · STAB' : ''}
                   </span>
                   <span>ACC ${mv.accuracy}%</span>
@@ -1001,19 +1355,19 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       }
       const foe = currentSquad()[gymStage];
 
-      // Boss Aura Phase below 45% HP (Snorlax Belly Drum / Eternatus Astral Overdrive)
       if (foe.auraLabel && !foeAuraActive && foeHp > 0 && foeHp <= foe.maxHp * 0.45) {
         foeAuraActive = true;
         appendGymLog(`${foe.name} awakened ${foe.auraLabel} (+15% Attack Power)!`, true);
         triggerDojoFx(foe.auraLabel, '#fde047', 'gym');
       }
 
-      let chosen = foe.moves[Math.floor(Math.random() * foe.moves.length)];
+      const dmgMoves = foe.moves.filter((m) => !m.healPct && m.power > 0);
+      let chosen = dmgMoves.length > 0
+        ? pickSmartFoeMove(dmgMoves, lead.type, lead.secondaryType)
+        : foe.moves[0];
       const healMove = foe.moves.find((m) => m.healPct && !foeHealUsed);
       if (healMove && foeHp < foe.maxHp * 0.5 && Math.random() < 0.55) {
         chosen = healMove;
-      } else if (chosen.healPct) {
-        chosen = foe.moves.find((m) => !m.healPct) || foe.moves[0];
       }
 
       if (chosen.healPct) {
@@ -1023,33 +1377,53 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         sfx.blip();
         appendGymLog(`${foe.name} used ${chosen.name} (+${gain} HP)!`);
       } else {
-        const mult = getTypeMultiplier(chosen.type, lead.type);
-        const stab = chosen.type.toLowerCase() === foe.type.toLowerCase() ? 1.15 : 1;
-        const auraMult = foeAuraActive ? 1.15 : 1;
-        const base = (chosen.power * 0.36 + foe.level * 0.85) * mult * stab * auraMult;
-        const foeDmg = Math.max(5, Math.round(base * (0.86 + Math.random() * 0.24)));
+        const counterRes = calculatePokemonBattleDamage({
+          movePower: chosen.power,
+          moveType: chosen.type,
+          attackerLevel: foe.level,
+          attackerType: foe.type,
+          attackerSecondaryType: foe.secondaryType,
+          defenderType: lead.type,
+          defenderSecondaryType: lead.secondaryType,
+          atkBoost: foeAuraActive ? 1.15 : 1,
+          stabMult: 1.15,
+          critBonusChance: -0.08,
+          powerWeight: 0.36,
+          levelWeight: 0.85,
+          minDamageFloor: 5,
+        });
+
+        if (counterRes.isImmune) {
+          sfx.blip();
+          appendGymLog(`${foe.name} countered with ${chosen.name} — It doesn't affect ${lead.nickname || lead.name}! (0× Immune)`);
+          gymTurnLocked = false;
+          renderDojo(gameStore.getState());
+          return;
+        }
+
+        const foeDmg = counterRes.damage;
         const rem = gameStore.damagePartyMember(0, foeDmg);
         pulseShake(myCardEl);
         sfx.bump();
-        appendGymLog(
-          `${foe.name} countered with ${chosen.name} (-${foeDmg} HP)${mult > 1.1 ? ' · Super Effective!' : mult < 0.9 ? ' · Resisted!' : ''}`
-        );
+        const effStr = counterRes.effMeta.battleLineEn ? ` · ${counterRes.effMeta.battleLineEn}` : '';
+        appendGymLog(`${foe.name} countered with ${chosen.name} (-${foeDmg} HP)${effStr}`);
 
         if (rem <= 0) {
           appendGymLog(`${lead.nickname || lead.name} fainted!`, true);
           const nextIdx = gameStore.getState().party.findIndex((p) => p.hp > 0);
           if (nextIdx === -1) {
             gymActive = false;
+            playerAtkStage = 0;
             gymTurnLocked = false;
-            // Stabilize Lead at 1 HP cleanly (no free 100% heal exploit!)
             gameStore.healPartyMember(0, 1);
-            appendGymLog('Your Party ran out of stamina! Lead stabilized at 1 HP — heal at Poké Center or drill EVs.', true);
-            say('Grandmaster Snorlax', 'Good effort! Visit Poké Center to restore your team, drill EVs, or try Free Sparring!');
+            appendGymLog('Your Party ran out of stamina! Lead stabilized at 1 HP — heal with Poké Flute or Poké Center.', true);
+            say('Grandmaster Snorlax', 'Good effort! Try Today’s Poké Flute Rest in EV/Mastery tab, drill EVs, or try Free Sparring!');
             if (gymMovesEl) gymMovesEl.innerHTML = '';
             renderDojo(gameStore.getState());
             return;
           }
           gameStore.setLeadPartyMember(nextIdx);
+          playerAtkStage = 0;
           const nextLead = gameStore.getState().party[0];
           if (nextLead) appendGymLog(`Go, ${nextLead.nickname || nextLead.name}!`, true);
         }
@@ -1076,10 +1450,9 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       if (!lead) return;
       const squad = currentSquad();
       const foe = squad[gymStage];
-      const mv = MOVES_DB[moveId] || MOVES_DB.tackle;
+      const mv = movesDb[moveId] || movesDb.tackle;
       const leadName = lead.nickname || lead.name;
 
-      // Accuracy check
       if (mv.accuracy < 100 && Math.random() * 100 > mv.accuracy) {
         sfx.bump();
         appendGymLog(`${leadName} used ${mv.name} — but it missed!`);
@@ -1089,17 +1462,52 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
 
       let stunnedFoe = false;
 
-      if (mv.power <= 0 && mv.effect === 'heal') {
+      if (mv.power <= 0 && mv.effect === 'boost') {
+        const prev = playerAtkStage;
+        playerAtkStage = Math.min(3, playerAtkStage + 1);
+        sfx.select();
+        appendGymLog(
+          playerAtkStage > prev
+            ? `${leadName} used ${mv.name}! Attack power rose (+25%, Stage ${playerAtkStage}/3)!`
+            : `${leadName} used ${mv.name}! Attack power is already MAX Stage 3/3 (+75%)!`,
+          true
+        );
+      } else if (mv.power <= 0 && mv.effect === 'heal') {
         const heal = Math.max(15, Math.round(lead.maxHp * 0.35));
         gameStore.healPartyMember(0, heal);
         sfx.heal();
         appendGymLog(`${leadName} used ${mv.name} (+${heal} HP)!`);
+      } else if (mv.power <= 0) {
+        sfx.blip();
+        appendGymLog(`${leadName} used ${mv.name}!`);
       } else {
-        const mult = getTypeMultiplier(mv.type, foe.type);
-        const stab = mv.type.toLowerCase() === (lead.type || '').toLowerCase() ? 1.25 : 1;
-        const evAtk = 1 + (lead.evBonus?.atk || 0) * 0.015;
-        const crit = Math.random() < 0.08 + (lead.evBonus?.crit || 0) * 0.01;
-        const dmg = Math.max(8, Math.round((mv.power * 0.54 + lead.level * 1.48) * mult * stab * evAtk * (crit ? 1.45 : 1)));
+        const stageMult = 1 + playerAtkStage * 0.25;
+        const atkRes = calculatePokemonBattleDamage({
+          movePower: mv.power,
+          moveType: mv.type,
+          attackerLevel: lead.level,
+          attackerType: lead.type,
+          attackerSecondaryType: lead.secondaryType,
+          defenderType: foe.type,
+          defenderSecondaryType: foe.secondaryType,
+          evAtk: lead.evBonus?.atk || 0,
+          evCrit: lead.evBonus?.crit || 0,
+          atkBoost: stageMult,
+          stabMult: 1.25,
+          critDamageMult: 1.5,
+          powerWeight: 0.54,
+          levelWeight: 1.48,
+          minDamageFloor: 8,
+        });
+
+        if (atkRes.isImmune) {
+          sfx.blip();
+          appendGymLog(`${leadName} used ${mv.name} — It doesn't affect ${foe.name}! (0× Immune)`);
+          scheduleGymCounter();
+          return;
+        }
+
+        const dmg = atkRes.damage;
         foeHp = Math.max(0, foeHp - dmg);
         pulseShake(foeCardEl);
         sfx.select();
@@ -1113,8 +1521,9 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         if (mv.effect === 'calm' && foeHp > 0 && Math.random() < 0.28) {
           stunnedFoe = true;
         }
+        const effStr = atkRes.effMeta.battleLineEn ? ` ${atkRes.effMeta.battleLineEn}` : '';
         appendGymLog(
-          `${leadName} used ${mv.name} (-${dmg} HP)${stab > 1 ? ' [STAB]' : ''}${crit ? ' CRIT!' : ''}${mult > 1.1 ? ' Super Effective!' : mult < 0.9 ? ' Resisted' : ''}${drainNote}`
+          `${leadName} used ${mv.name} (-${dmg} HP)${atkRes.isStab ? ' [STAB]' : ''}${playerAtkStage > 0 ? ` [+${playerAtkStage * 25}%]` : ''}${atkRes.isCrit ? ' CRIT!' : ''}${effStr}${drainNote}`
         );
       }
 
@@ -1126,11 +1535,12 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
           foeAuraActive = false;
           sfx.confirm();
           appendGymLog(`Stage cleared! Grandmaster Snorlax sent out ${squad[gymStage].name} (Lv.${squad[gymStage].level})!`, true);
-          renderGymArena(gameStore.getState());
+          renderDojo(gameStore.getState());
           return;
         }
 
         gymActive = false;
+        playerAtkStage = 0;
         gymTurnLocked = false;
         gameStore.recordCascadeGymWin();
         if (gymMode === 'eternatus') {
@@ -1198,7 +1608,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       }
       if (s.party.every((p) => p.hp <= 0)) {
         sfx.bump();
-        say('Grandmaster Snorlax', 'All your Pokémon have 0 HP! Heal for free at Poké Center first.');
+        say('Grandmaster Snorlax', 'All your Pokémon have 0 HP! Use Today’s Poké Flute Rest or Poké Center first.');
         return;
       }
       if (s.party[0].hp <= 0) {
@@ -1210,6 +1620,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       gymMode = mode;
       gymActive = true;
       gymStage = 0;
+      playerAtkStage = 0;
       foeHealUsed = false;
       foeAuraActive = false;
       const firstFoe = currentSquad()[0];
@@ -1282,6 +1693,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         return;
       }
       gameStore.setLeadPartyMember(nextIdx);
+      playerAtkStage = 0;
       sfx.select();
       const nextLead = gameStore.getState().party[0];
       if (nextLead) appendGymLog(`Switched Lead to ${nextLead.nickname || nextLead.name}!`, true);
@@ -1292,19 +1704,31 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       if (!gymActive || gymTurnLocked) return;
       clearDojoTimers();
       gymActive = false;
+      playerAtkStage = 0;
       if (gymArena) gymArena.hidden = true;
       sfx.play('back');
       say('Grandmaster Snorlax', 'Stepped off the Gym mat cleanly. Train EVs or adjust your team whenever ready!');
       renderDojo(gameStore.getState());
     });
 
-    // ── TAB 4: Super Training Reflex Sparring Mini-Game ──
+    // ── TAB 4: Super Training Reflex Sparring (Standard / Master + Space/Enter Shortcut) ──
     root.querySelectorAll<HTMLButtonElement>('[data-spar-stat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (sparRunning) return;
         sparStat = (btn.getAttribute('data-spar-stat') as EvStat) || 'hp';
         root.querySelectorAll<HTMLButtonElement>('[data-spar-stat]').forEach((b) => {
           b.classList.toggle('is-active', b.getAttribute('data-spar-stat') === sparStat);
+        });
+        sfx.blip();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-spar-diff]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (sparRunning) return;
+        sparDiff = (btn.getAttribute('data-spar-diff') as SparDifficulty) || 'standard';
+        root.querySelectorAll<HTMLButtonElement>('[data-spar-diff]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-spar-diff') === sparDiff);
         });
         sfx.blip();
       });
@@ -1352,7 +1776,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         sparRunning = true;
         sparCursorPos = 10;
         sparDir = 1;
-        sparSpeed = 1.65;
+        sparSpeed = sparDiff === 'master' ? 2.38 : 1.65;
         sparLastTs = 0;
         if (sparActionBtn) sparActionBtn.textContent = '⚡ STRIKE NOW! (HIT 1 / 3)';
         sfx.select();
@@ -1360,7 +1784,6 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         return;
       }
 
-      // Evaluate current strike accuracy
       const dist = Math.abs(sparCursorPos - 50);
       const grade: 'gold' | 'good' | 'miss' = dist <= 9.5 ? 'gold' : dist <= 26 ? 'good' : 'miss';
       const idx = sparHits.length;
@@ -1376,25 +1799,28 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       else if (grade === 'good') sfx.select();
       else sfx.bump();
 
-      // Speed up slightly per strike for fun skill ramp
-      sparSpeed += 0.35;
+      sparSpeed += sparDiff === 'master' ? 0.48 : 0.35;
 
       if (sparHits.length < 3) {
         if (sparActionBtn) sparActionBtn.textContent = `⚡ STRIKE NOW! (HIT ${sparHits.length + 1} / 3)`;
         return;
       }
 
-      // Complete 3-hit sparring combo!
       stopSparLoop();
-      const golds = sparHits.filter((h) => h === 'gold').length;
-      const goods = sparHits.filter((h) => h === 'good').length;
-      const score = golds * 2 + goods; // 0..6
+      const reward = computeSparringReward(sparStat, sparHits, sparDiff);
+      if (reward.golds === 3) {
+        sparPerfectStreak += 1;
+        bestSparStreak = saveBestSparPerfectStreak(sparPerfectStreak);
+      } else {
+        sparPerfectStreak = 0;
+      }
+
       const usedToday = getSparCountToday();
       const hasFreeGrant = usedToday < 5;
 
       if (sparActionBtn) sparActionBtn.textContent = '▶ START 3-HIT SPARRING DRILL';
 
-      if (score === 0) {
+      if (reward.score === 0) {
         say('Dojo Sensei', '0/3 hits landed! Watch the rhythm and aim for the golden center bar!');
         renderDojo(gameStore.getState());
         return;
@@ -1402,40 +1828,243 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
 
       if (!hasFreeGrant) {
         sfx.blip();
-        say('Dojo Sensei', `Practice Combo Score: ${golds}★ Gold, ${goods} Good! (All 5/5 daily FREE EV rewards claimed today — return tomorrow or use ₽220 EV Drills!)`);
+        say('Dojo Sensei', `Practice Combo Score: ${reward.golds}★ Gold, ${reward.goods} Good! (All 5/5 daily FREE EV rewards claimed today — return tomorrow or use EV Drills!)`);
         renderDojo(gameStore.getState());
         return;
       }
 
-      const evGain =
-        sparStat === 'hp'
-          ? score >= 5 ? 6 : score >= 3 ? 4 : 2
-          : sparStat === 'atk'
-            ? score >= 5 ? 4 : score >= 3 ? 2 : 1
-            : score >= 5 ? 3 : score >= 3 ? 2 : 1;
-
-      const cap = EV_CAPS[sparStat];
+      const cap = DOJO_EV_CAPS[sparStat];
       const curVal = pk.evBonus?.[sparStat] || 0;
       if (curVal >= cap) {
         sfx.blip();
         say('Dojo Sensei', `${pk.nickname || pk.name} already maxed ${sparStat.toUpperCase()} EV (+${cap})! Pick another stat pill above (daily sparring charge saved!).`);
+        renderDojo(gameStore.getState());
         return;
       }
 
       incrementSparCountToday();
-      const actual = Math.min(evGain, cap - curVal);
-      gameStore.addEvBonus(selectedIdx, sparStat, evGain);
+      const actual = Math.min(reward.evGain, cap - curVal);
+      gameStore.addEvBonus(selectedIdx, sparStat, reward.evGain);
+      if (reward.bonusMoney > 0) gameStore.addMoney(reward.bonusMoney);
       sfx.catchSuccess();
-      triggerDojoFx(`SPARRING +${actual} ${sparStat.toUpperCase()}!`, golds >= 2 ? '#fde047' : '#38bdf8', 'sparring');
+      triggerDojoFx(`SPARRING +${actual} ${sparStat.toUpperCase()}!`, reward.golds >= 2 ? '#fde047' : '#38bdf8', 'sparring');
       say(
         'Dojo Sensei',
-        `${golds === 3 ? 'PERFECT 3★ COMBO! ' : ''}FREE Super Training complete! ${pk.nickname || pk.name} earned +${actual} permanent ${sparStat.toUpperCase()} EV!`
+        `${reward.golds === 3 ? 'PERFECT 3★ COMBO! ' : ''}FREE Super Training complete! ${pk.nickname || pk.name} earned +${actual} permanent ${sparStat.toUpperCase()} EV${reward.bonusMoney > 0 ? ` & +₽${reward.bonusMoney} Master Bonus` : ''}!`
       );
       renderDojo(gameStore.getState());
     });
 
+    const onSparKeydown = (e: KeyboardEvent) => {
+      if (activeTab !== 'spar' || !sparRunning) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        sparActionBtn?.click();
+      } else if (e.key === 'Enter' && target !== sparActionBtn) {
+        e.preventDefault();
+        sparActionBtn?.click();
+      }
+    };
+    window.addEventListener('keydown', onSparKeydown);
+
+    // ── TAB 5: Belt Mastery Ladder, DPS Simulator & Floor Amenities ──
+    const updateSimOutput = (s: GameState) => {
+      if (!simOutputEl) return;
+      const pIdx = Number(simPartnerSelect?.value || selectedIdx);
+      const pk = s.party[pIdx] || s.party[0];
+      const moveId = simMoveSelect?.value || pk?.moves?.[0] || 'tackle';
+      const mv = movesDb[moveId] || movesDb.tackle;
+      const dummyId = simDummySelect?.value || SIM_DUMMIES[0].id;
+      const dummy = SIM_DUMMIES.find((d) => d.id === dummyId) || SIM_DUMMIES[0];
+      const stage = Number(simStageSelect?.value || '0');
+
+      if (!pk || !mv) {
+        simOutputEl.textContent = 'Pick a Starter Partner first to simulate combat DPS & EV benchmarks.';
+        return;
+      }
+
+      const sim = simulateDojoStrike(
+        {
+          level: pk.level,
+          type: pk.type,
+          secondaryType: pk.secondaryType,
+          evAtk: pk.evBonus?.atk || 0,
+          evCrit: pk.evBonus?.crit || 0,
+          atkStage: stage,
+        },
+        mv,
+        dummy
+      );
+
+      if (sim.isStatus) {
+        simOutputEl.innerHTML = `<strong>${escHtml(mv.name)}</strong> is a ${mv.effect === 'boost' ? 'Self-Buff (+25% Attack Stage per cast)' : 'Recovery / Status'} move (Crit Readiness ${sim.critChancePct}%).`;
+        return;
+      }
+
+      const simMeta = getEffectivenessMeta(sim.multiplier);
+      const multTag = `${simMeta.badgeEn} (${sim.multiplier}×)`;
+
+      if (sim.multiplier === 0) {
+        simOutputEl.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin-bottom:4px;">
+            <span><strong>${escHtml(pk.nickname || pk.name)}</strong> → <strong>${escHtml(mv.name)}</strong> vs ${escHtml(dummy.name)}</span>
+            <span class="pkm-stock-pill" style="font-size:0.56rem;background:#1e293b;color:#ffffff;">0× IMMUNE</span>
+          </div>
+          <div style="color:#991b1b;font-weight:700;">No effect! ${escHtml(dummy.name)} is completely immune (0 DMG) to ${escHtml(mv.type)} moves!</div>
+        `;
+        return;
+      }
+
+      simOutputEl.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin-bottom:4px;">
+          <span><strong>${escHtml(pk.nickname || pk.name)}</strong> → <strong>${escHtml(mv.name)}</strong> vs ${escHtml(dummy.name)}</span>
+          <span class="pkm-stock-pill ${sim.multiplier > 1.1 ? 'is-owned' : ''}" style="font-size:0.56rem;">${multTag}${sim.isStab ? ' · STAB' : ''}</span>
+        </div>
+        <div>
+          Current Build (+${pk.evBonus?.atk || 0} ATK EV): <strong>${sim.normalDmg} DMG</strong> (Crit <strong>${sim.critDmg}</strong> @ ${sim.critChancePct}%) → <strong>${sim.turnsToKo}-Hit KO</strong>
+        </div>
+        <div style="color:#15803d;margin-top:2px;">
+          Max ATK EV (+30): <strong>${sim.maxedNormalDmg} DMG</strong> (Crit <strong>${sim.maxedCritDmg}</strong>) → <strong>${sim.maxedTurnsToKo}-Hit KO</strong>
+        </div>
+      `;
+    };
+
+    const syncSimSelectors = (s: GameState) => {
+      if (simPartnerSelect) {
+        const prev = simPartnerSelect.value;
+        simPartnerSelect.innerHTML =
+          s.party.length > 0
+            ? s.party
+                .map((p, idx) => `<option value="${idx}">${escHtml(p.nickname || p.name)} (Lv.${p.level})</option>`)
+                .join('')
+            : '<option value="0">No Partner</option>';
+        if (s.party.some((_, idx) => String(idx) === prev)) {
+          simPartnerSelect.value = prev;
+        } else {
+          simPartnerSelect.value = String(selectedIdx);
+        }
+      }
+      if (simMoveSelect) {
+        const pIdx = Number(simPartnerSelect?.value || selectedIdx);
+        const pk = s.party[pIdx];
+        const prevMv = simMoveSelect.value;
+        const pool = Array.from(new Set([...(pk?.moves || []), ...DOJO_ULTIMATE_MOVES, ...DOJO_TACTICAL_MOVES])).filter((id) =>
+          Boolean(movesDb[id])
+        );
+        simMoveSelect.innerHTML = pool
+          .map((id) => {
+            const mv = movesDb[id];
+            return `<option value="${escHtml(mv.id)}">${escHtml(mv.name)} (${escHtml(mv.type)} · ${mv.power || 'STATUS'})</option>`;
+          })
+          .join('');
+        if (pool.includes(prevMv)) {
+          simMoveSelect.value = prevMv;
+        } else if (pk?.moves?.[0]) {
+          simMoveSelect.value = pk.moves[0];
+        }
+      }
+      updateSimOutput(s);
+    };
+
+    [simPartnerSelect, simMoveSelect, simDummySelect, simStageSelect].forEach((sel) => {
+      sel?.addEventListener('change', () => {
+        if (sel === simPartnerSelect) syncSimSelectors(gameStore.getState());
+        else updateSimOutput(gameStore.getState());
+      });
+    });
+
+    simStrikeBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      const pIdx = Number(simPartnerSelect?.value || selectedIdx);
+      const pk = s.party[pIdx] || s.party[0];
+      const moveId = simMoveSelect?.value || pk?.moves?.[0] || 'tackle';
+      const mv = movesDb[moveId] || movesDb.tackle;
+      const dummy = SIM_DUMMIES.find((d) => d.id === simDummySelect?.value) || SIM_DUMMIES[0];
+      const stage = Number(simStageSelect?.value || '0');
+      if (!pk || !mv) {
+        sfx.bump();
+        say('Coach Julian', 'Pick your Starter Partner first to run a live DPS simulation strike!');
+        return;
+      }
+      const sim = simulateDojoStrike(
+        { level: pk.level, type: pk.type, evAtk: pk.evBonus?.atk || 0, evCrit: pk.evBonus?.crit || 0, atkStage: stage },
+        mv,
+        dummy
+      );
+      sfx.select();
+      triggerDojoFx(sim.isStatus ? `SIM: ${mv.name.toUpperCase()}!` : `SIM: -${sim.normalDmg} HP!`, '#38bdf8', 'sim');
+      say(
+        'Coach Julian · DPS Sim',
+        sim.isStatus
+          ? `${pk.nickname || pk.name} cast ${mv.name} on the training frame!`
+          : `${pk.nickname || pk.name} struck ${dummy.name} with ${mv.name} for ${sim.normalDmg} DMG (Crit ${sim.critDmg}, ${sim.turnsToKo}-Hit KO)!`
+      );
+    });
+
+    fluteMasteryBtn?.addEventListener('click', triggerDailyPokeFluteRest);
+    samovarBtn?.addEventListener('click', () => {
+      sfx.confirm();
+      window.dispatchEvent(new CustomEvent('town:coffee-boost', { detail: { seconds: 30 } }));
+      triggerDojoFx('ROBUSTA BOOST!', '#fbbf24', 'ev');
+      say('Espresso Samovar', 'Served West Java Robusta coffee! Movement Speed +50% for 30s!');
+    });
+    overclockBtn?.addEventListener('click', () => {
+      sfx.confirm();
+      window.dispatchEvent(new CustomEvent('town:coffee-boost', { detail: { seconds: 30 } }));
+      triggerDojoFx('ETERNATUS OVERCLOCK!', '#facc15', 'sparring');
+      say('Eternatus Core', 'Astral Energy Overclock active! Movement Speed +50% for 30s!');
+    });
+
+    const renderBeltLadder = (s: GameState) => {
+      if (!beltLadderEl) return;
+      const drills = s.dojoDrillsCount || 0;
+      const hasBadge = s.badges.includes('cascade');
+      const claimedSet = new Set(s.claimedDojoBelts || []);
+
+      beltLadderEl.innerHTML = DOJO_BELT_MILESTONES.map((m) => {
+        const unlocked = m.isUnlocked(drills, hasBadge);
+        const claimed = claimedSet.has(m.id);
+        return `
+          <div class="pkm-win" style="background:${claimed ? '#f0fdf4' : unlocked ? '#fffbeb' : '#ffffff'};display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;">
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span style="font-size:0.7rem;font-weight:900;color:#0f172a;">${escHtml(m.title)}</span>
+                <span class="pkm-stock-pill ${claimed || unlocked ? 'is-owned' : ''}" style="font-size:0.56rem;">${escHtml(m.id)}</span>
+              </div>
+              <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;">${escHtml(m.reqDesc)}</div>
+              <div style="font-size:0.6rem;font-weight:800;color:#15803d;">Reward: ${escHtml(m.rewardText)}</div>
+            </div>
+            <button
+              type="button"
+              class="pkm-btn pkm-btn--sm ${claimed ? '' : unlocked ? 'pkm-btn--gold' : ''}"
+              data-claim-belt="${escHtml(m.id)}"
+              ${unlocked && !claimed ? '' : 'disabled'}
+            >
+              ${claimed ? 'CLAIMED ✓' : unlocked ? '▶ CLAIM' : 'LOCKED'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      beltLadderEl.querySelectorAll<HTMLButtonElement>('[data-claim-belt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const bid = btn.getAttribute('data-claim-belt');
+          const m = DOJO_BELT_MILESTONES.find((item) => item.id === bid);
+          if (!m) return;
+          if (gameStore.claimDojoBeltReward(m.id, m.money, m.bp, m.bagGrants)) {
+            sfx.catchSuccess();
+            triggerDojoFx(`${m.id} BELT REWARD!`, '#fde047', 'belt');
+            say('Coach Julian · Mastery', `Claimed ${m.title} bonus: ${m.rewardText}!`);
+          }
+        });
+      });
+    };
+
     // ── Master Render Loop ──
-    const renderPartyChipsInto = (el: HTMLElement | null, s: GameState) => {
+    const renderPartyChipsInto = (el: HTMLElement | null, s: GameState, mode: 'select' | 'gym') => {
       if (!el) return;
       if (s.party.length === 0) {
         el.innerHTML = `<button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold dojo-open-starter-btn">▶ PICK YOUR STARTER FIRST</button>`;
@@ -1445,19 +2074,45 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         return;
       }
       el.innerHTML = s.party
-        .map(
-          (p, i) => `
-          <button type="button" class="pkm-pk-chip ${i === selectedIdx ? 'is-active' : ''}" data-dojo-pk-idx="${i}">
-            <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
-            <span>${escHtml(p.nickname || p.name)} <small style="opacity:0.75;">Lv.${p.level}</small></span>
-          </button>
-        `
-        )
+        .map((p, i) => {
+          const isActive = mode === 'gym' ? i === 0 : i === selectedIdx;
+          const isDisabled = mode === 'gym' && (gymTurnLocked || (gymActive && (i === 0 || p.hp <= 0)));
+          return `
+            <button type="button" class="pkm-pk-chip ${isActive ? 'is-active' : ''}" data-dojo-pk-idx="${i}" ${isDisabled ? 'disabled' : ''}>
+              <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+              <span>${escHtml(p.nickname || p.name)} <small style="opacity:0.75;">Lv.${p.level}${mode === 'gym' ? ` · ${p.hp}/${p.maxHp}` : ''}</small></span>
+            </button>
+          `;
+        })
         .join('');
       paintAllCanvases(el);
       el.querySelectorAll<HTMLButtonElement>('[data-dojo-pk-idx]').forEach((b) => {
         b.addEventListener('click', () => {
-          selectedIdx = Number(b.getAttribute('data-dojo-pk-idx') || '0');
+          const idx = Number(b.getAttribute('data-dojo-pk-idx') || '0');
+          if (mode === 'gym') {
+            if (gymTurnLocked) return;
+            const live = gameStore.getState();
+            if (idx <= 0 || !live.party[idx]) return;
+            if (live.party[idx].hp <= 0) {
+              sfx.bump();
+              say('Grandmaster Snorlax', `${live.party[idx].nickname || live.party[idx].name} has 0 HP! Heal before switching in.`);
+              return;
+            }
+            gameStore.setLeadPartyMember(idx);
+            if (gymActive) {
+              playerAtkStage = 0;
+              sfx.select();
+              const nextLead = gameStore.getState().party[0];
+              if (nextLead) appendGymLog(`Switched Lead directly to ${nextLead.nickname || nextLead.name}!`, true);
+              scheduleGymCounter();
+              return;
+            }
+            sfx.blip();
+            const lead = gameStore.getState().party[0];
+            if (lead) say('Grandmaster Snorlax', `${lead.nickname || lead.name} takes the tatami Lead spot!`);
+            return;
+          }
+          selectedIdx = idx;
           confirmResetEvUid = null;
           sfx.blip();
           renderDojo(gameStore.getState());
@@ -1467,8 +2122,16 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
 
     const renderDojo = (s: GameState) => {
       const hasBadge = s.badges.includes('cascade');
-      const belt = computeDojoBelt(s);
+      const drills = s.dojoDrillsCount || 0;
+      const belt = computeDojoBelt(drills, hasBadge);
+      const claimable = getClaimableBeltMilestones(drills, hasBadge, s.claimedDojoBelts || []);
+      const usedSpar = getSparCountToday();
+      const remSpar = Math.max(0, 5 - usedSpar);
+      const today = getTodayStr();
+      const fluteUsed = isDojoFluteUsedToday(today);
+
       if (walletVal) walletVal.textContent = `₽${s.pokedollars.toLocaleString()}`;
+      if (bpValEl) bpValEl.textContent = String(s.bp || 0);
       if (partyCountEl) partyCountEl.textContent = `${s.party.length}/6`;
       if (badgePill) {
         badgePill.textContent = hasBadge ? 'EARNED' : 'LOCKED';
@@ -1477,17 +2140,38 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       if (badgeChip) badgeChip.classList.toggle('pkm-chip--gold', hasBadge);
       if (beltPill) beltPill.textContent = belt.label;
       if (beltChip) beltChip.classList.toggle('pkm-chip--gold', belt.label === 'MASTER' || belt.label === 'BLACK');
+      if (masteryBadgeEl) {
+        masteryBadgeEl.hidden = claimable.length <= 0;
+        masteryBadgeEl.textContent = String(claimable.length);
+      }
+      if (masteryBeltSummaryEl) {
+        masteryBeltSummaryEl.textContent = `RANK: ${belt.label} BELT · ${claimable.length} CLAIMABLE`;
+      }
 
       // Sync 2D canvas state
       window.dispatchEvent(
         new CustomEvent('dev:sync-visual', {
           detail: {
             hasCascadeBadge: hasBadge,
-            drillsDone: s.dojoDrillsCount || 0,
+            drillsDone: drills,
             gymWins: s.cascadeGymWins || 0,
+            beltRank: belt.label,
+            claimableBelts: claimable.length,
+            sparFreeLeft: remSpar,
           },
         })
       );
+
+      if (quickFluteBtn) {
+        const needsHeal = s.party.some((p) => p.hp < p.maxHp);
+        quickFluteBtn.hidden = fluteUsed || !needsHeal;
+      }
+      if (fluteMasteryBtn) {
+        fluteMasteryBtn.disabled = fluteUsed;
+        fluteMasteryBtn.textContent = fluteUsed
+          ? '✓ Poké Flute Claimed Today'
+          : '🎵 Snorlax Poké Flute (1×/day Heal +8 Bond)';
+      }
 
       if (gymStartBtn) {
         gymStartBtn.textContent = hasBadge ? '▶ REMATCH GYM (₽450 + 8 BP)' : '▶ START GYM TRIAL';
@@ -1508,12 +2192,23 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       const pkLabel = pk ? `${pk.nickname || pk.name} (Lv.${pk.level})` : 'None';
       if (activeNameTag) activeNameTag.textContent = `ACTIVE: ${pkLabel}`;
       if (tutorTargetNameEl) tutorTargetNameEl.textContent = pkLabel.toUpperCase();
-      if (sparTargetPkPill) sparTargetPkPill.textContent = `PARTNER: ${pkLabel.toUpperCase()}`;
 
-      renderPartyChipsInto(partyStripEl, s);
-      renderPartyChipsInto(tutorPartyStripEl, s);
+      renderPartyChipsInto(partyStripEl, s, 'select');
+      renderPartyChipsInto(tutorPartyStripEl, s, 'select');
+      renderPartyChipsInto(gymPartyStripEl, s, 'gym');
+      renderPartyChipsInto(sparPartyStripEl, s, 'select');
 
-      // Update EV bars, totals, reset button, and drill button disabled states
+      if (gymLeadHintEl) {
+        gymLeadHintEl.textContent = gymActive
+          ? 'BATTLE ACTIVE · CLICK ANY HEALTHY PARTY CHIP TO SWITCH LEAD'
+          : 'TATAMI LINEUP · CLICK PARTY CHIP TO SET LEAD BEFORE BATTLE';
+      }
+      if (gymPartyReadyChipEl) {
+        const alive = s.party.filter((p) => p.hp > 0).length;
+        gymPartyReadyChipEl.textContent = `READY: ${alive}/${s.party.length}`;
+      }
+
+      // Update EV bars, totals, reset button, single & ×3 batch buttons
       const ev = pk?.evBonus || { hp: 0, atk: 0, crit: 0 };
       const totalEv = ev.hp + ev.atk + ev.crit;
       if (evTotalPillEl) {
@@ -1551,69 +2246,120 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
       root.querySelectorAll<HTMLButtonElement>('[data-ev-drill]').forEach((btn) => {
         const st = btn.getAttribute('data-ev-drill') as EvStat | null;
         if (!st) return;
-        const maxed = Boolean(pk && (ev[st] || 0) >= EV_CAPS[st]);
-        btn.disabled = !pk || maxed || s.pokedollars < 220;
+        const maxed = Boolean(pk && (ev[st] || 0) >= DOJO_EV_CAPS[st]);
+        btn.disabled = !pk || maxed || s.pokedollars < EV_DRILL_COST;
         btn.textContent = maxed ? '★ MAXED' : '₽220';
       });
 
-      // Tab 2: Current Moves & STAB Highlights
+      root.querySelectorAll<HTMLButtonElement>('[data-ev-batch]').forEach((btn) => {
+        const st = btn.getAttribute('data-ev-batch') as EvStat | null;
+        if (!st) return;
+        if (!pk) {
+          btn.disabled = true;
+          btn.textContent = '×3 · ₽660';
+          return;
+        }
+        const plan = computeBatchDrillPlan(
+          ev[st] || 0,
+          DOJO_EV_CAPS[st],
+          DOJO_EV_DELTAS[st],
+          EV_DRILL_COST,
+          s.pokedollars,
+          3
+        );
+        btn.disabled = plan.sessions <= 0;
+        btn.textContent =
+          (ev[st] || 0) >= DOJO_EV_CAPS[st]
+            ? '★ MAX'
+            : plan.sessions > 0
+              ? `×${plan.sessions} · ₽${plan.totalCost}`
+              : '×3 · ₽660';
+      });
+
+      // Tab 2: Current Moves (Valid Card DOM with Reorder Arrows & Coverage Pill)
+      if (moveCoverageEl) {
+        const cov = pk ? computeMoveCoverage(pk.moves) : { hitTypes: [], totalTypes: 14 };
+        moveCoverageEl.textContent = `COVERAGE: ${cov.hitTypes.length}/${cov.totalTypes} TYPES SE`;
+      }
       if (currentMovesEl) {
         if (!pk) {
-          currentMovesEl.innerHTML = '<div class="pkm-empty" style="grid-column:1/-1;">Pick a Starter Partner first to teach Dojo Ultimate Moves.</div>';
+          currentMovesEl.innerHTML = '<div class="pkm-empty" style="grid-column:1/-1;">Pick a Starter Partner first to teach Dojo Moves.</div>';
         } else {
           currentMovesEl.innerHTML = [0, 1, 2, 3]
             .map((slot) => {
               const mId = pk.moves[slot];
-              const mv = mId ? MOVES_DB[mId] : null;
+              const mv = mId ? movesDb[mId] : null;
+              const canUp = Boolean(mv && slot > 0 && slot < pk.moves.length);
+              const canDown = Boolean(mv && slot < pk.moves.length - 1);
               return `
-                <button type="button" data-dojo-slot="${slot}" class="pkm-move-card ${slot === selectedSlot ? 'is-selected' : ''}" style="${mv ? '' : 'opacity:0.7;'}">
+                <div
+                  role="button"
+                  tabindex="0"
+                  data-dojo-slot="${slot}"
+                  class="pkm-move-card ${slot === selectedSlot ? 'is-selected' : ''}"
+                  style="${mv ? '' : 'opacity:0.7;'}"
+                >
                   <div class="pkm-move-card__head">
                     <span class="pkm-move-card__name">${slot === selectedSlot ? '▶ ' : ''}#${slot + 1} ${escHtml(mv ? mv.name : '— Empty Slot —')}</span>
                     ${mv ? `<span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>` : '<span class="pkm-stock-pill">OPEN</span>'}
                   </div>
                   <div class="pkm-move-card__stats">
-                    <span>${mv ? `PWR ${mv.power || 'HEAL'} · ACC ${mv.accuracy}%` : 'LEARNS INTO OPEN SLOT'}</span>
-                    <span>${mv ? mv.category.toUpperCase() : 'READY'}</span>
+                    <span>${mv ? `PWR ${mv.power || (mv.effect === 'boost' ? 'BOOST' : 'HEAL')} · ACC ${mv.accuracy}%` : 'LEARNS INTO OPEN SLOT'}</span>
+                    ${
+                      mv
+                        ? `<span class="dojo-slot-arrows">
+                            <button type="button" class="pkm-btn pkm-btn--sm" data-move-swap="${slot}:${slot - 1}" ${canUp ? '' : 'disabled'} title="Move up">▲</button>
+                            <button type="button" class="pkm-btn pkm-btn--sm" data-move-swap="${slot}:${slot + 1}" ${canDown ? '' : 'disabled'} title="Move down">▼</button>
+                          </span>`
+                        : '<span>READY</span>'
+                    }
                   </div>
-                </button>
+                </div>
               `;
             })
             .join('');
-          currentMovesEl.querySelectorAll<HTMLButtonElement>('[data-dojo-slot]').forEach((b) => {
-            b.addEventListener('click', () => {
-              selectedSlot = Number(b.getAttribute('data-dojo-slot') || '3');
+
+          currentMovesEl.querySelectorAll<HTMLElement>('[data-dojo-slot]').forEach((card) => {
+            card.addEventListener('click', (e) => {
+              if ((e.target as HTMLElement | null)?.closest('[data-move-swap]')) return;
+              selectedSlot = Number(card.getAttribute('data-dojo-slot') || '3');
               sfx.blip();
               renderDojo(gameStore.getState());
+            });
+          });
+
+          currentMovesEl.querySelectorAll<HTMLButtonElement>('[data-move-swap]').forEach((swBtn) => {
+            swBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const raw = swBtn.getAttribute('data-move-swap') || '';
+              const [aStr, bStr] = raw.split(':');
+              const a = Number(aStr);
+              const b = Number(bStr);
+              if (gameStore.swapPartyMoveSlots(selectedIdx, a, b)) {
+                selectedSlot = b;
+                sfx.blip();
+              }
             });
           });
         }
       }
 
-      const pkTypeLower = (pk?.type || '').toLowerCase();
-      root.querySelectorAll<HTMLElement>('[data-tutor-row]').forEach((row) => {
-        const mid = row.getAttribute('data-tutor-row') || '';
-        const mvType = row.getAttribute('data-tutor-type') || '';
-        const stabPill = row.querySelector<HTMLElement>(`[data-tutor-stab="${mid}"]`);
-        if (stabPill) stabPill.hidden = !(pk && mvType === pkTypeLower);
-      });
-
-      root.querySelectorAll<HTMLButtonElement>('[data-tutor-move]').forEach((btn) => {
-        const mid = btn.getAttribute('data-tutor-move') || '';
-        const known = Boolean(pk?.moves.includes(mid));
-        const free = s.ownedTms.includes(mid);
-        btn.disabled = known || !pk || (!free && s.pokedollars < 400);
-        btn.textContent = known ? 'KNOWN' : free ? 'FREE (TM)' : 'Teach · ₽400';
-      });
+      renderTutorCatalog(s);
+      renderGymScout(s);
+      renderBeltLadder(s);
+      syncSimSelectors(s);
 
       // Tab 4: Sparring Daily Counter & Belt Card
-      const usedSpar = getSparCountToday();
-      const remSpar = Math.max(0, 5 - usedSpar);
       if (sparDailyPill) {
         sparDailyPill.textContent = remSpar > 0 ? `${remSpar}/5 FREE TODAY` : 'PRACTICE MODE';
         sparDailyPill.classList.toggle('is-owned', remSpar > 0);
       }
+      if (sparStreakPill) {
+        sparStreakPill.textContent = `STREAK: ${sparPerfectStreak} · BEST 3★: ${bestSparStreak}`;
+        sparStreakPill.classList.toggle('is-owned', sparPerfectStreak > 0);
+      }
       if (sparBeltCard) {
-        sparBeltCard.innerHTML = `<strong>Dojo Belt: ${escHtml(belt.label)} BELT</strong> · Total Drills: ${s.dojoDrillsCount || 0} · Gym Wins: ${s.cascadeGymWins || 0}<br/>${escHtml(belt.nextHint)}`;
+        sparBeltCard.innerHTML = `<strong>Dojo Belt: ${escHtml(belt.label)} BELT</strong> · Total Drills: ${drills} · Gym Wins: ${s.cascadeGymWins || 0}<br/>${escHtml(belt.nextHint)}`;
       }
 
       if (gymActive) renderGymArena(s);
@@ -1629,6 +2375,7 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
         stopSparLoop();
         unsub();
         window.removeEventListener('dev:focus-section', onDevFocusSection);
+        window.removeEventListener('keydown', onSparKeydown);
         window.dispatchEvent(new CustomEvent('dev:highlight-station', { detail: { propId: null } }));
       },
       { once: true }
@@ -1642,3 +2389,46 @@ const DOJO_ULTIMATES = ['aura_sphere', 'dragon_pulse', 'earthquake', 'hyper_beam
   }
   document.addEventListener('astro:page-load', initDojo);
 </script>
+
+<style>
+  .dojo-batch-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .dojo-scout-strip {
+    padding: 6px 9px;
+    background: #ffffff;
+    border: 2px solid var(--pkm-ink, #222633);
+    border-radius: 5px;
+    font-size: 0.65rem;
+    color: #1e293b;
+  }
+  .dojo-slot-arrows {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .dojo-slot-arrows .pkm-btn {
+    padding: 1px 5px;
+    font-size: 0.54rem;
+    line-height: 1.1;
+  }
+  .dojo-belt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 6px;
+  }
+  .dojo-sim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 6px;
+  }
+  .dojo-amenity-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 6px;
+  }
+</style>

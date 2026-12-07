@@ -61,20 +61,41 @@ export function initParticlesHelper(engine: TownEngine): void {
       }
     }
 
-    // Night Time Fireflies (Kunang-Kunang)
+    // Night Time Fireflies (Kunang-Kunang): 64 clustered near scenic groves & lagoons + free roamers
     if (engine.townAtmosphere === 'night') {
-      for (let i = 0; i < 22; i++) {
+      const fireflyPalette = ['#eaff7b', '#fef08a', '#bef264'];
+      const clusterCenters = [
+        { cx: 54.5, cy: 39.5, spread: 4.2 }, // Berry Garden
+        { cx: 41.0, cy: 35.0, spread: 5.0 }, // Central Park Lagoon
+        { cx: 80.5, cy: 60.0, spread: 6.5 }, // Mirror Lake & Sakura Island
+        { cx: 12.0, cy: 72.0, spread: 4.5 }, // Newmoon Crescent Lagoon
+        { cx: 68.0, cy: 92.0, spread: 4.5 }, // Sacred Ilex Shrine
+        { cx: 11.0, cy: 94.0, spread: 4.5 }, // Starlight Glade
+        { cx: 56.0, cy: 60.0, spread: 4.5 }, // Floaroma Meadow
+      ];
+      const count = 64;
+      const clusterCount = engine.currentScene === 'town' ? 44 : 0;
+
+      for (let i = 0; i < count; i++) {
+        let fx = Math.random() * totalW;
+        let fy = Math.random() * totalH;
+        if (i < clusterCount) {
+          const zone = clusterCenters[i % clusterCenters.length];
+          const spreadPx = zone.spread * TILE_SIZE;
+          fx = Math.max(8, Math.min(totalW - 8, zone.cx * TILE_SIZE + (Math.random() - 0.5) * 2 * spreadPx));
+          fy = Math.max(8, Math.min(totalH - 8, zone.cy * TILE_SIZE + (Math.random() - 0.5) * 2 * spreadPx));
+        }
         engine.fireflies.push({
-          x: Math.random() * totalW,
-          y: Math.random() * totalH,
-          vx: (Math.random() - 0.5) * 0.3,
-          vy: (Math.random() - 0.5) * 0.3,
+          x: fx,
+          y: fy,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: (Math.random() - 0.5) * 0.28,
           size: 2,
-          alpha: 0.4 + Math.random() * 0.5,
-          color: '#d4ff59',
+          alpha: 0.48 + Math.random() * 0.44,
+          color: fireflyPalette[i % fireflyPalette.length],
           type: 'firefly',
           sway: Math.random() * Math.PI * 2,
-          swaySpeed: 0.03 + Math.random() * 0.04,
+          swaySpeed: 0.032 + Math.random() * 0.045,
         });
       }
     }
@@ -186,7 +207,33 @@ export function renderPortalPulseOverlayHelper(engine: TownEngine, ctx: CanvasRe
     ctx.restore();
   }
 
-export function renderNightBuildingWindowsHelper(ctx: CanvasRenderingContext2D): void {
+function drawPixelLitWindow(
+  ctx: CanvasRenderingContext2D,
+  wx: number,
+  wy: number,
+  ww: number,
+  wh: number,
+  warmRim = 'rgba(245, 158, 11, 0.85)',
+  glassCol = 'rgba(254, 240, 138, 0.92)'
+): void {
+  ctx.fillStyle = warmRim;
+  ctx.fillRect(wx, wy, ww, wh);
+  if (ww > 2 && wh > 2) {
+    ctx.fillStyle = glassCol;
+    ctx.fillRect(wx + 1, wy + 1, ww - 2, wh - 2);
+  }
+  ctx.fillStyle = '#fffbeb';
+  ctx.fillRect(wx + 2, wy + 2, Math.max(1, Math.min(3, ww - 3)), 2);
+}
+
+function drawDoorLightSpill(ctx: CanvasRenderingContext2D, cx: number, cy: number, width = 18): void {
+  ctx.fillStyle = 'rgba(255, 226, 130, 0.16)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, width * 0.65, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+export function renderNightBuildingWindowsHelper(ctx: CanvasRenderingContext2D, tick = 0): void {
     const buildings = townConfig.getBuildings();
     ctx.save();
     for (const b of buildings) {
@@ -194,54 +241,129 @@ export function renderNightBuildingWindowsHelper(ctx: CanvasRenderingContext2D):
       const bx = b.x * TILE_SIZE;
       const by = b.y * TILE_SIZE;
       const bw = b.w * TILE_SIZE;
+      const bh = b.h * TILE_SIZE;
 
-      // Render soft glowing warm windows aligned precisely to the 3/4-perspective Pokémon DS walls!
+      // Render crisp Pokémon Gen 4/5 pixel-art glowing windows & door light spills
       const bType = b.subType || b.id;
-      if (['house', 'home', 'villa', 'dev', 'lab', 'reception', 'shop', 'mart', 'tower', 'office', 'arcade'].includes(bType)) {
-        ctx.fillStyle = 'rgba(253, 230, 138, 0.72)';
-        ctx.shadowColor = 'rgba(251, 191, 36, 0.85)';
-        ctx.shadowBlur = 6;
-
-        if (bType === 'home') {
-          ctx.fillRect(bx + 17, by + 78, 20, 14);
-          ctx.fillRect(bx + bw - 41, by + 78, 20, 14);
-          ctx.fillRect(bx + 29, by + 27, 12, 9);
-          ctx.fillRect(bx + bw - 41, by + 27, 12, 9);
-        } else if (bType === 'house' || bType === 'villa') {
-          ctx.fillRect(bx + 12, by + 50, 12, 11);
-          ctx.fillRect(bx + 65, by + 50, 14, 11);
-          ctx.fillRect(bx + 43, by + 23, 10, 7);
-        } else if (bType === 'dev') {
-          ctx.fillRect(bx + 12, by + 82, 11, 14);
-          ctx.fillRect(bx + 31, by + 82, 11, 14);
-          ctx.fillRect(bx + bw - 42, by + 82, 11, 14);
-          ctx.fillRect(bx + bw - 23, by + 82, 11, 14);
-          ctx.fillRect(bx + 54, by + 75, 11, 16);
-          ctx.fillRect(bx + bw - 65, by + 75, 11, 16);
-        } else if (bType === 'lab') {
-          ctx.fillRect(bx + 10, by + 58, 22, 16);
-          ctx.fillRect(bx + bw - 32, by + 58, 22, 16);
-        } else if (bType === 'reception') {
-          ctx.fillRect(bx + 11, by + 61, 20, 16);
-          ctx.fillRect(bx + bw - 31, by + 61, 20, 16);
-        } else if (bType === 'shop' || bType === 'mart') {
-          ctx.fillRect(bx + 9, by + 62, 32, 22);
-        } else if (bType === 'arcade') {
-          ctx.fillStyle = 'rgba(232, 121, 249, 0.72)';
-          ctx.shadowColor = 'rgba(192, 132, 252, 0.9)';
-          ctx.fillRect(bx + 14, by + 71, 24, 20);
-          ctx.fillRect(bx + bw - 38, by + 71, 24, 20);
-        } else if (bType === 'tower' || bType === 'office') {
-          ctx.fillStyle = 'rgba(125, 211, 252, 0.72)';
-          ctx.shadowColor = 'rgba(56, 189, 248, 0.9)';
-          for (const fy of [by + 47, by + 65, by + 83]) {
-            ctx.fillRect(bx + 10, fy, 17, 9);
-            ctx.fillRect(bx + 39, fy, 18, 9);
-            ctx.fillRect(bx + 69, fy, 17, 9);
-          }
+      if (bType === 'home') {
+        drawPixelLitWindow(ctx, bx + 17, by + 78, 20, 14);
+        drawPixelLitWindow(ctx, bx + bw - 41, by + 78, 20, 14);
+        drawPixelLitWindow(ctx, bx + 29, by + 27, 12, 9);
+        drawPixelLitWindow(ctx, bx + bw - 41, by + 27, 12, 9);
+        drawDoorLightSpill(ctx, (b.doorX ?? b.x + 4) * TILE_SIZE + 8, (b.doorY ?? b.y + 6) * TILE_SIZE + 12, 22);
+      } else if (bType === 'house' || bType === 'villa') {
+        drawPixelLitWindow(ctx, bx + 12, by + 50, 12, 11);
+        drawPixelLitWindow(ctx, bx + 65, by + 50, 14, 11);
+        drawPixelLitWindow(ctx, bx + 43, by + 23, 10, 7);
+        drawDoorLightSpill(ctx, (b.doorX ?? b.x + 2) * TILE_SIZE + 8, (b.doorY ?? b.y + 4) * TILE_SIZE + 12, 18);
+      } else if (bType === 'dev') {
+        drawPixelLitWindow(ctx, bx + 12, by + 82, 11, 14);
+        drawPixelLitWindow(ctx, bx + 31, by + 82, 11, 14);
+        drawPixelLitWindow(ctx, bx + bw - 42, by + 82, 11, 14);
+        drawPixelLitWindow(ctx, bx + bw - 23, by + 82, 11, 14);
+        drawPixelLitWindow(ctx, bx + 54, by + 75, 11, 16);
+        drawPixelLitWindow(ctx, bx + bw - 65, by + 75, 11, 16);
+        drawDoorLightSpill(ctx, (b.doorX ?? b.x + 6) * TILE_SIZE + 8, (b.doorY ?? b.y + 11) * TILE_SIZE + 12, 26);
+      } else if (bType === 'lab') {
+        drawPixelLitWindow(ctx, bx + 10, by + 58, 22, 16);
+        drawPixelLitWindow(ctx, bx + bw - 32, by + 58, 22, 16);
+        drawDoorLightSpill(ctx, (b.doorX ?? b.x + 3) * TILE_SIZE + 8, (b.doorY ?? b.y + 5) * TILE_SIZE + 12, 20);
+      } else if (bType === 'annex') {
+        const midX = bx + bw / 2;
+        const drumTop = by + 34;
+        // Observatory dome telescope aperture slit + arched Rotunda door glass
+        drawPixelLitWindow(ctx, midX - 2, drumTop - 16, 4, 12, 'rgba(56, 189, 248, 0.85)', 'rgba(224, 242, 254, 0.92)');
+        drawPixelLitWindow(ctx, bx + 18, by + bh - 23, 12, 11);
+        drawDoorLightSpill(ctx, bx + 24, by + bh + 2, 18);
+      } else if (bType === 'reception') {
+        drawPixelLitWindow(ctx, bx + 11, by + 61, 20, 16);
+        drawPixelLitWindow(ctx, bx + bw - 31, by + 61, 20, 16);
+        // Poké Center illuminated roof skylight strip
+        drawPixelLitWindow(ctx, bx + 27, by + 14, bw - 54, 4, 'rgba(56, 189, 248, 0.78)', 'rgba(224, 242, 254, 0.88)');
+        drawDoorLightSpill(ctx, bx + bw / 2, by + bh + 2, 26);
+      } else if (bType === 'shop' || bType === 'mart') {
+        drawPixelLitWindow(ctx, bx + 9, by + 62, 32, 22, 'rgba(56, 189, 248, 0.8)', 'rgba(224, 242, 254, 0.88)');
+        drawDoorLightSpill(ctx, bx + 58, by + bh + 2, 22);
+      } else if (bType === 'arcade') {
+        drawPixelLitWindow(ctx, bx + 14, by + 71, 24, 20, 'rgba(192, 132, 252, 0.86)', 'rgba(245, 208, 254, 0.9)');
+        drawPixelLitWindow(ctx, bx + bw - 38, by + 71, 24, 20, 'rgba(192, 132, 252, 0.86)', 'rgba(245, 208, 254, 0.9)');
+        drawDoorLightSpill(ctx, bx + bw / 2, by + bh + 2, 24);
+      } else if (bType === 'tower' || bType === 'office') {
+        for (const fy of [by + 47, by + 65, by + 83]) {
+          drawPixelLitWindow(ctx, bx + 10, fy, 17, 9, 'rgba(56, 189, 248, 0.82)', 'rgba(224, 242, 254, 0.9)');
+          drawPixelLitWindow(ctx, bx + 39, fy, 18, 9, 'rgba(56, 189, 248, 0.82)', 'rgba(224, 242, 254, 0.9)');
+          drawPixelLitWindow(ctx, bx + 69, fy, 17, 9, 'rgba(56, 189, 248, 0.82)', 'rgba(224, 242, 254, 0.9)');
+        }
+        drawDoorLightSpill(ctx, bx + bw / 2, by + bh + 2, 22);
+      } else if (bType === 'kiosk') {
+        // Poké Café counter interior glow + 4 warm hanging awning bulbs
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.34)';
+        ctx.fillRect(bx + 4, by + 20, 64, 11);
+        for (let i = 0; i < 4; i++) {
+          const bulbX = bx + 6 + i * 18;
+          ctx.fillStyle = i % 2 === 0 ? '#fef08a' : '#fde68a';
+          ctx.fillRect(bulbX, by + 18, 3, 3);
+        }
+        drawDoorLightSpill(ctx, bx + 36, by + 48, 24);
+      } else if (bType === 'garden') {
+        // 4 Warm corner garden lanterns around the Berry Garden walkway
+        for (const [lx, ly] of [
+          [bx + 6, by + 14],
+          [bx + bw - 9, by + 14],
+          [bx + 6, by + bh - 17],
+          [bx + bw - 9, by + bh - 17],
+        ]) {
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(lx, ly, 3, 3);
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+          ctx.beginPath();
+          ctx.arc(lx + 1.5, ly + 1.5, 9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (bType === 'contest') {
+        // Contest Hall front dome bulbs & twin stage spotlights
+        const midX = bx + bw / 2;
+        for (let i = 0; i < 5; i++) {
+          const pulse = 0.65 + 0.35 * Math.sin(tick * 0.1 + i * 1.1);
+          ctx.fillStyle = `rgba(254, 240, 138, ${pulse.toFixed(2)})`;
+          ctx.fillRect(bx + 14 + i * 20, by + 14, 3, 3);
+        }
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(midX, by + 52, 24, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (bType === 'arena') {
+        // 4 Battle Colosseum bastion floodlight lamp heads + center stadium ambience
+        for (const [fx, fy] of [
+          [bx + 6, by - 7],
+          [bx + bw - 12, by - 7],
+          [bx + 6, by + bh - 25],
+          [bx + bw - 12, by + bh - 25],
+        ]) {
+          ctx.fillStyle = '#fef9c3';
+          ctx.fillRect(fx, fy, 6, 3);
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.24)';
+          ctx.beginPath();
+          ctx.arc(fx + 3, fy + 2, 12, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
     }
+
+    // Contact Patio warm bistro string-light bulbs at (60..68, 48..55)
+    for (let i = 0; i < 6; i++) {
+      const lx = (60.6 + i * 1.45) * TILE_SIZE;
+      const ly = (48.8 + Math.sin(i * 0.9) * 0.4) * TILE_SIZE;
+      const pulse = 0.72 + 0.28 * Math.sin(tick * 0.08 + i * 1.3);
+      ctx.fillStyle = `rgba(254, 240, 138, ${pulse.toFixed(2)})`;
+      ctx.fillRect(Math.round(lx), Math.round(ly), 2, 2);
+    }
+
+    // Shining Glitter Lighthouse brass Fresnel chamber (27.5, 28.25) & doorway lantern spill (27, 32)
+    ctx.fillStyle = '#fef9c3';
+    ctx.fillRect(Math.round(27.5 * TILE_SIZE - 3), Math.round(28.25 * TILE_SIZE - 3), 6, 6);
+    drawDoorLightSpill(ctx, 27.5 * TILE_SIZE, 33 * TILE_SIZE, 20);
+
     ctx.restore();
   }
 
@@ -289,35 +411,37 @@ export function renderWeatherParticlesHelper(engine: TownEngine, ctx: CanvasRend
       } else if (p.type === 'meteor') {
         ctx.save();
         ctx.globalAlpha = p.alpha;
-        const grad = ctx.createLinearGradient(p.x, p.y, p.x - p.vx * 3.5, p.y - p.vy * 3.5);
+        const grad = ctx.createLinearGradient(p.x, p.y, p.x - p.vx * 3.8, p.y - p.vy * 3.8);
         grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.3, '#fef08a');
+        grad.addColorStop(0.35, '#fef08a');
         grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - p.vx * 3.5, p.y - p.vy * 3.5);
+        ctx.lineTo(p.x - p.vx * 3.8, p.y - p.vy * 3.8);
         ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 2, 2);
         ctx.restore();
       }
     }
 
-    // Fireflies at night
+    // Crisp pixel-art Fireflies at night (no expensive shadowBlur)
     if (engine.townAtmosphere === 'night') {
       for (const f of engine.fireflies) {
         const pulse = 0.25 + 0.75 * Math.abs(Math.sin(engine.tick * (f.swaySpeed || 0.03) + (f.sway || 0)));
-        ctx.save();
-        ctx.globalAlpha = f.alpha * pulse;
+        const fx = Math.round(f.x);
+        const fy = Math.round(f.y);
+        ctx.globalAlpha = f.alpha * pulse * 0.26;
         ctx.fillStyle = f.color;
-        ctx.shadowColor = '#d4ff59';
-        ctx.shadowBlur = 8;
-        const fx = Math.floor(f.x);
-        const fy = Math.floor(f.y);
         ctx.beginPath();
-        ctx.arc(fx, fy, 2, 0, Math.PI * 2);
+        ctx.arc(fx, fy, 5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
+
+        ctx.globalAlpha = f.alpha * pulse;
+        ctx.fillStyle = '#fffbeb';
+        ctx.fillRect(fx - 1, fy - 1, 2, 2);
       }
     }
     ctx.restore();

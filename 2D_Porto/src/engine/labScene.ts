@@ -9,13 +9,21 @@ export const LAB_SPAWN: { x: number; y: number; dir: Dir } = { x: 7, y: 15, dir:
 export const PHEROMOSA_TILE = { x: 10, y: 4 };
 export const PROF_ZULFAN_TILE = { x: 7, y: 3 };
 
-export type LabEffectKind = 'fossil' | 'evo' | 'scan' | 'quest';
+export type LabEffectKind = 'fossil' | 'evo' | 'scan' | 'quest' | 'gene';
 
 let highlightedLabPropId: string | null = null;
-let labVisualState: { starterId: string | null; hasShinyCharm: boolean; fossilsRevived: number } = {
+let labVisualState: {
+  starterId: string | null;
+  hasShinyCharm: boolean;
+  fossilsRevived: number;
+  readyEvos: number;
+  readyQuests: number;
+} = {
   starterId: null,
   hasShinyCharm: false,
   fossilsRevived: 0,
+  readyEvos: 0,
+  readyQuests: 0,
 };
 let labEffectTimer = 0;
 let labEffectMax = 90;
@@ -27,10 +35,18 @@ export function setHighlightedLabStation(propId: string | null) {
   highlightedLabPropId = propId;
 }
 
-export function syncLabVisualState(next: { starterId?: string | null; hasShinyCharm?: boolean; fossilsRevived?: number }) {
+export function syncLabVisualState(next: {
+  starterId?: string | null;
+  hasShinyCharm?: boolean;
+  fossilsRevived?: number;
+  readyEvos?: number;
+  readyQuests?: number;
+}) {
   if (next.starterId !== undefined) labVisualState.starterId = next.starterId;
   if (typeof next.hasShinyCharm === 'boolean') labVisualState.hasShinyCharm = next.hasShinyCharm;
   if (typeof next.fossilsRevived === 'number') labVisualState.fossilsRevived = next.fossilsRevived;
+  if (typeof next.readyEvos === 'number') labVisualState.readyEvos = next.readyEvos;
+  if (typeof next.readyQuests === 'number') labVisualState.readyQuests = next.readyQuests;
 }
 
 export function triggerLabEffect(kind: LabEffectKind, text?: string, color?: string) {
@@ -43,18 +59,22 @@ export function triggerLabEffect(kind: LabEffectKind, text?: string, color?: str
       ? 'DNA RECONSTRUCTED!'
       : kind === 'evo'
         ? 'EVOLUTION COMPLETE!'
-        : kind === 'scan'
-          ? 'FOSSIL DETECTED!'
-          : 'RESEARCH COMPLETE!');
+        : kind === 'gene'
+          ? 'SERUM SYNTHESIS!'
+          : kind === 'scan'
+            ? 'FOSSIL DETECTED!'
+            : 'RESEARCH COMPLETE!');
   labEffectColor =
     color ||
     (kind === 'fossil'
       ? '#2dd4bf'
       : kind === 'evo'
         ? '#fde047'
-        : kind === 'scan'
-          ? '#38bdf8'
-          : '#34d399');
+        : kind === 'gene'
+          ? '#f472b6'
+          : kind === 'scan'
+            ? '#38bdf8'
+            : '#34d399');
 }
 
 export interface LabPropTarget {
@@ -224,6 +244,19 @@ export const LAB_PROPS: LabProp[] = [
     hint: 'Talk to Pheromosa (Lab Assistant & Fossil Scan) ✨',
   },
   {
+    id: 'dr-clara',
+    kind: 'npc',
+    x: 10,
+    y: 12,
+    w: 1,
+    h: 1,
+    target: { type: 'event', name: 'dr-clara' },
+    label: 'Dr. Clara',
+    style: 'dr-clara',
+    labelLift: -1.1,
+    hint: 'Talk to Dr. Clara (Gene Lab, EV Serums & Bio-Vivarium) 🧬',
+  },
+  {
     id: 'hood',
     kind: 'prop',
     x: 13,
@@ -387,6 +420,7 @@ function markLabSolid(x: number, y: number, w: number, h: number) {
 markLabSolid(2, 4, 2, 1);   // Poké-Science Specimen Pod
 markLabSolid(7, 3, 1, 1);   // Professor Zulfan (Head Researcher)
 markLabSolid(10, 4, 1, 1);  // Pheromosa Ultra Beast Researcher
+markLabSolid(10, 12, 1, 1); // Senior Researcher Dr. Clara
 markLabSolid(13, 3, 1, 2);  // Ventilated Fume Hood
 markLabSolid(1, 7, 2, 1);   // Jetson Edge AI Calibration Rig
 markLabSolid(5, 8, 5, 2);   // Grand Central Research Island
@@ -1355,9 +1389,20 @@ export function renderLabAnimations(
   }
 
   // 7b. Senior Researcher Dr. Clara (npc_char_30) tending the Bio-Vivarium at (10, 12)
-  drawNpcCharacterOverworld(ctx, 'npc_char_30', 'right', 0, 10 * 16, 12 * 16, 1, false);
+  const claraCelebrating = labEffectTimer > 0 && labEffectKind === 'gene';
+  const claraStep = claraCelebrating ? Math.floor(animTick / 10) % 4 : 0;
+  drawNpcCharacterOverworld(
+    ctx,
+    'npc_char_30',
+    claraCelebrating ? 'down' : 'right',
+    claraStep,
+    10 * 16,
+    12 * 16,
+    1,
+    false
+  );
 
-  // 8. Shiny Charm Trophy Shimmer on North Lab Crest when 12/12 Complete
+  // 8. Shiny Charm Trophy Shimmer & Live Ready Badges
   if (labVisualState.hasShinyCharm) {
     const crestX = 7 * 16 + 8;
     const spPhase = animTick * 0.1;
@@ -1365,6 +1410,14 @@ export function renderLabAnimations(
     ctx.fillRect(Math.round(crestX + Math.cos(spPhase) * 14), Math.round(9 + Math.sin(spPhase) * 4), 2, 2);
     ctx.fillStyle = '#7dd3fc';
     ctx.fillRect(Math.round(crestX - Math.cos(spPhase) * 14), Math.round(9 - Math.sin(spPhase) * 4), 2, 2);
+  }
+  if (labVisualState.readyEvos > 0) {
+    const evoBob = Math.round(Math.sin(animTick * 0.14) * 1.4);
+    drawPixelText(ctx, 'EVO!', 11 * 16, 1 * 16 + 10 + evoBob, '#fde047', 1, 'center', '#0d2b26');
+  }
+  if (labVisualState.readyQuests > 0 && prof) {
+    const qBob = Math.round(Math.sin(animTick * 0.14 + 1.2) * 1.4);
+    drawPixelText(ctx, 'QUEST!', prof.x * 16 + 8, prof.y * 16 - 6 + qBob, '#34d399', 1, 'center', '#052e16');
   }
 
   // 9. Active Interactive Lab Effect (DNA Beam / Evolution Pillar / Radar Sweep / Quest Starburst)
@@ -1429,6 +1482,21 @@ export function renderLabAnimations(
         ctx.stroke();
       }
       drawPixelText(ctx, labEffectText, cx, cy - 22, '#7dd3fc', 1, 'center', '#082f49');
+    } else if (labEffectKind === 'gene' && jetson) {
+      const cx = (jetson.x + jetson.w / 2) * 16;
+      const cy = jetson.y * 16 + 6;
+      for (let i = 0; i < 6; i++) {
+        const ang = progress * 10 + (i * Math.PI) / 3;
+        const r = 7 + progress * 22;
+        ctx.fillStyle = i % 2 === 0 ? '#f472b6' : '#38bdf8';
+        ctx.fillRect(Math.round(cx + Math.cos(ang) * r), Math.round(cy - 6 + Math.sin(ang) * 9), 2, 2);
+      }
+      ctx.strokeStyle = `rgba(244, 114, 182, ${(alpha * 0.85).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5 + progress * 24, 0, Math.PI * 2);
+      ctx.stroke();
+      drawPixelText(ctx, labEffectText, cx, cy - 22, labEffectColor, 1, 'center', '#500724');
     } else if (prof) {
       const cx = prof.x * 16 + 8;
       const cy = prof.y * 16 + 4;

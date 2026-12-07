@@ -51,6 +51,26 @@ export const CONTEST_LATIAS_TILE = { x: 10, y: 3 };
 export type ContestSpotlightMode = 'rainbow' | 'cool' | 'beauty' | 'cute' | 'smart' | 'tough';
 
 let activeSpotlightMode: ContestSpotlightMode = 'rainbow';
+let highlightedContestPropId: string | null = null;
+let contestVisualState: { ribbonsEarned: number; claimableVip: number; rhythmReady: boolean } = {
+  ribbonsEarned: 0,
+  claimableVip: 0,
+  rhythmReady: false,
+};
+
+export function setHighlightedContestStation(propId: string | null) {
+  highlightedContestPropId = propId;
+}
+
+export function syncContestVisualState(next: {
+  ribbonsEarned?: number;
+  claimableVip?: number;
+  rhythmReady?: boolean;
+}) {
+  if (typeof next.ribbonsEarned === 'number') contestVisualState.ribbonsEarned = next.ribbonsEarned;
+  if (typeof next.claimableVip === 'number') contestVisualState.claimableVip = next.claimableVip;
+  if (typeof next.rhythmReady === 'boolean') contestVisualState.rhythmReady = next.rhythmReady;
+}
 
 export function setContestSpotlightMode(mode: ContestSpotlightMode) {
   activeSpotlightMode = mode;
@@ -169,6 +189,26 @@ export const CONTEST_PROPS: ContestProp[] = [
     target: { type: 'event', name: 'sound-booth' },
   },
   {
+    id: 'idol-viola',
+    x: 2,
+    y: 7,
+    w: 1,
+    h: 1,
+    label: 'Idol Viola',
+    labelLift: 0.35,
+    target: { type: 'event', name: 'idol-viola' },
+  },
+  {
+    id: 'coord-iris',
+    x: 12,
+    y: 7,
+    w: 1,
+    h: 1,
+    label: 'Coord. Iris',
+    labelLift: 0.35,
+    target: { type: 'event', name: 'coord-iris' },
+  },
+  {
     id: 'exit',
     x: 7,
     y: 15,
@@ -215,9 +255,11 @@ markContestSolid(10, 3, 1, 1);  // Latias
 markContestSolid(1, 3, 2, 2);   // 3-Judge Scoring Desk
 markContestSolid(12, 3, 2, 2);  // Dressing Vanity & DMX Lighting Rig
 
-// Twin Audience Benches flanking the Crimson VIP Carpet
+// Twin Audience Benches flanking the Crimson VIP Carpet + Idol NPCs
 markContestSolid(2, 8, 3, 1);
 markContestSolid(10, 8, 3, 1);
+markContestSolid(2, 7, 1, 1);   // Idol Viola
+markContestSolid(12, 7, 1, 1);  // Coord. Iris
 
 // Lower Hall Showcase Vault & Audio Mixer Booth
 markContestSolid(1, 11, 3, 2);  // Master Ribbon Case
@@ -853,8 +895,30 @@ export function renderContestAnimations(
   }
 
   // ── 5b. Contest Idol Viola (npc_char_5) & Starlight Coordinator Iris (npc_char_6) on stage wings ──
-  drawNpcCharacterOverworld(ctx, 'npc_char_5', 'right', 0, 2 * TILE_SIZE, 7 * TILE_SIZE, 1, false);
-  drawNpcCharacterOverworld(ctx, 'npc_char_6', 'left', 0, 12 * TILE_SIZE, 7 * TILE_SIZE, 1, false);
+  const npcAnimFrame = contestParticles.length > 0 ? Math.floor(tick / 10) % 4 : 0;
+  drawNpcCharacterOverworld(ctx, 'npc_char_5', 'right', npcAnimFrame, 2 * TILE_SIZE, 7 * TILE_SIZE, 1, false);
+  drawNpcCharacterOverworld(ctx, 'npc_char_6', 'left', npcAnimFrame, 12 * TILE_SIZE, 7 * TILE_SIZE, 1, false);
+
+  if (contestVisualState.ribbonsEarned >= 5) {
+    const sp = tick * 0.1;
+    const rx = 2.5 * TILE_SIZE;
+    const ry = 12 * TILE_SIZE;
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(Math.round(rx + Math.cos(sp) * 14), Math.round(ry + Math.sin(sp) * 6), 2, 2);
+    ctx.fillStyle = '#f472b6';
+    ctx.fillRect(Math.round(rx - Math.cos(sp) * 14), Math.round(ry - Math.sin(sp) * 6), 2, 2);
+  }
+
+  if (contestVisualState.claimableVip > 0 || contestVisualState.rhythmReady) {
+    const isVip = contestVisualState.claimableVip > 0;
+    const cueText = isVip ? 'VIP!' : 'DANCE!';
+    const cueW = isVip ? 24 : 36;
+    const cxCue = 12 * TILE_SIZE + 8;
+    const cyCue = Math.round(7 * TILE_SIZE - 9 + Math.sin(tick * 0.14) * 1.5);
+    ctx.fillStyle = isVip ? 'rgba(120, 53, 15, 0.94)' : 'rgba(131, 24, 67, 0.94)';
+    ctx.fillRect(cxCue - Math.floor(cueW / 2), cyCue, cueW, 8);
+    drawPixelText(ctx, cueText, cxCue, cyCue + 1, isVip ? '#fef08a' : '#fbcfe8', 1, 'center', '#0f172a');
+  }
 
   // ── 6. Drifting Arena Stage Glitter & Camera Flash Sparkles ──
   for (let i = 0; i < 8; i++) {
@@ -910,6 +974,44 @@ export function renderContestAnimations(
         'center'
       );
       ctx.restore();
+    }
+  }
+
+  // ── 8. Active UI Station Spotlight Bracket ──
+  if (highlightedContestPropId) {
+    const activeProp = CONTEST_PROPS.find((p) => p.id === highlightedContestPropId);
+    if (activeProp) {
+      const px = activeProp.x * TILE_SIZE;
+      const py = activeProp.y * TILE_SIZE;
+      const pw = activeProp.w * TILE_SIZE;
+      const ph = activeProp.h * TILE_SIZE;
+      const pulse = 0.55 + Math.sin(tick * 0.14) * 0.35;
+
+      ctx.strokeStyle = `rgba(244, 114, 182, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px - 1.5, py - 1.5, pw + 3, ph + 3);
+
+      ctx.fillStyle = '#fde047';
+      const corner = 5;
+      ctx.fillRect(px - 2, py - 2, corner, 2);
+      ctx.fillRect(px - 2, py - 2, 2, corner);
+      ctx.fillRect(px + pw + 2 - corner, py - 2, corner, 2);
+      ctx.fillRect(px + pw, py - 2, 2, corner);
+      ctx.fillRect(px - 2, py + ph, corner, 2);
+      ctx.fillRect(px - 2, py + ph + 2 - corner, 2, corner);
+      ctx.fillRect(px + pw + 2 - corner, py + ph, corner, 2);
+      ctx.fillRect(px + pw, py + ph + 2 - corner, 2, corner);
+
+      const arrowX = Math.floor(px + pw / 2);
+      const arrowY = Math.floor(Math.max(10, py - 6) + Math.sin(tick * 0.18) * 1.8);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(arrowX - 4, arrowY - 3, 8, 2);
+      ctx.fillRect(arrowX - 3, arrowY - 1, 6, 2);
+      ctx.fillRect(arrowX - 1, arrowY + 1, 2, 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(arrowX - 3, arrowY - 2, 6, 1.5);
+      ctx.fillRect(arrowX - 2, arrowY - 0.5, 4, 1.5);
+      ctx.fillRect(arrowX - 0.5, arrowY + 1, 1, 1);
     }
   }
 

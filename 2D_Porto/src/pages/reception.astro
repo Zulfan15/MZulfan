@@ -38,11 +38,14 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS SCREEN ═══════════════ -->
     <div class="pkm-ds-deck">
       <nav class="pkm-tabs" role="tablist" aria-label="Poké Center Menu">
         <button type="button" role="tab" class="pkm-tab is-active" data-pc-tab="heal" aria-selected="true">
           <span>✚</span><span>Heal</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-pc-tab="scan" aria-selected="false">
+          <span>🩺</span><span>Scan</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-pc-tab="box" aria-selected="false">
           <span>▣</span><span>Bill's PC</span>
@@ -84,6 +87,9 @@ import { MOVES_DB } from '../game/pokemonRpgData';
               <button type="button" id="btn-pc-chansey-care" class="pkm-btn pkm-btn--green">
                 ▶ DAILY CHANSEY CARE
               </button>
+              <button type="button" id="btn-pc-latias-blessing" class="pkm-btn pkm-btn--violet" title="Summon PMD Latias for an emergency blessing heal &amp; daily party bond">
+                💖 LATIAS
+              </button>
             </div>
           </div>
 
@@ -101,6 +107,62 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
           <!-- DS Pokémon Summary & Reorder Drawer -->
           <div id="pc-party-summary" class="pkm-summary-drawer" hidden></div>
+        </section>
+
+        <!-- ─────────── TAB 2: PARTY DIAGNOSTICS & CLINICAL TYPE SCANNER ─────────── -->
+        <section class="pkm-pane space-y-3" data-pc-pane="scan" id="triage-scanner-section" hidden>
+          <div class="pkm-win pkm-win--teal rcp-scan-hero">
+            <div style="min-width: 0; flex: 1;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                <span style="font-size: 0.74rem; font-weight: 900; color: #164e63;">
+                  PARTY DIAGNOSTICS · TYPE TRIAGE SCANNER
+                </span>
+                <span id="pc-scan-grade-pill" class="pkm-stat-chip" style="font-size: 0.6rem;">GRADE —</span>
+              </div>
+              <div id="pc-scan-substatus" style="font-family: var(--font-sans, sans-serif); font-size: 0.72rem; color: #1e3a4c; margin-top: 2px;">
+                Analyze active squad vitals, 14-type offensive coverage, shared weaknesses, and EV conditioning.
+              </div>
+            </div>
+            <button type="button" id="btn-pc-run-scan" class="pkm-btn pkm-btn--teal pkm-btn--sm">
+              ▶ RUN FULL SCAN
+            </button>
+          </div>
+
+          <div id="pc-scan-kpis" class="rcp-scan-kpis"></div>
+
+          <div class="rcp-scan-split">
+            <div class="pkm-win space-y-2">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                <span style="font-size: 0.68rem; font-weight: 900; color: #222633;">
+                  14-TYPE OFFENSIVE COVERAGE
+                </span>
+                <span id="pc-scan-coverage-summary" class="pkm-stock-pill">0/14</span>
+              </div>
+              <div id="pc-scan-type-matrix" class="rcp-type-matrix"></div>
+            </div>
+
+            <div class="pkm-win pkm-win--coral space-y-2">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                <span style="font-size: 0.68rem; font-weight: 900; color: #9e1f28;">
+                  SHARED WEAKNESS &amp; TRIAGE NOTES
+                </span>
+                <span id="pc-scan-weakness-summary" class="pkm-stock-pill">0 ALERTS</span>
+              </div>
+              <div id="pc-scan-recommendations" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.68rem; font-weight: 900; color: #222633;">
+                CLINICAL EV CONDITIONING &amp; RESET DESK
+              </span>
+              <span style="font-family: var(--font-mono, monospace); font-size: 0.58rem; color: #64748b;">
+                RESET BONUS EVs BEFORE RE-TRAINING AT ARCADE/DOJO
+              </span>
+            </div>
+            <div id="pc-scan-ev-list" class="rcp-ev-grid"></div>
+          </div>
         </section>
 
         <!-- ─────────── TAB 2: BILL'S PC 5×4 WALLPAPER BOX + DIRECT SWAP ─────────── -->
@@ -124,7 +186,23 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             <div id="pc-active-party-list" class="pkm-pk-strip"></div>
           </div>
 
-          <!-- Search, Sort & 3-Box Occupancy Tabs -->
+          <!-- Squad Presets & Quick Storage Tools -->
+          <div class="pkm-win rcp-preset-bar">
+            <div class="rcp-preset-group">
+              <span class="rcp-preset-title">SQUAD A</span>
+              <span id="pc-preset-a-meta" class="rcp-preset-meta">Empty</span>
+              <button type="button" id="pc-preset-a-save" class="pkm-btn pkm-btn--sm pkm-btn--blue">SAVE</button>
+              <button type="button" id="pc-preset-a-load" class="pkm-btn pkm-btn--sm pkm-btn--gold">LOAD</button>
+            </div>
+            <div class="rcp-preset-group">
+              <span class="rcp-preset-title">SQUAD B</span>
+              <span id="pc-preset-b-meta" class="rcp-preset-meta">Empty</span>
+              <button type="button" id="pc-preset-b-save" class="pkm-btn pkm-btn--sm pkm-btn--blue">SAVE</button>
+              <button type="button" id="pc-preset-b-load" class="pkm-btn pkm-btn--sm pkm-btn--gold">LOAD</button>
+            </div>
+          </div>
+
+          <!-- Search, Quick Filters, Sort & 3-Box Occupancy Tabs -->
           <div class="space-y-1.5">
             <div class="pkm-pc-tools">
               <input
@@ -134,13 +212,26 @@ import { MOVES_DB } from '../game/pokemonRpgData';
                 placeholder="Search Box by name or type..."
                 aria-label="Search PC Box"
               />
-              <select id="pc-box-sort" class="pkm-select" style="width: auto; min-width: 118px; padding: 5px 7px; font-size: 0.7rem;" aria-label="Sort PC Box">
+              <select id="pc-box-sort" class="pkm-select" style="width: auto; min-width: 112px; padding: 5px 7px; font-size: 0.7rem;" aria-label="Sort PC Box">
                 <option value="default">Box Order</option>
                 <option value="level">Level ↓</option>
                 <option value="name">Name A–Z</option>
                 <option value="type">Type A–Z</option>
                 <option value="shiny">Shiny First</option>
               </select>
+              <button type="button" id="btn-pc-auto-organize" class="pkm-btn pkm-btn--sm pkm-btn--teal" title="Permanently sort all PC Box Pokémon using selected sort order">
+                ✨ ORGANIZE
+              </button>
+            </div>
+            <div class="rcp-box-filter-row">
+              <div class="pkm-subpills" id="pc-box-filter-pills">
+                <button type="button" class="pkm-subpill is-active" data-box-qfilter="all">All Box</button>
+                <button type="button" class="pkm-subpill" data-box-qfilter="shiny">Shiny ★</button>
+                <button type="button" class="pkm-subpill" data-box-qfilter="lv20">Lv.20+</button>
+              </div>
+              <button type="button" id="pc-box-theme-btn" class="pkm-btn pkm-btn--sm" title="Cycle Wallpaper Theme (Meadow / Ocean / Starlight / Clinic Rose)">
+                🎨 THEME
+              </button>
             </div>
             <div class="pkm-pc-boxtabs" id="pc-box-tabs"></div>
           </div>
@@ -183,7 +274,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
               </span>
               <div style="display: flex; gap: 5px;">
                 <span id="pc-heart-scale-badge" class="pkm-stat-chip" style="font-size: 0.6rem;">HEART SCALE ×0</span>
-                <span id="pc-owned-tm-badge" class="pkm-stat-chip" style="font-size: 0.6rem;">TMs 0/8</span>
+                <span id="pc-owned-tm-badge" class="pkm-stat-chip" style="font-size: 0.6rem;">OWNED TMs 0</span>
               </div>
             </div>
             <div id="relearner-pk-strip" class="pkm-pk-strip"></div>
@@ -214,6 +305,22 @@ import { MOVES_DB } from '../game/pokemonRpgData';
               <span style="font-family: var(--font-mono, monospace); font-size: 0.58rem; color: #2f7ac7; font-weight: 800;">
                 TM = FREE · RELEARN = 1 SCALE / ₽300
               </span>
+            </div>
+
+            <div class="rcp-move-search-row">
+              <input
+                type="search"
+                id="relearner-move-search"
+                class="pkm-pc-search"
+                placeholder="Search moves by name or type..."
+                aria-label="Search Moves"
+              />
+              <div class="pkm-subpills" id="relearner-cat-pills">
+                <button type="button" class="pkm-subpill is-active" data-mv-cat="all">ALL</button>
+                <button type="button" class="pkm-subpill" data-mv-cat="physical">PHY</button>
+                <button type="button" class="pkm-subpill" data-mv-cat="special">SPC</button>
+                <button type="button" class="pkm-subpill" data-mv-cat="status">STA</button>
+              </div>
             </div>
 
             <div id="relearner-move-catalog" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 6px; max-height: 185px; overflow-y: auto; padding: 2px 3px 2px 1px;"></div>
@@ -251,22 +358,23 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             </div>
           </div>
 
-          <!-- Friendship Judge -->
+          <!-- Soothe Spa & Grooming + Friendship Judge -->
           <div class="pkm-win pkm-win--coral space-y-2">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
               <span style="font-size: 0.68rem; font-weight: 900; color: #9e1f28;">
-                FRIENDSHIP CHECKER · BOND JUDGE
+                SOOTHE SPA GROOMING · BOND JUDGE
               </span>
               <span id="pc-soothe-chip" class="pkm-stock-pill">SOOTHE BELL: OFF</span>
             </div>
+            <div id="pc-spa-bar" class="rcp-spa-bar"></div>
             <div id="pc-friendship-list" class="space-y-1.5"></div>
           </div>
 
-          <!-- Egg Incubator Warm-Up Station -->
+          <!-- Egg Incubator Warm-Up & Hatching Station -->
           <div class="pkm-win space-y-2">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
               <span style="font-size: 0.68rem; font-weight: 900; color: #222633;">
-                EGG INCUBATOR WARM-UP STATION
+                EGG INCUBATOR WARM-UP &amp; HATCHER
               </span>
               <button type="button" id="pc-warm-eggs-btn" class="pkm-btn pkm-btn--gold pkm-btn--sm">
                 ▶ WARM EGGS (-30 STEPS)
@@ -275,7 +383,25 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             <div id="pc-eggs-list" class="pkm-egg-grid"></div>
           </div>
 
-          <!-- Poké Center Care Record & Care Ribbon -->
+          <!-- Holo Globe Wonder Trade GTS Terminal -->
+          <div class="pkm-win pkm-win--teal space-y-2" id="wonder-trade-section">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+              <span style="font-size: 0.68rem; font-weight: 900; color: #164e63;">
+                HOLO GLOBE · GTS WONDER TRADE TERMINAL
+              </span>
+              <span id="pc-wt-guard-note" class="pkm-stock-pill">PC BOX LINK READY</span>
+            </div>
+            <div class="rcp-wt-controls">
+              <select id="pc-wt-box-select" class="pkm-select" style="flex: 1; min-width: 170px;" aria-label="Choose PC Box Pokémon for Wonder Trade"></select>
+              <button type="button" id="btn-pc-wonder-trade" class="pkm-btn pkm-btn--blue pkm-btn--sm">
+                🌐 WONDER TRADE NOW
+              </button>
+            </div>
+            <div id="pc-wt-result" class="rcp-wt-result" hidden></div>
+            <div id="pc-wt-history" class="rcp-wt-history"></div>
+          </div>
+
+          <!-- Poké Center Care Record & 5/10/20 Visit Milestones -->
           <div class="pkm-win" id="pc-care-record" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;"></div>
         </section>
       </div>
@@ -295,10 +421,12 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       <div style="display: flex; flex-wrap: wrap; gap: 5px;">
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="mira">Mira</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="healing-machine">Heal</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="triage-scanner">Scan</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="pc-terminal">PC</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="partner-pod">Pod</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="chansey">Chansey</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="waiting-couch">Lounge</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="warp-globe">Globe</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="latias-medic">Latias</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="lounge-trainer">Ken</button>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 5px;">
@@ -317,21 +445,43 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 <script>
   import { gameStore, type GameState, type PartyPokemon } from '../game/store';
   import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
+  import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
+  import { COMPANIONS_MAP } from '../engine/pokemonCompanions';
+  import { getStoredActiveFollower, setStoredActiveFollower } from '../game/storage';
+  import {
+    POKETCH_TYPES,
+    findReadyEvolution,
+    getEggIconKey,
+    getTypeAnalysis,
+  } from '../game/poketchApps';
+  import {
+    analyzePartyReadiness,
+    appendWonderLog,
+    getMovePowerDelta,
+    loadTeamPresets,
+    loadWonderLog,
+    rollWonderTradeOffer,
+    saveTeamPreset,
+  } from '../game/pokecenterSystems';
   import { sfx } from '../game/sfx';
   import type { PokemonMove } from '../game/pokemonRpgData';
 
-  type CenterTab = 'heal' | 'box' | 'moves' | 'care';
+  type CenterTab = 'heal' | 'scan' | 'box' | 'moves' | 'care';
   type MoveFilter = 'all' | 'tms' | 'stab';
+  type MoveCategoryFilter = 'all' | 'physical' | 'special' | 'status';
+  type BoxQuickFilter = 'all' | 'shiny' | 'lv20';
   type BoxSort = 'default' | 'level' | 'name' | 'type' | 'shiny';
 
-  const BOX_THEMES = [
-    { name: 'BOX 1 · MEADOW', short: 'MEADOW', cls: 'pkm-pc-wallpaper--meadow' },
-    { name: 'BOX 2 · OCEAN', short: 'OCEAN', cls: 'pkm-pc-wallpaper--ocean' },
-    { name: 'BOX 3 · STARLIGHT', short: 'STARLIGHT', cls: 'pkm-pc-wallpaper--starlight' },
+  const BOX_WALLPAPERS = [
+    { name: 'MEADOW', short: 'MEADOW', cls: 'pkm-pc-wallpaper--meadow' },
+    { name: 'OCEAN', short: 'OCEAN', cls: 'pkm-pc-wallpaper--ocean' },
+    { name: 'STARLIGHT', short: 'STARLIGHT', cls: 'pkm-pc-wallpaper--starlight' },
+    { name: 'CLINIC ROSE', short: 'CLINIC', cls: 'pkm-pc-wallpaper--clinic' },
   ];
 
   const TAB_STATION_MAP: Record<CenterTab, string> = {
     heal: 'healing-machine',
+    scan: 'triage-scanner',
     box: 'pc-terminal',
     moves: 'partner-pod',
     care: 'chansey',
@@ -378,19 +528,38 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
     const healBtn = document.getElementById('btn-pc-heal-all') as HTMLButtonElement | null;
     const chanseyBtn = document.getElementById('btn-pc-chansey-care') as HTMLButtonElement | null;
+    const latiasBtn = document.getElementById('btn-pc-latias-blessing') as HTMLButtonElement | null;
     const healSubstatusEl = document.getElementById('pc-heal-substatus');
     const partyHealPreviewEl = document.getElementById('pc-party-heal-preview');
     const partySummaryEl = document.getElementById('pc-party-summary');
     const partyCountEl = document.getElementById('pc-party-count');
     const slotSockets = Array.from(root.querySelectorAll<HTMLElement>('.pkm-ball-socket'));
 
+    const scanGradePillEl = document.getElementById('pc-scan-grade-pill');
+    const scanSubstatusEl = document.getElementById('pc-scan-substatus');
+    const runScanBtn = document.getElementById('btn-pc-run-scan') as HTMLButtonElement | null;
+    const scanKpisEl = document.getElementById('pc-scan-kpis');
+    const scanCoverageSummaryEl = document.getElementById('pc-scan-coverage-summary');
+    const scanTypeMatrixEl = document.getElementById('pc-scan-type-matrix');
+    const scanWeaknessSummaryEl = document.getElementById('pc-scan-weakness-summary');
+    const scanRecommendationsEl = document.getElementById('pc-scan-recommendations');
+    const scanEvListEl = document.getElementById('pc-scan-ev-list');
+
     const swapBannerEl = document.getElementById('pc-swap-banner');
     const swapBannerTextEl = document.getElementById('pc-swap-banner-text');
     const cancelSwapBtn = document.getElementById('pc-cancel-swap-btn');
     const boxPartyCountEl = document.getElementById('pc-box-party-count');
     const activePartyStripEl = document.getElementById('pc-active-party-list');
+    const presetAMetaEl = document.getElementById('pc-preset-a-meta');
+    const presetASaveBtn = document.getElementById('pc-preset-a-save') as HTMLButtonElement | null;
+    const presetALoadBtn = document.getElementById('pc-preset-a-load') as HTMLButtonElement | null;
+    const presetBMetaEl = document.getElementById('pc-preset-b-meta');
+    const presetBSaveBtn = document.getElementById('pc-preset-b-save') as HTMLButtonElement | null;
+    const presetBLoadBtn = document.getElementById('pc-preset-b-load') as HTMLButtonElement | null;
     const boxSearchEl = document.getElementById('pc-box-search') as HTMLInputElement | null;
     const boxSortEl = document.getElementById('pc-box-sort') as HTMLSelectElement | null;
+    const boxAutoOrganizeBtn = document.getElementById('btn-pc-auto-organize') as HTMLButtonElement | null;
+    const boxThemeBtn = document.getElementById('pc-box-theme-btn') as HTMLButtonElement | null;
     const boxTabsEl = document.getElementById('pc-box-tabs');
     const storageGridEl = document.getElementById('pc-storage-box-list');
     const boxTitleEl = document.getElementById('pc-box-title');
@@ -405,6 +574,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     const ownedTmBadgeEl = document.getElementById('pc-owned-tm-badge');
     const relearnerPkStripEl = document.getElementById('relearner-pk-strip');
     const currentMovesEl = document.getElementById('relearner-current-moves');
+    const moveSearchInputEl = document.getElementById('relearner-move-search') as HTMLInputElement | null;
     const moveCatalogEl = document.getElementById('relearner-move-catalog');
     const movePreviewEl = document.getElementById('relearner-preview-bar');
 
@@ -417,9 +587,16 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     const moveSlotPrevBtn = document.getElementById('btn-move-slot-prev') as HTMLButtonElement | null;
     const moveSlotNextBtn = document.getElementById('btn-move-slot-next') as HTMLButtonElement | null;
     const sootheChipEl = document.getElementById('pc-soothe-chip');
+    const spaBarEl = document.getElementById('pc-spa-bar');
     const friendshipListEl = document.getElementById('pc-friendship-list');
     const warmEggsBtn = document.getElementById('pc-warm-eggs-btn') as HTMLButtonElement | null;
     const eggsListEl = document.getElementById('pc-eggs-list');
+    const wonderTradeSectionEl = document.getElementById('wonder-trade-section');
+    const wtGuardNoteEl = document.getElementById('pc-wt-guard-note');
+    const wtBoxSelectEl = document.getElementById('pc-wt-box-select') as HTMLSelectElement | null;
+    const wtTradeBtn = document.getElementById('btn-pc-wonder-trade') as HTMLButtonElement | null;
+    const wtResultEl = document.getElementById('pc-wt-result');
+    const wtHistoryEl = document.getElementById('pc-wt-history');
     const careRecordEl = document.getElementById('pc-care-record');
 
     let activeTab: CenterTab = 'heal';
@@ -437,7 +614,9 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
     let activeBoxPage = 0; // 0..2 (20 slots each = 60 slots)
     let boxSearchQuery = '';
+    let boxQuickFilter: BoxQuickFilter = 'all';
     let boxSortMode: BoxSort = 'default';
+    const boxWallpaperIdx: [number, number, number] = [0, 1, 2];
     let boxSelection: { source: 'party' | 'box'; index: number } | null = null;
     let pendingSwap: { source: 'party' | 'box'; index: number } | null = null;
     let confirmReleaseUid: string | null = null;
@@ -445,43 +624,44 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     let selectedMovePartyIdx = 0;
     let selectedMoveSlot = 0;
     let moveFilter: MoveFilter = 'all';
+    let moveCatFilter: MoveCategoryFilter = 'all';
+    let moveSearchQuery = '';
     let previewMoveId: string | null = null;
+    let confirmForgetKey: string | null = null;
+
+    let confirmResetEvUid: string | null = null;
+    let confirmRiskyTradeUid: string | null = null;
+    let lastWonderTradeResult: {
+      sentName: string;
+      received: PartyPokemon;
+      originTrainer: string;
+      originRegion: string;
+    } | null = null;
 
     let selectedCarePartyIdx = 0;
 
     const todayStr = () => new Date().toISOString().slice(0, 10);
 
-    const isChanseyCareClaimed = () => {
+    const isDailyClaimed = (prefix: string) => {
       try {
-        return localStorage.getItem(`pokecenter_chansey_care:${todayStr()}`) === '1';
+        return localStorage.getItem(`${prefix}:${todayStr()}`) === '1';
       } catch {
         return false;
       }
     };
 
-    const markChanseyCareClaimed = () => {
+    const markDailyClaimed = (prefix: string) => {
       try {
-        localStorage.setItem(`pokecenter_chansey_care:${todayStr()}`, '1');
+        localStorage.setItem(`${prefix}:${todayStr()}`, '1');
       } catch {
         // ignore quota errors
       }
     };
 
-    const isEggWarmClaimed = () => {
-      try {
-        return localStorage.getItem(`pokecenter_egg_warm:${todayStr()}`) === '1';
-      } catch {
-        return false;
-      }
-    };
-
-    const markEggWarmClaimed = () => {
-      try {
-        localStorage.setItem(`pokecenter_egg_warm:${todayStr()}`, '1');
-      } catch {
-        // ignore quota errors
-      }
-    };
+    const isChanseyCareClaimed = () => isDailyClaimed('pokecenter_chansey_care');
+    const markChanseyCareClaimed = () => markDailyClaimed('pokecenter_chansey_care');
+    const isEggWarmClaimed = () => isDailyClaimed('pokecenter_egg_warm');
+    const markEggWarmClaimed = () => markDailyClaimed('pokecenter_egg_warm');
 
     const say = (speaker: string, msg: string) => {
       if (dialogTextEl) {
@@ -522,15 +702,24 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
     const openSectionFromCanvas = (sectionId: string) => {
       window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
-      if (sectionId === 'bills-pc-section') {
+      if (sectionId === 'triage-scanner-section') {
+        switchTab('scan');
+        say('Party Scanner', 'Running full clinical party diagnostics, 14-type coverage & EV triage!');
+      } else if (sectionId === 'wonder-trade-section') {
+        switchTab('care');
+        say('Holo Globe GTS', 'Connected to Global Wonder Trade Terminal! Pick a PC Box Pokémon below to trade.');
+        window.requestAnimationFrame(() => {
+          wonderTradeSectionEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      } else if (sectionId === 'bills-pc-section') {
         switchTab('box');
-        say("Bill's PC", 'Connected to Pokémon Storage System! Deposit, Withdraw, or Direct Swap Pokémon.');
+        say("Bill's PC", 'Connected to Pokémon Storage System! Deposit, Withdraw, Preset Swap, or Organize Box.');
       } else if (sectionId === 'move-relearner-section') {
         switchTab('moves');
-        say('Move Tutor', 'Pick a Pokémon, choose Slot 1–4, preview a move or free TM, then confirm teaching!');
+        say('Move Tutor', 'Pick a Pokémon, choose Slot 1–4, preview power deltas or free TMs, then teach or forget moves!');
       } else if (sectionId === 'care-services-section') {
         switchTab('care');
-        say('Chansey Care', 'Welcome! Claim Daily Chansey Care, nickname Pokémon at the Name Rater, or warm Eggs!');
+        say('Chansey Care', 'Welcome! Claim Chansey Care, groom at Soothe Spa, hatch Eggs, or use Wonder Trade!');
       } else {
         switchTab('heal');
       }
@@ -559,11 +748,14 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       renderAll(gameStore.getState());
     });
 
-    const isBoxFiltering = () => Boolean(boxSearchQuery) || boxSortMode !== 'default';
+    const isBoxFiltering = () =>
+      Boolean(boxSearchQuery) || boxQuickFilter !== 'all' || boxSortMode !== 'default';
 
     const getFilteredBoxEntries = (s: GameState) => {
       const indexedBox = s.pcBox.map((mon, globalIdx) => ({ mon, globalIdx }));
       const filtered = indexedBox.filter(({ mon }) => {
+        if (boxQuickFilter === 'shiny' && !mon.isShiny) return false;
+        if (boxQuickFilter === 'lv20' && mon.level < 20) return false;
         if (!boxSearchQuery) return true;
         const hay = `${mon.name} ${mon.nickname || ''} ${mon.type}`.toLowerCase();
         return hay.includes(boxSearchQuery);
@@ -646,14 +838,8 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           const rec = gameStore.recordCenterHeal();
           if (healBtn) {
             healBtn.disabled = false;
-            healBtn.textContent = '▶ HEAL PARTY (FREE)';
           }
-          if (healSubstatusEl) {
-            healSubstatusEl.textContent = 'Restore 100% HP, revive fainted allies & refill emergency Poké Balls';
-          }
-          const ribbonMsg = rec.ribbonAwarded
-            ? ' ★ Milestone unlocked: Your Lead Pokémon received the Poké Center Care Ribbon!'
-            : '';
+          const ribbonMsg = rec.milestoneText ? ` ★ ${rec.milestoneText}` : '';
           say(
             'Nurse Mira',
             `♪ Ding-ding-ding! Thank you for waiting! Your Pokémon are fighting fit (100% HP) and Poké Balls stocked to ≥${targetBalls}. We hope to see you again!${ribbonMsg}`
@@ -661,6 +847,40 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           renderAll(gameStore.getState());
         }, count * 105 + 520)
       );
+    };
+
+    const claimLatiasBlessing = () => {
+      const curState = gameStore.getState();
+      if (curState.party.length === 0) {
+        sfx.bump();
+        say('PMD Latias', 'Tia~♪ Choose your Starter Pokémon first before receiving my Recovery Blessing!');
+        return;
+      }
+      let recoveredSlots = 0;
+      curState.party.forEach((p, idx) => {
+        if (p.hp < p.maxHp) {
+          const boost = Math.max(10, Math.round(p.maxHp * 0.35));
+          if (gameStore.healPartyMember(idx, boost)) recoveredSlots += 1;
+        }
+      });
+      const bondFresh = !isDailyClaimed('pokecenter_latias_blessing');
+      let bondGain = 0;
+      if (bondFresh) {
+        markDailyClaimed('pokecenter_latias_blessing');
+        gameStore.boostAllPartyFriendship(8);
+        bondGain = curState.keyItems.includes('soothe_bell') ? 16 : 8;
+      }
+      window.dispatchEvent(new CustomEvent('reception:latias-blessing', { detail: { durationMs: 1800 } }));
+      sfx.heal();
+      if (recoveredSlots > 0 || bondGain > 0) {
+        const parts: string[] = [];
+        if (recoveredSlots > 0) parts.push(`restored +35% HP to ${recoveredSlots} injured partner${recoveredSlots > 1 ? 's' : ''}`);
+        if (bondGain > 0) parts.push(`raised all party Friendship +${bondGain}`);
+        say('PMD Latias', `Tia~♪ Mist Halo washed over your squad and ${parts.join(' and ')}!`);
+      } else {
+        say('PMD Latias', 'Tia~♪ Your team is already at full 100% HP (daily Friendship Blessing already claimed today)!');
+      }
+      renderAll(gameStore.getState());
     };
 
     const claimDailyChanseyCare = () => {
@@ -696,6 +916,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     };
 
     healBtn?.addEventListener('click', () => executeHealing(10, '100% HP RESTORED!'));
+    latiasBtn?.addEventListener('click', claimLatiasBlessing);
     chanseyBtn?.addEventListener('click', () => {
       if (!isChanseyCareClaimed()) {
         claimDailyChanseyCare();
@@ -708,10 +929,109 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
     const onRefillBalls = () => executeHealing(10, '100% HP RESTORED!');
     const onOverchargeBalls = () => executeHealing(15, 'OVERCHARGE +15 BALLS!');
+    const onFollowerChanged = () => {
+      if (activeTab === 'heal') renderHealTab(gameStore.getState());
+    };
     window.addEventListener('town:refill-balls', onRefillBalls);
     window.addEventListener('reception:overcharge-balls', onOverchargeBalls);
+    window.addEventListener('town:follower-changed', onFollowerChanged);
+
+    runScanBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      const report = analyzePartyReadiness(s.party);
+      sfx.select();
+      window.dispatchEvent(
+        new CustomEvent('reception:station-fx', {
+          detail: { kind: 'scan', label: `GRADE ${report.grade}!` },
+        })
+      );
+      say('Vitality Scanner', report.summary);
+      renderScanTab(s);
+    });
+
+    // Squad Preset Save / Load
+    const handlePresetSave = (slot: 'A' | 'B') => {
+      const s = gameStore.getState();
+      if (s.party.length === 0) {
+        sfx.bump();
+        say("Bill's PC", 'Add at least 1 Pokémon to your Active Party before saving a Squad Preset.');
+        return;
+      }
+      saveTeamPreset(slot, s.party);
+      sfx.confirm();
+      say("Bill's PC", `Saved ${s.party.length}-Pokémon lineup to Squad Preset ${slot}!`);
+      renderBoxTab(s);
+    };
+    const handlePresetLoad = (slot: 'A' | 'B') => {
+      const presets = loadTeamPresets();
+      const preset = presets[slot];
+      if (!preset || preset.uids.length === 0) {
+        sfx.bump();
+        say("Bill's PC", `Squad Preset ${slot} is empty! Save your current party first.`);
+        return;
+      }
+      const res = gameStore.applyPartyPreset(preset.uids);
+      if (res.applied <= 0) {
+        sfx.bump();
+        say("Bill's PC", `None of the saved Pokémon from Squad ${slot} remain in Party or PC Box.`);
+        return;
+      }
+      boxSelection = null;
+      pendingSwap = null;
+      confirmReleaseUid = null;
+      sfx.confirm();
+      say(
+        "Bill's PC",
+        res.missing > 0
+          ? `Loaded Squad ${slot} (${res.applied} restored; ${res.missing} released/traded away).`
+          : `Loaded Squad Preset ${slot} (${res.applied} Pokémon moved to Active Party)!`
+      );
+      renderAll(gameStore.getState());
+    };
+    presetASaveBtn?.addEventListener('click', () => handlePresetSave('A'));
+    presetALoadBtn?.addEventListener('click', () => handlePresetLoad('A'));
+    presetBSaveBtn?.addEventListener('click', () => handlePresetSave('B'));
+    presetBLoadBtn?.addEventListener('click', () => handlePresetLoad('B'));
 
     // PC Box Controls
+    boxAutoOrganizeBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      if (s.pcBox.length <= 1) {
+        sfx.bump();
+        say("Bill's PC", 'Need at least 2 Pokémon in PC Box to auto-organize!');
+        return;
+      }
+      const targetMode = boxSortMode === 'default' ? 'level' : boxSortMode;
+      const organized = gameStore.sortPcBox(targetMode);
+      boxSelection = null;
+      pendingSwap = null;
+      boxSortMode = 'default';
+      if (boxSortEl) boxSortEl.value = 'default';
+      sfx.confirm();
+      say("Bill's PC", `Auto-organized all ${organized} PC Box Pokémon by ${targetMode.toUpperCase()}!`);
+      renderAll(gameStore.getState());
+    });
+
+    boxThemeBtn?.addEventListener('click', () => {
+      const pageIdx = Math.min(2, Math.max(0, activeBoxPage)) as 0 | 1 | 2;
+      boxWallpaperIdx[pageIdx] = (boxWallpaperIdx[pageIdx] + 1) % BOX_WALLPAPERS.length;
+      const picked = BOX_WALLPAPERS[boxWallpaperIdx[pageIdx]];
+      sfx.blip();
+      say("Bill's PC", `Updated Box #${pageIdx + 1} wallpaper to ${picked.name}!`);
+      renderBoxTab(gameStore.getState());
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-box-qfilter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        boxQuickFilter = (btn.dataset.boxQfilter as BoxQuickFilter) || 'all';
+        root.querySelectorAll<HTMLButtonElement>('[data-box-qfilter]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.boxQfilter === boxQuickFilter);
+        });
+        activeBoxPage = 0;
+        sfx.blip();
+        renderBoxTab(gameStore.getState());
+      });
+    });
     document.getElementById('pc-box-prev')?.addEventListener('click', () => {
       const s = gameStore.getState();
       const pageCount = isBoxFiltering() ? Math.max(1, Math.ceil(getFilteredBoxEntries(s).length / 20)) : 3;
@@ -754,6 +1074,24 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         sfx.blip();
         renderMovesTab(gameStore.getState());
       });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-mv-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        moveCatFilter = (btn.dataset.mvCat as MoveCategoryFilter) || 'all';
+        root.querySelectorAll<HTMLButtonElement>('[data-mv-cat]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.mvCat === moveCatFilter);
+        });
+        if (moveCatalogEl) moveCatalogEl.scrollTop = 0;
+        sfx.blip();
+        renderMovesTab(gameStore.getState());
+      });
+    });
+
+    moveSearchInputEl?.addEventListener('input', () => {
+      moveSearchQuery = moveSearchInputEl.value.trim().toLowerCase();
+      if (moveCatalogEl) moveCatalogEl.scrollTop = 0;
+      renderMovesTab(gameStore.getState());
     });
 
     const shiftMoveSlot = (delta: -1 | 1) => {
@@ -842,6 +1180,71 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       renderAll(gameStore.getState());
     });
 
+    // Holo Globe GTS Wonder Trade Controls
+    wtBoxSelectEl?.addEventListener('change', () => {
+      confirmRiskyTradeUid = null;
+      renderCareTab(gameStore.getState());
+    });
+
+    wtTradeBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      if (s.pcBox.length === 0) {
+        sfx.bump();
+        say('Holo Globe GTS', 'Deposit at least 1 Pokémon into Bill\'s PC Box before using Wonder Trade!');
+        return;
+      }
+      const boxIdx = Number(wtBoxSelectEl?.value ?? 0);
+      const sent = s.pcBox[boxIdx];
+      if (!sent) {
+        sfx.bump();
+        return;
+      }
+      const risky = Boolean(sent.isShiny) || sent.level >= 25;
+      if (risky && confirmRiskyTradeUid !== sent.uid) {
+        confirmRiskyTradeUid = sent.uid;
+        sfx.blip();
+        say(
+          'Holo Globe GTS',
+          `Warning: ${sent.nickname || sent.name} is ${sent.isShiny ? 'a Shiny ★' : `Lv.${sent.level}`}! Click CONFIRM RISKY TRADE? to proceed.`
+        );
+        renderCareTab(s);
+        return;
+      }
+      confirmRiskyTradeUid = null;
+      const offer = rollWonderTradeOffer(sent.speciesId);
+      const res = gameStore.wonderTradeBoxPokemon(boxIdx, offer);
+      if (!res.ok || !res.received) {
+        sfx.bump();
+        say('Holo Globe GTS', res.reason || 'Wonder Trade link failed.');
+        return;
+      }
+      appendWonderLog({
+        at: Date.now(),
+        sentName: sent.nickname || sent.name,
+        receivedName: res.received.name,
+        receivedType: res.received.type,
+        originTrainer: offer.originTrainer,
+        isShiny: Boolean(res.received.isShiny),
+      });
+      lastWonderTradeResult = {
+        sentName: sent.nickname || sent.name,
+        received: res.received,
+        originTrainer: offer.originTrainer,
+        originRegion: offer.originRegion,
+      };
+      window.dispatchEvent(
+        new CustomEvent('reception:station-fx', {
+          detail: { kind: 'trade', label: 'GTS SWAP!' },
+        })
+      );
+      sfx.catchSuccess();
+      say(
+        'Holo Globe GTS',
+        `GTS Wonder Trade complete! Sent ${sent.nickname || sent.name} to ${offer.originTrainer} (${offer.originRegion}) and received Lv.${res.received.level} ${res.received.name}${res.received.isShiny ? ' ★SHINY' : ''}!`
+      );
+      renderAll(gameStore.getState());
+    });
+
     const paintAllMiniSprites = (container: HTMLElement) => {
       container.querySelectorAll<HTMLCanvasElement>('canvas[data-pkm-species]').forEach((cv) => {
         renderPokemonMiniSprite(cv, {
@@ -856,6 +1259,21 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
     const renderHealTab = (s: GameState) => {
       if (partyCountEl) partyCountEl.textContent = `${s.party.length} / 6`;
+
+      const injuredCount = s.party.filter((p) => p.hp < p.maxHp).length;
+      const faintedCount = s.party.filter((p) => p.hp <= 0).length;
+      if (!isHealingAnim) {
+        if (healBtn) {
+          healBtn.textContent =
+            injuredCount > 0 ? `▶ HEAL PARTY (${injuredCount} INJURED)` : '▶ HEAL PARTY (FREE)';
+        }
+        if (healSubstatusEl) {
+          healSubstatusEl.textContent =
+            injuredCount > 0
+              ? `${injuredCount} partner${injuredCount > 1 ? 's' : ''} below max HP${faintedCount > 0 ? ` (${faintedCount} fainted)` : ''} — Free full restore!`
+              : 'All active partners at 100% HP • Free emergency Poké Ball refill';
+        }
+      }
 
       if (chanseyBtn) {
         const claimed = isChanseyCareClaimed();
@@ -935,14 +1353,21 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       const ev = mon.evBonus || { hp: 0, atk: 0, crit: 0 };
       const fq = friendshipQuote(mon.friendship);
       const heartsHtml = '♥'.repeat(fq.hearts) + '♡'.repeat(5 - fq.hearts);
+      const evoReady = findReadyEvolution(mon, s.bag);
+      const typeInfo = getTypeAnalysis(mon.type);
+      const activeFollower = getStoredActiveFollower();
+      const canWalk = Boolean((COMPANIONS_MAP as Record<string, unknown>)[mon.speciesId]);
+      const isWalking = Boolean(activeFollower && activeFollower === mon.speciesId);
+
       const movesHtml = [0, 1, 2, 3]
         .map((slot) => {
           const mId = mon.moves[slot];
           const mv = mId ? movesDb[mId] : null;
           if (!mv) return `<div class="pkm-mini-move" style="opacity:0.45;">— Empty Slot —</div>`;
+          const catShort = mv.category === 'physical' ? 'PHY' : mv.category === 'special' ? 'SPC' : 'STA';
           return `
             <div class="pkm-mini-move">
-              <span>${escHtml(mv.name)}</span>
+              <span>${escHtml(mv.name)} <small style="color:#64748b;">(${catShort} ${mv.power > 0 ? mv.power : '—'})</small></span>
               <span class="${typeClass(mv.type)}">${escHtml(mv.type)}</span>
             </div>
           `;
@@ -957,8 +1382,11 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             <span class="pkm-stock-pill">EXP ${mon.xp}/${mon.maxXp}</span>
             <span class="pkm-stock-pill" style="color:#be123c;">${heartsHtml} ${mon.friendship}</span>
             ${mon.ribbons?.length ? `<span class="pkm-stock-pill is-owned">RIBBON ×${mon.ribbons.length}</span>` : ''}
+            ${evoReady ? `<span class="pkm-stock-pill is-owned" style="background:#fef08a;color:#854d0e;border-color:#ca8a04;">⚡ EVO READY: ${escHtml(evoReady.evolvedName)}</span>` : ''}
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            ${mon.hp < mon.maxHp ? `<button type="button" id="pc-sum-heal" class="pkm-btn pkm-btn--green pkm-btn--sm">🩹 HEAL</button>` : ''}
+            ${canWalk ? `<button type="button" id="pc-sum-walk" class="pkm-btn ${isWalking ? 'pkm-btn--teal' : ''} pkm-btn--sm">${isWalking ? '👣 WALKING' : '👣 WALK WITH'}</button>` : ''}
             ${selectedHealPartyIdx > 0 ? `<button type="button" id="pc-sum-lead" class="pkm-btn pkm-btn--gold pkm-btn--sm">★ SET LEAD</button>` : ''}
             ${selectedHealPartyIdx > 0 ? `<button type="button" id="pc-sum-up" class="pkm-btn pkm-btn--sm">◀ UP</button>` : ''}
             ${selectedHealPartyIdx < s.party.length - 1 ? `<button type="button" id="pc-sum-down" class="pkm-btn pkm-btn--sm">DOWN ▶</button>` : ''}
@@ -971,9 +1399,32 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           <span class="pkm-stock-pill">EV ATK +${ev.atk}</span>
           <span class="pkm-stock-pill">EV CRIT +${ev.crit}%</span>
           ${mon.nickname ? `<span class="pkm-stock-pill">SPECIES: ${escHtml(mon.name)}</span>` : ''}
+          <span class="pkm-stock-pill" style="color:#15803d;">2× VS: ${typeInfo.strongAgainst.length ? typeInfo.strongAgainst.slice(0, 3).join(', ') : 'None'}</span>
+          <span class="pkm-stock-pill" style="color:#b91c1c;">WEAK TO: ${typeInfo.weakTo.length ? typeInfo.weakTo.slice(0, 3).join(', ') : 'None'}</span>
         </div>
         <div class="pkm-summary-moves">${movesHtml}</div>
       `;
+
+      partySummaryEl.querySelector('#pc-sum-heal')?.addEventListener('click', () => {
+        const nm = mon.nickname || mon.name;
+        if (gameStore.healPartyMember(selectedHealPartyIdx, mon.maxHp)) {
+          sfx.heal();
+          say('Nurse Mira', `Restored ${nm} to full 100% HP at the side healing tray!`);
+        }
+      });
+      partySummaryEl.querySelector('#pc-sum-walk')?.addEventListener('click', () => {
+        const nextFollower = isWalking ? null : mon.speciesId;
+        setStoredActiveFollower(nextFollower);
+        window.dispatchEvent(new CustomEvent('town:set-follower', { detail: { followerId: nextFollower } }));
+        sfx.select();
+        say(
+          'Companion Desk',
+          nextFollower
+            ? `${mon.nickname || mon.name} is now following beside you in Zulfan's Town!`
+            : `${mon.nickname || mon.name} returned comfortably to its Poké Ball.`
+        );
+        renderHealTab(gameStore.getState());
+      });
 
       partySummaryEl.querySelector('#pc-sum-lead')?.addEventListener('click', () => {
         const fromIdx = selectedHealPartyIdx;
@@ -1017,8 +1468,123 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       });
     };
 
+    const renderScanTab = (s: GameState) => {
+      const report = analyzePartyReadiness(s.party);
+      if (scanGradePillEl) {
+        scanGradePillEl.textContent = `GRADE ${report.grade} · ${report.score}/100`;
+        scanGradePillEl.classList.toggle('pkm-chip--gold', report.grade === 'S' || report.grade === 'A');
+      }
+      if (scanSubstatusEl) {
+        scanSubstatusEl.textContent = report.summary;
+      }
+      if (scanKpisEl) {
+        scanKpisEl.innerHTML = `
+          <div class="rcp-kpi"><span>TEAM HEALTH</span><strong>${report.avgHpPct}% AVG</strong></div>
+          <div class="rcp-kpi"><span>TYPE COVERAGE</span><strong>${report.coveredTypes.length}/${POKETCH_TYPES.length}</strong></div>
+          <div class="rcp-kpi"><span>AVG BOND</span><strong>${report.avgFriendship}/255</strong></div>
+          <div class="rcp-kpi"><span>SHARED WEAK</span><strong>${report.sharedWeaknesses.length} ALERT${report.sharedWeaknesses.length === 1 ? '' : 'S'}</strong></div>
+        `;
+      }
+      if (scanCoverageSummaryEl) {
+        scanCoverageSummaryEl.textContent = `${report.coverageRatio}% (${report.coveredTypes.length}/${POKETCH_TYPES.length})`;
+      }
+      if (scanTypeMatrixEl) {
+        const coveredSet = new Set(report.coveredTypes);
+        scanTypeMatrixEl.innerHTML = POKETCH_TYPES.map((tp) => {
+          const hit = coveredSet.has(tp);
+          return `
+            <span class="rcp-cov-chip ${hit ? 'is-covered' : 'is-gap'}">
+              <span class="${typeClass(tp)}">${escHtml(tp)}</span>
+              <span>${hit ? '✓' : '—'}</span>
+            </span>
+          `;
+        }).join('');
+      }
+      if (scanWeaknessSummaryEl) {
+        scanWeaknessSummaryEl.textContent = `${report.sharedWeaknesses.length} SHARED`;
+      }
+      if (scanRecommendationsEl) {
+        const weaknessBadges =
+          report.sharedWeaknesses.length > 0
+            ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;">${report.sharedWeaknesses
+                .map(
+                  (w) =>
+                    `<span class="pkm-stock-pill" style="background:#fee2e2;color:#991b1b;border-color:#fca5a5;">${escHtml(w.type)} ×${w.weakCount} WEAK</span>`
+                )
+                .join('')}</div>`
+            : `<div class="pkm-stock-pill is-owned" style="display:inline-block;margin-bottom:4px;">NO MAJOR SHARED TYPE WEAKNESS</div>`;
+        scanRecommendationsEl.innerHTML = `${weaknessBadges}${report.recommendations
+          .map(
+            (rec) =>
+              `<div class="rcp-rec-item">• ${escHtml(rec)}</div>`
+          )
+          .join('')}`;
+      }
+      if (scanEvListEl) {
+        if (s.party.length === 0) {
+          scanEvListEl.innerHTML = '<div class="pkm-empty">No Party Pokémon to condition.</div>';
+        } else {
+          scanEvListEl.innerHTML = s.party
+            .map((p, idx) => {
+              const ev = p.evBonus || { hp: 0, atk: 0, crit: 0 };
+              const totalEv = ev.hp + ev.atk + ev.crit;
+              const asking = confirmResetEvUid === p.uid;
+              return `
+                <div class="rcp-ev-row">
+                  <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                    <canvas width="26" height="26" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+                    <div style="min-width:0;">
+                      <div style="font-size:0.72rem;font-weight:900;color:#222633;">${escHtml(p.nickname || p.name)} <small style="color:#64748b;">Lv.${p.level}</small></div>
+                      <div style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#475569;">HP +${ev.hp} · ATK +${ev.atk} · CRIT +${ev.crit}%</div>
+                    </div>
+                  </div>
+                  <button type="button" data-reset-ev="${idx}" class="pkm-btn pkm-btn--sm ${asking ? 'pkm-btn--red' : ''}" ${totalEv <= 0 ? 'disabled' : ''}>
+                    ${asking ? 'CONFIRM?' : 'CLEAR EVs'}
+                  </button>
+                </div>
+              `;
+            })
+            .join('');
+          paintAllMiniSprites(scanEvListEl);
+          scanEvListEl.querySelectorAll<HTMLButtonElement>('[data-reset-ev]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.dataset.resetEv);
+              const live = gameStore.getState();
+              const target = live.party[idx];
+              if (!target) return;
+              if (confirmResetEvUid !== target.uid) {
+                confirmResetEvUid = target.uid;
+                sfx.blip();
+                renderScanTab(live);
+                return;
+              }
+              confirmResetEvUid = null;
+              if (gameStore.resetPartyEvs(idx)) {
+                sfx.confirm();
+                say('Vitality Scanner', `Cleared bonus EVs for ${target.nickname || target.name}! Ready for fresh training.`);
+              }
+            });
+          });
+        }
+      }
+    };
+
     const renderBoxTab = (s: GameState) => {
       if (boxPartyCountEl) boxPartyCountEl.textContent = `${s.party.length} / 6`;
+
+      const presets = loadTeamPresets();
+      if (presetAMetaEl) {
+        presetAMetaEl.textContent = presets.A
+          ? `${presets.A.names.length}★ (${presets.A.names.slice(0, 2).join(', ')}${presets.A.names.length > 2 ? '…' : ''})`
+          : 'Empty';
+      }
+      if (presetBMetaEl) {
+        presetBMetaEl.textContent = presets.B
+          ? `${presets.B.names.length}★ (${presets.B.names.slice(0, 2).join(', ')}${presets.B.names.length > 2 ? '…' : ''})`
+          : 'Empty';
+      }
+      if (presetALoadBtn) presetALoadBtn.disabled = !presets.A || presets.A.uids.length === 0;
+      if (presetBLoadBtn) presetBLoadBtn.disabled = !presets.B || presets.B.uids.length === 0;
 
       // Swap Mode Banner
       if (swapBannerEl && swapBannerTextEl) {
@@ -1058,14 +1624,17 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             `;
           }).join('');
         } else {
-          boxTabsEl.innerHTML = BOX_THEMES.map((theme, pageIdx) => {
-            const slice = s.pcBox.slice(pageIdx * 20, (pageIdx + 1) * 20);
-            return `
-              <button type="button" data-jump-box="${pageIdx}" class="pkm-pc-boxtab ${pageIdx === safePage ? 'is-active' : ''}">
-                BOX ${pageIdx + 1} · ${theme.short} (${slice.length}/20)
-              </button>
-            `;
-          }).join('');
+          boxTabsEl.innerHTML = [0, 1, 2]
+            .map((pageIdx) => {
+              const slice = s.pcBox.slice(pageIdx * 20, (pageIdx + 1) * 20);
+              const wp = BOX_WALLPAPERS[boxWallpaperIdx[pageIdx] ?? pageIdx];
+              return `
+                <button type="button" data-jump-box="${pageIdx}" class="pkm-pc-boxtab ${pageIdx === safePage ? 'is-active' : ''}">
+                  BOX ${pageIdx + 1} · ${wp.short} (${slice.length}/20)
+                </button>
+              `;
+            })
+            .join('');
         }
         boxTabsEl.querySelectorAll<HTMLButtonElement>('[data-jump-box]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1076,14 +1645,15 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         });
       }
 
-      const theme = BOX_THEMES[safePage % BOX_THEMES.length];
+      const safeThemeIdx = boxWallpaperIdx[safePage as 0 | 1 | 2] ?? safePage;
+      const wpTheme = BOX_WALLPAPERS[safeThemeIdx % BOX_WALLPAPERS.length];
       if (boxTitleEl) {
         boxTitleEl.textContent = filtering
           ? `FILTERED · PAGE ${safePage + 1}/${totalPages} (${filteredEntries.length} MATCHED)`
-          : theme.name;
+          : `BOX ${safePage + 1} · ${wpTheme.name}`;
       }
       if (boxWallpaperEl) {
-        boxWallpaperEl.className = `pkm-pc-wallpaper ${theme.cls}`;
+        boxWallpaperEl.className = `pkm-pc-wallpaper ${wpTheme.cls}`;
       }
 
       if (activePartyStripEl) {
@@ -1222,7 +1792,8 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         selNameEl.innerHTML = `${escHtml((picked.nickname || picked.name).toUpperCase())}${picked.isShiny ? ' ★' : ''} <span class="${typeClass(picked.type)}" style="margin-left:4px;">${escHtml(picked.type)}</span>`;
       }
       if (selMetaEl) {
-        selMetaEl.textContent = `Lv.${picked.level} · HP ${picked.hp}/${picked.maxHp} · BOND ${picked.friendship}${picked.ribbons?.length ? ` · ${picked.ribbons.length} RIBBON` : ''}`;
+        const selEv = picked.evBonus || { hp: 0, atk: 0, crit: 0 };
+        selMetaEl.textContent = `Lv.${picked.level} · HP ${picked.hp}/${picked.maxHp} · BOND ${picked.friendship} · EVs ${selEv.hp}/${selEv.atk}/${selEv.crit}%${picked.ribbons?.length ? ` · ${picked.ribbons.length} RIBBON` : ''}`;
       }
       if (selMovesEl) {
         const moveNames = picked.moves.map((id) => movesDb[id]?.name || id).join(' · ');
@@ -1272,8 +1843,9 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             pendingSwap = null;
             if (gameStore.depositToBox(idx)) {
               const newTotal = gameStore.getState().pcBox.length;
+              const wpLabel = BOX_WALLPAPERS[boxWallpaperIdx[landedBox] ?? landedBox]?.name || 'MEADOW';
               sfx.select();
-              say("Bill's PC", `${nm} was deposited into ${BOX_THEMES[landedBox].name} (Slot #${newTotal})!`);
+              say("Bill's PC", `${nm} was deposited into BOX ${landedBox + 1} · ${wpLabel} (Slot #${newTotal})!`);
             } else {
               activeBoxPage = prevPage;
               boxSelection = prevSel;
@@ -1286,6 +1858,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           const asking = confirmReleaseUid === picked.uid;
           selActionsEl.innerHTML = `
             <button type="button" id="pc-act-withdraw" class="pkm-btn pkm-btn--sm pkm-btn--green" ${s.party.length >= 6 ? 'disabled' : ''}>▲ WITHDRAW</button>
+            <button type="button" id="pc-act-to-lead" class="pkm-btn pkm-btn--sm pkm-btn--teal" ${s.party.length === 0 ? 'disabled' : ''}>★ TO LEAD</button>
             <button type="button" id="pc-act-swap" class="pkm-btn pkm-btn--sm pkm-btn--gold" ${s.party.length === 0 ? 'disabled' : ''}>⇄ SWAP</button>
             <button type="button" id="pc-act-release" class="pkm-btn pkm-btn--sm pkm-btn--red">${asking ? 'CONFIRM?' : 'RELEASE'}</button>
           `;
@@ -1302,6 +1875,19 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             } else {
               boxSelection = prevSel;
               pendingSwap = prevSwap;
+              sfx.bump();
+            }
+          });
+          document.getElementById('pc-act-to-lead')?.addEventListener('click', () => {
+            const live = gameStore.getState();
+            const bName = live.pcBox[idx]?.nickname || live.pcBox[idx]?.name || 'Pokémon';
+            const pName = live.party[0]?.nickname || live.party[0]?.name || 'Lead';
+            boxSelection = { source: 'party', index: 0 };
+            pendingSwap = null;
+            if (gameStore.swapPartyWithBox(0, idx)) {
+              sfx.confirm();
+              say("Bill's PC", `Promoted ${bName} to Party Lead (#1)! ${pName} moved into Box Storage.`);
+            } else {
               sfx.bump();
             }
           });
@@ -1331,7 +1917,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
     const renderMovesTab = (s: GameState) => {
       if (heartScaleBadgeEl) heartScaleBadgeEl.textContent = `HEART SCALE ×${s.bag.heart_scale || 0}`;
-      if (ownedTmBadgeEl) ownedTmBadgeEl.textContent = `TMs ${s.ownedTms.length}/8`;
+      if (ownedTmBadgeEl) ownedTmBadgeEl.textContent = `OWNED TMs ${s.ownedTms.length}`;
       if (!relearnerPkStripEl || !currentMovesEl || !moveCatalogEl || !movePreviewEl) return;
 
       if (s.party.length === 0) {
@@ -1394,11 +1980,20 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         }
         const catTag = mv.category === 'physical' ? 'PHY' : mv.category === 'special' ? 'SPC' : 'STA';
         const isStab = mv.power > 0 && mv.type.toLowerCase() === pkType;
+        const forgetKey = `${selectedMovePartyIdx}:${slot}`;
+        const askingForget = confirmForgetKey === forgetKey;
         slotCards.push(`
           <button type="button" data-mv-slot="${slot}" class="pkm-move-card ${slot === selectedMoveSlot ? 'is-selected' : ''}">
             <div class="pkm-move-card__head">
               <span class="pkm-move-card__name">${slot === selectedMoveSlot ? '▶ ' : ''}${escHtml(mv.name)}</span>
-              <span class="${typeClass(mv.type)}">${escHtml(mv.type)}</span>
+              <span style="display:flex;align-items:center;gap:4px;">
+                <span class="${typeClass(mv.type)}">${escHtml(mv.type)}</span>
+                ${
+                  activePk.moves.length > 1
+                    ? `<span role="button" tabindex="0" data-forget-slot="${slot}" class="rcp-forget-pill ${askingForget ? 'is-confirm' : ''}" title="Move Deleter: Forget this move">${askingForget ? 'CONFIRM?' : '✕ FORGET'}</span>`
+                    : ''
+                }
+              </span>
             </div>
             <div class="pkm-move-card__stats">
               <span>#${slot + 1} · ${catTag}${isStab ? ' · STAB' : ''}</span>
@@ -1411,8 +2006,38 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       currentMovesEl.querySelectorAll<HTMLButtonElement>('[data-mv-slot]').forEach((b) => {
         b.addEventListener('click', () => {
           selectedMoveSlot = Number(b.getAttribute('data-mv-slot')) || 0;
+          confirmForgetKey = null;
           sfx.blip();
           renderMovesTab(gameStore.getState());
+        });
+      });
+      currentMovesEl.querySelectorAll<HTMLElement>('[data-forget-slot]').forEach((btn) => {
+        const triggerForget = (e: Event) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const slotIdx = Number(btn.getAttribute('data-forget-slot'));
+          const key = `${selectedMovePartyIdx}:${slotIdx}`;
+          if (confirmForgetKey !== key) {
+            confirmForgetKey = key;
+            sfx.blip();
+            renderMovesTab(gameStore.getState());
+            return;
+          }
+          confirmForgetKey = null;
+          const res = gameStore.forgetPartyMove(selectedMovePartyIdx, slotIdx);
+          if (res.ok) {
+            selectedMoveSlot = Math.max(0, Math.min(selectedMoveSlot, Math.max(0, activePk.moves.length - 2)));
+            sfx.play('back');
+            const mvName = (res.forgotten && movesDb[res.forgotten]?.name) || res.forgotten || 'the move';
+            say('Move Deleter', `Poof! ${activePk.nickname || activePk.name} cleanly forgot ${mvName}.`);
+          } else {
+            sfx.bump();
+            say('Move Deleter', res.reason || 'A Pokémon must remember at least 1 move!');
+          }
+        };
+        btn.addEventListener('click', triggerForget);
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') triggerForget(e);
         });
       });
 
@@ -1422,6 +2047,14 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         catalogList = catalogList.filter((mv) => ownedTms.has(mv.id));
       } else if (moveFilter === 'stab') {
         catalogList = catalogList.filter((mv) => mv.type.toLowerCase() === pkType);
+      }
+      if (moveCatFilter !== 'all') {
+        catalogList = catalogList.filter((mv) => mv.category === moveCatFilter);
+      }
+      if (moveSearchQuery) {
+        catalogList = catalogList.filter((mv) =>
+          `${mv.name} ${mv.type} ${mv.desc}`.toLowerCase().includes(moveSearchQuery)
+        );
       }
 
       // Sort STAB & owned TMs to top for great UX
@@ -1486,6 +2119,11 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       const alreadyKnown = activePk.moves.includes(chosenMv.id);
       const isFreeTm = ownedTms.has(chosenMv.id);
       const isStab = chosenMv.power > 0 && chosenMv.type.toLowerCase() === pkType;
+      const pwrDelta = getMovePowerDelta(activePk, chosenMv.id);
+      const deltaStr =
+        pwrDelta.isStatus
+          ? 'STATUS'
+          : `EFF ${pwrDelta.effectivePower} (${pwrDelta.deltaVsWeakest >= 0 ? `+${pwrDelta.deltaVsWeakest}` : pwrDelta.deltaVsWeakest} VS WEAKEST)`;
       const costLabel = isFreeTm
         ? 'FREE (Owned TM)'
         : (s.bag.heart_scale || 0) > 0
@@ -1499,6 +2137,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             <span class="${typeClass(chosenMv.type)}">${escHtml(chosenMv.type)}</span>
             ${isStab ? '<span class="pkm-stab-pill">STAB +25%</span>' : ''}
             <span class="pkm-stock-pill">PWR ${chosenMv.power > 0 ? chosenMv.power : '—'} · ACC ${chosenMv.accuracy}%</span>
+            <span class="pkm-stock-pill" style="color:${pwrDelta.deltaVsWeakest > 0 ? '#15803d' : '#475569'};">${deltaStr}</span>
           </div>
           <button type="button" id="btn-confirm-teach-mv" class="pkm-btn pkm-btn--gold pkm-btn--sm" ${alreadyKnown ? 'disabled' : ''}>
             ${alreadyKnown ? 'ALREADY KNOWN' : `▶ TEACH (${costLabel})`}
@@ -1599,11 +2238,55 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       if (renameSaveBtn) renameSaveBtn.disabled = !targetMon;
       if (renameResetBtn) renameResetBtn.disabled = !targetMon;
 
-      // 3. Friendship Checker
+      // 3. Soothe Spa Grooming + Friendship Checker
       if (sootheChipEl) {
         const hasBell = s.keyItems.includes('soothe_bell');
         sootheChipEl.textContent = hasBell ? 'SOOTHE BELL: 2× BOND' : 'SOOTHE BELL: OFF';
         sootheChipEl.classList.toggle('is-owned', hasBell);
+      }
+      if (spaBarEl) {
+        const brushUsed = isDailyClaimed('pokecenter_spa_brush');
+        const pearls = s.bag.pearl || 0;
+        const spaLabel = targetMon ? escHtml(targetMon.nickname || targetMon.name) : '—';
+        spaBarEl.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:0.68rem;font-weight:900;color:#881337;">GROOMING TARGET: ${spaLabel}</div>
+            <div style="font-family:var(--font-mono,monospace);font-size:0.59rem;color:#6b563a;">
+              Daily Brush (+10 Bond · +4 Cute) • Pearl Silk Polish (×${pearls} Pearl · +24 Bond · +8 Beauty)
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            <button type="button" id="btn-spa-brush" class="pkm-btn pkm-btn--sm pkm-btn--pink" ${!targetMon || brushUsed ? 'disabled' : ''}>
+              ${brushUsed ? 'BRUSHED TODAY' : '✨ WARM BRUSH (FREE)'}
+            </button>
+            <button type="button" id="btn-spa-pearl" class="pkm-btn pkm-btn--sm pkm-btn--gold" ${!targetMon || pearls <= 0 ? 'disabled' : ''}>
+              🦪 PEARL POLISH (×${pearls})
+            </button>
+          </div>
+        `;
+        spaBarEl.querySelector('#btn-spa-brush')?.addEventListener('click', () => {
+          if (!targetMon || isDailyClaimed('pokecenter_spa_brush')) return;
+          markDailyClaimed('pokecenter_spa_brush');
+          const actualBond = gameStore.boostPartyFriendship(selectedCarePartyIdx, 10);
+          gameStore.boostContestStat(selectedCarePartyIdx, 'cute', 4, false);
+          window.dispatchEvent(new CustomEvent('reception:station-fx', { detail: { kind: 'spa', label: 'SOOTHE SPA!' } }));
+          sfx.heal();
+          say('Chansey Spa', `Gentle warm brushing finished for ${targetMon.nickname || targetMon.name}! Bond boosted to ${actualBond}/255 & Cute +4!`);
+        });
+        spaBarEl.querySelector('#btn-spa-pearl')?.addEventListener('click', () => {
+          if (!targetMon) return;
+          if (!gameStore.useBagItem('pearl')) {
+            sfx.bump();
+            say('Chansey Spa', 'Out of Pearls! Collect Pearls at Poké Mart or coastal wild areas.');
+            return;
+          }
+          const actualBond = gameStore.boostPartyFriendship(selectedCarePartyIdx, 24);
+          gameStore.boostContestStat(selectedCarePartyIdx, 'beauty', 8, false);
+          gameStore.boostContestStat(selectedCarePartyIdx, 'cool', 6, false);
+          window.dispatchEvent(new CustomEvent('reception:station-fx', { detail: { kind: 'spa', label: 'PEARL SPA!' } }));
+          sfx.catchSuccess();
+          say('Chansey Spa', `Silky Pearl Massage complete for ${targetMon.nickname || targetMon.name}! Bond ${actualBond}/255, Beauty +8 & Cool +6!`);
+        });
       }
       if (friendshipListEl) {
         if (s.party.length === 0) {
@@ -1639,38 +2322,145 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         } else {
           eggsListEl.innerHTML = s.eggs
             .map((egg) => {
-              const ready = egg.stepsLeft <= 10;
+              const total = Math.max(egg.stepsTotal || 120, egg.stepsLeft, 1);
+              const pct = Math.min(100, Math.max(0, Math.round(((total - egg.stepsLeft) / total) * 100)));
+              const hatchNow = egg.stepsLeft <= 1;
+              const soon = egg.stepsLeft <= 10;
               return `
                 <div class="pkm-egg-card">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <strong style="font-size:0.74rem;">${escHtml(egg.name)} Egg</strong>
-                    <span class="${typeClass(egg.type)}">${escHtml(egg.type)}</span>
+                  <div style="display:flex;align-items:center;gap:7px;">
+                    <canvas width="28" height="28" data-egg-icon="${escHtml(getEggIconKey(egg.speciesId))}" class="pkm-sprite-canvas" style="background:#fff7ed;border:1.5px solid #cbd5e1;border-radius:4px;"></canvas>
+                    <div style="min-width:0;flex:1;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                        <strong style="font-size:0.74rem;">${escHtml(egg.name)} Egg</strong>
+                        <span class="${typeClass(egg.type)}">${escHtml(egg.type)}</span>
+                      </div>
+                      <div class="rcp-egg-track"><div class="rcp-egg-fill ${hatchNow ? 'is-ready' : ''}" style="width:${pct}%"></div></div>
+                    </div>
                   </div>
-                  <div style="font-family:var(--font-mono,monospace);font-size:0.64rem;color:${ready ? '#15803d' : '#475569'};">
-                    ${ready ? 'Almost hatching! Keep walking!' : `${egg.stepsLeft} steps remaining`}
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;">
+                    <span style="font-family:var(--font-mono,monospace);font-size:0.62rem;color:${soon ? '#15803d' : '#475569'};">
+                      ${hatchNow ? 'It is moving inside! Ready!' : `${egg.stepsLeft} steps remaining (${pct}%)`}
+                    </span>
+                    ${
+                      hatchNow
+                        ? `<button type="button" data-hatch-egg="${escHtml(egg.id)}" class="pkm-btn pkm-btn--green pkm-btn--sm">▶ HATCH NOW!</button>`
+                        : ''
+                    }
                   </div>
                 </div>
               `;
             })
             .join('');
+          eggsListEl.querySelectorAll<HTMLCanvasElement>('canvas[data-egg-icon]').forEach((cv) => {
+            renderPokemonItemIcon(cv, cv.getAttribute('data-egg-icon') || 'mystery_egg');
+          });
+          eggsListEl.querySelectorAll<HTMLButtonElement>('[data-hatch-egg]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const eggId = btn.getAttribute('data-hatch-egg');
+              if (!eggId) return;
+              const hatched = gameStore.hatchEggById(eggId);
+              if (!hatched) {
+                sfx.bump();
+                return;
+              }
+              window.dispatchEvent(new CustomEvent('reception:station-fx', { detail: { kind: 'spa', label: 'HATCHED!' } }));
+              sfx.catchSuccess();
+              say(
+                'Egg Incubator',
+                `Oh?! Congratulations! Your ${hatched.name} hatched${hatched.isShiny ? ' ★SHINY' : ''} and joined your ${hatched.intoParty ? 'Active Party' : "Bill's PC Box"}!`
+              );
+            });
+          });
         }
       }
 
-      // 5. Poké Center Care Record
+      // 5. Holo Globe GTS Wonder Trade Terminal
+      if (wtBoxSelectEl && wtTradeBtn && wtGuardNoteEl) {
+        if (s.pcBox.length === 0) {
+          wtBoxSelectEl.innerHTML = '<option value="">— No Pokémon in PC Box —</option>';
+          wtBoxSelectEl.disabled = true;
+          wtTradeBtn.disabled = true;
+          wtTradeBtn.textContent = '🌐 WONDER TRADE NOW';
+          wtGuardNoteEl.textContent = 'PC BOX EMPTY';
+        } else {
+          const prevVal = Number(wtBoxSelectEl.value || 0);
+          const safeIdx = prevVal >= 0 && prevVal < s.pcBox.length ? prevVal : 0;
+          wtBoxSelectEl.innerHTML = s.pcBox
+            .map(
+              (p, i) =>
+                `<option value="${i}">#${i + 1} · ${escHtml(p.nickname || p.name)} (Lv.${p.level} · ${escHtml(p.type)})${p.isShiny ? ' ★SHINY' : ''}</option>`
+            )
+            .join('');
+          wtBoxSelectEl.value = String(safeIdx);
+          wtBoxSelectEl.disabled = false;
+          const selBoxMon = s.pcBox[safeIdx];
+          const isProtected = Boolean(selBoxMon?.isShiny) || (selBoxMon?.level || 0) >= 25;
+          const askingRisky = isProtected && confirmRiskyTradeUid === selBoxMon?.uid;
+          wtTradeBtn.disabled = false;
+          wtTradeBtn.textContent = askingRisky ? 'CONFIRM RISKY TRADE?' : '🌐 WONDER TRADE NOW';
+          wtTradeBtn.classList.toggle('pkm-btn--red', askingRisky);
+          wtTradeBtn.classList.toggle('pkm-btn--blue', !askingRisky);
+          wtGuardNoteEl.textContent = isProtected
+            ? '★ GUARDED (DOUBLE-CLICK)'
+            : `BOX READY (${s.pcBox.length}/60)`;
+        }
+      }
+      if (wtResultEl) {
+        if (!lastWonderTradeResult) {
+          wtResultEl.hidden = true;
+        } else {
+          const r = lastWonderTradeResult.received;
+          wtResultEl.hidden = false;
+          wtResultEl.innerHTML = `
+            <canvas width="36" height="36" class="pkm-sprite-canvas" style="background:#eff6ff;border:2px solid #222633;border-radius:4px;"
+              data-pkm-species="${escHtml(r.speciesId)}" data-pkm-name="${escHtml(r.name)}"
+              data-pkm-type="${escHtml(r.type)}" data-pkm-color="${escHtml(r.color)}"
+              data-pkm-shiny="${r.isShiny ? '1' : '0'}"></canvas>
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:0.72rem;font-weight:900;color:#0f172a;">
+                RECEIVED: ${escHtml(r.name.toUpperCase())}${r.isShiny ? ' ★SHINY' : ''} <span class="${typeClass(r.type)}">${escHtml(r.type)}</span>
+              </div>
+              <div style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#475569;">
+                Lv.${r.level} · Sent ${escHtml(lastWonderTradeResult.sentName)} to ${escHtml(lastWonderTradeResult.originTrainer)} (${escHtml(lastWonderTradeResult.originRegion)})
+              </div>
+            </div>
+          `;
+          paintAllMiniSprites(wtResultEl);
+        }
+      }
+      if (wtHistoryEl) {
+        const logs = loadWonderLog();
+        wtHistoryEl.innerHTML =
+          logs.length === 0
+            ? '<span style="font-family:var(--font-mono,monospace);font-size:0.6rem;color:#64748b;">Recent GTS Wonder Trades will appear here.</span>'
+            : logs
+                .map(
+                  (item) =>
+                    `<div class="rcp-wt-log-row"><span><strong>${escHtml(item.sentName)}</strong> ⇄ <strong>${escHtml(item.receivedName)}${item.isShiny ? ' ★' : ''}</strong></span><span style="color:#64748b;">${escHtml(item.originTrainer)}</span></div>`
+                )
+                .join('');
+      }
+
+      // 6. Poké Center Care Record (5 / 10 / 20 Visit Milestones)
       if (careRecordEl) {
         const heals = s.centerHealsCount || 0;
-        const ribbonEarned = heals >= 5;
+        const m5 = heals >= 5;
+        const m10 = heals >= 10;
+        const m20 = heals >= 20;
+        const nextGoal = !m5 ? `${5 - heals} heal(s) to Care Ribbon` : !m10 ? `${10 - heals} heal(s) to VIP Potions & Heart Scale` : !m20 ? `${20 - heals} heal(s) to Master Ribbon & Full Restore` : 'All 20-Visit Poké Center Milestones Complete!';
         careRecordEl.innerHTML = `
-          <div>
+          <div style="min-width:0;flex:1;">
             <div style="font-size:0.72rem;font-weight:900;color:#222633;">
               POKÉ CENTER CARE LOG · ${heals} HEAL VISIT${heals === 1 ? '' : 'S'}
             </div>
             <div style="font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#475569;">
-              ${
-                ribbonEarned
-                  ? '★ Care Ribbon Milestone Unlocked! Nurse Mira awarded the Poké Center Care Ribbon to your Lead Pokémon.'
-                  : `Heal ${5 - heals} more time${5 - heals === 1 ? '' : 's'} to unlock the Poké Center Care Ribbon for your Lead Pokémon!`
-              }
+              ${escHtml(nextGoal)}
+            </div>
+            <div class="rcp-milestone-row">
+              <span class="pkm-stock-pill ${m5 ? 'is-owned' : ''}">5★ CARE RIBBON</span>
+              <span class="pkm-stock-pill ${m10 ? 'is-owned' : ''}">10★ VIP ITEMS</span>
+              <span class="pkm-stock-pill ${m20 ? 'is-owned' : ''}">20★ MASTER RIBBON</span>
             </div>
           </div>
           <div style="display:flex;gap:5px;">
@@ -1697,7 +2487,17 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       if (visitsChipEl) visitsChipEl.classList.toggle('pkm-chip--gold', (s.centerHealsCount || 0) >= 5);
       if (walletStatEl) walletStatEl.textContent = `₽${s.pokedollars.toLocaleString()}`;
 
+      const visualSlots = [0, 1, 2, 3, 4, 5].map((i) => {
+        const p = s.party[i];
+        if (!p) return 'empty';
+        if (p.hp <= 0) return 'fainted';
+        if (p.hp < p.maxHp) return 'injured';
+        return 'healthy';
+      });
+      window.dispatchEvent(new CustomEvent('reception:sync-visual', { detail: { slots: visualSlots } }));
+
       renderHealTab(s);
+      if (activeTab === 'scan') renderScanTab(s);
       if (activeTab === 'box') renderBoxTab(s);
       if (activeTab === 'moves') renderMovesTab(s);
       if (activeTab === 'care') renderCareTab(s);
@@ -1716,7 +2516,9 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         window.removeEventListener('reception:open-pc', onOpenPc);
         window.removeEventListener('town:refill-balls', onRefillBalls);
         window.removeEventListener('reception:overcharge-balls', onOverchargeBalls);
+        window.removeEventListener('town:follower-changed', onFollowerChanged);
         window.dispatchEvent(new CustomEvent('reception:highlight-station', { detail: { propId: null } }));
+        window.dispatchEvent(new CustomEvent('reception:sync-visual', { detail: { slots: [] } }));
       },
       { once: true }
     );
@@ -1729,3 +2531,259 @@ import { MOVES_DB } from '../game/pokemonRpgData';
   }
   document.addEventListener('astro:page-load', initPokeCenter);
 </script>
+
+<style>
+  .pkm-pc-wallpaper--clinic {
+    background-color: #fdf2f8;
+    background-image:
+      linear-gradient(45deg, rgba(244, 114, 182, 0.14) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(244, 114, 182, 0.14) 25%, transparent 25%);
+    background-size: 20px 20px;
+  }
+
+  .rcp-scan-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .rcp-scan-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 6px;
+  }
+
+  .rcp-kpi {
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .rcp-kpi span {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 800;
+    color: #64748b;
+  }
+
+  .rcp-kpi strong {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+
+  .rcp-scan-split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px;
+  }
+
+  .rcp-type-matrix {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 4px;
+  }
+
+  .rcp-cov-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    border: 1.5px solid #cbd5e1;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+  }
+
+  .rcp-cov-chip.is-covered {
+    background: #ecfdf5;
+    border-color: #16a34a;
+    color: #15803d;
+  }
+
+  .rcp-cov-chip.is-gap {
+    background: #f8fafc;
+    border-style: dashed;
+    color: #94a3b8;
+    opacity: 0.8;
+  }
+
+  .rcp-rec-item {
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.7rem;
+    line-height: 1.35;
+    color: #334155;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 5px 7px;
+  }
+
+  .rcp-ev-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px;
+  }
+
+  .rcp-ev-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+  }
+
+  .rcp-preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 6px 8px;
+  }
+
+  .rcp-preset-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .rcp-preset-title {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 900;
+    color: #1e293b;
+  }
+
+  .rcp-preset-meta {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    color: #475569;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 2px 6px;
+  }
+
+  .rcp-box-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .rcp-move-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .rcp-forget-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1.5px solid #e11d48;
+    background: #fff1f2;
+    color: #be123c;
+    cursor: pointer;
+  }
+
+  .rcp-forget-pill.is-confirm {
+    background: #e11d48;
+    color: #ffffff;
+  }
+
+  .rcp-spa-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    background: #fff1f2;
+    border: 1.5px solid #fda4af;
+    border-radius: 4px;
+  }
+
+  .rcp-egg-track {
+    height: 6px;
+    background: #e2e8f0;
+    border: 1px solid #94a3b8;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 3px;
+  }
+
+  .rcp-egg-fill {
+    height: 100%;
+    background: #f59e0b;
+    transition: width 0.25s ease;
+  }
+
+  .rcp-egg-fill.is-ready {
+    background: #22c55e;
+  }
+
+  .rcp-wt-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .rcp-wt-result {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #0284c7;
+    border-radius: 4px;
+  }
+
+  .rcp-wt-history {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .rcp-wt-log-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.59rem;
+    padding: 3px 6px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+  }
+
+  .rcp-milestone-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+  }
+
+  .pkm-btn--pink {
+    background: #ec4899;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  }
+</style>

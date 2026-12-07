@@ -1,132 +1,199 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
-import { MOVES_DB } from '../game/pokemonRpgData';
 import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
 ---
 
 <TownLayout
   place="neighbour"
-  title="Rival Maya & Pokémon Day Care · Mystery Eggs, Sparring, Care & Rater — Zulfan's Town"
-  description="Nintendo DS-style Pokémon Day Care & Rival Maya's Cottage: incubate 6 Mystery Egg species, warm eggs by the hearth, spar Friendly/Master tiers with Maya, groom partners, trade for Shiny Eevee 'Vee', and check Bond Evolution!"
+  title="Rival Maya & Pokémon Day Care · Nursery, Boarding, Breeding, Sparring & Rater — Zulfan's Town"
+  description="Gen 4/5 Pokémon Day Care & Rival Maya's Cottage: board 2 Pokémon for passive EXP leveling & Couple Eggs, hatch 6 Mystery Egg species (2x faster with Flame Body), spar with Maya, groom partners, trade Shiny Eevee 'Vee', and check Bond Evolution!"
 >
   <div class="pkm-ds pkm-ds--green pb-6" id="daycare-root">
-    <!-- ═══════════════ 1. MEADOW-GREEN POKÉMON DAY CARE DS HEADER ═══════════════ -->
+    <!-- 1. MEADOW-GREEN POKÉMON DAY CARE DS HEADER -->
     <header class="pkm-header pkm-header--green">
       <div class="pkm-header__brand">
-        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
-          <canvas width="22" height="22" data-item-icon="mystery_egg"></canvas>
+        <span class="pkm-item-icon-box" style="width:30px;height:30px;background:#fbf8ee;" aria-hidden="true">
+          <canvas width="24" height="24" class="dc-px-22" data-item-icon="mystery_egg"></canvas>
         </span>
         <div>
           <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Pokémon Day Care</h1>
-          <span class="pkm-header__sub">EGGS · RIVAL MAYA · CARE · RATER</span>
+          <span class="pkm-header__sub">NURSERY · BOARDING · SPARRING · CARE · RATER</span>
         </div>
       </div>
 
       <div class="pkm-header__stats">
-        <button type="button" id="dc-rank-chip" class="pkm-stat-chip" style="cursor:pointer;" title="View Day Care Rank progress">
+        <button type="button" id="dc-rank-chip" class="pkm-stat-chip" style="cursor:pointer;" title="Inspect Day Care Rank Perks">
           <span class="pkm-stat-chip__label">RANK</span>
           <span id="dc-rank-stat">NEW NEIGHBOR</span>
         </button>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BOARD</span>
+          <span id="dc-board-stat">0/2</span>
+        </span>
         <span class="pkm-stat-chip">
           <span class="pkm-stat-chip__label">EGGS</span>
           <span id="dc-egg-stat">0/3</span>
         </span>
         <span class="pkm-stat-chip">
-          <span class="pkm-stat-chip__label">TRADE</span>
-          <span id="dc-trade-stat">OPEN</span>
-        </span>
-        <span class="pkm-stat-chip">
-          <span id="dc-wallet-stat">₽650</span>
+          <span id="dc-wallet-stat">P650</span>
         </span>
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <!-- RANK PERKS & FLAME BODY TELEMETRY LCD BAR -->
+    <div class="dc-lcd-perk-bar">
+      <div class="dc-lcd-perk-left">
+        <div class="dc-lcd-perk-top">
+          <span id="dc-perk-rank" class="dc-lcd-badge">NEW NEIGHBOR</span>
+          <span id="dc-perk-summary" class="dc-lcd-text">Adopt Eggs &amp; Spar to unlock Step Discounts</span>
+        </div>
+        <div class="dc-lcd-track">
+          <div id="dc-rank-fill" class="dc-lcd-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="dc-lcd-perk-right">
+        <span id="dc-flame-body-chip" class="dc-flame-chip" hidden>
+          <canvas width="24" height="24" class="dc-px-16" data-item-icon="fire_stone" aria-hidden="true"></canvas>
+          <span>FLAME BODY 2X HATCH</span>
+        </span>
+        <span class="dc-trade-chip">
+          TRADE: <strong id="dc-trade-stat">OPEN</strong>
+        </span>
+      </div>
+    </div>
+
+    <!-- 2. CONNECTED 5-TAB NINTENDO DS DECK -->
     <div class="pkm-ds-deck">
-      <nav class="pkm-tabs" role="tablist" aria-label="Day Care Menu">
+      <nav class="pkm-tabs dc-tabs" role="tablist" aria-label="Day Care Menu">
         <button type="button" role="tab" class="pkm-tab is-active" data-dc-tab="eggs" aria-selected="true">
-          <span>◎</span><span>Eggs</span>
+          <canvas width="24" height="24" class="dc-px-16" data-item-icon="mystery_egg" aria-hidden="true"></canvas>
+          <span>NURSERY</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-dc-tab="boarding" aria-selected="false">
+          <canvas width="24" height="24" class="dc-px-16" data-item-icon="egg_eevee" aria-hidden="true"></canvas>
+          <span>BOARDING</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-dc-tab="rival" aria-selected="false">
-          <span>⚔</span><span>Spar</span>
+          <canvas width="24" height="24" class="dc-px-16" data-item-icon="arena_crest" aria-hidden="true"></canvas>
+          <span>SPAR</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-dc-tab="care" aria-selected="false">
-          <span>🍵</span><span>Care</span>
+          <canvas width="24" height="24" class="dc-px-16" data-item-icon="honey_tea" aria-hidden="true"></canvas>
+          <span>CARE</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-dc-tab="rater" aria-selected="false">
-          <span>★</span><span>Rater</span>
+          <canvas width="24" height="24" class="dc-px-16" data-item-icon="name_tag" aria-hidden="true"></canvas>
+          <span>RATER</span>
         </button>
       </nav>
 
       <div class="pkm-screen">
-        <!-- ─────────── TAB 1: EGG NURSERY & 3-SLOT INCUBATOR ─────────── -->
+        <!-- TAB 1: EGG NURSERY & 3-SLOT INCUBATOR -->
         <section class="pkm-pane space-y-2.5" data-dc-pane="eggs" id="dc-eggs-section">
-          <div class="pkm-win space-y-2" style="background: #f0fdf4;">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-              <span style="font-size:0.72rem;font-weight:900;color:#1f6b36;">
-                ACTIVE INCUBATOR (WALK IN TOWN OR WARM BY HEARTH)
-              </span>
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
-                <span id="dc-shiny-odds-badge" class="pkm-stock-pill" style="background:#dcfce7;border-color:#16a34a;color:#166534;">22% SHINY HATCH</span>
-                <button type="button" id="dc-quick-warm-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">🔥 Warm Eggs (-12)</button>
+          <div class="dc-incubator-deck">
+            <div class="dc-incubator-head">
+              <div>
+                <div class="dc-incubator-title">SOLACEON 3-POD EGG INCUBATOR</div>
+                <div class="dc-incubator-sub">WALK IN TOWN OR WARM BY THE COTTAGE HEARTH TO HATCH</div>
+              </div>
+              <div class="dc-incubator-controls">
+                <span id="dc-shiny-odds-badge" class="dc-lcd-badge is-shiny">22% SHINY HATCH</span>
+                <button type="button" id="dc-quick-warm-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">WARM (-12 STEPS)</button>
+                <button type="button" id="dc-hatch-all-btn" class="pkm-btn pkm-btn--sm pkm-btn--green" hidden>HATCH READY</button>
               </div>
             </div>
-            <div id="dc-active-eggs" class="pkm-mode-grid"></div>
+            <div id="dc-active-eggs" class="dc-cradle-grid"></div>
           </div>
 
-          <div class="pkm-shop-list" style="max-height:none;">
-            {DAYCARE_EGG_CATALOG.map((egg) => (
-              <article class="pkm-shop-row">
-                <div class="pkm-shop-row__left">
-                  <div class="pkm-item-icon-box" style="width:38px;height:38px;background:#f8fafc;">
-                    <canvas
-                      width="32"
-                      height="32"
-                      data-pkm-species={egg.speciesId}
-                      data-pkm-name={egg.name}
-                      data-pkm-type={egg.type}
-                      data-pkm-color={egg.color}
-                      style="width:30px;height:30px;image-rendering:pixelated;"
-                    ></canvas>
-                  </div>
-                  <div class="pkm-shop-row__info">
-                    <div class="pkm-shop-row__head">
-                      <span class="pkm-shop-row__name">{egg.name} Mystery Egg</span>
-                      <span class={`pkm-type pkm-type--${egg.type.toLowerCase()}`}>{egg.type}</span>
-                      <span class="pkm-stock-pill">{egg.steps} STEPS</span>
+          <div class="pkm-win">
+            <div class="dc-win-head">
+              <span>MYSTERY EGG CATALOG (6 SPECIES · RANK DISCOUNTS APPLY)</span>
+              <span class="dc-mono-tag">FREE ADOPTION</span>
+            </div>
+            <div class="dc-catalog-grid">
+              {DAYCARE_EGG_CATALOG.map((egg) => (
+                <article class="dc-catalog-card">
+                  <div class="dc-catalog-top">
+                    <div class="dc-sprite-frame">
+                      <canvas
+                        width="32"
+                        height="32"
+                        data-pkm-species={egg.speciesId}
+                        data-pkm-name={egg.name}
+                        data-pkm-type={egg.type}
+                        data-pkm-color={egg.color}
+                        style="width:30px;height:30px;image-rendering:pixelated;"
+                      ></canvas>
                     </div>
-                    <p class="pkm-shop-row__desc">{egg.desc}</p>
+                    <div style="min-width:0;flex:1;">
+                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                        <span class="dc-card-title">{egg.name} Egg</span>
+                        <span class={`pkm-type pkm-type--${egg.type.toLowerCase()}`}>{egg.type}</span>
+                      </div>
+                      <div class="dc-catalog-badges">
+                        <span class="dc-mono-tag" data-egg-step-pill={egg.speciesId}>{egg.steps} STEPS</span>
+                        <span class="dc-mono-tag is-move">MOVE: {egg.eggMove}</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div class="pkm-shop-row__actions">
-                  <button
-                    type="button"
-                    class="pkm-btn pkm-btn--sm pkm-btn--green dc-adopt-egg-btn"
-                    data-egg-species={egg.speciesId}
-                    data-egg-name={egg.name}
-                    data-egg-icon={egg.icon}
-                    data-egg-type={egg.type}
-                    data-egg-color={egg.color}
-                    data-egg-steps={egg.steps}
-                  >
-                    Adopt Free
-                  </button>
-                </div>
-              </article>
-            ))}
+                  <p class="dc-catalog-desc">{egg.desc}</p>
+                  <div class="dc-catalog-foot">
+                    <span class="dc-evo-path">LINEAGE: {egg.evolvesTo}</span>
+                    <button
+                      type="button"
+                      class="pkm-btn pkm-btn--sm pkm-btn--green dc-adopt-egg-btn"
+                      data-egg-species={egg.speciesId}
+                      data-egg-name={egg.name}
+                      data-egg-icon={egg.icon}
+                      data-egg-type={egg.type}
+                      data-egg-color={egg.color}
+                      data-egg-steps={egg.steps}
+                    >
+                      ADOPT FREE
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 2: SCALING RIVAL SPARRING VS MAYA ─────────── -->
+        <!-- TAB 2: 2-SLOT DAY CARE BOARDING & COUPLE BREEDING -->
+        <section class="pkm-pane space-y-2.5" data-dc-pane="boarding" id="dc-boarding-section" hidden>
+          <div class="pkm-win space-y-2" style="background:#f0fdf4;">
+            <div class="dc-win-head" style="margin-bottom:0;">
+              <span>2-SLOT POKÉMON BOARDING RANCH (+2 EXP PER TOWN STEP)</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span id="dc-drill-cd-pill" class="dc-mono-tag">DRILL READY</span>
+                <button type="button" id="dc-train-boarded-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                  RANCH TRAINING (+55 EXP)
+                </button>
+              </div>
+            </div>
+            <div id="dc-boarding-slots" class="dc-boarding-grid"></div>
+          </div>
+
+          <div class="dc-breeding-lcd" id="dc-breeding-box"></div>
+
+          <div class="pkm-win space-y-2">
+            <div class="dc-win-head" style="margin-bottom:0;">
+              <span>DEPOSIT FROM ACTIVE PARTY (KEEP AT LEAST 1 LEAD)</span>
+              <span id="dc-board-fee-note" class="dc-mono-tag">WITHDRAWAL: P100 + P100/LV</span>
+            </div>
+            <div id="dc-board-party" class="pkm-pk-strip"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SCALING RIVAL SPARRING VS MAYA -->
         <section class="pkm-pane space-y-2.5" data-dc-pane="rival" id="dc-rival-section" hidden>
-          <div class="pkm-win space-y-2" style="background: #f0fdf4;">
+          <div class="pkm-win space-y-2" style="background:#f0fdf4;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div style="font-size:0.76rem;font-weight:900;color:#1f6b36;">
                   RIVAL MAYA · SCALING COTTAGE SPARRING
                 </div>
                 <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#334155;">
-                  Friendly 2v2 (<strong>+₽600, +120 XP</strong>) or Master 3v3 (<strong>+₽1,100, +220 XP &amp; Heart Scale</strong>)!
+                  Friendly 2v2 (<strong>+P600, +120 XP</strong>) or Master 3v3 (<strong>+P1,100, +220 XP &amp; Heart Scale</strong>)!
                 </div>
               </div>
               <span id="dc-spar-record-pill" class="pkm-stock-pill" style="background:#dcfce7;border-color:#15803d;color:#166534;">
@@ -134,107 +201,46 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
               </span>
             </div>
 
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
               <button type="button" id="dc-start-rival-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
-                ▶ Friendly Spar (2v2)
+                FRIENDLY SPAR (2V2)
               </button>
               <button type="button" id="dc-start-master-btn" class="pkm-btn pkm-btn--sm pkm-btn--violet">
-                ★ Master Spar (3v3)
+                MASTER SPAR (3V3)
+              </button>
+              <button type="button" id="dc-type-guide-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                TYPE GUIDE
               </button>
             </div>
 
             <div id="dc-party-strip" class="pkm-pk-strip"></div>
           </div>
 
-          <div id="dc-rival-box" class="pkm-win space-y-2.5" style="background:#fdfbf6;" hidden>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">
-              <div class="pkm-win space-y-1.5" style="background:#f0fdf4;">
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
-                    <canvas id="dc-me-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
-                  </div>
-                  <div style="flex:1;min-width:0;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                      <span id="dc-me-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">PARTNER</span>
-                      <span id="dc-me-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#15803d;">Lv.5</span>
-                    </div>
-                    <div class="pkm-hp-capsule" style="margin-top:4px;">
-                      <span class="pkm-hp-tag">HP</span>
-                      <div class="pkm-hp-track">
-                        <div id="dc-me-hpbar" class="pkm-hp-fill" style="width:100%;"></div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
-                      <span id="dc-me-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
-                      <span id="dc-me-type" class="pkm-type pkm-type--fighting">FIGHTING</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div id="dc-spar-last-result" class="pkm-win" style="background:#ecfdf5;" hidden></div>
 
-              <div class="pkm-win space-y-1.5" style="background:#fdf2f8;">
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <div class="pkm-item-icon-box" style="width:42px;height:42px;background:#ffffff;">
-                    <canvas id="dc-foe-sprite" width="38" height="38" style="width:36px;height:36px;image-rendering:pixelated;"></canvas>
-                  </div>
-                  <div style="flex:1;min-width:0;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                      <span id="dc-foe-name" style="font-size:0.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">MAYA'S ESPEON</span>
-                      <span id="dc-foe-lv" style="font-family:var(--font-mono,monospace);font-size:0.7rem;font-weight:900;color:#9d174d;">Lv.5</span>
-                    </div>
-                    <div class="pkm-hp-capsule" style="margin-top:4px;">
-                      <span class="pkm-hp-tag">HP</span>
-                      <div class="pkm-hp-track">
-                        <div id="dc-foe-hpbar" class="pkm-hp-fill" style="width:100%;"></div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;">
-                      <span id="dc-foe-hptxt" style="font-family:var(--font-mono,monospace);font-size:0.68rem;font-weight:800;color:#1e293b;">0/0</span>
-                      <span id="dc-foe-type" class="pkm-type pkm-type--psychic">PSYCHIC</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div id="dc-rival-moves" class="pkm-move-grid"></div>
-
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:4px;">
-              <button type="button" id="dc-btn-potion" class="pkm-btn pkm-btn--sm pkm-btn--green">Use Medicine (0)</button>
-              <button type="button" id="dc-btn-switch" class="pkm-btn pkm-btn--sm pkm-btn--blue">Switch Next Lead</button>
-              <span id="dc-atk-boost-pill" class="pkm-stock-pill" style="display:none;background:#fef3c7;border-color:#d97706;color:#92400e;">ATK +0%</span>
-            </div>
-
-            <div
-              id="dc-rival-log"
-              class="pkm-win"
-              style="background:#f8fafc;max-height:112px;overflow-y:auto;font-family:var(--font-mono,monospace);font-size:0.72rem;color:#222633;padding:7px 9px;"
-            ></div>
-          </div>
+          <div id="dc-spar-rosters" class="dc-catalog-grid"></div>
         </section>
 
-        <!-- ─────────── TAB 3: COTTAGE CARE, FIRESIDE TEA & TREAT LOUNGE ─────────── -->
+        <!-- TAB 4: COTTAGE CARE, FIRESIDE TEA & TREAT LOUNGE -->
         <section class="pkm-pane space-y-2.5" data-dc-pane="care" id="dc-care-section" hidden>
-          <!-- Fireside Oolong Tea & Egg Hearth Warmer -->
           <article class="pkm-shop-row" style="background:#fff7ed;">
             <div class="pkm-shop-row__left">
               <div class="pkm-item-icon-box" style="background:#ffedd5;">
-                <canvas width="26" height="26" data-item-icon="honey_tea"></canvas>
+                <canvas width="24" height="24" class="dc-px-22" data-item-icon="honey_tea"></canvas>
               </div>
               <div class="pkm-shop-row__info">
                 <div class="pkm-shop-row__head">
                   <span class="pkm-shop-row__name">Fireside Oolong Tea &amp; Egg Warmer</span>
                   <span id="dc-warm-status-pill" class="pkm-stock-pill" style="background:#ffedd5;border-color:#ea580c;color:#9a3412;">WARMER READY</span>
                 </div>
-                <p class="pkm-shop-row__desc">Restores 100% Party HP, warms all incubating Eggs by <strong>-12 steps</strong> (90s cooldown), and grants +45s Walk Speed!</p>
+                <p class="pkm-shop-row__desc">Restores 100% Party HP, warms all Eggs by <strong>-12 steps</strong> (90s cooldown), grants +25 EXP to Boarded Pokémon &amp; +45s Speed!</p>
               </div>
             </div>
             <div class="pkm-shop-row__actions">
-              <button type="button" id="dc-hearth-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">🍵 Share Tea</button>
+              <button type="button" id="dc-hearth-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">SHARE TEA</button>
             </div>
           </article>
 
-          <!-- Cottage Mascot Eevee Petting -->
           <article class="pkm-shop-row" style="background:#fefce8;">
             <div class="pkm-shop-row__left">
               <div class="pkm-item-icon-box" style="background:#fef3c7;">
@@ -245,25 +251,24 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
                   <span class="pkm-shop-row__name">Play with Cottage Mascot Eevee</span>
                   <span id="dc-eevee-cd-pill" class="pkm-stock-pill">READY</span>
                 </div>
-                <p class="pkm-shop-row__desc">Let your Lead Pokémon play with Eevee for <strong>+8 Friendship</strong> (×2 with Soothe Bell, 60s cozy cooldown).</p>
+                <p class="pkm-shop-row__desc">Let your Lead Pokémon play with Eevee for <strong>+8 Friendship</strong> (2x with Soothe Bell, 60s cooldown).</p>
               </div>
             </div>
             <div class="pkm-shop-row__actions">
-              <button type="button" id="dc-pet-eevee-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">♥ Pet Eevee</button>
+              <button type="button" id="dc-pet-eevee-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">PET EEVEE</button>
             </div>
           </article>
 
-          <!-- Maya's Daily Cozy Grooming & Treat Feeder -->
           <div class="pkm-win space-y-2" style="background:#fdf2f8;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
               <div style="display:flex;align-items:center;gap:7px;">
-                <canvas width="22" height="22" data-item-icon="soothe_bell" style="width:22px;height:22px;image-rendering:pixelated;"></canvas>
+                <canvas width="24" height="24" class="dc-px-22" data-item-icon="soothe_bell" aria-hidden="true"></canvas>
                 <div>
                   <div style="font-size:0.74rem;font-weight:900;color:#9d174d;">DAILY COZY GROOMING &amp; TREAT FEEDER</div>
                   <div style="font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#475569;">Pick a Party partner to brush daily or feed Poffins/Berries from your Bag:</div>
                 </div>
               </div>
-              <button type="button" id="dc-daily-groom-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">★ Daily Brush (+24 Bond)</button>
+              <button type="button" id="dc-daily-groom-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">DAILY BRUSH (+24 BOND)</button>
             </div>
 
             <div id="dc-care-party" class="pkm-pk-strip"></div>
@@ -277,19 +282,18 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
                   style="display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;"
                 >
                   <span style="display:flex;align-items:center;gap:5px;">
-                    <canvas width="18" height="18" data-item-icon={tr.key} style="width:18px;height:18px;image-rendering:pixelated;"></canvas>
+                    <canvas width="24" height="24" class="dc-px-18" data-item-icon={tr.key} aria-hidden="true"></canvas>
                     <span>{tr.label}</span>
                   </span>
-                  <span data-treat-qty={tr.key} style="font-family:var(--font-mono,monospace);opacity:0.85;">×0</span>
+                  <span data-treat-qty={tr.key} style="font-family:var(--font-mono,monospace);opacity:0.85;">x0</span>
                 </button>
               ))}
             </div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 4: SHINY EEVEE TRADE, NAME RATER & BOND JUDGE ─────────── -->
+        <!-- TAB 5: SHINY EEVEE TRADE, NAME RATER & 5-HEART BOND JUDGE -->
         <section class="pkm-pane space-y-2.5" data-dc-pane="rater" id="dc-rater-section" hidden>
-          <!-- NPC Shiny Eevee Trade Card -->
           <article class="pkm-shop-row" style="background:#fffbeb;">
             <div class="pkm-shop-row__left">
               <div class="pkm-item-icon-box" style="width:40px;height:40px;background:#fef3c7;">
@@ -314,20 +318,19 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
               </div>
             </div>
             <div class="pkm-shop-row__actions">
-              <button type="button" id="dc-trade-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">Trade · ₽500</button>
+              <button type="button" id="dc-trade-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">TRADE · P500</button>
             </div>
           </article>
 
-          <!-- Name Rater & Friendship Evolution Judge -->
           <div class="pkm-win space-y-2.5">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:8px;">
                 <div class="pkm-item-icon-box" style="width:30px;height:30px;background:#fef3c7;">
-                  <canvas width="22" height="22" data-item-icon="name_tag"></canvas>
+                  <canvas width="24" height="24" class="dc-px-22" data-item-icon="name_tag"></canvas>
                 </div>
                 <div>
                   <div style="font-size:0.74rem;font-weight:900;color:#1f6b36;">NAME RATER &amp; FRIENDSHIP JUDGE</div>
-                  <div style="font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#475569;">Pick a Party partner below to rename them or check Lab Bond Evolution!</div>
+                  <div style="font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#475569;">Pick a Party partner to rename them or check Lab Bond Evolution (140+):</div>
                 </div>
               </div>
               <a
@@ -336,7 +339,7 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
                 class="pkm-btn pkm-btn--sm pkm-btn--green"
                 style="display:none;"
               >
-                ✨ Ready to Evolve at Lab →
+                READY TO EVOLVE AT LAB
               </a>
             </div>
 
@@ -350,11 +353,15 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
                 placeholder="Enter nickname (max 14 chars)..."
                 style="flex:1;min-width:160px;padding:6px 9px;border:2px solid #222633;border-radius:4px;background:#ffffff;color:#222633;font-family:var(--font-mono,monospace);font-size:0.74rem;font-weight:700;"
               />
-              <button type="button" id="dc-nick-save" class="pkm-btn pkm-btn--sm pkm-btn--blue">Save Nickname</button>
-              <button type="button" id="dc-nick-clear" class="pkm-btn pkm-btn--sm">Reset Name</button>
+              <button type="button" id="dc-nick-save" class="pkm-btn pkm-btn--sm pkm-btn--blue">SAVE NICKNAME</button>
+              <button type="button" id="dc-nick-clear" class="pkm-btn pkm-btn--sm">RESET NAME</button>
             </div>
 
             <div class="pkm-win space-y-1.5" style="background:#fff1f2;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span style="font-family:var(--font-mono,monospace);font-size:0.66rem;font-weight:900;color:#be123c;">BOND METER</span>
+                <div id="dc-heart-meter" class="dc-heart-meter" aria-hidden="true"></div>
+              </div>
               <div class="pkm-stat-row">
                 <span style="color:#be123c;">BOND</span>
                 <div class="pkm-stat-bar-track">
@@ -369,7 +376,7 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
       </div>
     </div>
 
-    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
+    <!-- 3. CLASSIC BOTTOM POKÉMON SPEECH BOX -->
     <div class="pkm-dialog pkm-dialog--green" role="status" aria-live="polite">
       <canvas
         width="26"
@@ -381,12 +388,12 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
         style="width:26px;height:26px;image-rendering:pixelated;flex-shrink:0;"
       ></canvas>
       <div id="dc-dialog-text">
-        <strong>Rival Maya &amp; Eevee:</strong> Adopt from 6 Mystery Eggs, warm them by the hearth, spar Friendly or Master tiers, or groom &amp; rename your partners!
+        <strong>Rival Maya &amp; Eevee:</strong> Adopt Mystery Eggs, board 2 partners for passive EXP &amp; Couple Eggs, spar Friendly or Master tiers, or groom &amp; rename your team!
       </div>
       <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
     </div>
 
-    <!-- ═══════════════ 4. QUICK CANVAS WALK & TOWN LINKS ═══════════════ -->
+    <!-- 4. QUICK CANVAS WALK & TOWN LINKS -->
     <footer class="pkm-footer-nav">
       <div style="display:flex;flex-wrap:wrap;gap:5px;">
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="neighbour-maya">Rival Maya</button>
@@ -398,7 +405,7 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="mentorship-shelf">Rater Shelf</button>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;">
-        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Hatch in Town</a>
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">Hatch in Town</a>
         <a href="/lab" class="pkm-btn pkm-btn--sm pkm-btn--blue">Research Lab</a>
         <a href="/garden" class="pkm-btn pkm-btn--sm pkm-btn--gold">Berry Garden</a>
         <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
@@ -407,48 +414,443 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
   </div>
 </TownLayout>
 
-<script define:vars={{ movesDb: MOVES_DB }}>
-  window.__DAYCARE_MOVES__ = movesDb;
-</script>
+<style is:global>
+  #daycare-root .dc-px-16 {
+    width: 16px;
+    height: 16px;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
+  }
+  #daycare-root .dc-px-18 {
+    width: 18px;
+    height: 18px;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
+  }
+  #daycare-root .dc-px-22 {
+    width: 22px;
+    height: 22px;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* Rank & Perk LCD Telemetry Strip */
+  #daycare-root .dc-lcd-perk-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    background: #14241c;
+    color: #ecfdf5;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), inset 0 -2px 0 #0a140f;
+  }
+  #daycare-root .dc-lcd-perk-left {
+    flex: 1 1 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  #daycare-root .dc-lcd-perk-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  #daycare-root .dc-lcd-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #166534;
+    color: #bbf7d0;
+    border: 1px solid #4ade80;
+    white-space: nowrap;
+  }
+  #daycare-root .dc-lcd-badge.is-shiny {
+    background: #451a03;
+    color: #fde047;
+    border-color: #facc15;
+  }
+  #daycare-root .dc-lcd-text {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: #a7f3d0;
+  }
+  #daycare-root .dc-lcd-track {
+    height: 6px;
+    background: #09120e;
+    border: 1.5px solid #22543d;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  #daycare-root .dc-lcd-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e 0%, #facc15 100%);
+    transition: width 0.25s ease;
+  }
+  #daycare-root .dc-lcd-perk-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #daycare-root .dc-flame-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: #7c2d12;
+    color: #fed7aa;
+    border: 1.5px solid #fb923c;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+  }
+  #daycare-root .dc-flame-chip[hidden] {
+    display: none;
+  }
+  #daycare-root .dc-trade-chip {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: #0f172a;
+    color: #cbd5e1;
+    border: 1.5px solid #334155;
+  }
+
+  /* 5-Tab DS Folder Strip Adaptation */
+  #daycare-root .dc-tabs .pkm-tab {
+    font-size: 0.66rem;
+    padding: 7px 5px 6px;
+    gap: 4px;
+  }
+  #daycare-root .dc-tabs .pkm-tab.is-active {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  @media (max-width: 620px) {
+    #daycare-root .dc-tabs {
+      flex-wrap: wrap;
+      row-gap: 4px;
+      padding: 0 2px 6px;
+    }
+    #daycare-root .dc-tabs .pkm-tab {
+      flex: 1 1 30%;
+      border-bottom: 3px solid var(--pkm-ink);
+      border-radius: 5px;
+      padding: 6px 5px;
+    }
+    #daycare-root .dc-tabs .pkm-tab.is-active {
+      margin-bottom: 0;
+      padding: 6px 5px;
+    }
+  }
+
+  #daycare-root .dc-win-head {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #1f6b36;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  #daycare-root .dc-mono-tag {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #222633;
+    background: #fbf8ee;
+    color: #334155;
+    white-space: nowrap;
+  }
+  #daycare-root .dc-mono-tag.is-move {
+    background: #eff6ff;
+    border-color: #1d4ed8;
+    color: #1e3a8a;
+  }
+
+  /* Glass 3-Pod Pokétch Egg Incubator */
+  #daycare-root .dc-incubator-deck {
+    background: linear-gradient(180deg, #1b382a 0%, #11251c 100%);
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 10px;
+    color: #f8fafc;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), inset 0 -3px 0 #0a1611;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #daycare-root .dc-incubator-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #daycare-root .dc-incubator-title {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #86efac;
+  }
+  #daycare-root .dc-incubator-sub {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    color: #cbd5e1;
+  }
+  #daycare-root .dc-incubator-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  #daycare-root .dc-cradle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  @media (max-width: 660px) {
+    #daycare-root .dc-cradle-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  #daycare-root .dc-cradle {
+    background: #101d28;
+    border: 2px solid #2e5945;
+    border-radius: 5px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+  #daycare-root .dc-cradle.is-empty {
+    border-style: dashed;
+    border-color: #365f4a;
+    align-items: center;
+    justify-content: center;
+    min-height: 86px;
+    background: rgba(12, 24, 20, 0.65);
+    text-align: center;
+  }
+  #daycare-root .dc-cradle.is-ready {
+    border-color: #facc15;
+    background: #232814;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.28), inset 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+  #daycare-root .dc-cradle-empty-label {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #6ee7b7;
+    opacity: 0.7;
+  }
+  #daycare-root .dc-cradle-quote {
+    margin: 0;
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.66rem;
+    line-height: 1.28;
+    color: #cbd5e1;
+  }
+
+  /* 2-Column Mystery Egg Catalog Grid */
+  #daycare-root .dc-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 680px) {
+    #daycare-root .dc-catalog-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  #daycare-root .dc-catalog-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+    padding: 9px;
+    background: var(--pkm-cream);
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #ebe5d5, 0 2px 0 rgba(34, 38, 51, 0.16);
+  }
+  #daycare-root .dc-catalog-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #daycare-root .dc-sprite-frame {
+    width: 40px;
+    height: 40px;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #daycare-root .dc-card-title {
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #222633;
+  }
+  #daycare-root .dc-catalog-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 3px;
+  }
+  #daycare-root .dc-catalog-desc {
+    margin: 0;
+    font-family: var(--font-sans, sans-serif);
+    font-size: 0.7rem;
+    line-height: 1.35;
+    color: #334155;
+  }
+  #daycare-root .dc-catalog-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  #daycare-root .dc-evo-path {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #166534;
+  }
+
+  /* Boarding & Compatibility UI */
+  #daycare-root .dc-boarding-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    #daycare-root .dc-boarding-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  #daycare-root .dc-board-slot {
+    padding: 9px;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+  }
+  #daycare-root .dc-board-slot.is-empty {
+    border-style: dashed;
+    border-color: #94a3b8;
+    background: #f8fafc;
+    align-items: center;
+    justify-content: center;
+    min-height: 92px;
+    text-align: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    color: #64748b;
+  }
+  #daycare-root .dc-breeding-lcd {
+    background: #1a2433;
+    color: #f8fafc;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* 5-Heart Geometric Pixel Bond Pips */
+  #daycare-root .dc-heart-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #daycare-root .dc-heart-pip {
+    width: 10px;
+    height: 10px;
+    transform: rotate(45deg);
+    border: 1.5px solid #881337;
+    background: #ffe4e6;
+    display: inline-block;
+  }
+  #daycare-root .dc-heart-pip.is-lit {
+    background: #e11d48;
+    box-shadow: 0 0 5px rgba(225, 29, 72, 0.55);
+  }
+</style>
 
 <script>
   import { gameStore, type GameState } from '../game/store';
-  import { getTypeMultiplier, type PokemonMove } from '../game/pokemonRpgData';
+  import { resolveSpeciesTyping } from '../game/pokemonTypeChart';
   import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
   import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
   import { sfx } from '../game/sfx';
   import {
+    buildMayaSparTrainer,
     canClaimDailyGroom,
+    claimBreedingCoupleEgg,
     claimDailyCottageGroom,
     completeMayaVeeTrade,
+    DAYCARE_EGG_CATALOG,
+    evaluateBreedingCompatibility,
     feedDayCareTreat,
     getBondEvaluation,
+    getBreedingCooldownRemainingMs,
+    getDayCarePerks,
     getDayCareRank,
     getEeveePetCooldownRemainingMs,
+    getEggHatchStageMessage,
     getEggShinyOddsPct,
     getFiresideWarmCooldownRemainingMs,
+    getTrainingDrillCooldownRemainingMs,
     loadDayCareStats,
+    MAYA_FRIENDLY_TRAINER_ID,
+    MAYA_MASTER_TRAINER_ID,
     petCottageEevee,
     recordDayCareStat,
+    runDayCareTrainingDrill,
     useFiresideTeaAndWarm,
     type DayCareTreatKey,
   } from '../game/neighbourDaycare';
 
-  type DayCareTab = 'eggs' | 'rival' | 'care' | 'rater';
-
-  interface RivalMember {
-    speciesId: string;
-    name: string;
-    type: string;
-    color: string;
-    level: number;
-    maxHp: number;
-    move: string;
-    moveType: string;
-  }
+  type DayCareTab = 'eggs' | 'boarding' | 'rival' | 'care' | 'rater';
 
   const escHtml = (str: string) =>
-    str
+    String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -457,16 +859,11 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
 
   const TAB_TO_PROP: Record<DayCareTab, string> = {
     eggs: 'guestbook-board',
+    boarding: 'neighbour-maya',
     rival: 'retro-console',
     care: 'fireplace-hearth',
     rater: 'coop-table',
   };
-
-  function hpFillClass(ratio: number): string {
-    if (ratio <= 0.25) return 'pkm-hp-fill is-low';
-    if (ratio <= 0.52) return 'pkm-hp-fill is-mid';
-    return 'pkm-hp-fill';
-  }
 
   let dayCareCleanup: (() => void) | null = null;
   let globalDayCareHooksBound = false;
@@ -476,13 +873,13 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
     if (!root || root.dataset.bound === '1') return;
     root.dataset.bound = '1';
 
-    const movesDb =
-      ((window as unknown as { __DAYCARE_MOVES__?: Record<string, PokemonMove> }).__DAYCARE_MOVES__) || {};
-
     const paintAllCanvases = (scope: ParentNode = root) => {
       scope.querySelectorAll<HTMLCanvasElement>('[data-item-icon]').forEach((c) => {
         const key = c.getAttribute('data-item-icon');
-        if (key) renderPokemonItemIcon(c, key);
+        if (!key) return;
+        c.width = 24;
+        c.height = 24;
+        renderPokemonItemIcon(c, key);
       });
       scope.querySelectorAll<HTMLCanvasElement>('[data-pkm-species]').forEach((c) => {
         const speciesId = c.getAttribute('data-pkm-species') || '';
@@ -500,22 +897,33 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
 
     const rankChipEl = document.getElementById('dc-rank-chip');
     const rankStatEl = document.getElementById('dc-rank-stat');
+    const boardStatEl = document.getElementById('dc-board-stat');
     const eggStatEl = document.getElementById('dc-egg-stat');
     const tradeStatEl = document.getElementById('dc-trade-stat');
     const walletStatEl = document.getElementById('dc-wallet-stat');
+    const perkRankEl = document.getElementById('dc-perk-rank');
+    const perkSummaryEl = document.getElementById('dc-perk-summary');
+    const rankFillEl = document.getElementById('dc-rank-fill');
+    const flameBodyChipEl = document.getElementById('dc-flame-body-chip');
+
     const shinyOddsBadgeEl = document.getElementById('dc-shiny-odds-badge');
     const quickWarmBtn = document.getElementById('dc-quick-warm-btn') as HTMLButtonElement | null;
+    const hatchAllBtn = document.getElementById('dc-hatch-all-btn') as HTMLButtonElement | null;
     const activeEggsEl = document.getElementById('dc-active-eggs');
     const adoptBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.dc-adopt-egg-btn'));
 
+    const boardingSlotsEl = document.getElementById('dc-boarding-slots');
+    const breedingBoxEl = document.getElementById('dc-breeding-box');
+    const boardPartyEl = document.getElementById('dc-board-party');
+    const boardFeeNoteEl = document.getElementById('dc-board-fee-note');
+    const drillCdPillEl = document.getElementById('dc-drill-cd-pill');
+    const trainBoardedBtn = document.getElementById('dc-train-boarded-btn') as HTMLButtonElement | null;
+
     const sparRecordPillEl = document.getElementById('dc-spar-record-pill');
     const partyStripEl = document.getElementById('dc-party-strip');
-    const rivalBox = document.getElementById('dc-rival-box');
-    const rivalMovesEl = document.getElementById('dc-rival-moves');
-    const rivalLogEl = document.getElementById('dc-rival-log');
-    const potionBtn = document.getElementById('dc-btn-potion') as HTMLButtonElement | null;
-    const switchBtn = document.getElementById('dc-btn-switch') as HTMLButtonElement | null;
-    const atkBoostPillEl = document.getElementById('dc-atk-boost-pill');
+    const sparResultEl = document.getElementById('dc-spar-last-result');
+    const sparRostersEl = document.getElementById('dc-spar-rosters');
+    const typeGuideBtn = document.getElementById('dc-type-guide-btn') as HTMLButtonElement | null;
 
     const hearthBtn = document.getElementById('dc-hearth-btn') as HTMLButtonElement | null;
     const warmStatusPillEl = document.getElementById('dc-warm-status-pill');
@@ -531,6 +939,7 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
     const nickInput = document.getElementById('dc-nick-input') as HTMLInputElement | null;
     const nickSaveBtn = document.getElementById('dc-nick-save') as HTMLButtonElement | null;
     const nickClearBtn = document.getElementById('dc-nick-clear') as HTMLButtonElement | null;
+    const heartMeterEl = document.getElementById('dc-heart-meter');
     const friendBarEl = document.getElementById('dc-friend-bar');
     const friendScoreEl = document.getElementById('dc-friend-score');
     const friendVerdictEl = document.getElementById('dc-friend-verdict');
@@ -542,11 +951,6 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
 
     let selectedPartyIdx = 0;
     let inRivalBattle = false;
-    let isMasterSpar = false;
-    let rivalStage = 0;
-    let rivalTeam: RivalMember[] = [];
-    let foeHp = 0;
-    let leadAtkBoostStages = 0;
     let activeTab: DayCareTab = 'eggs';
 
     const sayDialog = (speaker: string, msg: string) => {
@@ -563,6 +967,12 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
             eggsReady: s.eggs.filter((eg) => eg.stepsLeft <= 1).length,
             mayaTradeDone: s.mayaTradeDone,
             inSparring: inRivalBattle,
+            eggColors: s.eggs.map((eg) => eg.color),
+            boardedSpecies: (s.dayCareSlots || []).map((slot) => ({
+              speciesId: slot.mon.speciesId,
+              color: slot.mon.color,
+              isShiny: slot.mon.isShiny,
+            })),
           },
         })
       );
@@ -592,24 +1002,32 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
     rankChipEl?.addEventListener('click', () => {
       const st = loadDayCareStats();
       const rank = getDayCareRank(st, gameStore.getState().mayaTradeDone);
+      const perks = getDayCarePerks(rank);
       sfx.blip();
       sayDialog(
         'Day Care Rank',
         rank.nextTitle && rank.nextThreshold
-          ? `Rank: ${rank.title} (${rank.score}/${rank.nextThreshold} pts toward ${rank.nextTitle}). Hatch Eggs, spar with Maya, groom partners & share tea!`
-          : `Rank: ${rank.title} (${rank.score} pts)! You are a beloved Pokémon Day Care Master!`
+          ? `Rank: ${rank.title} (${rank.score}/${rank.nextThreshold} pts toward ${rank.nextTitle}) · Active Perks: ${perks.summary}.`
+          : `Rank: ${rank.title} (${rank.score} pts)! Perks unlocked: ${perks.summary}.`
       );
     });
 
-    // ── Adopt Mystery Egg ──
+    const getDiscountedEggSteps = (baseSteps: number): number => {
+      const rank = getDayCareRank(loadDayCareStats(), gameStore.getState().mayaTradeDone);
+      const perks = getDayCarePerks(rank);
+      return Math.max(12, Math.round(baseSteps * (1 - perks.stepDiscountPct / 100)));
+    };
+
+    // Adopt Mystery Egg
     adoptBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const speciesId = btn.getAttribute('data-egg-species') || 'eevee';
         const name = btn.getAttribute('data-egg-name') || 'Eevee';
-        const icon = btn.getAttribute('data-egg-icon') || '🦊';
+        const icon = btn.getAttribute('data-egg-icon') || '*';
         const type = btn.getAttribute('data-egg-type') || 'Normal';
         const color = btn.getAttribute('data-egg-color') || '#d97706';
-        const stepsLeft = Number(btn.getAttribute('data-egg-steps') || '40');
+        const rawSteps = Number(btn.getAttribute('data-egg-steps') || '40');
+        const finalSteps = getDiscountedEggSteps(rawSteps);
 
         const ok = gameStore.addEgg({
           id: `egg_${speciesId}_${Date.now()}`,
@@ -617,8 +1035,8 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
           name,
           icon,
           type,
-          stepsLeft,
-          stepsTotal: stepsLeft,
+          stepsLeft: finalSteps,
+          stepsTotal: finalSteps,
           color,
         });
         if (!ok) {
@@ -634,11 +1052,57 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
             detail: { text: `${name.toUpperCase()} EGG ADOPTED!`, color: '#4ade80', kind: 'egg', propId: 'guestbook-board' },
           })
         );
-        sayDialog('Day Care Attendant', `Adopted a ${name} Mystery Egg! Walk ${stepsLeft} steps or warm it at the Fireside Hearth!`);
+        sayDialog(
+          'Day Care Attendant',
+          `Adopted a ${name} Mystery Egg (${finalSteps} steps)! Walk in Town (2x faster with a Fire-type in Party!) or warm it at the Hearth.`
+        );
       });
     });
 
-    // ── Fireside Tea & Egg Warmer + Eevee Petting + Grooming + Treats ──
+    hatchAllBtn?.addEventListener('click', () => {
+      const readyIds = gameStore
+        .getState()
+        .eggs.filter((e) => e.stepsLeft <= 1)
+        .map((e) => e.id);
+      if (readyIds.length === 0) return;
+
+      const hatchedNames: string[] = [];
+      let shinyAny = false;
+      readyIds.forEach((id) => {
+        const res = gameStore.hatchEggById(id);
+        if (res) {
+          hatchedNames.push(`${res.isShiny ? 'SHINY ' : ''}${res.name}`);
+          if (res.isShiny) shinyAny = true;
+        }
+      });
+      if (hatchedNames.length === 0) return;
+      gameStore.addStamp('critter');
+      recordDayCareStat((p) => ({ eggsHatched: p.eggsHatched + hatchedNames.length }));
+      sfx.catchSuccess();
+      window.dispatchEvent(
+        new CustomEvent('town:neighbour-fx', {
+          detail: {
+            text: `HATCHED ${hatchedNames.length} EGG(S)!`,
+            color: shinyAny ? '#fde047' : '#4ade80',
+            kind: 'egg',
+            propId: 'guestbook-board',
+          },
+        })
+      );
+      sayDialog(
+        'Day Care Nursery',
+        `Hatched ${hatchedNames.join(', ')} (Lv.5)! Check your Active Party or Bill's PC Box.`
+      );
+    });
+
+    // Boarding & Training Actions
+    trainBoardedBtn?.addEventListener('click', () => {
+      const res = runDayCareTrainingDrill();
+      sayDialog('Rival Maya & Gardevoir', res.message);
+      refreshCooldownBadges();
+    });
+
+    // Fireside Tea & Egg Warmer + Eevee Petting + Grooming + Treats
     const runHearthWarm = () => {
       const res = useFiresideTeaAndWarm();
       sayDialog('Fireside Hearth', res.message);
@@ -672,6 +1136,8 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
       const s = gameStore.getState();
       const warmRem = getFiresideWarmCooldownRemainingMs();
       const eeveeRem = getEeveePetCooldownRemainingMs();
+      const breedRem = getBreedingCooldownRemainingMs();
+      const drillRem = getTrainingDrillCooldownRemainingMs();
       const groomAvail = canClaimDailyGroom();
 
       if (warmStatusPillEl) {
@@ -680,13 +1146,13 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
       if (quickWarmBtn) {
         if (s.eggs.length === 0) {
           quickWarmBtn.disabled = true;
-          quickWarmBtn.textContent = '🔥 No Eggs';
+          quickWarmBtn.textContent = 'NO EGGS';
         } else if (warmRem > 0) {
           quickWarmBtn.disabled = true;
-          quickWarmBtn.textContent = `🔥 Cooldown ${Math.ceil(warmRem / 1000)}s`;
+          quickWarmBtn.textContent = `WARM (${Math.ceil(warmRem / 1000)}s)`;
         } else {
           quickWarmBtn.disabled = false;
-          quickWarmBtn.textContent = '🔥 Warm Eggs (-12)';
+          quickWarmBtn.textContent = 'WARM (-12 STEPS)';
         }
       }
       if (eeveeCdPillEl) {
@@ -694,389 +1160,225 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
       }
       if (petEeveeBtn) {
         petEeveeBtn.disabled = eeveeRem > 0;
-        petEeveeBtn.textContent = eeveeRem > 0 ? `Napping (${Math.ceil(eeveeRem / 1000)}s)` : '♥ Pet Eevee';
+        petEeveeBtn.textContent = eeveeRem > 0 ? `NAPPING (${Math.ceil(eeveeRem / 1000)}s)` : 'PET EEVEE';
       }
       if (dailyGroomBtn) {
         dailyGroomBtn.disabled = !groomAvail || s.party.length === 0;
-        dailyGroomBtn.textContent = groomAvail ? '★ Daily Brush (+24 Bond)' : '✓ Brushed Today';
+        dailyGroomBtn.textContent = groomAvail ? 'DAILY BRUSH (+24 BOND)' : 'BRUSHED TODAY';
+      }
+      if (drillCdPillEl) {
+        drillCdPillEl.textContent = drillRem > 0 ? `REST ${Math.ceil(drillRem / 1000)}s` : 'DRILL READY';
+      }
+      if (trainBoardedBtn) {
+        const boardedCount = (s.dayCareSlots || []).length;
+        trainBoardedBtn.disabled = boardedCount === 0 || drillRem > 0;
+        trainBoardedBtn.textContent =
+          drillRem > 0 ? `REST (${Math.ceil(drillRem / 1000)}s)` : 'RANCH TRAINING (+55 EXP)';
+      }
+
+      const coupleBtn = document.getElementById('dc-claim-couple-egg-btn') as HTMLButtonElement | null;
+      if (coupleBtn) {
+        coupleBtn.disabled = breedRem > 0 || s.eggs.length >= 3 || (s.dayCareSlots || []).length < 2;
+        coupleBtn.textContent =
+          breedRem > 0
+            ? `PREPARING (${Math.ceil(breedRem / 1000)}s)`
+            : s.eggs.length >= 3
+              ? 'INCUBATOR FULL'
+              : 'COLLECT COUPLE EGG';
       }
     };
 
-    // ── Rival Maya Upgraded Combat Engine (STAB, Acc, Crit, Drain, Calm Mind, Enemy Mult, DEF EV) ──
-    const appendRivalLog = (text: string, strongPrefix?: string) => {
-      if (!rivalLogEl) return;
-      const p = document.createElement('p');
-      p.style.margin = '0 0 3px';
-      p.innerHTML = strongPrefix
-        ? `<strong>${escHtml(strongPrefix)}</strong> ${escHtml(text)}`
-        : escHtml(text);
-      rivalLogEl.prepend(p);
-    };
+    // Rival Maya Full-Screen Battle Briefing & Launch
+    const renderSparRosters = (s: GameState = gameStore.getState()) => {
+      if (!sparRostersEl) return;
+      const baseLv = Math.max(5, s.party[0]?.level || 5);
+      const st = loadDayCareStats();
+      const tiers = [
+        {
+          trainer: buildMayaSparTrainer(baseLv, false, false),
+          arenaTag: 'MEADOW ARENA · 2V2',
+          badgeStyle: 'background:#fef3c7;border-color:#d97706;color:#92400e;',
+          desc: 'Warm-up scaling duo match with Shift-Mode switching, Battle Book, and Medicine Bag.',
+          bonusLine: '+P600 · +120 XP · +8 BOND',
+        },
+        {
+          trainer: buildMayaSparTrainer(baseLv, true, st.masterWins === 0),
+          arenaTag: 'COLOSSEUM ARENA · 3V3',
+          badgeStyle: 'background:#ede9fe;border-color:#6d28d9;color:#5b21b6;',
+          desc: 'Full 3-Pokémon tactical spar against Maya\'s Steel/Water/Fairy Day Care core.',
+          bonusLine:
+            st.masterWins === 0
+              ? '+P1,100 · +220 XP · +15 BOND · FIRST WIN: 1X HEART SCALE'
+              : '+P1,100 · +220 XP · +15 BOND',
+        },
+      ];
 
-    const renderRivalArena = (s: GameState = gameStore.getState()) => {
-      if (!rivalBox || rivalTeam.length === 0 || s.party.length === 0) return;
-      const lead = s.party[0];
-      const foe = rivalTeam[rivalStage];
-      const meSprite = document.getElementById('dc-me-sprite') as HTMLCanvasElement | null;
-      const foeSprite = document.getElementById('dc-foe-sprite') as HTMLCanvasElement | null;
-      const meName = document.getElementById('dc-me-name');
-      const meLv = document.getElementById('dc-me-lv');
-      const meBar = document.getElementById('dc-me-hpbar');
-      const meTxt = document.getElementById('dc-me-hptxt');
-      const meType = document.getElementById('dc-me-type');
-      const fName = document.getElementById('dc-foe-name');
-      const fLv = document.getElementById('dc-foe-lv');
-      const fBar = document.getElementById('dc-foe-hpbar');
-      const fTxt = document.getElementById('dc-foe-hptxt');
-      const fType = document.getElementById('dc-foe-type');
-
-      if (meSprite) {
-        renderPokemonMiniSprite(meSprite, {
-          speciesId: lead.speciesId,
-          name: lead.name,
-          type: lead.type,
-          color: lead.color,
-          isShiny: lead.isShiny,
-        });
-      }
-      if (foeSprite) {
-        renderPokemonMiniSprite(foeSprite, {
-          speciesId: foe.speciesId,
-          name: foe.name,
-          type: foe.type,
-          color: foe.color,
-        });
-      }
-
-      const meRatio = lead.hp / Math.max(1, lead.maxHp);
-      const foeRatio = foeHp / Math.max(1, foe.maxHp);
-      if (meName) meName.textContent = lead.nickname || lead.name;
-      if (meLv) meLv.textContent = `Lv.${lead.level}`;
-      if (meBar) {
-        meBar.style.width = `${Math.round(meRatio * 100)}%`;
-        meBar.className = hpFillClass(meRatio);
-      }
-      if (meTxt) meTxt.textContent = `${lead.hp}/${lead.maxHp}`;
-      if (meType) {
-        meType.textContent = lead.type.toUpperCase();
-        meType.className = `pkm-type pkm-type--${lead.type.toLowerCase()}`;
-      }
-
-      if (fName) fName.textContent = `${foe.name} (${rivalStage + 1}/${rivalTeam.length})`;
-      if (fLv) fLv.textContent = `Lv.${foe.level}`;
-      if (fBar) {
-        fBar.style.width = `${Math.round(foeRatio * 100)}%`;
-        fBar.className = hpFillClass(foeRatio);
-      }
-      if (fTxt) fTxt.textContent = `${foeHp}/${foe.maxHp}`;
-      if (fType) {
-        fType.textContent = foe.type.toUpperCase();
-        fType.className = `pkm-type pkm-type--${foe.type.toLowerCase()}`;
-      }
-
-      const medCount =
-        (s.bag.hyper_potion || 0) +
-        (s.bag.super_potion || 0) +
-        (s.bag.potion || 0) +
-        (s.bag.sitrus_berry || 0);
-      if (potionBtn) {
-        potionBtn.textContent = `Use Medicine (${medCount})`;
-        potionBtn.disabled = !inRivalBattle || medCount <= 0 || lead.hp >= lead.maxHp;
-      }
-      if (switchBtn) {
-        switchBtn.disabled = !inRivalBattle || !s.party.some((p, i) => i > 0 && p.hp > 0);
-      }
-      if (atkBoostPillEl) {
-        if (inRivalBattle && leadAtkBoostStages > 0) {
-          atkBoostPillEl.style.display = '';
-          atkBoostPillEl.textContent = `ATK +${leadAtkBoostStages * 20}%`;
-        } else {
-          atkBoostPillEl.style.display = 'none';
-        }
-      }
-
-      if (rivalMovesEl) {
-        if (!inRivalBattle) {
-          rivalMovesEl.innerHTML = '';
-        } else {
-          rivalMovesEl.innerHTML = lead.moves
-            .slice(0, 4)
-            .map((mId) => {
-              const mv = movesDb[mId] || movesDb.tackle;
-              const isStab = mv.type.toLowerCase() === lead.type.toLowerCase() && mv.power > 0;
-              const tag = mv.effect === 'heal' ? 'HEAL' : mv.effect === 'calm' || mv.effect === 'boost' ? 'BOOST' : `PWR ${mv.power}${isStab ? '★' : ''}`;
+      sparRostersEl.innerHTML = tiers
+        .map((tier) => {
+          const teamHtml = tier.trainer.team
+            .map((mon) => {
+              const typing = resolveSpeciesTyping(mon.critterId, mon.type, undefined, mon.name);
+              const spId = mon.critterId || mon.name.toLowerCase();
+              const secHtml = typing.secondaryType
+                ? `<span class="pkm-type pkm-type--${escHtml(typing.secondaryType.toLowerCase())}">${escHtml(typing.secondaryType)}</span>`
+                : '';
               return `
-              <button type="button" data-rival-mv="${escHtml(mv.id)}" class="pkm-move-card">
-                <div class="pkm-move-card__head">
-                  <span class="pkm-move-card__name">${escHtml(mv.name)}</span>
-                  <span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>
+                <div style="display:flex;align-items:center;gap:7px;padding:4px 6px;border:1.5px solid #cbd5e1;border-radius:4px;background:#ffffff;">
+                  <canvas width="32" height="32" data-pkm-species="${escHtml(spId)}" data-pkm-name="${escHtml(mon.name)}" data-pkm-type="${escHtml(typing.type)}" data-pkm-color="${escHtml(mon.color)}" style="width:28px;height:28px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+                  <div style="min-width:0;flex:1;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                      <strong style="font-size:0.74rem;color:#222633;">${escHtml(mon.name)}</strong>
+                      <span style="font-family:var(--font-mono,monospace);font-size:0.64rem;font-weight:800;color:#475569;">Lv.${mon.level} · ${mon.hp} HP</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:2px;">
+                      <span class="pkm-type pkm-type--${escHtml(typing.type.toLowerCase())}">${escHtml(typing.type)}</span>
+                      ${secHtml}
+                    </div>
+                  </div>
                 </div>
-                <div class="pkm-move-card__stats">
-                  <span>${tag}</span>
-                  <span>ACC ${mv.accuracy}%</span>
-                </div>
-              </button>
-            `;
+              `;
             })
             .join('');
-          rivalMovesEl.querySelectorAll<HTMLButtonElement>('[data-rival-mv]').forEach((b) => {
-            b.addEventListener('click', () => {
-              const mid = b.getAttribute('data-rival-mv');
-              if (mid) runRivalTurn(mid);
-            });
-          });
-        }
-      }
+
+          return `
+            <article class="dc-catalog-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <span class="dc-card-title">${escHtml(tier.trainer.title.toUpperCase())}</span>
+                <span class="dc-mono-tag" style="${tier.badgeStyle}">${escHtml(tier.arenaTag)}</span>
+              </div>
+              <p class="dc-catalog-desc">${escHtml(tier.desc)}</p>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                ${teamHtml}
+              </div>
+              <div class="dc-catalog-foot">
+                <span class="dc-evo-path">${escHtml(tier.bonusLine)}</span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+      paintAllCanvases(sparRostersEl);
     };
 
-    const foeCounter = () => {
+    const startRivalMatch = (master = false) => {
+      if (inRivalBattle) return;
       const s = gameStore.getState();
-      if (s.party.length === 0) return;
-      const lead = s.party[0];
-      const foe = rivalTeam[rivalStage];
-      const typeMult = getTypeMultiplier(foe.moveType, lead.type);
-      const bulkFactor = Math.max(0.75, 1 - (lead.evBonus?.hp || 0) * 0.008);
-      const tierMult = isMasterSpar ? 1.12 : 1.0;
-      const foeDmg = Math.max(
-        5,
-        Math.round((11 + foe.level * 0.92) * typeMult * bulkFactor * tierMult * (0.88 + Math.random() * 0.22))
-      );
-      const rem = gameStore.damagePartyMember(0, foeDmg);
-      sfx.bump();
-      const effNote = typeMult > 1.2 ? ' (Super Effective!)' : typeMult < 0.85 ? ' (Resisted!)' : '';
-      appendRivalLog(`countered with ${foe.move} (-${foeDmg} HP)${effNote}`, `${foe.name}`);
-      if (rem <= 0) {
-        appendRivalLog(`${lead.nickname || lead.name} fainted!`);
-        const nextIdx = gameStore.getState().party.findIndex((p) => p.hp > 0);
-        if (nextIdx === -1) {
-          inRivalBattle = false;
-          leadAtkBoostStages = 0;
+      if (s.party.length === 0) {
+        sfx.bump();
+        switchTab('rival');
+        sayDialog('Rival Maya', "Adopt your Starter Pokémon at Professor's Lab (or hatch a Mystery Egg!) before we spar!");
+        return;
+      }
+      if (s.party[0].hp <= 0) {
+        const healthyIdx = s.party.findIndex((p) => p.hp > 0);
+        if (healthyIdx > 0) {
+          gameStore.setLeadPartyMember(healthyIdx);
+        } else {
           gameStore.healAllParty();
-          recordDayCareStat((p) => ({ sparLosses: p.sparLosses + 1 }));
-          syncCanvasVisuals();
-          appendRivalLog('Maya brewed warm Oolong tea to restore your entire Party!', 'SPARRING OVER:');
-          sayDialog('Rival Maya', 'Great effort! I brewed warm Oolong tea to restore your entire Party HP!');
-          renderRivalArena();
-          return;
         }
-        gameStore.setLeadPartyMember(nextIdx);
-        leadAtkBoostStages = 0;
-        const nextLead = gameStore.getState().party[0];
-        appendRivalLog(`Go, ${nextLead.nickname || nextLead.name}!`);
       }
-      renderRivalArena();
+      const lead = gameStore.getState().party[0];
+      const baseLv = Math.max(5, lead.level);
+      const firstMasterWin = master && loadDayCareStats().masterWins === 0;
+      const trainer = buildMayaSparTrainer(baseLv, master, firstMasterWin);
+
+      inRivalBattle = true;
+      syncCanvasVisuals();
+      switchTab('rival');
+      sfx.confirm();
+      sayDialog('Rival Maya', trainer.introLine);
+      window.dispatchEvent(new CustomEvent('town:trainer-battle', { detail: { trainer } }));
     };
 
-    const runRivalTurn = (moveId: string) => {
-      if (!inRivalBattle) return;
-      const s = gameStore.getState();
-      if (s.party.length === 0) return;
-      const lead = s.party[0];
-      const foe = rivalTeam[rivalStage];
-      const mv = movesDb[moveId] || movesDb.tackle;
-      const leadName = lead.nickname || lead.name;
-
-      if (mv.effect === 'heal') {
-        const heal = Math.max(16, Math.round(lead.maxHp * 0.38));
-        gameStore.healPartyMember(0, heal);
-        sfx.heal();
-        appendRivalLog(`used ${mv.name} (+${heal} HP)!`, leadName);
-      } else if (mv.effect === 'calm' || mv.effect === 'boost' || mv.power === 0) {
-        leadAtkBoostStages = Math.min(3, leadAtkBoostStages + 1);
-        sfx.confirm();
-        appendRivalLog(`used ${mv.name}! Attack surged to +${leadAtkBoostStages * 20}%!`, leadName);
-      } else {
-        const hitRoll = Math.random() * 100;
-        if (hitRoll > (mv.accuracy || 100)) {
-          sfx.blip();
-          appendRivalLog(`used ${mv.name}, but it missed!`, leadName);
-          foeCounter();
-          return;
-        }
-        const mult = getTypeMultiplier(mv.type, foe.type);
-        const stab = mv.type.toLowerCase() === lead.type.toLowerCase() ? 1.25 : 1.0;
-        const critChance = 0.1 + (lead.evBonus?.crit || 0) * 0.006;
-        const crit = Math.random() < critChance ? 1.5 : 1.0;
-        const evAtk = 1 + (lead.evBonus?.atk || 0) * 0.015;
-        const boostMult = 1 + leadAtkBoostStages * 0.2;
-        const dmg = Math.max(8, Math.round((mv.power * 0.52 + lead.level * 1.4) * mult * stab * crit * evAtk * boostMult));
-        foeHp = Math.max(0, foeHp - dmg);
-        sfx.select();
-        let note = '';
-        if (crit > 1) note += ' CRITICAL!';
-        if (mult > 1.2) note += ' Super Effective!';
-        else if (mult < 0.85) note += ' Not very effective...';
-        appendRivalLog(`used ${mv.name} (-${dmg} HP)${note}`, leadName);
-
-        if (mv.id === 'giga_drain' && dmg > 0) {
-          const drainHeal = Math.max(8, Math.round(dmg * 0.45));
-          gameStore.healPartyMember(0, drainHeal);
-          appendRivalLog(`drained +${drainHeal} HP back!`, leadName);
-        }
+    const onTrainerBattleEnded = (e: Event) => {
+      const detail = (
+        e as CustomEvent<{
+          trainerId?: string;
+          outcome?: 'victory' | 'defeat' | 'cancelled';
+          rewardMoney?: number;
+          rewardXp?: number;
+          rewardBond?: number;
+          bonusHeartScale?: boolean;
+          xpRes?: { name: string; leveledUp: boolean; newLevel: number } | null;
+        }>
+      ).detail;
+      if (!detail?.trainerId) return;
+      if (detail.trainerId !== MAYA_FRIENDLY_TRAINER_ID && detail.trainerId !== MAYA_MASTER_TRAINER_ID) {
+        return;
       }
 
-      if (foeHp <= 0) {
-        if (rivalStage < rivalTeam.length - 1) {
-          rivalStage += 1;
-          foeHp = rivalTeam[rivalStage].maxHp;
-          sfx.confirm();
-          appendRivalLog(`sent out ${rivalTeam[rivalStage].name} (Lv.${rivalTeam[rivalStage].level})!`, 'Maya');
-          sayDialog('Rival Maya', `Nice knock-out! Next up is my ${rivalTeam[rivalStage].name}!`);
-          renderRivalArena();
-          return;
-        }
+      const isMaster = detail.trainerId === MAYA_MASTER_TRAINER_ID;
+      inRivalBattle = false;
+      syncCanvasVisuals();
 
-        inRivalBattle = false;
-        leadAtkBoostStages = 0;
-        const prevStats = loadDayCareStats();
-        const firstMasterWin = isMasterSpar && prevStats.masterWins === 0;
-        const rewardMoney = isMasterSpar ? 1100 : 600;
-        const rewardXp = isMasterSpar ? 220 : 120;
-        const rewardBond = isMasterSpar ? 15 : 8;
-
-        gameStore.addMoney(rewardMoney);
-        const xpRes = gameStore.awardXpToLead(rewardXp);
-        gameStore.boostLeadFriendship(rewardBond);
+      if (detail.outcome === 'victory') {
         gameStore.addStamp('critter');
-        if (firstMasterWin) {
-          gameStore.addBagItem('heart_scale', 1);
-        }
         recordDayCareStat((p) => ({
           sparWins: p.sparWins + 1,
-          masterWins: p.masterWins + (isMasterSpar ? 1 : 0),
+          masterWins: p.masterWins + (isMaster ? 1 : 0),
         }));
-        syncCanvasVisuals();
         sfx.catchSuccess();
         window.dispatchEvent(
           new CustomEvent('town:neighbour-fx', {
             detail: {
-              text: isMasterSpar ? 'MASTER SPAR VICTORY!' : 'RIVAL VICTORY +₽600!',
+              text: isMaster ? 'MASTER SPAR VICTORY!' : 'RIVAL VICTORY +P600!',
               color: '#fde047',
               kind: 'spar',
               propId: 'retro-console',
             },
           })
         );
-        const bonusTxt = firstMasterWin ? ' + First Master Bonus: 1× Heart Scale!' : '';
-        appendRivalLog(
-          `Earned +₽${rewardMoney}, +${rewardXp} XP, +${rewardBond} Bond${xpRes.leveledUp ? ` (${xpRes.name} grew to Lv.${xpRes.newLevel}!)` : ''}${bonusTxt}`,
-          isMasterSpar ? 'MASTER VICTORY!' : 'SPARRING VICTORY!'
-        );
+        const rewardMoney = detail.rewardMoney ?? (isMaster ? 1100 : 600);
+        const rewardXp = detail.rewardXp ?? (isMaster ? 220 : 120);
+        const rewardBond = detail.rewardBond ?? (isMaster ? 15 : 8);
+        const lvNote = detail.xpRes?.leveledUp
+          ? ` (${detail.xpRes.name} grew to Lv.${detail.xpRes.newLevel}!)`
+          : '';
+        const bonusTxt = detail.bonusHeartScale ? ' + First Master Bonus: 1x Heart Scale!' : '';
+        const summary = `Earned +P${rewardMoney}, +${rewardXp} XP, +${rewardBond} Bond${lvNote}${bonusTxt}`;
+        if (sparResultEl) {
+          sparResultEl.hidden = false;
+          sparResultEl.style.background = '#ecfdf5';
+          sparResultEl.innerHTML = `<div style="font-size:0.74rem;font-weight:900;color:#166534;">${isMaster ? 'MASTER 3V3 VICTORY' : 'FRIENDLY 2V2 VICTORY'}</div><p style="margin:3px 0 0;font-family:var(--font-mono,monospace);font-size:0.7rem;color:#1e293b;">${escHtml(summary)}</p>`;
+        }
         sayDialog(
           'Rival Maya',
-          `Incredible teamwork! Here's +₽${rewardMoney}, +${rewardXp} XP & +${rewardBond} Bond${bonusTxt}`
+          `Incredible teamwork! Here's +P${rewardMoney}, +${rewardXp} XP & +${rewardBond} Bond${bonusTxt}`
         );
-        renderRivalArena();
-        return;
+      } else if (detail.outcome === 'defeat') {
+        recordDayCareStat((p) => ({ sparLosses: p.sparLosses + 1 }));
+        if (sparResultEl) {
+          sparResultEl.hidden = false;
+          sparResultEl.style.background = '#fff7ed';
+          sparResultEl.innerHTML = `<div style="font-size:0.74rem;font-weight:900;color:#9a3412;">${isMaster ? 'MASTER 3V3 COMPLETED' : 'FRIENDLY 2V2 COMPLETED'}</div><p style="margin:3px 0 0;font-family:var(--font-mono,monospace);font-size:0.7rem;color:#1e293b;">Maya brewed warm Oolong tea and restored 100% Party HP!</p>`;
+        }
+        sayDialog('Rival Maya', 'Great effort! I brewed warm Oolong tea to restore your entire Party HP!');
       }
 
-      foeCounter();
+      renderStatsUi();
+      renderSparRosters(gameStore.getState());
     };
-
-    const startRivalMatch = (master = false) => {
-      const s = gameStore.getState();
-      if (s.party.length === 0) {
-        sfx.bump();
-        switchTab('rival');
-        sayDialog('Rival Maya', 'Adopt your Starter Pokémon at Professor\'s Lab (or hatch a Mystery Egg!) before we spar!');
-        return;
-      }
-      if (s.party.every((p) => p.hp <= 0)) gameStore.healAllParty();
-      const lead = gameStore.getState().party[0];
-      const baseLv = Math.max(5, lead.level);
-      isMasterSpar = master;
-      leadAtkBoostStages = 0;
-
-      rivalTeam = master
-        ? [
-            { speciesId: 'vaporeon', name: "Maya's Vaporeon", type: 'Water', color: '#0ea5e9', level: baseLv + 1, maxHp: 46 + baseLv * 5, move: 'Surf', moveType: 'Water' },
-            { speciesId: 'espeon', name: "Maya's Espeon", type: 'Psychic', color: '#c084fc', level: baseLv + 1, maxHp: 44 + baseLv * 5, move: 'Psychic', moveType: 'Psychic' },
-            { speciesId: 'gardevoir', name: "Maya's Gardevoir", type: 'Fairy', color: '#4ade80', level: baseLv + 2, maxHp: 52 + baseLv * 5, move: 'Moonblast', moveType: 'Fairy' },
-          ]
-        : [
-            { speciesId: 'espeon', name: "Maya's Espeon", type: 'Psychic', color: '#c084fc', level: baseLv, maxHp: 38 + baseLv * 5, move: 'Psychic', moveType: 'Psychic' },
-            { speciesId: 'gardevoir', name: "Maya's Gardevoir", type: 'Fairy', color: '#4ade80', level: baseLv + 1, maxHp: 44 + baseLv * 5, move: 'Moonblast', moveType: 'Fairy' },
-          ];
-
-      rivalStage = 0;
-      foeHp = rivalTeam[0].maxHp;
-      inRivalBattle = true;
-      switchTab('rival');
-      if (rivalBox) rivalBox.hidden = false;
-      if (rivalLogEl) rivalLogEl.innerHTML = '';
-      syncCanvasVisuals();
-      sfx.confirm();
-      appendRivalLog(
-        `${master ? 'Master 3v3' : 'Friendly 2v2'} match started! Team scaled to Lv.${baseLv}.`,
-        'Rival Maya:'
-      );
-      sayDialog(
-        'Rival Maya',
-        master
-          ? `Master Spar! Face my Vaporeon, Espeon & Gardevoir (Lv.${baseLv + 1}–${baseLv + 2})!`
-          : `My Espeon (Lv.${baseLv}) & Gardevoir (Lv.${baseLv + 1}) are ready — show me your best moves!`
-      );
-      renderRivalArena();
-    };
+    window.addEventListener('town:trainer-battle-ended', onTrainerBattleEnded);
 
     document.getElementById('dc-start-rival-btn')?.addEventListener('click', () => startRivalMatch(false));
     document.getElementById('dc-start-master-btn')?.addEventListener('click', () => startRivalMatch(true));
 
-    potionBtn?.addEventListener('click', () => {
-      if (!inRivalBattle) return;
-      const s = gameStore.getState();
-      const bag = s.bag;
-      const useKey =
-        bag.hyper_potion > 0
-          ? 'hyper_potion'
-          : bag.super_potion > 0
-            ? 'super_potion'
-            : bag.sitrus_berry > 0
-              ? 'sitrus_berry'
-              : bag.potion > 0
-                ? 'potion'
-                : null;
-      if (!useKey) {
-        sfx.bump();
-        sayDialog('Rival Maya', 'No Potions or Sitrus Berries left in your Bag! Restock at Poké Mart or Berry Garden.');
-        return;
-      }
-      const amt = useKey === 'hyper_potion' ? 150 : useKey === 'super_potion' ? 70 : useKey === 'sitrus_berry' ? 40 : 30;
-      if (!gameStore.healPartyMember(0, amt)) {
-        sfx.bump();
-        sayDialog('Rival Maya', 'Your Lead Pokémon already has full HP!');
-        return;
-      }
-      gameStore.useBagItem(useKey);
-      sfx.heal();
-      appendRivalLog(`used ${useKey.replace('_', ' ')} (+${amt} HP)!`, 'You');
-      foeCounter();
+    typeGuideBtn?.addEventListener('click', () => {
+      sfx.blip();
+      window.dispatchEvent(
+        new CustomEvent('town:open-battle-book', {
+          detail: { tab: 'chart', defType1: 'Psychic', defType2: 'Fairy' },
+        })
+      );
     });
 
-    switchBtn?.addEventListener('click', () => {
-      if (!inRivalBattle) return;
-      const party = gameStore.getState().party;
-      const nextIdx = party.findIndex((p, i) => i > 0 && p.hp > 0);
-      if (nextIdx === -1) {
-        sfx.bump();
-        sayDialog('Rival Maya', 'No other healthy backup Pokémon in your Party!');
-        return;
-      }
-      gameStore.setLeadPartyMember(nextIdx);
-      leadAtkBoostStages = 0;
-      sfx.select();
-      const nextLead = gameStore.getState().party[0];
-      appendRivalLog(`Switched Lead to ${nextLead.nickname || nextLead.name}!`);
-      foeCounter();
-    });
-
-    // ── NPC Trade Shiny Eevee "Vee" ──
+    // NPC Trade Shiny Eevee "Vee"
     tradeBtn?.addEventListener('click', () => {
       const res = completeMayaVeeTrade();
       sayDialog('Rival Maya', res.message);
     });
 
-    // ── Name Rater Actions ──
+    // Name Rater Actions
     nickSaveBtn?.addEventListener('click', () => {
       const s = gameStore.getState();
       if (s.party.length === 0) return;
@@ -1106,7 +1408,7 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
       sayDialog('Name Rater', 'Nickname cleared back to its official species name!');
     });
 
-    // ── Quick Canvas Walk Buttons ──
+    // Quick Canvas Walk Buttons
     root.querySelectorAll<HTMLButtonElement>('[data-quick]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-quick');
@@ -1117,7 +1419,7 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
       });
     });
 
-    // ── Canvas Prop Sync (`neighbour:focus-section`) ──
+    // Canvas Prop Sync (`neighbour:focus-section`)
     const onFocusSection = (e: Event) => {
       const detail = (e as CustomEvent<{
         tab?: DayCareTab;
@@ -1138,12 +1440,32 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
     window.addEventListener('neighbour:focus-section', onFocusSection);
 
     const renderStatsUi = () => {
+      const s = gameStore.getState();
       const st = loadDayCareStats();
-      const rank = getDayCareRank(st, gameStore.getState().mayaTradeDone);
+      const rank = getDayCareRank(st, s.mayaTradeDone);
+      const perks = getDayCarePerks(rank);
+
       if (rankStatEl) rankStatEl.textContent = rank.title;
-      if (sparRecordPillEl) {
-        sparRecordPillEl.textContent = `RECORD: ${st.sparWins}W-${st.sparLosses}L${st.masterWins > 0 ? ` · ★${st.masterWins} MASTER` : ''}`;
+      if (perkRankEl) perkRankEl.textContent = rank.title;
+      if (perkSummaryEl) perkSummaryEl.textContent = perks.summary;
+      if (rankFillEl) {
+        const pct = rank.nextThreshold ? Math.min(100, Math.round((rank.score / rank.nextThreshold) * 100)) : 100;
+        rankFillEl.style.width = `${pct}%`;
       }
+      if (boardFeeNoteEl) {
+        boardFeeNoteEl.textContent = perks.freeWithdrawal ? 'WITHDRAWAL: FREE (MASTER)' : 'WITHDRAWAL: P100 + P100/LV';
+      }
+      if (sparRecordPillEl) {
+        sparRecordPillEl.textContent = `RECORD: ${st.sparWins}W-${st.sparLosses}L${st.masterWins > 0 ? ` · ${st.masterWins} MASTER` : ''}`;
+      }
+      // Update discounted catalog step pills dynamically
+      DAYCARE_EGG_CATALOG.forEach((item) => {
+        const pill = root.querySelector(`[data-egg-step-pill="${item.speciesId}"]`);
+        if (pill) {
+          const disc = Math.max(12, Math.round(item.steps * (1 - perks.stepDiscountPct / 100)));
+          pill.textContent = perks.stepDiscountPct > 0 ? `${disc} STEPS (-${perks.stepDiscountPct}%)` : `${item.steps} STEPS`;
+        }
+      });
     };
     window.addEventListener('town:neighbour-stats-updated', renderStatsUi);
 
@@ -1153,20 +1475,26 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
       attrName: string,
       activeIndex: number,
       onPick: (idx: number) => void,
-      showHp = false
+      mode: 'hp' | 'bond' | 'board' = 'bond'
     ) => {
       if (!container) return;
       if (s.party.length === 0) {
-        container.innerHTML = '<span style="font-size:0.72rem;color:#475569;">Pick your Starter Pokémon at Professor\'s Lab or hatch an Egg first!</span>';
+        container.innerHTML = `<span style="font-size:0.72rem;color:#475569;">Pick your Starter Pokémon at Professor's Lab or hatch an Egg first!</span>`;
         return;
       }
       container.innerHTML = s.party
         .map((p, i) => {
           const safeDisplay = escHtml(p.nickname || p.name);
           const safeName = escHtml(p.name);
-          const sub = showHp ? `Lv.${p.level} · ${p.hp}/${p.maxHp}` : `Lv.${p.level} · ♥${p.friendship}`;
+          const sub =
+            mode === 'hp'
+              ? `Lv.${p.level} · ${p.hp}/${p.maxHp}`
+              : mode === 'board'
+                ? `Lv.${p.level} · DEPOSIT`
+                : `Lv.${p.level} · BOND ${p.friendship}`;
+          const disableBoard = mode === 'board' && (s.party.length <= 1 || (s.dayCareSlots || []).length >= 2);
           return `
-            <button type="button" class="pkm-pk-chip ${i === activeIndex ? 'is-active' : ''}" ${attrName}="${i}">
+            <button type="button" class="pkm-pk-chip ${i === activeIndex ? 'is-active' : ''}" ${attrName}="${i}" ${disableBoard ? 'disabled' : ''}>
               <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${safeName}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
               <span>${safeDisplay} <small style="opacity:0.75;">${sub}</small></span>
             </button>
@@ -1182,29 +1510,180 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
       });
     };
 
+    const renderBoardingUi = (s: GameState) => {
+      const slots = s.dayCareSlots || [];
+      const rank = getDayCareRank(loadDayCareStats(), s.mayaTradeDone);
+      const perks = getDayCarePerks(rank);
+
+      if (boardingSlotsEl) {
+        boardingSlotsEl.innerHTML = [0, 1]
+          .map((idx) => {
+            const slot = slots[idx];
+            if (!slot) {
+              return `
+                <div class="dc-board-slot is-empty">
+                  BOARDING SLOT #${idx + 1} EMPTY<br />
+                  <small>Deposit a Party member below to earn +2 EXP/step.</small>
+                </div>
+              `;
+            }
+            const mon = slot.mon;
+            const lvGain = Math.max(0, mon.level - slot.depositedLevel);
+            const fee = perks.freeWithdrawal ? 0 : 100 + lvGain * 100;
+            return `
+              <div class="dc-board-slot">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="dc-sprite-frame">
+                    <canvas width="32" height="32" data-pkm-species="${escHtml(mon.speciesId)}" data-pkm-name="${escHtml(mon.name)}" data-pkm-type="${escHtml(mon.type)}" data-pkm-color="${escHtml(mon.color)}" data-pkm-shiny="${mon.isShiny ? '1' : '0'}" style="width:30px;height:30px;image-rendering:pixelated;"></canvas>
+                  </div>
+                  <div style="min-width:0;flex:1;">
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <strong style="font-size:0.82rem;color:#222633;">${escHtml(mon.nickname || mon.name)}</strong>
+                      <span class="pkm-type pkm-type--${escHtml(mon.type.toLowerCase())}">${escHtml(mon.type)}</span>
+                    </div>
+                    <div style="font-family:var(--font-mono,monospace);font-size:0.64rem;font-weight:800;color:#15803d;">
+                      Lv.${slot.depositedLevel} -> Lv.${mon.level}${lvGain > 0 ? ` (+${lvGain})` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                  <span style="font-family:var(--font-mono,monospace);font-size:0.61rem;color:#475569;">
+                    ${slot.stepsWalked} steps · +${slot.xpGained} EXP
+                  </span>
+                  <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold dc-withdraw-btn" data-withdraw-idx="${idx}">
+                    ${fee === 0 ? 'WITHDRAW (FREE)' : `WITHDRAW · P${fee}`}
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+        paintAllCanvases(boardingSlotsEl);
+
+        boardingSlotsEl.querySelectorAll<HTMLButtonElement>('.dc-withdraw-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-withdraw-idx') || '0');
+            const res = gameStore.withdrawFromDayCare(idx, perks.freeWithdrawal);
+            if (!res.ok) {
+              sfx.bump();
+              sayDialog('Day Care Attendant', res.reason || 'Unable to withdraw right now.');
+              return;
+            }
+            sfx.catchSuccess();
+            window.dispatchEvent(
+              new CustomEvent('town:neighbour-fx', {
+                detail: { text: `${(res.monName || 'PARTNER').toUpperCase()} RETURNED!`, color: '#4ade80', kind: 'heart', propId: 'neighbour-maya' },
+              })
+            );
+            sayDialog(
+              'Day Care Attendant',
+              `Returned ${res.monName}! Gained +${res.levelsGained} Level(s)${res.fee > 0 ? ` for P${res.fee}` : ' (Free Master Perk)'} into your ${res.intoParty ? 'Active Party' : "Bill's PC Box"}.`
+            );
+          });
+        });
+      }
+
+      if (breedingBoxEl) {
+        if (slots.length < 2) {
+          breedingBoxEl.innerHTML = `
+            <div>
+              <div style="font-family:var(--font-pixel,monospace);font-size:0.74rem;font-weight:800;color:#86efac;">
+                SOLACEON COUPLE BREEDING MONITOR (${slots.length}/2 BOARDED)
+              </div>
+              <div style="font-family:var(--font-sans,sans-serif);font-size:0.72rem;color:#cbd5e1;margin-top:2px;">
+                Leave 2 Pokémon together in Boarding Slots #1 and #2 to check Compatibility &amp; discover discounted Couple Mystery Eggs!
+              </div>
+            </div>
+          `;
+        } else {
+          const compat = evaluateBreedingCompatibility(slots[0].mon, slots[1].mon);
+          const catalogSpec = DAYCARE_EGG_CATALOG.find((e) => e.speciesId === compat.eggSpeciesId) || DAYCARE_EGG_CATALOG[2];
+          breedingBoxEl.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <span class="dc-lcd-badge">${compat.label}</span>
+                <span style="font-family:var(--font-mono,monospace);font-size:0.62rem;color:#fde047;">
+                  NEXT EGG: ${escHtml(catalogSpec.name.toUpperCase())} (-${compat.stepDiscountPct}% STEPS)
+                </span>
+              </div>
+              <div style="font-family:var(--font-sans,sans-serif);font-size:0.74rem;color:#f8fafc;margin-top:4px;">
+                ${escHtml(compat.quote)}
+              </div>
+            </div>
+            <button type="button" id="dc-claim-couple-egg-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
+              COLLECT COUPLE EGG
+            </button>
+          `;
+          document.getElementById('dc-claim-couple-egg-btn')?.addEventListener('click', () => {
+            const res = claimBreedingCoupleEgg();
+            sayDialog('Day Care Couple', res.message);
+            refreshCooldownBadges();
+          });
+        }
+      }
+
+      renderPartyChipList(
+        boardPartyEl,
+        s,
+        'data-dc-board-idx',
+        -1,
+        (idx) => {
+          const res = gameStore.boardPartyMemberToDayCare(idx);
+          if (!res.ok) {
+            sfx.bump();
+            sayDialog('Day Care Attendant', res.reason || 'Could not board Pokémon.');
+            return;
+          }
+          sfx.confirm();
+          window.dispatchEvent(
+            new CustomEvent('town:neighbour-fx', {
+              detail: { text: `${(res.monName || 'PARTNER').toUpperCase()} CHECKED IN!`, color: '#38bdf8', kind: 'heart', propId: 'neighbour-maya' },
+            })
+          );
+          sayDialog(
+            'Day Care Attendant',
+            `We'll look after ${res.monName}! Every step you take in town grants +2 EXP.`
+          );
+        },
+        'board'
+      );
+    };
+
     const renderState = (s: GameState) => {
+      const boardedCount = (s.dayCareSlots || []).length;
+      if (boardStatEl) boardStatEl.textContent = `${boardedCount}/2`;
       if (eggStatEl) eggStatEl.textContent = `${s.eggs.length}/3`;
-      if (walletStatEl) walletStatEl.textContent = `₽${s.pokedollars}`;
+      if (walletStatEl) walletStatEl.textContent = `P${s.pokedollars}`;
       if (tradeStatEl) {
         tradeStatEl.textContent = s.mayaTradeDone ? 'DONE' : 'OPEN';
-        tradeStatEl.style.color = s.mayaTradeDone ? '#15803d' : '#b45309';
+        tradeStatEl.style.color = s.mayaTradeDone ? '#4ade80' : '#fde047';
+      }
+      if (flameBodyChipEl) {
+        flameBodyChipEl.hidden = !gameStore.hasFlameBodyInParty();
       }
       if (shinyOddsBadgeEl) {
         shinyOddsBadgeEl.textContent = getEggShinyOddsPct(s).label;
       }
+
       adoptBtns.forEach((b) => {
         b.disabled = s.eggs.length >= 3;
-        b.textContent = s.eggs.length >= 3 ? 'Slots Full' : 'Adopt Free';
+        b.textContent = s.eggs.length >= 3 ? 'SLOTS FULL' : 'ADOPT FREE';
       });
 
-      // 3-Slot Incubator with Progress Bar, Hatch Now (when stepsLeft <= 1), and Release!
+      const readyCount = s.eggs.filter((eg) => eg.stepsLeft <= 1).length;
+      if (hatchAllBtn) {
+        hatchAllBtn.hidden = readyCount === 0;
+        hatchAllBtn.textContent = `HATCH READY (${readyCount})`;
+      }
+
+      // 3-Pod Glass Incubator
       if (activeEggsEl) {
-        const slots = [0, 1, 2].map((slotIdx) => {
+        const slotsHtml = [0, 1, 2].map((slotIdx) => {
           const egg = s.eggs[slotIdx];
           if (!egg) {
             return `
-              <div class="pkm-win" style="background:#f8fafc;border-style:dashed;border-color:#94a3b8;display:flex;align-items:center;justify-content:center;min-height:68px;font-family:var(--font-mono,monospace);font-size:0.68rem;color:#64748b;">
-                SLOT #${slotIdx + 1} EMPTY
+              <div class="dc-cradle is-empty">
+                <div class="dc-cradle-empty-label">POD #${slotIdx + 1} VACANT<br />READY FOR MYSTERY EGG</div>
               </div>
             `;
           }
@@ -1212,32 +1691,34 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
           const total = Math.max(egg.stepsLeft, egg.stepsTotal || 40);
           const pct = Math.min(100, Math.max(4, Math.round(((total - egg.stepsLeft) / total) * 100)));
           const ready = egg.stepsLeft <= 1;
+          const stage = getEggHatchStageMessage(egg.stepsLeft, total);
           return `
-            <div class="pkm-win" style="background:${ready ? '#fef9c3' : '#fffbeb'};display:flex;flex-direction:column;gap:6px;padding:7px 8px;">
+            <div class="dc-cradle ${ready ? 'is-ready' : ''}">
               <div style="display:flex;align-items:center;gap:7px;">
                 <div class="pkm-item-icon-box" style="width:32px;height:32px;background:#ffffff;flex-shrink:0;">
-                  <canvas width="24" height="24" data-item-icon="${escHtml(iconKey)}" style="width:24px;height:24px;"></canvas>
+                  <canvas width="24" height="24" class="dc-px-22" data-item-icon="${escHtml(iconKey)}"></canvas>
                 </div>
                 <div style="min-width:0;flex:1;">
-                  <div style="font-size:0.72rem;font-weight:900;color:#222633;">${escHtml(egg.name)} Egg</div>
-                  <div style="font-family:var(--font-mono,monospace);font-size:0.64rem;font-weight:800;color:${ready ? '#15803d' : '#b45309'};">
-                    ${ready ? 'READY TO HATCH!' : `${egg.stepsLeft}/${total} steps`}
+                  <div style="font-size:0.74rem;font-weight:900;color:#ffffff;">${escHtml(egg.name)} Egg</div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.62rem;font-weight:800;color:${ready ? '#fde047' : '#86efac'};">
+                    ${ready ? 'READY TO HATCH!' : `${egg.stepsLeft}/${total} STEPS`}
                   </div>
                 </div>
-                <button type="button" class="pkm-btn pkm-btn--sm" data-egg-release="${escHtml(egg.id)}" title="Release Egg from Incubator" style="padding:2px 6px;min-height:0;font-size:0.64rem;">×</button>
+                <button type="button" class="pkm-btn pkm-btn--sm" data-egg-release="${escHtml(egg.id)}" title="Release Egg" style="padding:2px 6px;min-height:0;font-size:0.62rem;">X</button>
               </div>
-              <div class="pkm-stat-bar-track" style="height:6px;">
-                <div class="pkm-stat-bar-fill" style="width:${pct}%;background:${ready ? '#16a34a' : '#f59e0b'};"></div>
+              <p class="dc-cradle-quote">${escHtml(stage.text)}</p>
+              <div class="pkm-stat-bar-track" style="height:6px;background:#0f172a;border-color:#334155;">
+                <div class="pkm-stat-bar-fill" style="width:${pct}%;background:${ready ? '#facc15' : '#4ade80'};"></div>
               </div>
               ${
                 ready
-                  ? `<button type="button" class="pkm-btn pkm-btn--sm pkm-btn--green" data-egg-hatch="${escHtml(egg.id)}" style="width:100%;">★ HATCH NOW!</button>`
+                  ? `<button type="button" class="pkm-btn pkm-btn--sm pkm-btn--green" data-egg-hatch="${escHtml(egg.id)}" style="width:100%;">HATCH NOW</button>`
                   : ''
               }
             </div>
           `;
         });
-        activeEggsEl.innerHTML = slots.join('');
+        activeEggsEl.innerHTML = slotsHtml.join('');
         paintAllCanvases(activeEggsEl);
 
         activeEggsEl.querySelectorAll<HTMLButtonElement>('[data-egg-hatch]').forEach((hb) => {
@@ -1254,7 +1735,7 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
             window.dispatchEvent(
               new CustomEvent('town:neighbour-fx', {
                 detail: {
-                  text: res.isShiny ? `✨ SHINY ${res.name.toUpperCase()} HATCHED!` : `${res.name.toUpperCase()} HATCHED!`,
+                  text: res.isShiny ? `SHINY ${res.name.toUpperCase()} HATCHED!` : `${res.name.toUpperCase()} HATCHED!`,
                   color: res.isShiny ? '#fde047' : '#4ade80',
                   kind: 'egg',
                   propId: 'guestbook-board',
@@ -1263,7 +1744,7 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
             );
             sayDialog(
               'Day Care Nursery',
-              `Oh?! The Egg hatched into ${res.isShiny ? '✨ SHINY ' : ''}${res.name} (Lv.5)! Sent to your ${res.intoParty ? 'Active Party' : "Bill's PC Box"}!`
+              `Oh?! The Egg hatched into ${res.isShiny ? 'SHINY ' : ''}${res.name} (Lv.5)! Sent to your ${res.intoParty ? 'Active Party' : "Bill's PC Box"}!`
             );
           });
         });
@@ -1273,11 +1754,13 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
             const eid = rb.getAttribute('data-egg-release') || '';
             if (gameStore.removeEgg(eid)) {
               sfx.blip();
-              sayDialog('Day Care Nursery', 'Returned the Mystery Egg safely to Maya\'s nursery basket to free a slot.');
+              sayDialog('Day Care Nursery', "Returned the Mystery Egg safely to Maya's nursery basket to free a slot.");
             }
           });
         });
       }
+
+      renderBoardingUi(s);
 
       // Party Strip (Sparring Lead Picker)
       renderPartyChipList(
@@ -1297,10 +1780,9 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
           const lead = gameStore.getState().party[0];
           if (lead) sayDialog('Rival Maya', `${lead.nickname || lead.name} set as Active Lead!`);
         },
-        true
+        'hp'
       );
 
-      // Selected Party Partner (shared between Care Lounge & Name Rater)
       if (selectedPartyIdx >= s.party.length) selectedPartyIdx = 0;
       const pk = s.party[selectedPartyIdx];
 
@@ -1312,52 +1794,63 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
         renderState(gameStore.getState());
       };
 
-      renderPartyChipList(carePartyEl, s, 'data-dc-care-idx', selectedPartyIdx, onSelectPartner, false);
-      renderPartyChipList(raterPartyEl, s, 'data-dc-rater-idx', selectedPartyIdx, onSelectPartner, false);
+      renderPartyChipList(carePartyEl, s, 'data-dc-care-idx', selectedPartyIdx, onSelectPartner, 'bond');
+      renderPartyChipList(raterPartyEl, s, 'data-dc-rater-idx', selectedPartyIdx, onSelectPartner, 'bond');
 
-      // Treat Bag Quantities & Button Disabling
+      // Auto-populate Name Rater input when unfocused
+      if (nickInput && document.activeElement !== nickInput) {
+        nickInput.value = pk?.nickname || '';
+      }
+
       treatBtns.forEach((btn) => {
         const key = btn.getAttribute('data-treat-key') as DayCareTreatKey | null;
         if (!key) return;
         const qty = s.bag[key] || 0;
         const qtyEl = btn.querySelector(`[data-treat-qty="${key}"]`);
-        if (qtyEl) qtyEl.textContent = `×${qty}`;
+        if (qtyEl) qtyEl.textContent = `x${qty}`;
         btn.disabled = s.party.length === 0 || qty <= 0;
       });
 
-      // Trade Card
       if (tradeBtn) {
         tradeBtn.disabled = s.mayaTradeDone || s.pokedollars < 500;
-        tradeBtn.textContent = s.mayaTradeDone ? 'CLAIMED' : 'Trade · ₽500';
+        tradeBtn.textContent = s.mayaTradeDone ? 'CLAIMED' : 'TRADE · P500';
       }
       if (tradeBadgeEl) {
         tradeBadgeEl.textContent = s.mayaTradeDone ? 'TRADED' : 'LV.14 · ONE-TIME';
         tradeBadgeEl.className = s.mayaTradeDone ? 'pkm-stock-pill is-owned' : 'pkm-stock-pill';
       }
 
-      // Name Rater & Friendship Evaluation
       if (nickInput) nickInput.disabled = !pk;
       if (nickSaveBtn) nickSaveBtn.disabled = !pk;
       if (nickClearBtn) nickClearBtn.disabled = !pk || !pk.nickname;
 
       if (pk) {
         const pct = Math.min(100, Math.round((pk.friendship / 255) * 100));
+        const litHearts = Math.min(5, Math.floor((pk.friendship / 255) * 5));
         const evalInfo = getBondEvaluation(pk);
+        if (heartMeterEl) {
+          heartMeterEl.innerHTML = Array.from({ length: 5 }, (_, i) =>
+            `<span class="dc-heart-pip ${i < litHearts ? 'is-lit' : ''}"></span>`
+          ).join('');
+        }
         if (friendBarEl) friendBarEl.style.width = `${pct}%`;
         if (friendScoreEl) friendScoreEl.textContent = `${pk.friendship}/255`;
         if (friendVerdictEl) friendVerdictEl.textContent = `${pk.nickname || pk.name}: ${evalInfo.quote}`;
         if (evoReadyLinkEl) evoReadyLinkEl.style.display = evalInfo.evoReady ? '' : 'none';
       } else {
+        if (heartMeterEl) {
+          heartMeterEl.innerHTML = Array.from({ length: 5 }, () => `<span class="dc-heart-pip"></span>`).join('');
+        }
         if (friendBarEl) friendBarEl.style.width = '0%';
         if (friendScoreEl) friendScoreEl.textContent = '0/255';
-        if (friendVerdictEl) friendVerdictEl.textContent = 'Choose your starter at Professor\'s Lab or hatch a Mystery Egg first!';
+        if (friendVerdictEl) friendVerdictEl.textContent = "Choose your starter at Professor's Lab or hatch a Mystery Egg first!";
         if (evoReadyLinkEl) evoReadyLinkEl.style.display = 'none';
       }
 
       renderStatsUi();
+      renderSparRosters(s);
       refreshCooldownBadges();
       syncCanvasVisuals(s);
-      if (inRivalBattle) renderRivalArena(s);
     };
 
     const unsubStore = gameStore.subscribe(renderState);
@@ -1369,6 +1862,7 @@ import { DAYCARE_EGG_CATALOG, DAYCARE_TREATS } from '../game/neighbourDaycare';
       window.clearInterval(cdInterval);
       window.removeEventListener('neighbour:focus-section', onFocusSection);
       window.removeEventListener('town:neighbour-stats-updated', renderStatsUi);
+      window.removeEventListener('town:trainer-battle-ended', onTrainerBattleEnded);
       window.dispatchEvent(new CustomEvent('neighbour:highlight-station', { detail: { propId: null } }));
       window.dispatchEvent(new CustomEvent('neighbour:sync-visual', { detail: { inSparring: false } }));
       delete root.dataset.bound;

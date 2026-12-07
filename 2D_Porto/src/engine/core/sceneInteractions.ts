@@ -39,7 +39,9 @@ import { LAB_PROPS, setHighlightedLabStation, triggerLabEffect } from '../labSce
 import { ARCADE_PROPS, triggerArcadeAnimation, setHighlightedArcadeStation } from '../arcadeScene';
 import {
   ARCADE_SPARE_CABINET_IDS,
+  buildDeoxysCosmicBattleTrainer,
   buyArcadeVendingItem,
+  claimSecretPosterCoins,
   getClaimedSpareCabinets,
   loadArcadeStats,
   playClawMachine,
@@ -52,7 +54,7 @@ import { TOWER_LOUNGE_PROPS, triggerTowerLoungeFx } from '../towerLoungeScene';
 import { CAFE_PROPS, triggerCafeBrewAnimation, setHighlightedCafeStation } from '../cafeScene';
 import { ARENA_PROPS, triggerArenaBattleAnimation, setHighlightedArenaStation } from '../arenaScene';
 import { GARDEN_PROPS, triggerGardenHarvestAnimation, setHighlightedGardenStation } from '../gardenScene';
-import { CONTEST_PROPS, triggerContestAppealAnimation } from '../contestScene';
+import { CONTEST_PROPS, setHighlightedContestStation, triggerContestAppealAnimation } from '../contestScene';
 import { NEIGHBOUR_PROPS, triggerNeighbourAnimation, setHighlightedNeighbourStation, triggerNeighbourGardevoirBlessing } from '../neighbourScene';
 import { petCottageEevee, useFiresideTeaAndWarm } from '../../game/neighbourDaycare';
 import {
@@ -442,7 +444,6 @@ export function triggerPendingTargetHelper(engine: TownEngine, id: string): void
       case 'directory-board':
       case 'partner-pod':
       case 'warp-globe':
-      case 'lounge-trainer':
         engine.playerDir = 'up';
         engine.interactFacing(id);
         break;
@@ -475,6 +476,13 @@ export function triggerPendingTargetHelper(engine: TownEngine, id: string): void
       case 'career-terminal':
       case 'enterprise-hub':
       case 'holo-architecture':
+        engine.playerDir = 'up';
+        engine.interactFacing(id);
+        break;
+      case 'zeph-guard':
+        engine.playerDir = 'right';
+        engine.interactFacing('zeph-guard');
+        break;
       case 'lounge-bar':
       case 'lounge-latios':
       case 'lounge-sofa':
@@ -545,7 +553,16 @@ export function triggerPendingTargetHelper(engine: TownEngine, id: string): void
       case 'watering-well':
       case 'botanical-desk':
       case 'berry-blender':
+      case 'aroma-lady':
         engine.playerDir = 'up';
+        engine.interactFacing(id);
+        break;
+      case 'botanist-nora':
+        engine.playerDir = 'left';
+        engine.interactFacing(id);
+        break;
+      case 'grower-hana':
+        engine.playerDir = 'right';
         engine.interactFacing(id);
         break;
       // Research Lab props
@@ -561,6 +578,7 @@ export function triggerPendingTargetHelper(engine: TownEngine, id: string): void
       case 'book-spam':
       case 'book-omr':
       case 'vivarium':
+      case 'dr-clara':
         engine.playerDir = 'up';
         engine.interactFacing(id);
         break;
@@ -600,6 +618,7 @@ export function triggerPendingTargetHelper(engine: TownEngine, id: string): void
       case 'console-edge':
       case 'console-static':
       case 'telemetry':
+      case 'dojo-coach':
       case 'radar':
       case 'timeline':
       case 'digidex-console':
@@ -620,6 +639,25 @@ export function triggerPendingTargetHelper(engine: TownEngine, id: string): void
       case 'daycare-gardevoir':
         engine.playerDir = 'right';
         engine.interactFacing(id);
+        break;
+      // Grand Contest Hall props
+      case 'stage-podium':
+      case 'latios':
+      case 'latias':
+      case 'judges-booth':
+      case 'dressup-mirror':
+      case 'ribbon-case':
+      case 'sound-booth':
+        engine.playerDir = 'up';
+        engine.interactFacing(id);
+        break;
+      case 'idol-viola':
+        engine.playerDir = 'left';
+        engine.interactFacing('idol-viola');
+        break;
+      case 'coord-iris':
+        engine.playerDir = 'right';
+        engine.interactFacing('coord-iris');
         break;
       default:
         engine.interactFacing(id);
@@ -1026,14 +1064,22 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
       const fy = engine.playerPos.y + DIRS[engine.playerDir].y;
 
       const openSpireView = (
-        tab: 'climb' | 'radio' | 'vault' | 'show',
-        opts?: { startFloor?: number; tuneZone?: string; speaker?: string; message?: string }
+        tab: 'climb' | 'radio' | 'vault' | 'show' | 'lounge',
+        opts?: {
+          startFloor?: number;
+          startOverclock?: boolean;
+          startEonSpar?: boolean;
+          tuneZone?: string;
+          speaker?: string;
+          message?: string;
+        }
       ) => {
-        const stationMap: Record<'climb' | 'radio' | 'vault' | 'show', string> = {
+        const stationMap: Record<'climb' | 'radio' | 'vault' | 'show' | 'lounge', string> = {
           climb: 'xurkitree',
           radio: 'server-rack',
           vault: 'career-terminal',
           show: 'enterprise-hub',
+          lounge: 'lounge',
         };
         setHighlightedTowerStation(stationMap[tab]);
         window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
@@ -1042,6 +1088,8 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             detail: {
               tab,
               startFloor: opts?.startFloor,
+              startOverclock: opts?.startOverclock,
+              startEonSpar: opts?.startEonSpar,
               tuneZone: opts?.tuneZone,
               speaker: opts?.speaker,
               message: opts?.message,
@@ -1074,11 +1122,11 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
           if (lProp.id === 'lounge-bar') {
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Barista Vera · 6F Sky Lounge ☕',
+                'Barista Vera · 6F Sky Lounge',
                 'Welcome above the clouds! Which signature Executive Sky Lounge pour would you like today?',
                 [
                   {
-                    label: '☕ Castelia Mocha Pour-Over (+50% Speed, 30s)',
+                    label: 'Castelia Mocha Pour-Over (+50% Speed, 30s)',
                     onClick: () => {
                       engine.activateCoffeeBoost(30);
                       triggerTowerLoungeFx('brew', 'MOCHA +SPEED!');
@@ -1086,7 +1134,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                     },
                   },
                   {
-                    label: '⚡ Max Ether Nitro Brew (+50% Speed, 45s)',
+                    label: 'Max Ether Nitro Brew (+50% Speed, 45s)',
                     onClick: () => {
                       engine.activateCoffeeBoost(45);
                       triggerTowerLoungeFx('brew', 'NITRO +45s!');
@@ -1094,7 +1142,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                     },
                   },
                   {
-                    label: '🍵 Sky Berry Matcha (Full Party Heal +5 Bond)',
+                    label: 'Sky Berry Matcha (Full Party Heal +5 Bond)',
                     onClick: () => {
                       gameStore.healAllParty();
                       gameStore.boostLeadFriendship(5);
@@ -1112,11 +1160,11 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             triggerTowerLoungeFx('latios', 'EON BLESSING!');
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Latios · Eon Sky Guardian ✨',
-                `Latios hums a gentle telepathic chord across the clouds! (Spire Progress: ${gs.towerFloorCleared}/5F · Badge: ${gs.badges.includes('stratos') ? 'Cloud Stratos Earned!' : 'Locked'})`,
+                'Latios · Eon Sky Guardian',
+                `Latios hums a gentle telepathic chord across the clouds! (Spire Progress: ${gs.towerFloorCleared}/5F · Badge: ${gs.badges.includes('stratos') ? 'Cloud Stratos Earned' : 'Locked'})`,
                 [
                   {
-                    label: '✨ Receive Eon Jet-Stream (+60s Speed & Full Heal)',
+                    label: 'Receive Eon Jet-Stream (+60s Speed & Full Heal)',
                     onClick: () => {
                       engine.activateCoffeeBoost(60);
                       gameStore.healAllParty();
@@ -1125,7 +1173,25 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                     },
                   },
                   {
-                    label: '⚔️ Return to 1F & Challenge Next Spire Floor',
+                    label: 'Eon Sky Spar (2v2 Full Battle)',
+                    onClick: () => {
+                      openSpireView('lounge', {
+                        startEonSpar: true,
+                        speaker: 'Latios (Eon Guardian)',
+                        message: 'The stratosphere winds rise! Prepare for an Eon 2v2 Battle!',
+                      });
+                    },
+                  },
+                  {
+                    label: 'Ask Latios to Follow',
+                    onClick: () => {
+                      engine.setActiveFollower('latios');
+                      triggerTowerLoungeFx('latios', 'LATIOS JOINED!');
+                      sfx.confirm();
+                    },
+                  },
+                  {
+                    label: 'Return to 1F & Challenge Next Spire Floor',
                     onClick: () => {
                       sfx.door();
                       engine.switchTowerRoom('lobby');
@@ -1146,11 +1212,11 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
           } else if (lProp.id === 'lounge-sofa') {
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'VIP Cloud Velvet Lounge 🛋️',
+                'VIP Cloud Velvet Lounge',
                 'Plush cobalt velvet sofas overlooking the sunset clouds, with fresh Poké-Puffs and warm pour-over coffee on the table.',
                 [
                   {
-                    label: '💖 Cozy Rest (Full Party HP + +5 All Party Bond)',
+                    label: 'Cozy Rest (Full Party HP + +5 All Party Bond)',
                     onClick: () => {
                       gameStore.healAllParty();
                       gameStore.boostAllPartyFriendship(5);
@@ -1159,7 +1225,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                     },
                   },
                   {
-                    label: '♫ Relax with Buena’s Daily Radio Show',
+                    label: 'Relax with Buena’s Daily Radio Show',
                     onClick: () => {
                       triggerTowerLoungeFx('music', 'RADIO LIVE!');
                       openSpireView('show', {
@@ -1181,11 +1247,19 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
               : 'No Mass Outbreak currently broadcasting';
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Stratosphere Sky Telescope 🔭',
+                'Stratosphere Sky Telescope',
                 `6F Vista over Zulfan’s Town — Spire: ${gs.towerFloorCleared}/5F cleared · Cloud Stratos Badge: ${gs.badges.includes('stratos') ? 'EARNED' : 'LOCKED'} · Overworld Radar: ${swarmLabel}.`,
                 [
                   {
-                    label: '📡 Tune 6-Channel Mass Outbreak Swarms',
+                    label: 'Scan Horizon in 6F Lounge Console',
+                    onClick: () =>
+                      openSpireView('lounge', {
+                        speaker: 'Sky Telescope',
+                        message: 'Run a Horizon Telemetry Scan or switch Penthouse Sky Windows!',
+                      }),
+                  },
+                  {
+                    label: 'Tune 6-Channel Mass Outbreak Swarms',
                     onClick: () =>
                       openSpireView('radio', {
                         speaker: 'Sky Telescope',
@@ -1193,7 +1267,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                       }),
                   },
                   {
-                    label: '🔑 Inspect Silph Vault & Key Chests',
+                    label: 'Inspect Silph Vault & Key Chests',
                     onClick: () =>
                       openSpireView('vault', {
                         speaker: 'Sky Telescope',
@@ -1206,11 +1280,11 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
           } else if (lProp.id === 'lounge-jukebox') {
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Penthouse Hi-Fi Vinyl & Radio Deck ♫',
+                'Penthouse Hi-Fi Vinyl & Radio Deck',
                 'Warm analog turntable wired into Goldenrod Radio Tower. Pick a rooftop vibe:',
                 [
                   {
-                    label: '🎧 Spin Lo-Fi Penthouse Vinyl',
+                    label: 'Spin Lo-Fi Penthouse Vinyl',
                     onClick: () => {
                       sfx.setBgmTheme('lofi');
                       if (!sfx.isBgmPlaying()) sfx.toggleBgm();
@@ -1218,7 +1292,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                     },
                   },
                   {
-                    label: '🌅 Spin Golden Sunset Groove',
+                    label: 'Spin Golden Sunset Groove',
                     onClick: () => {
                       sfx.setBgmTheme('sunset');
                       if (!sfx.isBgmPlaying()) sfx.toggleBgm();
@@ -1226,14 +1300,14 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                     },
                   },
                   {
-                    label: sfx.isBgmPlaying() ? '⏹ Pause Penthouse Music' : '▶ Play Penthouse Radio',
+                    label: sfx.isBgmPlaying() ? 'Pause Penthouse Music' : 'Play Penthouse Radio',
                     onClick: () => {
                       const on = sfx.toggleBgm();
                       triggerTowerLoungeFx('music', on ? 'ON AIR!' : 'MUTED');
                     },
                   },
                   {
-                    label: '📻 Open Full Radio Show & Daily Quiz',
+                    label: 'Open Full Radio Show & Daily Quiz',
                     onClick: () =>
                       openSpireView('show', {
                         speaker: 'Hi-Fi Vinyl Deck',
@@ -1332,8 +1406,55 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                         message: 'Choose any unlocked Spire floor from 1F to 5F to battle!',
                       }),
                   },
+                  {
+                    label: '⚙️ Tune Rotom Relay Module',
+                    onClick: () =>
+                      openSpireView('lounge', {
+                        speaker: 'Rotom Relay Bay',
+                        message: 'Swap between Plasma, Heat, Wash, Frost, or Mow Rotom forms for +12% move power!',
+                      }),
+                  },
                 ]
               );
+            }
+          } else if (prop.target.name === 'zeph-guard') {
+            engine.setTowerFloor('5F');
+            if (engine.callbacks.onBubble) {
+              engine.callbacks.onBubble(
+                'Cyber Guard Zeph · Silph Tech Security 🛡️',
+                `Reporting from 1F Server Spine! Overclock Record: Wave ${gs.towerOverclockBest || 0} · Available BP: ${gs.bp || 0} · Cleared Floors: ${gs.towerFloorCleared}/5F.`,
+                [
+                  {
+                    label: '⚡ Launch 6F+ Overclock Simulation',
+                    onClick: () =>
+                      openSpireView('climb', {
+                        startOverclock: true,
+                        speaker: 'Guard Zeph',
+                        message: 'Activating 6F+ Overclock gauntlet simulation for endless BP & XP!',
+                      }),
+                  },
+                  {
+                    label: '★ Open Silph BP Tech Counter',
+                    onClick: () =>
+                      openSpireView('vault', {
+                        speaker: 'Guard Zeph',
+                        message: 'Redeem your Battle Points (BP) for Ultra Balls, Stones, Old Amber & Master Balls!',
+                      }),
+                  },
+                  {
+                    label: '⚙️ Tune Rotom Relay Module',
+                    onClick: () =>
+                      openSpireView('lounge', {
+                        speaker: 'Guard Zeph',
+                        message: 'Configure your Rotom Relay form for a +12% Spire combat type boost!',
+                      }),
+                  },
+                ]
+              );
+            } else {
+              engine.callbacks.onDialogue('Guard Zeph 🛡️', [
+                `Cleared ${gs.towerFloorCleared}/5F · Overclock Best: W${gs.towerOverclockBest || 0} · BP: ${gs.bp || 0}.`,
+              ]);
             }
           } else if (prop.target.name === 'server-rack') {
             engine.setTowerFloor('3F');
@@ -1751,12 +1872,13 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
         );
 
       const openArenaView = (
-        tab: 'battle' | 'raids' | 'shop' | 'victors',
+        tab: 'battle' | 'raids' | 'armory' | 'shop' | 'victors',
         opts?: { mode?: 'league' | 'tower' | 'boss'; bossId?: string; speaker?: string; message?: string }
       ) => {
-        const spotMap: Record<'battle' | 'raids' | 'shop' | 'victors', string> = {
+        const spotMap: Record<'battle' | 'raids' | 'armory' | 'shop' | 'victors', string> = {
           battle: 'mewtwo-boss',
           raids: 'algorithm-dojo',
+          armory: 'battle-terminal',
           shop: 'referee-dan',
           victors: 'trophy-vault',
         };
@@ -1883,6 +2005,13 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                         message: 'Step forward and pick League Gauntlet or Battle Tower!',
                       }),
                   },
+                  {
+                    label: '📖 Open Battle Book (Types & Mechanics)',
+                    onClick: () =>
+                      window.dispatchEvent(
+                        new CustomEvent('town:open-battle-book', { detail: { tab: 'mechanics' } })
+                      ),
+                  },
                 ]
               );
             }
@@ -1899,6 +2028,14 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                   : 'No Pokémon in your Party yet! Visit Professor\'s Lab (/lab) to pick your Starter before stepping onto the sand.',
                 lead
                   ? [
+                      {
+                        label: '⚡ Open Armory (Relics, Terrain & Bounty)',
+                        onClick: () =>
+                          openArenaView('armory', {
+                            speaker: 'Colosseum Armory',
+                            message: 'Forge held Frontier Relics, switch Battlefield Terrain, and check today’s Frontier Bounty!',
+                          }),
+                      },
                       {
                         label: '⚔️ Enter League Gauntlet Now',
                         onClick: () =>
@@ -1963,7 +2100,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
                 'Hall of Victors · Marble Pedestals 🏆',
-                `Tactical Badge: ${gs.badges.includes('tactical') ? 'EARNED' : 'LOCKED'} · Best Tower Streak: ${gs.arenaStreakBest} Win · Bosses Slain: ${gs.defeatedRaidBosses.length}/4 · Hall of Fame Runs: ${gs.hallOfFame.length}.`,
+                `Tactical Badge: ${gs.badges.includes('tactical') ? 'EARNED' : 'LOCKED'} · Best Tower Streak: ${gs.arenaStreakBest} Win · Bosses Slain: ${gs.defeatedRaidBosses.length}/6 · Hall of Fame Runs: ${gs.hallOfFame.length}. Claim Frontier Symbols inside the Victors tab!`,
                 [
                   {
                     label: '👑 Open Hall of Fame Plaque',
@@ -2012,6 +2149,13 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                         engine.callbacks.onNavigate('/dev');
                       },
                     },
+                    {
+                      label: '🐾 Open Party Weakness Scanner',
+                      onClick: () =>
+                        window.dispatchEvent(
+                          new CustomEvent('town:open-battle-book', { detail: { tab: 'party' } })
+                        ),
+                    },
                   ]
                 );
               }
@@ -2044,12 +2188,14 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
               engine.playerPos.y <= p.y + p.h)
         );
 
-      const openGardenView = (tab: 'farm' | 'blender' | 'poffin' | 'dex', plotIdx?: number) => {
+      const openGardenView = (tab: 'farm' | 'blender' | 'poffin' | 'dex' | 'guild', plotIdx?: number) => {
+        const bedSlot = typeof plotIdx === 'number' ? plotIdx % 3 : 0;
         const stationMap: Record<string, string> = {
-          farm: plotIdx === 1 ? 'plot-sitrus' : plotIdx === 2 ? 'plot-cheri' : 'plot-oran',
+          farm: bedSlot === 1 ? 'plot-sitrus' : bedSlot === 2 ? 'plot-cheri' : 'plot-oran',
           blender: 'berry-blender',
           poffin: 'botanical-desk',
           dex: 'sakura-shrine',
+          guild: 'grower-hana',
         };
         if (stationMap[tab]) setHighlightedGardenStation(stationMap[tab]);
         window.dispatchEvent(new CustomEvent('garden:focus-section', { detail: { tab, plotIdx } }));
@@ -2064,7 +2210,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             const tips = [
               'Welcome to the Conservatory! Match Poffin flavors to your Pokémon’s Type for a +50% Contest bonus: Fire/Dragon love Spicy, Water/Fairy love Sweet, and Grass/Psychic love Dry!',
               'Hit the GOLD PERFECT zone on the Copper Berry Blender dial 4 times in a row to whip up a Master Miracle Blend (+Heart Scale & bonus flavors)!',
-              'Sprinkle Rich Mulch onto an empty Berry Plot before planting to boost every harvest by +2 extra Berries!',
+              'Sprinkle Rich Mulch onto an empty Berry Plot before planting to boost every harvest by +2 extra Berries — or use Surprise Mulch for 85% hybrid mutations!',
               'Check the Dex & Hive tab to harvest fresh Combee Honey from the apiary — trade it for Rich Mulch or sell it for +₽250!',
             ];
             const tip = tips[Math.floor(Math.random() * tips.length)];
@@ -2082,7 +2228,60 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                   label: '🐝 Open Berry Dex & Combee Hive',
                   onClick: () => openGardenView('dex'),
                 },
+                {
+                  label: '✦ Open Guild & Greenhouse Gear',
+                  onClick: () => openGardenView('guild'),
+                },
               ]);
+            }
+          } else if (prop.target.name === 'botanist-nora') {
+            sfx.select();
+            triggerGardenHarvestAnimation('CROSS-POLLINATION LAB! 🧬', '#e879f9');
+            if (engine.callbacks.onBubble) {
+              engine.callbacks.onBubble(
+                'Botanist Nora · Crossbreed Specialist 🧬',
+                'Plant parent pairs in the SAME 2-row bed to breed Rare Hybrid Berries! Recipes: Oran+Pecha → Kelpsy, Cheri+Leppa → Liechi, Sitrus+Pecha → Salac, Lum+Sitrus → Starf! Use Surprise Mulch for 85% odds.',
+                [
+                  {
+                    label: '🌱 Open 6 Berry Plots',
+                    onClick: () => openGardenView('farm'),
+                  },
+                  {
+                    label: '✿ View 10-Cultivar Berry Dex',
+                    onClick: () => openGardenView('dex'),
+                  },
+                  {
+                    label: '✦ Buy Surprise Mulch & Gear',
+                    onClick: () => openGardenView('guild'),
+                  },
+                ]
+              );
+            }
+          } else if (prop.target.name === 'grower-hana') {
+            sfx.select();
+            triggerGardenHarvestAnimation('BOTANICAL GUILD & CLIMATE! 🌤️', '#4ade80');
+            if (engine.callbacks.onBubble) {
+              engine.callbacks.onBubble(
+                'Berry Grower Hana · Guild Steward 🌤️',
+                'Adjust Greenhouse Micro-Climates (Sakura Drizzle / Golden Sunbeam), install permanent Auto-Irrigator & Royal Hive upgrades, claim Guild Milestones, or sell surplus berries!',
+                [
+                  {
+                    label: '✦ Open Guild, Climate & Upgrades',
+                    onClick: () => openGardenView('guild'),
+                  },
+                  {
+                    label: '🌦️ Cycle Greenhouse Climate',
+                    onClick: () => {
+                      openGardenView('guild');
+                      window.dispatchEvent(new CustomEvent('garden:cycle-climate'));
+                    },
+                  },
+                  {
+                    label: '🍯 Open Copper Berry Blender',
+                    onClick: () => openGardenView('blender'),
+                  },
+                ]
+              );
             }
           } else if (prop.target.name === 'sakura-shrine') {
             sfx.heal();
@@ -2112,14 +2311,20 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
           } else if (prop.target.name === 'gardevoir' || prop.target.name === 'botanist-flora') {
             sfx.heal();
             triggerGardenHarvestAnimation('GARDEVOIR FAIRY BLESSING! 🌸', '#f472b6');
-            engine.harvestBerries();
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
                 'Gardevoir · Berry Garden Guardian 🧚',
-                '"Gar-de-voir! 🌸" Gardevoir radiates warm Fairy aura that nourishes the orchard and lifts your Party Pokémon’s spirits!',
+                '"Gar-de-voir! 🌸" Gardevoir radiates warm Fairy aura that nourishes the orchard, heals your Party 1×/day, and lifts your Pokémon’s spirits!',
                 [
                   {
-                    label: '✨ Test Move: Moonblast / Psychic',
+                    label: '✨ Daily Fairy Blessing (Heal Party & Water All)',
+                    onClick: () => {
+                      openGardenView('farm');
+                      window.dispatchEvent(new CustomEvent('garden:gardevoir-blessing'));
+                    },
+                  },
+                  {
+                    label: '💫 Test Move: Moonblast / Psychic',
                     onClick: () => engine.triggerSignatureMove('gardevoir', 5, 3),
                   },
                   {
@@ -2321,10 +2526,19 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
         );
 
       const openContestView = (
-        tab: 'stage' | 'ribbons' | 'lights',
+        tab: 'stage' | 'dressup' | 'rhythm' | 'ribbons' | 'lights',
         cat?: 'cool' | 'beauty' | 'cute' | 'smart' | 'tough',
         autoStart = false
       ) => {
+        const stationMap: Record<'stage' | 'dressup' | 'rhythm' | 'ribbons' | 'lights', string> = {
+          stage: 'stage-podium',
+          dressup: 'idol-viola',
+          rhythm: 'coord-iris',
+          ribbons: 'ribbon-case',
+          lights: 'dressup-mirror',
+        };
+        setHighlightedContestStation(stationMap[tab]);
+        window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
         window.dispatchEvent(new CustomEvent('contest:focus-section', { detail: { tab, cat, autoStart } }));
       };
 
@@ -2440,6 +2654,10 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                     onClick: () => window.dispatchEvent(new CustomEvent('contest:cycle-spotlight')),
                   },
                   {
+                    label: '🎀 Open Backstage Dress-Up & Scarves',
+                    onClick: () => openContestView('dressup'),
+                  },
+                  {
                     label: '🎛️ Open Lighting & Audio Panel',
                     onClick: () => openContestView('lights'),
                   },
@@ -2490,6 +2708,42 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                 ]
               );
             }
+          } else if (prop.target.name === 'idol-viola') {
+            triggerContestAppealAnimation('DRESS-UP SALON READY!', '#ec4899', 'cute');
+            if (engine.callbacks.onBubble) {
+              engine.callbacks.onBubble(
+                'Contest Idol Viola · Backstage Stylist 🎀',
+                'Want an edge before the Judges score Visual Condition? Equip Fashion Scarves or feed Poffins from your Bag to surge +14 to +21 Contest Points!',
+                [
+                  {
+                    label: '🎀 Open Backstage Dress-Up & Poffin Pantry',
+                    onClick: () => openContestView('dressup'),
+                  },
+                  {
+                    label: '🌟 Enter 3-Round Super Contest Stage',
+                    onClick: () => openContestView('stage'),
+                  },
+                ]
+              );
+            }
+          } else if (prop.target.name === 'coord-iris') {
+            triggerContestAppealAnimation('RHYTHM ENCORE LIVE!', '#fde047', 'rainbow');
+            if (engine.callbacks.onBubble) {
+              engine.callbacks.onBubble(
+                'Starlight Coordinator Iris · VIP & Dance Director ♫',
+                'Warm up your Partner in the 4-Beat Rhythm Dance Encore for FREE Condition + Pokédollars + BP, and claim Ribbon Syndicate VIP rewards!',
+                [
+                  {
+                    label: '♫ Open Rhythm Encore & VIP Rewards',
+                    onClick: () => openContestView('rhythm'),
+                  },
+                  {
+                    label: '🏆 Open Master Ribbon Case',
+                    onClick: () => openContestView('ribbons'),
+                  },
+                ]
+              );
+            }
           }
         } else if (prop.target.type === 'place' && prop.target.id) {
           if (prop.target.id === 'town') {
@@ -2510,16 +2764,18 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
       const prop =
         (activeTarget ? NEIGHBOUR_PROPS.find((p) => p.id === activeTarget) : undefined) ||
         NEIGHBOUR_PROPS.find(
+          (p) => fx >= p.x && fx < p.x + p.w && fy >= p.y && fy < p.y + p.h
+        ) ||
+        NEIGHBOUR_PROPS.find(
           (p) =>
-            (fx >= p.x && fx < p.x + p.w && fy >= p.y && fy < p.y + p.h) ||
-            (engine.playerPos.x >= p.x - 1 &&
-              engine.playerPos.x <= p.x + p.w &&
-              engine.playerPos.y >= p.y - 1 &&
-              engine.playerPos.y <= p.y + p.h)
+            engine.playerPos.x >= p.x - 1 &&
+            engine.playerPos.x <= p.x + p.w &&
+            engine.playerPos.y >= p.y - 1 &&
+            engine.playerPos.y <= p.y + p.h
         );
 
       const openDayCareView = (
-        tab: 'eggs' | 'rival' | 'care' | 'rater',
+        tab: 'eggs' | 'boarding' | 'rival' | 'care' | 'rater',
         opts?: { startRival?: boolean; adoptSpecies?: string; speaker?: string; message?: string; propId?: string }
       ) => {
         if (opts?.propId) setHighlightedNeighbourStation(opts.propId);
@@ -2547,11 +2803,11 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             triggerNeighbourAnimation('RIVAL MAYA CHALLENGES YOU!', '#38bdf8', 'spar', 'neighbour-maya');
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Rival Maya · Day Care Co-Host 👋',
-                `"Hey neighbor! Care to spar against my scaling team (+₽600~₽1,100), warm your Mystery Eggs (${gs.eggs.length}/3 active), or try Daily Grooming?"`,
+                'Rival Maya · Day Care Co-Host',
+                `"Welcome neighbor! Board partners to level them passively (${(gs.dayCareSlots || []).length}/2), warm your Mystery Eggs (${gs.eggs.length}/3), or spar against my team (+P600~P1,100)!"`,
                 [
                   {
-                    label: '⚔️ Challenge Maya (Scaling Sparring)',
+                    label: 'Challenge Maya (Scaling Sparring)',
                     onClick: () =>
                       openDayCareView('rival', {
                         startRival: true,
@@ -2559,16 +2815,25 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                       }),
                   },
                   {
-                    label: '🥚 Open Mystery Egg Nursery',
+                    label: 'Open 2-Slot Boarding & Breeding',
+                    onClick: () =>
+                      openDayCareView('boarding', {
+                        propId: 'neighbour-maya',
+                        speaker: 'Rival Maya',
+                        message: 'Leave up to 2 Pokémon here to gain EXP per step and check Solaceon Couple Egg compatibility!',
+                      }),
+                  },
+                  {
+                    label: 'Open Mystery Egg Nursery',
                     onClick: () =>
                       openDayCareView('eggs', {
                         propId: 'guestbook-board',
                         speaker: 'Rival Maya',
-                        message: `You have ${gs.eggs.length}/3 Mystery Eggs incubating! Pick from 6 species below or warm them by the hearth.`,
+                        message: `You have ${gs.eggs.length}/3 Mystery Eggs incubating! Pick from 6 species or warm them by the hearth.`,
                       }),
                   },
                   {
-                    label: '🍵 Care Lounge & Daily Groom',
+                    label: 'Care Lounge & Daily Groom',
                     onClick: () =>
                       openDayCareView('care', {
                         propId: 'fireplace-hearth',
@@ -2584,11 +2849,11 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             const petRes = petCottageEevee();
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Eevee · Cottage Mascot 🦊',
+                'Eevee · Cottage Mascot',
                 petRes.message,
                 [
                   {
-                    label: '🍵 Open Care & Treat Lounge',
+                    label: 'Open Care & Treat Lounge',
                     onClick: () =>
                       openDayCareView('care', {
                         propId: 'eevee-companion',
@@ -2597,7 +2862,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                       }),
                   },
                   {
-                    label: '✨ Open Shiny Vee Trade & Name Rater',
+                    label: 'Open Shiny Vee Trade & Name Rater',
                     onClick: () =>
                       openDayCareView('rater', {
                         propId: 'coop-table',
@@ -2614,15 +2879,15 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             triggerNeighbourAnimation('MYSTERY EGG INCUBATOR!', '#22c55e', 'egg', 'guestbook-board');
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Mystery Egg Nursery & Incubator Board 🥚',
-                `Active Eggs: ${gs.eggs.length}/3! Adopt Riolu, Togepi, Eevee, Pichu, Dratini, or Gible Eggs for free — walk in Town or warm them at the Hearth!`,
+                'Mystery Egg Nursery & Incubator Board',
+                `Active Eggs: ${gs.eggs.length}/3! Adopt Riolu, Togepi, Eevee, Pichu, Dratini, or Gible Eggs for free — walk in Town (2x faster with Flame Body!) or warm them at the Hearth!`,
                 [
                   {
-                    label: '🐺 Adopt Free Riolu Egg (40 steps)',
+                    label: 'Adopt Free Riolu Egg (Aura Sphere)',
                     onClick: () => openDayCareView('eggs', { adoptSpecies: 'riolu', propId: 'guestbook-board' }),
                   },
                   {
-                    label: '🥚 View All 6 Mystery Eggs',
+                    label: 'View All 6 Mystery Eggs',
                     onClick: () =>
                       openDayCareView('eggs', {
                         propId: 'guestbook-board',
@@ -2639,20 +2904,20 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             triggerNeighbourAnimation('NPC TRADE DESK READY!', '#f59e0b', 'trade', 'coop-table');
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Day Care Trade & Name Desk ✨',
+                'Day Care Trade & Name Desk',
                 gs.mayaTradeDone
                   ? 'You already completed the one-time trade for Shiny Eevee "Vee"! Use the Name Rater here anytime to customize your Party nicknames.'
-                  : 'Maya offers her rare Lv.14 Shiny Eevee "Vee" (Psychic, Calm Mind & Bond 120) for a one-time ₽500 trade fee!',
+                  : 'Maya offers her rare Lv.14 Shiny Eevee "Vee" (Psychic, Calm Mind & Bond 120) for a one-time P500 trade fee!',
                 [
                   {
-                    label: gs.mayaTradeDone ? '✏️ Open Name Rater & Friendship' : '✨ Trade Shiny Eevee "Vee" (₽500)',
+                    label: gs.mayaTradeDone ? 'Open Name Rater & Friendship' : 'Trade Shiny Eevee "Vee" (P500)',
                     onClick: () =>
                       openDayCareView('rater', {
                         propId: 'coop-table',
                         speaker: 'Trade & Name Desk',
                         message: gs.mayaTradeDone
                           ? 'Inspect your Party Friendship Judge or give a partner a new nickname!'
-                          : 'Click Trade · ₽500 to welcome Shiny Eevee "Vee" into your Party or PC Box!',
+                          : 'Click Trade (P500) to welcome Shiny Eevee "Vee" into your Party or PC Box!',
                       }),
                   },
                 ]
@@ -2664,20 +2929,20 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             sfx.heal();
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Gardevoir · Day Care Guardian 🧚',
-                `"Gardevoir radiates a soothing Fairy Aura across the cottage! Want me to warm your Mystery Eggs (${gs.eggs.length}/3), pamper your Party, or test your bond against Maya?"`,
+                'Gardevoir · Day Care Guardian',
+                `"Gardevoir radiates a soothing Fairy Aura across the cottage! Want me to warm your Mystery Eggs (${gs.eggs.length}/3), pamper your Party, or check Boarded Pokémon?"`,
                 [
                   {
-                    label: '🧚 Fairy Blessing (Heal & Warm Eggs)',
+                    label: 'Fairy Blessing (Heal & Warm Eggs)',
                     onClick: () => {
                       const warmRes = useFiresideTeaAndWarm();
                       triggerNeighbourGardevoirBlessing(1800);
                       engine.callbacks.onRefill();
-                      engine.callbacks.onBubble?.('Gardevoir · Fairy Blessing 🧚', warmRes.message);
+                      engine.callbacks.onBubble?.('Gardevoir · Fairy Blessing', warmRes.message);
                     },
                   },
                   {
-                    label: '✨ Open Care & Grooming Lounge',
+                    label: 'Open Care & Grooming Lounge',
                     onClick: () =>
                       openDayCareView('care', {
                         propId: 'daycare-gardevoir',
@@ -2686,7 +2951,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                       }),
                   },
                   {
-                    label: '⚔️ Spar vs Maya & Gardevoir',
+                    label: 'Spar vs Maya & Gardevoir',
                     onClick: () =>
                       openDayCareView('rival', {
                         startRival: Boolean(gs.party[0]),
@@ -2703,11 +2968,11 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             engine.activateCoffeeBoost(45);
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Fireside Oolong Tea & Egg Warmer 🍵',
+                'Fireside Oolong Tea & Egg Warmer',
                 warmRes.message,
                 [
                   {
-                    label: '🍵 Open Care & Tea Lounge',
+                    label: 'Open Care & Tea Lounge',
                     onClick: () =>
                       openDayCareView('care', {
                         propId: 'fireplace-hearth',
@@ -2716,7 +2981,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                       }),
                   },
                   {
-                    label: '🥚 Check Egg Incubator',
+                    label: 'Check Egg Incubator',
                     onClick: () =>
                       openDayCareView('eggs', {
                         propId: 'guestbook-board',
@@ -2735,13 +3000,13 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             const leadLv = lead ? lead.level : 5;
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Cottage Sparring Monitor 🎮',
+                'Cottage Sparring Monitor',
                 lead
-                  ? `Friendly or Master Sparring! Maya's team scales to Lv.${leadLv} and rewards +₽600~₽1,100, +120~220 XP & Bond!`
+                  ? `Friendly or Master Sparring! Maya's team scales to Lv.${leadLv} and rewards +P600~P1,100, +120~220 XP & Bond!`
                   : 'Friendly or Master Sparring vs Rival Maya! Adopt a Starter at Professor\'s Lab first (or open Sparring to check tiers).',
                 [
                   {
-                    label: '⚔️ Open Rival Sparring Arena',
+                    label: 'Open Rival Sparring Arena',
                     onClick: () => openDayCareView('rival', { startRival: Boolean(lead), propId: 'retro-console' }),
                   },
                 ]
@@ -2754,13 +3019,13 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             const lead = gs.party[0];
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                'Name Rater & Friendship Library 📚',
+                'Name Rater & Friendship Library',
                 lead
                   ? `Lead ${lead.nickname || lead.name} Friendship: ${lead.friendship}/255! Check Bond Evolution readiness (140+) or rename Party members.`
                   : 'Inspect Bond levels for Friendship Evolutions (140+) or rename Party Pokémon once you adopt a Starter at Professor\'s Lab!',
                 [
                   {
-                    label: '✏️ Open Name Rater & Bond Judge',
+                    label: 'Open Name Rater & Bond Judge',
                     onClick: () =>
                       openDayCareView('rater', {
                         propId: 'mentorship-shelf',
@@ -2771,7 +3036,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                       }),
                   },
                   {
-                    label: '🔬 Visit Professor Lab (Friendship Evo)',
+                    label: 'Visit Professor Lab (Friendship Evo)',
                     onClick: () => {
                       sfx.door();
                       engine.callbacks.onNavigate('/lab');
@@ -2810,7 +3075,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
 
       const openMartView = (
         tab: 'buy' | 'sell' | 'bag' | 'vip',
-        category?: 'balls' | 'medicine' | 'drinks' | 'tms' | 'gear',
+        category?: 'balls' | 'medicine' | 'drinks' | 'tms' | 'gear' | 'bundles',
         qty?: number
       ) => {
         const shelfMap: Record<string, string> = {
@@ -2819,6 +3084,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
           drinks: 'drink-cooler',
           tms: 'tech-tms',
           gear: 'key-showcase',
+          bundles: 'starter-packs',
         };
         if (tab === 'sell') setHighlightedMartShelf('meowth');
         else if (tab === 'vip') setHighlightedMartShelf('clerk');
@@ -3025,6 +3291,8 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             }
           } else if (prop.target.name === 'services-shelf') {
             const gs = gameStore.getState();
+            const disc = gameStore.getMartDiscountPct();
+            const packPrice = Math.max(100, Math.round((1500 * (100 - disc)) / 100));
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
                 'Poké Balls Shelf · Cerulean Mart',
@@ -3035,7 +3303,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                     onClick: () => openMartView('buy', 'balls'),
                   },
                   {
-                    label: '🎁 Quick Buy 10× Poké Ball (₽1,500 + 1 Premier!)',
+                    label: `🎁 Quick Buy 10× Poké Ball (₽${packPrice.toLocaleString()} + 1 Premier!)`,
                     onClick: buyTenPackPromo,
                   },
                 ]
@@ -3043,10 +3311,12 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             }
           } else if (prop.target.name === 'tech-tms') {
             const gs = gameStore.getState();
+            const martTmIds = MART_DEPARTMENT_CATALOG.filter((i) => i.tmMoveId).map((i) => i.tmMoveId!);
+            const ownedMartTms = martTmIds.filter((id) => gs.ownedTms.includes(id)).length;
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
                 'TM & HM Optical Counter 💿',
-                `Your TM Collection: ${gs.ownedTms.length}/8 discs (Thunderbolt, Flamethrower, Surf, Ice Beam, Shadow Ball, Dragon Pulse, Earthquake, Psychic). Buy once, equip FREE anytime at the Poké Center!`,
+                `Mart TM Collection: ${ownedMartTms}/${martTmIds.length} discs (Thunderbolt, Flamethrower, Surf, Ice Beam, Shadow Ball, Dragon Pulse, Earthquake, Psychic). Buy once, equip FREE anytime at the Poké Center!`,
                 [
                   {
                     label: '💿 Open TM & HM Catalog',
@@ -3161,6 +3431,10 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                     onClick: buyTenPackPromo,
                   },
                   {
+                    label: '📦 Open Expedition Bundles',
+                    onClick: () => openMartView('buy', 'bundles'),
+                  },
+                  {
                     label: '🔴 Open Shop Panel (Qty ×10)',
                     onClick: () => openMartView('buy', 'balls', 10),
                   },
@@ -3232,9 +3506,11 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
       const openReceptionSection = (sectionId: string) => {
         const stationMap: Record<string, string> = {
           'healing-station-widget': 'healing-machine',
+          'triage-scanner-section': 'triage-scanner',
           'bills-pc-section': 'pc-terminal',
           'move-relearner-section': 'partner-pod',
           'care-services-section': 'chansey',
+          'wonder-trade-section': 'warp-globe',
         };
         if (stationMap[sectionId]) setHighlightedReceptionStation(stationMap[sectionId]);
         window.dispatchEvent(new CustomEvent('reception:focus-section', { detail: { section: sectionId } }));
@@ -3444,8 +3720,12 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
                 'Holographic Fast-Travel Globe 🌐',
-                "Hologram projection of all Zulfan’s Town regions & alternate realms! Instant Fly (HM02) to any building or Roaming Celebi's current sector.",
+                "Hologram projection of all Zulfan’s Town regions & alternate realms! Instant Fly (HM02) or link to GTS Wonder Trade.",
                 [
+                  {
+                    label: '🌐 Open Wonder Trade GTS Terminal',
+                    onClick: () => openReceptionSection('wonder-trade-section'),
+                  },
                   {
                     label: '🗺️ Open Town Fast-Travel Map',
                     onClick: () =>
@@ -3473,6 +3753,10 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                 'Party Vitality Scanner 🩺',
                 `Team Scan: ${healthy}/${gs.party.length} Healthy (Total HP ${totalHp}/${totalMax}) · PC Box: ${gs.pcBox.length}/60 · Gym Badges: ${gs.badges.length}/8 · Heart Scales: ×${gs.bag.heart_scale || 0} · Wallet: ₽${gs.pokedollars}.`,
                 [
+                  {
+                    label: '🩺 Open Party Diagnostics & Type Scanner',
+                    onClick: () => openReceptionSection('triage-scanner-section'),
+                  },
                   {
                     label: '💖 Heal & Chansey Overcharge (+15 Balls)',
                     onClick: () => {
@@ -3595,7 +3879,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
               engine.playerPos.y <= p.y + p.h)
         );
 
-      const openArcadeView = (tab: 'voltorb' | 'claw' | 'prizes' | 'mancala', propId?: string) => {
+      const openArcadeView = (tab: 'voltorb' | 'slots' | 'claw' | 'prizes' | 'mancala', propId?: string) => {
         if (propId) setHighlightedArcadeStation(propId);
         window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
         window.dispatchEvent(new CustomEvent('arcade:focus-section', { detail: { tab } }));
@@ -3611,12 +3895,24 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             setHighlightedArcadeStation('robot');
             triggerArcadeAnimation('DEOXYS MANCALA', '#7df9ff', 'deoxys', 'robot');
             engine.callbacks.onBubble?.(
-              'Deoxys · Cosmic Mancala',
-              `Your Coins: ${gs.coins} | Mancala Record: ${st.mancalaWins}W-${st.mancalaLosses}L-${st.mancalaDraws}D. Defeat Deoxys in FairKalah or Classic Kalah to win +150 Game Coins & the Heuristic Mind Badge!`,
+              'Deoxys · Cosmic Arena & Mancala',
+              `Coins: ${gs.coins} | Mancala: ${st.mancalaWins}W-${st.mancalaLosses}L-${st.mancalaDraws}D | 2v2 Wins: ${st.deoxysBattlesWon || 0}. Challenge Deoxys in Kalah Mancala or Full-Screen Cosmic 2v2 Pokemon Battle!`,
               [
                 {
                   label: 'Challenge Deoxys (Game Boy Mancala)',
                   onClick: () => document.dispatchEvent(new CustomEvent('town:mancala')),
+                },
+                {
+                  label: 'Cosmic 2v2 Battle (+120 Coins & +10 BP)',
+                  onClick: () => {
+                    const stNow = gameStore.getState();
+                    const leadLvl = stNow.party[0]?.level || 22;
+                    window.dispatchEvent(
+                      new CustomEvent('town:trainer-battle', {
+                        detail: { trainer: buildDeoxysCosmicBattleTrainer(leadLvl) },
+                      })
+                    );
+                  },
                 },
                 { label: 'Open Deoxys & Floor Panel', onClick: () => openArcadeView('mancala', 'robot') },
               ]
@@ -3729,6 +4025,20 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
               `Wallet: ₽${gs.pokedollars} · Coins: ${gs.coins}${lead ? ` · Lead ${lead.nickname || lead.name} HP: ${lead.hp}/${lead.maxHp}` : ' · No Active Party (drinks will store safely in Bag)'}. Pick a drink or top up Game Coins:`,
               vendingActions
             );
+          } else if (prop.target.name === 'arcade-slots') {
+            setHighlightedArcadeStation('slot-machine');
+            triggerArcadeAnimation('777 SLOTS!', '#fde047', 'coin', 'slot-machine');
+            engine.callbacks.onBubble?.(
+              'Goldenrod 777 Slot Bank',
+              `Game Coins: ${gs.coins}. Line up 777 or Pikachu triples on the 3-reel machine to trigger 2x Fever Mode!`,
+              [{ label: 'Open 777 Slot Machine', onClick: () => openArcadeView('slots', 'slot-machine') }]
+            );
+          } else if (prop.target.name === 'arcade-poster') {
+            setHighlightedArcadeStation('secret-poster');
+            const posterRes = claimSecretPosterCoins();
+            engine.callbacks.onBubble?.('Game Corner Lucky Poster', posterRes.message, [
+              { label: 'View Game Corner Hall Status', onClick: () => openArcadeView('mancala', 'secret-poster') },
+            ]);
           } else if (prop.target.name === 'arcade-cabinet') {
             const bonus = tryCollectCabinetSpareCoin(prop.id);
             const foundCount = getClaimedSpareCabinets().length;
@@ -3775,10 +4085,11 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
               engine.playerPos.y <= p.y + p.h)
         );
 
-      const openLabView = (tab: 'fossil' | 'evo' | 'dex' | 'research') => {
-        const stationMap: Record<'fossil' | 'evo' | 'dex' | 'research', string> = {
+      const openLabView = (tab: 'fossil' | 'evo' | 'gene' | 'dex' | 'research') => {
+        const stationMap: Record<'fossil' | 'evo' | 'gene' | 'dex' | 'research', string> = {
           fossil: 'lab-bench',
           evo: 'lab-whiteboard',
+          gene: 'jetson-rig',
           dex: 'lab-posters',
           research: 'prof-zulfan',
         };
@@ -3885,6 +4196,22 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
           } else {
             engine.callbacks.onDialogue("Pheromosa · Professor's Lab Assistant ✨", [pheroText]);
           }
+        } else if (prop.target.type === 'event' && prop.target.name === 'dr-clara') {
+          const claraText = `DR. CLARA (Bio-Geneticist): "Hi Trainer! Ready to synthesize EV Hyper-Training Serums, exchange duplicate Fossils 2-for-1, or log today's Bio-Vivarium Ecosystem Study?"`;
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble('🧬 Dr. Clara · Gene Lab & Bio-Vivarium', claraText, [
+              {
+                label: '🧬 Open Gene Lab & EV Serums',
+                onClick: () => openLabView('gene'),
+              },
+              {
+                label: '📖 Check Pokédex Habitat Tracker',
+                onClick: () => openLabView('dex'),
+              },
+            ]);
+          } else {
+            engine.callbacks.onDialogue('🧬 Dr. Clara · Gene Lab & Bio-Vivarium', [claraText]);
+          }
         } else if (prop.target.type === 'event' && prop.target.name === 'lab-crest') {
           const crestText = `PROFESSOR ZULFAN'S POKÉMON LAB · Ancient Fossil Reconstruction, Evolution & Mega Ascension Chamber, Starter Briefcase, and Pokédex Evaluation with Exp. Share & Master Ball rewards!`;
           if (engine.callbacks.onBubble) {
@@ -3929,9 +4256,14 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             engine.callbacks.onDialogue('🔴 3-Poké Ball Starter Briefcase', [starterText]);
           }
         } else if (prop.target.type === 'event' && prop.target.name === 'jetson-rig') {
-          const rigText = `FOSSIL DNA SCANNER · In Bag: Helix Fossil ×${gs.bag.helix_fossil || 0} (Omanyte) · Dome Fossil ×${gs.bag.dome_fossil || 0} (Kabuto) · Old Amber ×${gs.bag.old_amber || 0} (Aerodactyl). 12% Shiny chance on revival!`;
+          const shinyPct = gs.keyItems.includes('shiny_charm') ? '24%' : '12%';
+          const rigText = `FOSSIL DNA & GENE SCANNER · In Bag: Helix Fossil ×${gs.bag.helix_fossil || 0} · Dome Fossil ×${gs.bag.dome_fossil || 0} · Old Amber ×${gs.bag.old_amber || 0}. Current Shiny Revival Odds: ${shinyPct}!`;
           if (engine.callbacks.onBubble) {
-            engine.callbacks.onBubble('🧬 Ancient Fossil DNA Scanner', rigText, [
+            engine.callbacks.onBubble('🧬 Ancient Fossil DNA & Gene Scanner', rigText, [
+              {
+                label: '🧬 Open Gene Lab & EV Serums',
+                onClick: () => openLabView('gene'),
+              },
               {
                 label: '🦴 Open Fossil Reviver Machine',
                 onClick: () => openLabView('fossil'),
@@ -3942,7 +4274,7 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
               },
             ]);
           } else {
-            engine.callbacks.onDialogue('🧬 Ancient Fossil DNA Scanner', [rigText]);
+            engine.callbacks.onDialogue('🧬 Ancient Fossil DNA & Gene Scanner', [rigText]);
           }
         } else if (prop.target.type === 'event' && prop.target.name === 'lab-bench') {
           const benchText = `RECONSTRUCTION & EVOLUTION DESK · Revive Ancient Fossils into Omanyte, Kabuto, or Aerodactyl, or awaken Mega Lucario, Mega Charizard X, & Hisuian Samurott!`;
@@ -3997,6 +4329,10 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
           if (engine.callbacks.onBubble) {
             engine.callbacks.onBubble('🌿 Bio-Vivarium Pokémon Habitat', vivText, [
               {
+                label: '🧬 Daily Vivarium Study (+₽250)',
+                onClick: () => openLabView('gene'),
+              },
+              {
                 label: '🧪 Open Team Type Analyzer',
                 onClick: () => openLabView('research'),
               },
@@ -4013,11 +4349,21 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             engine.callbacks.onDialogue('🌿 Bio-Vivarium Pokémon Habitat', [vivText]);
           }
         } else if (prop.target.type === 'event' && prop.target.name === 'book-fossil') {
+          const shinyPct = gs.keyItems.includes('shiny_charm') ? '24%' : '12%';
           if (engine.callbacks.onBubble) {
             engine.callbacks.onBubble(
               '📚 Ancient Fossil Encyclopedia',
-              'Helix Fossil revives Omanyte (Water), Dome Fossil revives Kabuto (Rock), and Old Amber revives Aerodactyl (Dragon) — each with a 12% chance of being born Shiny!',
-              [{ label: '🦴 Open Fossil Reviver', onClick: () => openLabView('fossil') }]
+              `Helix Fossil revives Omanyte (Rock/Water), Dome Fossil revives Kabuto (Rock/Water), and Old Amber revives Aerodactyl (Rock/Flying) — currently ${shinyPct} chance of being born Shiny!`,
+              [
+                { label: '🦴 Open Fossil Reviver', onClick: () => openLabView('fossil') },
+                {
+                  label: '📖 Open Battle Book (Types & Chart)',
+                  onClick: () =>
+                    window.dispatchEvent(
+                      new CustomEvent('town:open-battle-book', { detail: { tab: 'chart' } })
+                    ),
+                },
+              ]
             );
           }
         } else if (prop.target.type === 'event' && prop.target.name === 'book-evo') {
@@ -4025,15 +4371,33 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             engine.callbacks.onBubble(
               '📚 Journal of Evolution & Stones',
               'Pokémon evolved in the Evolution Chamber immediately gain +24 to +30 permanent Max HP and learn elite signature moves like Hyper Beam, Dragon Pulse, or Psychic!',
-              [{ label: '✨ Open Evolution Chamber', onClick: () => openLabView('evo') }]
+              [
+                { label: '✨ Open Evolution Chamber', onClick: () => openLabView('evo') },
+                {
+                  label: '📖 Open Battle Book (0× Immunities)',
+                  onClick: () =>
+                    window.dispatchEvent(
+                      new CustomEvent('town:open-battle-book', { detail: { tab: 'immunities' } })
+                    ),
+                },
+              ]
             );
           }
         } else if (prop.target.type === 'event' && prop.target.name === 'book-dex') {
           if (engine.callbacks.onBubble) {
             engine.callbacks.onBubble(
-              '📚 Pokédex Evaluation Manual',
-              'Register 5 species to unlock the Exp. Share Key Item (bench Party members gain 50% XP!), and 10 species to claim a 1× MASTER BALL with a 100% catch rate!',
-              [{ label: '📖 Open Pokédex Evaluation', onClick: () => openLabView('dex') }]
+              '📚 Pokédex & Battle Manual',
+              'Register 5 species to unlock the Exp. Share Key Item (bench Party members gain 50% XP!), 10 species for a Master Ball, or open the Interactive Battle Book for all 18 types & formulas!',
+              [
+                { label: '🧬 Open Pokédex Evaluation', onClick: () => openLabView('dex') },
+                {
+                  label: '📖 Open Battle Book (Party Scanner)',
+                  onClick: () =>
+                    window.dispatchEvent(
+                      new CustomEvent('town:open-battle-book', { detail: { tab: 'party' } })
+                    ),
+                },
+              ]
             );
           }
         } else if (prop.target.type === 'event' && prop.target.name) {
@@ -4071,12 +4435,13 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
               engine.playerPos.y <= p.y + p.h)
         );
 
-      const openDojoView = (tab: 'ev' | 'tutor' | 'gym' | 'spar') => {
-        const stationMap: Record<'ev' | 'tutor' | 'gym' | 'spar', string> = {
+      const openDojoView = (tab: 'ev' | 'tutor' | 'gym' | 'spar' | 'mastery') => {
+        const stationMap: Record<'ev' | 'tutor' | 'gym' | 'spar' | 'mastery', string> = {
           ev: 'radar',
           tutor: 'telemetry',
           gym: 'snorlax',
           spar: 'console-edge',
+          mastery: 'dojo-coach',
         };
         setHighlightedDevStation(stationMap[tab]);
         window.dispatchEvent(new CustomEvent('dev:focus-section', { detail: { tab } }));
@@ -4181,7 +4546,25 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
                   },
                 },
                 { label: hasBadge ? '🌌 Challenge Eternatus Bonus Trial' : '🏆 Open Cascade Gym Trial', onClick: () => openDojoView('gym') },
+                { label: '⚡ Open DPS Simulator', onClick: () => openDojoView('mastery') },
                 { label: '🥊 Free Reflex Sparring', onClick: () => openDojoView('spar') },
+              ]
+            );
+          } else if (prop.target.name === 'dojo-coach') {
+            engine.callbacks.onBubble?.(
+              'Dojo Coach Julian · Mastery & Combat Sim 🥋',
+              `Drills Logged: ${gs.dojoDrillsCount || 0} · Owned TMs: ${gs.ownedTms.length} · Claimed Belt Rewards: ${(gs.claimedDojoBelts || []).length}/4. Claim Belt milestones or benchmark your moves against Cascade Bosses!`,
+              [
+                { label: '⚡ Open Mastery & DPS Simulator', onClick: () => openDojoView('mastery') },
+                { label: '★ Open Move & TM Forge', onClick: () => openDojoView('tutor') },
+                { label: '🥊 Free Reflex Sparring', onClick: () => openDojoView('spar') },
+                {
+                  label: '📖 Open Battle Book (Mechanics & Formulas)',
+                  onClick: () =>
+                    window.dispatchEvent(
+                      new CustomEvent('town:open-battle-book', { detail: { tab: 'mechanics' } })
+                    ),
+                },
               ]
             );
           } else if (prop.target.name === 'snorlax') {
@@ -7297,17 +7680,17 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
     ) {
       sfx.select();
       const neighbourLines = [
-        "MAYA'S COTTAGE & POKÉMON DAY CARE 🥚",
-        'Adopt up to 3 Mystery Eggs (Riolu, Togepi, Eevee, Pichu) that hatch as you walk in town!',
-        'Step inside to spar with Rival Maya, trade for Shiny Eevee "Vee", and visit the Name Rater!',
+        "MAYA'S COTTAGE & POKÉMON DAY CARE.",
+        'Adopt up to 3 Mystery Eggs (Riolu, Togepi, Eevee, Pichu, Dratini, Gible), board 2 Pokémon to level up passively, or collect Couple Eggs.',
+        'Step inside to spar with Rival Maya, trade for Shiny Eevee "Vee", and visit the Name Rater.',
       ];
       const neighbourActions = [
         {
-          label: '🥚 Enter Pokémon Day Care (/neighbour)',
+          label: 'Enter Pokémon Day Care (/neighbour)',
           href: '/neighbour',
         },
         {
-          label: '🦊 Say Hi to Eevee & Maya (+Heal)',
+          label: 'Say Hi to Eevee & Maya (+Heal)',
           onClick: () => {
             sfx.heal();
             gameStore.healAllParty();
@@ -7315,10 +7698,10 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
             window.dispatchEvent(new CustomEvent('town:neighbour-fx', { detail: { text: 'EEVEE CHEERED! PARTY HEALED!', color: '#22c55e' } }));
             if (engine.callbacks.onBubble) {
               engine.callbacks.onBubble(
-                "Maya's Day Care Cottage 🥚",
+                "Maya's Day Care Cottage",
                 'Rival Maya and Eevee welcomed you on the porch and healed your Party! Step inside to hatch Mystery Eggs or spar with Espeon & Gardevoir!',
                 {
-                  label: '🥚 Step Inside Day Care Cottage',
+                  label: 'Step Inside Day Care Cottage',
                   href: '/neighbour',
                 }
               );
@@ -7327,9 +7710,9 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
         },
       ];
       if (engine.callbacks.onBubble) {
-        engine.callbacks.onBubble("Neighbour's House 🏡", neighbourLines.join(' '), neighbourActions);
+        engine.callbacks.onBubble("Pokémon Day Care · Maya's Cottage", neighbourLines.join(' '), neighbourActions);
       } else {
-        engine.callbacks.onDialogue("Neighbour's House 🏡", neighbourLines, () => engine.callbacks.onNavigate('/neighbour'));
+        engine.callbacks.onDialogue("Pokémon Day Care · Maya's Cottage", neighbourLines, () => engine.callbacks.onNavigate('/neighbour'));
       }
       engine.wake();
       return;

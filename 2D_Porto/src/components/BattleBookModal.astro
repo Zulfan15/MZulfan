@@ -1,0 +1,2332 @@
+---
+/**
+ * Authentic Gen 4/5 Nintendo DS Pokédex & Battle Frontier Field Guide
+ * Reuses `pokemon-ds-ui.css` handheld casing, connected folder tabs,
+ * graph-paper touch screen, Platinum party capsules, PMD pixel sprites,
+ * and dark Pokédex LCD readouts across 7 interactive chapters.
+ */
+---
+
+<dialog
+  id="battle-book-modal"
+  data-astro-transition-persist="battle-book"
+  class="bb-dialog"
+  aria-labelledby="bb-title"
+>
+  <div class="pkm-ds pkm-ds--crimson bb-shell">
+    <!-- Pokédex Crimson Hardware Header -->
+    <header class="pkm-header pkm-header--crimson bb-header">
+      <div class="pkm-header__brand">
+        <div class="bb-dex-lens" aria-hidden="true"></div>
+        <div class="bb-dex-leds" aria-hidden="true">
+          <span class="bb-led bb-led--red"></span>
+          <span class="bb-led bb-led--gold"></span>
+          <span class="bb-led bb-led--green"></span>
+        </div>
+        <div class="min-w-0">
+          <h2 id="bb-title" class="pkm-header__title">POKÉDEX BATTLE GUIDE</h2>
+          <span id="bb-subtitle" class="pkm-header__sub">
+            18-TYPE MATRIX · DUAL-TYPE 4× · 0× IMMUNITIES · COLOSSEUM DOSSIER
+          </span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <span id="bb-midbattle-badge" class="pkm-stat-chip pkm-chip--gold" hidden>
+          <span class="bb-live-dot" aria-hidden="true"></span>
+          <span id="bb-midbattle-text">LIVE BATTLE</span>
+        </span>
+
+        <!-- Cartridge Language Switch: EN | ID -->
+        <div class="bb-lang-switch" role="group" aria-label="Language">
+          <button id="bb-lang-en" type="button" class="bb-lang-btn is-active">EN</button>
+          <button id="bb-lang-id" type="button" class="bb-lang-btn">ID</button>
+        </div>
+
+        <button
+          id="bb-close-btn"
+          type="button"
+          class="pkm-btn pkm-btn--sm bb-close-btn"
+          aria-label="Close"
+        >
+          ✕
+        </button>
+      </div>
+    </header>
+
+    <!-- Connected Nintendo DS Touch-Screen Deck -->
+    <div class="pkm-ds-deck bb-deck">
+      <nav id="bb-tabs" class="pkm-tabs bb-tabs" role="tablist"></nav>
+
+      <div class="pkm-screen bb-screen-scroll">
+        <!-- CHAPTER 1: Type Chart, Live Sim, Damage Est & Roster Counters -->
+        <section id="bb-pane-chart" class="pkm-pane space-y-3" data-bb-pane="chart"></section>
+
+        <!-- CHAPTER 2: 0× Immunities, 4× Dual-Type Counters & 18-Type Glossary -->
+        <section id="bb-pane-immunities" class="pkm-pane space-y-3" data-bb-pane="immunities" hidden></section>
+
+        <!-- CHAPTER 3: Official Battle Mechanics, Pipeline & Formulas -->
+        <section id="bb-pane-mechanics" class="pkm-pane space-y-3" data-bb-pane="mechanics" hidden></section>
+
+        <!-- CHAPTER 4: Live Party Matchup, Box Rescues & Coverage Scanner -->
+        <section id="bb-pane-party" class="pkm-pane space-y-3" data-bb-pane="party" hidden></section>
+
+        <!-- CHAPTER 5: 18-Type Filterable Move Encyclopedia -->
+        <section id="bb-pane-moves" class="pkm-pane space-y-3" data-bb-pane="moves" hidden></section>
+
+        <!-- CHAPTER 6: Colosseum Bosses, League, Terrains & Relics Dossier -->
+        <section id="bb-pane-bosses" class="pkm-pane space-y-3" data-bb-pane="bosses" hidden></section>
+
+        <!-- CHAPTER 7: Interactive Trainer's School Type & Immunity Drill -->
+        <section id="bb-pane-quiz" class="pkm-pane space-y-3" data-bb-pane="quiz" hidden></section>
+      </div>
+    </div>
+
+    <!-- Bottom Authentic Double-Framed DS Dialogue Bar -->
+    <div class="pkm-dialog pkm-dialog--crimson bb-advisor" role="status" aria-live="polite">
+      <span class="pkm-px-ball" aria-hidden="true"></span>
+      <div class="min-w-0 flex-1">
+        <div id="bb-advisor-text" class="font-sans text-xs font-semibold text-ink leading-snug">
+          Select attacking and defending types to inspect damage multipliers.
+        </div>
+        <div id="bb-shortcut-hint" class="font-mono text-[10px] text-slate-600 mt-0.5">
+          KEYS: [1-7] TABS · [L] EN/ID · [/] SEARCH MOVES · [ESC] CLOSE
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  #battle-book-modal.bb-dialog {
+    width: min(96vw, 59rem);
+    max-width: 59rem;
+    max-height: 92dvh;
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: visible;
+  }
+  #battle-book-modal.bb-dialog::backdrop {
+    background: rgba(18, 20, 30, 0.72);
+    backdrop-filter: blur(2px);
+  }
+  #battle-book-modal .bb-shell {
+    background: #9f1b24;
+    border: 3px solid #222633;
+    border-radius: 10px;
+    padding: 9px;
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.25),
+      inset 0 -4px 0 #661016,
+      0 18px 42px rgba(10, 14, 24, 0.72);
+    height: min(90dvh, 820px);
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #battle-book-modal .bb-header {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+  }
+  #battle-book-modal .bb-dex-lens {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2.5px solid #222633;
+    background: radial-gradient(circle at 34% 32%, #e0f2fe 0%, #38bdf8 42%, #0284c7 84%, #0c4a6e 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.65),
+      0 0 0 2px rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+  }
+  #battle-book-modal .bb-dex-leds {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-right: 2px;
+  }
+  #battle-book-modal .bb-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid #222633;
+  }
+  #battle-book-modal .bb-led--red { background: #fca5a5; }
+  #battle-book-modal .bb-led--gold { background: #fde047; }
+  #battle-book-modal .bb-led--green { background: #4ade80; }
+  #battle-book-modal .bb-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+    border: 1px solid #222633;
+    display: inline-block;
+  }
+  #battle-book-modal .bb-lang-switch {
+    display: inline-flex;
+    background: #222633;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    padding: 1px;
+    gap: 2px;
+  }
+  #battle-book-modal .bb-lang-btn {
+    padding: 3px 7px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: #cbd5e1;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #battle-book-modal .bb-lang-btn.is-active {
+    background: #f5c52b;
+    color: #222633;
+  }
+  #battle-book-modal .bb-close-btn {
+    padding: 3px 9px;
+    font-size: 0.78rem;
+    line-height: 1.1;
+  }
+  #battle-book-modal .bb-deck {
+    flex: 1 1 0%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #battle-book-modal .bb-tabs {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    overflow: visible;
+  }
+  #battle-book-modal .bb-tabs .pkm-tab {
+    flex: 1 0 auto;
+    padding: 8px 7px 7px;
+    font-size: 0.68rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  #battle-book-modal .bb-tabs .pkm-tab.is-active {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-bottom: -3px;
+  }
+  @media (max-width: 760px) {
+    #battle-book-modal .bb-tabs {
+      flex-wrap: wrap;
+      row-gap: 4px;
+      padding: 0 2px 6px;
+    }
+    #battle-book-modal .bb-tabs .pkm-tab {
+      flex: 1 1 auto;
+      border-bottom: 3px solid var(--pkm-ink);
+      border-radius: 5px;
+      padding: 6px 8px;
+    }
+    #battle-book-modal .bb-tabs .pkm-tab.is-active {
+      margin-bottom: 0;
+      padding: 6px 8px;
+    }
+  }
+  #battle-book-modal .bb-screen-scroll {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 11px;
+  }
+  #battle-book-modal .bb-win-head {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--pkm-ink);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #battle-book-modal .bb-select,
+  #battle-book-modal .bb-input {
+    width: 100%;
+    padding: 5px 8px;
+    background: #ffffff;
+    border: 2px solid var(--pkm-ink);
+    border-radius: 4px;
+    box-shadow: inset 0 2px 0 #ebe6d7;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--pkm-ink);
+  }
+  /* Dark Pokédex Digital LCD Screen */
+  #battle-book-modal .bb-lcd {
+    background: #1e2430;
+    color: #f8fafc;
+    border: 2.5px solid #151922;
+    border-radius: 5px;
+    padding: 9px 11px;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.08),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+  }
+  #battle-book-modal .bb-lcd-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 2px solid #0f131a;
+    border-radius: 4px;
+    background: #2b3343;
+    text-align: center;
+    min-width: 128px;
+  }
+  #battle-book-modal .bb-formula-bar {
+    padding: 6px 9px;
+    background: #242b38;
+    color: #fde047;
+    border: 2px solid #151922;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.7rem;
+    font-weight: 800;
+    overflow-x: auto;
+  }
+  #battle-book-modal .bb-cat-tag {
+    display: inline-block;
+    padding: 1px 5px;
+    border: 1.5px solid var(--pkm-ink);
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+  }
+  #battle-book-modal .bb-cat-tag--physical { background: #dc3a3e; }
+  #battle-book-modal .bb-cat-tag--special { background: #2f7ac7; }
+  #battle-book-modal .bb-cat-tag--status { background: #64748b; }
+  /* Classic Gen 4/5 Matrix Table */
+  #battle-book-modal .bb-matrix-wrap {
+    overflow-x: auto;
+    border: 2.5px solid var(--pkm-ink);
+    border-radius: 5px;
+    background: #ffffff;
+  }
+  #battle-book-modal .bb-matrix {
+    border-collapse: collapse;
+    width: max-content;
+    min-width: 100%;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    text-align: center;
+  }
+  #battle-book-modal .bb-matrix th,
+  #battle-book-modal .bb-matrix td {
+    border: 1px solid rgba(34, 38, 51, 0.22);
+    padding: 3px 4px;
+    min-width: 28px;
+    height: 24px;
+  }
+  #battle-book-modal .bb-matrix thead th {
+    position: sticky;
+    top: 0;
+    background: #e5ebf1;
+    z-index: 2;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+  }
+  #battle-book-modal .bb-matrix .bb-row-head {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #f2ede0;
+    text-align: left;
+    padding: 2px 5px;
+    min-width: 66px;
+  }
+  #battle-book-modal .bb-matrix thead th.bb-row-head {
+    z-index: 3;
+    background: #e5ebf1;
+    color: var(--pkm-ink);
+  }
+  #battle-book-modal .bb-matrix td.bb-cell {
+    cursor: pointer;
+    font-weight: 900;
+  }
+  #battle-book-modal .bb-matrix td.bb-cell.is-row-hi,
+  #battle-book-modal .bb-matrix td.bb-cell.is-col-hi {
+    box-shadow: inset 0 0 0 1px rgba(47, 122, 199, 0.45);
+  }
+  #battle-book-modal .bb-matrix td.bb-cell:hover {
+    outline: 2px solid var(--pkm-ink);
+    z-index: 4;
+    position: relative;
+  }
+  #battle-book-modal .bb-matrix td.is-selected {
+    outline: 2.5px solid #dc3a3e;
+    z-index: 4;
+    position: relative;
+  }
+  #battle-book-modal .bb-advisor {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+  }
+</style>
+
+<script>
+  import { sfx } from '../game/sfx';
+  import { gameStore } from '../game/store';
+  import { MOVES_DB } from '../game/pokemonRpgData';
+  import { drawPmdIdleSprite } from '../game/critterArt';
+  import {
+    ALL_POKE_TYPES,
+    POKE_TYPE_META,
+    TYPE_IMMUNITIES_GUIDE,
+    analyzePartyMatchups,
+    getDefensiveProfile,
+    getDualTypeMultiplier,
+    getEffectivenessMeta,
+    getOffensiveProfile,
+    getSingleTypeMultiplier,
+    normalizePokeType,
+    resolveSpeciesTyping,
+    type PokeType,
+  } from '../game/pokemonTypeChart';
+  import {
+    ARENA_BOSS_POOL,
+    ARENA_LEAGUE_ROSTER,
+    ARENA_RELICS,
+    ARENA_TERRAINS,
+    isApexArceusUnlocked,
+    type ArenaFoe,
+    type ArenaTerrainId,
+  } from '../game/arenaSystems';
+  import {
+    BATTLE_MECHANICS_GUIDE,
+    BOOK_TABS,
+    BOOK_UI_TEXT,
+    DUAL_TYPE_PRESETS,
+    describeEffectivenessReason,
+    estimateBookDamageRange,
+    findBestPartyCounters,
+    generateBattleQuizQuestion,
+    getQuizMasteryRank,
+    type BattleBookLang,
+    type BattleBookTabId,
+    type BattleQuizQuestion,
+  } from '../game/battleBookData';
+
+  interface OpenBattleBookDetail {
+    tab?: BattleBookTabId;
+    atkType?: string;
+    defType1?: string;
+    defType2?: string;
+    fromBattle?: boolean;
+  }
+
+  /** Renders an authentic Gen 4/5 color-coded Type Badge without Unicode emoji clutter. */
+  function makeTypeBadge(type: PokeType, small = false): HTMLSpanElement {
+    const meta = POKE_TYPE_META[type];
+    const span = document.createElement('span');
+    span.className = `pkm-type pkm-type--${meta.slug}`;
+    if (small) {
+      span.style.minWidth = '48px';
+      span.style.fontSize = '0.52rem';
+      span.style.padding = '1px 5px';
+    }
+    span.textContent = type.toUpperCase();
+    return span;
+  }
+
+  /** Renders a real PMD Pokémon pixel sprite inside `.pkm-sprite-frame`, falling back cleanly to `.pkm-px-ball`. */
+  function makeSpriteFrame(speciesId: string, canvasSize = 40, darkBackdrop = false): HTMLDivElement {
+    const frame = document.createElement('div');
+    frame.className = 'pkm-sprite-frame';
+    if (darkBackdrop) {
+      frame.style.background = '#2b3343';
+      frame.style.borderColor = '#151922';
+    }
+    const canvas = document.createElement('canvas');
+    canvas.className = 'pkm-sprite-canvas';
+    canvas.width = canvasSize;
+    canvas.height = canvasSize;
+    const drew = drawPmdIdleSprite(canvas, speciesId, canvasSize, 0, { inBattle: false });
+    if (drew) {
+      frame.appendChild(canvas);
+    } else {
+      const ball = document.createElement('span');
+      ball.className = 'pkm-px-ball';
+      frame.appendChild(ball);
+    }
+    return frame;
+  }
+
+  /** Renders an inline 22×22 PMD pixel canvas for `.pkm-pk-chip` buttons. */
+  function makeMiniSpriteCanvas(speciesId: string): HTMLElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = 24;
+    canvas.height = 24;
+    const drew = drawPmdIdleSprite(canvas, speciesId, 24, 0, { inBattle: false });
+    if (drew) return canvas;
+    const ball = document.createElement('span');
+    ball.className = 'pkm-px-ball';
+    ball.style.width = '16px';
+    ball.style.height = '16px';
+    return ball;
+  }
+
+  function lcdColorForMultiplier(mult: number): string {
+    if (mult === 0) return '#94a3b8';
+    if (mult >= 4) return '#fde047';
+    if (mult >= 2) return '#4ade80';
+    if (mult <= 0.25) return '#f87171';
+    if (mult < 1) return '#fbbf24';
+    return '#e2e8f0';
+  }
+
+  function getTodayDateKey(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function initBattleBookModal() {
+    const dialog = document.getElementById('battle-book-modal') as HTMLDialogElement | null;
+    if (!dialog || dialog.dataset.bbBound === '1') return;
+    dialog.dataset.bbBound = '1';
+
+    const titleEl = document.getElementById('bb-title')!;
+    const subEl = document.getElementById('bb-subtitle')!;
+    const midBattleBadge = document.getElementById('bb-midbattle-badge')!;
+    const midBattleText = document.getElementById('bb-midbattle-text')!;
+    const langEnBtn = document.getElementById('bb-lang-en') as HTMLButtonElement;
+    const langIdBtn = document.getElementById('bb-lang-id') as HTMLButtonElement;
+    const closeBtn = document.getElementById('bb-close-btn') as HTMLButtonElement;
+    const tabsEl = document.getElementById('bb-tabs')!;
+    const advisorTextEl = document.getElementById('bb-advisor-text')!;
+    const shortcutHintEl = document.getElementById('bb-shortcut-hint')!;
+
+    const paneEls: Record<BattleBookTabId, HTMLElement> = {
+      chart: document.getElementById('bb-pane-chart')!,
+      immunities: document.getElementById('bb-pane-immunities')!,
+      mechanics: document.getElementById('bb-pane-mechanics')!,
+      party: document.getElementById('bb-pane-party')!,
+      moves: document.getElementById('bb-pane-moves')!,
+      bosses: document.getElementById('bb-pane-bosses')!,
+      quiz: document.getElementById('bb-pane-quiz')!,
+    };
+
+    const LANG_STORAGE_KEY = 'town:battle-book-lang-v2';
+    const QUIZ_BEST_KEY = 'town:battle-book-quiz-best';
+    const QUIZ_BONUS_DAY_KEY = 'town:battle-book-quiz-bonus-day';
+
+    let lang: BattleBookLang = 'en';
+    try {
+      const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+      if (savedLang === 'id' || savedLang === 'en') lang = savedLang;
+    } catch {}
+
+    let activeTab: BattleBookTabId = 'chart';
+    let atkType: PokeType = 'Water';
+    let defType1: PokeType = 'Ground';
+    let defType2: PokeType | '' = 'Fire';
+    let openedFromBattle = false;
+
+    // Damage Estimator State
+    let estPower = 40;
+    let estLevel = Math.max(10, gameStore.getState().party[0]?.level || 25);
+    let estTerrain: ArenaTerrainId = 'standard';
+    let estStab = true;
+    let estCrit = false;
+    let estGuard = false;
+
+    // Move Index State
+    let moveFilterType: PokeType | 'ALL' = 'ALL';
+    let moveCategoryFilter: 'ALL' | 'physical' | 'special' | 'status' = 'ALL';
+    let moveSortBy: 'default' | 'power' | 'accuracy' | 'name' = 'default';
+    let moveSearchQuery = '';
+    let moveSearchInputRef: HTMLInputElement | null = null;
+
+    // Quiz State
+    let quizQuestion: BattleQuizQuestion = generateBattleQuizQuestion();
+    let quizPickedIdx: number | null = null;
+    let quizStreak = 0;
+    let quizBestStreak = 0;
+    let quizAnswered = 0;
+    let quizCorrect = 0;
+    let quizBonusToast = '';
+    try {
+      const bestSaved = Number(localStorage.getItem(QUIZ_BEST_KEY) || '0');
+      if (Number.isFinite(bestSaved) && bestSaved > 0) quizBestStreak = bestSaved;
+    } catch {}
+
+    const getText = () => BOOK_UI_TEXT[lang];
+
+    const setAdvisor = (msg: string) => {
+      advisorTextEl.textContent = msg;
+    };
+
+    const jumpToSimulator = (nextAtk: PokeType, nextDef1: PokeType, nextDef2: PokeType | '' = '') => {
+      atkType = nextAtk;
+      defType1 = nextDef1;
+      defType2 = nextDef2 && nextDef2 !== nextDef1 ? nextDef2 : '';
+      activeTab = 'chart';
+      renderTabs();
+      showActivePane();
+      dialog.querySelector('.bb-screen-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const renderHeader = () => {
+      const t = getText();
+      titleEl.textContent = t.modalTitle;
+      subEl.textContent = t.modalSubtitle;
+      midBattleText.textContent = t.midBattleTag;
+      midBattleBadge.hidden = !openedFromBattle;
+      closeBtn.setAttribute('aria-label', t.closeBtn);
+      shortcutHintEl.textContent = t.shortcutHint;
+
+      langEnBtn.className = `bb-lang-btn${lang === 'en' ? ' is-active' : ''}`;
+      langIdBtn.className = `bb-lang-btn${lang === 'id' ? ' is-active' : ''}`;
+    };
+
+    const renderTabs = () => {
+      tabsEl.replaceChildren();
+      BOOK_TABS.forEach((tab, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.role = 'tab';
+        btn.setAttribute('aria-selected', String(tab.id === activeTab));
+        btn.className = `pkm-tab${tab.id === activeTab ? ' is-active' : ''}`;
+        btn.title = `[${idx + 1}] ${tab.label[lang]}`;
+        btn.textContent = `${tab.icon} ${tab.label[lang]}`;
+        btn.onclick = () => {
+          sfx.select();
+          activeTab = tab.id;
+          renderTabs();
+          showActivePane();
+        };
+        tabsEl.appendChild(btn);
+      });
+    };
+
+    const showActivePane = () => {
+      (Object.keys(paneEls) as BattleBookTabId[]).forEach((key) => {
+        paneEls[key].hidden = key !== activeTab;
+      });
+      if (activeTab === 'chart') renderChartChapter();
+      else if (activeTab === 'immunities') renderImmunitiesChapter();
+      else if (activeTab === 'mechanics') renderMechanicsChapter();
+      else if (activeTab === 'party') renderPartyChapter();
+      else if (activeTab === 'moves') renderMovesChapter();
+      else if (activeTab === 'bosses') renderBossesChapter();
+      else if (activeTab === 'quiz') renderQuizChapter();
+    };
+
+    // ─── CHAPTER 1: TYPE CHART, SIMULATOR, DAMAGE EST & ROSTER COUNTERS ───
+    const renderChartChapter = () => {
+      const t = getText();
+      const pane = paneEls.chart;
+      pane.replaceChildren();
+
+      const state = gameStore.getState();
+
+      // 1) Boss & Signature Targets using `.pkm-win` + `.pkm-pk-strip` + real sprites
+      const presetsWin = document.createElement('div');
+      presetsWin.className = 'pkm-win space-y-2';
+
+      const presetsHead = document.createElement('div');
+      presetsHead.className = 'bb-win-head';
+      const pLbl = document.createElement('span');
+      pLbl.textContent = t.presetsTitle;
+
+      const toolRow = document.createElement('div');
+      toolRow.className = 'flex items-center gap-1.5';
+
+      const swapBtn = document.createElement('button');
+      swapBtn.type = 'button';
+      swapBtn.className = 'pkm-btn pkm-btn--sm';
+      swapBtn.textContent = t.swapTypesBtn;
+      swapBtn.onclick = () => {
+        sfx.blip();
+        const prev = atkType;
+        atkType = defType1;
+        defType1 = prev;
+        if (defType2 === defType1) defType2 = '';
+        renderChartChapter();
+      };
+
+      const syncBtn = document.createElement('button');
+      syncBtn.type = 'button';
+      syncBtn.className = 'pkm-btn pkm-btn--gold pkm-btn--sm';
+      syncBtn.textContent = t.syncLeadBtn;
+      syncBtn.onclick = () => {
+        const leadNow = gameStore.getState().party[0];
+        if (!leadNow) {
+          sfx.bump();
+          return;
+        }
+        sfx.select();
+        const resolved = resolveSpeciesTyping(
+          leadNow.speciesId,
+          leadNow.type,
+          leadNow.secondaryType,
+          leadNow.name
+        );
+        defType1 = resolved.type;
+        defType2 =
+          resolved.secondaryType && resolved.secondaryType !== resolved.type
+            ? resolved.secondaryType
+            : '';
+        estLevel = Math.max(5, leadNow.level || estLevel);
+        renderChartChapter();
+      };
+
+      toolRow.append(swapBtn, syncBtn);
+      presetsHead.append(pLbl, toolRow);
+      presetsWin.appendChild(presetsHead);
+
+      const strip = document.createElement('div');
+      strip.className = 'pkm-pk-strip';
+      for (const pr of DUAL_TYPE_PRESETS) {
+        const isMatched = pr.type === defType1 && (pr.secondaryType || '') === defType2;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `pkm-pk-chip${isMatched ? ' is-active' : ''}`;
+        chip.appendChild(makeMiniSpriteCanvas(pr.speciesId));
+        const txt = document.createElement('span');
+        txt.textContent = `${pr.name} (${pr.type.slice(0, 3).toUpperCase()}${pr.secondaryType ? `/${pr.secondaryType.slice(0, 3).toUpperCase()}` : ''})`;
+        chip.appendChild(txt);
+        chip.onclick = () => {
+          sfx.blip();
+          defType1 = pr.type;
+          defType2 = pr.secondaryType || '';
+          renderChartChapter();
+        };
+        strip.appendChild(chip);
+      }
+      presetsWin.appendChild(strip);
+      pane.appendChild(presetsWin);
+
+      // 2) Type Selector + Pokédex LCD Readout + Damage Estimator inside `.pkm-win`
+      const simWin = document.createElement('div');
+      simWin.className = 'pkm-win space-y-2.5';
+
+      const selectGrid = document.createElement('div');
+      selectGrid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+
+      const buildSelect = (
+        label: string,
+        val: string,
+        allowEmpty: boolean,
+        onChange: (v: string) => void
+      ) => {
+        const box = document.createElement('label');
+        box.className = 'block space-y-1';
+        const cap = document.createElement('span');
+        cap.className = 'block font-pixel text-[9px] font-bold text-ink uppercase';
+        cap.textContent = label;
+        const sel = document.createElement('select');
+        sel.className = 'bb-select';
+        if (allowEmpty) {
+          const noneOpt = document.createElement('option');
+          noneOpt.value = '';
+          noneOpt.textContent = t.monoNone;
+          sel.appendChild(noneOpt);
+        }
+        for (const tp of ALL_POKE_TYPES) {
+          const meta = POKE_TYPE_META[tp];
+          const opt = document.createElement('option');
+          opt.value = tp;
+          opt.textContent =
+            lang === 'id' && meta.nameId !== tp
+              ? `${tp.toUpperCase()} (${meta.nameId.toUpperCase()})`
+              : tp.toUpperCase();
+          sel.appendChild(opt);
+        }
+        sel.value = val;
+        sel.onchange = () => {
+          sfx.blip();
+          onChange(sel.value);
+          renderChartChapter();
+        };
+        box.append(cap, sel);
+        return box;
+      };
+
+      selectGrid.append(
+        buildSelect(t.atkLabel, atkType, false, (v) => {
+          atkType = normalizePokeType(v) || 'Normal';
+        }),
+        buildSelect(t.def1Label, defType1, false, (v) => {
+          const next = normalizePokeType(v) || 'Normal';
+          defType1 = next;
+          if (defType2 === next) defType2 = '';
+        }),
+        buildSelect(t.def2Label, defType2, true, (v) => {
+          const norm = normalizePokeType(v);
+          defType2 = norm && norm !== defType1 ? norm : '';
+        })
+      );
+      simWin.appendChild(selectGrid);
+
+      const effDef2 = defType2 && defType2 !== defType1 ? defType2 : undefined;
+      const mult = getDualTypeMultiplier(atkType, defType1, effDef2 || null);
+      const eff = getEffectivenessMeta(mult);
+      const m1 = getSingleTypeMultiplier(atkType, defType1);
+      const m2 = effDef2 ? getSingleTypeMultiplier(atkType, effDef2) : null;
+      const reasonText = describeEffectivenessReason(atkType, defType1, effDef2, mult, m1, m2, lang);
+      setAdvisor(reasonText);
+
+      // Dark Pokédex LCD Readout
+      const lcd = document.createElement('div');
+      lcd.className = 'bb-lcd space-y-2.5';
+
+      const lcdTop = document.createElement('div');
+      lcdTop.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+
+      const lcdLeft = document.createElement('div');
+      lcdLeft.className = 'space-y-1';
+      const badgeFlow = document.createElement('div');
+      badgeFlow.className = 'flex items-center gap-1.5 flex-wrap';
+      badgeFlow.appendChild(makeTypeBadge(atkType));
+      const sepArrow = document.createElement('span');
+      sepArrow.className = 'font-pixel text-[10px] text-amber-300';
+      sepArrow.textContent = '▸';
+      badgeFlow.appendChild(sepArrow);
+      badgeFlow.appendChild(makeTypeBadge(defType1));
+      if (effDef2) {
+        const slash = document.createElement('span');
+        slash.className = 'font-mono text-xs text-slate-400';
+        slash.textContent = '/';
+        badgeFlow.append(slash, makeTypeBadge(effDef2));
+      }
+
+      const lcdReason = document.createElement('p');
+      lcdReason.className = 'font-sans text-xs text-slate-200 leading-snug';
+      lcdReason.textContent = reasonText;
+      lcdLeft.append(badgeFlow, lcdReason);
+
+      const lcdPill = document.createElement('div');
+      lcdPill.className = 'bb-lcd-pill shrink-0';
+      const lcdNum = document.createElement('div');
+      lcdNum.className = 'font-mono text-lg font-black leading-none';
+      lcdNum.style.color = lcdColorForMultiplier(mult);
+      lcdNum.textContent = `${mult}×`;
+      const lcdSub = document.createElement('div');
+      lcdSub.className = 'font-pixel text-[8px] mt-1 tracking-wider';
+      lcdSub.style.color = lcdColorForMultiplier(mult);
+      lcdSub.textContent = lang === 'id' ? eff.badgeId : eff.badgeEn;
+      lcdPill.append(lcdNum, lcdSub);
+
+      lcdTop.append(lcdLeft, lcdPill);
+      lcd.appendChild(lcdTop);
+
+      // Embedded Damage Estimator inside same LCD casing
+      const leadEvAtk = state.party[0]?.evBonus?.atk || 0;
+      const dmgEst = estimateBookDamageRange({
+        movePower: estPower,
+        moveType: atkType,
+        attackerLevel: estLevel,
+        isStab: estStab,
+        defType1,
+        defType2: effDef2 || null,
+        terrain: estTerrain,
+        isCrit: estCrit,
+        isGuard: estGuard,
+        evAtk: leadEvAtk,
+      });
+
+      const estRow = document.createElement('div');
+      estRow.className =
+        'pt-2 border-t border-slate-600/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2';
+
+      const estInputs = document.createElement('div');
+      estInputs.className = 'flex items-center gap-1.5 flex-wrap';
+
+      const estTag = document.createElement('span');
+      estTag.className = 'font-pixel text-[8px] text-amber-300 mr-1';
+      estTag.textContent = t.damageEstTitle;
+      estInputs.appendChild(estTag);
+
+      const pwrLbl = document.createElement('span');
+      pwrLbl.className = 'font-mono text-[10px] text-slate-300';
+      pwrLbl.textContent = `${t.estPowerLabel}:`;
+      estInputs.appendChild(pwrLbl);
+      for (const pVal of [30, 40, 50, 65]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `px-1.5 py-0.5 rounded border font-mono text-[10px] font-bold cursor-pointer ${
+          estPower === pVal
+            ? 'border-amber-300 bg-amber-400 text-slate-950'
+            : 'border-slate-500 bg-slate-800 text-slate-200 hover:bg-slate-700'
+        }`;
+        b.textContent = String(pVal);
+        b.onclick = () => {
+          sfx.blip();
+          estPower = pVal;
+          renderChartChapter();
+        };
+        estInputs.appendChild(b);
+      }
+
+      const lvLbl = document.createElement('label');
+      lvLbl.className = 'inline-flex items-center gap-1 font-mono text-[10px] text-slate-300 ml-1';
+      lvLbl.textContent = `${t.estLevelLabel}:`;
+      const lvInput = document.createElement('input');
+      lvInput.type = 'number';
+      lvInput.min = '1';
+      lvInput.max = '99';
+      lvInput.value = String(estLevel);
+      lvInput.className =
+        'w-11 px-1 py-0.5 rounded border border-slate-500 bg-slate-800 font-mono text-[10px] font-bold text-amber-300 text-center';
+      lvInput.onchange = () => {
+        estLevel = Math.max(1, Math.min(99, Number(lvInput.value) || 25));
+        renderChartChapter();
+      };
+      lvLbl.appendChild(lvInput);
+
+      const terSel = document.createElement('select');
+      terSel.ariaLabel = t.estTerrainLabel;
+      terSel.className =
+        'px-1.5 py-0.5 rounded border border-slate-500 bg-slate-800 font-mono text-[10px] text-slate-100 cursor-pointer';
+      (Object.keys(ARENA_TERRAINS) as ArenaTerrainId[]).forEach((tid) => {
+        const opt = document.createElement('option');
+        opt.value = tid;
+        opt.textContent = ARENA_TERRAINS[tid].name;
+        terSel.appendChild(opt);
+      });
+      terSel.value = estTerrain;
+      terSel.onchange = () => {
+        sfx.blip();
+        estTerrain = terSel.value as ArenaTerrainId;
+        renderChartChapter();
+      };
+
+      const mkLcdToggle = (label: string, active: boolean, onClick: () => void) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `px-1.5 py-0.5 rounded border font-mono text-[10px] font-bold cursor-pointer ${
+          active
+            ? 'border-emerald-400 bg-emerald-500 text-slate-950'
+            : 'border-slate-500 bg-slate-800 text-slate-300 hover:bg-slate-700'
+        }`;
+        b.textContent = label;
+        b.onclick = () => {
+          sfx.blip();
+          onClick();
+          renderChartChapter();
+        };
+        return b;
+      };
+
+      estInputs.append(
+        lvLbl,
+        terSel,
+        mkLcdToggle(t.estStabToggle, estStab, () => (estStab = !estStab)),
+        mkLcdToggle(t.estCritToggle, estCrit, () => (estCrit = !estCrit)),
+        mkLcdToggle(t.estGuardToggle, estGuard, () => (estGuard = !estGuard))
+      );
+
+      const estOut = document.createElement('div');
+      estOut.className = 'text-right shrink-0';
+      const outMain = document.createElement('div');
+      outMain.className = 'font-mono text-sm font-black';
+      outMain.style.color = dmgEst.isImmune ? '#94a3b8' : '#74f283';
+      outMain.textContent = dmgEst.isImmune
+        ? `0 HP`
+        : `${dmgEst.minDmg}–${dmgEst.maxDmg} ${t.estRangeUnit}`;
+      const outMeta = document.createElement('div');
+      outMeta.className = 'font-mono text-[9px] text-slate-300';
+      outMeta.textContent = dmgEst.isImmune
+        ? t.estImmuneNote
+        : `STAB ${dmgEst.stabMultiplier}× · TER ${dmgEst.terrainMult}×${leadEvAtk > 0 ? ` · EV+${leadEvAtk}` : ''}`;
+      estOut.append(outMain, outMeta);
+
+      estRow.append(estInputs, estOut);
+      lcd.appendChild(estRow);
+      simWin.appendChild(lcd);
+      pane.appendChild(simWin);
+
+      // 3) Best Counters from Your Roster inside `.pkm-win.pkm-win--teal` with `.pkm-party-card`
+      const cWin = document.createElement('div');
+      cWin.className = 'pkm-win pkm-win--teal space-y-2';
+      const cHead = document.createElement('div');
+      cHead.className = 'bb-win-head';
+      cHead.textContent = `${t.countersTitle}: ${defType1.toUpperCase()}${effDef2 ? ` / ${effDef2.toUpperCase()}` : ''}`;
+      cWin.appendChild(cHead);
+
+      if (state.party.length === 0 && state.pcBox.length === 0) {
+        const emp = document.createElement('p');
+        emp.className = 'font-sans text-xs text-slate-700';
+        emp.textContent = t.countersEmpty;
+        cWin.appendChild(emp);
+      } else {
+        const ranked = findBestPartyCounters(state.party, state.pcBox, defType1, effDef2, MOVES_DB);
+        const picks = [
+          ...ranked.partyCounters.slice(0, 3),
+          ...ranked.boxCounters.filter((b) => b.bestMult >= 2).slice(0, 1),
+        ];
+        const cGrid = document.createElement('div');
+        cGrid.className = 'pkm-party-grid';
+
+        for (const item of picks) {
+          const cap = document.createElement('div');
+          cap.className = `pkm-party-card${item.source === 'party' && item.bestMult >= 2 ? ' is-lead' : ''}`;
+          cap.style.cursor = 'default';
+
+          const spFrame = makeSpriteFrame(item.name.toLowerCase(), 40);
+          const meta = document.createElement('div');
+          meta.className = 'pkm-party-meta';
+
+          const top = document.createElement('div');
+          top.className = 'pkm-party-top';
+          const nm = document.createElement('span');
+          nm.className = 'pkm-party-name';
+          nm.textContent = `${item.name}${item.source === 'pcBox' ? ' [BOX]' : ''}`;
+          const lv = document.createElement('span');
+          lv.className = 'pkm-party-lv';
+          lv.textContent = `Lv.${item.level}`;
+          top.append(nm, lv);
+
+          const mid = document.createElement('div');
+          mid.className = 'flex items-center gap-1 flex-wrap';
+          if (item.bestMoveType) {
+            mid.appendChild(makeTypeBadge(item.bestMoveType, true));
+            const mvTxt = document.createElement('span');
+            mvTxt.className = 'font-mono text-[10px] font-bold text-white';
+            mvTxt.textContent = `${item.bestMoveName}${item.isStab ? ' · STAB' : ''}`;
+            mid.appendChild(mvTxt);
+          } else {
+            const noTxt = document.createElement('span');
+            noTxt.className = 'font-mono text-[10px] text-slate-200';
+            noTxt.textContent = t.countersNoHit;
+            mid.appendChild(noTxt);
+          }
+
+          const bot = document.createElement('div');
+          bot.className = 'pkm-party-bottom';
+          const effMeta = getEffectivenessMeta(item.bestMult);
+          const tag = document.createElement('span');
+          tag.className = 'px-1.5 py-0.5 rounded bg-ink text-amber-300 font-bold';
+          tag.textContent = effMeta.shortTag;
+          const risk = document.createElement('span');
+          risk.textContent = `${t.threatTakenLabel} ${item.defensiveRiskMult}×`;
+          bot.append(tag, risk);
+
+          meta.append(top, mid, bot);
+          cap.append(spFrame, meta);
+          cGrid.appendChild(cap);
+        }
+        cWin.appendChild(cGrid);
+      }
+      pane.appendChild(cWin);
+
+      // 4) Target Defensive & Offensive Profile in crisp `.pkm-win`
+      const profWin = document.createElement('div');
+      profWin.className = 'pkm-win space-y-2.5';
+
+      const defProf = getDefensiveProfile(defType1, effDef2 || null);
+      const defHead = document.createElement('div');
+      defHead.className = 'bb-win-head';
+      defHead.textContent = `${t.defBreakdownTitle}: ${defProf.types.map((x) => x.toUpperCase()).join(' / ')}`;
+      profWin.appendChild(defHead);
+
+      const defGrid = document.createElement('div');
+      defGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2';
+      for (const bk of [
+        { label: t.bucket4x, types: defProf.weak4x, accent: '#dc3a3e' },
+        { label: t.bucket2x, types: defProf.weak2x, accent: '#ea580c' },
+        { label: t.bucket0x, types: defProf.immune0x, accent: '#475569' },
+        { label: t.bucket05x, types: defProf.resist05x, accent: '#16a34a' },
+        { label: t.bucket025x, types: defProf.resist025x, accent: '#0d9488' },
+      ]) {
+        if (bk.types.length === 0 && (bk.label === t.bucket4x || bk.label === t.bucket025x)) continue;
+        const box = document.createElement('div');
+        box.className = 'p-2 rounded border-2 border-ink bg-cream space-y-1';
+        box.style.borderLeftWidth = '4px';
+        box.style.borderLeftColor = bk.accent;
+        const h = document.createElement('div');
+        h.className = 'font-pixel text-[8px] font-bold text-ink';
+        h.textContent = bk.label;
+        const list = document.createElement('div');
+        list.className = 'flex items-center gap-1 flex-wrap';
+        if (bk.types.length === 0) {
+          const emp = document.createElement('span');
+          emp.className = 'font-mono text-[10px] text-slate-500';
+          emp.textContent = t.bucketEmpty;
+          list.appendChild(emp);
+        } else {
+          for (const tp of bk.types) {
+            const b = makeTypeBadge(tp, true);
+            b.style.cursor = 'pointer';
+            b.onclick = () => {
+              sfx.blip();
+              atkType = tp;
+              renderChartChapter();
+            };
+            list.appendChild(b);
+          }
+        }
+        box.append(h, list);
+        defGrid.appendChild(box);
+      }
+      profWin.appendChild(defGrid);
+
+      const offProf = getOffensiveProfile(atkType);
+      const offHead = document.createElement('div');
+      offHead.className = 'bb-win-head pt-1';
+      offHead.textContent = `${t.offBreakdownTitle}: ${atkType.toUpperCase()}`;
+      const offGrid = document.createElement('div');
+      offGrid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+      for (const grp of [
+        { label: `2× SUPER (${offProf.superEffective.length})`, items: offProf.superEffective, accent: '#16a34a' },
+        { label: `0.5× RESIST (${offProf.notEffective.length})`, items: offProf.notEffective, accent: '#d97706' },
+        { label: `0× IMMUNE (${offProf.immune.length})`, items: offProf.immune, accent: '#334155' },
+      ]) {
+        const box = document.createElement('div');
+        box.className = 'p-2 rounded border-2 border-ink bg-cream space-y-1';
+        box.style.borderLeftWidth = '4px';
+        box.style.borderLeftColor = grp.accent;
+        const h = document.createElement('div');
+        h.className = 'font-pixel text-[8px] font-bold text-ink';
+        h.textContent = grp.label;
+        const wrap = document.createElement('div');
+        wrap.className = 'flex items-center gap-1 flex-wrap';
+        if (grp.items.length === 0) {
+          const emp = document.createElement('span');
+          emp.className = 'font-mono text-[10px] text-slate-500';
+          emp.textContent = t.bucketEmpty;
+          wrap.appendChild(emp);
+        } else {
+          for (const tp of grp.items) {
+            const b = makeTypeBadge(tp, true);
+            b.style.cursor = 'pointer';
+            b.onclick = () => {
+              sfx.blip();
+              defType1 = tp;
+              defType2 = '';
+              renderChartChapter();
+            };
+            wrap.appendChild(b);
+          }
+        }
+        box.append(h, wrap);
+        offGrid.appendChild(box);
+      }
+      profWin.append(offHead, offGrid);
+      pane.appendChild(profWin);
+
+      // 5) Full 18×18 Type Matrix
+      const matWin = document.createElement('div');
+      matWin.className = 'pkm-win space-y-1.5';
+      const mHead = document.createElement('div');
+      mHead.className = 'bb-win-head';
+      mHead.textContent = t.matrixTitle;
+      matWin.appendChild(mHead);
+
+      const mWrap = document.createElement('div');
+      mWrap.className = 'bb-matrix-wrap';
+      const table = document.createElement('table');
+      table.className = 'bb-matrix';
+
+      const thead = document.createElement('thead');
+      const hr = document.createElement('tr');
+      const corner = document.createElement('th');
+      corner.className = 'bb-row-head font-pixel text-[8px]';
+      corner.textContent = t.matrixRowCol;
+      hr.appendChild(corner);
+
+      for (const colDef of ALL_POKE_TYPES) {
+        const th = document.createElement('th');
+        const meta = POKE_TYPE_META[colDef];
+        th.title = colDef;
+        th.style.background = meta.color;
+        th.style.color = meta.darkText ? '#1e2028' : '#ffffff';
+        if (colDef === defType1 || colDef === effDef2) {
+          th.style.outline = '2px solid #f5c52b';
+        }
+        th.textContent = colDef.slice(0, 3).toUpperCase();
+        hr.appendChild(th);
+      }
+      thead.appendChild(hr);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      for (const rowAtk of ALL_POKE_TYPES) {
+        const tr = document.createElement('tr');
+        const rHead = document.createElement('th');
+        rHead.className = 'bb-row-head';
+        rHead.appendChild(makeTypeBadge(rowAtk, true));
+        tr.appendChild(rHead);
+
+        for (const colDef of ALL_POKE_TYPES) {
+          const val = getSingleTypeMultiplier(rowAtk, colDef);
+          const td = document.createElement('td');
+          td.className = 'bb-cell';
+          if (rowAtk === atkType) td.classList.add('is-row-hi');
+          if (colDef === defType1 || colDef === effDef2) td.classList.add('is-col-hi');
+          if (rowAtk === atkType && colDef === defType1) td.classList.add('is-selected');
+          td.title = `${rowAtk} → ${colDef}: ${val}×`;
+          if (val === 2) {
+            td.textContent = '2×';
+            td.style.background = '#dcfce7';
+            td.style.color = '#14532d';
+          } else if (val === 0.5) {
+            td.textContent = '½';
+            td.style.background = '#fef3c7';
+            td.style.color = '#78350f';
+          } else if (val === 0) {
+            td.textContent = '0';
+            td.style.background = '#222633';
+            td.style.color = '#f8fafc';
+          } else {
+            td.textContent = '·';
+            td.style.color = '#94a3b8';
+          }
+          td.onclick = () => {
+            sfx.blip();
+            atkType = rowAtk;
+            defType1 = colDef;
+            if (defType2 === colDef) defType2 = '';
+            renderChartChapter();
+          };
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      mWrap.appendChild(table);
+      matWin.appendChild(mWrap);
+      pane.appendChild(matWin);
+    };
+
+    // ─── CHAPTER 2: 0× IMMUNITIES, 4× WEAKNESSES & 18-TYPE GLOSSARY ───
+    const renderImmunitiesChapter = () => {
+      const t = getText();
+      const pane = paneEls.immunities;
+      pane.replaceChildren();
+      setAdvisor(t.immunitiesIntro);
+
+      const lcdNote = document.createElement('div');
+      lcdNote.className = 'bb-lcd font-sans text-xs text-slate-200';
+      lcdNote.textContent = t.immunitiesIntro;
+      pane.appendChild(lcdNote);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5';
+      for (const entry of TYPE_IMMUNITIES_GUIDE) {
+        const card = document.createElement('div');
+        card.className = 'pkm-win space-y-1.5';
+
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between gap-2 flex-wrap';
+        const pair = document.createElement('div');
+        pair.className = 'flex items-center gap-1.5';
+        pair.appendChild(makeTypeBadge(entry.atkType));
+        const vs = document.createElement('span');
+        vs.className = 'px-1.5 py-0.5 rounded bg-ink text-white font-mono text-[10px] font-black';
+        vs.textContent = '0×';
+        pair.append(vs, makeTypeBadge(entry.defType));
+
+        const simBtn = document.createElement('button');
+        simBtn.type = 'button';
+        simBtn.className = 'pkm-btn pkm-btn--gold pkm-btn--sm';
+        simBtn.textContent = t.simulateBtn;
+        simBtn.onclick = () => {
+          sfx.select();
+          jumpToSimulator(entry.atkType, entry.defType, '');
+        };
+        head.append(pair, simBtn);
+
+        const why = document.createElement('p');
+        why.className = 'font-sans text-xs font-semibold text-ink';
+        why.textContent = lang === 'id' ? entry.reasonId : entry.reasonEn;
+
+        const tip = document.createElement('p');
+        tip.className = 'font-sans text-[11px] text-slate-600';
+        tip.textContent = `TIP: ${lang === 'id' ? entry.battleTipId : entry.battleTipEn}`;
+
+        card.append(head, why, tip);
+        grid.appendChild(card);
+      }
+      pane.appendChild(grid);
+
+      const quadNote = document.createElement('div');
+      quadNote.className = 'bb-lcd font-sans text-xs text-amber-200';
+      quadNote.textContent = t.quadIntro;
+      pane.appendChild(quadNote);
+
+      const quadGrid = document.createElement('div');
+      quadGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+      for (const pr of DUAL_TYPE_PRESETS) {
+        const prof = getDefensiveProfile(pr.type, pr.secondaryType || null);
+        const card = document.createElement('div');
+        card.className = 'pkm-win flex items-start gap-2.5';
+
+        const sprite = makeSpriteFrame(pr.speciesId, 40);
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1 space-y-1.5';
+
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-2 flex-wrap';
+        const nm = document.createElement('span');
+        nm.className = 'font-pixel text-[11px] font-bold text-ink';
+        nm.textContent = pr.name;
+        const simBtn = document.createElement('button');
+        simBtn.type = 'button';
+        simBtn.className = 'pkm-btn pkm-btn--sm';
+        simBtn.textContent = t.simulateBtn;
+        simBtn.onclick = () => {
+          sfx.select();
+          const bestAtk = prof.weak4x[0] || prof.weak2x[0] || 'Water';
+          jumpToSimulator(bestAtk, pr.type, pr.secondaryType || '');
+        };
+        top.append(nm, simBtn);
+
+        const typesLine = document.createElement('div');
+        typesLine.className = 'flex items-center gap-1 flex-wrap';
+        typesLine.appendChild(makeTypeBadge(pr.type, true));
+        if (pr.secondaryType) typesLine.appendChild(makeTypeBadge(pr.secondaryType, true));
+        for (const q4 of prof.weak4x) {
+          const tag = document.createElement('span');
+          tag.className = 'px-1.5 py-0.5 rounded bg-red-700 text-white font-mono text-[9px] font-bold';
+          tag.textContent = `4× ${q4.toUpperCase()}`;
+          typesLine.appendChild(tag);
+        }
+        for (const im of prof.immune0x) {
+          const tag = document.createElement('span');
+          tag.className = 'px-1.5 py-0.5 rounded bg-ink text-slate-200 font-mono text-[9px] font-bold';
+          tag.textContent = `0× ${im.toUpperCase()}`;
+          typesLine.appendChild(tag);
+        }
+
+        const note = document.createElement('p');
+        note.className = 'font-sans text-[11px] text-slate-700';
+        note.textContent = pr.note[lang];
+
+        body.append(top, typesLine, note);
+        card.append(sprite, body);
+        quadGrid.appendChild(card);
+      }
+      pane.appendChild(quadGrid);
+
+      const glWin = document.createElement('div');
+      glWin.className = 'pkm-win space-y-2';
+      const glHead = document.createElement('div');
+      glHead.className = 'bb-win-head';
+      glHead.textContent = t.typeGlossaryTitle;
+      glWin.appendChild(glHead);
+
+      const glGrid = document.createElement('div');
+      glGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2';
+      for (const tp of ALL_POKE_TYPES) {
+        const meta = POKE_TYPE_META[tp];
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'pkm-move-card';
+        card.onclick = () => {
+          sfx.select();
+          jumpToSimulator(tp, defType1, defType2);
+        };
+        card.appendChild(makeTypeBadge(tp, true));
+        const p = document.createElement('p');
+        p.className = 'font-sans text-[10px] text-slate-700 leading-snug';
+        p.textContent = lang === 'id' ? meta.blurbId : meta.blurbEn;
+        card.appendChild(p);
+        glGrid.appendChild(card);
+      }
+      glWin.appendChild(glGrid);
+      pane.appendChild(glWin);
+    };
+
+    // ─── CHAPTER 3: BATTLE MECHANICS & PIPELINE ───
+    const renderMechanicsChapter = () => {
+      const t = getText();
+      const pane = paneEls.mechanics;
+      pane.replaceChildren();
+      setAdvisor(t.mechanicsIntro);
+
+      const pipeLcd = document.createElement('div');
+      pipeLcd.className = 'bb-lcd space-y-2';
+      const pipeHead = document.createElement('div');
+      pipeHead.className = 'font-pixel text-[9px] text-amber-300 uppercase';
+      pipeHead.textContent = t.pipelineTitle;
+      const pipeSteps = document.createElement('div');
+      pipeSteps.className = 'flex items-center gap-1.5 flex-wrap font-mono text-[10px]';
+      [
+        'Base(PWR·0.54 + Lv·1.45)',
+        '× Type (0×..4×)',
+        '× STAB (1.25×)',
+        '× EV_ATK',
+        '× Terrain',
+        '× Relic',
+        '× Crit (1.5×)',
+        '× Guard (0.45×)',
+      ].forEach((st, idx, arr) => {
+        const sp = document.createElement('span');
+        sp.className = 'px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-100';
+        sp.textContent = st;
+        pipeSteps.appendChild(sp);
+        if (idx < arr.length - 1) {
+          const ar = document.createElement('span');
+          ar.className = 'text-amber-300 font-bold';
+          ar.textContent = '▸';
+          pipeSteps.appendChild(ar);
+        }
+      });
+      pipeLcd.append(pipeHead, pipeSteps);
+      pane.appendChild(pipeLcd);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5';
+      for (const mc of BATTLE_MECHANICS_GUIDE) {
+        const card = document.createElement('article');
+        card.className = 'pkm-win space-y-2';
+        card.style.borderTopWidth = '4px';
+        card.style.borderTopColor = mc.accent;
+
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between gap-2';
+        const title = document.createElement('h3');
+        title.className = 'font-pixel text-[10px] font-bold text-ink';
+        title.textContent = mc.title[lang];
+        const badge = document.createElement('span');
+        badge.className = 'pkm-stat-chip';
+        badge.style.fontSize = '0.55rem';
+        badge.textContent = mc.badge[lang];
+        head.append(title, badge);
+
+        const formula = document.createElement('div');
+        formula.className = 'bb-formula-bar';
+        formula.textContent = mc.formula;
+
+        const sum = document.createElement('p');
+        sum.className = 'font-sans text-xs text-ink';
+        sum.textContent = mc.summary[lang];
+
+        const ul = document.createElement('ul');
+        ul.className = 'space-y-1 pl-4 list-disc font-sans text-[11px] text-slate-700';
+        for (const tip of mc.tips) {
+          const li = document.createElement('li');
+          li.textContent = tip[lang];
+          ul.appendChild(li);
+        }
+
+        card.append(head, formula, sum, ul);
+        grid.appendChild(card);
+      }
+      pane.appendChild(grid);
+    };
+
+    // ─── CHAPTER 4: PARTY SCANNER, BOX RESCUES & COVERAGE ───
+    const renderPartyChapter = () => {
+      const t = getText();
+      const pane = paneEls.party;
+      pane.replaceChildren();
+      setAdvisor(t.partyIntro);
+
+      const gs = gameStore.getState();
+      const party = gs.party || [];
+      const pcBox = gs.pcBox || [];
+      if (party.length === 0) {
+        const emp = document.createElement('div');
+        emp.className = 'pkm-win text-center py-6 font-sans text-xs text-slate-700';
+        emp.textContent = t.partyEmpty;
+        pane.appendChild(emp);
+        return;
+      }
+
+      const report = analyzePartyMatchups(party, MOVES_DB);
+
+      // Summary Strip
+      const topStats = document.createElement('div');
+      topStats.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+      const mkMeter = (label: string, val: string, gold = false) => {
+        const box = document.createElement('div');
+        box.className = `pkm-win text-center`;
+        const chip = document.createElement('span');
+        chip.className = `pkm-stat-chip${gold ? ' pkm-chip--gold' : ''}`;
+        chip.textContent = `${label}: ${val}`;
+        box.appendChild(chip);
+        return box;
+      };
+      topStats.append(
+        mkMeter(lang === 'id' ? 'BALANCE' : 'BALANCE', `${report.balanceScore}/100`, true),
+        mkMeter(lang === 'id' ? 'COVERAGE' : 'COVERAGE', `${report.coveredTypes.length}/18`),
+        mkMeter(lang === 'id' ? 'KEBAL 0×' : '0× IMMUNITIES', String(report.immunitiesCovered.length))
+      );
+      pane.appendChild(topStats);
+
+      // Authentic Platinum Party Capsules
+      const pGrid = document.createElement('div');
+      pGrid.className = 'pkm-party-grid';
+      party.forEach((mon, idx) => {
+        const typing = resolveSpeciesTyping(mon.speciesId, mon.type, mon.secondaryType, mon.name);
+        const prof = getDefensiveProfile(typing.type, typing.secondaryType || null);
+
+        const cap = document.createElement('div');
+        cap.className = `pkm-party-card${idx === 0 ? ' is-lead' : ''}${mon.hp <= 0 ? ' is-fainted' : ''}`;
+        cap.style.cursor = 'default';
+
+        const spFrame = makeSpriteFrame(mon.speciesId, 40);
+        const meta = document.createElement('div');
+        meta.className = 'pkm-party-meta';
+
+        const top = document.createElement('div');
+        top.className = 'pkm-party-top';
+        const nm = document.createElement('span');
+        nm.className = 'pkm-party-name';
+        nm.textContent = mon.nickname || mon.name;
+        const lv = document.createElement('span');
+        lv.className = 'pkm-party-lv';
+        lv.textContent = `Lv.${mon.level}`;
+        top.append(nm, lv);
+
+        // Classic Dark HP Capsule
+        const hpCap = document.createElement('div');
+        hpCap.className = 'pkm-hp-capsule';
+        const hpTag = document.createElement('span');
+        hpTag.className = 'pkm-hp-tag';
+        hpTag.textContent = 'HP';
+        const track = document.createElement('div');
+        track.className = 'pkm-hp-track';
+        const pct = Math.max(0, Math.min(100, Math.round((mon.hp / Math.max(1, mon.maxHp)) * 100)));
+        const fill = document.createElement('div');
+        fill.className = `pkm-hp-fill${pct <= 20 ? ' is-low' : pct <= 50 ? ' is-mid' : ''}`;
+        fill.style.width = `${pct}%`;
+        track.appendChild(fill);
+        hpCap.append(hpTag, track);
+
+        const typeRow = document.createElement('div');
+        typeRow.className = 'flex items-center gap-1 flex-wrap';
+        typeRow.appendChild(makeTypeBadge(typing.type, true));
+        if (typing.secondaryType) typeRow.appendChild(makeTypeBadge(typing.secondaryType, true));
+
+        const weakTags = document.createElement('div');
+        weakTags.className = 'flex items-center gap-1 flex-wrap font-mono text-[9px]';
+        const wkLbl = document.createElement('span');
+        wkLbl.className = 'text-amber-200 font-bold';
+        wkLbl.textContent = 'WEAK:';
+        weakTags.appendChild(wkLbl);
+        for (const w4 of prof.weak4x) {
+          const b = document.createElement('span');
+          b.className = 'px-1 rounded bg-red-900 border border-red-300 text-white font-bold';
+          b.textContent = `4× ${w4.slice(0, 3).toUpperCase()}`;
+          weakTags.appendChild(b);
+        }
+        for (const w2 of prof.weak2x.slice(0, 4)) {
+          const b = document.createElement('span');
+          b.className = 'px-1 rounded bg-slate-900/70 text-amber-200';
+          b.textContent = `2× ${w2.slice(0, 3).toUpperCase()}`;
+          weakTags.appendChild(b);
+        }
+
+        const foot = document.createElement('div');
+        foot.className = 'flex items-center justify-between gap-2 pt-0.5';
+        const hpNum = document.createElement('span');
+        hpNum.className = 'font-mono text-[10px] text-slate-100';
+        hpNum.textContent = `${mon.hp}/${mon.maxHp}`;
+        const inspBtn = document.createElement('button');
+        inspBtn.type = 'button';
+        inspBtn.className = 'pkm-btn pkm-btn--gold pkm-btn--sm';
+        inspBtn.style.padding = '2px 7px';
+        inspBtn.style.fontSize = '0.62rem';
+        inspBtn.textContent = t.partyInspectBtn;
+        inspBtn.onclick = () => {
+          sfx.select();
+          const topThreat = prof.weak4x[0] || prof.weak2x[0] || 'Fire';
+          jumpToSimulator(topThreat, typing.type, typing.secondaryType || '');
+        };
+        foot.append(hpNum, inspBtn);
+
+        meta.append(top, hpCap, typeRow, weakTags, foot);
+        cap.append(spFrame, meta);
+        pGrid.appendChild(cap);
+      });
+      pane.appendChild(pGrid);
+
+      // Shared Weaknesses, Box Rescues & Coverage inside `.pkm-win`
+      const diagWin = document.createElement('div');
+      diagWin.className = 'pkm-win space-y-2.5';
+
+      const shHead = document.createElement('div');
+      shHead.className = 'bb-win-head';
+      shHead.textContent = t.partySharedWeakTitle;
+      diagWin.appendChild(shHead);
+
+      const risky = report.weaknesses.filter((w) => w.weakCount >= 2 || w.quadWeakCount >= 1);
+      if (risky.length === 0) {
+        const okP = document.createElement('p');
+        okP.className = 'font-sans text-xs font-bold text-green-700';
+        okP.textContent = t.partyNoSharedWeak;
+        diagWin.appendChild(okP);
+      } else {
+        const rWrap = document.createElement('div');
+        rWrap.className = 'flex items-center gap-2 flex-wrap';
+        for (const w of risky) {
+          const chip = document.createElement('span');
+          chip.className = 'pkm-stat-chip';
+          chip.appendChild(makeTypeBadge(w.atkType, true));
+          const desc = document.createElement('span');
+          desc.textContent =
+            lang === 'id'
+              ? `${w.weakCount} lemah${w.quadWeakCount > 0 ? ` (${w.quadWeakCount}×4!)` : ''}`
+              : `${w.weakCount} weak${w.quadWeakCount > 0 ? ` (${w.quadWeakCount}×4!)` : ''}`;
+          chip.appendChild(desc);
+          rWrap.appendChild(chip);
+        }
+        diagWin.appendChild(rWrap);
+
+        // PC Box Rescues
+        const topRiskType = risky[0].atkType;
+        const rHead = document.createElement('div');
+        rHead.className = 'bb-win-head pt-1';
+        rHead.textContent = `${t.boxRescueTitle} (VS ${topRiskType.toUpperCase()})`;
+        diagWin.appendChild(rHead);
+
+        const boxRescues = pcBox.filter((bp) => {
+          const bt = resolveSpeciesTyping(bp.speciesId, bp.type, bp.secondaryType, bp.name);
+          return getDualTypeMultiplier(topRiskType, bt.type, bt.secondaryType || null) <= 0.5;
+        });
+
+        if (boxRescues.length === 0) {
+          const noneP = document.createElement('p');
+          noneP.className = 'font-sans text-xs text-slate-600';
+          noneP.textContent = t.boxRescueNone;
+          diagWin.appendChild(noneP);
+        } else {
+          const bStrip = document.createElement('div');
+          bStrip.className = 'pkm-pk-strip';
+          for (const bm of boxRescues.slice(0, 4)) {
+            const bt = resolveSpeciesTyping(bm.speciesId, bm.type, bm.secondaryType, bm.name);
+            const mTaken = getDualTypeMultiplier(topRiskType, bt.type, bt.secondaryType || null);
+            const chip = document.createElement('span');
+            chip.className = 'pkm-pk-chip';
+            chip.appendChild(makeMiniSpriteCanvas(bm.speciesId));
+            const lbl = document.createElement('span');
+            lbl.textContent = `${bm.name} Lv.${bm.level} (${mTaken}×)`;
+            chip.appendChild(lbl);
+            bStrip.appendChild(chip);
+          }
+          diagWin.appendChild(bStrip);
+        }
+      }
+
+      const covHead = document.createElement('div');
+      covHead.className = 'bb-win-head pt-1';
+      covHead.textContent = `${t.partyCoverageTitle} (${report.coveredTypes.length}/18)`;
+      const covGrid = document.createElement('div');
+      covGrid.className = 'flex items-center gap-1 flex-wrap';
+      for (const tp of ALL_POKE_TYPES) {
+        const b = makeTypeBadge(tp, true);
+        if (!report.coveredTypes.includes(tp)) {
+          b.style.opacity = '0.25';
+          b.style.filter = 'grayscale(0.8)';
+        }
+        covGrid.appendChild(b);
+      }
+      diagWin.append(covHead, covGrid);
+
+      if (report.recommendedCoverageTypes.length > 0) {
+        const recHead = document.createElement('div');
+        recHead.className = 'bb-win-head pt-1';
+        recHead.textContent = t.tutorRecTitle;
+        const recRow = document.createElement('div');
+        recRow.className = 'flex items-center gap-1.5 flex-wrap';
+        for (const r of report.recommendedCoverageTypes) {
+          const sampleMove = Object.values(MOVES_DB).find((mv) => mv.type === r && mv.power > 0);
+          const chip = document.createElement('span');
+          chip.className = 'pkm-stat-chip';
+          chip.appendChild(makeTypeBadge(r, true));
+          if (sampleMove) {
+            const txt = document.createElement('span');
+            txt.textContent = `${sampleMove.name} (${sampleMove.power})`;
+            chip.appendChild(txt);
+          }
+          recRow.appendChild(chip);
+        }
+        diagWin.append(recHead, recRow);
+      }
+
+      pane.appendChild(diagWin);
+    };
+
+    // ─── CHAPTER 5: MOVE INDEX USING `.pkm-move-card` ───
+    const renderMovesChapter = () => {
+      const t = getText();
+      const pane = paneEls.moves;
+      pane.replaceChildren();
+      setAdvisor(t.movesIntro);
+
+      const ctrlWin = document.createElement('div');
+      ctrlWin.className = 'pkm-win space-y-2';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+
+      const searchInput = document.createElement('input');
+      searchInput.type = 'search';
+      searchInput.value = moveSearchQuery;
+      searchInput.placeholder = t.movesSearchPlaceholder;
+      searchInput.className = 'bb-input sm:col-span-2';
+      searchInput.oninput = () => {
+        moveSearchQuery = searchInput.value;
+        renderMovesList(listWrap, countBadge);
+      };
+      moveSearchInputRef = searchInput;
+
+      const sortSel = document.createElement('select');
+      sortSel.className = 'bb-select';
+      [
+        { v: 'default', l: t.sortDefault },
+        { v: 'power', l: t.sortPower },
+        { v: 'accuracy', l: t.sortAcc },
+        { v: 'name', l: t.sortName },
+      ].forEach((o) => {
+        const opt = document.createElement('option');
+        opt.value = o.v;
+        opt.textContent = o.l;
+        sortSel.appendChild(opt);
+      });
+      sortSel.value = moveSortBy;
+      sortSel.onchange = () => {
+        sfx.blip();
+        moveSortBy = sortSel.value as typeof moveSortBy;
+        renderMovesList(listWrap, countBadge);
+      };
+
+      topRow.append(searchInput, sortSel);
+
+      const catRow = document.createElement('div');
+      catRow.className = 'flex items-center justify-between gap-2 flex-wrap';
+      const catBtns = document.createElement('div');
+      catBtns.className = 'flex items-center gap-1 flex-wrap';
+      const cats: Array<{ id: 'ALL' | 'physical' | 'special' | 'status'; lbl: string }> = [
+        { id: 'ALL', lbl: t.catAll },
+        { id: 'physical', lbl: 'PHYSICAL' },
+        { id: 'special', lbl: 'SPECIAL' },
+        { id: 'status', lbl: 'STATUS' },
+      ];
+      cats.forEach((cat) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `pkm-btn pkm-btn--sm${moveCategoryFilter === cat.id ? ' pkm-btn--blue' : ''}`;
+        b.textContent = cat.lbl;
+        b.onclick = () => {
+          sfx.blip();
+          moveCategoryFilter = cat.id;
+          renderMovesList(listWrap, countBadge);
+          catBtns.querySelectorAll('button').forEach((btn, idx) => {
+            btn.className = `pkm-btn pkm-btn--sm${cats[idx].id === moveCategoryFilter ? ' pkm-btn--blue' : ''}`;
+          });
+        };
+        catBtns.appendChild(b);
+      });
+
+      const countBadge = document.createElement('span');
+      countBadge.className = 'pkm-stat-chip';
+      catRow.append(catBtns, countBadge);
+
+      const typePills = document.createElement('div');
+      typePills.className = 'flex items-center gap-1 flex-wrap';
+      const mkFilterBtn = (val: PokeType | 'ALL', label: string) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `pkm-btn pkm-btn--sm${moveFilterType === val ? ' pkm-btn--gold' : ''}`;
+        b.style.padding = '2px 6px';
+        b.style.fontSize = '0.6rem';
+        b.textContent = label;
+        b.onclick = () => {
+          sfx.blip();
+          moveFilterType = val;
+          renderMovesChapter();
+        };
+        return b;
+      };
+      typePills.appendChild(mkFilterBtn('ALL', t.allTypes));
+      for (const tp of ALL_POKE_TYPES) {
+        typePills.appendChild(mkFilterBtn(tp, tp.slice(0, 4).toUpperCase()));
+      }
+
+      ctrlWin.append(topRow, catRow, typePills);
+      pane.appendChild(ctrlWin);
+
+      const listWrap = document.createElement('div');
+      listWrap.className = 'pkm-move-grid';
+      renderMovesList(listWrap, countBadge);
+      pane.appendChild(listWrap);
+    };
+
+    const renderMovesList = (container: HTMLElement, countBadge?: HTMLElement) => {
+      const t = getText();
+      container.replaceChildren();
+      const q = moveSearchQuery.trim().toLowerCase();
+      const allMoves = Object.values(MOVES_DB);
+      const party = gameStore.getState().party || [];
+
+      const filtered = allMoves.filter((mv) => {
+        if (moveFilterType !== 'ALL' && mv.type !== moveFilterType) return false;
+        if (moveCategoryFilter !== 'ALL' && mv.category !== moveCategoryFilter) return false;
+        if (!q) return true;
+        return (
+          mv.name.toLowerCase().includes(q) ||
+          mv.type.toLowerCase().includes(q) ||
+          mv.category.toLowerCase().includes(q) ||
+          mv.desc.toLowerCase().includes(q)
+        );
+      });
+
+      if (moveSortBy === 'power') {
+        filtered.sort((a, b) => b.power - a.power || b.accuracy - a.accuracy);
+      } else if (moveSortBy === 'accuracy') {
+        filtered.sort((a, b) => b.accuracy - a.accuracy || b.power - a.power);
+      } else if (moveSortBy === 'name') {
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      if (countBadge) {
+        countBadge.textContent = `${t.showingMovesCount}: ${filtered.length}/${allMoves.length}`;
+      }
+
+      for (const mv of filtered) {
+        const prof = getOffensiveProfile(mv.type);
+        const owners = party.filter((p) => (p.moves || []).includes(mv.id));
+
+        const card = document.createElement('div');
+        card.className = 'pkm-move-card';
+        card.style.cursor = 'default';
+
+        const head = document.createElement('div');
+        head.className = 'pkm-move-card__head';
+        const nm = document.createElement('span');
+        nm.className = 'pkm-move-card__name';
+        nm.textContent = mv.name;
+        const pills = document.createElement('div');
+        pills.className = 'flex items-center gap-1';
+        const catTag = document.createElement('span');
+        catTag.className = `bb-cat-tag bb-cat-tag--${mv.category}`;
+        catTag.textContent =
+          mv.category === 'physical' ? 'PHY' : mv.category === 'special' ? 'SPC' : 'STA';
+        pills.append(catTag, makeTypeBadge(mv.type, true));
+        head.append(nm, pills);
+
+        const stats = document.createElement('div');
+        stats.className = 'pkm-move-card__stats';
+        const pwrTxt = document.createElement('span');
+        pwrTxt.textContent = mv.power > 0 ? `PWR ${mv.power}` : `FX ${mv.effect?.toUpperCase() || 'BUFF'}`;
+        const accTxt = document.createElement('span');
+        accTxt.textContent = `ACC ${mv.accuracy}%`;
+        stats.append(pwrTxt, accTxt);
+
+        const desc = document.createElement('p');
+        desc.className = 'font-sans text-[11px] text-slate-700 leading-snug';
+        desc.textContent = mv.desc;
+
+        card.append(head, stats, desc);
+
+        if (owners.length > 0) {
+          const ownP = document.createElement('div');
+          ownP.className = 'font-mono text-[10px] font-bold text-green-700';
+          ownP.textContent = `✓ ${t.knownByLabel} ${owners.map((o) => o.nickname || o.name).join(', ')}`;
+          card.appendChild(ownP);
+        }
+
+        if (mv.power > 0 && prof.superEffective.length > 0) {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-1 flex-wrap';
+          const lbl = document.createElement('span');
+          lbl.className = 'font-mono text-[9px] font-bold text-green-800';
+          lbl.textContent = t.hits2xLabel;
+          row.appendChild(lbl);
+          for (const tgt of prof.superEffective) {
+            const b = makeTypeBadge(tgt, true);
+            b.style.cursor = 'pointer';
+            b.onclick = () => {
+              sfx.select();
+              jumpToSimulator(mv.type, tgt, '');
+            };
+            row.appendChild(b);
+          }
+          card.appendChild(row);
+        }
+
+        if (mv.power > 0 && prof.immune.length > 0) {
+          const imRow = document.createElement('div');
+          imRow.className = 'flex items-center gap-1 flex-wrap';
+          const lbl = document.createElement('span');
+          lbl.className = 'font-mono text-[9px] font-bold text-slate-700';
+          lbl.textContent = t.immuneToLabel;
+          imRow.appendChild(lbl);
+          for (const blk of prof.immune) imRow.appendChild(makeTypeBadge(blk, true));
+          card.appendChild(imRow);
+        }
+
+        container.appendChild(card);
+      }
+    };
+
+    // ─── CHAPTER 6: COLOSSEUM BOSSES, LEAGUE, TERRAINS & RELICS ───
+    const renderBossesChapter = () => {
+      const t = getText();
+      const pane = paneEls.bosses;
+      pane.replaceChildren();
+      setAdvisor(t.bossesIntro);
+
+      const gs = gameStore.getState();
+      const arceusUnlocked = isApexArceusUnlocked(
+        gs.badges.includes('tactical'),
+        gs.defeatedRaidBosses
+      );
+
+      const renderSection = (heading: string, foes: ArenaFoe[], isRaid: boolean) => {
+        const win = document.createElement('div');
+        win.className = 'pkm-win space-y-2';
+        const h = document.createElement('div');
+        h.className = 'bb-win-head';
+        h.textContent = heading;
+        win.appendChild(h);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-2';
+
+        for (const foe of foes) {
+          const typing = resolveSpeciesTyping(foe.speciesId, foe.type, foe.secondaryType, foe.name);
+          const prof = getDefensiveProfile(typing.type, typing.secondaryType || null);
+          const isSlain = isRaid && gs.defeatedRaidBosses.includes(foe.id);
+
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded border-2 border-ink bg-cream flex items-start gap-2.5';
+          card.style.borderLeftWidth = '5px';
+          card.style.borderLeftColor = foe.color;
+
+          const sprite = makeSpriteFrame(foe.speciesId, 40, true);
+          const body = document.createElement('div');
+          body.className = 'min-w-0 flex-1 space-y-1.5';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-1.5 flex-wrap';
+          const nm = document.createElement('span');
+          nm.className = 'font-pixel text-[10px] font-bold text-ink';
+          nm.textContent = `${foe.name} · Lv.${foe.level} · ${foe.maxHp} HP`;
+
+          const statusWrap = document.createElement('div');
+          statusWrap.className = 'flex items-center gap-1';
+          if (isSlain) {
+            const chip = document.createElement('span');
+            chip.className = 'pkm-stat-chip pkm-chip--gold';
+            chip.style.fontSize = '0.55rem';
+            chip.textContent = t.bossSlainBadge;
+            statusWrap.appendChild(chip);
+          } else if (foe.requiresUnlock) {
+            const chip = document.createElement('span');
+            chip.className = `pkm-stat-chip${arceusUnlocked ? ' pkm-chip--gold' : ''}`;
+            chip.style.fontSize = '0.55rem';
+            chip.textContent = arceusUnlocked ? t.bossUnlockedBadge : t.bossLockedBadge;
+            statusWrap.appendChild(chip);
+          }
+          top.append(nm, statusWrap);
+
+          const typingRow = document.createElement('div');
+          typingRow.className = 'flex items-center gap-1 flex-wrap';
+          typingRow.appendChild(makeTypeBadge(typing.type, true));
+          if (typing.secondaryType) typingRow.appendChild(makeTypeBadge(typing.secondaryType, true));
+
+          const mvRow = document.createElement('div');
+          mvRow.className = 'flex items-center gap-1 flex-wrap font-mono text-[9px] text-ink';
+          for (const mv of foe.moves) {
+            const pill = document.createElement('span');
+            pill.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-ink/40 bg-white';
+            pill.appendChild(makeTypeBadge(mv.type, true));
+            const lbl = document.createElement('span');
+            lbl.textContent = `${mv.name} (${mv.power})`;
+            pill.appendChild(lbl);
+            mvRow.appendChild(pill);
+          }
+
+          if (isRaid || foe.id === 'league-mewtwo') {
+            const metaLine = document.createElement('div');
+            metaLine.className = 'font-mono text-[9px] text-slate-700';
+            const rew = isRaid
+              ? `+${foe.bpReward || 30} BP · +₽${foe.moneyReward || 1200}${foe.bonusHeartScale ? ' · +1 Heart Scale' : ''}`
+              : 'League Clear: +₽1,500 & +25 BP';
+            metaLine.textContent = `${t.enrageNote} · ${rew}`;
+            body.appendChild(metaLine);
+          }
+
+          const foot = document.createElement('div');
+          foot.className = 'flex items-center justify-between gap-1.5 flex-wrap pt-0.5';
+          const weakTags = document.createElement('div');
+          weakTags.className = 'flex items-center gap-1 flex-wrap';
+          for (const w4 of prof.weak4x) {
+            const tag = document.createElement('span');
+            tag.className = 'px-1.5 py-0.5 rounded bg-red-700 text-white font-mono text-[9px] font-bold';
+            tag.textContent = `4× ${w4.slice(0, 3).toUpperCase()}`;
+            weakTags.appendChild(tag);
+          }
+          for (const w2 of prof.weak2x.slice(0, 3)) {
+            const tag = document.createElement('span');
+            tag.className = 'px-1.5 py-0.5 rounded bg-amber-200 text-ink border border-ink/40 font-mono text-[9px] font-bold';
+            tag.textContent = `2× ${w2.slice(0, 3).toUpperCase()}`;
+            weakTags.appendChild(tag);
+          }
+          if (prof.immune0x.length > 0) {
+            const tag = document.createElement('span');
+            tag.className = 'px-1.5 py-0.5 rounded bg-ink text-slate-200 font-mono text-[9px] font-bold';
+            tag.textContent = `0× ${prof.immune0x.map((x) => x.slice(0, 3).toUpperCase()).join('/')}`;
+            weakTags.appendChild(tag);
+          }
+
+          const simBtn = document.createElement('button');
+          simBtn.type = 'button';
+          simBtn.className = 'pkm-btn pkm-btn--gold pkm-btn--sm';
+          simBtn.textContent = t.counterSimBtn;
+          simBtn.onclick = () => {
+            sfx.select();
+            const bestAtk = prof.weak4x[0] || prof.weak2x[0] || 'Water';
+            estLevel = Math.max(10, gameStore.getState().party[0]?.level || 25);
+            jumpToSimulator(bestAtk, typing.type, typing.secondaryType || '');
+          };
+          foot.append(weakTags, simBtn);
+
+          body.prepend(top, typingRow, mvRow);
+          body.appendChild(foot);
+          card.append(sprite, body);
+          grid.appendChild(card);
+        }
+        win.appendChild(grid);
+        pane.appendChild(win);
+      };
+
+      renderSection(t.leagueRosterTitle, ARENA_LEAGUE_ROSTER, false);
+      renderSection(t.raidBossPoolTitle, ARENA_BOSS_POOL, true);
+
+      // Arena Terrains & Relics inside `.pkm-win`
+      const gearWin = document.createElement('div');
+      gearWin.className = 'pkm-win space-y-2.5';
+
+      const tHead = document.createElement('div');
+      tHead.className = 'bb-win-head';
+      tHead.textContent = t.terrainsTitle;
+      const tGrid = document.createElement('div');
+      tGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+      for (const ter of Object.values(ARENA_TERRAINS)) {
+        const card = document.createElement('div');
+        card.className = 'pkm-mode-card';
+        card.style.cursor = 'default';
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-2';
+        const nm = document.createElement('span');
+        nm.className = 'font-pixel text-[10px] font-bold text-ink';
+        nm.textContent = ter.name;
+        const badge = document.createElement('span');
+        badge.className = 'px-1.5 py-0.5 rounded font-mono text-[9px] font-bold text-white border border-ink';
+        badge.style.background = ter.accent;
+        badge.textContent = ter.badge;
+        top.append(nm, badge);
+        const p = document.createElement('p');
+        p.className = 'font-sans text-[11px] text-slate-700';
+        p.textContent = ter.desc;
+        card.append(top, p);
+        tGrid.appendChild(card);
+      }
+
+      const rHead = document.createElement('div');
+      rHead.className = 'bb-win-head pt-1';
+      rHead.textContent = t.relicsTitle;
+      const rGrid = document.createElement('div');
+      rGrid.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2';
+      for (const rel of ARENA_RELICS) {
+        const owned = gs.arenaRelics.includes(rel.id);
+        const card = document.createElement('div');
+        card.className = `pkm-mode-card${owned ? ' is-active' : ''}`;
+        card.style.cursor = 'default';
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-1';
+        const nm = document.createElement('span');
+        nm.className = 'font-pixel text-[9px] font-bold text-ink';
+        nm.textContent = rel.name;
+        const chip = document.createElement('span');
+        chip.className = `pkm-stat-chip${owned ? ' pkm-chip--gold' : ''}`;
+        chip.style.fontSize = '0.55rem';
+        chip.textContent = owned ? t.relicOwnedBadge : `${rel.costBp} BP`;
+        top.append(nm, chip);
+        const eff = document.createElement('div');
+        eff.className = 'font-mono text-[9px] font-bold text-blue-800';
+        eff.textContent = rel.badge;
+        const p = document.createElement('p');
+        p.className = 'font-sans text-[10px] text-slate-700';
+        p.textContent = rel.desc;
+        card.append(top, eff, p);
+        rGrid.appendChild(card);
+      }
+
+      gearWin.append(tHead, tGrid, rHead, rGrid);
+      pane.appendChild(gearWin);
+    };
+
+    // ─── CHAPTER 7: TRAINER'S SCHOOL INTERACTIVE BATTLE QUIZ ───
+    const renderQuizChapter = () => {
+      const t = getText();
+      const pane = paneEls.quiz;
+      pane.replaceChildren();
+      setAdvisor(quizBonusToast || t.quizIntro);
+
+      const rank = getQuizMasteryRank(quizBestStreak);
+      const statsWin = document.createElement('div');
+      statsWin.className = 'pkm-win flex items-center justify-between gap-2 flex-wrap';
+      for (const st of [
+        { lbl: t.quizRankLabel, val: `${rank.icon} ${rank.title[lang]}`, gold: true },
+        { lbl: t.quizStreakLabel, val: String(quizStreak), gold: false },
+        { lbl: t.quizBestLabel, val: String(quizBestStreak), gold: false },
+        { lbl: t.quizAccLabel, val: `${quizCorrect}/${quizAnswered}`, gold: false },
+      ]) {
+        const chip = document.createElement('span');
+        chip.className = `pkm-stat-chip${st.gold ? ' pkm-chip--gold' : ''}`;
+        chip.textContent = `${st.lbl}: ${st.val}`;
+        statsWin.appendChild(chip);
+      }
+      pane.appendChild(statsWin);
+
+      const qWin = document.createElement('div');
+      qWin.className = 'pkm-win space-y-3';
+
+      // Blackboard Pokédex Prompt
+      const qLcd = document.createElement('div');
+      qLcd.className = 'bb-lcd';
+      const qPrompt = document.createElement('h3');
+      qPrompt.className = 'font-sans text-sm font-bold text-amber-200 leading-snug';
+      qPrompt.textContent = quizQuestion.prompt[lang];
+      qLcd.appendChild(qPrompt);
+      qWin.appendChild(qLcd);
+
+      // 2×2 DS Command Grid
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+      const isLocked = quizPickedIdx !== null;
+
+      quizQuestion.choices.forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isLocked;
+        let variant = '';
+        if (isLocked) {
+          if (idx === quizQuestion.correctIndex) variant = ' pkm-btn--green';
+          else if (idx === quizPickedIdx) variant = ' pkm-btn--red';
+        }
+        btn.className = `pkm-btn${variant}`;
+        btn.style.justifyContent = 'flex-start';
+        btn.textContent = `${['A', 'B', 'C', 'D'][idx]}. ${ch.label[lang]}`;
+        btn.onclick = () => {
+          if (quizPickedIdx !== null) return;
+          quizPickedIdx = idx;
+          quizAnswered += 1;
+          if (idx === quizQuestion.correctIndex) {
+            sfx.catchSuccess();
+            quizStreak += 1;
+            quizCorrect += 1;
+            if (quizStreak > quizBestStreak) {
+              quizBestStreak = quizStreak;
+              try {
+                localStorage.setItem(QUIZ_BEST_KEY, String(quizBestStreak));
+              } catch {}
+            }
+            if (quizStreak === 5) {
+              const today = getTodayDateKey();
+              let claimed = false;
+              try {
+                claimed = localStorage.getItem(QUIZ_BONUS_DAY_KEY) === today;
+              } catch {}
+              if (!claimed) {
+                gameStore.addMoney(50);
+                try {
+                  localStorage.setItem(QUIZ_BONUS_DAY_KEY, today);
+                } catch {}
+                quizBonusToast = t.quizDailyBonusAwarded;
+              }
+            }
+          } else {
+            sfx.bump();
+            quizStreak = 0;
+            quizBonusToast = '';
+          }
+          renderQuizChapter();
+        };
+        grid.appendChild(btn);
+      });
+      qWin.appendChild(grid);
+
+      if (isLocked) {
+        const isRight = quizPickedIdx === quizQuestion.correctIndex;
+        const fb = document.createElement('div');
+        fb.className = `pkm-win${isRight ? ' pkm-win--teal' : ' pkm-win--coral'} space-y-2`;
+        const expP = document.createElement('p');
+        expP.className = 'font-sans text-xs font-semibold text-ink';
+        expP.textContent = `${isRight ? 'CORRECT' : 'INCORRECT'} — ${quizQuestion.explanation[lang]}`;
+
+        const foot = document.createElement('div');
+        foot.className = 'flex items-center gap-2 flex-wrap';
+
+        const simBtn = document.createElement('button');
+        simBtn.type = 'button';
+        simBtn.className = 'pkm-btn pkm-btn--gold pkm-btn--sm';
+        simBtn.textContent = t.quizSimCheckBtn;
+        simBtn.onclick = () => {
+          sfx.select();
+          const tgt = quizQuestion.simTarget;
+          jumpToSimulator(tgt.atkType, tgt.defType1, tgt.defType2 || '');
+        };
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'pkm-btn pkm-btn--blue pkm-btn--sm';
+        nextBtn.textContent = t.quizNextBtn;
+        nextBtn.onclick = () => {
+          sfx.blip();
+          quizQuestion = generateBattleQuizQuestion();
+          quizPickedIdx = null;
+          quizBonusToast = '';
+          renderQuizChapter();
+        };
+
+        foot.append(simBtn, nextBtn);
+        fb.append(expP, foot);
+        qWin.appendChild(fb);
+      }
+
+      pane.appendChild(qWin);
+    };
+
+    const renderAll = () => {
+      renderHeader();
+      renderTabs();
+      showActivePane();
+    };
+
+    const closeModal = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    langEnBtn.onclick = () => {
+      lang = 'en';
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, 'en');
+      } catch {}
+      sfx.blip();
+      renderAll();
+    };
+
+    langIdBtn.onclick = () => {
+      lang = 'id';
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, 'id');
+      } catch {}
+      sfx.blip();
+      renderAll();
+    };
+
+    closeBtn.onclick = () => {
+      sfx.play('back');
+      closeModal();
+    };
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) {
+        sfx.play('back');
+        closeModal();
+      }
+    });
+
+    dialog.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')
+      ) {
+        return;
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+      const num = Number(e.key);
+      if (e.key >= '1' && e.key <= '7' && BOOK_TABS[num - 1]) {
+        e.preventDefault();
+        sfx.select();
+        activeTab = BOOK_TABS[num - 1].id;
+        renderTabs();
+        showActivePane();
+        return;
+      }
+      if (e.key === 'l' || e.key === 'L') {
+        e.preventDefault();
+        lang = lang === 'en' ? 'id' : 'en';
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, lang);
+        } catch {}
+        sfx.blip();
+        renderAll();
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        sfx.select();
+        activeTab = 'moves';
+        renderTabs();
+        showActivePane();
+        moveSearchInputRef?.focus();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      const wasFromBattle = openedFromBattle;
+      openedFromBattle = false;
+      midBattleBadge.hidden = true;
+      if (!wasFromBattle && !document.querySelector('[data-critter-battle]:not([hidden])')) {
+        document.dispatchEvent(new CustomEvent('town:resume'));
+      }
+    });
+
+    const handleOpen = (e: Event) => {
+      const detail = (e as CustomEvent<OpenBattleBookDetail>).detail || {};
+      openedFromBattle = Boolean(
+        detail.fromBattle || document.querySelector('[data-critter-battle]:not([hidden])')
+      );
+      if (detail.tab && BOOK_TABS.some((tb) => tb.id === detail.tab)) {
+        activeTab = detail.tab;
+      }
+      if (detail.atkType) {
+        atkType = normalizePokeType(detail.atkType) || atkType;
+      }
+      if (detail.defType1) {
+        defType1 = normalizePokeType(detail.defType1) || defType1;
+      }
+      const d2 = normalizePokeType(detail.defType2);
+      if (detail.defType2 !== undefined) {
+        defType2 = d2 && d2 !== defType1 ? d2 : '';
+      }
+      estLevel = Math.max(5, gameStore.getState().party[0]?.level || estLevel);
+
+      if (!openedFromBattle) {
+        document.dispatchEvent(new CustomEvent('town:pause'));
+      }
+      renderAll();
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    };
+
+    window.addEventListener('town:open-battle-book', handleOpen);
+    document.addEventListener('town:open-battle-book', handleOpen);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBattleBookModal);
+  } else {
+    initBattleBookModal();
+  }
+  document.addEventListener('astro:page-load', initBattleBookModal);
+</script>

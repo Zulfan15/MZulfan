@@ -13,14 +13,14 @@
     container-type: inline-size;
     container-name: town;
   }
-  .town canvas {
+  .town > #town-canvas {
     image-rendering: pixelated;
     cursor: pointer;
     display: block;
     width: 100% !important;
     height: 100% !important;
   }
-  .town canvas:focus-visible {
+  .town > #town-canvas:focus-visible {
     outline: 4px solid var(--color-sun, #f8d030);
     outline-offset: -4px;
   }
@@ -554,204 +554,491 @@
   .town-hud-burger-btn {
     cursor: pointer;
     gap: 6px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 6px;
+    border: 2px solid #1f2432;
+    box-shadow: 0 2px 0 #1f2432;
+    background: #fef08a;
   }
-  .town-hud-burger-bars {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 14px;
-    height: 10px;
+  .town-hud-burger-btn:hover {
+    background: #fde047;
   }
-  .town-hud-burger-bars span {
-    display: block;
-    width: 100%;
-    height: 2px;
-    background: currentColor;
-    border-radius: 1px;
-    transition: transform 0.2s ease, opacity 0.2s ease;
+  .town-hud-burger-btn.is-active {
+    background: #fbbf24;
+    border-color: #1f2432;
   }
-  .town-hud-burger-btn.is-active .town-hud-burger-bars span:nth-child(1) {
-    transform: translateY(4px) rotate(45deg);
-  }
-  .town-hud-burger-btn.is-active .town-hud-burger-bars span:nth-child(2) {
-    opacity: 0;
-  }
-  .town-hud-burger-btn.is-active .town-hud-burger-bars span:nth-child(3) {
-    transform: translateY(-4px) rotate(-45deg);
+  .xmenu-btn__cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: #1e293b;
+    color: #fef08a;
+    border: 1.5px solid #0f172a;
+    border-radius: 4px;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    line-height: 1;
   }
 
-  /* ─── Retro PokéGear / Start Menu Dropdown ─── */
-  .town-burger-dropdown {
+  /* ─── Pokémon Gen 4/5 Nintendo DS X-Menu ─── */
+  .town-burger-dropdown.xmenu {
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
-    width: min(300px, calc(100vw - 32px));
-    max-height: min(78vh, 540px);
-    background: rgba(255, 252, 245, 0.98);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 2px solid var(--color-ink, #1c1726);
-    border-radius: 14px;
-    box-shadow: 0 6px 0 var(--color-ink, #1c1726), 0 12px 28px rgba(0, 0, 0, 0.25);
-    padding: 10px 8px 10px 10px;
+    width: min(352px, calc(100vw - 20px));
+    max-height: min(88vh, 620px);
+    background:
+      radial-gradient(rgba(31, 36, 50, 0.06) 1px, transparent 1px) 0 0 / 8px 8px,
+      #f7f4ea;
+    border: 3px solid #1f2432;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #52617d, 0 6px 0 #1f2432;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    z-index: 100;
-    animation: town-burger-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    gap: 0;
+    z-index: 120;
     transform-origin: top right;
     box-sizing: border-box;
     overflow: hidden;
   }
-  @keyframes town-burger-pop {
-    from {
-      opacity: 0;
-      transform: scale(0.92) translateY(-6px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
-  .town-burger-dropdown.hidden {
+  .town-burger-dropdown.xmenu.hidden {
     display: none !important;
   }
-  .town-burger-dropdown__header {
+  .xmenu__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: #23335c;
+    border-bottom: 2px solid #1f2432;
+    color: #fffbeb;
+    flex-shrink: 0;
+  }
+  .xmenu__crest {
+    width: 20px;
+    height: 20px;
+    display: block;
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+  .xmenu__title {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #fffbeb;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xmenu__close {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #334678;
+    border: 1.5px solid #111622;
+    border-radius: 3px;
+    color: #fef08a;
+    font-size: 0.76rem;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .xmenu__close:hover {
+    background: #dc2626;
+    color: #ffffff;
+  }
+
+  /* Live RPG Trainer Telemetry Strip */
+  .xmenu__telemetry {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 8px;
-    border-bottom: 1.5px dashed rgba(28, 23, 38, 0.2);
+    gap: 5px;
+    padding: 5px 10px;
+    background: #ebe6d5;
+    border-bottom: 2px solid #b8b099;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 900;
+    color: #1f2432;
     flex-shrink: 0;
   }
-  .town-burger-dropdown__title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .town-burger-dropdown__title {
-    font-family: var(--font-pixel, monospace);
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--color-ink, #1c1726);
+  .xmenu__tele-trainer {
+    color: #1e3a8a;
+    letter-spacing: 0.04em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    max-width: 84px;
   }
-  .town-burger-dropdown__close {
-    background: transparent;
-    border: none;
-    font-size: 0.8rem;
-    color: var(--color-ink, #1c1726);
-    cursor: pointer;
-    padding: 2px 6px;
-    border-radius: 4px;
-    line-height: 1;
-    transition: background 0.15s ease;
+  .xmenu__tele-chip {
+    padding: 1px 4px;
+    background: #fffdf7;
+    border: 1px solid #948b76;
+    border-radius: 2px;
+    color: #1f2432;
+    white-space: nowrap;
   }
-  .town-burger-dropdown__close:hover {
-    background: rgba(28, 23, 38, 0.1);
+  .xmenu__sky-chip {
+    padding: 1px 5px;
+    border-radius: 2px;
+    border: 1px solid #1f2432;
+    background: #fef08a;
+    color: #451a03;
+    white-space: nowrap;
   }
-  .town-burger-dropdown__list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    max-height: 100%;
-    padding-right: 6px;
-    padding-bottom: 4px;
-    overscroll-behavior: contain;
-    /* Firefox */
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-ball, #e8473f) rgba(28, 23, 38, 0.08);
+  .xmenu__sky-chip[data-sky="sunset"] {
+    background: #fed7aa;
+    color: #7c2d12;
+  }
+  .xmenu__sky-chip[data-sky="night"] {
+    background: #1e293b;
+    color: #fde047;
   }
 
-  /* Retro 8-bit Custom Pixel Scrollbar for Menu List */
-  .town-burger-dropdown__list::-webkit-scrollbar {
-    width: 8px;
-  }
-  .town-burger-dropdown__list::-webkit-scrollbar-track {
-    background: rgba(28, 23, 38, 0.06);
-    border-radius: 6px;
-    border: 1px solid rgba(28, 23, 38, 0.14);
-  }
-  .town-burger-dropdown__list::-webkit-scrollbar-thumb {
-    background: var(--color-ball, #e8473f);
-    border-radius: 6px;
-    border: 1.5px solid var(--color-ink, #1c1726);
-    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.4);
-  }
-  .town-burger-dropdown__list::-webkit-scrollbar-thumb:hover {
-    background: #d32f2f;
-  }
-  .town-burger-dropdown__item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: #fdfaf3;
-    border: 1.5px solid transparent;
-    cursor: pointer;
-    font-family: var(--font-pixel, monospace);
-    color: var(--color-ink, #1c1726);
-    text-align: left;
-    transition: all 0.15s ease;
-    user-select: none;
-    width: 100%;
-  }
-  .town-burger-dropdown__item:hover {
-    background: #ffffff;
-    border-color: var(--color-ink, #1c1726);
-    transform: translateX(2px);
-    box-shadow: 0 2px 0 var(--color-ink, #1c1726);
-  }
-  .town-burger-dropdown__item:active {
-    transform: translateX(1px) translateY(1px);
-    box-shadow: 0 0 0 var(--color-ink, #1c1726);
-  }
-  .town-burger-dropdown__item.is-active {
-    background: var(--color-sun, #f8d030);
-    border-color: var(--color-ink, #1c1726);
-  }
-  .town-burger-dropdown__item-icon {
-    font-size: 1.05rem;
+  /* 3 DS Folder Tabs */
+  .xmenu__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 6px 8px 0;
+    background: #e1dcc8;
+    border-bottom: 2px solid #1f2432;
     flex-shrink: 0;
   }
-  .town-burger-dropdown__item-info {
+  .xmenu__tabs[hidden] {
+    display: none !important;
+  }
+  .xmenu__tab {
+    padding: 5px 6px;
+    border: 2px solid #1f2432;
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    background: #cbd5e1;
+    color: #334155;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    text-align: center;
+  }
+  .xmenu__tab:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .xmenu__tab.is-active {
+    background: #f7f4ea;
+    color: #dc2626;
+    position: relative;
+    margin-bottom: -2px;
+    padding-bottom: 7px;
+  }
+
+  /* Tab Panes & 2-Column Nintendo DS Action Tiles */
+  .xmenu__pane {
+    padding: 8px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+  }
+  .xmenu__pane[hidden] {
+    display: none !important;
+  }
+  .xmenu__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .xmenu__grid--compact {
+    gap: 5px;
+  }
+  .xmenu__tile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 6px 6px 4px;
+    background: #fffdf7;
+    border: 2px solid #8a816e;
+    border-radius: 4px;
+    box-shadow: 0 2px 0 #c6bea9;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+    position: relative;
+    color: #1f2432;
+  }
+  .xmenu__tile:hover,
+  .xmenu__tile.is-focused,
+  .xmenu__tile:focus-visible {
+    background: #fef9c3;
+    border-color: #1f2432;
+    box-shadow: 0 2px 0 #1f2432;
+    outline: none;
+  }
+  .xmenu__tile.is-active {
+    background: #fde68a;
+    border-color: #b45309;
+  }
+  .xmenu__tile--editor {
+    background: #f1f5f9;
+    border-color: #475569;
+  }
+  .xmenu__cursor {
+    width: 9px;
+    font-size: 0.62rem;
+    line-height: 1;
+    color: #dc2626;
+    opacity: 0;
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .xmenu__tile:hover .xmenu__cursor,
+  .xmenu__tile.is-focused .xmenu__cursor {
+    opacity: 1;
+  }
+  .xmenu__icon-box {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid #1f2432;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #e2e8f0;
+  }
+  .xmenu__icon-box canvas {
+    width: 22px;
+    height: 22px;
+    display: block;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+  }
+  .xmenu__icon-box--red { background: #fee2e2; }
+  .xmenu__icon-box--green { background: #dcfce7; }
+  .xmenu__icon-box--purple { background: #f3e8ff; }
+  .xmenu__icon-box--blue { background: #dbeafe; }
+  .xmenu__icon-box--gold { background: #fef3c7; }
+  .xmenu__icon-box--teal { background: #ccfbf1; }
+  .xmenu__icon-box--amber { background: #ffedd5; }
+  .xmenu__icon-box--navy { background: #e0e7ff; }
+
+  .xmenu__tile-body {
     display: flex;
     flex-direction: column;
-    gap: 1px;
-    flex: 1;
     min-width: 0;
+    flex: 1;
+    gap: 1px;
   }
-  .town-burger-dropdown__item-title {
-    font-size: 0.72rem;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--color-ink, #1c1726);
-  }
-  .town-burger-dropdown__item-sub {
-    font-family: var(--font-sans, sans-serif);
-    font-size: 0.6rem;
-    color: #64748b;
-    line-height: 1.2;
+  .xmenu__tile-name {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.64rem;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #1f2432;
+    letter-spacing: 0.02em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .town-burger-dropdown__kbd {
-    font-family: var(--font-terminal, monospace);
-    font-size: 0.65rem;
+  .xmenu__tile-meta {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: #57534e;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xmenu__kbd {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 900;
     background: #e2e8f0;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    padding: 2px 5px;
-    color: #475569;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    padding: 1px 4px;
+    color: #334155;
     flex-shrink: 0;
+  }
+
+  /* SYS Tab Environment Picker Card & Divider */
+  .xmenu__env-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px;
+    margin-bottom: 7px;
+    background: #ebe6d5;
+    border: 2px solid #8a816e;
+    border-radius: 4px;
+  }
+  .xmenu__env-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .xmenu__env-cap {
+    width: 54px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    color: #334155;
+    flex-shrink: 0;
+  }
+  .xmenu__seg-group {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+  }
+  .xmenu__seg {
+    flex: 1;
+    padding: 3px 4px;
+    background: #fffdf7;
+    border: 1.5px solid #64748b;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    color: #1f2432;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .xmenu__seg:hover {
+    border-color: #1f2432;
+    background: #fef9c3;
+  }
+  .xmenu__seg.is-active {
+    background: #23335c;
+    border-color: #0f172a;
+    color: #fef08a;
+  }
+  .xmenu__seg--moon {
+    flex: 0 0 auto;
+    background: #1e293b;
+    color: #fde047;
+    border-color: #475569;
+  }
+  .xmenu__seg--moon[hidden] {
+    display: none !important;
+  }
+  .xmenu__divider {
+    margin: 7px 0 5px;
+    padding-top: 5px;
+    border-top: 1.5px dashed #948b76;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #475569;
+  }
+
+  /* Inline Official Save Report Confirmation View */
+  .xmenu__save-card {
+    padding: 10px;
+    background: #fffdf7;
+    border: 2px solid #1f2432;
+    margin: 8px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #cbd5e1;
+  }
+  .xmenu__save-card[hidden] {
+    display: none !important;
+  }
+  .xmenu__save-head {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: #1d4ed8;
+    border-bottom: 2px solid #1f2432;
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+  }
+  .xmenu__save-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-bottom: 8px;
+  }
+  .xmenu__save-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    color: #475569;
+    padding: 2px 0;
+    border-bottom: 1px dotted #cbd5e1;
+  }
+  .xmenu__save-row strong {
+    color: #0f172a;
+    font-weight: 900;
+  }
+  .xmenu__save-back {
+    width: 100%;
+    padding: 6px 8px;
+    background: #23335c;
+    border: 2px solid #0f172a;
+    border-radius: 4px;
+    color: #fef08a;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+  .xmenu__save-back:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+
+  /* Bottom DS Description & Key Prompt Strip */
+  .xmenu__footer {
+    background: #1f2432;
+    color: #f8fafc;
+    border-top: 2px solid #0f172a;
+    padding: 6px 10px;
+    flex-shrink: 0;
+  }
+  .xmenu__footer[hidden] {
+    display: none !important;
+  }
+  .xmenu__desc {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #fef08a;
+    line-height: 1.3;
+    margin-bottom: 2px;
+  }
+  .xmenu__keys {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    color: #94a3b8;
+    letter-spacing: 0.03em;
+  }
+
+  @media (max-width: 420px) {
+    .town-burger-dropdown.xmenu {
+      width: calc(100vw - 16px);
+    }
+    .xmenu__kbd {
+      display: none;
+    }
   }
   .town-hud-btn {
     display: inline-flex;
@@ -1324,11 +1611,6 @@
   font-weight: 700;
 }
 
-.town-burger-dropdown__item.is-active#burger-item-xray {
-  background: rgba(2, 132, 199, 0.22) !important;
-  border-color: #38bdf8 !important;
-}
-
 /* ─── 🚲 Mach Bike & 🧭 Radar HUD Buttons ─── */
 .town-hud-btn--bike.is-active {
   background: #e11d48 !important;
@@ -1340,11 +1622,6 @@
 .town-hud-btn--bike.is-active .town-hud-btn__label {
   color: #ffffff !important;
   font-weight: 700;
-}
-
-.town-burger-dropdown__item.is-active#burger-item-bike {
-  background: rgba(225, 29, 72, 0.22) !important;
-  border-color: #fda4af !important;
 }
 
 .town-hud-btn--minimap.is-active {
@@ -1359,11 +1636,6 @@
   font-weight: 700;
 }
 
-.town-burger-dropdown__item.is-active#burger-item-minimap {
-  background: rgba(13, 148, 136, 0.22) !important;
-  border-color: #5eead4 !important;
-}
-
 /* ─── 🌤️ Time of Day & 🌸 Dynamic Weather HUD Buttons ─── */
 .town-hud-btn--time {
   border-color: rgba(251, 191, 36, 0.45);
@@ -1373,17 +1645,79 @@
   background: rgba(251, 191, 36, 0.15);
 }
 
+/* ─── 🌙 Pokémon Gen 4/5 Night Mode HUD Status Pill ─── */
+.town-night-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  background: #141b2e;
+  border: 2px solid #0f172a;
+  border-radius: 6px;
+  box-shadow: 0 2px 0 #0f172a;
+  font-family: var(--font-mono, monospace);
+}
+.town-night-pill[hidden] {
+  display: none !important;
+}
+.town-night-pill__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1.5px solid #334155;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.town-night-pill__btn:hover {
+  background: #334155;
+  border-color: #93c5fd;
+  color: #ffffff;
+}
+.town-night-pill__btn.is-on {
+  background: #fef08a;
+  border-color: #b45309;
+  color: #451a03;
+}
+.town-night-pill__btn.is-on:hover {
+  background: #fde047;
+  color: #1c1917;
+}
+.town-night-pill__btn--wish {
+  background: #f59e0b;
+  border-color: #fef08a;
+  color: #1c1917;
+  font-weight: 900;
+}
+.town-night-pill__btn--wish[hidden] {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  .town-night-pill {
+    padding: 2px 4px;
+    gap: 3px;
+  }
+  .town-night-pill__btn {
+    padding: 2px 5px;
+    font-size: 0.62rem;
+  }
+}
+
 .town-hud-btn--weather {
   border-color: rgba(244, 114, 182, 0.45);
 }
 .town-hud-btn--weather:hover {
   border-color: #f472b6;
   background: rgba(244, 114, 182, 0.15);
-}
-
-.town-burger-dropdown__item.is-active#burger-item-bgm {
-  background: rgba(99, 102, 241, 0.22) !important;
-  border-color: #a5b4fc !important;
 }
 
 /* ─── 🐾 Poké-Partner & ⚡ Skill HUD Buttons ─── */
@@ -1409,16 +1743,6 @@
   color: #1c1726;
   border-color: #fde047;
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
-}
-
-.town-burger-dropdown__item#burger-item-partner:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38bdf8;
-}
-
-.town-burger-dropdown__item#burger-item-skill:hover {
-  background: rgba(245, 158, 11, 0.15);
-  border-color: #f59e0b;
 }
 
 /* ─── 🔍 Pokénav Search & ⚙️ Dev Tools Popover ─── */
@@ -2175,59 +2499,106 @@
   100% { transform: scaleX(1); }
 }
 
-/* ───────────────────────── Upgraded Pokémon RPG Bottom Dialogue Box ───────────────────────── */
+/* ───────────────────────── Authentic Gen 4/5 Pokémon DS Dialogue & Perched Choice Window ───────────────────────── */
 .town-bubble {
-  width: min(640px, calc(100% - 28px));
-  background: linear-gradient(180deg, #fffdf7 0%, #f5efe0 100%);
-  border: 3px solid #1c1726;
-  outline: 2px solid #ffffff;
-  outline-offset: -5px;
-  box-shadow: 0 5px 0 #1c1726, 0 12px 28px rgba(15, 23, 42, 0.36);
-  border-radius: 14px;
-  padding: 1.05rem 2.75rem 0.9rem 1.15rem;
+  bottom: 28px;
+  width: min(660px, calc(100% - 24px));
+  background: #f8f8f0;
+  border: 3px solid #222633;
+  border-radius: 4px;
+  outline: none;
+  box-shadow:
+    inset 0 0 0 3px #4b73a8,
+    inset 0 0 0 5px #c8daf0,
+    inset 0 0 0 7px #ffffff,
+    0 4px 0 #222633;
+  padding: 0.82rem 1.45rem 0.78rem 1.45rem;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.45rem;
+  gap: 0;
+  overflow: visible;
   cursor: pointer;
 }
+.town-bubble::before,
+.town-bubble::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  width: 5px;
+  background: linear-gradient(180deg, #7ea8dc 0%, #3a5f94 55%, #24406b 100%);
+  border: 1.5px solid #222633;
+  pointer-events: none;
+}
+.town-bubble::before {
+  left: 4px;
+}
+.town-bubble::after {
+  right: 4px;
+}
+
 .town-bubble__speaker {
   position: absolute;
-  top: -14px;
-  left: 16px;
+  top: auto;
+  bottom: calc(100% - 1px);
+  left: 12px;
   width: auto !important;
   display: inline-flex !important;
   align-items: center;
-  padding: 2px 11px;
-  border-radius: 999px;
-  background: #1c1726;
-  color: #fde047 !important;
-  border: 2px solid #fffdf7;
-  box-shadow: 0 2px 0 rgba(28, 23, 38, 0.45);
-  font-size: 0.74rem !important;
-  letter-spacing: 0.04em;
+  gap: 7px;
+  padding: 3px 10px 2px;
+  border: 3px solid #222633;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #3c6ea8 0%, #244775 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.32);
+  margin: 0;
 }
+.town-bubble .town-bubble__speaker-name {
+  color: #ffffff !important;
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 #142238;
+}
+.town-bubble .town-bubble__speaker-role {
+  color: #fde047 !important;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-left: 1.5px solid rgba(255, 255, 255, 0.35);
+  padding-left: 7px;
+}
+
 .town-bubble__body {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 8px;
-  min-height: 2.3rem;
+  gap: 10px;
+  min-height: 2.6rem;
 }
-.town-bubble__text {
-  font-family: var(--font-sans, sans-serif);
-  font-size: 0.88rem;
-  font-weight: 500;
-  line-height: 1.48;
-  color: #1e293b !important;
+.town-bubble .town-bubble__text {
+  font-family: var(--font-pixel, 'Pixelify Sans', monospace);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  white-space: pre-line;
+  color: #222633 !important;
+  text-shadow: 1px 1px 0 #dedad0;
 }
-.town-bubble__next {
-  color: #ef4444;
+.town-bubble .town-bubble__next {
+  color: #dc3a3e !important;
   font-size: 0.78rem;
   line-height: 1;
   opacity: 0;
   flex-shrink: 0;
 }
-.town-bubble__next.is-ready {
+.town-bubble .town-bubble__next.is-ready {
   opacity: 1;
   animation: pokeDialogBounce 0.7s infinite ease-in-out;
 }
@@ -2235,52 +2606,171 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(3px); }
 }
+
+/* Classic Perched Top-Right Pokémon Choice Window */
 .town-bubble__actions {
+  position: absolute;
+  right: -3px;
+  bottom: calc(100% + 7px);
+  min-width: 248px;
+  max-width: min(375px, calc(100vw - 24px));
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.25rem;
-  padding-top: 0.45rem;
-  border-top: 1.5px dashed rgba(28, 23, 38, 0.16);
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px 9px;
+  background: #f8f8f0;
+  border: 3px solid #222633;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 3px #4b73a8,
+    inset 0 0 0 5px #c8daf0,
+    inset 0 0 0 7px #ffffff,
+    0 4px 0 #222633;
+  z-index: 2;
 }
+@media (max-width: 560px) {
+  .town-bubble__actions {
+    left: -3px;
+    right: -3px;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* Flat Authentic Choice Rows Inside Frame */
 .town-bubble .town-bubble__action {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 8px;
-  border: 1.5px solid #1c1726;
-  background: #ffffff;
-  color: #1c1726;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px 5px 6px;
+  border: none;
+  border-left: 3px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: #222633;
   text-decoration: none;
   font-family: var(--font-pixel, monospace);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  box-shadow: 0 2px 0 #1c1726;
-  transition: transform 0.08s ease, background 0.12s ease;
+  line-height: 1.3;
+  text-align: left;
+  box-shadow: none;
+  cursor: pointer;
 }
 .town-bubble .town-bubble__action .town-bubble__cursor {
   opacity: 0;
-  color: #ef4444;
-  font-size: 0.65rem;
+  color: #dc3a3e !important;
+  font-size: 0.7rem;
+  flex-shrink: 0;
 }
 .town-bubble .town-bubble__action.is-selected,
 .town-bubble .town-bubble__action:hover {
-  background: #fef08a;
-  transform: translateY(-1px);
+  background: #dbeafe;
+  border-left-color: #2563eb;
+  transform: none;
 }
 .town-bubble .town-bubble__action.is-selected .town-bubble__cursor,
 .town-bubble .town-bubble__action:hover .town-bubble__cursor {
   opacity: 1;
 }
-.town-bubble .town-bubble__hint {
-  top: auto;
-  bottom: calc(100% + 12px);
-  right: 12px;
-  left: auto;
-  transform: none;
-  font-size: 0.65rem;
+.town-bubble .town-bubble__action-label {
+  flex: 1;
+  min-width: 0;
+  color: #222633 !important;
+  text-shadow: 1px 1px 0 #e2dfd4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pixel Micro Category Tags */
+.town-bubble .town-bubble__tag {
+  padding: 1px 5px;
+  border: 1.5px solid #222633;
+  border-radius: 2px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.25;
+  flex-shrink: 0;
+  background: #e2e8f0;
+  color: #222633 !important;
+}
+.town-bubble .town-bubble__tag[data-tag="QUEST"] {
+  background: #fde047;
+  color: #713f12 !important;
+}
+.town-bubble .town-bubble__tag[data-tag="DUEL"] {
+  background: #dc3a3e;
+  color: #ffffff !important;
+}
+.town-bubble .town-bubble__tag[data-tag="DEX"] {
+  background: #2f7ac7;
+  color: #ffffff !important;
+}
+.town-bubble .town-bubble__tag[data-tag="GIFT"] {
+  background: #2ea043;
+  color: #ffffff !important;
+}
+.town-bubble .town-bubble__tag[data-tag="HEAL"] {
+  background: #0d9488;
+  color: #ffffff !important;
+}
+.town-bubble .town-bubble__tag[data-tag="TRADE"] {
+  background: #7c3aed;
+  color: #ffffff !important;
+}
+.town-bubble .town-bubble__tag[data-tag="SKY"] {
+  background: #4338ca;
+  color: #ffffff !important;
+}
+.town-bubble .town-bubble__tag[data-tag="GO"] {
+  background: #475569;
+  color: #ffffff !important;
+}
+
+/* Slim Bottom DS Control Strip */
+.town-bubble__footer {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.town-bubble .town-bubble__keys {
+  padding: 2px 7px;
+  background: rgba(20, 26, 38, 0.9);
+  border: 1.5px solid #0d121d;
+  border-radius: 3px;
+  color: #cbd5e1 !important;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.town-bubble .town-bubble__close-tab {
+  pointer-events: auto;
+  padding: 2px 8px;
+  background: #222633;
+  color: #fde047 !important;
+  border: 1.5px solid #0d121d;
+  border-radius: 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.town-bubble .town-bubble__close-tab:hover {
+  background: #dc3a3e;
+  color: #ffffff !important;
 }
 
 

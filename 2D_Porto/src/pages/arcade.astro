@@ -8,27 +8,31 @@ import '../styles/arcade.css';
   title="Game Corner · Voltorb Flip, Deoxys Mancala & Prizes — Zulfan's Town"
   description="Nintendo DS-style Pokémon Game Corner: flip Voltorb multiplier tiles, challenge Deoxys at Mancala, try the Plush Claw Machine, and redeem Eevee, Porygon, Dratini, and rare TMs!"
 >
-  <div class="pkm-ds pkm-ds--violet pb-6" id="gamecorner-root">
-    <!-- ═══════════════ 1. VIOLET-GOLD GAME CORNER DS HEADER ═══════════════ -->
-    <header class="pkm-header pkm-header--violet">
+  <div class="pkm-ds pkm-ds--crimson pb-6" id="gamecorner-root">
+    <!-- ═══════════════ 1. GOLDENROD CRIMSON-GOLD GAME CORNER DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--crimson">
       <div class="pkm-header__brand">
         <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
-          <canvas width="22" height="22" data-item-icon="game_coin"></canvas>
+          <canvas width="24" height="24" data-item-icon="game_coin" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
         </span>
         <div>
           <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Game Corner</h1>
-          <span class="pkm-header__sub">VOLTORB · CLAW · PRIZES · DEOXYS</span>
+          <span class="pkm-header__sub">VOLTORB · 777 SLOTS · CLAW · PRIZES · DEOXYS</span>
         </div>
       </div>
 
       <div class="pkm-header__stats">
-        <button type="button" id="arcade-rank-chip" class="pkm-stat-chip" style="cursor:pointer;" title="View Game Corner VIP Rank progress">
+        <button type="button" id="arcade-rank-chip" class="pkm-stat-chip" style="cursor:pointer;" title="View Game Corner VIP Rank progress & Prize discount">
           <span class="pkm-stat-chip__label">RANK</span>
           <span id="arcade-rank-val">ROOKIE</span>
         </button>
         <span class="pkm-stat-chip">
-          <canvas width="14" height="14" data-item-icon="game_coin" style="width:14px;height:14px;image-rendering:pixelated;"></canvas>
+          <canvas width="24" height="24" data-item-icon="game_coin" style="width:16px;height:16px;image-rendering:pixelated;"></canvas>
           <span id="arcade-coins-val">120</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="arcade-bp-val">0</span>
         </span>
         <span class="pkm-stat-chip">
           <span id="arcade-wallet-val">₽650</span>
@@ -40,114 +44,189 @@ import '../styles/arcade.css';
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS GAME CORNER DECK ═══════════════ -->
     <div class="pkm-ds-deck">
       <nav class="pkm-tabs" role="tablist" aria-label="Game Corner Menu">
         <button type="button" role="tab" class="pkm-tab is-active" data-arcade-tab="voltorb" aria-selected="true">
-          <span>◈</span><span>Voltorb</span>
+          <canvas width="24" height="24" data-item-icon="voltorb_icon" style="width:15px;height:15px;image-rendering:pixelated;"></canvas>
+          <span>Voltorb</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-arcade-tab="slots" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="slot_seven" style="width:15px;height:15px;image-rendering:pixelated;"></canvas>
+          <span>Slots</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-arcade-tab="claw" aria-selected="false">
-          <span>🧸</span><span>Claw</span>
+          <canvas width="24" height="24" data-item-icon="plush_doll" style="width:15px;height:15px;image-rendering:pixelated;"></canvas>
+          <span>Claw</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-arcade-tab="prizes" aria-selected="false">
-          <span>★</span><span>Prizes</span>
+          <canvas width="24" height="24" data-item-icon="game_coin" style="width:15px;height:15px;image-rendering:pixelated;"></canvas>
+          <span>Prizes</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-arcade-tab="mancala" aria-selected="false">
-          <span>▣</span><span>Deoxys</span>
+          <canvas width="24" height="24" data-item-icon="arena_crest" style="width:15px;height:15px;image-rendering:pixelated;"></canvas>
+          <span>Deoxys</span>
         </button>
       </nav>
 
       <div class="pkm-screen">
-        <!-- ─────────── TAB 1: HGSS 5×5 VOLTORB FLIP PUZZLE ─────────── -->
+        <!-- ─────────── TAB 1: HGSS 5x5 VOLTORB FLIP PUZZLE ─────────── -->
         <section class="pkm-pane space-y-2.5" data-arcade-pane="voltorb" id="arcade-voltorb-section">
+          <div class="pkm-gc-lcd">
+            <span>COIN CASE: <strong id="vflip-lcd-coins">120C</strong></span>
+            <span>BOARD: <strong id="vflip-level-pill">LV. 1</strong></span>
+            <span>POT: <strong id="vflip-pot-pill">0C</strong></span>
+            <span>MULT LEFT: <strong id="vflip-left-pill">0</strong></span>
+          </div>
+
           <div class="pkm-toolbar">
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
-              <span id="vflip-level-pill" class="pkm-stock-pill" style="background:#ede9fe;border-color:#6d28d9;color:#4c1d95;">
-                LV. 1
-              </span>
-              <span id="vflip-pot-pill" class="pkm-stock-pill" style="background:#fef3c7;border-color:#d97706;color:#92400e;">
-                POT: 0 COINS
-              </span>
-              <span id="vflip-left-pill" class="pkm-stock-pill" style="background:#dcfce7;border-color:#15803d;color:#166534;">
-                2×/3× LEFT: 0
-              </span>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 5px;">
+              <button type="button" id="vflip-mode-btn" class="pkm-btn pkm-btn--sm">
+                MODE: FLIP
+              </button>
+              <button type="button" id="vflip-autosafe-btn" class="pkm-btn pkm-btn--sm pkm-btn--green" title="Reveal all unflipped tiles in every guaranteed 0B row/column">
+                SAFE 0B FLIP
+              </button>
             </div>
-            <button type="button" id="vflip-mode-btn" class="pkm-btn pkm-btn--sm">
-              MODE: FLIP
-            </button>
+            <div id="vflip-memo-palette" style="display: none; flex-wrap: wrap; gap: 4px; align-items: center;">
+              <span style="font-family: var(--font-mono, monospace); font-size: 0.65rem; font-weight: 800; color: #334155;">MARK:</span>
+              <button type="button" class="pkm-filter-btn is-active" data-vf-mark="CYCLE">CYCLE</button>
+              <button type="button" class="pkm-filter-btn" data-vf-mark="X">X</button>
+              <button type="button" class="pkm-filter-btn" data-vf-mark="1">1</button>
+              <button type="button" class="pkm-filter-btn" data-vf-mark="2">2</button>
+              <button type="button" class="pkm-filter-btn" data-vf-mark="3">3</button>
+            </div>
           </div>
 
           <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px;">
-            <!-- 6x6 Grid (5x5 Playable + Clickable Row/Col Hints) -->
+            <!-- 6x6 Grid (5x5 Playable + Color-Coded Clickable Row/Col Hints) -->
             <div id="vflip-board" class="pkm-vflip-board" style="margin: 0 auto;"></div>
 
             <!-- Controls, Strategy Guide & Coin Exchange -->
             <div style="flex: 1; min-width: 210px;" class="space-y-2">
-              <div id="vflip-status" class="pkm-win" style="font-family: var(--font-sans, sans-serif); font-size: 0.76rem; line-height: 1.45; background: #f5f3ff;">
-                Flip <strong>2×</strong> &amp; <strong>3×</strong> tiles without hitting a Voltorb! Hints show <em>Points / Bombs</em> per line.
+              <div id="vflip-status" class="pkm-win" style="font-family: var(--font-sans, sans-serif); font-size: 0.76rem; line-height: 1.45; background: #fffbeb;">
+                Flip <strong>2x</strong> &amp; <strong>3x</strong> tiles without hitting a Voltorb! Hints show <em>Points / Bombs</em> per line.
               </div>
 
               <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                 <button type="button" id="vflip-cashout-btn" disabled class="pkm-btn pkm-btn--sm pkm-btn--green">
                   CASH OUT POT
                 </button>
-                <button type="button" id="vflip-newboard-btn" class="pkm-btn pkm-btn--sm pkm-btn--violet">
+                <button type="button" id="vflip-newboard-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
                   NEW BOARD
                 </button>
               </div>
 
-              <div class="pkm-win space-y-1" style="font-family: var(--font-sans, sans-serif); font-size: 0.72rem; line-height: 1.4; color: #334155;">
-                <div style="font-weight: 800; color: #4c1d95;">HGSS STRATEGY TIPS:</div>
-                <div>• Green <strong>0B</strong> Row/Col = every tile is 100% safe!</div>
-                <div>• Click any Row/Col Hint box to highlight its line.</div>
-                <div>• Clear all <strong>2×/3×</strong> tiles for a <strong>+30~100 Level Clear Bonus</strong>!</div>
-                <div>• Toggle <strong>MEMO</strong> or Right-Click tiles to mark suspects.</div>
+              <div class="pkm-win space-y-1" style="font-family: var(--font-sans, sans-serif); font-size: 0.71rem; line-height: 1.4; color: #334155;">
+                <div style="font-weight: 800; color: #7f1d1d;">HGSS STRATEGY NOTES:</div>
+                <div>- Highlighted <strong>0B</strong> Row/Col = zero Voltorbs! Use <strong>SAFE 0B FLIP</strong> to clear them fast.</div>
+                <div>- Click any colored Row/Col Hint box to trace its line across the grid.</div>
+                <div>- Clear all <strong>2x/3x</strong> tiles to win a <strong>+30~100 Level Clear Bonus</strong>.</div>
+                <div>- Toggle <strong>MEMO</strong> (or Right-Click tiles) to toggle 4-corner <strong>X / 1 / 2 / 3</strong> notes.</div>
               </div>
             </div>
           </div>
 
           <!-- Coin Case Counter & Daily VIP Bonus Bar -->
-          <div class="pkm-promo-strip" style="background: #f5f3ff; border-left-color: #6d28d9;">
+          <div class="pkm-promo-strip" style="background: #fef2f2; border-left-color: #b91c1c;">
             <div style="display: flex; align-items: center; gap: 7px;">
-              <canvas width="20" height="20" data-item-icon="game_coin" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+              <canvas width="24" height="24" data-item-icon="game_coin" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
               <span style="font-family: var(--font-sans, sans-serif); font-size: 0.74rem;">
-                <strong>COIN CASE TELLER:</strong> Top up Coins or claim your Daily Bonus!
+                <strong>COIN CASE TELLER:</strong> Top up Coins or claim your Daily Gift!
               </span>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 5px;">
               <button type="button" id="arcade-daily-coins-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
-                ★ Daily +25 Free
+                Daily +25 Free
               </button>
               <button type="button" id="arcade-buy-coins-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
                 +50 Coins (₽250)
               </button>
-              <button type="button" id="arcade-buy-500-btn" class="pkm-btn pkm-btn--sm pkm-btn--violet">
+              <button type="button" id="arcade-buy-500-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
                 +500 Coins (₽2,500)
               </button>
             </div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 2: INTERACTIVE NEON PLUSH CLAW MACHINE ─────────── -->
+        <!-- ─────────── TAB 2: GOLDENROD 777 SLOT MACHINE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-arcade-pane="slots" id="arcade-slots-section" hidden>
+          <div class="pkm-gc-lcd">
+            <span>MACHINE: <strong>GOLDENROD 777</strong></span>
+            <span>WAGER: <strong id="slots-wager-lcd">3 COINS (1 LINE)</strong></span>
+            <span>FEVER: <strong id="slots-fever-lcd">OFF</strong></span>
+          </div>
+
+          <div class="pkm-slot-cabinet">
+            <div class="pkm-slot-marquee" id="slots-marquee">
+              <span id="slots-marquee-title">GOLDENROD 777 REEL BANK</span>
+              <span id="slots-marquee-state">READY TO SPIN</span>
+            </div>
+
+            <div class="pkm-slot-canvas-wrap">
+              <canvas id="slots-canvas" width="312" height="148" aria-label="3-reel Pokemon 777 Slot Machine"></canvas>
+            </div>
+
+            <div class="pkm-slot-stops">
+              <button type="button" id="slots-stop-0" class="pkm-btn pkm-btn--sm pkm-btn--blue" disabled>STOP 1</button>
+              <button type="button" id="slots-stop-1" class="pkm-btn pkm-btn--sm pkm-btn--blue" disabled>STOP 2</button>
+              <button type="button" id="slots-stop-2" class="pkm-btn pkm-btn--sm pkm-btn--blue" disabled>STOP 3</button>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px;">
+              <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-slot-bet="1">1 LINE (3C)</button>
+                <button type="button" class="pkm-btn pkm-btn--sm" data-slot-bet="2">2 LINES (6C)</button>
+                <button type="button" class="pkm-btn pkm-btn--sm" data-slot-bet="3">3 LINES (9C)</button>
+              </div>
+              <button type="button" id="slots-spin-btn" class="pkm-btn pkm-btn--gold" style="flex: 1; min-width: 150px;">
+                PULL LEVER (3 COINS)
+              </button>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background: #fffbeb;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+              <span id="slots-result-line" style="font-size: 0.74rem; font-weight: 800; color: #7f1d1d;">
+                Select 1-3 lines, Pull Lever, then tap STOP 1 / 2 / 3 (or Spacebar)! Triple 777 triggers 5x FEVER (2x Payout)!
+              </span>
+            </div>
+            <div class="pkm-slot-payout-row">
+              <div class="pkm-slot-payout-chip"><span style="color:#dc2626;">7 - 7 - 7</span><strong>120x (+Fever)</strong></div>
+              <div class="pkm-slot-payout-chip"><span style="color:#b45309;">PIKA x3</span><strong>60x (+Fever)</strong></div>
+              <div class="pkm-slot-payout-chip"><span style="color:#4338ca;">MOON x3</span><strong>40x</strong></div>
+              <div class="pkm-slot-payout-chip"><span style="color:#be123c;">CHERI x3</span><strong>24x</strong></div>
+              <div class="pkm-slot-payout-chip"><span style="color:#0369a1;">REPLAY x3</span><strong>15x</strong></div>
+              <div class="pkm-slot-payout-chip"><span style="color:#991b1b;">VOLT x3</span><strong>10x</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: PLUSH CLAW CRANE & COLLECTIBLE SHELF ─────────── -->
         <section class="pkm-pane space-y-2.5" data-arcade-pane="claw" id="arcade-claw-section" hidden>
           <div class="pkm-toolbar">
             <div style="display: flex; align-items: center; gap: 7px;">
-              <canvas width="20" height="20" data-item-icon="plush_doll" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
-              <span style="font-size: 0.76rem; font-weight: 900; color: #9d174d;">NEON PLUSH CLAW CRANE</span>
+              <canvas width="24" height="24" data-item-icon="plush_doll" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+              <span style="font-size: 0.76rem; font-weight: 900; color: #9d174d;">PLUSH CLAW CRANE</span>
             </div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="pkm-stock-pill" style="background:#fdf2f8;border-color:#db2777;color:#9d174d;">20 COINS / PLAY</span>
+            <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+              <button type="button" id="claw-mode-std" class="pkm-btn pkm-btn--sm pkm-btn--blue">STD 20C</button>
+              <button type="button" id="claw-mode-vip" class="pkm-btn pkm-btn--sm">VIP GOLD 50C</button>
               <span id="claw-tab-record" class="pkm-stock-pill" style="background:#fef3c7;border-color:#d97706;color:#92400e;">JACKPOTS: 0/0</span>
             </div>
           </div>
 
-          <div class="pkm-claw-stage space-y-2.5">
+          <div class="pkm-claw-stage space-y-2">
+            <div class="pkm-claw-canvas-wrap">
+              <canvas id="claw-canvas" width="320" height="132" aria-label="Plush Claw Crane Viewport"></canvas>
+            </div>
+
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-              <span id="claw-stage-status" style="font-family: var(--font-mono, monospace); font-size: 0.72rem; font-weight: 800; color: #fef08a;">
-                READY · INSERT 20 COINS TO START CRANE
+              <span id="claw-stage-status" style="font-family: var(--font-mono, monospace); font-size: 0.7rem; font-weight: 900; color: #92400e;">
+                READY · INSERT 20 COINS TO AIM CRANE
               </span>
-              <span style="font-family: var(--font-mono, monospace); font-size: 0.66rem; color: #c7d2fe;">
-                PRESS SPACE OR DROP BUTTON
+              <span style="font-family: var(--font-mono, monospace); font-size: 0.64rem; color: #475569; font-weight: 700;">
+                SPACE OR DROP BUTTON
               </span>
             </div>
 
@@ -157,52 +236,52 @@ import '../styles/arcade.css';
               <div class="pkm-claw-cursor" id="claw-cursor" style="left: 50%;"></div>
             </div>
 
-            <div class="pkm-claw-legend">
-              <span style="color: #fde047;">★ GOLD ZONE = JACKPOT (+55 Coins or Star Piece!)</span>
-              <span style="color: #7dd3fc;">◆ BLUE ZONE = RARE BAG ITEM</span>
-              <span style="color: #cbd5e1;">● MISS = +8 Coins &amp; +25 Lead XP</span>
+            <div class="pkm-claw-legend" style="color:#334155;">
+              <span style="color: #b45309;">GOLD ZONE: Jackpot + Doll Shelf Unlock</span>
+              <span style="color: #0369a1;">BLUE ZONE: Rare Bag Item</span>
+              <span style="color: #475569;">VIP MODE: 0% Slip + Boosted Gold Odds</span>
             </div>
 
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
               <button type="button" id="arcade-claw-action-btn" class="pkm-btn pkm-btn--gold" style="flex: 1; min-width: 190px;">
-                ▶ INSERT 20 COINS &amp; AIM CRANE
+                INSERT 20 COINS &amp; AIM CRANE
               </button>
-              <button type="button" id="arcade-claw-quick-btn" class="pkm-btn pkm-btn--sm pkm-btn--violet">
-                ⚡ QUICK DROP (20)
+              <button type="button" id="arcade-claw-quick-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+                QUICK DROP (20C)
               </button>
             </div>
           </div>
 
-          <div class="pkm-win space-y-1.5" style="background: #fdf2f8;">
-            <div style="font-size: 0.72rem; font-weight: 900; color: #9d174d;">CLAW CAPSULE DROP TABLE</div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 6px; font-family: var(--font-sans, sans-serif); font-size: 0.71rem; color: #334155;">
-              <div style="padding: 5px 7px; border: 1.5px solid #d97706; border-radius: 4px; background: #fef9c3;">
-                <strong style="color: #92400e;">★ Gold Jackpot:</strong> Shiny Porygon Plush (<strong>+55 Coins</strong>) or <strong>Star Piece + 20 Coins</strong>
-              </div>
-              <div style="padding: 5px 7px; border: 1.5px solid #0284c7; border-radius: 4px; background: #e0f2fe;">
-                <strong style="color: #0369a1;">◆ Blue Prize:</strong> Heart Scale, Luxury Ball, Premier Ball, Sitrus Berry, or +32 Coins
-              </div>
-              <div style="padding: 5px 7px; border: 1.5px solid #64748b; border-radius: 4px; background: #f8fafc;">
-                <strong style="color: #334155;">● Consolation:</strong> +8 Coins refund + <strong>+25 Lead XP</strong> (when Party active)
-              </div>
+          <div class="pkm-win space-y-2" style="background: #fdf2f8;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+              <span style="font-size: 0.72rem; font-weight: 900; color: #9d174d;">PLUSH COLLECTOR SHELF (CLAW REWARDS)</span>
+              <span id="claw-shelf-count" class="pkm-stock-pill" style="background:#fef3c7;border-color:#d97706;color:#92400e;">0 / 6 DOLLS</span>
             </div>
+            <div id="claw-plush-shelf" class="pkm-plush-shelf"></div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 3: PRIZE EXCHANGE COUNTER ─────────── -->
+        <!-- ─────────── TAB 4: FILTERABLE PRIZE EXCHANGE COUNTER ─────────── -->
         <section class="pkm-pane space-y-2.5" data-arcade-pane="prizes" id="arcade-prize-section" hidden>
           <div class="pkm-promo-strip" style="background: #fefce8; border-left-color: #eab308;">
-            <span style="font-family: var(--font-sans, sans-serif); font-size: 0.73rem; color: #713f12;">
-              <strong>SHINY PRIZE ROLL:</strong> Every Pokémon redeemed here rolls a shiny chance!
+            <span id="arcade-prize-vip-copy" style="font-family: var(--font-sans, sans-serif); font-size: 0.73rem; color: #713f12;">
+              <strong>PRIZE COUNTER:</strong> Higher VIP Rank cuts Coin prices (-5% to -15%)! All Pokémon roll a Shiny chance.
             </span>
             <span id="arcade-shiny-odds-pill" class="pkm-stock-pill" style="background:#fef3c7;border-color:#d97706;color:#92400e;">
               SHINY ODDS: 8%
             </span>
           </div>
 
+          <div class="pkm-filter-bar" role="group" aria-label="Prize category filter">
+            <button type="button" class="pkm-filter-btn is-active" data-prize-filter="all">ALL (16)</button>
+            <button type="button" class="pkm-filter-btn" data-prize-filter="pokemon">POKEMON (5)</button>
+            <button type="button" class="pkm-filter-btn" data-prize-filter="tm">TMs (6)</button>
+            <button type="button" class="pkm-filter-btn" data-prize-filter="item">ITEMS (5)</button>
+          </div>
+
           <div class="pkm-shop-list" id="arcade-prize-grid">
             <!-- Pokémon Prizes -->
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="pokemon">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #fef3c7;">
                   <canvas width="28" height="28" data-pkm-species="eevee" data-pkm-name="Eevee" data-pkm-type="Normal" data-pkm-color="#d97706"></canvas>
@@ -220,7 +299,7 @@ import '../styles/arcade.css';
               </div>
             </article>
 
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="pokemon">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #ecfeff;">
                   <canvas width="28" height="28" data-pkm-species="porygon" data-pkm-name="Porygon" data-pkm-type="Psychic" data-pkm-color="#06b6d4"></canvas>
@@ -238,7 +317,25 @@ import '../styles/arcade.css';
               </div>
             </article>
 
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="pokemon">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background: #dbeafe;">
+                  <canvas width="28" height="28" data-pkm-species="riolu" data-pkm-name="Riolu" data-pkm-type="Fighting" data-pkm-color="#2563eb"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Riolu (Lv.16)</span>
+                    <span class="pkm-stock-pill" data-prize-stock="riolu">OWNED: 0</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Veilstone Game Corner favorite armed with Aura Sphere &amp; Force Palm! Evolves into Lucario.</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arcade-prize-btn" data-prize-id="riolu" data-prize-cost="450">450 COINS</button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row" data-prize-cat="pokemon">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #eef2ff;">
                   <canvas width="28" height="28" data-pkm-species="dratini" data-pkm-name="Dratini" data-pkm-type="Dragon" data-pkm-color="#6366f1"></canvas>
@@ -256,11 +353,29 @@ import '../styles/arcade.css';
               </div>
             </article>
 
+            <article class="pkm-shop-row" data-prize-cat="pokemon">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background: #e0e7ff;">
+                  <canvas width="28" height="28" data-pkm-species="gible" data-pkm-name="Gible" data-pkm-type="Dragon" data-pkm-color="#1d4ed8"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Gible (Lv.18)</span>
+                    <span class="pkm-stock-pill" data-prize-stock="gible">OWNED: 0</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Pseudo-legendary Land Shark with Earthquake &amp; Dragon Pulse! Evolves into Garchomp.</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arcade-prize-btn" data-prize-id="gible" data-prize-cost="600">600 COINS</button>
+              </div>
+            </article>
+
             <!-- TMs & Special Items -->
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="tm">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #e0f2fe;">
-                  <canvas width="26" height="26" data-item-icon="tm_ice_beam"></canvas>
+                  <canvas width="24" height="24" data-item-icon="tm_ice_beam"></canvas>
                 </div>
                 <div class="pkm-shop-row__info">
                   <div class="pkm-shop-row__head">
@@ -275,10 +390,10 @@ import '../styles/arcade.css';
               </div>
             </article>
 
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="tm">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #fef9c3;">
-                  <canvas width="26" height="26" data-item-icon="tm_thunderbolt"></canvas>
+                  <canvas width="24" height="24" data-item-icon="tm_thunderbolt"></canvas>
                 </div>
                 <div class="pkm-shop-row__info">
                   <div class="pkm-shop-row__head">
@@ -293,10 +408,10 @@ import '../styles/arcade.css';
               </div>
             </article>
 
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="tm">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #ffedd5;">
-                  <canvas width="26" height="26" data-item-icon="tm_flamethrower"></canvas>
+                  <canvas width="24" height="24" data-item-icon="tm_flamethrower"></canvas>
                 </div>
                 <div class="pkm-shop-row__info">
                   <div class="pkm-shop-row__head">
@@ -311,10 +426,10 @@ import '../styles/arcade.css';
               </div>
             </article>
 
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="tm">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #f3e8ff;">
-                  <canvas width="26" height="26" data-item-icon="tm_shadow_ball"></canvas>
+                  <canvas width="24" height="24" data-item-icon="tm_shadow_ball"></canvas>
                 </div>
                 <div class="pkm-shop-row__info">
                   <div class="pkm-shop-row__head">
@@ -329,15 +444,51 @@ import '../styles/arcade.css';
               </div>
             </article>
 
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="tm">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background: #fce7f3;">
+                  <canvas width="24" height="24" data-item-icon="tm_psychic"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">TM29 Psychic</span>
+                    <span class="pkm-stock-pill" data-prize-stock="tm_psychic">NOT OWNED</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Signature Celadon Game Corner Psychic TM unlocked permanently for your Party!</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arcade-prize-btn" data-prize-id="tm_psychic" data-prize-cost="340">340 COINS</button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row" data-prize-cat="tm">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background: #fef3c7;">
+                  <canvas width="24" height="24" data-item-icon="tm_earthquake"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">TM26 Earthquake</span>
+                    <span class="pkm-stock-pill" data-prize-stock="tm_earthquake">NOT OWNED</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">High-power Ground TM — sweeps Electric gyms &amp; Silph Spire guardians cleanly!</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arcade-prize-btn" data-prize-id="tm_earthquake" data-prize-cost="420">420 COINS</button>
+              </div>
+            </article>
+
+            <article class="pkm-shop-row" data-prize-cat="item">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #e0f2fe;">
-                  <canvas width="26" height="26" data-item-icon="dawn_stone"></canvas>
+                  <canvas width="24" height="24" data-item-icon="dawn_stone"></canvas>
                 </div>
                 <div class="pkm-shop-row__info">
                   <div class="pkm-shop-row__head">
                     <span class="pkm-shop-row__name">Dawn Stone</span>
-                    <span class="pkm-stock-pill" data-prize-stock="dawn_stone">BAG: ×0</span>
+                    <span class="pkm-stock-pill" data-prize-stock="dawn_stone">BAG: x0</span>
                   </div>
                   <p class="pkm-shop-row__desc">Radiant Evolution Stone for Apex Ascensions at Professor's Lab.</p>
                 </div>
@@ -347,15 +498,15 @@ import '../styles/arcade.css';
               </div>
             </article>
 
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="item">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #fce7f3;">
-                  <canvas width="26" height="26" data-item-icon="heart_scale"></canvas>
+                  <canvas width="24" height="24" data-item-icon="heart_scale"></canvas>
                 </div>
                 <div class="pkm-shop-row__info">
                   <div class="pkm-shop-row__head">
                     <span class="pkm-shop-row__name">Heart Scale</span>
-                    <span class="pkm-stock-pill" data-prize-stock="heart_scale">BAG: ×0</span>
+                    <span class="pkm-stock-pill" data-prize-stock="heart_scale">BAG: x0</span>
                   </div>
                   <p class="pkm-shop-row__desc">Trade at the Poké Center Move Relearner to teach signature moves to your Party!</p>
                 </div>
@@ -365,15 +516,15 @@ import '../styles/arcade.css';
               </div>
             </article>
 
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="item">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #fef9c3;">
-                  <canvas width="26" height="26" data-item-icon="star_piece"></canvas>
+                  <canvas width="24" height="24" data-item-icon="star_piece"></canvas>
                 </div>
                 <div class="pkm-shop-row__info">
                   <div class="pkm-shop-row__head">
                     <span class="pkm-shop-row__name">Star Piece</span>
-                    <span class="pkm-stock-pill" data-prize-stock="star_piece">BAG: ×0</span>
+                    <span class="pkm-stock-pill" data-prize-stock="star_piece">BAG: x0</span>
                   </div>
                   <p class="pkm-shop-row__desc">Shimmering red gem shard! Sell at Meowth's Pay Day counter in Poké Mart for ₽1,200.</p>
                 </div>
@@ -383,15 +534,15 @@ import '../styles/arcade.css';
               </div>
             </article>
 
-            <article class="pkm-shop-row">
+            <article class="pkm-shop-row" data-prize-cat="item">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background: #fef3c7;">
-                  <canvas width="26" height="26" data-item-icon="nugget"></canvas>
+                  <canvas width="24" height="24" data-item-icon="nugget"></canvas>
                 </div>
                 <div class="pkm-shop-row__info">
                   <div class="pkm-shop-row__head">
                     <span class="pkm-shop-row__name">Gold Nugget</span>
-                    <span class="pkm-stock-pill" data-prize-stock="nugget">BAG: ×0</span>
+                    <span class="pkm-stock-pill" data-prize-stock="nugget">BAG: x0</span>
                   </div>
                   <p class="pkm-shop-row__desc">Solid pure gold! Sell at Meowth's Pay Day counter in Poké Mart for ₽1,000.</p>
                 </div>
@@ -400,54 +551,88 @@ import '../styles/arcade.css';
                 <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arcade-prize-btn" data-prize-id="nugget" data-prize-cost="350">350 COINS</button>
               </div>
             </article>
+
+            <article class="pkm-shop-row" data-prize-cat="item">
+              <div class="pkm-shop-row__left">
+                <div class="pkm-item-icon-box" style="background: #f3e8ff;">
+                  <canvas width="24" height="24" data-item-icon="masterball"></canvas>
+                </div>
+                <div class="pkm-shop-row__info">
+                  <div class="pkm-shop-row__head">
+                    <span class="pkm-shop-row__name">Master Ball</span>
+                    <span class="pkm-stock-pill" data-prize-stock="masterball">BAG: x0</span>
+                  </div>
+                  <p class="pkm-shop-row__desc">Grand Game Corner Jackpot Prize! Guaranteed 100% catch on any wild or roaming Pokémon.</p>
+                </div>
+              </div>
+              <div class="pkm-shop-row__actions">
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold arcade-prize-btn" data-prize-id="masterball" data-prize-cost="950">950 COINS</button>
+              </div>
+            </article>
           </div>
         </section>
 
-        <!-- ─────────── TAB 4: DEOXYS MANCALA, SCOREBOARD & VENDING ─────────── -->
+        <!-- ─────────── TAB 5: DEOXYS ARENA, MISSIONS, RECORDS & VENDING ─────────── -->
         <section class="pkm-pane space-y-2.5" data-arcade-pane="mancala" id="arcade-mancala-section" hidden>
-          <!-- Deoxys Cosmic Mancala Launcher -->
-          <div class="pkm-win space-y-2" style="background: #f5f3ff;">
+          <!-- Deoxys Twin Challenge Arena -->
+          <div class="pkm-win space-y-2" style="background: #fef2f2;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
               <div>
-                <div style="font-size: 0.78rem; font-weight: 900; color: #4c1d95;">
-                  MYTHICAL DEOXYS · ALPHA-BETA MANCALA
+                <div style="font-size: 0.78rem; font-weight: 900; color: #7f1d1d;">
+                  MYTHICAL DEOXYS · DUAL CHALLENGE ARENA
                 </div>
-                <div style="font-family: var(--font-sans, sans-serif); font-size: 0.72rem; color: #475569;">
-                  Win = <strong>+150 Coins</strong> &amp; Heuristic Badge · Draw = +75 · Play = +30!
+                <div style="font-family: var(--font-sans, sans-serif); font-size: 0.71rem; color: #475569;">
+                  Win Kalah Mancala (+150 Coins) or Full-Screen 2v2 Cosmic Battle (+120 Coins &amp; +10 BP) + Heuristic Badge!
                 </div>
               </div>
-              <button class="pkm-btn pkm-btn--sm pkm-btn--violet" type="button" data-play>
-                ▶ BATTLE DEOXYS
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <button class="pkm-btn pkm-btn--sm pkm-btn--violet" type="button" data-play>
+                  MANCALA DUEL
+                </button>
+                <button class="pkm-btn pkm-btn--sm pkm-btn--red" type="button" id="arcade-deoxys-battle-btn">
+                  2V2 POKEMON BATTLE
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily 3-Mission Stamp Card -->
+          <div class="pkm-win space-y-2" style="background: #fffbeb;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+              <span style="font-size: 0.72rem; font-weight: 900; color: #92400e;">DAILY STAMP CARD (+100 COINS BONUS)</span>
+              <button type="button" id="arcade-daily-mission-claim" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                CLAIM +100 COINS
               </button>
             </div>
+            <div id="arcade-daily-mission-list" class="pkm-gc-mission-list"></div>
           </div>
 
           <!-- Live Game Corner Scoreboard -->
           <div class="pkm-win space-y-2">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
-              <span style="font-size: 0.72rem; font-weight: 900; color: #5b21b6;">
+              <span style="font-size: 0.72rem; font-weight: 900; color: #7f1d1d;">
                 LIVE GAME CORNER SCOREBOARD
               </span>
-              <span id="stat-rank-progress" style="font-family: var(--font-mono, monospace); font-size: 0.66rem; font-weight: 800; color: #6d28d9;">
+              <span id="stat-rank-progress" style="font-family: var(--font-mono, monospace); font-size: 0.66rem; font-weight: 800; color: #991b1b;">
                 RANK: ROOKIE (0/6 PTS)
               </span>
             </div>
             <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;">
               <div style="padding: 6px; border: 2px solid #222633; border-radius: 4px; background: #fbf8ee; text-align: center;">
-                <div style="font-family: var(--font-mono, monospace); font-size: 0.64rem; color: #475569; font-weight: 700;">MANCALA W-L-D</div>
-                <strong id="stat-mancala-wld" style="font-size: 0.76rem; color: #1e293b;">0W-0L-0D</strong>
+                <div style="font-family: var(--font-mono, monospace); font-size: 0.62rem; color: #475569; font-weight: 700;">MANCALA / 2V2 WINS</div>
+                <strong id="stat-mancala-wld" style="font-size: 0.74rem; color: #1e293b;">0W-0L-0D · 0 2v2</strong>
               </div>
               <div style="padding: 6px; border: 2px solid #222633; border-radius: 4px; background: #fbf8ee; text-align: center;">
-                <div style="font-family: var(--font-mono, monospace); font-size: 0.64rem; color: #475569; font-weight: 700;">VOLTORB CLEARS</div>
-                <strong id="stat-vf-clears" style="font-size: 0.76rem; color: #15803d;">0 (Best 0)</strong>
+                <div style="font-family: var(--font-mono, monospace); font-size: 0.62rem; color: #475569; font-weight: 700;">VOLTORB / 777 SLOTS</div>
+                <strong id="stat-vf-clears" style="font-size: 0.74rem; color: #15803d;">0 VF · 0 Jackpots</strong>
               </div>
               <div style="padding: 6px; border: 2px solid #222633; border-radius: 4px; background: #fbf8ee; text-align: center;">
-                <div style="font-family: var(--font-mono, monospace); font-size: 0.64rem; color: #475569; font-weight: 700;">CLAW JACKPOTS</div>
-                <strong id="stat-claw-plays" style="font-size: 0.76rem; color: #b45309;">0 / 0</strong>
+                <div style="font-family: var(--font-mono, monospace); font-size: 0.62rem; color: #475569; font-weight: 700;">CLAW &amp; PLUSH SHELF</div>
+                <strong id="stat-claw-plays" style="font-size: 0.74rem; color: #b45309;">0/0 · 0/6 Dolls</strong>
               </div>
               <div style="padding: 6px; border: 2px solid #222633; border-radius: 4px; background: #fbf8ee; text-align: center;">
-                <div style="font-family: var(--font-mono, monospace); font-size: 0.64rem; color: #475569; font-weight: 700;">SPARE COINS FOUND</div>
-                <strong id="stat-spare-coins" style="font-size: 0.76rem; color: #7c3aed;">0 / 4 Cabinets</strong>
+                <div style="font-family: var(--font-mono, monospace); font-size: 0.62rem; color: #475569; font-weight: 700;">SECRETS (CABINETS / POSTER)</div>
+                <strong id="stat-spare-coins" style="font-size: 0.74rem; color: #b91c1c;">0/4 Cabs · Poster Open</strong>
               </div>
             </div>
             <div style="font-family: var(--font-mono, monospace); font-size: 0.66rem; color: #475569;">
@@ -455,11 +640,11 @@ import '../styles/arcade.css';
             </div>
           </div>
 
-          <!-- Upgraded Floor Vending Machine (Drink Now w/ Party Picker OR Store in Bag) -->
+          <!-- Upgraded Floor Vending Machine -->
           <div class="pkm-win space-y-2" style="background: #f0f9ff;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
               <div style="display: flex; align-items: center; gap: 7px;">
-                <canvas width="22" height="22" data-item-icon="fresh_water" style="width:22px;height:22px;image-rendering:pixelated;"></canvas>
+                <canvas width="24" height="24" data-item-icon="fresh_water" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
                 <div>
                   <div style="font-size: 0.74rem; font-weight: 900; color: #0369a1;">FLOOR VENDING MACHINE</div>
                   <div style="font-family: var(--font-sans, sans-serif); font-size: 0.69rem; color: #334155;">Heal a Party Pokémon instantly or store drinks in Bag:</div>
@@ -486,11 +671,11 @@ import '../styles/arcade.css';
       </div>
     </div>
 
-    <!-- ═══════════════ 3. CLASSIC BOTTOM POKÉMON SPEECH BOX ═══════════════ -->
-    <div class="pkm-dialog pkm-dialog--violet" role="status" aria-live="polite">
+    <!-- ═══════════════ 3. CLASSIC BOTTOM POKEMON SPEECH BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--crimson" role="status" aria-live="polite">
       <canvas width="24" height="24" data-item-icon="game_coin" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
       <div id="arcade-dialog-text">
-        <strong>Game Corner Desk:</strong> Flip Voltorb multiplier tiles, test your timing on the Claw Crane, or challenge Mythical Deoxys at Mancala (+150 Coins)!
+        <strong>Game Corner Desk:</strong> Flip Voltorb tiles, spin 777 Slots, aim the Plush Claw Crane, or challenge Deoxys at Mancala &amp; 2v2 Battle!
       </div>
       <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
     </div>
@@ -500,10 +685,11 @@ import '../styles/arcade.css';
       <div style="display: flex; flex-wrap: wrap; gap: 5px;">
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="robot">Deoxys</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="voltorb-flip">Voltorb</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="prize-kiosk">Prizes</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="slot-machine">777 Slots</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="claw">Claw</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="prize-kiosk">Prizes</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="vending">Vending</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="scoreboard">Records</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="secret-poster">Poster</button>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 5px;">
         <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
@@ -586,20 +772,39 @@ import '../styles/arcade.css';
   import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
   import { sfx } from '../game/sfx';
   import {
+    ARCADE_PLUSH_CATALOG,
     ARCADE_SPARE_CABINET_IDS,
     ARCADE_VENDING_DRINKS,
     CLAW_COST_COINS,
+    DEOXYS_COSMIC_BP_REWARD,
+    DEOXYS_COSMIC_COIN_REWARD,
+    DEOXYS_COSMIC_TRAINER_ID,
+    SLOT_COST_PER_LINE,
+    SLOT_SYMBOLS,
+    VIP_CLAW_COST_COINS,
+    buildDeoxysCosmicBattleTrainer,
     buyArcadeVendingItem,
     canClaimDailyArcadeCoins,
+    claimDailyArcadeBonus,
     claimDailyArcadeCoins,
+    commitSlotSpinResult,
+    computeDiscountedPrizeCost,
+    evaluateSlotSpin,
     getArcadeRank,
     getClaimedSpareCabinets,
+    isSecretPosterFound,
     loadArcadeStats,
+    loadCollectedPlushes,
+    loadDailyArcadeMissions,
     loadVoltorbLevel,
+    markDailyArcadeMission,
     playClawMachine,
     recordArcadeStat,
     saveVoltorbLevel,
+    spinSlotSymbol,
     type ClawGrabTier,
+    type SlotBetLines,
+    type SlotSymbolId,
   } from '../game/arcadeRewards';
   // Chiptune Audio Synthesizer via Web Audio API oscillators
   const SFX_PITCHES: Record<string, [number, number][]> = {
@@ -1498,17 +1703,20 @@ import '../styles/arcade.css';
         gameStore.addCoins(150);
         gameStore.addStamp('arcade');
         gameStore.unlockBadge('heuristic');
+        markDailyArcadeMission('deoxys');
         recordArcadeStat((p) => ({ mancalaWins: p.mancalaWins + 1 }));
         window.dispatchEvent(new CustomEvent('town:arcade-fx', { detail: { text: 'DEOXYS DEFEATED +150!', color: '#7df9ff', kind: 'deoxys', propId: 'robot' } }));
         await this.say(`Ash won ${meScore} to ${foeScore}! Earned +150 Game Coins & Heuristic Badge!`, true);
       } else if (result === 'won') {
         gameStore.addCoins(30);
         gameStore.addStamp('arcade');
+        markDailyArcadeMission('deoxys');
         recordArcadeStat((p) => ({ mancalaLosses: p.mancalaLosses + 1 }));
         await this.say(`Ash lost ${meScore} to ${foeScore}... (+30 participation Coins)`, true);
       } else {
         gameStore.addCoins(75);
         gameStore.addStamp('arcade');
+        markDailyArcadeMission('deoxys');
         recordArcadeStat((p) => ({ mancalaDraws: p.mancalaDraws + 1 }));
         window.dispatchEvent(new CustomEvent('town:arcade-fx', { detail: { text: 'COSMIC DRAW +75!', color: '#c084fc', kind: 'deoxys', propId: 'robot' } }));
         await this.say(`It's a draw, ${meScore} to ${foeScore}! (+75 Game Coins)`, true);
@@ -1644,10 +1852,11 @@ import '../styles/arcade.css';
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
 
-  type ArcadeTabId = 'voltorb' | 'claw' | 'prizes' | 'mancala';
+  type ArcadeTabId = 'voltorb' | 'slots' | 'claw' | 'prizes' | 'mancala';
 
   const TAB_TO_PROP: Record<ArcadeTabId, string> = {
     voltorb: 'voltorb-flip',
+    slots: 'slot-machine',
     claw: 'claw',
     prizes: 'prize-kiosk',
     mancala: 'robot',
@@ -1659,16 +1868,20 @@ import '../styles/arcade.css';
     root.dataset.extrasBound = '1';
 
     const coinsValEl = document.getElementById('arcade-coins-val');
+    const bpValEl = document.getElementById('arcade-bp-val');
     const walletValEl = document.getElementById('arcade-wallet-val');
     const badgeValEl = document.getElementById('arcade-badge-val');
     const rankChipEl = document.getElementById('arcade-rank-chip');
     const rankValEl = document.getElementById('arcade-rank-val');
+    const prizeVipCopyEl = document.getElementById('arcade-prize-vip-copy');
     const shinyOddsPillEl = document.getElementById('arcade-shiny-odds-pill');
     const dailyCoinsBtn = document.getElementById('arcade-daily-coins-btn') as HTMLButtonElement | null;
     const buy50Btn = document.getElementById('arcade-buy-coins-btn') as HTMLButtonElement | null;
     const buy500Btn = document.getElementById('arcade-buy-500-btn') as HTMLButtonElement | null;
     const dialogTextEl = document.getElementById('arcade-dialog-text');
     const prizeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.arcade-prize-btn'));
+    const prizeRows = Array.from(root.querySelectorAll<HTMLElement>('[data-prize-cat]'));
+    const prizeFilterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-prize-filter]'));
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-arcade-tab]'));
     const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-arcade-pane]'));
 
@@ -1680,6 +1893,8 @@ import '../styles/arcade.css';
 
     const paintAllCanvases = () => {
       root.querySelectorAll<HTMLCanvasElement>('canvas[data-item-icon]').forEach((cv) => {
+        cv.width = 24;
+        cv.height = 24;
         renderPokemonItemIcon(cv, cv.getAttribute('data-item-icon') || 'game_coin');
       });
       root.querySelectorAll<HTMLCanvasElement>('canvas[data-pkm-species]').forEach((cv) => {
@@ -1687,31 +1902,392 @@ import '../styles/arcade.css';
           speciesId: cv.getAttribute('data-pkm-species') || '',
           name: cv.getAttribute('data-pkm-name') || '',
           type: cv.getAttribute('data-pkm-type') || 'Normal',
-          color: cv.getAttribute('data-pkm-color') || '#6d28d9',
+          color: cv.getAttribute('data-pkm-color') || '#b91c1c',
         });
       });
     };
     paintAllCanvases();
 
-    // ── Claw Crane State (managed cleanly across tab switches & teardown) ──
+    let activeTab: ArcadeTabId = 'voltorb';
+    let currentDiscountPct = 0;
+
+    // ── Tab 2: Goldenrod 777 Slot Machine Canvas & Reel Engine ──
+    const slotsCanvas = document.getElementById('slots-canvas') as HTMLCanvasElement | null;
+    const slotsSpinBtn = document.getElementById('slots-spin-btn') as HTMLButtonElement | null;
+    const slotsStopBtns = [0, 1, 2].map((i) => document.getElementById(`slots-stop-${i}`) as HTMLButtonElement | null);
+    const slotsBetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-slot-bet]'));
+    const slotsWagerLcdEl = document.getElementById('slots-wager-lcd');
+    const slotsFeverLcdEl = document.getElementById('slots-fever-lcd');
+    const slotsMarqueeEl = document.getElementById('slots-marquee');
+    const slotsMarqueeStateEl = document.getElementById('slots-marquee-state');
+    const slotsResultEl = document.getElementById('slots-result-line');
+
+    let slotBetLines: SlotBetLines = 1;
+    let bonusFeverSpins = 0;
+    let slotsSpinning = false;
+    let reelRolling: [boolean, boolean, boolean] = [false, false, false];
+    let reelTargets: [SlotSymbolId, SlotSymbolId, SlotSymbolId] = ['seven', 'pikachu', 'seven'];
+    let reelOffsets: [number, number, number] = [0, 1.4, 2.8];
+    let slotsRaf = 0;
+    let slotsLastTs = 0;
+
+    const drawSlotSymbolCell = (
+      ctx: CanvasRenderingContext2D,
+      symId: SlotSymbolId,
+      cx: number,
+      cy: number,
+      w: number,
+      h: number
+    ) => {
+      const spec = SLOT_SYMBOLS.find((s) => s.id === symId) || SLOT_SYMBOLS[0];
+      ctx.fillStyle = spec.bg;
+      ctx.fillRect(cx + 3, cy + 3, w - 6, h - 6);
+      ctx.strokeStyle = '#181425';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx + 3, cy + 3, w - 6, h - 6);
+
+      if (symId === 'seven') {
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(cx + w / 2 - 14, cy + h / 2 - 12, 28, 6);
+        ctx.fillRect(cx + w / 2 - 3, cy + h / 2 - 6, 12, 18);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(cx + w / 2 - 12, cy + h / 2 - 10, 20, 2);
+      } else if (symId === 'pikachu') {
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(cx + w / 2 - 12, cy + h / 2 - 10, 24, 20);
+        ctx.fillStyle = '#181425';
+        ctx.fillRect(cx + w / 2 - 12, cy + h / 2 - 14, 5, 5);
+        ctx.fillRect(cx + w / 2 + 7, cy + h / 2 - 14, 5, 5);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(cx + w / 2 - 10, cy + h / 2 + 2, 4, 4);
+        ctx.fillRect(cx + w / 2 + 6, cy + h / 2 + 2, 4, 4);
+      } else if (symId === 'voltorb') {
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(cx + w / 2 - 11, cy + h / 2 - 11, 22, 11);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(cx + w / 2 - 11, cy + h / 2, 22, 11);
+        ctx.fillStyle = '#181425';
+        ctx.fillRect(cx + w / 2 - 11, cy + h / 2 - 1, 22, 2);
+        ctx.fillRect(cx + w / 2 - 6, cy + h / 2 - 6, 4, 3);
+        ctx.fillRect(cx + w / 2 + 2, cy + h / 2 - 6, 4, 3);
+      } else if (symId === 'replay') {
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(cx + w / 2 - 11, cy + h / 2 - 11, 22, 11);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx + w / 2 - 11, cy + h / 2, 22, 11);
+        ctx.fillStyle = '#181425';
+        ctx.fillRect(cx + w / 2 - 11, cy + h / 2 - 1, 22, 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx + w / 2 - 4, cy + h / 2 - 4, 8, 8);
+      } else {
+        ctx.fillStyle = spec.color;
+        ctx.fillRect(cx + w / 2 - 12, cy + h / 2 - 10, 24, 20);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(spec.short, cx + w / 2, cy + h / 2 + 1);
+      }
+    };
+
+    const drawSlotsViewport = () => {
+      if (!slotsCanvas) return;
+      const ctx = slotsCanvas.getContext('2d');
+      if (!ctx) return;
+      const W = slotsCanvas.width;
+      const H = slotsCanvas.height;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, H);
+
+      const padX = 14;
+      const padY = 12;
+      const reelW = Math.floor((W - padX * 2 - 16) / 3);
+      const cellH = Math.floor((H - padY * 2) / 3) * 3;
+      const order: SlotSymbolId[] = ['seven', 'pikachu', 'cherry', 'moon', 'replay', 'voltorb'];
+
+      for (let r = 0; r < 3; r++) {
+        const rx = padX + r * (reelW + 8);
+        ctx.fillStyle = '#fef9c3';
+        ctx.fillRect(rx, padY, reelW, cellH);
+
+        const symIdx = Math.floor(reelOffsets[r]) % order.length;
+        const frac = reelOffsets[r] - Math.floor(reelOffsets[r]);
+        const symMain = reelRolling[r] ? order[symIdx] : reelTargets[r];
+        const symAbove = order[(order.indexOf(symMain) + order.length - 1) % order.length];
+        const symBelow = order[(order.indexOf(symMain) + 1) % order.length];
+
+        const rowH = Math.floor(cellH / 2.4);
+        const midY = padY + Math.floor((cellH - rowH) / 2);
+        const shift = reelRolling[r] ? Math.floor(frac * rowH) : 0;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rx, padY, reelW, cellH);
+        ctx.clip();
+        drawSlotSymbolCell(ctx, symAbove, rx, midY - rowH - shift, reelW, rowH);
+        drawSlotSymbolCell(ctx, symMain, rx, midY - shift, reelW, rowH);
+        drawSlotSymbolCell(ctx, symBelow, rx, midY + rowH - shift, reelW, rowH);
+        ctx.restore();
+
+        ctx.strokeStyle = reelRolling[r] ? '#fbbf24' : '#78350f';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(rx, padY, reelW, cellH);
+      }
+
+      // Payline indicator rails
+      ctx.save();
+      ctx.strokeStyle = bonusFeverSpins > 0 ? '#fde047' : 'rgba(239, 68, 68, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(4, H / 2);
+      ctx.lineTo(W - 4, H / 2);
+      ctx.stroke();
+      if (slotBetLines >= 2) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+        ctx.beginPath();
+        ctx.moveTo(8, 22);
+        ctx.lineTo(W - 8, 22);
+        ctx.moveTo(8, H - 22);
+        ctx.lineTo(W - 8, H - 22);
+        ctx.stroke();
+      }
+      if (slotBetLines >= 3) {
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+        ctx.beginPath();
+        ctx.moveTo(8, 18);
+        ctx.lineTo(W - 8, H - 18);
+        ctx.moveTo(8, H - 18);
+        ctx.lineTo(W - 8, 18);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    const syncSlotsControls = () => {
+      const cost = slotBetLines * SLOT_COST_PER_LINE;
+      const coins = gameStore.getState().coins;
+      if (slotsWagerLcdEl) slotsWagerLcdEl.textContent = `${cost} COINS (${slotBetLines} ${slotBetLines === 1 ? 'LINE' : 'LINES'})`;
+      if (slotsFeverLcdEl) slotsFeverLcdEl.textContent = bonusFeverSpins > 0 ? `ON (${bonusFeverSpins} SPINS 2x)` : 'OFF';
+      slotsMarqueeEl?.classList.toggle('is-fever', bonusFeverSpins > 0);
+      if (slotsMarqueeStateEl) {
+        slotsMarqueeStateEl.textContent = slotsSpinning
+          ? 'REELS SPINNING - HIT STOP 1/2/3!'
+          : bonusFeverSpins > 0
+            ? `2x FEVER ACTIVE (${bonusFeverSpins} LEFT)`
+            : 'READY TO SPIN';
+      }
+      if (slotsSpinBtn) {
+        slotsSpinBtn.disabled = slotsSpinning || coins < cost;
+        slotsSpinBtn.textContent = slotsSpinning
+          ? 'STOP ALL 3 REELS FIRST'
+          : coins >= cost
+            ? `PULL LEVER (${cost} COINS)`
+            : `NEED ${cost} COINS`;
+      }
+      slotsBetBtns.forEach((b) => {
+        const bLines = Number(b.getAttribute('data-slot-bet') || '1');
+        b.disabled = slotsSpinning;
+        b.classList.toggle('pkm-btn--gold', bLines === slotBetLines);
+      });
+      slotsStopBtns.forEach((btn, idx) => {
+        if (btn) btn.disabled = !slotsSpinning || !reelRolling[idx];
+      });
+      window.dispatchEvent(
+        new CustomEvent('arcade:sync-visual', {
+          detail: { slotsFever: bonusFeverSpins > 0 },
+        })
+      );
+    };
+
+    const stopSlotsLoop = () => {
+      if (slotsRaf) {
+        cancelAnimationFrame(slotsRaf);
+        slotsRaf = 0;
+      }
+      if (slotsSpinning) {
+        reelRolling = [false, false, false];
+        slotsSpinning = false;
+      }
+    };
+
+    const finishSlotSpin = () => {
+      stopSlotsLoop();
+      const evalRes = evaluateSlotSpin(reelTargets, slotBetLines, bonusFeverSpins);
+      bonusFeverSpins = evalRes.nextFeverSpins;
+      commitSlotSpinResult(evalRes);
+      if (slotsResultEl) {
+        slotsResultEl.textContent = evalRes.headline;
+        slotsResultEl.style.color = evalRes.tierColor;
+      }
+      say('777 Slots', evalRes.headline);
+      drawSlotsViewport();
+      syncSlotsControls();
+    };
+
+    const stopSlotReel = (reelIdx: number) => {
+      if (!slotsSpinning || !reelRolling[reelIdx]) return;
+      reelRolling[reelIdx] = false;
+      // Assist slight alignment when Fever is active or matching lead
+      reelTargets[reelIdx] = spinSlotSymbol();
+      sfx.blip();
+      syncSlotsControls();
+      drawSlotsViewport();
+      if (!reelRolling[0] && !reelRolling[1] && !reelRolling[2]) {
+        finishSlotSpin();
+      }
+    };
+
+    const startSlotSpin = () => {
+      if (slotsSpinning) return;
+      const cost = slotBetLines * SLOT_COST_PER_LINE;
+      if (!gameStore.spendCoins(cost)) {
+        sfx.bump();
+        say('777 Slots', `Not enough Game Coins (need ${cost} Coins for ${slotBetLines} line bet).`);
+        return;
+      }
+      sfx.select();
+      slotsSpinning = true;
+      reelRolling = [true, true, true];
+      slotsLastTs = performance.now();
+      if (slotsResultEl) {
+        slotsResultEl.textContent = 'Reels spinning! Tap STOP 1, STOP 2, STOP 3 in sequence (or Spacebar)!';
+        slotsResultEl.style.color = '#1e293b';
+      }
+      syncSlotsControls();
+
+      const step = (ts: number) => {
+        if (!slotsSpinning) return;
+        const dt = Math.min(48, ts - slotsLastTs);
+        slotsLastTs = ts;
+        for (let r = 0; r < 3; r++) {
+          if (reelRolling[r]) {
+            reelOffsets[r] = (reelOffsets[r] + dt * (0.015 + r * 0.002)) % 6;
+          }
+        }
+        drawSlotsViewport();
+        slotsRaf = requestAnimationFrame(step);
+      };
+      slotsRaf = requestAnimationFrame(step);
+    };
+
+    slotsBetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (slotsSpinning) return;
+        const n = Number(btn.getAttribute('data-slot-bet') || '1') as SlotBetLines;
+        slotBetLines = n === 2 ? 2 : n === 3 ? 3 : 1;
+        sfx.blip();
+        syncSlotsControls();
+        drawSlotsViewport();
+      });
+    });
+    slotsSpinBtn?.addEventListener('click', startSlotSpin);
+    slotsStopBtns.forEach((btn, idx) => btn?.addEventListener('click', () => stopSlotReel(idx)));
+
+    // ── Tab 3: Interactive Plush Claw Crane Canvas + VIP Mode + 6-Doll Shelf ──
+    const clawCanvas = document.getElementById('claw-canvas') as HTMLCanvasElement | null;
     const clawActionBtn = document.getElementById('arcade-claw-action-btn') as HTMLButtonElement | null;
     const clawQuickBtn = document.getElementById('arcade-claw-quick-btn') as HTMLButtonElement | null;
+    const clawModeStdBtn = document.getElementById('claw-mode-std') as HTMLButtonElement | null;
+    const clawModeVipBtn = document.getElementById('claw-mode-vip') as HTMLButtonElement | null;
     const clawStageStatus = document.getElementById('claw-stage-status');
     const clawCursorEl = document.getElementById('claw-cursor');
     const clawZoneGoodEl = document.getElementById('claw-zone-good');
     const clawZoneGoldEl = document.getElementById('claw-zone-gold');
     const clawTabRecordEl = document.getElementById('claw-tab-record');
+    const clawShelfEl = document.getElementById('claw-plush-shelf');
+    const clawShelfCountEl = document.getElementById('claw-shelf-count');
 
+    let clawMode: 'standard' | 'vip' = 'standard';
     let clawActive = false;
     let clawRaf = 0;
     let clawPos = 50;
     let clawDir = 1;
     let clawLastTs = 0;
+    let clawDropDepth = 0;
     let clawGoodStart = 28;
     const clawGoodWidth = 44;
     let clawGoldStart = 43;
     const clawGoldWidth = 14;
-    let activeTab: ArcadeTabId = 'voltorb';
+
+    const currentClawCost = () => (clawMode === 'vip' ? VIP_CLAW_COST_COINS : CLAW_COST_COINS);
+
+    const drawClawViewport = () => {
+      if (!clawCanvas) return;
+      const ctx = clawCanvas.getContext('2d');
+      if (!ctx) return;
+      const W = clawCanvas.width;
+      const H = clawCanvas.height;
+
+      // Cabinet glass & lighted backdrop
+      ctx.fillStyle = clawMode === 'vip' ? '#451a03' : '#1e1b4b';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = clawMode === 'vip' ? '#78350f' : '#312e81';
+      ctx.fillRect(6, 6, W - 12, H - 12);
+
+      // Rail bar
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(10, 14, W - 20, 4);
+
+      // Plush mounds on floor + gold target capsule under gold zone
+      const goldCx = Math.round((W * (clawGoldStart + clawGoldWidth / 2)) / 100);
+      const colors = ['#eab308', '#ec4899', '#38bdf8', '#22c55e', '#f97316', '#dc2626'];
+      for (let i = 0; i < 6; i++) {
+        const px = 28 + i * 48;
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(px, H - 30 + (i % 2) * 3, 24, 18);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px + 6, H - 25 + (i % 2) * 3, 4, 3);
+        ctx.fillRect(px + 14, H - 25 + (i % 2) * 3, 4, 3);
+      }
+
+      // Highlighted Golden Capsule target on pit floor
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(goldCx - 11, H - 34, 22, 22);
+      ctx.strokeStyle = '#181425';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(goldCx - 11, H - 34, 22, 22);
+
+      // Crane gantry & cable synchronized with clawPos
+      const gantryX = Math.round((W * clawPos) / 100);
+      const cableLen = 16 + clawDropDepth;
+      ctx.fillStyle = clawMode === 'vip' ? '#facc15' : '#94a3b8';
+      ctx.fillRect(gantryX - 8, 12, 16, 8);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(gantryX - 1, 20, 2, cableLen);
+      // Prongs
+      const headY = 20 + cableLen;
+      ctx.fillStyle = clawMode === 'vip' ? '#fde047' : '#cbd5e1';
+      ctx.fillRect(gantryX - 10, headY, 20, 4);
+      ctx.fillRect(gantryX - 11, headY + 4, 3, 8);
+      ctx.fillRect(gantryX + 8, headY + 4, 3, 8);
+    };
+
+    const renderPlushShelf = () => {
+      const collected = loadCollectedPlushes();
+      if (clawShelfCountEl) {
+        clawShelfCountEl.textContent = `${collected.length} / ${ARCADE_PLUSH_CATALOG.length} DOLLS`;
+      }
+      if (!clawShelfEl) return;
+      clawShelfEl.innerHTML = ARCADE_PLUSH_CATALOG.map((doll) => {
+        const own = collected.includes(doll.id);
+        return `
+          <div class="pkm-plush-card ${own ? 'is-collected' : 'is-locked'}" title="${escHtml(doll.desc)}">
+            <canvas width="28" height="28" data-shelf-species="${escHtml(doll.speciesId)}" data-shelf-name="${escHtml(doll.name)}" data-shelf-color="${escHtml(doll.color)}"></canvas>
+            <strong style="color:#181425;">${escHtml(doll.name)}</strong>
+            <span style="font-size:0.58rem;color:${own ? '#15803d' : '#64748b'};font-weight:800;">
+              ${own ? `COLLECTED · ${doll.rarity}` : `LOCKED · ${doll.rarity}`}
+            </span>
+          </div>`;
+      }).join('');
+      clawShelfEl.querySelectorAll<HTMLCanvasElement>('canvas[data-shelf-species]').forEach((cv) => {
+        renderPokemonMiniSprite(cv, {
+          speciesId: cv.getAttribute('data-shelf-species') || 'pikachu',
+          name: cv.getAttribute('data-shelf-name') || 'Plush',
+          type: 'Normal',
+          color: cv.getAttribute('data-shelf-color') || '#eab308',
+        });
+      });
+    };
 
     const syncClawZones = () => {
       if (clawZoneGoodEl) {
@@ -1725,6 +2301,7 @@ import '../styles/arcade.css';
       if (clawCursorEl) {
         clawCursorEl.style.left = `${clawPos}%`;
       }
+      drawClawViewport();
     };
 
     const randomizeClawZones = () => {
@@ -1745,43 +2322,52 @@ import '../styles/arcade.css';
     };
 
     const updateClawButtons = (coins: number) => {
-      const canAfford = coins >= CLAW_COST_COINS;
+      const cost = currentClawCost();
+      const canAfford = coins >= cost;
+      if (clawModeStdBtn) clawModeStdBtn.classList.toggle('pkm-btn--blue', clawMode === 'standard');
+      if (clawModeVipBtn) clawModeVipBtn.classList.toggle('pkm-btn--gold', clawMode === 'vip');
+      if (clawModeStdBtn) clawModeStdBtn.disabled = clawActive;
+      if (clawModeVipBtn) clawModeVipBtn.disabled = clawActive;
+
       if (clawActionBtn) {
         if (clawActive) {
           clawActionBtn.disabled = false;
-          clawActionBtn.textContent = '▼ DROP CLAW NOW! (SPACE)';
+          clawActionBtn.textContent = 'DROP CLAW NOW (SPACE)';
           clawActionBtn.classList.remove('pkm-btn--gold');
           clawActionBtn.classList.add('pkm-btn--red');
         } else {
           clawActionBtn.disabled = !canAfford;
           clawActionBtn.textContent = canAfford
-            ? `▶ INSERT ${CLAW_COST_COINS} COINS & AIM CRANE`
-            : `NEED ${CLAW_COST_COINS} COINS TO PLAY`;
+            ? `INSERT ${cost} COINS & AIM ${clawMode === 'vip' ? 'VIP CRANE' : 'CRANE'}`
+            : `NEED ${cost} COINS TO PLAY`;
           clawActionBtn.classList.add('pkm-btn--gold');
           clawActionBtn.classList.remove('pkm-btn--red');
         }
       }
       if (clawQuickBtn) {
         clawQuickBtn.disabled = clawActive || !canAfford;
+        clawQuickBtn.textContent = `QUICK DROP (${cost}C)`;
       }
     };
 
     const startClawTiming = () => {
+      const cost = currentClawCost();
       const s = gameStore.getState();
-      if (s.coins < CLAW_COST_COINS) {
+      if (s.coins < cost) {
         sfx.bump();
-        say('Claw Machine', `You need ${CLAW_COST_COINS} Game Coins to play. Claim Daily Coins or flip Voltorb tiles!`);
+        say('Claw Machine', `You need ${cost} Game Coins for ${clawMode === 'vip' ? 'VIP Golden Crane' : 'Standard Crane'}.`);
         return;
       }
       randomizeClawZones();
       clawActive = true;
       clawPos = 6;
       clawDir = 1;
+      clawDropDepth = 0;
       clawLastTs = performance.now();
       sfx.select();
       window.dispatchEvent(new CustomEvent('arcade:sync-visual', { detail: { clawGrabbing: true } }));
       if (clawStageStatus) {
-        clawStageStatus.textContent = 'CRANE SWINGING · HIT GOLD CENTER TO DROP!';
+        clawStageStatus.textContent = `CRANE SWINGING (${clawMode === 'vip' ? 'VIP' : 'STD'}) - DROP ON GOLD CENTER!`;
       }
       updateClawButtons(s.coins);
 
@@ -1789,7 +2375,7 @@ import '../styles/arcade.css';
         if (!clawActive) return;
         const dt = Math.min(48, ts - clawLastTs);
         clawLastTs = ts;
-        const speed = 0.088; // % per ms (~1.1s end-to-end)
+        const speed = clawMode === 'vip' ? 0.072 : 0.088;
         clawPos += clawDir * speed * dt;
         if (clawPos >= 96) {
           clawPos = 96;
@@ -1799,6 +2385,7 @@ import '../styles/arcade.css';
           clawDir = 1;
         }
         if (clawCursorEl) clawCursorEl.style.left = `${clawPos.toFixed(1)}%`;
+        drawClawViewport();
         clawRaf = requestAnimationFrame(step);
       };
       clawRaf = requestAnimationFrame(step);
@@ -1807,24 +2394,47 @@ import '../styles/arcade.css';
     const dropClawNow = () => {
       if (!clawActive) return;
       stopClawLoop();
-      let tier: ClawGrabTier = 'miss';
+      clawDropDepth = 56;
+      drawClawViewport();
+      window.setTimeout(() => {
+        clawDropDepth = 0;
+        drawClawViewport();
+      }, 360);
+
+      let tier: ClawGrabTier = clawMode === 'vip' ? 'good' : 'miss';
       if (clawPos >= clawGoldStart && clawPos <= clawGoldStart + clawGoldWidth) {
         tier = 'gold';
       } else if (clawPos >= clawGoodStart && clawPos <= clawGoodStart + clawGoodWidth) {
         tier = 'good';
       }
-      const res = playClawMachine(tier);
+      const res = playClawMachine(tier, clawMode);
       if (clawStageStatus) {
         clawStageStatus.textContent =
           tier === 'gold'
-            ? `★ GOLD HIT! ${res.fxText}`
+            ? `GOLD HIT! ${res.fxText}`
             : tier === 'good'
-              ? `◆ BLUE CATCH! ${res.fxText}`
-              : `● SLIPPED! ${res.fxText}`;
+              ? `CATCH! ${res.fxText}`
+              : `SLIPPED! ${res.fxText}`;
       }
+      renderPlushShelf();
       say('Claw Machine', res.message);
       updateClawButtons(gameStore.getState().coins);
     };
+
+    clawModeStdBtn?.addEventListener('click', () => {
+      if (clawActive) return;
+      clawMode = 'standard';
+      sfx.blip();
+      updateClawButtons(gameStore.getState().coins);
+      drawClawViewport();
+    });
+    clawModeVipBtn?.addEventListener('click', () => {
+      if (clawActive) return;
+      clawMode = 'vip';
+      sfx.blip();
+      updateClawButtons(gameStore.getState().coins);
+      drawClawViewport();
+    });
 
     clawActionBtn?.addEventListener('click', () => {
       if (clawActive) {
@@ -1836,32 +2446,50 @@ import '../styles/arcade.css';
 
     clawQuickBtn?.addEventListener('click', () => {
       if (clawActive) return;
-      const res = playClawMachine();
+      const res = playClawMachine(undefined, clawMode);
       if (clawStageStatus) {
         clawStageStatus.textContent = res.ok ? `QUICK DROP · ${res.fxText}` : res.fxText;
       }
+      renderPlushShelf();
       say('Claw Machine', res.message);
       updateClawButtons(gameStore.getState().coins);
     });
 
-    const onClawKeyDown = (e: KeyboardEvent) => {
-      if (!clawActive || activeTab !== 'claw') return;
-      if (e.key === ' ' || e.key === 'Enter') {
-        const battleOpen = document.querySelector('[data-battle]:not([hidden])');
-        if (battleOpen) return;
+    const onArcadeKeyDown = (e: KeyboardEvent) => {
+      const battleOpen = document.querySelector('[data-battle]:not([hidden])');
+      if (battleOpen) return;
+      if (activeTab === 'claw' && clawActive && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
         dropClawNow();
+      } else if (activeTab === 'slots' && e.key === ' ') {
+        e.preventDefault();
+        if (!slotsSpinning) {
+          startSlotSpin();
+        } else {
+          const nextIdx = reelRolling.findIndex(Boolean);
+          if (nextIdx >= 0) stopSlotReel(nextIdx);
+        }
       }
     };
-    window.addEventListener('keydown', onClawKeyDown);
+    window.addEventListener('keydown', onArcadeKeyDown);
     syncClawZones();
+    renderPlushShelf();
 
-    // ── 4-Tab Switching & 2D Canvas Station Spotlight Sync ──
+    // ── 5-Tab Switching & 2D Canvas Station Spotlight Sync ──
     const switchTab = (tabId: ArcadeTabId) => {
       activeTab = tabId;
       if (tabId !== 'claw' && clawActive) {
         stopClawLoop();
         updateClawButtons(gameStore.getState().coins);
+      }
+      if (tabId !== 'slots' && slotsSpinning) {
+        for (let i = 0; i < 3; i++) {
+          if (reelRolling[i]) {
+            reelRolling[i] = false;
+            reelTargets[i] = spinSlotSymbol();
+          }
+        }
+        finishSlotSpin();
       }
       tabs.forEach((t) => {
         const on = t.getAttribute('data-arcade-tab') === tabId;
@@ -1871,6 +2499,8 @@ import '../styles/arcade.css';
       panes.forEach((p) => {
         p.hidden = p.getAttribute('data-arcade-pane') !== tabId;
       });
+      if (tabId === 'slots') drawSlotsViewport();
+      if (tabId === 'claw') drawClawViewport();
       window.dispatchEvent(new CustomEvent('arcade:highlight-station', { detail: { propId: TAB_TO_PROP[tabId] } }));
     };
 
@@ -1900,27 +2530,37 @@ import '../styles/arcade.css';
       });
     });
 
-    // ── Voltorb Flip 5×5 HGSS Engine + Persisted Level + Line Highlight + Confirm Reset ──
+    // ── Voltorb Flip 5x5 HGSS Engine + 4-Corner Memo + Auto-Safe 0B Flip ──
     const boardEl = document.getElementById('vflip-board');
     const statusEl = document.getElementById('vflip-status');
+    const lcdCoinsEl = document.getElementById('vflip-lcd-coins');
     const potPillEl = document.getElementById('vflip-pot-pill');
     const levelPillEl = document.getElementById('vflip-level-pill');
     const leftPillEl = document.getElementById('vflip-left-pill');
     const modeBtn = document.getElementById('vflip-mode-btn');
+    const autoSafeBtn = document.getElementById('vflip-autosafe-btn') as HTMLButtonElement | null;
+    const memoPaletteEl = document.getElementById('vflip-memo-palette');
+    const memoMarkBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-vf-mark]'));
     const cashoutBtn = document.getElementById('vflip-cashout-btn') as HTMLButtonElement | null;
     const newBoardBtn = document.getElementById('vflip-newboard-btn') as HTMLButtonElement | null;
 
-    const MEMO_CYCLE = ['', 'X', '1', '2', '3'];
+    const MEMO_MARKS = ['X', '1', '2', '3'] as const;
+    type MemoMark = (typeof MEMO_MARKS)[number];
+    type MemoSelector = 'CYCLE' | MemoMark;
+
     let vfLevel = loadVoltorbLevel();
     let vfGrid: number[] = [];
     let vfRevealed: boolean[] = [];
-    let vfMemos: string[] = [];
+    let vfMemos: Record<MemoMark, boolean>[] = [];
     let vfPot = 0;
     let vfOver = false;
     let memoMode = false;
+    let selectedMemoTool: MemoSelector = 'CYCLE';
     let highlightedLine: { kind: 'row' | 'col'; index: number } | null = null;
     let confirmResetArmed = false;
     let confirmResetTimer = 0;
+
+    const emptyMemoCell = (): Record<MemoMark, boolean> => ({ X: false, '1': false, '2': false, '3': false });
 
     const clearResetConfirm = () => {
       confirmResetArmed = false;
@@ -1930,31 +2570,71 @@ import '../styles/arcade.css';
       }
       if (newBoardBtn) {
         newBoardBtn.textContent = 'NEW BOARD';
-        newBoardBtn.classList.remove('pkm-btn--red');
-        newBoardBtn.classList.add('pkm-btn--violet');
+        newBoardBtn.classList.add('pkm-btn--red');
       }
     };
 
     const updateModeBtn = () => {
-      if (!modeBtn) return;
-      modeBtn.textContent = memoMode ? 'MODE: MEMO [X/1/2/3]' : 'MODE: FLIP';
-      modeBtn.classList.toggle('pkm-btn--gold', memoMode);
+      if (modeBtn) {
+        modeBtn.textContent = memoMode ? 'MODE: MEMO PAD' : 'MODE: FLIP';
+        modeBtn.classList.toggle('pkm-btn--gold', memoMode);
+      }
+      if (memoPaletteEl) {
+        memoPaletteEl.style.display = memoMode ? 'flex' : 'none';
+      }
     };
     updateModeBtn();
+
+    memoMarkBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedMemoTool = (btn.getAttribute('data-vf-mark') as MemoSelector) || 'CYCLE';
+        sfx.blip();
+        memoMarkBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
 
     modeBtn?.addEventListener('click', () => {
       memoMode = !memoMode;
       sfx.blip();
       updateModeBtn();
-      say('Voltorb Flip', memoMode ? 'Memo mode ON: click unrevealed tiles to cycle X / 1 / 2 / 3 notes!' : 'Flip mode ON: click green tiles to reveal multipliers.');
+      say('Voltorb Flip', memoMode ? 'Memo Pad ON: toggle corner notes X / 1 / 2 / 3 on hidden cards!' : 'Flip mode ON: click green cards to reveal multipliers.');
     });
 
-    const cycleMemo = (idx: number) => {
+    const cycleOrToggleMemo = (idx: number, forceCycle = false) => {
       if (vfOver || vfRevealed[idx]) return;
-      const cur = MEMO_CYCLE.indexOf(vfMemos[idx] || '');
-      vfMemos[idx] = MEMO_CYCLE[(cur + 1) % MEMO_CYCLE.length];
+      const cell = vfMemos[idx];
+      if (!cell) return;
+      if (!forceCycle && selectedMemoTool !== 'CYCLE') {
+        cell[selectedMemoTool] = !cell[selectedMemoTool];
+      } else {
+        const order: MemoMark[] = ['X', '1', '2', '3'];
+        const firstOn = order.findIndex((m) => cell[m]);
+        if (firstOn === -1) {
+          cell['X'] = true;
+        } else {
+          const allClearAfter = firstOn === order.length - 1;
+          order.forEach((m) => (cell[m] = false));
+          if (!allClearAfter) cell[order[firstOn + 1]] = true;
+        }
+      }
       sfx.blip();
       renderVoltorbBoard();
+    };
+
+    const computeSafeZeroIndices = () => {
+      const safeRows = new Set<number>();
+      const safeCols = new Set<number>();
+      for (let r = 0; r < 5; r++) {
+        let bombs = 0;
+        for (let c = 0; c < 5; c++) if (vfGrid[r * 5 + c] === 0) bombs++;
+        if (bombs === 0) safeRows.add(r);
+      }
+      for (let c = 0; c < 5; c++) {
+        let bombs = 0;
+        for (let r = 0; r < 5; r++) if (vfGrid[r * 5 + c] === 0) bombs++;
+        if (bombs === 0) safeCols.add(c);
+      }
+      return { safeRows, safeCols };
     };
 
     const buildVoltorbBoard = () => {
@@ -1974,23 +2654,97 @@ import '../styles/arcade.css';
       }
       vfGrid = cells;
       vfRevealed = new Array(25).fill(false);
-      vfMemos = new Array(25).fill('');
+      vfMemos = Array.from({ length: 25 }, () => emptyMemoCell());
       vfPot = 0;
       vfOver = false;
       saveVoltorbLevel(vfLevel);
       renderVoltorbBoard();
       if (statusEl) {
-        statusEl.innerHTML = `<strong>Voltorb Flip Lv.${vfLevel}:</strong> Reveal all <strong>2×</strong> &amp; <strong>3×</strong> tiles (+${20 + vfLevel * 10} Clear Bonus) or Cash Out anytime!`;
+        statusEl.innerHTML = `<strong>Voltorb Flip Lv.${vfLevel}:</strong> Reveal all <strong>2x</strong> &amp; <strong>3x</strong> tiles (+${20 + vfLevel * 10} Clear Bonus) or Cash Out anytime!`;
       }
+    };
+
+    const applySafeTileReveal = (indices: number[]) => {
+      if (vfOver || indices.length === 0) return;
+      let hitBomb = false;
+      let lastVal = 1;
+      for (const idx of indices) {
+        if (vfRevealed[idx]) continue;
+        vfRevealed[idx] = true;
+        const val = vfGrid[idx];
+        lastVal = val;
+        if (val === 0) {
+          hitBomb = true;
+          break;
+        }
+        vfPot = vfPot === 0 ? val : vfPot * val;
+      }
+
+      if (hitBomb) {
+        vfOver = true;
+        vfPot = 0;
+        vfLevel = saveVoltorbLevel(Math.max(1, vfLevel - 1));
+        vfRevealed.fill(true);
+        sfx.bump();
+        if (statusEl) {
+          statusEl.textContent = "BOOM! You flipped a Voltorb and lost this round's Pot. Press NEW BOARD to try again!";
+        }
+        say('Voltorb Flip', `Voltorb exploded (board reset to Lv.${vfLevel}). Start a new board!`);
+      } else {
+        const remainingHigh = vfGrid.some((v, i) => v >= 2 && !vfRevealed[i]);
+        if (!remainingHigh) {
+          const clearBonus = 20 + vfLevel * 10;
+          const totalWin = vfPot + clearBonus;
+          gameStore.addCoins(totalWin);
+          gameStore.addStamp('arcade');
+          gameStore.unlockBadge('heuristic');
+          markDailyArcadeMission('voltorb');
+          recordArcadeStat((p) => ({
+            voltorbClears: p.voltorbClears + 1,
+            voltorbBestPot: Math.max(p.voltorbBestPot, totalWin),
+          }));
+          vfOver = true;
+          vfPot = 0;
+          vfLevel = saveVoltorbLevel(Math.min(8, vfLevel + 1));
+          vfRevealed.fill(true);
+          sfx.catchSuccess();
+          window.dispatchEvent(
+            new CustomEvent('town:arcade-fx', {
+              detail: { text: `BOARD CLEAR +${totalWin}!`, color: '#fde047', kind: 'win', propId: 'voltorb-flip' },
+            })
+          );
+          if (statusEl) {
+            statusEl.innerHTML = `<strong>BOARD CLEAR!</strong> Pot + <strong>+${clearBonus} Clear Bonus</strong> = <strong>+${totalWin} Coins</strong> (Lv.${vfLevel})!`;
+          }
+          say('Voltorb Flip', `Full clear! Earned +${totalWin} Game Coins & promoted to Level ${vfLevel}!`);
+        } else {
+          sfx.select();
+          if (statusEl) {
+            statusEl.innerHTML = indices.length > 1
+              ? `Auto-revealed <strong>${indices.length}</strong> safe 0B tiles! Pot: <strong>${vfPot} Coins</strong>.`
+              : `Flipped <strong>${lastVal}x</strong>! Current Pot: <strong>${vfPot} Coins</strong> — keep going or Cash Out!`;
+          }
+        }
+      }
+      renderVoltorbBoard();
     };
 
     const renderVoltorbBoard = () => {
       if (!boardEl) return;
       const multLeft = vfGrid.reduce((acc, v, i) => acc + (v >= 2 && !vfRevealed[i] ? 1 : 0), 0);
-      if (potPillEl) potPillEl.textContent = `POT: ${vfPot} COINS`;
+      const { safeRows, safeCols } = computeSafeZeroIndices();
+      const unflippedSafeCount = vfGrid.reduce((acc, _v, i) => {
+        if (vfRevealed[i]) return acc;
+        const r = Math.floor(i / 5);
+        const c = i % 5;
+        return acc + (safeRows.has(r) || safeCols.has(c) ? 1 : 0);
+      }, 0);
+
+      if (potPillEl) potPillEl.textContent = `${vfPot}C`;
       if (levelPillEl) levelPillEl.textContent = `LV. ${vfLevel}`;
-      if (leftPillEl) leftPillEl.textContent = `2×/3× LEFT: ${multLeft}`;
+      if (leftPillEl) leftPillEl.textContent = `${multLeft}`;
       if (cashoutBtn) cashoutBtn.disabled = vfOver || vfPot <= 0;
+      if (autoSafeBtn) autoSafeBtn.disabled = vfOver || unflippedSafeCount === 0;
 
       const html: string[] = [];
       for (let r = 0; r < 5; r++) {
@@ -2002,20 +2756,27 @@ import '../styles/arcade.css';
           rowSum += val;
           if (val === 0) rowBombs++;
           const rev = vfRevealed[idx];
-          const memo = vfMemos[idx];
+          const cellMemos = vfMemos[idx];
+          const isSafeLine = safeRows.has(r) || safeCols.has(c);
           const isHi =
             (highlightedLine?.kind === 'row' && highlightedLine.index === r) ||
             (highlightedLine?.kind === 'col' && highlightedLine.index === c);
           let cls = isHi ? 'is-line-hi' : '';
+          if (rev) cls += ' is-revealed';
+          if (!rev && isSafeLine) cls += ' is-safe-hint';
+
           let content = '';
           if (!rev) {
-            content = memo ? `<span class="pkm-vflip-memo" data-memo="${memo}">${memo}</span>` : '?';
+            const corners = MEMO_MARKS.map(
+              (m) => `<span class="pkm-vflip-memo-corner ${cellMemos?.[m] ? 'is-on' : ''}" data-mark="${m}">${m}</span>`
+            ).join('');
+            content = `<span class="pkm-vflip-memo-grid">${corners}</span>`;
           } else if (val === 0) {
             cls += ' is-bomb';
-            content = `<svg viewBox="0 0 12 12" width="20" height="20" aria-label="Voltorb" style="shape-rendering:crispEdges"><rect x="3" y="1" width="6" height="10" fill="#dc2626"/><rect x="1" y="3" width="10" height="6" fill="#dc2626"/><rect x="2" y="2" width="8" height="4" fill="#ef4444"/><rect x="2" y="6" width="8" height="4" fill="#f8fafc"/><rect x="3" y="4" width="2" height="2" fill="#181425"/><rect x="7" y="4" width="2" height="2" fill="#181425"/></svg>`;
+            content = `<canvas width="24" height="24" data-vf-voltorb="1" style="width:22px;height:22px;image-rendering:pixelated;"></canvas>`;
           } else if (val >= 2) {
             cls += ' is-mult';
-            content = String(val);
+            content = `${val}x`;
           } else {
             cls += ' is-safe-one';
             content = '1';
@@ -2027,7 +2788,7 @@ import '../styles/arcade.css';
         const rowHi = highlightedLine?.kind === 'row' && highlightedLine.index === r ? 'is-line-hi' : '';
         const rowZero = rowBombs === 0 ? 'is-zero-bomb' : '';
         html.push(
-          `<button type="button" class="pkm-vflip-hint ${rowZero} ${rowHi}" data-vf-line="row:${r}" title="Highlight Row ${r + 1}: ${rowSum} points, ${rowBombs} bombs">
+          `<button type="button" class="pkm-vflip-hint pkm-vflip-hint--c${r} ${rowZero} ${rowHi}" data-vf-line="row:${r}" title="Row ${r + 1}: ${rowSum} pts, ${rowBombs} bombs">
             <span class="pkm-vflip-hint__sum">${rowSum}</span>
             <span class="pkm-vflip-hint__bomb">${rowBombs}B</span>
           </button>`
@@ -2045,8 +2806,8 @@ import '../styles/arcade.css';
         const colHi = highlightedLine?.kind === 'col' && highlightedLine.index === c ? 'is-line-hi' : '';
         const colZero = colBombs === 0 ? 'is-zero-bomb' : '';
         html.push(
-          `<button type="button" class="pkm-vflip-hint ${colZero} ${colHi}" data-vf-line="col:${c}" title="Highlight Column ${c + 1}: ${colSum} points, ${colBombs} bombs">
-            <span class="pkm-vflip-hint__sum" style="color:#5b21b6;">${colSum}</span>
+          `<button type="button" class="pkm-vflip-hint pkm-vflip-hint--c${c} ${colZero} ${colHi}" data-vf-line="col:${c}" title="Column ${c + 1}: ${colSum} pts, ${colBombs} bombs">
+            <span class="pkm-vflip-hint__sum">${colSum}</span>
             <span class="pkm-vflip-hint__bomb">${colBombs}B</span>
           </button>`
         );
@@ -2054,17 +2815,19 @@ import '../styles/arcade.css';
       html.push(`<div class="pkm-vflip-corner">LV${vfLevel}</div>`);
       boardEl.innerHTML = html.join('');
 
+      boardEl.querySelectorAll<HTMLCanvasElement>('canvas[data-vf-voltorb]').forEach((cv) => {
+        cv.width = 24;
+        cv.height = 24;
+        renderPokemonItemIcon(cv, 'voltorb_icon');
+      });
+
       boardEl.querySelectorAll<HTMLButtonElement>('[data-vf-line]').forEach((hintBtn) => {
         hintBtn.addEventListener('click', () => {
           const raw = hintBtn.getAttribute('data-vf-line') || '';
           const [kind, idxStr] = raw.split(':');
           const idx = Number(idxStr);
           if ((kind === 'row' || kind === 'col') && Number.isFinite(idx)) {
-            if (highlightedLine && highlightedLine.kind === kind && highlightedLine.index === idx) {
-              highlightedLine = null;
-            } else {
-              highlightedLine = { kind, index: idx };
-            }
+            highlightedLine = highlightedLine && highlightedLine.kind === kind && highlightedLine.index === idx ? null : { kind, index: idx };
             sfx.blip();
             renderVoltorbBoard();
           }
@@ -2075,66 +2838,33 @@ import '../styles/arcade.css';
         const idx = Number(btn.getAttribute('data-vf-idx'));
         btn.addEventListener('contextmenu', (e) => {
           e.preventDefault();
-          cycleMemo(idx);
+          cycleOrToggleMemo(idx, true);
         });
         btn.addEventListener('click', () => {
           if (vfOver || vfRevealed[idx]) return;
           if (memoMode) {
-            cycleMemo(idx);
+            cycleOrToggleMemo(idx, false);
             return;
           }
           clearResetConfirm();
-          vfRevealed[idx] = true;
-          const val = vfGrid[idx];
-          if (val === 0) {
-            vfOver = true;
-            vfPot = 0;
-            vfLevel = saveVoltorbLevel(Math.max(1, vfLevel - 1));
-            vfRevealed.fill(true);
-            sfx.bump();
-            if (statusEl) {
-              statusEl.textContent = "BOOM! You flipped a Voltorb and lost this round's Pot. Press NEW BOARD to try again!";
-            }
-            say('Voltorb Flip', `Zzzap! Voltorb self-destructed on the board (now Lv.${vfLevel}). Start a fresh board!`);
-          } else {
-            // Authentic HGSS Pot math: first tile sets base (1, 2, or 3), subsequent tiles multiply!
-            vfPot = vfPot === 0 ? val : vfPot * val;
-            const remainingHigh = vfGrid.some((v, i) => v >= 2 && !vfRevealed[i]);
-            if (!remainingHigh) {
-              const clearBonus = 20 + vfLevel * 10;
-              const totalWin = vfPot + clearBonus;
-              gameStore.addCoins(totalWin);
-              gameStore.addStamp('arcade');
-              gameStore.unlockBadge('heuristic');
-              recordArcadeStat((p) => ({
-                voltorbClears: p.voltorbClears + 1,
-                voltorbBestPot: Math.max(p.voltorbBestPot, totalWin),
-              }));
-              vfOver = true;
-              vfPot = 0;
-              vfLevel = saveVoltorbLevel(Math.min(8, vfLevel + 1));
-              vfRevealed.fill(true);
-              sfx.catchSuccess();
-              window.dispatchEvent(
-                new CustomEvent('town:arcade-fx', {
-                  detail: { text: `BOARD CLEAR +${totalWin}!`, color: '#fde047', kind: 'win', propId: 'voltorb-flip' },
-                })
-              );
-              if (statusEl) {
-                statusEl.innerHTML = `<strong>BOARD CLEAR!</strong> Pot + <strong>+${clearBonus} Clear Bonus</strong> = <strong>+${totalWin} Coins</strong> (Promoted to Lv.${vfLevel})!`;
-              }
-              say('Voltorb Flip', `Full clear! Earned +${totalWin} Game Coins & promoted to Level ${vfLevel}!`);
-            } else {
-              sfx.select();
-              if (statusEl) {
-                statusEl.innerHTML = `Flipped <strong>${val}×</strong>! Current Pot: <strong>${vfPot} Coins</strong> — keep going or Cash Out!`;
-              }
-            }
-          }
-          renderVoltorbBoard();
+          applySafeTileReveal([idx]);
         });
       });
     };
+
+    autoSafeBtn?.addEventListener('click', () => {
+      if (vfOver) return;
+      clearResetConfirm();
+      const { safeRows, safeCols } = computeSafeZeroIndices();
+      const safeIndices: number[] = [];
+      for (let i = 0; i < 25; i++) {
+        if (vfRevealed[i]) continue;
+        const r = Math.floor(i / 5);
+        const c = i % 5;
+        if (safeRows.has(r) || safeCols.has(c)) safeIndices.push(i);
+      }
+      applySafeTileReveal(safeIndices);
+    });
 
     cashoutBtn?.addEventListener('click', () => {
       if (vfOver || vfPot <= 0) return;
@@ -2142,6 +2872,7 @@ import '../styles/arcade.css';
       const banked = vfPot;
       gameStore.addCoins(banked);
       gameStore.addStamp('arcade');
+      markDailyArcadeMission('voltorb');
       recordArcadeStat((p) => ({
         voltorbBestPot: Math.max(p.voltorbBestPot, banked),
       }));
@@ -2166,8 +2897,6 @@ import '../styles/arcade.css';
         confirmResetArmed = true;
         sfx.blip();
         newBoardBtn.textContent = `FORFEIT ${vfPot}? CLICK AGAIN`;
-        newBoardBtn.classList.remove('pkm-btn--violet');
-        newBoardBtn.classList.add('pkm-btn--red');
         say('Voltorb Flip', `You still have ${vfPot} Coins in the Pot! Cash Out first or click again to forfeit & deal a new board.`);
         confirmResetTimer = window.setTimeout(clearResetConfirm, 3500);
         return;
@@ -2181,7 +2910,7 @@ import '../styles/arcade.css';
       if (!dailyCoinsBtn) return;
       const avail = canClaimDailyArcadeCoins();
       dailyCoinsBtn.disabled = !avail;
-      dailyCoinsBtn.textContent = avail ? '★ Daily +25 Free' : '✓ Daily Claimed';
+      dailyCoinsBtn.textContent = avail ? 'Daily +25 Free' : 'Daily Claimed';
     };
 
     dailyCoinsBtn?.addEventListener('click', () => {
@@ -2208,12 +2937,12 @@ import '../styles/arcade.css';
     buy50Btn?.addEventListener('click', () => buyCoinPack(50, 250));
     buy500Btn?.addEventListener('click', () => buyCoinPack(500, 2500));
 
-    // ── Prize Exchange Counter (Expanded 11-Item Catalog + Shiny Prize Roll!) ──
+    // ── Prize Exchange Counter (16 Items + Filters + VIP Discount + Shiny Roll) ──
     const PRIZE_SPECS: Record<
       string,
-      | { kind: 'pokemon'; speciesId: string; name: string; type: string; level: number; icon: string; color: string; moves: string[] }
+      | { kind: 'pokemon'; speciesId: string; name: string; type: string; level: number; color: string; moves: string[] }
       | { kind: 'tm'; moveId: string; label: string }
-      | { kind: 'bag'; itemKey: 'dawn_stone' | 'heart_scale' | 'star_piece' | 'nugget'; label: string; tip: string }
+      | { kind: 'bag'; itemKey: 'dawn_stone' | 'heart_scale' | 'star_piece' | 'nugget' | 'masterball'; label: string; tip: string }
     > = {
       eevee: {
         kind: 'pokemon',
@@ -2221,7 +2950,6 @@ import '../styles/arcade.css';
         name: 'Eevee',
         type: 'Normal',
         level: 12,
-        icon: '🦊',
         color: '#d97706',
         moves: ['quick_attack', 'tackle', 'calm_mind', 'crunch'],
       },
@@ -2231,9 +2959,17 @@ import '../styles/arcade.css';
         name: 'Porygon',
         type: 'Psychic',
         level: 15,
-        icon: '🤖',
         color: '#06b6d4',
         moves: ['psychic', 'thunderbolt', 'ice_beam', 'calm_mind'],
+      },
+      riolu: {
+        kind: 'pokemon',
+        speciesId: 'riolu',
+        name: 'Riolu',
+        type: 'Fighting',
+        level: 16,
+        color: '#2563eb',
+        moves: ['aura_sphere', 'force_palm', 'quick_attack', 'metal_claw'],
       },
       dratini: {
         kind: 'pokemon',
@@ -2241,24 +2977,47 @@ import '../styles/arcade.css';
         name: 'Dratini',
         type: 'Dragon',
         level: 18,
-        icon: '🐉',
         color: '#6366f1',
         moves: ['dragon_pulse', 'surf', 'dragon_breath', 'quick_attack'],
+      },
+      gible: {
+        kind: 'pokemon',
+        speciesId: 'gible',
+        name: 'Gible',
+        type: 'Dragon',
+        level: 18,
+        color: '#1d4ed8',
+        moves: ['dragon_pulse', 'earthquake', 'dragon_breath', 'crunch'],
       },
       tm_ice_beam: { kind: 'tm', moveId: 'ice_beam', label: 'TM13 Ice Beam' },
       tm_thunderbolt: { kind: 'tm', moveId: 'thunderbolt', label: 'TM24 Thunderbolt' },
       tm_flamethrower: { kind: 'tm', moveId: 'flamethrower', label: 'TM35 Flamethrower' },
       tm_shadow_ball: { kind: 'tm', moveId: 'shadow_ball', label: 'TM30 Shadow Ball' },
+      tm_psychic: { kind: 'tm', moveId: 'psychic', label: 'TM29 Psychic' },
+      tm_earthquake: { kind: 'tm', moveId: 'earthquake', label: 'TM26 Earthquake' },
       dawn_stone: { kind: 'bag', itemKey: 'dawn_stone', label: 'Dawn Stone', tip: "Use at Professor's Lab!" },
       heart_scale: { kind: 'bag', itemKey: 'heart_scale', label: 'Heart Scale', tip: 'Spend at Poké Center Move Relearner!' },
       star_piece: { kind: 'bag', itemKey: 'star_piece', label: 'Star Piece', tip: 'Sell for ₽1,200 at Poké Mart!' },
       nugget: { kind: 'bag', itemKey: 'nugget', label: 'Gold Nugget', tip: 'Sell for ₽1,000 at Poké Mart!' },
+      masterball: { kind: 'bag', itemKey: 'masterball', label: 'Master Ball', tip: 'Guaranteed catch on any wild encounter!' },
     };
+
+    prizeFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-prize-filter') || 'all';
+        sfx.blip();
+        prizeFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        prizeRows.forEach((row) => {
+          row.style.display = filter === 'all' || row.getAttribute('data-prize-cat') === filter ? '' : 'none';
+        });
+      });
+    });
 
     prizeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-prize-id') || '';
-        const cost = Number(btn.getAttribute('data-prize-cost') || '0');
+        const baseCost = Number(btn.getAttribute('data-prize-cost') || '0');
+        const cost = computeDiscountedPrizeCost(baseCost, currentDiscountPct);
         const spec = PRIZE_SPECS[id];
         if (!spec) return;
         if (spec.kind === 'tm' && gameStore.hasTm(spec.moveId)) return;
@@ -2277,7 +3036,7 @@ import '../styles/arcade.css';
           window.dispatchEvent(
             new CustomEvent('town:arcade-fx', {
               detail: {
-                text: isShiny ? `✨ SHINY ${spec.name.toUpperCase()}!` : `${spec.name.toUpperCase()} REDEEMED!`,
+                text: isShiny ? `SHINY ${spec.name.toUpperCase()}!` : `${spec.name.toUpperCase()} REDEEMED!`,
                 color: isShiny ? '#fde047' : '#59f0d0',
                 kind: 'prize',
                 propId: 'prize-kiosk',
@@ -2287,7 +3046,7 @@ import '../styles/arcade.css';
           say(
             'Prize Counter',
             isShiny
-              ? `WHOA! ✨ SHINY ${spec.name} (Lv.${spec.level}) appeared and joined your ${inParty ? 'Active Party' : "Bill's PC Box"}!`
+              ? `WHOA! SHINY ${spec.name} (Lv.${spec.level}) appeared and joined your ${inParty ? 'Active Party' : "Bill's PC Box"}!`
               : `Thank you! ${spec.name} (Lv.${spec.level}) was sent to your ${inParty ? 'Active Party' : "Bill's PC Box"}!`
           );
         } else if (spec.kind === 'tm') {
@@ -2305,12 +3064,93 @@ import '../styles/arcade.css';
               detail: { text: `+1 ${spec.label.toUpperCase()}`, color: '#fde047', kind: 'prize', propId: 'prize-kiosk' },
             })
           );
-          say('Prize Counter', `1× ${spec.label} placed in your Bag! ${spec.tip}`);
+          say('Prize Counter', `1x ${spec.label} placed in your Bag! ${spec.tip}`);
         }
       });
     });
 
-    // ── Floor Vending Machine (Drink Now w/ Party Picker OR Store in Bag) ──
+    // ── Deoxys Cosmic 2v2 Full-Screen Battle ──
+    const deoxysBattleBtn = document.getElementById('arcade-deoxys-battle-btn') as HTMLButtonElement | null;
+    deoxysBattleBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      const leadLvl = s.party[0]?.level || 22;
+      sfx.select();
+      window.dispatchEvent(
+        new CustomEvent('town:trainer-battle', {
+          detail: { trainer: buildDeoxysCosmicBattleTrainer(leadLvl) },
+        })
+      );
+    });
+
+    const onTrainerBattleEnded = (e: Event) => {
+      const ce = e as CustomEvent<{ trainerId?: string; outcome?: 'victory' | 'defeat' | 'cancelled' }>;
+      if (ce.detail?.trainerId !== DEOXYS_COSMIC_TRAINER_ID) return;
+      if (ce.detail.outcome === 'victory') {
+        gameStore.addCoins(DEOXYS_COSMIC_COIN_REWARD);
+        gameStore.addBp(DEOXYS_COSMIC_BP_REWARD);
+        gameStore.addStamp('arcade');
+        gameStore.unlockBadge('heuristic');
+        markDailyArcadeMission('deoxys');
+        recordArcadeStat((p) => ({
+          deoxysBattlesWon: (p.deoxysBattlesWon || 0) + 1,
+        }));
+        sfx.catchSuccess();
+        window.dispatchEvent(
+          new CustomEvent('town:arcade-fx', {
+            detail: {
+              text: `COSMIC VICTORY +${DEOXYS_COSMIC_COIN_REWARD}C +${DEOXYS_COSMIC_BP_REWARD} BP!`,
+              color: '#7df9ff',
+              kind: 'deoxys',
+              propId: 'robot',
+            },
+          })
+        );
+        say(
+          'Deoxys 2v2',
+          `Defeated Deoxys & Cyber Porygon2! Claimed +${DEOXYS_COSMIC_COIN_REWARD} Game Coins, +${DEOXYS_COSMIC_BP_REWARD} BP & Heuristic Badge!`
+        );
+      } else {
+        say('Deoxys 2v2', 'Deoxys retreats with a cosmic nod — heal up at the Vending Machine or Poké Center for a rematch!');
+      }
+    };
+    window.addEventListener('town:trainer-battle-ended', onTrainerBattleEnded);
+
+    // ── Daily 3-Mission Stamp Card ──
+    const missionListEl = document.getElementById('arcade-daily-mission-list');
+    const claimMissionBtn = document.getElementById('arcade-daily-mission-claim') as HTMLButtonElement | null;
+
+    const renderMissions = () => {
+      const m = loadDailyArcadeMissions();
+      const entries = [
+        { key: 'voltorb' as const, label: 'Cash Out or Clear a Voltorb Flip Board' },
+        { key: 'slots_or_claw' as const, label: 'Spin 777 Slots or Drop the Plush Claw Crane' },
+        { key: 'deoxys' as const, label: 'Challenge Deoxys in Mancala or 2v2 Battle' },
+      ];
+      if (missionListEl) {
+        missionListEl.innerHTML = entries
+          .map(
+            (e) => `
+          <div class="pkm-gc-mission-item ${m.completed[e.key] ? 'is-done' : ''}">
+            <span>${escHtml(e.label)}</span>
+            <strong>${m.completed[e.key] ? 'DONE' : 'OPEN'}</strong>
+          </div>`
+          )
+          .join('');
+      }
+      const allDone = m.completed.voltorb && m.completed.slots_or_claw && m.completed.deoxys;
+      if (claimMissionBtn) {
+        claimMissionBtn.disabled = !allDone || m.bonusClaimed;
+        claimMissionBtn.textContent = m.bonusClaimed ? 'CLAIMED' : allDone ? 'CLAIM +100 COINS' : 'COMPLETE 3 MISSIONS';
+      }
+    };
+
+    claimMissionBtn?.addEventListener('click', () => {
+      const res = claimDailyArcadeBonus();
+      say('Stamp Card', res.message);
+      renderMissions();
+    });
+
+    // ── Floor Vending Machine ──
     const vendModeDrinkBtn = document.getElementById('arcade-vend-mode-drink') as HTMLButtonElement | null;
     const vendModeBagBtn = document.getElementById('arcade-vend-mode-bag') as HTMLButtonElement | null;
     const vendTargetRow = document.getElementById('arcade-vend-target-row');
@@ -2323,15 +3163,9 @@ import '../styles/arcade.css';
 
     const syncVendingUi = (s: GameState) => {
       const hasParty = s.party.length > 0;
-      if (vendModeDrinkBtn) {
-        vendModeDrinkBtn.classList.toggle('pkm-btn--blue', vendMode === 'drink');
-      }
-      if (vendModeBagBtn) {
-        vendModeBagBtn.classList.toggle('pkm-btn--gold', vendMode === 'bag');
-      }
-      if (vendTargetRow) {
-        vendTargetRow.style.display = vendMode === 'drink' ? 'flex' : 'none';
-      }
+      if (vendModeDrinkBtn) vendModeDrinkBtn.classList.toggle('pkm-btn--blue', vendMode === 'drink');
+      if (vendModeBagBtn) vendModeBagBtn.classList.toggle('pkm-btn--gold', vendMode === 'bag');
+      if (vendTargetRow) vendTargetRow.style.display = vendMode === 'drink' ? 'flex' : 'none';
 
       let selectedIdx = 0;
       if (vendTargetSel) {
@@ -2389,7 +3223,10 @@ import '../styles/arcade.css';
       const gs = gameStore.getState();
       const hasBadge = gs.badges.includes('heuristic');
       const rank = getArcadeRank(st, hasBadge);
+      currentDiscountPct = rank.discountPct;
       const sparesFound = getClaimedSpareCabinets().length;
+      const plushFound = loadCollectedPlushes().length;
+      const posterFound = isSecretPosterFound();
 
       const wldEl = document.getElementById('stat-mancala-wld');
       const vfEl = document.getElementById('stat-vf-clears');
@@ -2397,17 +3234,25 @@ import '../styles/arcade.css';
       const spareEl = document.getElementById('stat-spare-coins');
       const rankProgEl = document.getElementById('stat-rank-progress');
 
-      if (wldEl) wldEl.textContent = `${st.mancalaWins}W-${st.mancalaLosses}L-${st.mancalaDraws}D`;
-      if (vfEl) vfEl.textContent = `${st.voltorbClears} (Best ${st.voltorbBestPot})`;
-      if (clawEl) clawEl.textContent = `${st.clawJackpots} / ${st.clawPlays}`;
+      if (wldEl) wldEl.textContent = `${st.mancalaWins}W-${st.mancalaLosses}L-${st.mancalaDraws}D · ${st.deoxysBattlesWon || 0} 2v2`;
+      if (vfEl) vfEl.textContent = `${st.voltorbClears} VF · ${st.slotsJackpots || 0} Jackpots`;
+      if (clawEl) clawEl.textContent = `${st.clawJackpots}/${st.clawPlays} · ${plushFound}/${ARCADE_PLUSH_CATALOG.length} Dolls`;
       if (clawTabRecordEl) clawTabRecordEl.textContent = `JACKPOTS: ${st.clawJackpots}/${st.clawPlays}`;
-      if (spareEl) spareEl.textContent = `${sparesFound} / ${ARCADE_SPARE_CABINET_IDS.length} Cabinets`;
-      if (rankValEl) rankValEl.textContent = rank.title;
+      if (spareEl) spareEl.textContent = `${sparesFound}/${ARCADE_SPARE_CABINET_IDS.length} Cabs · Poster ${posterFound ? 'Found' : 'Open'}`;
+      if (rankValEl) rankValEl.textContent = rank.discountPct > 0 ? `${rank.title} (-${rank.discountPct}%)` : rank.title;
       if (rankProgEl) {
         rankProgEl.textContent = rank.nextThreshold
-          ? `RANK: ${rank.title} (${rank.score}/${rank.nextThreshold} PTS)`
-          : `RANK: ${rank.title} ★ MAX (${rank.score} PTS)`;
+          ? `RANK: ${rank.title} (${rank.score}/${rank.nextThreshold} PTS · -${rank.discountPct}% PRIZES)`
+          : `RANK: ${rank.title} MAX (${rank.score} PTS · -${rank.discountPct}% PRIZES)`;
       }
+      if (prizeVipCopyEl) {
+        prizeVipCopyEl.innerHTML =
+          rank.discountPct > 0
+            ? `<strong>VIP ${escHtml(rank.title)}:</strong> Enjoy <strong>-${rank.discountPct}% OFF</strong> every Coin prize! All Pokémon roll a Shiny chance.`
+            : '<strong>PRIZE COUNTER:</strong> Raise VIP Rank for -5% to -15% Prize Discounts! Every Pokémon rolls a Shiny chance.';
+      }
+      renderPlushShelf();
+      renderMissions();
     };
 
     rankChipEl?.addEventListener('click', () => {
@@ -2418,8 +3263,8 @@ import '../styles/arcade.css';
       say(
         'VIP Desk',
         rank.nextTitle && rank.nextThreshold
-          ? `Rank: ${rank.title} (${rank.score}/${rank.nextThreshold} pts toward ${rank.nextTitle}). Earn points via Voltorb clears, Claw grabs, Mancala wins, and checking the 4 retro cabinets!`
-          : `Rank: ${rank.title} (${rank.score} pts)! You have reached the highest Neon Game Corner VIP tier!`
+          ? `Rank: ${rank.title} (-${rank.discountPct}% Prizes, ${rank.score}/${rank.nextThreshold} pts toward ${rank.nextTitle}). Earn points via Voltorb, 777 Slots, Claw Dolls, Deoxys & Secrets!`
+          : `Rank: ${rank.title} (${rank.score} pts)! Max VIP tier reached with -${rank.discountPct}% Prize Counter discount!`
       );
     });
 
@@ -2428,6 +3273,8 @@ import '../styles/arcade.css';
     const syncStoreUi = (s: GameState) => {
       const hasBadge = s.badges.includes('heuristic');
       if (coinsValEl) coinsValEl.textContent = String(s.coins);
+      if (lcdCoinsEl) lcdCoinsEl.textContent = `${s.coins}C`;
+      if (bpValEl) bpValEl.textContent = String(s.bp);
       if (walletValEl) walletValEl.textContent = `₽${s.pokedollars}`;
       if (badgeValEl) badgeValEl.textContent = hasBadge ? 'EARNED' : 'OPEN';
       if (shinyOddsPillEl) {
@@ -2438,23 +3285,29 @@ import '../styles/arcade.css';
       if (buy50Btn) buy50Btn.disabled = s.pokedollars < 250;
       if (buy500Btn) buy500Btn.disabled = s.pokedollars < 2500;
       updateDailyBtn();
-      updateClawButtons(s.coins);
-      syncVendingUi(s);
       renderStats();
+      updateClawButtons(s.coins);
+      syncSlotsControls();
+      syncVendingUi(s);
 
       window.dispatchEvent(
         new CustomEvent('arcade:sync-visual', {
-          detail: { hasHeuristicBadge: hasBadge, voltorbLevel: vfLevel },
+          detail: { hasHeuristicBadge: hasBadge, voltorbLevel: vfLevel, slotsFever: bonusFeverSpins > 0 },
         })
       );
 
       prizeBtns.forEach((btn) => {
         const id = btn.getAttribute('data-prize-id') || '';
-        const cost = Number(btn.getAttribute('data-prize-cost') || '0');
+        const baseCost = Number(btn.getAttribute('data-prize-cost') || '0');
+        const cost = computeDiscountedPrizeCost(baseCost, currentDiscountPct);
         const spec = PRIZE_SPECS[id];
         const ownedTm = spec?.kind === 'tm' && s.ownedTms.includes(spec.moveId);
         btn.disabled = ownedTm || s.coins < cost;
-        btn.textContent = ownedTm ? 'OWNED' : `${cost} COINS`;
+        btn.textContent = ownedTm
+          ? 'OWNED'
+          : currentDiscountPct > 0
+            ? `${cost}C (-${currentDiscountPct}%)`
+            : `${cost} COINS`;
 
         const pill = root.querySelector(`[data-prize-stock="${id}"]`);
         if (pill && spec) {
@@ -2467,7 +3320,7 @@ import '../styles/arcade.css';
             pill.classList.toggle('is-owned', ownedTm);
           } else {
             const qty = s.bag[spec.itemKey] || 0;
-            pill.textContent = `BAG: ×${qty}`;
+            pill.textContent = `BAG: x${qty}`;
             pill.classList.toggle('is-owned', qty > 0);
           }
         }
@@ -2476,15 +3329,19 @@ import '../styles/arcade.css';
 
     const unsubStore = gameStore.subscribe(syncStoreUi);
     buildVoltorbBoard();
+    drawSlotsViewport();
+    drawClawViewport();
     window.dispatchEvent(new CustomEvent('arcade:highlight-station', { detail: { propId: TAB_TO_PROP[activeTab] } }));
 
     extrasCleanup = () => {
       stopClawLoop();
+      stopSlotsLoop();
       clearResetConfirm();
       unsubStore();
-      window.removeEventListener('keydown', onClawKeyDown);
+      window.removeEventListener('keydown', onArcadeKeyDown);
       window.removeEventListener('arcade:focus-section', onFocusSection);
       window.removeEventListener('town:arcade-stats-updated', renderStats);
+      window.removeEventListener('town:trainer-battle-ended', onTrainerBattleEnded);
       window.dispatchEvent(new CustomEvent('arcade:highlight-station', { detail: { propId: null } }));
       delete root.dataset.extrasBound;
     };

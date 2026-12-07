@@ -1,12 +1,18 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
 import { MOVES_DB } from '../game/pokemonRpgData';
+import {
+  CONTEST_ACCESSORIES,
+  CONTEST_JUDGES,
+  CONTEST_POFFINS,
+  CONTEST_RANKS,
+} from '../game/contestSystems';
 ---
 
 <TownLayout
   place="contest"
-  title="Grand Contest Hall · 3-Round Super Contest & Master Ribbons — Zulfan's Town"
-  description="Nintendo DS-style Grand Contest Hall: compete in 3-Round Super Contests across 5 categories (Cool, Beauty, Cute, Smart, Tough), control 2D stage DMX spotlights, and earn all 5 Master Ribbons!"
+  title="Grand Contest Hall · Super Contest, Dress-Up, Rhythm Encore & Master Ribbons — Zulfan's Town"
+  description="Nintendo DS-style Grand Contest Hall: compete across Normal/Super/Master 3-Round Super Contests with 3 Judges and Move Combos, feed Poffins & equip Fashion Scarves, dance in the 4-Beat Rhythm Encore, claim Ribbon Syndicate VIP rewards, and control 2D stage DMX spotlights!"
 >
   <div class="pkm-ds pkm-ds--rose pb-6" id="pokecontest-root">
     <!-- ═══════════════ 1. ROSE-QUARTZ GRAND CONTEST DS HEADER ═══════════════ -->
@@ -17,26 +23,41 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         </span>
         <div>
           <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Contest Hall</h1>
-          <span class="pkm-header__sub">SUPER CONTEST · RIBBONS · DMX</span>
+          <span class="pkm-header__sub">SUPER CONTEST · DRESS-UP · RHYTHM &amp; VIP · DMX</span>
         </div>
       </div>
 
       <div class="pkm-header__stats">
-        <span class="pkm-stat-chip">
+        <button type="button" class="pkm-stat-chip" id="contest-ribbons-chip" style="cursor: pointer;" title="View Master Ribbon Case">
           <span class="pkm-stat-chip__label">RIBBONS</span>
           <span id="contest-total-ribbons">0/5</span>
-        </span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="contest-wins-chip" style="cursor: pointer;" title="Contest Wins · Open VIP Syndicate">
+          <span class="pkm-stat-chip__label">WINS</span>
+          <span id="contest-wins-val">0</span>
+        </button>
+        <button type="button" class="pkm-stat-chip" id="contest-bp-chip" style="cursor: pointer;" title="Battle Points · Open Rhythm & VIP">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="contest-bp-val">0</span>
+        </button>
         <span class="pkm-stat-chip">
           <span id="contest-wallet">₽650</span>
         </span>
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 3-TAB NINTENDO DS SCREEN ═══════════════ -->
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS SCREEN ═══════════════ -->
     <div class="pkm-ds-deck">
       <nav class="pkm-tabs" role="tablist" aria-label="Grand Contest Hall Menu">
         <button type="button" role="tab" class="pkm-tab is-active" data-contest-tab="stage" aria-selected="true">
           <span>◈</span><span>Stage</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-contest-tab="dressup" aria-selected="false">
+          <span>🎀</span><span>Dress-Up</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-contest-tab="rhythm" aria-selected="false">
+          <span>♫</span><span>Rhythm &amp; VIP</span>
+          <span id="contest-vip-badge" class="pkm-stock-pill is-owned" style="font-size:0.54rem;margin-left:2px;" hidden>0</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-contest-tab="ribbons" aria-selected="false">
           <span>★</span><span>Ribbons</span>
@@ -49,24 +70,38 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       <div class="pkm-screen">
         <!-- ─────────── TAB 1: LIVE 3-ROUND SUPER CONTEST STAGE ─────────── -->
         <section class="pkm-pane space-y-2.5" data-contest-pane="stage" id="contest-stage-section">
-          <!-- Contestant Sprite-Chip Selector + Category Picker -->
           <div class="pkm-win space-y-2" style="background: #fff7fa;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
               <span style="font-size: 0.66rem; font-weight: 900; color: #9d174d;">
                 1. SELECT PARTY CONTESTANT
               </span>
-              <span id="contest-pk-stat-bar" class="pkm-stock-pill">COOL 10/100</span>
+              <span id="contest-pk-stat-bar" class="pkm-stock-pill">COOL 10/100 · VISUAL BASE 0</span>
             </div>
             <div id="contest-party-strip" class="pkm-pk-strip"></div>
 
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px; border-top: 1.5px dashed #f3c4d8;">
               <span style="font-size: 0.66rem; font-weight: 900; color: #9d174d;">
-                2. PICK CATEGORY &amp; START
+                2. CATEGORY, RANK &amp; START
               </span>
-              <button type="button" id="btn-contest-start" class="pkm-btn pkm-btn--sm pkm-btn--gold">
-                ▶ START 3 ROUNDS!
-              </button>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+                <div class="contest-rank-pills" id="contest-rank-pills">
+                  {Object.values(CONTEST_RANKS).map((rk) => (
+                    <button
+                      type="button"
+                      class={`pkm-subpill ${rk.id === 'normal' ? 'is-active' : ''}`}
+                      data-rank-id={rk.id}
+                      title={`Win Reward: +₽${rk.rewardMoney} + ${rk.rewardBp} BP + ${rk.xpWin} XP`}
+                    >
+                      {rk.label}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" id="btn-contest-start" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                  ▶ START 3 ROUNDS!
+                </button>
+              </div>
             </div>
+
             <div class="pkm-contest-cats" id="contest-cat-buttons">
               <button type="button" class="pkm-contest-cat is-active" data-cat="cool">
                 <canvas width="20" height="20" data-item-icon="ribbon_cool" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
@@ -91,15 +126,18 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             </div>
           </div>
 
-          <!-- Live 3-Round Scoreboard + Crowd Voltage -->
+          <!-- Live 3-Round Scoreboard + 3 Judges + Move Combos -->
           <div class="pkm-win space-y-2" id="judges-booth-section">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
-              <span id="contest-round-badge" class="pkm-stat-chip" style="background:#d9387a;color:#ffffff;box-shadow:none;">
-                READY · 3 ROUNDS
-              </span>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span id="contest-round-badge" class="pkm-stat-chip" style="background:#d9387a;color:#ffffff;box-shadow:none;">
+                  READY · COOL (NORMAL)
+                </span>
+                <span id="contest-acc-pill" class="pkm-stock-pill">ACCESSORY: NONE</span>
+              </div>
               <div style="display: flex; align-items: center; gap: 6px;">
                 <span style="font-family:var(--font-mono,monospace);font-size:0.6rem;font-weight:900;color:#475569;">
-                  CROWD VOLTAGE:
+                  VOLTAGE:
                 </span>
                 <span id="contest-voltage-stars" style="font-size:0.85rem;letter-spacing:2px;color:#d97706;">
                   ☆☆☆☆☆
@@ -107,24 +145,173 @@ import { MOVES_DB } from '../game/pokemonRpgData';
               </div>
             </div>
 
+            <!-- 3-Judge Spotlight Selector -->
+            <div class="contest-judge-bar" id="contest-judge-bar">
+              {CONTEST_JUDGES.map((jg, idx) => (
+                <button
+                  type="button"
+                  class={`pkm-subpill ${idx === 0 ? 'is-active' : ''}`}
+                  data-judge-id={jg.id}
+                  title={jg.desc}
+                >
+                  ★ {jg.name}
+                </button>
+              ))}
+              <span style="font-family:var(--font-mono,monospace);font-size:0.56rem;color:#64748b;">
+                Pick uncrowded Judge for +5 Spotlight!
+              </span>
+            </div>
+
             <div id="contest-scoreboard" class="pkm-contest-board"></div>
 
             <div class="space-y-1.5">
               <span style="font-size: 0.64rem; font-weight: 900; color: #3a4654; display: block;">
-                CHOOSE THIS ROUND'S APPEAL MOVE (SPECIAL = VOLTAGE +2 · HEAVY PHYSICAL = STARTLE -6):
+                APPEAL MOVES (CATEGORY MATCH +4 · SETUP→DAMAGE COMBO +12 · REPEAT -5):
               </span>
               <div id="contest-move-buttons" class="pkm-move-grid"></div>
             </div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 2: MASTER RIBBON CASE & CONDITION STATS ─────────── -->
+        <!-- ─────────── TAB 2: BACKSTAGE DRESS-UP, POFFINS & FASHION SCARVES ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-contest-pane="dressup" id="contest-dressup-section" hidden>
+          <div class="pkm-win space-y-2" style="background:#fff7fa;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.7rem;font-weight:900;color:#9d174d;">
+                1. BACKSTAGE POFFIN &amp; BERRY TASTING
+              </span>
+              <span id="contest-dressup-stat-pill" class="pkm-stock-pill">TARGET: COOL 10/100</span>
+            </div>
+            <div id="contest-dressup-party-strip" class="pkm-pk-strip"></div>
+
+            <div class="contest-poffin-list" id="contest-poffin-list">
+              {CONTEST_POFFINS.map((pf) => (
+                <article class="pkm-shop-row" data-poffin-row={pf.key}>
+                  <div class="pkm-shop-row__left">
+                    <div class="pkm-item-icon-box" style="width:34px;height:34px;background:#fefce8;">
+                      <canvas width="22" height="22" data-item-icon={pf.key}></canvas>
+                    </div>
+                    <div class="pkm-shop-row__info">
+                      <div class="pkm-shop-row__head" style="flex-wrap:wrap;">
+                        <span class="pkm-shop-row__name">{pf.name}</span>
+                        <span class="pkm-stock-pill" id={`poffin-bag-${pf.key}`}>BAG ×0</span>
+                        <span class="pkm-stock-pill is-owned" id={`poffin-fav-${pf.key}`} hidden>★ FAVORITE +50%</span>
+                      </div>
+                      <p class="pkm-shop-row__desc">{pf.desc}</p>
+                    </div>
+                  </div>
+                  <div class="pkm-shop-row__actions">
+                    <button
+                      type="button"
+                      class="pkm-btn pkm-btn--sm pkm-btn--green contest-feed-btn"
+                      data-poffin-key={pf.key}
+                    >
+                      ▶ FEED
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#fffbeb;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.7rem;font-weight:900;color:#92400e;">
+                2. FASHION SCARF &amp; ACCESSORY BOUTIQUE (BOOSTS VISUAL CONDITION)
+              </span>
+              <span id="contest-equipped-summary" class="pkm-stock-pill is-owned">EQUIPPED: NONE</span>
+            </div>
+            <div class="contest-acc-grid" id="contest-acc-grid">
+              {CONTEST_ACCESSORIES.map((acc) => (
+                <div class="pkm-win" style="background:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;" data-acc-card={acc.id}>
+                  <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                    <div class="pkm-item-icon-box" style="width:30px;height:30px;background:#fdf2f8;flex-shrink:0;">
+                      <canvas width="20" height="20" data-item-icon={acc.iconKey}></canvas>
+                    </div>
+                    <div style="min-width:0;">
+                      <div style="font-size:0.68rem;font-weight:900;color:#0f172a;">{acc.name}</div>
+                      <div style="font-size:0.58rem;color:#475569;line-height:1.25;">{acc.desc}</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="pkm-btn pkm-btn--sm pkm-btn--gold contest-acc-btn"
+                    data-acc-id={acc.id}
+                  >
+                    ₽{acc.cost}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: 4-BEAT RHYTHM ENCORE & RIBBON SYNDICATE VIP ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-contest-pane="rhythm" id="contest-rhythm-section" hidden>
+          <div class="pkm-win space-y-2" style="background:#fff7fa;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <div>
+                <div style="font-size:0.72rem;font-weight:900;color:#9d174d;">
+                  ♫ 4-BEAT RHYTHM DANCE ENCORE
+                </div>
+                <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;">
+                  Hit the center spotlight across 4 beats (click or press <strong>Space / Enter</strong>) for daily Condition, ₽ &amp; BP!
+                </div>
+              </div>
+              <span id="rhythm-daily-pill" class="pkm-stock-pill is-owned">DAILY BONUS LIVE</span>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <div class="pkm-subpills" id="rhythm-cat-pills">
+                <button type="button" class="pkm-subpill is-active" data-rhythm-cat="cool">Cool</button>
+                <button type="button" class="pkm-subpill" data-rhythm-cat="beauty">Beauty</button>
+                <button type="button" class="pkm-subpill" data-rhythm-cat="cute">Cute</button>
+                <button type="button" class="pkm-subpill" data-rhythm-cat="smart">Smart</button>
+                <button type="button" class="pkm-subpill" data-rhythm-cat="tough">Tough</button>
+              </div>
+              <span id="rhythm-best-pill" class="pkm-stock-pill">HIGHEST STAGE SCORE: 0</span>
+            </div>
+
+            <div class="contest-rhythm-pips" id="rhythm-beat-pips">
+              <span class="pkm-spar-pip" data-rhythm-pip="0">BEAT 1: —</span>
+              <span class="pkm-spar-pip" data-rhythm-pip="1">BEAT 2: —</span>
+              <span class="pkm-spar-pip" data-rhythm-pip="2">BEAT 3: —</span>
+              <span class="pkm-spar-pip" data-rhythm-pip="3">BEAT 4: —</span>
+            </div>
+
+            <div class="pkm-spar-track" id="rhythm-track">
+              <div class="pkm-spar-cursor" id="rhythm-cursor"></div>
+            </div>
+
+            <button type="button" id="btn-rhythm-action" class="pkm-btn pkm-btn--gold" style="width:100%;">
+              ▶ START 4-BEAT ENCORE DANCE
+            </button>
+          </div>
+
+          <!-- Ribbon Syndicate VIP Milestones Ladder -->
+          <div class="pkm-win space-y-2" style="background:#fffbeb;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.72rem;font-weight:900;color:#92400e;">
+                ★ RIBBON SYNDICATE VIP MILESTONES
+              </span>
+              <span id="contest-vip-progress" class="pkm-stock-pill is-owned">CLAIMED 0/4</span>
+            </div>
+            <div id="contest-vip-ladder" class="contest-vip-grid"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: MASTER RIBBON CASE & CONDITION STATS ─────────── -->
         <section class="pkm-pane space-y-2.5" data-contest-pane="ribbons" id="ribbon-vault-section" hidden>
           <div class="pkm-win space-y-2" style="background: #fffbeb;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;">
-              <span style="font-size: 0.7rem; font-weight: 900; color: #92400e;">
-                5 MASTER RIBBON SHOWCASE
-              </span>
+              <div>
+                <span style="font-size: 0.7rem; font-weight: 900; color: #92400e;">
+                  5 MASTER RIBBON SHOWCASE
+                </span>
+                <div id="contest-hall-ribbon-summary" style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#78350f;">
+                  Hall Unique Master Ribbons (Party + PC Box): 0/5
+                </div>
+              </div>
               <a href="/garden" class="pkm-btn pkm-btn--sm pkm-btn--green">
                 POFFINS (GARDEN)
               </a>
@@ -133,25 +320,27 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             <div id="contest-ribbon-grid" class="pkm-ribbon-grid"></div>
           </div>
 
-          <!-- Condition Breakdown of Selected Pokémon -->
           <div class="pkm-win space-y-1.5">
             <span style="font-size: 0.66rem; font-weight: 900; color: #222633; display: block;">
-              CONTEST CONDITIONS (BOOSTED WITH POFFINS IN BERRY GARDEN)
+              CONTEST CONDITIONS (FEED POFFINS IN DRESS-UP OR BERRY GARDEN)
             </span>
             <div id="contest-condition-bars" class="space-y-1.5"></div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 3: DMX STAGE SPOTLIGHTS & AUDIO CONSOLE ─────────── -->
+        <!-- ─────────── TAB 5: DMX STAGE SPOTLIGHTS & AUDIO CONSOLE ─────────── -->
         <section class="pkm-pane space-y-2.5" data-contest-pane="lights" id="lighting-console-section" hidden>
           <div class="pkm-win space-y-2.5" style="background: #fdf2f8;">
-            <div>
-              <div style="font-size: 0.72rem; font-weight: 900; color: #9d174d;">
-                2D STAGE DMX SPOTLIGHT CONSOLE
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: 900; color: #9d174d;">
+                  2D STAGE DMX SPOTLIGHT CONSOLE
+                </div>
+                <div style="font-family: var(--font-mono, monospace); font-size: 0.6rem; color: #4b5563;">
+                  Click any preset below to update live spotlights &amp; confetti on the 2D stage!
+                </div>
               </div>
-              <div style="font-family: var(--font-mono, monospace); font-size: 0.6rem; color: #4b5563;">
-                Click a preset below to change live stage spotlights &amp; confetti on the 2D canvas!
-              </div>
+              <span id="contest-dmx-active-pill" class="pkm-stock-pill is-owned">DMX: STARLIGHT RAINBOW</span>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px;">
@@ -188,7 +377,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     <div class="pkm-dialog pkm-dialog--rose" role="status" aria-live="polite">
       <canvas width="24" height="24" data-item-icon="contest_mic" style="width:24px;height:24px;image-rendering:pixelated;flex-shrink:0;"></canvas>
       <div id="contest-dialog-text">
-        <strong>MC Fantina &amp; Latios–Latias:</strong> Welcome to the Grand Contest Hall! Choose a Party contestant &amp; category above, then hit START 3 ROUNDS to win Master Ribbons!
+        <strong>MC Fantina &amp; Latios–Latias:</strong> Welcome to the Grand Contest Hall! Style your partner in Dress-Up, nail the Rhythm Encore, win Super &amp; Master Contests across 3 Judges, and collect all 5 Master Ribbons!
       </div>
       <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
     </div>
@@ -199,6 +388,8 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="stage-podium">Podium</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="latios">Latios</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="latias">Latias</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="idol-viola">Idol Viola</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="coord-iris">Coord. Iris</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="judges-booth">Judges</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="dressup-mirror">Lights</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="ribbon-case">Ribbons</button>
@@ -218,24 +409,44 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 </script>
 
 <script>
-  import { gameStore, type GameState } from '../game/store';
+  import { gameStore, type BagItemKey, type GameState } from '../game/store';
   import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
   import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
   import { sfx } from '../game/sfx';
   import type { PokemonMove } from '../game/pokemonRpgData';
   import type { ContestSpotlightMode } from '../engine/contestScene';
+  import {
+    CONTEST_ACCESSORIES,
+    CONTEST_CAT_META,
+    CONTEST_JUDGES,
+    CONTEST_POFFINS,
+    CONTEST_RANKS,
+    CONTEST_VIP_MILESTONES,
+    computeAccessoryVisualBonus,
+    computePoffinGain,
+    countMasterRibbons,
+    evaluateAppealMove,
+    evaluateRhythmEncore,
+    getClaimableContestMilestones,
+    isDailyRhythmClaimed,
+    loadContestBestScore,
+    loadEquippedAccessory,
+    markDailyRhythmClaimed,
+    saveContestBestScore,
+    saveEquippedAccessory,
+    type ContestCat,
+    type ContestJudgeId,
+    type ContestRankId,
+  } from '../game/contestSystems';
 
-  type ContestCat = 'cool' | 'beauty' | 'cute' | 'smart' | 'tough';
+  type ContestTab = 'stage' | 'dressup' | 'rhythm' | 'ribbons' | 'lights';
 
-  const CAT_META: Record<
-    ContestCat,
-    { label: string; iconKey: string; ribbon: string; color: string }
-  > = {
-    cool: { label: 'Cool', iconKey: 'ribbon_cool', ribbon: 'Cool Master Ribbon', color: '#e85838' },
-    beauty: { label: 'Beauty', iconKey: 'ribbon_beauty', ribbon: 'Beauty Master Ribbon', color: '#3b8be8' },
-    cute: { label: 'Cute', iconKey: 'ribbon_cute', ribbon: 'Cute Master Ribbon', color: '#ec4899' },
-    smart: { label: 'Smart', iconKey: 'ribbon_smart', ribbon: 'Smart Master Ribbon', color: '#22c55e' },
-    tough: { label: 'Tough', iconKey: 'ribbon_tough', ribbon: 'Tough Master Ribbon', color: '#f59e0b' },
+  const TAB_STATION_MAP: Record<ContestTab, string> = {
+    stage: 'stage-podium',
+    dressup: 'idol-viola',
+    rhythm: 'coord-iris',
+    ribbons: 'ribbon-case',
+    lights: 'dressup-mirror',
   };
 
   const SPOTLIGHT_ORDER: Array<{ preset: ContestSpotlightMode; name: string; color: string }> = [
@@ -257,6 +468,19 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     isPlayer?: boolean;
   }
 
+  function escHtml(s: string): string {
+    return (s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getTodayStr(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
   function initContestHall() {
     const root = document.getElementById('pokecontest-root');
     if (!root || root.dataset.bound === '1') return;
@@ -266,38 +490,88 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       ((window as unknown as { __CONTEST_MOVES__?: Record<string, PokemonMove> }).__CONTEST_MOVES__) || {};
 
     const totalRibbonsEl = document.getElementById('contest-total-ribbons');
+    const winsValEl = document.getElementById('contest-wins-val');
+    const bpValEl = document.getElementById('contest-bp-val');
     const walletEl = document.getElementById('contest-wallet');
+    const vipBadgeEl = document.getElementById('contest-vip-badge');
     const dialogTextEl = document.getElementById('contest-dialog-text');
 
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-contest-tab]'));
     const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-contest-pane]'));
 
     const partyStripEl = document.getElementById('contest-party-strip');
+    const dressupPartyStripEl = document.getElementById('contest-dressup-party-strip');
     const ribbonPartyStripEl = document.getElementById('contest-ribbon-party-strip');
     const pkStatBarEl = document.getElementById('contest-pk-stat-bar');
     const roundBadgeEl = document.getElementById('contest-round-badge');
+    const accPillEl = document.getElementById('contest-acc-pill');
     const voltageStarsEl = document.getElementById('contest-voltage-stars');
     const scoreboardEl = document.getElementById('contest-scoreboard');
     const moveBtnsEl = document.getElementById('contest-move-buttons');
     const ribbonGridEl = document.getElementById('contest-ribbon-grid');
+    const hallRibbonSummaryEl = document.getElementById('contest-hall-ribbon-summary');
     const conditionBarsEl = document.getElementById('contest-condition-bars');
+    const dressupStatPillEl = document.getElementById('contest-dressup-stat-pill');
+    const equippedSummaryEl = document.getElementById('contest-equipped-summary');
+    const dmxActivePillEl = document.getElementById('contest-dmx-active-pill');
     const startBtn = document.getElementById('btn-contest-start') as HTMLButtonElement | null;
 
+    const rhythmDailyPill = document.getElementById('rhythm-daily-pill');
+    const rhythmBestPill = document.getElementById('rhythm-best-pill');
+    const rhythmCursorEl = document.getElementById('rhythm-cursor');
+    const rhythmActionBtn = document.getElementById('btn-rhythm-action') as HTMLButtonElement | null;
+    const rhythmPips = Array.from(root.querySelectorAll<HTMLElement>('[data-rhythm-pip]'));
+    const vipProgressEl = document.getElementById('contest-vip-progress');
+    const vipLadderEl = document.getElementById('contest-vip-ladder');
+
+    let activeTab: ContestTab = 'stage';
     let selectedPartyIdx = 0;
     let selectedCat: ContestCat = 'cool';
+    let selectedRank: ContestRankId = 'normal';
+    let selectedJudge: ContestJudgeId = 'fantina';
+    let equippedAccId: string | null = loadEquippedAccessory();
     let spotlightIdx = 0;
+    let bestContestScore = loadContestBestScore();
 
     let inProgress = false;
     let round = 0;
     let voltage = 0;
+    let lastMoveId: string | null = null;
+    let lastMoveWasSetup = false;
     let contestants: ContestantRow[] = [];
 
+    // Rhythm Encore state
+    let rhythmCat: ContestCat = 'cool';
+    let rhythmRunning = false;
+    let rhythmPos = 50;
+    let rhythmDir = 1;
+    let rhythmSpeed = 1.95;
+    let rhythmHits: Array<'perfect' | 'good' | 'miss'> = [];
+    let rhythmRafId: number | null = null;
+    let rhythmLastTs = 0;
+
     const say = (speaker: string, msg: string) => {
-      if (dialogTextEl) dialogTextEl.innerHTML = `<strong>${speaker}:</strong> ${msg}`;
+      if (dialogTextEl) dialogTextEl.innerHTML = `<strong>${escHtml(speaker)}:</strong> ${escHtml(msg)}`;
     };
 
     const emitContestFx = (text: string, color = '#ec4899', preset: ContestSpotlightMode = selectedCat) => {
       window.dispatchEvent(new CustomEvent('town:contest-fx', { detail: { text, color, preset } }));
+    };
+
+    const syncStationHighlight = () => {
+      window.dispatchEvent(
+        new CustomEvent('contest:highlight-station', {
+          detail: { propId: TAB_STATION_MAP[activeTab] || 'stage-podium' },
+        })
+      );
+    };
+
+    const stopRhythmLoop = () => {
+      if (rhythmRafId !== null) {
+        cancelAnimationFrame(rhythmRafId);
+        rhythmRafId = null;
+      }
+      rhythmRunning = false;
     };
 
     const paintAllCanvases = (container: HTMLElement) => {
@@ -315,7 +589,8 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       });
     };
 
-    const switchTab = (tabId: 'stage' | 'ribbons' | 'lights') => {
+    const switchTab = (tabId: ContestTab) => {
+      activeTab = tabId;
       tabs.forEach((t) => {
         const on = t.getAttribute('data-contest-tab') === tabId;
         t.classList.toggle('is-active', on);
@@ -324,16 +599,35 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       panes.forEach((p) => {
         p.hidden = p.getAttribute('data-contest-pane') !== tabId;
       });
+      if (tabId !== 'rhythm') stopRhythmLoop();
+      syncStationHighlight();
     };
 
     tabs.forEach((t) => {
       t.addEventListener('click', () => {
-        const id = t.getAttribute('data-contest-tab') as 'stage' | 'ribbons' | 'lights' | null;
+        const id = t.getAttribute('data-contest-tab') as ContestTab | null;
         if (!id) return;
         sfx.blip();
         switchTab(id);
         renderUI(gameStore.getState());
       });
+    });
+
+    // Header shortcuts
+    document.getElementById('contest-ribbons-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('ribbons');
+      renderUI(gameStore.getState());
+    });
+    document.getElementById('contest-wins-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('rhythm');
+      renderUI(gameStore.getState());
+    });
+    document.getElementById('contest-bp-chip')?.addEventListener('click', () => {
+      sfx.blip();
+      switchTab('rhythm');
+      renderUI(gameStore.getState());
     });
 
     // Quick Canvas Walk-To buttons
@@ -361,8 +655,34 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         const cat = (btn.getAttribute('data-cat') as ContestCat) || 'cool';
         sfx.blip();
         setCategory(cat);
-        emitContestFx(`CATEGORY: ${CAT_META[cat].label.toUpperCase()}!`, CAT_META[cat].color, cat);
+        emitContestFx(`CATEGORY: ${CONTEST_CAT_META[cat].label.toUpperCase()}!`, CONTEST_CAT_META[cat].color, cat);
         renderUI(gameStore.getState());
+      });
+    });
+
+    // Rank Selector
+    root.querySelectorAll<HTMLButtonElement>('[data-rank-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (inProgress) return;
+        const rk = (btn.getAttribute('data-rank-id') as ContestRankId) || 'normal';
+        selectedRank = rk;
+        root.querySelectorAll<HTMLButtonElement>('[data-rank-id]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-rank-id') === rk);
+        });
+        sfx.blip();
+        renderUI(gameStore.getState());
+      });
+    });
+
+    // 3-Judge Selector (active before and during rounds)
+    root.querySelectorAll<HTMLButtonElement>('[data-judge-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const jid = (btn.getAttribute('data-judge-id') as ContestJudgeId) || 'fantina';
+        selectedJudge = jid;
+        root.querySelectorAll<HTMLButtonElement>('[data-judge-id]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-judge-id') === jid);
+        });
+        sfx.blip();
       });
     });
 
@@ -370,6 +690,7 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     const applySpotlight = (preset: ContestSpotlightMode) => {
       const found = SPOTLIGHT_ORDER.find((x) => x.preset === preset) || SPOTLIGHT_ORDER[0];
       spotlightIdx = SPOTLIGHT_ORDER.indexOf(found);
+      if (dmxActivePillEl) dmxActivePillEl.textContent = `DMX: ${found.name.toUpperCase()}`;
       sfx.select();
       emitContestFx(`DMX: ${found.name.toUpperCase()}!`, found.color, found.preset);
       say('DMX Lighting Rig', `2D stage spotlights switched to ${found.name} mode!`);
@@ -382,10 +703,11 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       });
     });
 
-    window.addEventListener('contest:cycle-spotlight', () => {
+    const onCycleSpotlight = () => {
       spotlightIdx = (spotlightIdx + 1) % SPOTLIGHT_ORDER.length;
       applySpotlight(SPOTLIGHT_ORDER[spotlightIdx].preset);
-    });
+    };
+    window.addEventListener('contest:cycle-spotlight', onCycleSpotlight);
 
     document.getElementById('btn-contest-fanfare')?.addEventListener('click', () => {
       sfx.catchSuccess();
@@ -405,13 +727,25 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     // Start 3-Round Super Contest
     const startContest = () => {
       const s = gameStore.getState();
-      const pk = s.party[selectedPartyIdx] || gameStore.ensureLeadPokemon();
+      if (s.party.length === 0) {
+        sfx.bump();
+        say('MC Fantina', 'Pick your Starter Partner first before stepping onto the Grand Contest podium!');
+        window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
+        return;
+      }
+      const pk = s.party[selectedPartyIdx] || s.party[0];
       const cs = pk.contestStats || { cool: 10, beauty: 10, cute: 10, smart: 10, tough: 10 };
-      const visualBase = Math.round((cs[selectedCat] || 10) * 0.45 + pk.friendship * 0.08);
+      const accBonus = computeAccessoryVisualBonus(equippedAccId, selectedCat);
+      const rankSpec = CONTEST_RANKS[selectedRank];
+      const visualBase = Math.round((cs[selectedCat] || 10) * 0.45 + pk.friendship * 0.08 + accBonus * 0.5);
 
       inProgress = true;
       round = 1;
       voltage = 1;
+      lastMoveId = null;
+      lastMoveWasSetup = false;
+
+      const rivalSpan = Math.max(1, rankSpec.rivalMax - rankSpec.rivalMin + 1);
       contestants = [
         {
           name: pk.nickname || pk.name,
@@ -422,16 +756,35 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           score: visualBase,
           isPlayer: true,
         },
-        { name: "May's Beautifly", speciesId: 'beautifly', type: 'Bug', color: '#facc15', score: 16 + Math.floor(Math.random() * 14) },
-        { name: "Dawn's Piplup", speciesId: 'piplup', type: 'Water', color: '#2563eb', score: 15 + Math.floor(Math.random() * 15) },
-        { name: "Wallace's Milotic", speciesId: 'milotic', type: 'Water', color: '#f43f5e', score: 18 + Math.floor(Math.random() * 16) },
+        {
+          name: "May's Beautifly",
+          speciesId: 'beautifly',
+          type: 'Bug',
+          color: '#facc15',
+          score: rankSpec.rivalMin + Math.floor(Math.random() * rivalSpan),
+        },
+        {
+          name: "Dawn's Piplup",
+          speciesId: 'piplup',
+          type: 'Water',
+          color: '#2563eb',
+          score: rankSpec.rivalMin + Math.floor(Math.random() * rivalSpan),
+        },
+        {
+          name: "Wallace's Milotic",
+          speciesId: 'milotic',
+          type: 'Water',
+          color: '#f43f5e',
+          score: rankSpec.rivalMin + 2 + Math.floor(Math.random() * rivalSpan),
+        },
       ];
 
+      const catMeta = CONTEST_CAT_META[selectedCat];
       sfx.confirm();
-      emitContestFx(`${CAT_META[selectedCat].label.toUpperCase()} CONTEST!`, CAT_META[selectedCat].color, selectedCat);
+      emitContestFx(`${catMeta.label.toUpperCase()} (${rankSpec.label.toUpperCase()})!`, catMeta.color, selectedCat);
       say(
         'Visual Judging',
-        `${pk.nickname || pk.name} opens the show with ${visualBase} pts! Choose 1 of your 4 Appeal moves for Round 1!`
+        `${pk.nickname || pk.name} opens ${rankSpec.label} Rank with ${visualBase} pts${accBonus > 0 ? ' (incl. Accessory Bonus!)' : ''}! Choose an Appeal Move for Round 1!`
       );
       renderUI(gameStore.getState());
     };
@@ -442,67 +795,89 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       if (!inProgress) return;
       const mv = movesDb[moveId] || { id: 'tackle', name: 'Tackle', type: 'Normal', power: 24, category: 'physical' };
       const player = contestants[0];
-      const baseAppeal = Math.max(12, Math.round((mv.power || 28) * 0.55));
-      const isStartle = mv.category === 'physical' && mv.power >= 32;
-      const voltageGain = mv.category === 'special' ? 2 : 1;
+      const evalRes = evaluateAppealMove(mv, selectedCat, lastMoveId, lastMoveWasSetup);
+      lastMoveId = mv.id;
+      lastMoveWasSetup = evalRes.isSetup;
 
-      voltage = Math.min(5, voltage + voltageGain);
-      let bonus = 0;
+      // Judge crowd check (3 rivals pick among 3 judges)
+      const judgeIds: ContestJudgeId[] = ['fantina', 'wallace', 'cynthia'];
+      let crowdedRivals = 0;
+      for (let i = 1; i < contestants.length; i++) {
+        const picked = judgeIds[Math.floor(Math.random() * judgeIds.length)];
+        if (picked === selectedJudge) crowdedRivals += 1;
+      }
+      const spotlightBonus = crowdedRivals < 2 ? 5 : 0;
+
+      voltage = Math.min(5, voltage + evalRes.voltageGain);
+      let encoreBonus = 0;
       let extra = '';
 
+      if (spotlightBonus > 0) {
+        const judgeMeta = CONTEST_JUDGES.find((j) => j.id === selectedJudge);
+        extra += ` +${spotlightBonus} Judge Spotlight (${judgeMeta?.name || selectedJudge})!`;
+      }
+      if (evalRes.isMatch) extra += ' Category Match (+4)!';
+      if (evalRes.isCombo) extra += ' Setup Combo (+12)!';
+      if (evalRes.isRepeat) extra += ' Repeat Penalty (-5)!';
+
       if (voltage >= 5) {
-        bonus += 24;
+        encoreBonus = 24;
         voltage = 0;
-        extra = ' ★ CROWD VOLTAGE MAX (+24 ENCORE)!';
+        extra += ' ★ CROWD VOLTAGE MAX (+24 ENCORE)!';
         sfx.catchSuccess();
         emitContestFx('VOLTAGE ENCORE +24!', '#facc15', 'rainbow');
       } else {
         sfx.select();
-        emitContestFx(`${mv.name.toUpperCase()}!`, CAT_META[selectedCat].color, selectedCat);
+        emitContestFx(`${mv.name.toUpperCase()}!`, CONTEST_CAT_META[selectedCat].color, selectedCat);
       }
 
-      if (isStartle) {
+      if (evalRes.isStartle) {
         for (let i = 1; i < contestants.length; i++) {
           contestants[i].score = Math.max(0, contestants[i].score - 6);
         }
         extra += ' Rivals startled (-6 pts)!';
       }
 
-      player.score += baseAppeal + bonus;
+      player.score += evalRes.totalAppeal + spotlightBonus + encoreBonus;
 
+      const rankSpec = CONTEST_RANKS[selectedRank];
+      const rndSpan = Math.max(1, rankSpec.rivalRoundMax - rankSpec.rivalRoundMin + 1);
       for (let i = 1; i < contestants.length; i++) {
-        contestants[i].score += 14 + Math.floor(Math.random() * 14);
+        contestants[i].score += rankSpec.rivalRoundMin + Math.floor(Math.random() * rndSpan);
       }
 
       if (round >= 3) {
         inProgress = false;
+        bestContestScore = saveContestBestScore(player.score);
         const ranked = [...contestants].sort((a, b) => b.score - a.score);
         const rank = ranked.findIndex((c) => c.isPlayer) + 1;
-        const meta = CAT_META[selectedCat];
+        const meta = CONTEST_CAT_META[selectedCat];
 
         if (rank === 1) {
           gameStore.addRibbon(selectedPartyIdx, meta.ribbon);
-          gameStore.addMoney(650);
-          const xpRes = gameStore.awardXpToLead(90);
+          gameStore.recordContestWin();
+          gameStore.addMoney(rankSpec.rewardMoney);
+          gameStore.addBp(rankSpec.rewardBp);
+          const xpRes = gameStore.awardXpToPartyMember(selectedPartyIdx, rankSpec.xpWin);
           sfx.catchSuccess();
           emitContestFx(`WINNER! ${meta.label.toUpperCase()} RIBBON!`, '#facc15', 'rainbow');
           say(
             'GRAND CONTEST #1 CHAMPION!',
-            `Spectacular! ${player.name} earned the ${meta.ribbon}, +₽650, and +90 XP${xpRes.leveledUp ? ` (Lv.${xpRes.newLevel}!)` : ''}! Check your collection in the RIBBONS tab!`
+            `${player.name} scored ${player.score} pts to win the ${meta.ribbon}, +₽${rankSpec.rewardMoney}, +${rankSpec.rewardBp} BP, and +${rankSpec.xpWin} XP${xpRes.leveledUp ? ` (${xpRes.name} Lv.${xpRes.newLevel}!)` : ''}!`
           );
         } else {
           gameStore.addMoney(180);
-          gameStore.awardXpToLead(35);
+          gameStore.awardXpToPartyMember(selectedPartyIdx, rankSpec.xpLose);
           sfx.play('back');
           say(
             `Finished Rank #${rank}`,
-            `Nice performance! Participation reward: +₽180 & +35 XP. Feed Poffins in the Berry Garden to raise ${meta.label} condition!`
+            `${player.name} scored ${player.score} pts! Participation reward: +₽180 & +${rankSpec.xpLose} XP. Style up in Dress-Up to raise ${meta.label}!`
           );
         }
       } else {
         say(
           `Round ${round} Complete`,
-          `${player.name} performed ${mv.name} (+${baseAppeal} pts)!${extra} Pick a move for Round ${round + 1}!`
+          `${player.name} performed ${mv.name} (+${evalRes.totalAppeal} pts)!${extra} Pick a move for Round ${round + 1}!`
         );
         round += 1;
       }
@@ -510,9 +885,212 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       renderUI(gameStore.getState());
     };
 
+    // ── TAB 2: Dress-Up (Poffins + Fashion Scarves) ──
+    root.querySelectorAll<HTMLButtonElement>('.contest-feed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (inProgress) return;
+        const key = btn.getAttribute('data-poffin-key') as BagItemKey | null;
+        if (!key) return;
+        const s = gameStore.getState();
+        const pk = s.party[selectedPartyIdx];
+        if (!pk) {
+          sfx.bump();
+          say('Idol Viola', 'Pick your Starter Partner first before feeding Poffins!');
+          return;
+        }
+        if ((s.bag[key] || 0) <= 0) {
+          sfx.bump();
+          say('Idol Viola', 'Out of stock in your Bag! Craft Poffins in Berry Garden or buy Berries at Poké Mart.');
+          return;
+        }
+        const gain = computePoffinGain(key, pk.type, selectedCat);
+        if (!gameStore.useBagItem(key)) return;
+        gameStore.boostContestStat(selectedPartyIdx, gain.primaryCat, gain.primaryDelta, true);
+        if (gain.secondaryCat && gain.secondaryDelta) {
+          gameStore.boostContestStat(selectedPartyIdx, gain.secondaryCat, gain.secondaryDelta, false);
+        }
+        sfx.catchSuccess();
+        emitContestFx(
+          gain.isFavorite ? '★ FAVORITE +50%!' : `+${gain.primaryDelta} ${gain.primaryCat.toUpperCase()}!`,
+          CONTEST_CAT_META[gain.primaryCat].color,
+          gain.primaryCat
+        );
+        say(
+          'Idol Viola · Dress-Up',
+          `${pk.nickname || pk.name} enjoyed ${key.replace('_', ' ')}${gain.isFavorite ? ' (FAVORITE FLAVOR +50%!)' : ''}! ${gain.primaryCat.toUpperCase()} +${gain.primaryDelta}${gain.secondaryCat ? ` & ${gain.secondaryCat.toUpperCase()} +${gain.secondaryDelta}` : ''} + Bond!`
+        );
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('.contest-acc-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (inProgress) return;
+        const accId = btn.getAttribute('data-acc-id');
+        const spec = CONTEST_ACCESSORIES.find((a) => a.id === accId);
+        if (!spec) return;
+        const s = gameStore.getState();
+        const unlocked = s.contestAccessories.includes(spec.id);
+        if (!unlocked) {
+          if (!gameStore.unlockContestAccessory(spec.id, spec.cost)) {
+            sfx.bump();
+            say('Idol Viola', `Need ₽${spec.cost} Pokédollars to unlock ${spec.name}!`);
+            return;
+          }
+          equippedAccId = spec.id;
+          saveEquippedAccessory(spec.id);
+          sfx.catchSuccess();
+          emitContestFx(`EQUIPPED: ${spec.name.toUpperCase()}!`, '#f472b6', 'cute');
+          say('Idol Viola · Dress-Up', `Unlocked & equipped ${spec.name}! ${spec.desc}!`);
+          renderUI(gameStore.getState());
+          return;
+        }
+        if (equippedAccId === spec.id) {
+          equippedAccId = null;
+          saveEquippedAccessory(null);
+          sfx.blip();
+          say('Idol Viola · Dress-Up', `Unequipped ${spec.name}.`);
+        } else {
+          equippedAccId = spec.id;
+          saveEquippedAccessory(spec.id);
+          sfx.select();
+          emitContestFx(`EQUIPPED: ${spec.name.toUpperCase()}!`, '#fde047', spec.focusCat === 'all' ? 'rainbow' : spec.focusCat);
+          say('Idol Viola · Dress-Up', `Equipped ${spec.name} (${spec.desc})!`);
+        }
+        renderUI(gameStore.getState());
+      });
+    });
+
+    // ── TAB 3: 4-Beat Rhythm Dance Encore + Space/Enter + VIP Milestones ──
+    root.querySelectorAll<HTMLButtonElement>('[data-rhythm-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (rhythmRunning) return;
+        rhythmCat = (btn.getAttribute('data-rhythm-cat') as ContestCat) || 'cool';
+        root.querySelectorAll<HTMLButtonElement>('[data-rhythm-cat]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-rhythm-cat') === rhythmCat);
+        });
+        sfx.blip();
+      });
+    });
+
+    const resetRhythmPips = () => {
+      rhythmHits = [];
+      rhythmPips.forEach((pip, i) => {
+        pip.textContent = `BEAT ${i + 1}: —`;
+        pip.className = 'pkm-spar-pip';
+      });
+    };
+
+    const tickRhythmBar = (ts: number) => {
+      if (!rhythmRunning || activeTab !== 'rhythm') {
+        rhythmRafId = null;
+        return;
+      }
+      if (!rhythmLastTs) rhythmLastTs = ts;
+      const dt = Math.min(40, ts - rhythmLastTs);
+      rhythmLastTs = ts;
+      rhythmPos += rhythmDir * rhythmSpeed * (dt / 16.6);
+      if (rhythmPos >= 98) {
+        rhythmPos = 98;
+        rhythmDir = -1;
+      } else if (rhythmPos <= 2) {
+        rhythmPos = 2;
+        rhythmDir = 1;
+      }
+      if (rhythmCursorEl) rhythmCursorEl.style.left = `${rhythmPos.toFixed(1)}%`;
+      rhythmRafId = requestAnimationFrame(tickRhythmBar);
+    };
+
+    rhythmActionBtn?.addEventListener('click', () => {
+      const s = gameStore.getState();
+      const pk = s.party[selectedPartyIdx];
+      if (!pk) {
+        sfx.bump();
+        say('Coord. Iris', 'Pick your Starter Partner first to join the Rhythm Dance Encore!');
+        return;
+      }
+
+      if (!rhythmRunning) {
+        resetRhythmPips();
+        rhythmRunning = true;
+        rhythmPos = 10;
+        rhythmDir = 1;
+        rhythmSpeed = 1.95;
+        rhythmLastTs = 0;
+        if (rhythmActionBtn) rhythmActionBtn.textContent = '♫ HIT BEAT NOW! (BEAT 1 / 4)';
+        sfx.select();
+        rhythmRafId = requestAnimationFrame(tickRhythmBar);
+        return;
+      }
+
+      const dist = Math.abs(rhythmPos - 50);
+      const grade: 'perfect' | 'good' | 'miss' = dist <= 10 ? 'perfect' : dist <= 25 ? 'good' : 'miss';
+      const idx = rhythmHits.length;
+      rhythmHits.push(grade);
+
+      const pip = rhythmPips[idx];
+      if (pip) {
+        pip.textContent = `BEAT ${idx + 1}: ${grade === 'perfect' ? '★ PERFECT' : grade === 'good' ? 'GOOD' : 'MISS'}`;
+        pip.className = `pkm-spar-pip is-${grade === 'perfect' ? 'gold' : grade}`;
+      }
+
+      if (grade === 'perfect') sfx.confirm();
+      else if (grade === 'good') sfx.select();
+      else sfx.bump();
+
+      rhythmSpeed += 0.32;
+
+      if (rhythmHits.length < 4) {
+        if (rhythmActionBtn) rhythmActionBtn.textContent = `♫ HIT BEAT NOW! (BEAT ${rhythmHits.length + 1} / 4)`;
+        return;
+      }
+
+      stopRhythmLoop();
+      if (rhythmActionBtn) rhythmActionBtn.textContent = '▶ START 4-BEAT ENCORE DANCE';
+
+      const evalRes = evaluateRhythmEncore(rhythmHits);
+      const today = getTodayStr();
+      const alreadyClaimed = isDailyRhythmClaimed(today);
+
+      if (!alreadyClaimed) {
+        markDailyRhythmClaimed(today);
+        gameStore.boostContestStat(selectedPartyIdx, rhythmCat, evalRes.condGain, true);
+        gameStore.addMoney(evalRes.money);
+        if (evalRes.bp > 0) gameStore.addBp(evalRes.bp);
+        sfx.catchSuccess();
+        emitContestFx(`GRADE ${evalRes.grade}! ENCORE!`, '#fde047', 'rainbow');
+        say(
+          'Coord. Iris · Rhythm Encore',
+          `Grade ${evalRes.grade} (${evalRes.perfects}★ Perfect, ${evalRes.goods} Good)! ${pk.nickname || pk.name} gained +${evalRes.condGain} ${rhythmCat.toUpperCase()} +₽${evalRes.money}${evalRes.bp > 0 ? ` & +${evalRes.bp} BP` : ''}!`
+        );
+      } else {
+        sfx.blip();
+        emitContestFx(`PRACTICE GRADE ${evalRes.grade}!`, '#38bdf8', 'beauty');
+        say(
+          'Coord. Iris · Rhythm Encore',
+          `Encore Practice Grade ${evalRes.grade} (${evalRes.perfects}★ Perfect)! Today's daily bonus was already claimed — come back tomorrow for another reward!`
+        );
+      }
+      renderUI(gameStore.getState());
+    });
+
+    const onRhythmKeydown = (e: KeyboardEvent) => {
+      if (activeTab !== 'rhythm' || !rhythmRunning) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        rhythmActionBtn?.click();
+      } else if (e.key === 'Enter' && target !== rhythmActionBtn) {
+        e.preventDefault();
+        rhythmActionBtn?.click();
+      }
+    };
+    window.addEventListener('keydown', onRhythmKeydown);
+
     // Listen to 2D Canvas prop jumps
-    window.addEventListener('contest:focus-section', ((
-      e: CustomEvent<{ tab?: 'stage' | 'ribbons' | 'lights'; cat?: ContestCat; autoStart?: boolean }>
+    const onContestFocusSection = ((
+      e: CustomEvent<{ tab?: ContestTab; cat?: ContestCat; autoStart?: boolean }>
     ) => {
       window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
       if (e.detail?.tab) switchTab(e.detail.tab);
@@ -522,22 +1100,31 @@ import { MOVES_DB } from '../game/pokemonRpgData';
         return;
       }
       renderUI(gameStore.getState());
-    }) as EventListener);
+    }) as EventListener;
+    window.addEventListener('contest:focus-section', onContestFocusSection);
 
-    window.addEventListener('contest:perform-appeal', () => {
+    const onContestPerformAppeal = () => {
       window.dispatchEvent(new CustomEvent('town:set-panel-open', { detail: { open: true } }));
       switchTab('stage');
       if (!inProgress) startContest();
-    });
+    };
+    window.addEventListener('contest:perform-appeal', onContestPerformAppeal);
 
-    const renderPartyChips = (container: HTMLElement | null, party: GameState['party']) => {
+    const renderPartyChips = (container: HTMLElement | null, s: GameState) => {
       if (!container) return;
-      container.innerHTML = party
+      if (s.party.length === 0) {
+        container.innerHTML = `<button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold contest-starter-btn">▶ PICK YOUR STARTER FIRST</button>`;
+        container.querySelector('.contest-starter-btn')?.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('town:open-starter-briefcase'));
+        });
+        return;
+      }
+      container.innerHTML = s.party
         .map(
           (p, i) => `
           <button type="button" data-c-pk="${i}" ${inProgress ? 'disabled' : ''} class="pkm-pk-chip ${i === selectedPartyIdx ? 'is-active' : ''}">
-            <canvas width="24" height="24" data-pkm-species="${p.speciesId}" data-pkm-name="${p.name}" data-pkm-type="${p.type}" data-pkm-color="${p.color}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
-            <span>${p.nickname || p.name} <small>Lv.${p.level}</small></span>
+            <canvas width="24" height="24" data-pkm-species="${escHtml(p.speciesId)}" data-pkm-name="${escHtml(p.name)}" data-pkm-type="${escHtml(p.type)}" data-pkm-color="${escHtml(p.color)}" data-pkm-shiny="${p.isShiny ? '1' : '0'}"></canvas>
+            <span>${escHtml(p.nickname || p.name)} <small>Lv.${p.level}</small></span>
           </button>
         `
         )
@@ -554,32 +1141,73 @@ import { MOVES_DB } from '../game/pokemonRpgData';
     };
 
     const renderUI = (s: GameState) => {
-      if (walletEl) walletEl.textContent = `₽${s.pokedollars}`;
-      const party = s.party.length > 0 ? s.party : [gameStore.ensureLeadPokemon()];
+      const party = s.party;
       if (selectedPartyIdx >= party.length) selectedPartyIdx = 0;
       const pk = party[selectedPartyIdx];
 
-      const allRibbons = new Set<string>();
-      party.forEach((p) => (p.ribbons || []).forEach((r) => allRibbons.add(r)));
-      if (totalRibbonsEl) totalRibbonsEl.textContent = `${allRibbons.size}/5`;
+      const fullRoster = [...s.party, ...s.pcBox];
+      const masterInfo = countMasterRibbons(fullRoster);
+      const wins = s.contestWinsCount || 0;
+      const claimedVip = s.claimedContestMilestones || [];
+      const claimableVip = getClaimableContestMilestones(masterInfo.count, wins, claimedVip);
+      const rhythmReady = !isDailyRhythmClaimed(getTodayStr());
 
-      renderPartyChips(partyStripEl, party);
-      renderPartyChips(ribbonPartyStripEl, party);
-
-      const cs = pk.contestStats || { cool: 10, beauty: 10, cute: 10, smart: 10, tough: 10 };
-      const meta = CAT_META[selectedCat];
-      if (pkStatBarEl) {
-        pkStatBarEl.textContent = `${meta.label.toUpperCase()} ${cs[selectedCat]}/100 · BOND ${pk.friendship}`;
+      if (walletEl) walletEl.textContent = `₽${s.pokedollars.toLocaleString()}`;
+      if (totalRibbonsEl) totalRibbonsEl.textContent = `${masterInfo.count}/5`;
+      if (winsValEl) winsValEl.textContent = String(wins);
+      if (bpValEl) bpValEl.textContent = String(s.bp || 0);
+      if (vipBadgeEl) {
+        vipBadgeEl.hidden = claimableVip.length <= 0;
+        vipBadgeEl.textContent = String(claimableVip.length);
       }
+
+      window.dispatchEvent(
+        new CustomEvent('contest:sync-visual', {
+          detail: {
+            ribbonsEarned: masterInfo.count,
+            claimableVip: claimableVip.length,
+            rhythmReady,
+          },
+        })
+      );
+
+      renderPartyChips(partyStripEl, s);
+      renderPartyChips(dressupPartyStripEl, s);
+      renderPartyChips(ribbonPartyStripEl, s);
+
+      const cs = pk?.contestStats || { cool: 10, beauty: 10, cute: 10, smart: 10, tough: 10 };
+      const meta = CONTEST_CAT_META[selectedCat];
+      const rankSpec = CONTEST_RANKS[selectedRank];
+      const accSpec = CONTEST_ACCESSORIES.find((a) => a.id === equippedAccId) || null;
+      const accBonus = computeAccessoryVisualBonus(equippedAccId, selectedCat);
+      const visualPreview = pk ? Math.round((cs[selectedCat] || 10) * 0.45 + pk.friendship * 0.08 + accBonus * 0.5) : 0;
+
+      if (pkStatBarEl) {
+        pkStatBarEl.textContent = `${meta.label.toUpperCase()} ${cs[selectedCat]}/100 · VISUAL BASE ${visualPreview}`;
+      }
+      if (dressupStatPillEl) {
+        dressupStatPillEl.textContent = `TARGET: ${meta.label.toUpperCase()} ${cs[selectedCat]}/100`;
+      }
+      if (accPillEl) {
+        accPillEl.textContent = accSpec ? `ACCESSORY: ${accSpec.name.toUpperCase()} (+${accBonus})` : 'ACCESSORY: NONE';
+        accPillEl.classList.toggle('is-owned', Boolean(accSpec && accBonus > 0));
+      }
+      if (equippedSummaryEl) {
+        equippedSummaryEl.textContent = accSpec ? `EQUIPPED: ${accSpec.name.toUpperCase()}` : 'EQUIPPED: NONE';
+      }
+
       if (roundBadgeEl) {
         roundBadgeEl.textContent = inProgress
-          ? `ROUND ${round}/3 · ${meta.label.toUpperCase()}`
-          : `READY · ${meta.label.toUpperCase()}`;
+          ? `ROUND ${round}/3 · ${meta.label.toUpperCase()} (${rankSpec.label.toUpperCase()})`
+          : `READY · ${meta.label.toUpperCase()} (${rankSpec.label.toUpperCase()})`;
       }
       if (startBtn) {
         startBtn.disabled = inProgress;
         startBtn.textContent = inProgress ? `ROUND ${round}/3 ACTIVE` : '▶ START 3 ROUNDS!';
       }
+      root.querySelectorAll<HTMLButtonElement>('[data-rank-id]').forEach((b) => {
+        b.disabled = inProgress;
+      });
       if (voltageStarsEl) {
         voltageStarsEl.textContent = '★'.repeat(voltage) + '☆'.repeat(Math.max(0, 5 - voltage));
       }
@@ -590,11 +1218,11 @@ import { MOVES_DB } from '../game/pokemonRpgData';
             ? contestants
             : [
                 {
-                  name: pk.nickname || pk.name,
-                  speciesId: pk.speciesId,
-                  type: pk.type,
-                  color: pk.color,
-                  isShiny: pk.isShiny,
+                  name: pk ? pk.nickname || pk.name : 'Select Starter',
+                  speciesId: pk?.speciesId || 'lucario',
+                  type: pk?.type || 'Fighting',
+                  color: pk?.color || '#2563eb',
+                  isShiny: pk?.isShiny,
                   score: 0,
                   isPlayer: true,
                 },
@@ -606,9 +1234,9 @@ import { MOVES_DB } from '../game/pokemonRpgData';
           .map(
             (c) => `
           <div class="pkm-contest-card ${c.isPlayer ? 'is-player' : ''}">
-            <canvas width="34" height="34" data-pkm-species="${c.speciesId}" data-pkm-name="${c.name}" data-pkm-type="${c.type}" data-pkm-color="${c.color}" data-pkm-shiny="${c.isShiny ? '1' : '0'}" style="width:34px;height:34px;image-rendering:pixelated;"></canvas>
+            <canvas width="34" height="34" data-pkm-species="${escHtml(c.speciesId)}" data-pkm-name="${escHtml(c.name)}" data-pkm-type="${escHtml(c.type)}" data-pkm-color="${escHtml(c.color)}" data-pkm-shiny="${c.isShiny ? '1' : '0'}" style="width:34px;height:34px;image-rendering:pixelated;"></canvas>
             <div style="font-size:0.62rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">
-              ${c.isPlayer ? `★ ${c.name}` : c.name}
+              ${c.isPlayer ? `★ ${escHtml(c.name)}` : escHtml(c.name)}
             </div>
             <div style="font-family:var(--font-mono,monospace);font-size:0.74rem;font-weight:900;color:${c.isPlayer ? '#b45309' : '#334155'};">
               ${c.score} PTS
@@ -621,58 +1249,153 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       }
 
       if (moveBtnsEl) {
-        moveBtnsEl.innerHTML = pk.moves
-          .slice(0, 4)
-          .map((mId) => {
-            const mv = movesDb[mId] || { id: mId, name: mId, type: 'Normal', power: 24, category: 'physical' };
-            const appeal = Math.max(12, Math.round((mv.power || 28) * 0.55));
-            const perk =
-              mv.category === 'special'
-                ? 'VOLTAGE +2'
-                : mv.power >= 32
-                  ? 'STARTLE -6'
-                  : 'STEADY';
-            return `
+        if (!pk) {
+          moveBtnsEl.innerHTML = '<div class="pkm-empty" style="grid-column:1/-1;">Pick your Starter Partner first to enter the Stage!</div>';
+        } else {
+          moveBtnsEl.innerHTML = pk.moves
+            .slice(0, 4)
+            .map((mId) => {
+              const mv = movesDb[mId] || { id: mId, name: mId, type: 'Normal', power: 24, category: 'physical' };
+              const ev = evaluateAppealMove(mv, selectedCat, lastMoveId, lastMoveWasSetup);
+              const tags: string[] = [];
+              if (ev.isMatch) tags.push('MATCH +4');
+              if (ev.isCombo) tags.push('COMBO +12');
+              if (ev.isRepeat) tags.push('REPEAT -5');
+              if (ev.isStartle) tags.push('STARTLE -6');
+              else if (ev.isSetup) tags.push('SETUP');
+              else tags.push(`VOLT +${ev.voltageGain}`);
+              return `
+                <button
+                  type="button"
+                  data-appeal-move="${escHtml(mv.id)}"
+                  ${inProgress ? '' : 'disabled'}
+                  class="pkm-move-card"
+                  style="opacity:${inProgress ? 1 : 0.6};cursor:${inProgress ? 'pointer' : 'not-allowed'};"
+                >
+                  <div class="pkm-move-card__head">
+                    <span class="pkm-move-card__name">${escHtml(mv.name)}</span>
+                    <span class="pkm-type pkm-type--${escHtml(mv.type.toLowerCase())}">${escHtml(mv.type)}</span>
+                  </div>
+                  <div class="pkm-move-card__stats">
+                    <span style="${ev.isCombo || ev.isMatch ? 'color:#9d174d;font-weight:900;' : ev.isRepeat ? 'color:#b91c1c;' : ''}">
+                      ${escHtml(tags.join(' · '))}
+                    </span>
+                    <span style="color:#b45309;font-weight:900;">+${ev.totalAppeal} PTS</span>
+                  </div>
+                </button>
+              `;
+            })
+            .join('');
+
+          moveBtnsEl.querySelectorAll<HTMLButtonElement>('[data-appeal-move]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const mid = btn.getAttribute('data-appeal-move');
+              if (mid) performMoveAppeal(mid);
+            });
+          });
+        }
+      }
+
+      // Tab 2: Poffin Pantry & Accessories
+      CONTEST_POFFINS.forEach((pf) => {
+        const qty = s.bag[pf.key] || 0;
+        const bagEl = document.getElementById(`poffin-bag-${pf.key}`);
+        if (bagEl) bagEl.textContent = `BAG ×${qty}`;
+        const favEl = document.getElementById(`poffin-fav-${pf.key}`);
+        if (favEl) {
+          const isFav = Boolean(pk && computePoffinGain(pf.key, pk.type, selectedCat).isFavorite);
+          favEl.hidden = !isFav;
+        }
+        const fBtn = root.querySelector<HTMLButtonElement>(`.contest-feed-btn[data-poffin-key="${pf.key}"]`);
+        if (fBtn) fBtn.disabled = inProgress || !pk || qty <= 0;
+      });
+
+      CONTEST_ACCESSORIES.forEach((acc) => {
+        const unlocked = s.contestAccessories.includes(acc.id);
+        const isEq = equippedAccId === acc.id;
+        const aBtn = root.querySelector<HTMLButtonElement>(`.contest-acc-btn[data-acc-id="${acc.id}"]`);
+        if (aBtn) {
+          if (!unlocked) {
+            aBtn.textContent = `🔓 ₽${acc.cost}`;
+            aBtn.disabled = inProgress || s.pokedollars < acc.cost;
+            aBtn.className = 'pkm-btn pkm-btn--sm pkm-btn--gold contest-acc-btn';
+          } else if (isEq) {
+            aBtn.textContent = '★ EQUIPPED';
+            aBtn.disabled = inProgress;
+            aBtn.className = 'pkm-btn pkm-btn--sm pkm-btn--green contest-acc-btn';
+          } else {
+            aBtn.textContent = '▶ EQUIP';
+            aBtn.disabled = inProgress;
+            aBtn.className = 'pkm-btn pkm-btn--sm pkm-btn--blue contest-acc-btn';
+          }
+        }
+      });
+
+      // Tab 3: Rhythm Daily + VIP Milestones
+      if (rhythmDailyPill) {
+        rhythmDailyPill.textContent = rhythmReady ? 'DAILY BONUS LIVE' : 'PRACTICE MODE ✓';
+        rhythmDailyPill.classList.toggle('is-owned', rhythmReady);
+      }
+      if (rhythmBestPill) {
+        rhythmBestPill.textContent = `HIGHEST STAGE SCORE: ${bestContestScore}`;
+      }
+      if (vipProgressEl) {
+        vipProgressEl.textContent = `CLAIMED ${claimedVip.length}/${CONTEST_VIP_MILESTONES.length}`;
+      }
+      if (vipLadderEl) {
+        const claimedSet = new Set(claimedVip);
+        vipLadderEl.innerHTML = CONTEST_VIP_MILESTONES.map((m) => {
+          const unlocked = m.isUnlocked(masterInfo.count, wins);
+          const claimed = claimedSet.has(m.id);
+          return `
+            <div class="pkm-win" style="background:${claimed ? '#f0fdf4' : unlocked ? '#fefce8' : '#ffffff'};display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;">
+              <div style="min-width:0;">
+                <div style="font-size:0.68rem;font-weight:900;color:#0f172a;">${escHtml(m.title)}</div>
+                <div style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#475569;">${escHtml(m.reqDesc)}</div>
+                <div style="font-size:0.59rem;font-weight:800;color:#15803d;">${escHtml(m.rewardText)}</div>
+              </div>
               <button
                 type="button"
-                data-appeal-move="${mv.id}"
-                ${inProgress ? '' : 'disabled'}
-                class="pkm-move-card"
-                style="opacity:${inProgress ? 1 : 0.55};cursor:${inProgress ? 'pointer' : 'not-allowed'};"
+                class="pkm-btn pkm-btn--sm ${claimed ? '' : unlocked ? 'pkm-btn--gold' : ''}"
+                data-claim-vip="${escHtml(m.id)}"
+                ${unlocked && !claimed ? '' : 'disabled'}
               >
-                <div class="pkm-move-card__head">
-                  <span class="pkm-move-card__name">${mv.name}</span>
-                  <span class="pkm-type pkm-type--${mv.type.toLowerCase()}">${mv.type}</span>
-                </div>
-                <div class="pkm-move-card__stats">
-                  <span>${perk}</span>
-                  <span style="color:#b45309;font-weight:900;">+${appeal} PTS</span>
-                </div>
+                ${claimed ? 'CLAIMED ✓' : unlocked ? '▶ CLAIM' : 'LOCKED'}
               </button>
-            `;
-          })
-          .join('');
-
-        moveBtnsEl.querySelectorAll<HTMLButtonElement>('[data-appeal-move]').forEach((btn) => {
+            </div>
+          `;
+        }).join('');
+        vipLadderEl.querySelectorAll<HTMLButtonElement>('[data-claim-vip]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const mid = btn.getAttribute('data-appeal-move');
-            if (mid) performMoveAppeal(mid);
+            const id = btn.getAttribute('data-claim-vip');
+            const spec = CONTEST_VIP_MILESTONES.find((x) => x.id === id);
+            if (!spec) return;
+            if (gameStore.claimContestMilestone(spec.id, spec.money, spec.bp, spec.bagGrants, spec.keyItem)) {
+              sfx.catchSuccess();
+              emitContestFx(`VIP: ${spec.title.toUpperCase()}!`, '#facc15', 'rainbow');
+              say('Coord. Iris · Ribbon Syndicate', `Claimed ${spec.title}: ${spec.rewardText}!`);
+            }
           });
         });
       }
 
+      // Tab 4: Ribbon Case (showing individual ownership + Hall Total)
+      if (hallRibbonSummaryEl) {
+        hallRibbonSummaryEl.textContent = `Hall Unique Master Ribbons (Party + PC Box): ${masterInfo.count}/5`;
+      }
       if (ribbonGridEl) {
-        const owned = new Set(pk.ribbons || []);
-        ribbonGridEl.innerHTML = (Object.keys(CAT_META) as ContestCat[])
+        const pkOwned = new Set(pk?.ribbons || []);
+        ribbonGridEl.innerHTML = (Object.keys(CONTEST_CAT_META) as ContestCat[])
           .map((k) => {
-            const m = CAT_META[k];
-            const has = owned.has(m.ribbon);
+            const m = CONTEST_CAT_META[k];
+            const pkHas = pkOwned.has(m.ribbon);
+            const hallHas = masterInfo.earnedSet.has(m.ribbon);
             return `
-              <div class="pkm-ribbon-tile ${has ? 'is-earned' : ''}">
+              <div class="pkm-ribbon-tile ${hallHas ? 'is-earned' : ''}">
                 <canvas width="28" height="28" data-item-icon="${m.iconKey}" style="width:28px;height:28px;image-rendering:pixelated;"></canvas>
                 <div style="font-size:0.62rem;font-weight:900;">${m.label.toUpperCase()}</div>
-                <div style="font-family:var(--font-mono,monospace);font-size:0.55rem;font-weight:800;color:${has ? '#166534' : '#64748b'};">
-                  ${has ? '★ EARNED' : 'LOCKED'}
+                <div style="font-family:var(--font-mono,monospace);font-size:0.54rem;font-weight:800;color:${pkHas ? '#166534' : hallHas ? '#b45309' : '#64748b'};">
+                  ${pkHas ? '★ PARTNER WON' : hallHas ? '✓ HALL UNLOCKED' : 'LOCKED'}
                 </div>
               </div>
             `;
@@ -682,10 +1405,10 @@ import { MOVES_DB } from '../game/pokemonRpgData';
       }
 
       if (conditionBarsEl) {
-        const rows = (Object.keys(CAT_META) as ContestCat[]).map((k) => ({
-          label: CAT_META[k].label.toUpperCase(),
+        const rows = (Object.keys(CONTEST_CAT_META) as ContestCat[]).map((k) => ({
+          label: CONTEST_CAT_META[k].label.toUpperCase(),
           val: cs[k] || 10,
-          color: CAT_META[k].color,
+          color: CONTEST_CAT_META[k].color,
         }));
         conditionBarsEl.innerHTML = rows
           .map(
@@ -705,7 +1428,21 @@ import { MOVES_DB } from '../game/pokemonRpgData';
 
     paintAllCanvases(root);
     switchTab('stage');
-    gameStore.subscribe(renderUI);
+    const unsub = gameStore.subscribe(renderUI);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        stopRhythmLoop();
+        unsub();
+        window.removeEventListener('contest:cycle-spotlight', onCycleSpotlight);
+        window.removeEventListener('contest:focus-section', onContestFocusSection);
+        window.removeEventListener('contest:perform-appeal', onContestPerformAppeal);
+        window.removeEventListener('keydown', onRhythmKeydown);
+        window.dispatchEvent(new CustomEvent('contest:highlight-station', { detail: { propId: null } }));
+      },
+      { once: true }
+    );
   }
 
   if (document.readyState === 'loading') {
@@ -715,3 +1452,37 @@ import { MOVES_DB } from '../game/pokemonRpgData';
   }
   document.addEventListener('astro:page-load', initContestHall);
 </script>
+
+<style>
+  .contest-rank-pills,
+  .contest-judge-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .contest-poffin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 195px;
+    overflow-y: auto;
+    padding-right: 3px;
+  }
+  .contest-acc-grid,
+  .contest-vip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 6px;
+  }
+  .contest-rhythm-pips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  @media (max-width: 520px) {
+    .contest-rhythm-pips {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

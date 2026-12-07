@@ -46,16 +46,36 @@ import TownLayout from '../layouts/TownLayout.astro';
               <button type="button" class="pkm-subpill" data-mart-cat="drinks">Drinks</button>
               <button type="button" class="pkm-subpill" data-mart-cat="tms">TM Discs</button>
               <button type="button" class="pkm-subpill" data-mart-cat="gear">Stones &amp; Gear</button>
+              <button type="button" class="pkm-subpill" data-mart-cat="bundles">📦 Bundles</button>
             </div>
           </div>
+
+          <!-- Smart Restock Advisor Strip -->
+          <div class="mrt-restock-bar" id="mart-restock-bar" hidden></div>
 
           <!-- Daily Flash Deal Strip -->
           <div class="pkm-deal-strip" id="mart-daily-deal-strip"></div>
 
+          <!-- Search & Filter Bar -->
+          <div class="mrt-search-row" id="mart-buy-filter-row">
+            <input
+              type="search"
+              id="mart-buy-search"
+              class="pkm-pc-search"
+              placeholder="Search items, TMs, types..."
+              aria-label="Search Poké Mart catalog"
+            />
+            <div class="pkm-subpills" id="mart-buy-filter-pills">
+              <button type="button" class="pkm-subpill is-active" data-mart-buy-filter="all">All</button>
+              <button type="button" class="pkm-subpill" data-mart-buy-filter="affordable">Affordable</button>
+              <button type="button" class="pkm-subpill" data-mart-buy-filter="unowned">Unowned</button>
+            </div>
+          </div>
+
           <!-- 10+1 Promo Banner (visible on Balls shelf) -->
           <div class="pkm-promo-strip" id="mart-promo-strip">
             <canvas data-item-icon="premierball" width="24" height="24" style="width:18px;height:18px;image-rendering:pixelated;flex-shrink:0;"></canvas>
-            <span><strong>10+1 PROMO:</strong> Buy <strong>10× Poké Balls</strong> in one checkout to get <strong>+1 FREE Premier Ball</strong>!</span>
+            <span><strong>10+1 PROMO:</strong> Buy <strong>10× Poké Balls</strong> in one checkout (or Bag Cart) to get <strong>+1 FREE Premier Ball</strong>!</span>
           </div>
 
           <!-- Selectable Shop List -->
@@ -63,6 +83,9 @@ import TownLayout from '../layouts/TownLayout.astro';
 
           <!-- Gen 4/5 Checkout Confirmation Drawer -->
           <div class="pkm-checkout-bar" id="mart-checkout-bar"></div>
+
+          <!-- Multi-Item Shopping Cart Drawer -->
+          <div class="mrt-cart-bar" id="mart-cart-bar" hidden></div>
         </section>
 
         <!-- ════════════ TAB 2: SELL ════════════ -->
@@ -113,8 +136,11 @@ import TownLayout from '../layouts/TownLayout.astro';
           <div class="pkm-shop-list" id="mart-bag-content"></div>
         </section>
 
-        <!-- ════════════ TAB 4: VIP CARD & STAMPS ════════════ -->
+        <!-- ════════════ TAB 4: VIP CARD, LOTTERY, STAMPS & LEDGER ════════════ -->
         <section class="pkm-pane" id="mart-tab-vip" hidden style="display:flex;flex-direction:column;gap:10px;">
+          <!-- Daily Poké Mart ID Lottery Corner -->
+          <div class="mrt-lotto-card" id="mart-lotto-card"></div>
+
           <!-- Poké Mart Member Stamp Card -->
           <div class="pkm-stamp-card" id="mart-stamp-card"></div>
 
@@ -127,8 +153,15 @@ import TownLayout from '../layouts/TownLayout.astro';
             <div class="pkm-vip-ladder" id="mart-vip-ladder"></div>
           </div>
 
-          <!-- Mart Ledger -->
+          <!-- Mart Ledger & Recent Receipt Log -->
           <div class="pkm-bag-grid" id="mart-vip-stats"></div>
+          <div class="pkm-win space-y-1.5" id="mart-receipt-section">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:0.68rem;font-weight:900;color:#1e293b;">RECENT STORE #01 RECEIPTS</span>
+              <span style="font-family:var(--font-mono,monospace);font-size:0.58rem;color:#64748b;">LAST 8 TRANSACTIONS</span>
+            </div>
+            <div id="mart-receipt-log" class="mrt-receipt-list"></div>
+          </div>
         </section>
       </div>
     </div>
@@ -151,6 +184,7 @@ import TownLayout from '../layouts/TownLayout.astro';
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="potions-shelf">Medicine</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="drink-cooler">Drinks</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="tech-tms">TMs</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-quick="starter-packs">Promo</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="key-showcase">Stones</button>
         <button type="button" class="pkm-btn pkm-btn--sm" data-quick="shopper">Tim</button>
       </div>
@@ -163,7 +197,7 @@ import TownLayout from '../layouts/TownLayout.astro';
   </div>
 
   <script>
-    import { gameStore, type RpgBag } from '../game/store';
+    import { gameStore, type BagItemKey, type RpgBag } from '../game/store';
     import {
       MART_DEPARTMENT_CATALOG,
       SELLABLE_LOOT_CATALOG,
@@ -171,6 +205,20 @@ import TownLayout from '../layouts/TownLayout.astro';
       getDailyMartDealKey,
       type MartDepartmentItem,
     } from '../game/pokemonRpgData';
+    import {
+      MART_BUNDLES,
+      analyzeMartStockNeeds,
+      appendMartReceipt,
+      computeBundlePrice,
+      getDailyHotLootKey,
+      getHotLootPrice,
+      getStoneEvolutionMatches,
+      getTmPartySynergy,
+      loadDailyLottoClaim,
+      loadMartReceipts,
+      rollDailyMartLotto,
+      saveDailyLottoClaim,
+    } from '../game/martSystems';
     import { sfx } from '../game/sfx';
     import { renderPokemonItemIcon } from '../game/pokemonItemIcons';
     import { renderPokemonMiniSprite } from '../game/pokemonSpriteHelper';
@@ -179,7 +227,8 @@ import TownLayout from '../layouts/TownLayout.astro';
     const isStackableBagItem = (item: MartDepartmentItem) => !item.tmMoveId && !item.isKeyItem;
 
     type MartMainTab = 'buy' | 'sell' | 'bag' | 'vip';
-    type MartBuyCategory = 'balls' | 'medicine' | 'drinks' | 'tms' | 'gear';
+    type MartBuyCategory = 'balls' | 'medicine' | 'drinks' | 'tms' | 'gear' | 'bundles';
+    type MartBuyFilter = 'all' | 'affordable' | 'unowned';
     type MartSellMode = 'treasures' | 'supplies';
     type MartBagPocket = 'medicine' | 'balls' | 'stones' | 'key';
 
@@ -204,6 +253,7 @@ import TownLayout from '../layouts/TownLayout.astro';
       drinks: 'drink-cooler',
       tms: 'tech-tms',
       gear: 'key-showcase',
+      bundles: 'starter-packs',
     };
 
     const KEY_ITEM_META: Record<string, { name: string; desc: string }> = {
@@ -215,6 +265,10 @@ import TownLayout from '../layouts/TownLayout.astro';
       soothe_bell: { name: 'Soothe Bell', desc: 'Doubles all Partner Pokémon Friendship gains from battles, drinks, and grooming.' },
       amulet_coin: { name: 'Amulet Coin', desc: 'Boosts battle, Pay Day, and quest Pokédollar payouts by +50%!' },
       exp_share: { name: 'Exp. Share', desc: 'Automatically shares 50% of earned battle XP with your entire benched Party.' },
+      shiny_charm: { name: 'Shiny Charm', desc: 'Significantly increases wild, fossil, and Egg Shiny Pokémon encounter odds!' },
+      lab_diploma: { name: 'Lab Diploma', desc: 'Prestigious graduation diploma earned from Professor’s Research Lab!' },
+      sprayduck: { name: 'Sprayduck', desc: 'Waters Berry Garden soil plots to grow rare Oran, Sitrus & Poffin harvests.' },
+      dna_helix: { name: 'DNA Helix', desc: 'Ancient genetic specimen studied inside Professor’s Lab & Hall of Legends.' },
     };
 
     const BALL_BAG_SPEC: Array<{ key: keyof RpgBag; name: string; desc: string; hideWhenZero?: boolean; noBuy?: boolean }> = [
@@ -299,8 +353,12 @@ import TownLayout from '../layouts/TownLayout.astro';
 
       let activeTab: MartMainTab = 'buy';
       let activeCategory: MartBuyCategory = 'balls';
+      let buyQuickFilter: MartBuyFilter = 'all';
+      let buySearchQuery: string = '';
       let selectedItemKey: string = 'pokeball';
       let checkoutQty: number = 1;
+      const martCart = new Map<string, number>();
+      let confirmSellProtectKey: string | null = null;
       let activeSellMode: MartSellMode = 'treasures';
       let activeBagPocket: MartBagPocket = 'medicine';
       let selectedPartyIndex: number = 0;
@@ -309,10 +367,14 @@ import TownLayout from '../layouts/TownLayout.astro';
       const vipChip = document.getElementById('mart-vip-chip');
       const tmChip = document.getElementById('mart-tm-chip');
       const stampChip = document.getElementById('mart-stamp-chip');
+      const restockBar = document.getElementById('mart-restock-bar');
       const dailyDealStrip = document.getElementById('mart-daily-deal-strip');
+      const buyFilterRow = document.getElementById('mart-buy-filter-row');
+      const buySearchInput = document.getElementById('mart-buy-search') as HTMLInputElement | null;
       const promoStrip = document.getElementById('mart-promo-strip');
       const buyList = document.getElementById('mart-buy-list');
       const checkoutBar = document.getElementById('mart-checkout-bar');
+      const cartBar = document.getElementById('mart-cart-bar');
       const sellList = document.getElementById('mart-sell-list');
       const sellCountChip = document.getElementById('mart-sell-count-chip');
       const bagPartyWrap = document.getElementById('mart-bag-party-wrap');
@@ -320,9 +382,11 @@ import TownLayout from '../layouts/TownLayout.astro';
       const bagTargetChip = document.getElementById('mart-bag-target-chip');
       const repelStatusChip = document.getElementById('mart-repel-status-chip');
       const bagContent = document.getElementById('mart-bag-content');
+      const lottoCardEl = document.getElementById('mart-lotto-card');
       const stampCardEl = document.getElementById('mart-stamp-card');
       const vipLadderEl = document.getElementById('mart-vip-ladder');
       const vipStatsEl = document.getElementById('mart-vip-stats');
+      const receiptLogEl = document.getElementById('mart-receipt-log');
       const badgeCountChip = document.getElementById('mart-badge-count-chip');
       const dialogueText = document.getElementById('mart-dialogue-text');
       const paydayBtn = document.getElementById('mart-payday-btn') as HTMLButtonElement | null;
@@ -428,14 +492,28 @@ import TownLayout from '../layouts/TownLayout.astro';
         return { ownedUnique: false, stockQty: state.bag[item.key as keyof RpgBag] || 0 };
       }
 
-      function getCategoryItems(cat: MartBuyCategory): MartDepartmentItem[] {
-        return MART_DEPARTMENT_CATALOG.filter((i) => i.category === cat);
+      function getFilteredCategoryItems(cat: MartBuyCategory, state: ReturnType<typeof gameStore.getState>): MartDepartmentItem[] {
+        if (cat === 'bundles') return [];
+        return MART_DEPARTMENT_CATALOG.filter((item) => {
+          if (item.category !== cat) return false;
+          const { ownedUnique } = getOwnedStatus(item, state);
+          const { unitPrice } = getEffectiveUnitPrice(item);
+          if (buyQuickFilter === 'affordable' && (ownedUnique || unitPrice > state.pokedollars)) return false;
+          if (buyQuickFilter === 'unowned' && ownedUnique) return false;
+          if (buySearchQuery) {
+            const tmType = item.tmMoveId ? MOVES_DB[item.tmMoveId]?.type || '' : '';
+            const hay = `${item.name} ${item.desc} ${tmType}`.toLowerCase();
+            if (!hay.includes(buySearchQuery)) return false;
+          }
+          return true;
+        });
       }
 
       function ensureValidSelection() {
-        const items = getCategoryItems(activeCategory);
-        if (!items.some((i) => i.key === selectedItemKey)) {
-          selectedItemKey = items[0]?.key || 'pokeball';
+        if (activeCategory === 'bundles') return;
+        const items = getFilteredCategoryItems(activeCategory, gameStore.getState());
+        if (items.length > 0 && !items.some((i) => i.key === selectedItemKey)) {
+          selectedItemKey = items[0].key;
           checkoutQty = 1;
         }
         const cur = items.find((i) => i.key === selectedItemKey);
@@ -448,17 +526,70 @@ import TownLayout from '../layouts/TownLayout.astro';
         const disc = gameStore.getMartDiscountPct();
         const readyGifts = gameStore.getMartAvailableGifts();
         const stamps = Math.floor((state.martSpentTotal || 0) / 1000) % 5;
+        const ownedMartTms = TM_ITEMS.filter((t) => state.ownedTms.includes(t.tmMoveId!)).length;
 
         if (walletChip) walletChip.textContent = `₽${state.pokedollars.toLocaleString()}`;
         if (vipChip) {
           vipChip.textContent = disc > 0 ? `VIP -${disc}%` : 'VIP 0%';
           vipChip.classList.toggle('pkm-chip--gold', disc > 0);
         }
-        if (tmChip) tmChip.textContent = `TM ${state.ownedTms.length}/${TM_ITEMS.length}`;
+        if (tmChip) {
+          tmChip.textContent = `TM ${ownedMartTms}/${TM_ITEMS.length}`;
+          tmChip.classList.toggle('pkm-chip--gold', ownedMartTms >= TM_ITEMS.length);
+        }
         if (stampChip) {
           stampChip.textContent = readyGifts > 0 ? `GIFT ×${readyGifts}!` : `STAMP ${stamps}/5`;
           stampChip.classList.toggle('pkm-chip--gold', readyGifts > 0);
         }
+      }
+
+      function renderRestockAdvisor(state: ReturnType<typeof gameStore.getState>) {
+        if (!restockBar) return;
+        const alerts = analyzeMartStockNeeds(state);
+        if (alerts.length === 0) {
+          restockBar.hidden = true;
+          return;
+        }
+        restockBar.hidden = false;
+        restockBar.innerHTML = alerts
+          .slice(0, 2)
+          .map(
+            (a, idx) => `
+            <div class="mrt-restock-pill ${a.tone === 'warn' ? 'is-warn' : ''}">
+              <span>${a.tone === 'warn' ? '⚠️' : '💡'} ${escHtml(a.text)}</span>
+              <button type="button" class="pkm-btn pkm-btn--sm" data-restock-act="${idx}">
+                ${a.targetTab === 'bag' ? 'OPEN BAG' : 'RESTOCK'}
+              </button>
+            </div>
+          `
+          )
+          .join('');
+        restockBar.querySelectorAll<HTMLButtonElement>('[data-restock-act]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const alert = alerts[Number(btn.dataset.restockAct)];
+            if (!alert) return;
+            sfx.select();
+            activeTab = alert.targetTab;
+            if (alert.targetTab === 'buy' && alert.targetCategory) {
+              activeCategory = alert.targetCategory;
+              buyQuickFilter = 'all';
+              buySearchQuery = '';
+              if (buySearchInput) buySearchInput.value = '';
+              if (alert.targetItemKey && alert.targetCategory !== 'bundles') {
+                selectedItemKey = alert.targetItemKey;
+                checkoutQty = 1;
+              }
+              updateCategoryPills();
+              updateBuyFilterPills();
+            } else if (alert.targetTab === 'bag') {
+              activeBagPocket = 'medicine';
+              updateBagPills();
+            }
+            updateMainTabs();
+            syncCanvasShelfHighlight();
+            renderAll();
+          });
+        });
       }
 
       function renderDailyDealStrip() {
@@ -506,11 +637,92 @@ import TownLayout from '../layouts/TownLayout.astro';
       function renderBuyList(state: ReturnType<typeof gameStore.getState>) {
         if (!buyList) return;
         const prevScroll = buyList.scrollTop;
-        ensureValidSelection();
-        const items = getCategoryItems(activeCategory);
+        const isBundles = activeCategory === 'bundles';
 
-        if (promoStrip) {
-          promoStrip.style.display = activeCategory === 'balls' ? 'flex' : 'none';
+        if (buyFilterRow) buyFilterRow.style.display = isBundles ? 'none' : 'flex';
+        if (promoStrip) promoStrip.style.display = activeCategory === 'balls' ? 'flex' : 'none';
+        if (checkoutBar) checkoutBar.style.display = isBundles ? 'none' : 'flex';
+
+        if (isBundles) {
+          const vipPct = gameStore.getMartDiscountPct();
+          buyList.innerHTML = MART_BUNDLES.map((bundle) => {
+            const { rawTotal, finalPrice, savings } = computeBundlePrice(bundle, vipPct);
+            const canAfford = state.pokedollars >= finalPrice;
+            const chips = bundle.items
+              .map(
+                (entry) => `
+                  <span class="mrt-bundle-chip ${entry.freeBonus ? 'is-free' : ''}">
+                    <canvas data-item-icon="${entry.key}" width="18" height="18" style="width:16px;height:16px;image-rendering:pixelated;"></canvas>
+                    <span>×${entry.qty} ${escHtml(entry.label)}</span>
+                  </span>
+                `
+              )
+              .join('');
+            return `
+              <div class="pkm-shop-row mrt-bundle-row">
+                <div class="pkm-shop-row__left" style="flex:1;">
+                  <div class="pkm-shop-row__info">
+                    <div class="pkm-shop-row__head">
+                      <span class="pkm-shop-row__name">${escHtml(bundle.name)}</span>
+                      <span class="pkm-deal-tag" style="padding:1px 5px;font-size:0.54rem;">${escHtml(bundle.badgeText)}</span>
+                      ${savings > 0 ? `<span class="pkm-stock-pill is-owned">SAVE ₽${savings.toLocaleString()}</span>` : ''}
+                    </div>
+                    <p class="pkm-shop-row__desc">${escHtml(bundle.tagline)}</p>
+                    <div class="mrt-bundle-chips">${chips}</div>
+                  </div>
+                </div>
+                <div class="pkm-shop-price-col" style="gap:4px;">
+                  <div>
+                    <span class="pkm-price-main ${canAfford ? (savings > 0 ? 'is-discount' : '') : 'is-cant-afford'}">₽${finalPrice.toLocaleString()}</span>
+                    ${savings > 0 ? `<span class="pkm-price-strike" style="display:block;">₽${rawTotal.toLocaleString()}</span>` : ''}
+                  </div>
+                  <button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" data-buy-bundle="${bundle.id}" ${canAfford ? '' : 'disabled'}>
+                    ▶ BUY PACK
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          buyList.scrollTop = prevScroll;
+          paintIcons(buyList);
+
+          buyList.querySelectorAll<HTMLButtonElement>('[data-buy-bundle]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const bundle = MART_BUNDLES.find((b) => b.id === btn.dataset.buyBundle);
+              if (!bundle) return;
+              const live = gameStore.getState();
+              const { finalPrice } = computeBundlePrice(bundle, gameStore.getMartDiscountPct());
+              const bagItems = bundle.items.map((it) => ({ key: it.key, qty: it.qty }));
+              const res = gameStore.purchaseMartBundle({ totalCost: finalPrice, bagItems });
+              if (!res.ok) {
+                sfx.bump();
+                setDialogue(`Clerk Kevin: Need ₽${finalPrice.toLocaleString()} for the ${bundle.name} (you have ₽${live.pokedollars.toLocaleString()})!`);
+                return;
+              }
+              appendMartReceipt({
+                at: Date.now(),
+                kind: 'bundle',
+                title: bundle.name,
+                amountDelta: -finalPrice,
+              });
+              sfx.cashRegister();
+              window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: bundle.name.toUpperCase() } }));
+              window.dispatchEvent(new CustomEvent('mart:shelf-fx', { detail: { propId: 'starter-packs', label: 'PACK BOUGHT!', color: '#f59e0b' } }));
+              const stampNote = res.giftsUnlocked > 0 ? ' ★ VIP Stamp Card FULL — claim Gift Pack in VIP tab!' : '';
+              setDialogue(`Clerk Kevin: Enjoy your ${bundle.name} for ₽${finalPrice.toLocaleString()}! Every item was packed into your Bag.${stampNote}`);
+            });
+          });
+          renderCartBar(state);
+          return;
+        }
+
+        ensureValidSelection();
+        const items = getFilteredCategoryItems(activeCategory, state);
+        if (items.length === 0) {
+          buyList.innerHTML = `<div class="pkm-empty">No matching items for your current search or filter. Try clearing the search filter!</div>`;
+          renderCheckoutDrawer(state);
+          renderCartBar(state);
+          return;
         }
 
         buyList.innerHTML = items
@@ -532,6 +744,29 @@ import TownLayout from '../layouts/TownLayout.astro';
                 ? `<span class="pkm-stock-pill is-owned">VIP -${discountPct}%</span>`
                 : '';
 
+            let synergyHint = '';
+            if (item.tmMoveId) {
+              const syn = getTmPartySynergy(item.tmMoveId, state.party);
+              if (syn.move) {
+                const catTag = syn.move.category === 'physical' ? 'PHY' : syn.move.category === 'special' ? 'SPC' : 'STA';
+                synergyHint = `<span class="pkm-type pkm-type--${syn.move.type.toLowerCase()}">${escHtml(syn.move.type)}</span><span class="pkm-stock-pill">${catTag} · ${syn.move.power}</span>`;
+                if (syn.stabRecipients.length > 0) {
+                  synergyHint += `<span class="pkm-stock-pill is-owned">★ STAB: ${escHtml(syn.stabRecipients.slice(0, 2).join(', '))}</span>`;
+                }
+              }
+            } else if (activeCategory === 'gear' && item.key.endsWith('_stone')) {
+              const evoMatches = getStoneEvolutionMatches(item.key, state.party, state.pcBox);
+              if (evoMatches.length > 0) {
+                synergyHint = `<span class="pkm-stock-pill is-owned" style="background:#fef08a;color:#854d0e;border-color:#ca8a04;">⚡ EVOLVES: ${escHtml(evoMatches[0].pokemonName)} → ${escHtml(evoMatches[0].evolvedName)}</span>`;
+              }
+            } else if (activeCategory === 'medicine' || activeCategory === 'drinks') {
+              const medSpec = MEDICINE_USE_SPEC.find((m) => m.key === item.key);
+              if (medSpec?.healAmt && medSpec.healAmt < 9000) {
+                const perHp = unitPrice / medSpec.healAmt;
+                synergyHint = `<span class="pkm-stock-pill ${perHp <= 3 ? 'is-owned' : ''}">₽${perHp.toFixed(1)}/HP${perHp <= 3 ? ' · VALUE' : ''}</span>`;
+              }
+            }
+
             const priceClass = ownedUnique
               ? 'pkm-price-main'
               : !canAffordOne
@@ -552,6 +787,7 @@ import TownLayout from '../layouts/TownLayout.astro';
                       <span class="pkm-shop-row__name">${item.name}</span>
                       ${stockPill}
                       ${promoTag}
+                      ${synergyHint}
                     </div>
                     <p class="pkm-shop-row__desc">${item.desc}</p>
                   </div>
@@ -583,6 +819,7 @@ import TownLayout from '../layouts/TownLayout.astro';
         });
 
         renderCheckoutDrawer(state);
+        renderCartBar(state);
       }
 
       function computeMaxAffordableQty(item: MartDepartmentItem, wallet: number): number {
@@ -652,12 +889,27 @@ import TownLayout from '../layouts/TownLayout.astro';
             ? ' ★ Your VIP Stamp Card is FULL — claim a FREE Mystery Gift Pack in the VIP tab!'
             : '';
 
+        appendMartReceipt({
+          at: Date.now(),
+          kind: 'buy',
+          title: `${qty}× ${item.name}`,
+          amountDelta: -totalCost,
+        });
+
         sfx.cashRegister();
         window.dispatchEvent(
           new CustomEvent('town:mart-cash-anim', {
             detail: { text: qty > 1 ? `×${qty} ${item.name.toUpperCase()}` : `${item.name.toUpperCase()}!` },
           })
         );
+        const shelfId = SHELF_PROP_MAP[item.category];
+        if (shelfId) {
+          window.dispatchEvent(
+            new CustomEvent('mart:shelf-fx', {
+              detail: { propId: shelfId, label: qty > 1 ? `×${qty}` : 'SOLD!', color: '#38bdf8' },
+            })
+          );
+        }
         // Keep checkout quantity cleanly clamped to what the player can still afford (min 1)
         const maxAfter = computeMaxAffordableQty(item, gameStore.getState().pokedollars);
         if (stackable && checkoutQty > maxAfter) {
@@ -669,6 +921,139 @@ import TownLayout from '../layouts/TownLayout.astro';
         renderAll();
       }
 
+      function computeCartSummary(state: ReturnType<typeof gameStore.getState>) {
+        const entries: Array<{ item: MartDepartmentItem; qty: number; lineCost: number }> = [];
+        let totalCost = 0;
+        let dealUnitsUsed = 0;
+        let pokeballQty = 0;
+        const bagItems: Array<{ key: BagItemKey; qty: number }> = [];
+        const unlockTms: string[] = [];
+        const keyItems: string[] = [];
+
+        const vipPct = gameStore.getMartDiscountPct();
+        let remDeal = getDailyDealRemaining();
+        const dealKey = currentDailyDealKey();
+
+        for (const [key, rawQty] of martCart.entries()) {
+          const item = MART_DEPARTMENT_CATALOG.find((i) => i.key === key);
+          if (!item) continue;
+          const { ownedUnique } = getOwnedStatus(item, state);
+          if (ownedUnique) continue;
+
+          const stackable = isStackableBagItem(item);
+          const qty = stackable ? Math.max(1, Math.min(99, rawQty)) : 1;
+          const regularUnit = Math.max(10, Math.round((item.price * (100 - vipPct)) / 100));
+          let lineCost = regularUnit * qty;
+
+          if (stackable && item.key === dealKey && remDeal > 0) {
+            const dealUnits = Math.min(qty, remDeal);
+            const normalUnits = qty - dealUnits;
+            const dealPct = Math.max(vipPct, DAILY_DEAL_DISCOUNT_PCT);
+            const dealUnit = Math.max(10, Math.round((item.price * (100 - dealPct)) / 100));
+            lineCost = dealUnits * dealUnit + normalUnits * regularUnit;
+            dealUnitsUsed += dealUnits;
+            remDeal -= dealUnits;
+          }
+
+          totalCost += lineCost;
+          entries.push({ item, qty, lineCost });
+          if (item.tmMoveId) unlockTms.push(item.tmMoveId);
+          else if (item.isKeyItem) keyItems.push(item.key);
+          else {
+            const bk = item.key as BagItemKey;
+            bagItems.push({ key: bk, qty });
+            if (bk === 'pokeball') pokeballQty += qty;
+          }
+        }
+
+        const premierBonus = Math.floor(pokeballQty / 10);
+        if (premierBonus > 0) {
+          bagItems.push({ key: 'premierball', qty: premierBonus });
+        }
+
+        return { entries, totalCost, dealUnitsUsed, premierBonus, bagItems, unlockTms, keyItems };
+      }
+
+      function renderCartBar(state: ReturnType<typeof gameStore.getState>) {
+        if (!cartBar) return;
+        const summary = computeCartSummary(state);
+        if (summary.entries.length === 0) {
+          cartBar.hidden = true;
+          return;
+        }
+        cartBar.hidden = false;
+        const canAfford = state.pokedollars >= summary.totalCost;
+        const chipsHtml = summary.entries
+          .map(
+            (e) => `
+            <span class="mrt-cart-chip">
+              <canvas data-item-icon="${e.item.key}" width="16" height="16" style="width:14px;height:14px;image-rendering:pixelated;"></canvas>
+              <span>${e.qty}× ${escHtml(e.item.name)} <small>(₽${e.lineCost.toLocaleString()})</small></span>
+              <button type="button" data-cart-remove="${e.item.key}" class="mrt-cart-x" aria-label="Remove ${escHtml(e.item.name)}">✕</button>
+            </span>
+          `
+          )
+          .join('');
+        cartBar.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:0.66rem;font-weight:900;color:#1e3a8a;">
+              SHOPPING CART (${summary.entries.length} LINE${summary.entries.length === 1 ? '' : 'S'})${summary.premierBonus > 0 ? ` · +${summary.premierBonus} FREE PREMIER!` : ''}
+            </span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="mart-cart-clear" class="pkm-btn pkm-btn--sm">CLEAR</button>
+              <button type="button" id="mart-cart-checkout" class="pkm-btn pkm-btn--gold pkm-btn--sm" ${canAfford ? '' : 'disabled'}>
+                ▶ CHECKOUT CART (₽${summary.totalCost.toLocaleString()})
+              </button>
+            </div>
+          </div>
+          <div class="mrt-cart-chips">${chipsHtml}</div>
+        `;
+        paintIcons(cartBar);
+
+        cartBar.querySelectorAll<HTMLButtonElement>('[data-cart-remove]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.cartRemove;
+            if (key) martCart.delete(key);
+            sfx.blip();
+            renderAll();
+          });
+        });
+        cartBar.querySelector('#mart-cart-clear')?.addEventListener('click', () => {
+          martCart.clear();
+          sfx.play('back');
+          renderAll();
+        });
+        cartBar.querySelector('#mart-cart-checkout')?.addEventListener('click', () => {
+          const live = gameStore.getState();
+          const s = computeCartSummary(live);
+          if (s.entries.length === 0) return;
+          const res = gameStore.purchaseMartBundle({
+            totalCost: s.totalCost,
+            bagItems: s.bagItems,
+            unlockTms: s.unlockTms,
+            keyItems: s.keyItems,
+          });
+          if (!res.ok) {
+            sfx.bump();
+            setDialogue(`Clerk Kevin: Cart total is ₽${s.totalCost.toLocaleString()}, but you only have ₽${live.pokedollars.toLocaleString()}!`);
+            return;
+          }
+          if (s.dealUnitsUsed > 0) addDailyDealUses(s.dealUnitsUsed);
+          appendMartReceipt({
+            at: Date.now(),
+            kind: 'cart',
+            title: `Cart (${s.entries.length} items${s.premierBonus > 0 ? `, +${s.premierBonus} Premier` : ''})`,
+            amountDelta: -s.totalCost,
+          });
+          martCart.clear();
+          sfx.cashRegister();
+          window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: `CART -₽${s.totalCost}` } }));
+          window.dispatchEvent(new CustomEvent('mart:shelf-fx', { detail: { propId: 'clerk', label: 'CART CHECKOUT!', color: '#facc15' } }));
+          const giftMsg = res.giftsUnlocked > 0 ? ' ★ VIP Stamp Card FULL — claim your FREE Gift Pack in VIP!' : '';
+          setDialogue(`Clerk Kevin: Bulk Checkout complete for ₽${s.totalCost.toLocaleString()}!${s.premierBonus > 0 ? ` Bonus +${s.premierBonus}× Free Premier Ball!` : ''}${giftMsg}`);
+        });
+      }
+
       function renderCheckoutDrawer(state: ReturnType<typeof gameStore.getState>) {
         if (!checkoutBar) return;
         const item = MART_DEPARTMENT_CATALOG.find((i) => i.key === selectedItemKey);
@@ -678,8 +1063,10 @@ import TownLayout from '../layouts/TownLayout.astro';
         const isStackable = isStackableBagItem(item);
         const qty = isStackable ? Math.max(1, Math.min(99, checkoutQty)) : 1;
         const { totalCost, dealUnitsUsed } = getCheckoutTotal(item, qty);
+        const { unitPrice } = getEffectiveUnitPrice(item);
         const afterWallet = state.pokedollars - totalCost;
         const canAfford = afterWallet >= 0 && !ownedUnique;
+        const canSipDrink = (item.key === 'fresh_water' || item.key === 'lemonade') && state.pokedollars >= unitPrice;
         const premierBonus = item.key === 'pokeball' && qty >= 10 ? Math.floor(qty / 10) : 0;
 
         checkoutBar.innerHTML = `
@@ -721,6 +1108,12 @@ import TownLayout from '../layouts/TownLayout.astro';
                   ${ownedUnique ? 'In Collection' : afterWallet >= 0 ? `After: ₽${afterWallet.toLocaleString()}` : `Need +₽${Math.abs(afterWallet).toLocaleString()}`}
                 </span>
               </div>
+              ${
+                item.key === 'fresh_water' || item.key === 'lemonade'
+                  ? `<button type="button" class="pkm-btn pkm-btn--teal pkm-btn--sm" id="mart-sip-now-btn" ${canSipDrink ? '' : 'disabled'} title="Drink immediately for full team heal + boost!">🥤 SIP (₽${unitPrice})</button>`
+                  : ''
+              }
+              <button type="button" class="pkm-btn pkm-btn--blue pkm-btn--sm" id="mart-add-cart-btn" ${ownedUnique ? 'disabled' : ''} title="Queue into Shopping Cart for combined checkout">+ CART</button>
               <button type="button" class="pkm-btn pkm-btn--gold" id="mart-confirm-buy-btn" ${canAfford ? '' : 'disabled'}>
                 ${ownedUnique ? 'OWNED' : `▶ BUY ×${qty}`}
               </button>
@@ -728,6 +1121,40 @@ import TownLayout from '../layouts/TownLayout.astro';
           </div>
         `;
         paintIcons(checkoutBar);
+
+        checkoutBar.querySelector('#mart-sip-now-btn')?.addEventListener('click', () => {
+          const res = gameStore.purchaseMartBundle({ totalCost: unitPrice });
+          if (!res.ok) {
+            sfx.bump();
+            setDialogue(`Cooler: Need ₽${unitPrice.toLocaleString()} to sip ${item.name}!`);
+            return;
+          }
+          gameStore.healAllParty();
+          if (item.key === 'fresh_water') {
+            window.dispatchEvent(new CustomEvent('town:coffee-boost'));
+            setDialogue(`Cooler: Gulp-gulp! Fresh Water healed your entire Party + activated 25s Sprint Boost!`);
+          } else {
+            const newBond = gameStore.boostLeadFriendship(8);
+            setDialogue(`Cooler: Sweet Lemonade! Full Team HP restored & Lead Friendship rose to ${newBond}/255!`);
+          }
+          appendMartReceipt({
+            at: Date.now(),
+            kind: 'sip',
+            title: `Cooler Sip: ${item.name}`,
+            amountDelta: -unitPrice,
+          });
+          sfx.heal();
+          window.dispatchEvent(new CustomEvent('mart:shelf-fx', { detail: { propId: 'drink-cooler', label: 'REFRESHED!', color: '#38bdf8' } }));
+        });
+
+        checkoutBar.querySelector('#mart-add-cart-btn')?.addEventListener('click', () => {
+          if (ownedUnique) return;
+          const prev = martCart.get(item.key) || 0;
+          martCart.set(item.key, isStackable ? Math.min(99, prev + qty) : 1);
+          sfx.select();
+          setDialogue(`Cart: Added ${isStackable ? `${qty}× ` : ''}${item.name} to your Shopping Cart!`);
+          renderAll();
+        });
 
         checkoutBar.querySelector('#mart-qty-dec')?.addEventListener('click', () => {
           checkoutQty = Math.max(1, checkoutQty - 1);
@@ -779,14 +1206,18 @@ import TownLayout from '../layouts/TownLayout.astro';
         }
 
         // Count sellable pure cash treasures (Heart Scales, Berries & Fossils stay protected!)
+        const today = todayStr();
+        const hotKey = getDailyHotLootKey(today);
+        const hotMeta = SELLABLE_LOOT_CATALOG.find((s) => s.key === hotKey);
         let safeTreasureCount = 0;
         let safeTreasureValue = 0;
         for (const key of SAFE_TREASURE_KEYS) {
           const qty = state.bag[key] || 0;
           const spec = SELLABLE_LOOT_CATALOG.find((s) => s.key === key);
           if (qty > 0 && spec) {
+            const { price } = getHotLootPrice(key, spec.sellPrice, today);
             safeTreasureCount += qty;
-            safeTreasureValue += qty * spec.sellPrice;
+            safeTreasureValue += qty * price;
           }
         }
         if (sellAllTreasuresBtn) {
@@ -795,9 +1226,10 @@ import TownLayout from '../layouts/TownLayout.astro';
             safeTreasureCount > 0 ? `SELL TREASURES (+₽${safeTreasureValue.toLocaleString()})` : 'NO TREASURES';
         }
         if (meowthBannerText) {
+          const hotNote = hotMeta ? ` Today's HOT +25%: ${hotMeta.name}!` : '';
           meowthBannerText.textContent = hasAmulet
-            ? 'Meowth (Amulet Coin Active +50% Pay Day!): Bulk-sell Nuggets, Pearls & Star Pieces safely while keeping Fossils & Heart Scales!'
-            : 'Meowth buys Treasures at 100% or surplus Mart supplies at 50% (Bulk-sell protects Fossils, Berries & Heart Scales)!';
+            ? `Meowth (Amulet Coin +50% Pay Day!): Bulk-sell Nuggets, Pearls & Star Pieces safely.${hotNote}`
+            : `Meowth buys Treasures at 100% or supplies at 50% (Fossils & Heart Scales guarded!).${hotNote}`;
         }
 
         if (activeSellMode === 'treasures') {
@@ -818,6 +1250,10 @@ import TownLayout from '../layouts/TownLayout.astro';
               const bagKey = item.key as keyof RpgBag;
               const count = state.bag[bagKey] || 0;
               const isFossil = FOSSIL_KEYS.has(bagKey);
+              const isGuarded = isFossil || bagKey === 'heart_scale';
+              const { price: unitPrice, isHot } = getHotLootPrice(item.key, item.sellPrice, today);
+              const askOne = isGuarded && confirmSellProtectKey === `one:${item.key}`;
+              const askAll = isGuarded && confirmSellProtectKey === `all:${item.key}`;
               return `
                 <div class="pkm-shop-row">
                   <div class="pkm-shop-row__left">
@@ -828,19 +1264,21 @@ import TownLayout from '../layouts/TownLayout.astro';
                       <div class="pkm-shop-row__head">
                         <span class="pkm-shop-row__name">${item.name}</span>
                         <span class="pkm-stock-pill">BAG ×${count}</span>
-                        ${isFossil ? '<span class="pkm-deal-tag" style="padding:1px 4px;font-size:0.54rem;">REVIVE AT LAB</span>' : ''}
+                        ${isHot ? '<span class="pkm-deal-tag" style="padding:1px 5px;font-size:0.54rem;">HOT +25%</span>' : ''}
+                        ${isFossil ? '<span class="pkm-stock-pill" style="background:#fef3c7;color:#92400e;border-color:#d97706;">REVIVE AT LAB</span>' : ''}
+                        ${bagKey === 'heart_scale' ? '<span class="pkm-stock-pill" style="background:#ffe4e6;color:#be123c;border-color:#fda4af;">MOVE TUTOR</span>' : ''}
                       </div>
                       <p class="pkm-shop-row__desc">${item.desc}</p>
                     </div>
                   </div>
                   <div class="pkm-shop-row__actions">
-                    <button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" data-sell-one="${item.key}" data-sell-price="${item.sellPrice}">
-                      SELL 1 · +₽${item.sellPrice.toLocaleString()}
+                    <button type="button" class="pkm-btn ${askOne ? 'pkm-btn--red' : 'pkm-btn--gold'} pkm-btn--sm" data-sell-one="${item.key}" data-sell-price="${unitPrice}" data-guarded="${isGuarded ? '1' : '0'}">
+                      ${askOne ? 'CONFIRM SELL 1?' : `SELL 1 · +₽${unitPrice.toLocaleString()}`}
                     </button>
                     ${
                       count > 1
-                        ? `<button type="button" class="pkm-btn pkm-btn--green pkm-btn--sm" data-sell-all="${item.key}" data-sell-price="${item.sellPrice}">
-                            ALL · +₽${(item.sellPrice * count).toLocaleString()}
+                        ? `<button type="button" class="pkm-btn ${askAll ? 'pkm-btn--red' : 'pkm-btn--green'} pkm-btn--sm" data-sell-all="${item.key}" data-sell-price="${unitPrice}" data-guarded="${isGuarded ? '1' : '0'}">
+                            ${askAll ? 'CONFIRM SELL ALL?' : `ALL · +₽${(unitPrice * count).toLocaleString()}`}
                           </button>`
                         : ''
                     }
@@ -900,10 +1338,27 @@ import TownLayout from '../layouts/TownLayout.astro';
         sellList.querySelectorAll<HTMLButtonElement>('[data-sell-one]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const key = btn.dataset.sellOne as keyof RpgBag;
+            const guarded = btn.dataset.guarded === '1';
+            const guardId = `one:${key}`;
+            if (guarded && confirmSellProtectKey !== guardId) {
+              confirmSellProtectKey = guardId;
+              sfx.blip();
+              setDialogue(`Meowth: Mrow?! ${key.replace(/_/g, ' ')} is a rare utility item! Click CONFIRM SELL 1? to proceed.`);
+              renderSell(gameStore.getState());
+              return;
+            }
+            confirmSellProtectKey = null;
             const price = parseInt(btn.dataset.sellPrice || '0', 10) || 1;
             if (!gameStore.sellBagItem(key, price)) return;
+            appendMartReceipt({
+              at: Date.now(),
+              kind: 'sell',
+              title: `Sold 1× ${key.replace(/_/g, ' ')}`,
+              amountDelta: price,
+            });
             sfx.cashRegister();
             window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: `+₽${price}` } }));
+            window.dispatchEvent(new CustomEvent('mart:shelf-fx', { detail: { propId: 'meowth', label: `+₽${price}`, color: '#facc15' } }));
             setDialogue(`Meowth: Nyaha! Bought 1× ${key.replace(/_/g, ' ')} for +₽${price.toLocaleString()}!`);
           });
         });
@@ -911,13 +1366,30 @@ import TownLayout from '../layouts/TownLayout.astro';
         sellList.querySelectorAll<HTMLButtonElement>('[data-sell-all]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const key = btn.dataset.sellAll as keyof RpgBag;
+            const guarded = btn.dataset.guarded === '1';
+            const guardId = `all:${key}`;
+            if (guarded && confirmSellProtectKey !== guardId) {
+              confirmSellProtectKey = guardId;
+              sfx.blip();
+              setDialogue(`Meowth: Careful! Selling ALL ${key.replace(/_/g, ' ')}? Click CONFIRM SELL ALL? if you're sure!`);
+              renderSell(gameStore.getState());
+              return;
+            }
+            confirmSellProtectKey = null;
             const price = parseInt(btn.dataset.sellPrice || '0', 10) || 1;
             const qty = gameStore.getState().bag[key] || 0;
             if (qty <= 0) return;
             const { totalEarned, totalSold } = gameStore.sellBagItemsBulk([{ key, qty, unitPrice: price }]);
             if (totalSold <= 0) return;
+            appendMartReceipt({
+              at: Date.now(),
+              kind: 'sell',
+              title: `Sold ${totalSold}× ${key.replace(/_/g, ' ')}`,
+              amountDelta: totalEarned,
+            });
             sfx.cashRegister();
             window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: `+₽${totalEarned}` } }));
+            window.dispatchEvent(new CustomEvent('mart:shelf-fx', { detail: { propId: 'meowth', label: `+₽${totalEarned}`, color: '#facc15' } }));
             setDialogue(`Meowth: Jackpot! Sold all ${totalSold}× ${key.replace(/_/g, ' ')} for +₽${totalEarned.toLocaleString()}!`);
           });
         });
@@ -1006,15 +1478,18 @@ import TownLayout from '../layouts/TownLayout.astro';
               const qty = state.bag[m.key] || 0;
               let actionBtn = '';
               if (m.action === 'heal') {
-                const needsHeal = target && target.hp > 0 && target.hp < target.maxHp;
+                const canTreatFull = Boolean(m.bondBonus && target && target.hp > 0 && target.hp >= target.maxHp);
+                const needsHeal = Boolean(target && target.hp > 0 && target.hp < target.maxHp);
                 const label = !target
                   ? 'NO PARTY'
                   : target.hp <= 0
                     ? 'USE REVIVE'
-                    : target.hp >= target.maxHp
-                      ? 'FULL HP'
-                      : `▶ USE ON ${targetShort}`;
-                actionBtn = `<button type="button" class="pkm-btn pkm-btn--green pkm-btn--sm" data-use-item="${m.key}" ${needsHeal ? '' : 'disabled'}>${label}</button>`;
+                    : canTreatFull
+                      ? `▶ TREAT (+BOND)`
+                      : target.hp >= target.maxHp
+                        ? 'FULL HP'
+                        : `▶ USE ON ${targetShort}`;
+                actionBtn = `<button type="button" class="pkm-btn pkm-btn--green pkm-btn--sm" data-use-item="${m.key}" ${needsHeal || canTreatFull ? '' : 'disabled'}>${label}</button>`;
               } else if (m.action === 'revive') {
                 const isFainted = target && target.hp <= 0;
                 actionBtn = `<button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" data-use-item="${m.key}" ${isFainted ? '' : 'disabled'}>${isFainted ? `▶ REVIVE ${targetShort}` : 'NOT FAINTED'}</button>`;
@@ -1096,6 +1571,12 @@ import TownLayout from '../layouts/TownLayout.astro';
                   return;
                 }
                 if (mon.hp >= mon.maxHp) {
+                  if (spec.bondBonus && gameStore.useBagItem(key)) {
+                    const newBond = gameStore.boostPartyFriendship(selectedPartyIndex, spec.bondBonus);
+                    sfx.heal();
+                    setDialogue(`Gave ${spec.name} to ${monLabel} as a sweet treat! Friendship rose to ${newBond}/255!`);
+                    return;
+                  }
                   sfx.bump();
                   setDialogue(`${monLabel} is already at full HP!`);
                   return;
@@ -1168,6 +1649,7 @@ import TownLayout from '../layouts/TownLayout.astro';
           bagContent.innerHTML = owned
             .map((s) => {
               const qty = state.bag[s.key] || 0;
+              const stoneEvo = s.key.endsWith('_stone') ? getStoneEvolutionMatches(s.key, state.party, state.pcBox) : [];
               return `
                 <div class="pkm-shop-row">
                   <div class="pkm-shop-row__left">
@@ -1178,6 +1660,7 @@ import TownLayout from '../layouts/TownLayout.astro';
                       <div class="pkm-shop-row__head">
                         <span class="pkm-shop-row__name">${s.name}</span>
                         <span class="pkm-stock-pill is-owned">×${qty}</span>
+                        ${stoneEvo.length > 0 ? `<span class="pkm-stock-pill is-owned" style="background:#fef08a;color:#854d0e;border-color:#ca8a04;">⚡ EVOLVES: ${escHtml(stoneEvo[0].pokemonName)} → ${escHtml(stoneEvo[0].evolvedName)}</span>` : ''}
                       </div>
                       <p class="pkm-shop-row__desc">${s.desc}</p>
                     </div>
@@ -1221,6 +1704,7 @@ import TownLayout from '../layouts/TownLayout.astro';
             const tmItem = TM_ITEMS.find((t) => t.tmMoveId === tmId);
             const moveMeta = MOVES_DB[tmId];
             const label = tmItem ? tmItem.name : moveMeta ? `TM ${moveMeta.name}` : tmId;
+            const syn = getTmPartySynergy(tmId, state.party);
             return `
               <div class="pkm-shop-row">
                 <div class="pkm-shop-row__left">
@@ -1230,7 +1714,9 @@ import TownLayout from '../layouts/TownLayout.astro';
                   <div class="pkm-shop-row__info">
                     <div class="pkm-shop-row__head">
                       <span class="pkm-shop-row__name">${label}</span>
-                      <span class="pkm-stock-pill is-owned">${moveMeta?.type || 'TM'}</span>
+                      <span class="pkm-type pkm-type--${(moveMeta?.type || 'normal').toLowerCase()}">${moveMeta?.type || 'TM'}</span>
+                      ${moveMeta && moveMeta.power > 0 ? `<span class="pkm-stock-pill">PWR ${moveMeta.power}</span>` : ''}
+                      ${syn.stabRecipients.length > 0 ? `<span class="pkm-stock-pill is-owned">★ STAB: ${escHtml(syn.stabRecipients.slice(0, 2).join(', '))}</span>` : ''}
                     </div>
                     <p class="pkm-shop-row__desc">Unlimited use — teach FREE at the Poké Center Move Tutor!</p>
                   </div>
@@ -1258,6 +1744,73 @@ import TownLayout from '../layouts/TownLayout.astro';
         const nextStampNeed = 1000 - (spent % 1000);
         const badgesCount = state.badges.length;
         const disc = gameStore.getMartDiscountPct();
+        const today = todayStr();
+
+        if (lottoCardEl) {
+          const claimedLotto = loadDailyLottoClaim(today);
+          const ticketPoolCount = 1 + state.party.length + state.pcBox.length;
+          if (!claimedLotto) {
+            lottoCardEl.innerHTML = `
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.78rem;font-weight:900;color:#1e293b;">DAILY POKÉ MART ID LOTTERY CORNER</div>
+                  <div style="font-family:var(--font-sans,sans-serif);font-size:0.7rem;color:#475569;">
+                    Active Tickets: <strong>${ticketPoolCount}</strong> (Trainer ID + every Party &amp; PC Box Pokémon!). Match trailing digits up to a Master Ball Jackpot!
+                  </div>
+                </div>
+                <button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" id="mart-draw-lotto-btn">
+                  🎟️ DRAW DAILY LOTTO (FREE)
+                </button>
+              </div>
+            `;
+            lottoCardEl.querySelector('#mart-draw-lotto-btn')?.addEventListener('click', () => {
+              const live = gameStore.getState();
+              if (loadDailyLottoClaim(today)) return;
+              const res = rollDailyMartLotto(today, live.trainerName, live.party, live.pcBox);
+              for (const p of res.prizes) {
+                gameStore.addBagItem(p.key, p.qty);
+              }
+              saveDailyLottoClaim(res);
+              appendMartReceipt({
+                at: Date.now(),
+                kind: 'lotto',
+                title: `Lotto (${res.matchedDigits}-digit): ${res.prizes.map((p) => p.label).join(' + ')}`,
+                amountDelta: 0,
+              });
+              sfx.catchSuccess();
+              window.dispatchEvent(new CustomEvent('mart:shelf-fx', { detail: { propId: 'clerk', label: `${res.matchedDigits}-MATCH LOTTO!`, color: '#facc15' } }));
+              setDialogue(
+                `Clerk Kevin: Daily Lotto #${res.winningNumber} vs your Ticket #${res.bestTicket}! ${res.tierLabel} Won: ${res.prizes.map((p) => p.label).join(', ')}!`
+              );
+              renderAll();
+            });
+          } else {
+            const prizeBadges = claimedLotto.prizes
+              .map(
+                (p) => `
+                <span class="mrt-bundle-chip is-free">
+                  <canvas data-item-icon="${p.key}" width="16" height="16" style="width:14px;height:14px;image-rendering:pixelated;"></canvas>
+                  <span>${escHtml(p.label)}</span>
+                </span>
+              `
+              )
+              .join('');
+            lottoCardEl.innerHTML = `
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                  <div style="font-size:0.76rem;font-weight:900;color:#1e3a8a;">
+                    TODAY'S LOTTO DRAWN · WINNING #${escHtml(claimedLotto.winningNumber)} (YOUR BEST: #${escHtml(claimedLotto.bestTicket)})
+                  </div>
+                  <div style="font-family:var(--font-mono,monospace);font-size:0.62rem;color:#15803d;font-weight:800;">
+                    ${escHtml(claimedLotto.tierLabel)} (${claimedLotto.matchedDigits}/4 digits matched)
+                  </div>
+                </div>
+                <div class="mrt-bundle-chips">${prizeBadges}</div>
+              </div>
+            `;
+            paintIcons(lottoCardEl);
+          }
+        }
 
         if (stampCardEl) {
           const slotsHtml = [0, 1, 2, 3, 4]
@@ -1272,13 +1825,30 @@ import TownLayout from '../layouts/TownLayout.astro';
             })
             .join('');
 
+          const giftPreviewKeys = [
+            { key: 'ultraball', lbl: '2× Ultra' },
+            { key: 'premierball', lbl: '1× Premier' },
+            { key: 'heart_scale', lbl: '1× Scale' },
+            { key: 'lemonade', lbl: '1× Lemonade' },
+          ]
+            .map(
+              (g) => `
+              <span class="mrt-gift-mini">
+                <canvas data-item-icon="${g.key}" width="16" height="16" style="width:14px;height:14px;image-rendering:pixelated;"></canvas>
+                <span>${g.lbl}</span>
+              </span>
+            `
+            )
+            .join('');
+
           stampCardEl.innerHTML = `
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div style="font-size:0.84rem;font-weight:900;letter-spacing:0.04em;">POKÉ MART MEMBER STAMP CARD</div>
                 <div style="font-size:0.7rem;color:#bfdbfe;">
-                  Earn 1 Stamp per ₽1,000 spent · 5 Stamps = FREE Mystery Gift Pack (2× Ultra Ball, 1× Premier, 1× Heart Scale, 1× Lemonade)
+                  Earn 1 Stamp per ₽1,000 spent · 5 Stamps = FREE Mystery Gift Pack:
                 </div>
+                <div class="mrt-gift-row">${giftPreviewKeys}</div>
               </div>
               <button type="button" class="pkm-btn pkm-btn--gold pkm-btn--sm" id="mart-claim-gift-btn" ${readyGifts > 0 ? '' : 'disabled'}>
                 ${readyGifts > 0 ? `▶ CLAIM GIFT PACK (×${readyGifts})` : `₽${nextStampNeed.toLocaleString()} TO NEXT STAMP`}
@@ -1290,8 +1860,15 @@ import TownLayout from '../layouts/TownLayout.astro';
 
           stampCardEl.querySelector('#mart-claim-gift-btn')?.addEventListener('click', () => {
             if (!gameStore.claimMartStampGift()) return;
+            appendMartReceipt({
+              at: Date.now(),
+              kind: 'bundle',
+              title: 'VIP Stamp Gift Pack Claimed',
+              amountDelta: 0,
+            });
             sfx.confirm();
             window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: 'VIP GIFT PACK!' } }));
+            window.dispatchEvent(new CustomEvent('mart:shelf-fx', { detail: { propId: 'clerk', label: 'VIP GIFT!', color: '#facc15' } }));
             setDialogue(
               'Clerk Kevin: Congratulations, VIP Trainer! Received 2× Ultra Ball, 1× Premier Ball, 1× Heart Scale, and 1× Lemonade!'
             );
@@ -1349,6 +1926,24 @@ import TownLayout from '../layouts/TownLayout.astro';
           `;
           paintIcons(vipStatsEl);
         }
+
+        if (receiptLogEl) {
+          const receipts = loadMartReceipts();
+          receiptLogEl.innerHTML =
+            receipts.length === 0
+              ? '<div class="pkm-empty">No recent transactions logged yet.</div>'
+              : receipts
+                  .map((r) => {
+                    const amtText =
+                      r.amountDelta > 0
+                        ? `<strong style="color:#15803d;">+₽${r.amountDelta.toLocaleString()}</strong>`
+                        : r.amountDelta < 0
+                          ? `<strong style="color:#b91c1c;">-₽${Math.abs(r.amountDelta).toLocaleString()}</strong>`
+                          : '<strong style="color:#1d4ed8;">PRIZE</strong>';
+                    return `<div class="mrt-receipt-row"><span>${escHtml(r.title)}</span>${amtText}</div>`;
+                  })
+                  .join('');
+        }
       }
 
       function updateMainTabs() {
@@ -1372,6 +1967,12 @@ import TownLayout from '../layouts/TownLayout.astro';
         });
       }
 
+      function updateBuyFilterPills() {
+        root!.querySelectorAll<HTMLButtonElement>('[data-mart-buy-filter]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.martBuyFilter === buyQuickFilter);
+        });
+      }
+
       function updateSellPills() {
         root!.querySelectorAll<HTMLButtonElement>('[data-mart-sell-mode]').forEach((btn) => {
           btn.classList.toggle('is-active', btn.dataset.martSellMode === activeSellMode);
@@ -1387,17 +1988,32 @@ import TownLayout from '../layouts/TownLayout.astro';
       function renderAll() {
         const state = gameStore.getState();
         renderHeader(state);
+        renderRestockAdvisor(state);
         renderDailyDealStrip();
         renderBuyList(state);
         renderSell(state);
         renderBag(state);
         renderVip(state);
+
+        let cartCount = 0;
+        for (const q of martCart.values()) cartCount += q;
+        window.dispatchEvent(
+          new CustomEvent('mart:sync-visual', {
+            detail: {
+              vipPct: gameStore.getMartDiscountPct(),
+              readyGifts: gameStore.getMartAvailableGifts(),
+              dealSoldOut: getDailyDealRemaining() <= 0,
+              cartCount,
+            },
+          })
+        );
       }
 
       // Main Tab Switcher
       root.querySelectorAll<HTMLButtonElement>('[data-mart-main-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeTab = (btn.dataset.martMainTab as MartMainTab) || 'buy';
+          confirmSellProtectKey = null;
           sfx.select();
           updateMainTabs();
           syncCanvasShelfHighlight();
@@ -1409,13 +2025,30 @@ import TownLayout from '../layouts/TownLayout.astro';
       root.querySelectorAll<HTMLButtonElement>('[data-mart-cat]').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeCategory = (btn.dataset.martCat as MartBuyCategory) || 'balls';
-          const first = getCategoryItems(activeCategory)[0];
+          const first = MART_DEPARTMENT_CATALOG.find((i) => i.category === activeCategory);
           selectedItemKey = first?.key || 'pokeball';
           checkoutQty = 1;
           sfx.blip();
           updateCategoryPills();
           syncCanvasShelfHighlight();
           if (buyList) buyList.scrollTop = 0;
+          renderBuyList(gameStore.getState());
+        });
+      });
+
+      // Search & Quick Filters in BUY Tab
+      buySearchInput?.addEventListener('input', () => {
+        buySearchQuery = buySearchInput.value.trim().toLowerCase();
+        if (buyList) buyList.scrollTop = 0;
+        renderBuyList(gameStore.getState());
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-mart-buy-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buyQuickFilter = (btn.dataset.martBuyFilter as MartBuyFilter) || 'all';
+          updateBuyFilterPills();
+          if (buyList) buyList.scrollTop = 0;
+          sfx.blip();
           renderBuyList(gameStore.getState());
         });
       });
@@ -1456,8 +2089,15 @@ import TownLayout from '../layouts/TownLayout.astro';
         }
         const bonus = gameStore.getState().keyItems.includes('amulet_coin') ? 225 : 150;
         gameStore.addMoney(150);
+        appendMartReceipt({
+          at: Date.now(),
+          kind: 'sell',
+          title: 'Meowth Daily Pay Day',
+          amountDelta: bonus,
+        });
         sfx.cashRegister();
         window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: `PAY DAY +₽${bonus}` } }));
+        window.dispatchEvent(new CustomEvent('mart:shelf-fx', { detail: { propId: 'meowth', label: `+₽${bonus}`, color: '#facc15' } }));
         setDialogue(`Meowth: Ching-ching! Lucky Pay Day coins scattered — you received +₽${bonus}!`);
         renderAll();
       });
@@ -1465,12 +2105,14 @@ import TownLayout from '../layouts/TownLayout.astro';
       // Bulk Sell Pure Treasures (Protects Fossils, Berries & Heart Scales!)
       sellAllTreasuresBtn?.addEventListener('click', () => {
         const cur = gameStore.getState();
+        const today = todayStr();
         const entries: Array<{ key: keyof RpgBag; qty: number; unitPrice: number }> = [];
         for (const key of SAFE_TREASURE_KEYS) {
           const qty = cur.bag[key] || 0;
           const spec = SELLABLE_LOOT_CATALOG.find((s) => s.key === key);
           if (qty > 0 && spec) {
-            entries.push({ key, qty, unitPrice: spec.sellPrice });
+            const { price } = getHotLootPrice(key, spec.sellPrice, today);
+            entries.push({ key, qty, unitPrice: price });
           }
         }
         const { totalEarned, totalSold } = gameStore.sellBagItemsBulk(entries);
@@ -1479,12 +2121,36 @@ import TownLayout from '../layouts/TownLayout.astro';
           setDialogue('Meowth: No Gold Nuggets, Pearls, or Star Pieces to sell right now! (Fossils & Heart Scales stay safe.)');
           return;
         }
+        appendMartReceipt({
+          at: Date.now(),
+          kind: 'sell',
+          title: `Bulk Treasures (${totalSold}×)`,
+          amountDelta: totalEarned,
+        });
         sfx.cashRegister();
         window.dispatchEvent(new CustomEvent('town:mart-cash-anim', { detail: { text: `+₽${totalEarned}` } }));
+        window.dispatchEvent(new CustomEvent('mart:shelf-fx', { detail: { propId: 'meowth', label: `+₽${totalEarned}`, color: '#facc15' } }));
         setDialogue(
           `Meowth: Purr-fect haul! Sold ${totalSold} treasure item(s) for +₽${totalEarned.toLocaleString()}! (Fossils & Heart Scales stayed safe in your Bag.)`
         );
       });
+
+      // Header TM / VIP / Stamp chip quick-jumps
+      if (tmChip) {
+        tmChip.style.cursor = 'pointer';
+        tmChip.title = 'Browse TM & HM Discs Shelf';
+        tmChip.addEventListener('click', () => {
+          activeTab = 'buy';
+          activeCategory = 'tms';
+          selectedItemKey = TM_ITEMS[0]?.key || 'tm_thunderbolt';
+          checkoutQty = 1;
+          sfx.select();
+          updateMainTabs();
+          updateCategoryPills();
+          syncCanvasShelfHighlight();
+          renderAll();
+        });
+      }
 
       // Header VIP / Stamp chip quick-jump to VIP Tab
       const jumpToVip = () => {
@@ -1517,12 +2183,12 @@ import TownLayout from '../layouts/TownLayout.astro';
 
       // Keyboard Navigation for Authentic Gen 4/5 Shop Control (only when panel has focus)
       const onKeyDown = (e: KeyboardEvent) => {
-        if (activeTab !== 'buy') return;
+        if (activeTab !== 'buy' || activeCategory === 'bundles') return;
         const activeEl = document.activeElement;
         if (!activeEl || !root.contains(activeEl)) return;
         if (activeEl instanceof HTMLInputElement || activeEl instanceof HTMLTextAreaElement) return;
 
-        const items = getCategoryItems(activeCategory);
+        const items = getFilteredCategoryItems(activeCategory, gameStore.getState());
         if (items.length === 0) return;
         const idx = Math.max(0, items.findIndex((i) => i.key === selectedItemKey));
         const curItem = items[idx];
@@ -1572,7 +2238,7 @@ import TownLayout from '../layouts/TownLayout.astro';
         }
         if (detail.category) {
           activeCategory = detail.category;
-          const first = getCategoryItems(activeCategory)[0];
+          const first = MART_DEPARTMENT_CATALOG.find((i) => i.category === activeCategory);
           selectedItemKey = first?.key || 'pokeball';
           updateCategoryPills();
           if (buyList) buyList.scrollTop = 0;
@@ -1598,6 +2264,11 @@ import TownLayout from '../layouts/TownLayout.astro';
           root.removeEventListener('keydown', onKeyDown);
           window.removeEventListener('mart:focus-section', onFocusSection);
           window.dispatchEvent(new CustomEvent('mart:highlight-shelf', { detail: { propId: null } }));
+          window.dispatchEvent(
+            new CustomEvent('mart:sync-visual', {
+              detail: { vipPct: 0, readyGifts: 0, dealSoldOut: false, cartCount: 0 },
+            })
+          );
         },
         { once: true }
       );
@@ -1610,4 +2281,160 @@ import TownLayout from '../layouts/TownLayout.astro';
     }
     document.addEventListener('astro:page-load', initPokeMart);
   </script>
+
+  <style>
+    .mrt-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mrt-restock-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mrt-restock-pill {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      background: #eff6ff;
+      border: 2px solid #2563eb;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .mrt-restock-pill.is-warn {
+      background: #fff7ed;
+      border-color: #d97706;
+      color: #9a3412;
+    }
+
+    .mrt-bundle-row {
+      align-items: flex-start;
+    }
+
+    .mrt-bundle-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .mrt-bundle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 4px;
+      font-family: var(--font-mono, monospace);
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .mrt-bundle-chip.is-free {
+      background: #fef9c3;
+      border-color: #ca8a04;
+      color: #854d0e;
+    }
+
+    .mrt-cart-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #eff6ff;
+      border: 2px solid #1d4ed8;
+      border-radius: 4px;
+    }
+
+    .mrt-cart-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mrt-cart-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      background: #ffffff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 4px;
+      font-family: var(--font-mono, monospace);
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .mrt-cart-x {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 3px;
+      padding: 0 4px;
+      font-size: 0.56rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .mrt-lotto-card {
+      padding: 8px 10px;
+      background: #f0f9ff;
+      border: 2px solid #0284c7;
+      border-radius: 4px;
+    }
+
+    .mrt-gift-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .mrt-gift-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 5px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 3px;
+      font-family: var(--font-mono, monospace);
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .mrt-receipt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mrt-receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 3px;
+      font-family: var(--font-mono, monospace);
+      font-size: 0.6rem;
+      color: #1e293b;
+    }
+  </style>
 </TownLayout>

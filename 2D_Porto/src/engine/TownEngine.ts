@@ -32,9 +32,9 @@ import { HOME_COLS, HOME_ROWS, HOME_SPAWN, HOME_COLLISION, HOME_PROPS, HOME2F_CO
 import { DEV_COLS, DEV_ROWS, DEV_SPAWN, DEV_COLLISION, DEV_PROPS, triggerDevDojoAnimation, setHighlightedDevStation, syncDevVisualState, type DevEffectKind } from './devScene';
 import { LAB_COLS, LAB_ROWS, LAB_SPAWN, LAB_COLLISION, LAB_PROPS, PHEROMOSA_TILE, setHighlightedLabStation, syncLabVisualState, triggerLabEffect, type LabEffectKind } from './labScene';
 import { ARCADE_COLS, ARCADE_ROWS, ARCADE_SPAWN, ARCADE_COLLISION, ARCADE_PROPS, triggerArcadeAnimation, setHighlightedArcadeStation, syncArcadeVisualState, type ArcadeEffectKind } from './arcadeScene';
-import { RECEPTION_COLS, RECEPTION_ROWS, RECEPTION_SPAWN, RECEPTION_COLLISION, RECEPTION_PROPS, triggerHealAnimation, setHighlightedReceptionStation } from './receptionScene';
-import { MART_COLS, MART_ROWS, MART_SPAWN, MART_COLLISION, MART_PROPS, triggerCashRegisterAnimation, setHighlightedMartShelf } from './martScene';
-import { TOWER_COLS, TOWER_ROWS, TOWER_SPAWN, TOWER_COLLISION, TOWER_PROPS, isTowerXurkitreeHit, setHighlightedTowerStation, syncTowerVisualState, triggerTowerEffect, type TowerFloorCode, type TowerEffectKind } from './towerScene';
+import { RECEPTION_COLS, RECEPTION_ROWS, RECEPTION_SPAWN, RECEPTION_COLLISION, RECEPTION_PROPS, triggerHealAnimation, triggerLatiasBlessing, setHighlightedReceptionStation, syncReceptionVisualState, triggerReceptionStationFx, type ReceptionSlotStatus, type ReceptionFxKind } from './receptionScene';
+import { MART_COLS, MART_ROWS, MART_SPAWN, MART_COLLISION, MART_PROPS, triggerCashRegisterAnimation, setHighlightedMartShelf, syncMartVisualState, triggerMartShelfFx, type MartVisualState } from './martScene';
+import { TOWER_COLS, TOWER_ROWS, TOWER_SPAWN, TOWER_COLLISION, TOWER_PROPS, isTowerXurkitreeHit, setHighlightedTowerStation, syncTowerVisualState, triggerTowerEffect, type TowerFloorCode, type TowerEffectKind, type TowerRotomFormVisual } from './towerScene';
 import {
   TOWER_LOUNGE_COLS,
   TOWER_LOUNGE_ROWS,
@@ -42,11 +42,16 @@ import {
   TOWER_LOUNGE_COLLISION,
   TOWER_LOUNGE_PROPS,
   isTowerLoungeLatiosHit,
+  setTowerLoungeSkyView,
+  triggerTowerLoungeFx,
+  type LoungeFxKind,
+  type LoungeSkyView,
 } from './towerLoungeScene';
+import { loadLoungeSkyView } from '../game/towerSystems';
 import { CAFE_COLS, CAFE_ROWS, CAFE_SPAWN, CAFE_COLLISION, CAFE_PROPS, triggerCafeBrewAnimation, setHighlightedCafeStation, syncCafeVisualState, type CafeEffectStation } from './cafeScene';
-import { ARENA_COLS, ARENA_ROWS, ARENA_SPAWN, ARENA_COLLISION, ARENA_PROPS, triggerArenaBattleAnimation, setHighlightedArenaStation, syncArenaVisualState, type ArenaEffectKind } from './arenaScene';
-import { GARDEN_COLS, GARDEN_ROWS, GARDEN_SPAWN, GARDEN_COLLISION, GARDEN_PROPS, isGardenNpcHit, triggerGardenHarvestAnimation, setHighlightedGardenStation, triggerBlenderSpinAnimation, syncGardenPlotsVisual, triggerWateringSplash, type LiveGardenPlotVisual } from './gardenScene';
-import { CONTEST_COLS, CONTEST_ROWS, CONTEST_SPAWN, CONTEST_COLLISION, CONTEST_PROPS, isContestNpcHit, triggerContestAppealAnimation, type ContestSpotlightMode } from './contestScene';
+import { ARENA_COLS, ARENA_ROWS, ARENA_SPAWN, ARENA_COLLISION, ARENA_PROPS, triggerArenaBattleAnimation, setHighlightedArenaStation, syncArenaVisualState, type ArenaEffectKind, type ArenaVisualState } from './arenaScene';
+import { GARDEN_COLS, GARDEN_ROWS, GARDEN_SPAWN, GARDEN_COLLISION, GARDEN_PROPS, isGardenNpcHit, triggerGardenHarvestAnimation, setHighlightedGardenStation, triggerBlenderSpinAnimation, syncGardenPlotsVisual, syncGardenVisualState, triggerWateringSplash, type LiveGardenPlotVisual, type GardenVisualState } from './gardenScene';
+import { CONTEST_COLS, CONTEST_ROWS, CONTEST_SPAWN, CONTEST_COLLISION, CONTEST_PROPS, isContestNpcHit, setHighlightedContestStation, syncContestVisualState, triggerContestAppealAnimation, type ContestSpotlightMode } from './contestScene';
 import { NEIGHBOUR_COLS, NEIGHBOUR_ROWS, NEIGHBOUR_SPAWN, NEIGHBOUR_COLLISION, NEIGHBOUR_PROPS, triggerNeighbourAnimation, setHighlightedNeighbourStation, syncNeighbourVisualState, type NeighbourEffectKind } from './neighbourScene';
 import { RESHIRAM_IMAGE_SRC } from './reshiramSprite';
 import { ZEKROM_IMAGE_SRC } from './zekromSprite';
@@ -84,7 +89,16 @@ import { drawCelebiForestAura as drawCelebiForestAuraHelper, drawFollower as dra
 import { renderOverworldPokemonNPCs, type TownPokemonOverworldHost } from './townPokemonOverworld';
 import { applyInteriorResizeZoom, renderInteriorScene } from './core/interiorSceneRenderer';
 import { getTileCollisionInfoHelper, handleXrayClickHelper, renderXrayOverlayHelper } from './core/xrayInspector';
-import { getActiveLampsHelper, initParticlesHelper, renderNightBuildingWindowsHelper, renderPortalPulseOverlayHelper, renderWeatherParticlesHelper } from './core/weatherAndNightFx';
+import { getActiveLampsHelper, initParticlesHelper, renderPortalPulseOverlayHelper, renderWeatherParticlesHelper } from './core/weatherAndNightFx';
+import {
+  detectRealMoonPhase,
+  getMoonPhaseProfile,
+  getNextMoonPhase,
+  isValidMoonPhase,
+  renderNightAtmospherePass,
+  renderSunsetAtmospherePass,
+  type MoonPhaseId,
+} from './core/nightLighting';
 import { walkToObjectHelper } from './core/objectNavigation';
 import { updateDomLabelsHelper } from './core/domLabels';
 import { interactFacingHelper, triggerPendingTargetHelper } from './core/sceneInteractions';
@@ -114,6 +128,7 @@ import { detectRealWorldAtmosphere, ROUTE_TRAINERS, TOWN_CITIZENS } from '../gam
 
 export interface BubbleAction {
   label: string;
+  tag?: string;
   href?: string;
   onClick?: () => void;
 }
@@ -263,6 +278,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   lastDomLabelKey = '';
   public townAtmosphere: TownAtmosphere = 'day';
   public weather: TownWeather = 'petals';
+  public lanternEnabled: boolean = true;
+  public moonPhase: MoonPhaseId = detectRealMoonPhase();
+  public wishingStarTimer = 0;
+  private wishingStarCooldown = 0;
   editor: TownEditor | null = null;
   private editorLoadPromise: Promise<TownEditor> | null = null;
 
@@ -281,6 +300,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   private path: Vec[] = [];
   pendingTarget: string | null = null;
   private marker: Vec | null = null;
+  private autoWalkArrival: { x: number; y: number; label: string; species?: string } | null = null;
   particles: WeatherParticle[] = [];
   fireflies: WeatherParticle[] = [];
   private heldDirs: Dir[] = [];
@@ -925,6 +945,16 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       if (savedWeather === 'petals' || savedWeather === 'rain' || savedWeather === 'stars') {
         this.weather = savedWeather;
       }
+      const savedLantern = localStorage.getItem('town:lantern');
+      if (savedLantern !== null) {
+        this.lanternEnabled = savedLantern !== 'false';
+      }
+      const savedMoon = localStorage.getItem('town:moonPhase');
+      if (isValidMoonPhase(savedMoon)) {
+        this.moonPhase = savedMoon;
+      } else {
+        this.moonPhase = detectRealMoonPhase();
+      }
       sfx.setBgmTheme(this.townAtmosphere);
 
       const savedFollower =
@@ -1484,6 +1514,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.bufferedDir = null;
     this.path = [];
     this.marker = null;
+    this.autoWalkArrival = null;
     this.isMoving = false;
     this.isJumpingLedge = false;
     this.moveProgress = 0;
@@ -1649,6 +1680,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.currentScene !== 'neighbour' &&
       this.currentScene !== 'town' &&
       this.currentScene !== 'digimon' &&
+      !(this.isWorldScene() && (this.townAtmosphere === 'night' || this.townAtmosphere === 'sunset' || this.weather !== 'petals')) &&
       this.currentScene !== 'dark-cathedral' &&
       this.currentScene !== 'dark-forge' &&
       this.currentScene !== 'dark-manor' &&
@@ -1683,10 +1715,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      // Don't intercept when user is typing in forms / modals / inputs or paused by battle modal
+      // Don't intercept when user is typing in forms / modals / inputs, paused, or browsing the X-Menu
       if (
         this.isExternalPaused ||
         document.querySelector('dialog[open]') ||
+        document.querySelector('#town-burger-dropdown:not(.hidden)') ||
         ['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)
       ) {
         return;
@@ -1918,13 +1951,13 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           ? isTowerLoungeLatiosHit(targetTileX, targetTileY, worldX, worldY)
             ? TOWER_LOUNGE_PROPS.find((p) => p.id === 'lounge-latios')
             : props.find(
-                (p) => targetTileX >= p.x && targetTileX < p.x + p.w && targetTileY >= p.y && targetTileY < p.y + p.h
-              )
+              (p) => targetTileX >= p.x && targetTileX < p.x + p.w && targetTileY >= p.y && targetTileY < p.y + p.h
+            )
           : isTowerXurkitreeHit(targetTileX, targetTileY, worldX, worldY)
             ? TOWER_PROPS.find((p) => p.id === 'xurkitree')
             : props.find(
-                (p) => targetTileX >= p.x && targetTileX < p.x + p.w && targetTileY >= p.y && targetTileY < p.y + p.h
-              );
+              (p) => targetTileX >= p.x && targetTileX < p.x + p.w && targetTileY >= p.y && targetTileY < p.y + p.h
+            );
 
         if (hitProp) {
           if (hitProp.id === 'lounge' || hitProp.id === 'lounge-exit') {
@@ -2176,12 +2209,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const hitProp = hitDaisMewtwo
           ? ARENA_PROPS.find((p) => p.id === hitDaisMewtwo)
           : ARENA_PROPS.find(
-              (p) =>
-                targetTileX >= p.x &&
-                targetTileX < p.x + p.w &&
-                targetTileY >= p.y &&
-                targetTileY < p.y + p.h
-            );
+            (p) =>
+              targetTileX >= p.x &&
+              targetTileX < p.x + p.w &&
+              targetTileY >= p.y &&
+              targetTileY < p.y + p.h
+          );
 
         if (hitProp) {
           if (hitProp.id === 'exit') {
@@ -2224,12 +2257,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const hitProp = hitDeoxysTop
           ? ARCADE_PROPS.find((p) => p.id === hitDeoxysTop)
           : ARCADE_PROPS.find(
-              (p) =>
-                targetTileX >= p.x &&
-                targetTileX < p.x + p.w &&
-                targetTileY >= p.y &&
-                targetTileY < p.y + p.h
-            );
+            (p) =>
+              targetTileX >= p.x &&
+              targetTileX < p.x + p.w &&
+              targetTileY >= p.y &&
+              targetTileY < p.y + p.h
+          );
 
         if (hitProp) {
           if (hitProp.id === 'exit') {
@@ -2276,12 +2309,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const hitProp = hitNpcHead
           ? NEIGHBOUR_PROPS.find((p) => p.id === hitNpcHead)
           : NEIGHBOUR_PROPS.find(
-              (p) =>
-                targetTileX >= p.x &&
-                targetTileX < p.x + p.w &&
-                targetTileY >= p.y &&
-                targetTileY < p.y + p.h
-            );
+            (p) =>
+              targetTileX >= p.x &&
+              targetTileX < p.x + p.w &&
+              targetTileY >= p.y &&
+              targetTileY < p.y + p.h
+          );
 
         if (hitProp) {
           if (hitProp.id === 'exit') {
@@ -2327,12 +2360,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
             : is2F && targetTileX >= 12 && targetTileX <= 13 && targetTileY <= 2
               ? HOME2F_PROPS.find((p) => p.id === 'home2f-stairs-down')
               : props.find(
-                  (p) =>
-                    targetTileX >= p.x &&
-                    targetTileX < p.x + p.w &&
-                    targetTileY >= p.y &&
-                    targetTileY < p.y + p.h
-                ));
+                (p) =>
+                  targetTileX >= p.x &&
+                  targetTileX < p.x + p.w &&
+                  targetTileY >= p.y &&
+                  targetTileY < p.y + p.h
+              ));
 
         if (hitProp) {
           if (hitProp.id === 'stairs-up') {
@@ -3025,9 +3058,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const hitProp =
           this.towerRoom === 'lounge'
             ? isTowerLoungeLatiosHit(tx, ty, worldX, worldY) ||
-              TOWER_LOUNGE_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h)
+            TOWER_LOUNGE_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h)
             : isTowerXurkitreeHit(tx, ty, worldX, worldY) ||
-              TOWER_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+            TOWER_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
         this.canvas.style.cursor = hitProp ? 'pointer' : '';
       } else if (this.currentScene === 'lab') {
         const rect = this.canvas.getBoundingClientRect();
@@ -3359,11 +3392,24 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     const onCycleWeather = () => {
       this.cycleWeather();
     };
+    const onToggleLantern = (e: Event) => {
+      const custom = e as CustomEvent<{ enabled?: boolean }>;
+      this.toggleLantern(custom.detail?.enabled);
+    };
+    const onCycleMoon = () => {
+      this.cycleMoonPhase();
+    };
+    const onMakeWish = () => {
+      this.makeWishingStarWish();
+    };
 
     window.addEventListener('town:set-atmosphere', onSetAtmo);
     window.addEventListener('town:cycle-atmosphere', onCycleAtmo);
     window.addEventListener('town:set-weather', onSetWeather);
     window.addEventListener('town:cycle-weather', onCycleWeather);
+    window.addEventListener('town:toggle-lantern', onToggleLantern);
+    window.addEventListener('town:cycle-moon-phase', onCycleMoon);
+    window.addEventListener('town:make-wish', onMakeWish);
 
     const onSetFollower = (e: Event) => {
       const custom = e as CustomEvent<{ followerId: string | null }>;
@@ -3411,8 +3457,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.canvas.focus({ preventScroll: true });
     };
 
-    const onCoffeeBoost = () => {
-      this.activateCoffeeBoost();
+    const onCoffeeBoost = (e: Event) => {
+      const ce = e as CustomEvent<{ seconds?: number }>;
+      this.activateCoffeeBoost(ce.detail?.seconds);
     };
     const onTowerFloor = (e: Event) => {
       const custom = e as CustomEvent<{ floor: TowerFloorCode }>;
@@ -3475,6 +3522,31 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
     window.addEventListener('reception:highlight-station', onReceptionHighlightStation);
 
+    const onReceptionSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{ slots?: ReceptionSlotStatus[] }>;
+      if (Array.isArray(ce.detail?.slots)) {
+        syncReceptionVisualState(ce.detail.slots);
+        this.wake();
+      }
+    };
+    window.addEventListener('reception:sync-visual', onReceptionSyncVisual);
+
+    const onReceptionStationFx = (e: Event) => {
+      const ce = e as CustomEvent<{ kind?: ReceptionFxKind; label?: string }>;
+      if (ce.detail?.kind) {
+        triggerReceptionStationFx(ce.detail.kind, ce.detail.label);
+        this.wake();
+      }
+    };
+    window.addEventListener('reception:station-fx', onReceptionStationFx);
+
+    const onReceptionLatiasBlessing = (e: Event) => {
+      const ce = e as CustomEvent<{ durationMs?: number }>;
+      triggerLatiasBlessing(ce.detail?.durationMs ?? 1700);
+      this.wake();
+    };
+    window.addEventListener('reception:latias-blessing', onReceptionLatiasBlessing);
+
     const onLuckyEgg = () => {
       this.activateCoffeeBoost(25);
       this.wake();
@@ -3495,6 +3567,24 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
     window.addEventListener('mart:highlight-shelf', onMartHighlightShelf);
 
+    const onMartSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<Partial<MartVisualState>>;
+      if (ce.detail && typeof ce.detail === 'object') {
+        syncMartVisualState(ce.detail);
+        this.wake();
+      }
+    };
+    window.addEventListener('mart:sync-visual', onMartSyncVisual);
+
+    const onMartShelfFx = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string; label?: string; color?: string }>;
+      if (ce.detail?.propId) {
+        triggerMartShelfFx(ce.detail.propId, ce.detail.label || 'UPDATED!', ce.detail.color || '#38bdf8');
+        this.wake();
+      }
+    };
+    window.addEventListener('mart:shelf-fx', onMartShelfFx);
+
     const onLabHighlightStation = (e: Event) => {
       const ce = e as CustomEvent<{ propId?: string | null }>;
       setHighlightedLabStation(ce.detail?.propId ?? null);
@@ -3510,7 +3600,13 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.addEventListener('lab:trigger-effect', onLabTriggerEffect);
 
     const onLabSyncVisual = (e: Event) => {
-      const ce = e as CustomEvent<{ starterId?: string | null; hasShinyCharm?: boolean; fossilsRevived?: number }>;
+      const ce = e as CustomEvent<{
+        starterId?: string | null;
+        hasShinyCharm?: boolean;
+        fossilsRevived?: number;
+        readyEvos?: number;
+        readyQuests?: number;
+      }>;
       syncLabVisualState(ce.detail || {});
       this.wake();
     };
@@ -3537,7 +3633,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.addEventListener('tower:trigger-effect', onTowerTriggerEffect);
 
     const onTowerSyncVisual = (e: Event) => {
-      const ce = e as CustomEvent<{ outbreakSpecies?: string | null; floorsCleared?: number; hasStratosBadge?: boolean }>;
+      const ce = e as CustomEvent<{
+        outbreakSpecies?: string | null;
+        floorsCleared?: number;
+        hasStratosBadge?: boolean;
+        rotomForm?: TowerRotomFormVisual;
+        overclockBest?: number;
+        dailyReady?: boolean;
+      }>;
       syncTowerVisualState(ce.detail || {});
       this.wake();
     };
@@ -3546,7 +3649,36 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       outbreakSpecies: initLabGs.activeBuffs.outbreakSpecies || null,
       floorsCleared: initLabGs.towerFloorCleared || 0,
       hasStratosBadge: initLabGs.badges.includes('stratos'),
+      overclockBest: initLabGs.towerOverclockBest || 0,
     });
+
+    const onSwitchTowerRoom = (e: Event) => {
+      const ce = e as CustomEvent<{ room?: 'lobby' | 'lounge' }>;
+      const targetRoom = ce.detail?.room;
+      if (this.currentScene === 'tower' && (targetRoom === 'lobby' || targetRoom === 'lounge')) {
+        if (this.towerRoom !== targetRoom) {
+          this.switchTowerRoom(targetRoom);
+        }
+      }
+    };
+    window.addEventListener('town:switch-tower-room', onSwitchTowerRoom);
+
+    const onTowerLoungeFx = (e: Event) => {
+      const ce = e as CustomEvent<{ kind?: LoungeFxKind; text?: string }>;
+      triggerTowerLoungeFx(ce.detail?.kind || 'brew', ce.detail?.text);
+      this.wake();
+    };
+    window.addEventListener('tower:lounge-fx', onTowerLoungeFx);
+
+    setTowerLoungeSkyView(loadLoungeSkyView());
+    const onTowerLoungeSky = (e: Event) => {
+      const ce = e as CustomEvent<{ view?: LoungeSkyView }>;
+      if (ce.detail?.view) {
+        setTowerLoungeSkyView(ce.detail.view);
+        this.wake();
+      }
+    };
+    window.addEventListener('tower:lounge-sky', onTowerLoungeSky);
 
     const onCafeBrewAnim = (e: Event) => {
       const ce = e as CustomEvent<{ text?: string; station?: CafeEffectStation }>;
@@ -3599,7 +3731,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.addEventListener('arcade:highlight-station', onArcadeHighlightStation);
 
     const onArcadeSyncVisual = (e: Event) => {
-      const ce = e as CustomEvent<{ hasHeuristicBadge?: boolean; voltorbLevel?: number; clawGrabbing?: boolean }>;
+      const ce = e as CustomEvent<{
+        hasHeuristicBadge?: boolean;
+        voltorbLevel?: number;
+        clawGrabbing?: boolean;
+        slotsFever?: boolean;
+      }>;
       syncArcadeVisualState(ce.detail || {});
       this.wake();
     };
@@ -3624,7 +3761,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.addEventListener('dev:highlight-station', onDevHighlightStation);
 
     const onDevSyncVisual = (e: Event) => {
-      const ce = e as CustomEvent<{ hasCascadeBadge?: boolean; drillsDone?: number; gymWins?: number }>;
+      const ce = e as CustomEvent<{
+        hasCascadeBadge?: boolean;
+        drillsDone?: number;
+        gymWins?: number;
+        beltRank?: string;
+        claimableBelts?: number;
+        sparFreeLeft?: number;
+      }>;
       syncDevVisualState(ce.detail || {});
       this.wake();
     };
@@ -3655,12 +3799,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.addEventListener('arena:highlight-station', onArenaHighlightStation);
 
     const onArenaSyncVisual = (e: Event) => {
-      const ce = e as CustomEvent<{
-        hasTacticalBadge?: boolean;
-        inBattle?: boolean;
-        bestStreak?: number;
-        activeMode?: 'league' | 'tower' | 'boss';
-      }>;
+      const ce = e as CustomEvent<Partial<ArenaVisualState>>;
       syncArenaVisualState(ce.detail || {});
       this.wake();
     };
@@ -3708,6 +3847,15 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
     window.addEventListener('garden:water-splash', onGardenWaterSplash);
 
+    const onGardenSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<Partial<GardenVisualState>>;
+      if (ce.detail) {
+        syncGardenVisualState(ce.detail);
+        this.wake();
+      }
+    };
+    window.addEventListener('garden:sync-visual', onGardenSyncVisual);
+
     const onContestFx = (e: Event) => {
       const ce = e as CustomEvent<{ text?: string; color?: string; preset?: ContestSpotlightMode }>;
       triggerContestAppealAnimation(
@@ -3718,6 +3866,20 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.wake();
     };
     window.addEventListener('town:contest-fx', onContestFx);
+
+    const onContestHighlightStation = (e: Event) => {
+      const ce = e as CustomEvent<{ propId?: string | null }>;
+      setHighlightedContestStation(ce.detail?.propId ?? null);
+      this.wake();
+    };
+    window.addEventListener('contest:highlight-station', onContestHighlightStation);
+
+    const onContestSyncVisual = (e: Event) => {
+      const ce = e as CustomEvent<{ ribbonsEarned?: number; claimableVip?: number; rhythmReady?: boolean }>;
+      syncContestVisualState(ce.detail || {});
+      this.wake();
+    };
+    window.addEventListener('contest:sync-visual', onContestSyncVisual);
 
     const onNeighbourFx = (e: Event) => {
       const ce = e as CustomEvent<{ text?: string; color?: string; kind?: NeighbourEffectKind; propId?: string }>;
@@ -3744,6 +3906,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         eggsReady?: number;
         mayaTradeDone?: boolean;
         inSparring?: boolean;
+        eggColors?: string[];
+        boardedSpecies?: Array<{ speciesId: string; color: string; isShiny?: boolean }>;
       }>;
       syncNeighbourVisualState(ce.detail || {});
       this.wake();
@@ -3754,6 +3918,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       eggsReady: initLabGs.eggs.filter((eg) => eg.stepsLeft <= 1).length,
       mayaTradeDone: initLabGs.mayaTradeDone,
       inSparring: false,
+      eggColors: initLabGs.eggs.map((eg) => eg.color),
+      boardedSpecies: (initLabGs.dayCareSlots || []).map((slot) => ({
+        speciesId: slot.mon.speciesId,
+        color: slot.mon.color,
+        isShiny: slot.mon.isShiny,
+      })),
     });
 
     const onHomeFx = (e: Event) => {
@@ -3869,8 +4039,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     window.addEventListener('town:rpg-talk-follower', onRpgTalkFollower);
 
     const onSetAutoClock = (e: Event) => {
-      const ce = e as CustomEvent<boolean>;
-      const enabled = Boolean(ce.detail);
+      const raw = (e as CustomEvent<boolean | { enabled?: boolean }>).detail;
+      const enabled = typeof raw === 'boolean' ? raw : Boolean(raw?.enabled);
       gameStore.setAutoClock(enabled);
       if (enabled) {
         this.setAtmosphere(detectRealWorldAtmosphere(), true);
@@ -3898,6 +4068,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       () => window.removeEventListener('town:cycle-atmosphere', onCycleAtmo),
       () => window.removeEventListener('town:set-weather', onSetWeather),
       () => window.removeEventListener('town:cycle-weather', onCycleWeather),
+      () => window.removeEventListener('town:toggle-lantern', onToggleLantern),
+      () => window.removeEventListener('town:cycle-moon-phase', onCycleMoon),
+      () => window.removeEventListener('town:make-wish', onMakeWish),
       () => window.removeEventListener('town:set-follower', onSetFollower),
       () => window.removeEventListener('town:trigger-move', onTriggerMove),
       () => window.removeEventListener('town:locate', onLocate),
@@ -3910,15 +4083,23 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       () => window.removeEventListener('town:tower-floor', onTowerFloor),
       () => window.removeEventListener('town:reception-heal-anim', onReceptionHeal),
       () => window.removeEventListener('reception:highlight-station', onReceptionHighlightStation),
+      () => window.removeEventListener('reception:sync-visual', onReceptionSyncVisual),
+      () => window.removeEventListener('reception:station-fx', onReceptionStationFx),
+      () => window.removeEventListener('reception:latias-blessing', onReceptionLatiasBlessing),
       () => window.removeEventListener('town:claim-lucky-egg', onLuckyEgg),
       () => window.removeEventListener('town:mart-cash-anim', onMartCashAnim),
       () => window.removeEventListener('mart:highlight-shelf', onMartHighlightShelf),
+      () => window.removeEventListener('mart:sync-visual', onMartSyncVisual),
+      () => window.removeEventListener('mart:shelf-fx', onMartShelfFx),
       () => window.removeEventListener('lab:highlight-station', onLabHighlightStation),
       () => window.removeEventListener('lab:trigger-effect', onLabTriggerEffect),
       () => window.removeEventListener('lab:sync-visual', onLabSyncVisual),
       () => window.removeEventListener('tower:highlight-station', onTowerHighlightStation),
       () => window.removeEventListener('tower:trigger-effect', onTowerTriggerEffect),
       () => window.removeEventListener('tower:sync-visual', onTowerSyncVisual),
+      () => window.removeEventListener('town:switch-tower-room', onSwitchTowerRoom),
+      () => window.removeEventListener('tower:lounge-fx', onTowerLoungeFx),
+      () => window.removeEventListener('tower:lounge-sky', onTowerLoungeSky),
       () => window.removeEventListener('town:cafe-brew-anim', onCafeBrewAnim),
       () => window.removeEventListener('cafe:highlight-station', onCafeHighlightStation),
       () => window.removeEventListener('cafe:sync-visual', onCafeSyncVisual),
@@ -3936,7 +4117,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       () => window.removeEventListener('garden:blender-spin-fx', onGardenBlenderSpin),
       () => window.removeEventListener('garden:sync-plots', onGardenSyncPlots),
       () => window.removeEventListener('garden:water-splash', onGardenWaterSplash),
+      () => window.removeEventListener('garden:sync-visual', onGardenSyncVisual),
       () => window.removeEventListener('town:contest-fx', onContestFx),
+      () => window.removeEventListener('contest:highlight-station', onContestHighlightStation),
+      () => window.removeEventListener('contest:sync-visual', onContestSyncVisual),
       () => window.removeEventListener('town:neighbour-fx', onNeighbourFx),
       () => window.removeEventListener('neighbour:highlight-station', onNeighbourHighlightStation),
       () => window.removeEventListener('neighbour:sync-visual', onNeighbourSyncVisual),
@@ -3960,9 +4144,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     );
   }
 
-  public walkTo(targetX: number, targetY: number) {
+  public walkTo(
+    targetX: number,
+    targetY: number,
+    opts?: { arrivalLabel?: string; arrivalSpecies?: string }
+  ) {
     this.heldDirs = [];
     this.bufferedDir = null;
+    this.autoWalkArrival = null;
     const is2F = this.currentScene === 'home' && this.homeFloor === '2F';
     const cols =
       this.currentScene === 'home'
@@ -4088,11 +4277,66 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     }
 
-    const found = findPath(start, { x: destX, y: destY }, collisionMap, cols, rows);
+    let navCollision = collisionMap;
+    if (this.currentScene === 'town') {
+      const blockedDoors = new Uint8Array(collisionMap);
+      const maskDoorTile = (dx: number, dy: number) => {
+        if (dx < 0 || dx >= cols || dy < 0 || dy >= rows) return;
+        if (dx === start.x && dy === start.y) return;
+        if (Math.abs(dx - destX) + Math.abs(dy - destY) <= 1) return;
+        blockedDoors[dy * cols + dx] = 1;
+      };
+      for (const b of this.map.buildings) {
+        const cfg = townConfig.getBuilding(b.id);
+        if (cfg?.hidden) continue;
+        const doorX = cfg?.doorX ?? b.doors?.[0]?.x;
+        const doorY = cfg?.doorY ?? b.doors?.[0]?.y;
+        const route = cfg?.link ?? b.route;
+        if (doorX !== undefined && doorY !== undefined && route) {
+          maskDoorTile(doorX, doorY);
+          if (b.id === 'villa' || cfg?.id === 'villa') {
+            maskDoorTile(doorX + 1, doorY);
+          }
+        }
+        const hasCustomDoor = Boolean(
+          cfg && (cfg.x !== b.x || cfg.y !== b.y || cfg.doorX !== undefined || cfg.doorY !== undefined)
+        );
+        if (!hasCustomDoor && Array.isArray(b.doors)) {
+          for (const d of b.doors) maskDoorTile(d.x, d.y);
+        }
+      }
+      for (const cfg of townConfig.getBuildings()) {
+        if (cfg.hidden || cfg.kind !== 'building' || !cfg.link) continue;
+        const doorX = cfg.doorX !== undefined ? cfg.doorX : cfg.x + Math.floor(cfg.w / 2);
+        const doorY = cfg.doorY !== undefined ? cfg.doorY : cfg.y + cfg.h - 1;
+        maskDoorTile(doorX, doorY);
+        if (cfg.id === 'villa') maskDoorTile(doorX + 1, doorY);
+      }
+      navCollision = blockedDoors;
+    }
+
+    const found = findPath(start, { x: destX, y: destY }, navCollision, cols, rows);
     if (found && found.length > 0) {
       this.marker = { x: destX, y: destY };
       this.path = found;
+      if (opts?.arrivalLabel) {
+        this.autoWalkArrival = {
+          x: destX,
+          y: destY,
+          label: opts.arrivalLabel,
+          species: opts.arrivalSpecies,
+        };
+      }
       this.wake();
+    } else if (found && found.length === 0 && opts?.arrivalLabel && start.x === destX && start.y === destY) {
+      sfx.confirm();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('town:autowalk-arrived', {
+            detail: { x: destX, y: destY, label: opts.arrivalLabel, species: opts.arrivalSpecies },
+          })
+        );
+      }
     } else if (this.pendingTarget) {
       const t = this.pendingTarget;
       this.pendingTarget = null;
@@ -4341,10 +4585,17 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.bufferedDir = null;
     this.pendingTarget = null;
     this.marker = null;
+    this.autoWalkArrival = null;
   }
 
   public setAtmosphere(mode: TownAtmosphere, fromAutoClock = false) {
     this.townAtmosphere = mode;
+    if (mode !== 'night' && this.wishingStarTimer > 0) {
+      this.wishingStarTimer = 0;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('town:wishing-star-active', { detail: { active: false } }));
+      }
+    }
     if (!fromAutoClock) {
       gameStore.setAutoClock(false);
     }
@@ -4357,10 +4608,96 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('town:atmosphere-changed', {
-          detail: { atmosphere: this.townAtmosphere, weather: this.weather, autoClock: gameStore.getState().autoClock },
+          detail: {
+            atmosphere: this.townAtmosphere,
+            weather: this.weather,
+            lanternEnabled: this.lanternEnabled,
+            moonPhase: this.moonPhase,
+            autoClock: gameStore.getState().autoClock,
+          },
         })
       );
     }
+  }
+
+  public toggleLantern(force?: boolean): boolean {
+    this.lanternEnabled = typeof force === 'boolean' ? force : !this.lanternEnabled;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('town:lantern', String(this.lanternEnabled));
+      window.dispatchEvent(
+        new CustomEvent('town:night-state-changed', {
+          detail: { lanternEnabled: this.lanternEnabled, moonPhase: this.moonPhase },
+        })
+      );
+    }
+    sfx.select();
+    this.wake();
+    return this.lanternEnabled;
+  }
+
+  public setMoonPhase(phase: MoonPhaseId): MoonPhaseId {
+    this.moonPhase = phase;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('town:moonPhase', phase);
+      window.dispatchEvent(
+        new CustomEvent('town:night-state-changed', {
+          detail: { lanternEnabled: this.lanternEnabled, moonPhase: this.moonPhase },
+        })
+      );
+    }
+    this.wake();
+    return this.moonPhase;
+  }
+
+  public cycleMoonPhase(): MoonPhaseId {
+    sfx.select();
+    return this.setMoonPhase(getNextMoonPhase(this.moonPhase));
+  }
+
+  public makeWishingStarWish(): { granted: boolean; rewardText: string } {
+    if (this.townAtmosphere !== 'night' || this.wishingStarTimer <= 0) {
+      return {
+        granted: false,
+        rewardText: 'Wait for a shooting star in the night sky before wishing!',
+      };
+    }
+
+    this.wishingStarTimer = 0;
+    this.wishingStarCooldown = 720;
+    sfx.heal();
+    this.spawnFlyBurst(this.playerPos.x, this.playerPos.y);
+
+    const roll = Math.random();
+    let rewardText = '';
+    if (roll < 0.45) {
+      gameStore.addBagItem('duskball', 1);
+      rewardText = '★ Starlight Wish granted! Received 1× Dusk Ball!';
+    } else if (roll < 0.8) {
+      gameStore.addMoney(60);
+      rewardText = '★ Starlight Wish granted! Found ₽60 Starlight Dust!';
+    } else {
+      gameStore.extendBuff('shinyBoostUntil', 5 * 60 * 1000);
+      rewardText = '★ Starlight Wish granted! 5-min Shiny Sparkle Blessing active!';
+    }
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('town:wishing-star-active', { detail: { active: false } }));
+      window.dispatchEvent(
+        new CustomEvent('town:night-state-changed', {
+          detail: { lanternEnabled: this.lanternEnabled, moonPhase: this.moonPhase, rewardText },
+        })
+      );
+    }
+    this.wake();
+    return { granted: true, rewardText };
+  }
+
+  public triggerDowsingRadar(): void {
+    this.rpgOverworld.triggerDowsingRadar(this);
+  }
+
+  public castOrReelFishingRod(): boolean {
+    return this.rpgOverworld.castOrReelFishingRod(this);
   }
 
   public cycleAtmosphere(): TownAtmosphere {
@@ -4440,6 +4777,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.path = [];
       this.pendingTarget = null;
       this.marker = null;
+      this.autoWalkArrival = null;
 
       if (!this.isMoving) {
         this.stepTowards(dir);
@@ -4509,6 +4847,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.path = []; // cancel auto path
     this.pendingTarget = null;
     this.marker = null;
+    this.autoWalkArrival = null;
     this.playerDir = dir;
 
     if (this.isMoving) {
@@ -4794,25 +5133,68 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     }
 
-    // Update dynamic weather particles
+    // Update dynamic weather particles & nocturnal shooting stars
     const totalW = this.map.w * TILE_SIZE;
     const totalH = this.map.h * TILE_SIZE;
 
-    // Periodic shooting meteor in starfall weather
-    if (this.weather === 'stars' && this.tick % 170 === 0 && Math.random() < 0.85) {
-      this.particles.push({
-        x: Math.random() * totalW * 0.8 + totalW * 0.2,
-        y: Math.random() * (totalH * 0.4),
-        vx: -6.5,
-        vy: 4.2,
-        size: 2,
-        len: 26,
-        alpha: 0.95,
-        color: '#ffffff',
-        type: 'meteor',
-        life: 0,
-        maxLife: 35,
-      });
+    if (this.wishingStarCooldown > 0) this.wishingStarCooldown--;
+    if (this.wishingStarTimer > 0) {
+      this.wishingStarTimer--;
+      if (this.wishingStarTimer === 0 && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('town:wishing-star-active', { detail: { active: false } }));
+      }
+    }
+
+    if (this.weather === 'stars' || this.townAtmosphere === 'night') {
+      const meteorRateMult = this.townAtmosphere === 'night'
+        ? getMoonPhaseProfile(this.moonPhase).meteorRateMult
+        : 1;
+      const interval = this.weather === 'stars'
+        ? 160
+        : Math.max(140, Math.round(290 / meteorRateMult));
+      if (this.tick % interval === 0 && Math.random() < 0.85) {
+        const halfViewW = (this.canvas.width / this.zoom) / 2;
+        const halfViewH = (this.canvas.height / this.zoom) / 2;
+        const viewW = halfViewW * 2;
+        const viewH = halfViewH * 2;
+        const spawnX = Math.max(
+          24,
+          Math.min(totalW - 24, this.cameraX - halfViewW + Math.random() * viewW)
+        );
+        const spawnY = Math.max(
+          16,
+          Math.min(totalH * 0.85, this.cameraY - halfViewH + Math.random() * (viewH * 0.45))
+        );
+        this.particles.push({
+          x: spawnX,
+          y: spawnY,
+          vx: -6.5,
+          vy: 4.2,
+          size: 2,
+          len: 26,
+          alpha: 0.95,
+          color: '#ffffff',
+          type: 'meteor',
+          life: 0,
+          maxLife: 35,
+        });
+
+        if (
+          this.townAtmosphere === 'night' &&
+          this.currentScene === 'town' &&
+          this.wishingStarCooldown <= 0 &&
+          this.wishingStarTimer <= 0
+        ) {
+          this.wishingStarTimer = 360;
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(
+              new CustomEvent('town:wishing-star-active', {
+                detail: { active: true, moonPhase: this.moonPhase },
+              })
+            );
+          }
+        }
+      }
     }
 
     for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -4983,6 +5365,18 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           this.isMoving = true;
         } else {
           this.marker = null;
+          if (
+            this.autoWalkArrival &&
+            this.playerPos.x === this.autoWalkArrival.x &&
+            this.playerPos.y === this.autoWalkArrival.y
+          ) {
+            const arrived = this.autoWalkArrival;
+            this.autoWalkArrival = null;
+            sfx.confirm();
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('town:autowalk-arrived', { detail: arrived }));
+            }
+          }
           if (this.pendingTarget) {
             const t = this.pendingTarget;
             this.pendingTarget = null;
@@ -5546,9 +5940,13 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       const doorY = cfg?.doorY ?? b.doors?.[0]?.y;
       const route = cfg?.link ?? b.route;
       if (doorX !== undefined && doorY !== undefined && route) {
+        const isDoubleDoor = b.id === 'villa' || cfg?.id === 'villa';
+        const matchDoorX =
+          this.playerPos.x === doorX || (isDoubleDoor && this.playerPos.x === doorX + 1);
         if (
-          (this.playerPos.x === doorX && this.playerPos.y === doorY) ||
-          (this.playerPos.x === doorX && this.playerPos.y === doorY + 1 && this.playerDir === 'up')
+          this.path.length === 0 &&
+          ((matchDoorX && this.playerPos.y === doorY) ||
+            (matchDoorX && this.playerPos.y === doorY + 1 && this.playerDir === 'up'))
         ) {
           sfx.door();
           this.callbacks.onNavigate(route);
@@ -5566,8 +5964,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       if (!hasMovedOrCustomDoor && Array.isArray(b.doors)) {
         for (const d of b.doors) {
           if (
-            (d.x === this.playerPos.x && d.y === this.playerPos.y) ||
-            (d.x === this.playerPos.x && d.y === this.playerPos.y + 1 && this.playerDir === 'up')
+            this.path.length === 0 &&
+            ((d.x === this.playerPos.x && d.y === this.playerPos.y) ||
+              (d.x === this.playerPos.x && d.y === this.playerPos.y + 1 && this.playerDir === 'up'))
           ) {
             sfx.door();
             this.callbacks.onNavigate(route || '/');
@@ -5583,9 +5982,13 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         if (cfg.hidden || cfg.kind !== 'building' || !cfg.link) continue;
         const doorX = cfg.doorX !== undefined ? cfg.doorX : cfg.x + Math.floor(cfg.w / 2);
         const doorY = cfg.doorY !== undefined ? cfg.doorY : cfg.y + cfg.h - 1;
+        const isDoubleDoor = cfg.id === 'villa';
+        const matchDoorX =
+          this.playerPos.x === doorX || (isDoubleDoor && this.playerPos.x === doorX + 1);
         if (
-          (this.playerPos.x === doorX && this.playerPos.y === doorY) ||
-          (this.playerPos.x === doorX && this.playerPos.y === doorY + 1 && this.playerDir === 'up')
+          this.path.length === 0 &&
+          ((matchDoorX && this.playerPos.y === doorY) ||
+            (matchDoorX && this.playerPos.y === doorY + 1 && this.playerDir === 'up'))
         ) {
           sfx.door();
           this.callbacks.onNavigate(cfg.link);
@@ -5602,7 +6005,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.playerPos.y === DIGI_GATE_PORTAL.triggerY &&
         this.playerPos.x >= DIGI_GATE_PORTAL.xMin &&
         this.playerPos.x <= DIGI_GATE_PORTAL.xMax;
-      if (this.currentScene !== 'town' || isTownPortal) {
+      if (this.currentScene !== 'town' || (isTownPortal && this.path.length === 0)) {
         sfx.door();
         if (this.currentScene === 'digimon' && route.startsWith('/?from=digimon') && typeof sessionStorage !== 'undefined') {
           sessionStorage.setItem(
@@ -5929,9 +6332,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     ctx.scale(this.zoom, this.zoom);
     ctx.translate(-this.cameraX, -this.cameraY);
 
+    let shakeX = 0;
+    let shakeY = 0;
     if (this.cameraShakeTime > 0) {
-      const shakeX = (Math.random() - 0.5) * this.cameraShakeIntensity;
-      const shakeY = (Math.random() - 0.5) * this.cameraShakeIntensity;
+      shakeX = (Math.random() - 0.5) * this.cameraShakeIntensity;
+      shakeY = (Math.random() - 0.5) * this.cameraShakeIntensity;
       ctx.translate(shakeX, shakeY);
     }
 
@@ -6146,8 +6551,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       maxY: this.cameraY + halfViewH + 80,
     };
 
-    // 4. Warm street lamp lighting pools on the ground (Dynamic from townConfig)
-    renderLighting(ctx, this.getActiveLamps(), lightBounds);
+    // 4. Subtle daytime campfire warmth ONLY (Sunset & Night use dedicated lighting passes!)
+    if (this.townAtmosphere === 'day') {
+      renderLighting(ctx, this.getActiveLamps(), lightBounds, 0.55);
+    }
 
     // 7. Click target pulse marker & pathfinding breadcrumbs
     this.renderPathAndMarker(ctx);
@@ -6170,9 +6577,15 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     }
 
     // 9. Follower & Player
+    const followerX = this.isMoving
+      ? this.followerPos.x + (this.followerTarget.x - this.followerPos.x) * this.moveProgress
+      : this.followerPos.x;
     const followerY = this.isMoving
       ? this.followerPos.y + (this.followerTarget.y - this.followerPos.y) * this.moveProgress
       : this.followerPos.y;
+    const followerPx = this.activeFollower
+      ? { x: followerX * TILE_SIZE, y: followerY * TILE_SIZE }
+      : null;
     const playerY = this.isMoving
       ? this.playerPos.y + (this.playerTarget.y - this.playerPos.y) * this.moveProgress
       : this.playerPos.y;
@@ -6271,56 +6684,40 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     }
 
-    // 10. Day / Sunset / Night Atmosphere Overlay, Building Windows & Dynamic Lighting
+    // 10. Day / Sunset / Night Atmosphere Overlay, Subtractive Lightmap & Dynamic Lighting
     if (this.isWorldScene()) {
-      if (this.townAtmosphere === 'sunset') {
-        ctx.fillStyle = this.currentScene === 'digimon' ? 'rgba(99, 102, 241, 0.14)' : 'rgba(255, 135, 45, 0.16)';
-        ctx.fillRect(0, 0, this.map.w * TILE_SIZE, this.map.h * TILE_SIZE);
-        renderLighting(ctx, this.getActiveLamps(), lightBounds);
-      } else if (this.townAtmosphere === 'night') {
-        // Deep indigo night atmosphere
-        ctx.fillStyle = this.currentScene === 'digimon' ? 'rgba(4, 9, 26, 0.42)' : 'rgba(12, 18, 50, 0.44)';
-        ctx.fillRect(0, 0, this.map.w * TILE_SIZE, this.map.h * TILE_SIZE);
+      const portalCoords =
+        this.currentScene === 'digimon'
+          ? [
+            { x: DIGI_RETURN_GATE.xMin, y: DIGI_RETURN_GATE.yMin, inner: 'rgba(0, 240, 255, 0.42)', mid: 'rgba(251, 191, 36, 0.16)' },
+            { x: DIGI_KINGDOM_GATE.xMin, y: DIGI_KINGDOM_GATE.yMin, inner: 'rgba(251, 191, 36, 0.42)', mid: 'rgba(220, 38, 38, 0.18)' },
+            { x: DIGI_DARK_CASTLE_GATE.xMin, y: DIGI_DARK_CASTLE_GATE.yMin + 0.5, inner: 'rgba(244, 63, 94, 0.44)', mid: 'rgba(147, 51, 234, 0.20)' },
+            { x: DIGI_SKY_CASTLE_GATE.xMin, y: DIGI_SKY_CASTLE_GATE.yMin + 0.5, inner: 'rgba(125, 211, 252, 0.44)', mid: 'rgba(251, 191, 36, 0.20)' },
+          ]
+          : this.currentScene === 'kingdom'
+            ? [{ x: KINGDOM_RETURN_GATE.xMin, y: KINGDOM_RETURN_GATE.yMin, inner: 'rgba(251, 191, 36, 0.40)', mid: 'rgba(56, 189, 248, 0.16)' }]
+            : this.currentScene === 'harbour'
+              ? [{ x: HARBOUR_RETURN_GATE.xMin, y: HARBOUR_RETURN_GATE.yMin, inner: 'rgba(251, 191, 36, 0.38)', mid: 'rgba(56, 189, 248, 0.14)' }]
+              : this.currentScene === 'sky-castle'
+                ? [{ x: SKY_CASTLE_RETURN_GATE.xMin, y: SKY_CASTLE_RETURN_GATE.yMin - 1, inner: 'rgba(125, 211, 252, 0.42)', mid: 'rgba(251, 191, 36, 0.18)' }]
+                : this.currentScene === 'dark-castle'
+                  ? [{ x: DARK_CASTLE_RETURN_GATE.xMin, y: DARK_CASTLE_RETURN_GATE.yMin - 1, inner: 'rgba(244, 63, 94, 0.44)', mid: 'rgba(147, 51, 234, 0.22)' }]
+                  : [{ x: DIGI_GATE_PORTAL.xMin, y: DIGI_GATE_PORTAL.yMin, inner: 'rgba(0, 240, 255, 0.42)', mid: 'rgba(251, 191, 36, 0.16)' }];
 
-        // Warm illuminated building windows at night
-        if (this.currentScene === 'town') {
-          this.renderNightBuildingWindows(ctx);
-        }
-
-        // Street lantern glowing pools
-        renderLighting(ctx, this.getActiveLamps(), lightBounds);
-      }
-
-      // Portal twilight/night halo on top of evening atmosphere
       if (this.townAtmosphere === 'sunset' || this.townAtmosphere === 'night') {
-        const portalCoords =
-          this.currentScene === 'digimon'
-            ? [
-              { x: DIGI_RETURN_GATE.xMin, y: DIGI_RETURN_GATE.yMin, inner: 'rgba(0, 240, 255, 0.48)', mid: 'rgba(251, 191, 36, 0.18)' },
-              { x: DIGI_KINGDOM_GATE.xMin, y: DIGI_KINGDOM_GATE.yMin, inner: 'rgba(251, 191, 36, 0.48)', mid: 'rgba(220, 38, 38, 0.20)' },
-              { x: DIGI_DARK_CASTLE_GATE.xMin, y: DIGI_DARK_CASTLE_GATE.yMin + 0.5, inner: 'rgba(244, 63, 94, 0.50)', mid: 'rgba(147, 51, 234, 0.24)' },
-              { x: DIGI_SKY_CASTLE_GATE.xMin, y: DIGI_SKY_CASTLE_GATE.yMin + 0.5, inner: 'rgba(125, 211, 252, 0.52)', mid: 'rgba(251, 191, 36, 0.24)' },
-            ]
-            : this.currentScene === 'kingdom'
-              ? [{ x: KINGDOM_RETURN_GATE.xMin, y: KINGDOM_RETURN_GATE.yMin, inner: 'rgba(251, 191, 36, 0.45)', mid: 'rgba(56, 189, 248, 0.18)' }]
-              : this.currentScene === 'harbour'
-                ? [{ x: HARBOUR_RETURN_GATE.xMin, y: HARBOUR_RETURN_GATE.yMin, inner: 'rgba(251, 191, 36, 0.40)', mid: 'rgba(56, 189, 248, 0.16)' }]
-                : this.currentScene === 'sky-castle'
-                  ? [{ x: SKY_CASTLE_RETURN_GATE.xMin, y: SKY_CASTLE_RETURN_GATE.yMin - 1, inner: 'rgba(125, 211, 252, 0.48)', mid: 'rgba(251, 191, 36, 0.22)' }]
-                  : this.currentScene === 'dark-castle'
-                    ? [{ x: DARK_CASTLE_RETURN_GATE.xMin, y: DARK_CASTLE_RETURN_GATE.yMin - 1, inner: 'rgba(244, 63, 94, 0.52)', mid: 'rgba(147, 51, 234, 0.26)' }]
-                    : [{ x: DIGI_GATE_PORTAL.xMin, y: DIGI_GATE_PORTAL.yMin, inner: 'rgba(0, 240, 255, 0.48)', mid: 'rgba(251, 191, 36, 0.18)' }];
-        for (const p of portalCoords) {
-          const gcx = (p.x + 1.5) * TILE_SIZE;
-          const gcy = (p.y + 1) * TILE_SIZE;
-          const halo = ctx.createRadialGradient(gcx, gcy, 4, gcx, gcy, 38);
-          halo.addColorStop(0, p.inner);
-          halo.addColorStop(0.55, p.mid);
-          halo.addColorStop(1, 'rgba(0, 240, 255, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(gcx, gcy, 38, 0, Math.PI * 2);
-          ctx.fill();
+        const nightCtx = {
+          lamps: this.getActiveLamps(),
+          lightBounds,
+          playerPx: { x: drawX, y: drawY + hopArcY },
+          followerPx,
+          shakeX,
+          shakeY,
+          portals: portalCoords,
+        };
+        if (this.townAtmosphere === 'sunset') {
+          renderSunsetAtmospherePass(this, ctx, nightCtx);
+        } else {
+          renderNightAtmospherePass(this, ctx, nightCtx);
         }
       }
 
@@ -6352,10 +6749,6 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
   private renderPortalPulseOverlay(ctx: CanvasRenderingContext2D, startTileX: number, startTileY: number) {
     renderPortalPulseOverlayHelper(this, ctx, startTileX, startTileY);
-  }
-
-  private renderNightBuildingWindows(ctx: CanvasRenderingContext2D) {
-    renderNightBuildingWindowsHelper(ctx);
   }
 
   /**

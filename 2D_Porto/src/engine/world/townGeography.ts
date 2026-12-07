@@ -863,14 +863,11 @@ export function applyLivingWorldGeography(
   // =========================================================================
   for (let x = 8; x <= 77; x++) {
     const cy = getSouthRiverCenterY(x);
-    const northCove =
-      (x >= 31 && x <= 35 ? 1 : 0) +
-      (x >= 32 && x <= 34 ? 1 : 0);
+    const northCove = x >= 31 && x <= 35 ? 1 : 0;
     const southCove = x >= 38 && x <= 42 ? 1 : 0;
     const wide = Math.sin(x * 0.23) > 0.25 ? 1 : 0;
-    setTile(x, cy - 2 - wide - northCove, Tile.SHALLOW_WATER, true);
-    if (northCove > 0) {
-      setTile(x, cy - 1 - wide - northCove, Tile.SHALLOW_WATER, true);
+    for (let ny = cy - 2 - wide - northCove; ny <= cy - 2 - wide; ny++) {
+      setTile(x, ny, Tile.SHALLOW_WATER, true);
     }
     for (let ry = cy - 1 - wide; ry <= cy + 1; ry++) {
       setTile(x, ry, Tile.WATER, true);
@@ -1774,7 +1771,7 @@ export function applyLivingWorldGeography(
     for (let x = 5; x <= 23; x++) protectedMask[idx(x, y)] = 1;
   }
   for (let y = 63; y <= 69; y++) {
-    for (let x = 23; x <= 32; x++) protectedMask[idx(x, y)] = 1;
+    for (let x = 23; x <= 35; x++) protectedMask[idx(x, y)] = 1;
   }
   for (let y = 30; y <= 40; y++) {
     for (let x = 85; x <= 93; x++) protectedMask[idx(x, y)] = 1;
@@ -1940,11 +1937,15 @@ export function applyLivingWorldGeography(
   // =========================================================================
   const tallGrassBlobs = [
     { cx: 23, cy: 16, rx: 2.6, ry: 2.0 },
-    { cx: 33.5, cy: 66.2, rx: 2.5, ry: 1.4 },
+    { cx: 33.5, cy: 66.0, rx: 2.2, ry: 1.4 },
     { cx: 39, cy: 80, rx: 3.4, ry: 1.6 },
     { cx: 56, cy: 67, rx: 3.2, ry: 1.7 },
     { cx: 62.5, cy: 84.5, rx: 2.2, ry: 1.6 },
     { cx: 74.5, cy: 33.8, rx: 2.1, ry: 1.6 },
+    { cx: 76, cy: 49, rx: 2.2, ry: 1.6 },
+    { cx: 70, cy: 38, rx: 2.4, ry: 1.7 },
+    { cx: 15, cy: 94, rx: 2.2, ry: 1.6 },
+    { cx: 12, cy: 66, rx: 2.1, ry: 1.5 },
   ];
   for (const blob of tallGrassBlobs) {
     for (let y = Math.floor(blob.cy - blob.ry - 1); y <= Math.ceil(blob.cy + blob.ry + 1); y++) {
@@ -2005,7 +2006,6 @@ export function applyLivingWorldGeography(
     { kind: 'dirt_patch', x: 17, y: 32 },
     { kind: 'dirt_patch', x: 74, y: 20 },
     { kind: 'dirt_patch', x: 86, y: 31 },
-    { kind: 'dirt_patch', x: 32, y: 65 },
 
     // Summit Spear-Pillar Celestial Temple, Corinthian Colonnade & Sacred Fire Braziers
     { kind: 'spear_pillar_floor', x: 84, y: 8 },
@@ -2015,11 +2015,11 @@ export function applyLivingWorldGeography(
     { kind: 'spear_column', x: 84, y: 15 },
     { kind: 'spear_column', x: 90, y: 15 },
     // Grand Ceremonial White Marble North-South Colonnade & Classical Portico Gateways (min Δy >= 3 tiles!)
-    // 1. Upper Dev Center Acropolis Courtyard flanking Royal Runner, Arceus & Golden Basin (x=40 / x=43, Δy=3)
-    { kind: 'spear_column', x: 40, y: 12 },
-    { kind: 'spear_column', x: 43, y: 12 },
-    { kind: 'spear_column', x: 40, y: 15 },
-    { kind: 'spear_column', x: 43, y: 15 },
+    // 1. Upper Dev Center Acropolis Courtyard wide colonnade aligned with Grand Portico (x=39 / x=44, Δy=3; door 40..43 & y=11..12 fully clear!)
+    { kind: 'spear_column', x: 39, y: 13 },
+    { kind: 'spear_column', x: 44, y: 13 },
+    { kind: 'spear_column', x: 39, y: 16 },
+    { kind: 'spear_column', x: 44, y: 16 },
     // 2. Grand Courtyard Promenade straight twin lines (x=39 / x=44 aligned with stairs 40..43 & spring 41..42):
     //    - y=20: Classical Triangular Pediment Portico crowning Grand Acropolis Stairs (6 tiles: 39..44)
     //    - y=25..28: Classical Roman Azure-Domed Nymphaeum Belvedere enclosing (42, 26) & Headwater Spring (6x4: 39..44, 25..28)
@@ -2116,7 +2116,7 @@ export function applyLivingWorldGeography(
     // Riverside Angler & Snorlax Berry Picnic Deck at (26..29, 65..67) + River Lilies & Boulders!
     { kind: 'riverside_angler_deck', x: 26, y: 65 },
     { kind: 'angler_berry_basket', x: 27, y: 65 },
-    { kind: 'lily_pad', x: 32, y: 68 },
+    { kind: 'lily_pad', x: 32, y: 69 },
     { kind: 'lily_pad', x: 34, y: 69 },
     { kind: 'lily_pad', x: 40, y: 73 },
     { kind: 'boulder', x: 26, y: 73 },
@@ -3019,132 +3019,136 @@ export function applyLivingWorldGeography(
   }
 
   const extraLamps: Lamp[] = [
-    { x: 16, y: 35, radius: 50, color: 'warm' },
-    { x: 6, y: 35, radius: 54, color: 'amber' },
-    { x: 6, y: 38, radius: 54, color: 'amber' },
-    { x: 18, y: 22, radius: 50, color: 'amber' },
-    { x: 13, y: 41, radius: 48, color: 'warm' },
-    { x: 27, y: 66, radius: 46, color: 'warm' },
-    { x: 86, y: 33, radius: 48, color: 'cyan' },
-    { x: 91, y: 33, radius: 48, color: 'cyan' },
-    { x: 20, y: 44, radius: 48, color: 'warm' },
-    { x: 22, y: 27, radius: 46, color: 'warm' },
-    { x: 22, y: 48, radius: 46, color: 'warm' },
-    { x: 70, y: 24, radius: 48, color: 'warm' },
-    { x: 78, y: 24, radius: 48, color: 'warm' },
-    { x: 88, y: 24, radius: 48, color: 'cyan' },
-    { x: 84, y: 17, radius: 56, color: 'gold' },
-    { x: 90, y: 17, radius: 56, color: 'gold' },
-    { x: 87, y: 8, radius: 60, color: 'cyan' },
-    { x: 88, y: 27, radius: 52, color: 'cyan' },
-    { x: 92, y: 27, radius: 52, color: 'cyan' },
-    { x: 90, y: 26, radius: 54, color: 'amber' },
-    { x: 75, y: 16, radius: 54, color: 'amber' },
-    { x: 73, y: 17, radius: 48, color: 'magenta' },
-    { x: 69, y: 55, radius: 48, color: 'warm' },
-    { x: 81, y: 59, radius: 52, color: 'magenta' },
-    { x: 86, y: 59, radius: 52, color: 'cyan' },
-    { x: 83, y: 58, radius: 56, color: 'gold' },
-    { x: 25, y: 78, radius: 48, color: 'amber' },
-    { x: 45, y: 66, radius: 50, color: 'warm' },
-    { x: 50, y: 66, radius: 50, color: 'warm' },
-    { x: 45, y: 76, radius: 50, color: 'warm' },
-    { x: 50, y: 76, radius: 50, color: 'warm' },
-    { x: 44, y: 58, radius: 52, color: 'gold' },
-    { x: 51, y: 58, radius: 52, color: 'gold' },
-    { x: 20, y: 66, radius: 46, color: 'warm' },
-    { x: 66, y: 66, radius: 46, color: 'warm' },
-    { x: 43, y: 90, radius: 54, color: 'cyan' },
-    { x: 52, y: 90, radius: 54, color: 'cyan' },
-    { x: 43, y: 95, radius: 56, color: 'gold' },
-    { x: 52, y: 95, radius: 56, color: 'gold' },
-    { x: 69, y: 48, radius: 48, color: 'warm' },
-    { x: 69, y: 55, radius: 48, color: 'warm' },
-    // 4 Pokéathlon Stadium Corner Floodlights (moved off center pitch 29,84!) + Starlight Promenade Lanterns
-    { x: 24, y: 82, radius: 52, color: 'amber' },
-    { x: 35, y: 82, radius: 52, color: 'amber' },
-    { x: 24, y: 87, radius: 52, color: 'amber' },
-    { x: 35, y: 87, radius: 52, color: 'amber' },
-    { x: 34, y: 92, radius: 48, color: 'warm' },
-    { x: 41, y: 92, radius: 48, color: 'warm' },
-    { x: 26, y: 52, radius: 46, color: 'gold' },
-    // Lamps for relocated Home (91,77), Neighbour (86,91) & Arcade (27,92)!
-    { x: 88, y: 82, radius: 50, color: 'warm' },
-    { x: 94, y: 82, radius: 50, color: 'warm' },
-    { x: 82, y: 94, radius: 48, color: 'warm' },
-    { x: 89, y: 94, radius: 48, color: 'warm' },
-    // Lamps for Celestial Sundial (41,53) & Floaroma Windmill (56,60)!
-    { x: 39, y: 51, radius: 52, color: 'magenta' },
-    { x: 43, y: 51, radius: 52, color: 'cyan' },
-    { x: 53, y: 60, radius: 50, color: 'amber' },
-    { x: 59, y: 60, radius: 50, color: 'amber' },
-    // Lamps for Crystal River Watermill (56,74) & Tidal Waterfall Grotto (27,19)!
-    { x: 61, y: 73, radius: 50, color: 'amber' },
-    { x: 53, y: 75, radius: 48, color: 'warm' },
-    { x: 25, y: 19, radius: 50, color: 'cyan' },
-    { x: 29, y: 21, radius: 50, color: 'cyan' },
-    // Lamps for Newmoon Crescent Island (12,72)!
-    { x: 10, y: 72, radius: 52, color: 'magenta' },
-    { x: 15, y: 72, radius: 52, color: 'cyan' },
-    { x: 13, y: 77, radius: 48, color: 'magenta' },
-    // Beacon & Promenade Lamps for Shining Glitter Lighthouse (27,32)!
-    { x: 26, y: 33, radius: 56, color: 'gold' },
-    { x: 29, y: 33, radius: 56, color: 'amber' },
-    // Lamps for Royal Orangerie (53,80), Meteor Crater (54,87), Bellchime Pagoda (25,9) & Shipwreck Cove (18,54)!
-    { x: 50, y: 79, radius: 50, color: 'gold' },
-    { x: 57, y: 79, radius: 50, color: 'gold' },
-    { x: 61, y: 79, radius: 50, color: 'gold' },
-    { x: 53, y: 78, radius: 56, color: 'cyan' },
-    { x: 51, y: 85, radius: 50, color: 'magenta' },
-    { x: 57, y: 85, radius: 50, color: 'cyan' },
-    { x: 52, y: 88, radius: 54, color: 'magenta' },
-    { x: 56, y: 88, radius: 54, color: 'cyan' },
-    { x: 23, y: 9, radius: 50, color: 'gold' },
-    { x: 27, y: 10, radius: 50, color: 'gold' },
-    { x: 20, y: 53, radius: 50, color: 'amber' },
-    { x: 22, y: 95, radius: 52, color: 'magenta' },
-    { x: 31, y: 95, radius: 52, color: 'cyan' },
+    { x: 16, y: 35, radius: 36, color: 'warm' },
+    // Pier-bollard lanterns (shifted inland off the Lugia west ocean tiles!)
+    { x: 9, y: 36, radius: 34, color: 'warm' },
+    { x: 13, y: 36, radius: 34, color: 'warm' },
+    { x: 18, y: 22, radius: 36, color: 'amber' },
+    { x: 13, y: 41, radius: 34, color: 'warm' },
+    { x: 27, y: 66, radius: 34, color: 'warm' },
+    // Spear Pillar Summit Shrine (North-East Sacred Sanctuary)
+    { x: 86, y: 33, radius: 36, color: 'cyan' },
+    { x: 91, y: 33, radius: 36, color: 'cyan' },
+    { x: 20, y: 44, radius: 34, color: 'warm' },
+    { x: 22, y: 27, radius: 34, color: 'warm' },
+    { x: 22, y: 48, radius: 34, color: 'warm' },
+    { x: 70, y: 24, radius: 34, color: 'warm' },
+    { x: 78, y: 24, radius: 34, color: 'warm' },
+    { x: 88, y: 24, radius: 36, color: 'warm' },
+    { x: 84, y: 17, radius: 40, color: 'gold' },
+    { x: 90, y: 17, radius: 40, color: 'gold' },
+    { x: 87, y: 8, radius: 44, color: 'cyan' },
+    { x: 88, y: 27, radius: 36, color: 'cyan' },
+    { x: 92, y: 27, radius: 36, color: 'warm' },
+    { x: 90, y: 26, radius: 36, color: 'amber' },
+    { x: 75, y: 16, radius: 36, color: 'amber' },
+    { x: 73, y: 17, radius: 34, color: 'gold' },
+    { x: 69, y: 55, radius: 34, color: 'warm' },
+    { x: 81, y: 59, radius: 36, color: 'gold' },
+    { x: 86, y: 59, radius: 36, color: 'warm' },
+    { x: 83, y: 58, radius: 38, color: 'gold' },
+    { x: 25, y: 78, radius: 36, color: 'amber' },
+    { x: 45, y: 66, radius: 34, color: 'warm' },
+    { x: 50, y: 66, radius: 34, color: 'warm' },
+    { x: 45, y: 76, radius: 34, color: 'warm' },
+    { x: 50, y: 76, radius: 34, color: 'warm' },
+    { x: 44, y: 58, radius: 36, color: 'gold' },
+    { x: 51, y: 58, radius: 36, color: 'gold' },
+    { x: 20, y: 66, radius: 34, color: 'warm' },
+    { x: 66, y: 66, radius: 34, color: 'warm' },
+    // South Digi-Gate Sanctuary Portal pylons
+    { x: 43, y: 90, radius: 38, color: 'cyan' },
+    { x: 52, y: 90, radius: 38, color: 'cyan' },
+    { x: 43, y: 95, radius: 40, color: 'gold' },
+    { x: 52, y: 95, radius: 40, color: 'gold' },
+    { x: 69, y: 48, radius: 34, color: 'warm' },
+    { x: 69, y: 55, radius: 34, color: 'warm' },
+    // 4 Pokéathlon Stadium Corner Floodlights + Starlight Promenade Lanterns
+    { x: 24, y: 82, radius: 36, color: 'warm' },
+    { x: 35, y: 82, radius: 36, color: 'warm' },
+    { x: 24, y: 87, radius: 36, color: 'warm' },
+    { x: 35, y: 87, radius: 36, color: 'warm' },
+    { x: 34, y: 92, radius: 34, color: 'warm' },
+    { x: 41, y: 92, radius: 34, color: 'warm' },
+    { x: 26, y: 52, radius: 34, color: 'gold' },
+    // Lamps for relocated Home (91,77), Neighbour (86,91) & Arcade (27,92)
+    { x: 88, y: 82, radius: 36, color: 'warm' },
+    { x: 94, y: 82, radius: 36, color: 'warm' },
+    { x: 82, y: 94, radius: 34, color: 'warm' },
+    { x: 89, y: 94, radius: 34, color: 'warm' },
+    // Lamps for Celestial Sundial (41,53) & Floaroma Windmill (56,60)
+    { x: 39, y: 51, radius: 36, color: 'magenta' },
+    { x: 43, y: 51, radius: 36, color: 'cyan' },
+    { x: 53, y: 60, radius: 36, color: 'warm' },
+    { x: 59, y: 60, radius: 36, color: 'warm' },
+    // Lamps for Crystal River Watermill (56,74) & Tidal Waterfall Grotto (27,19)
+    { x: 61, y: 73, radius: 34, color: 'warm' },
+    { x: 53, y: 75, radius: 34, color: 'warm' },
+    { x: 25, y: 19, radius: 36, color: 'cyan' },
+    { x: 29, y: 21, radius: 36, color: 'cyan' },
+    // Lamps for Newmoon Crescent Island (12,72)
+    { x: 10, y: 72, radius: 38, color: 'magenta' },
+    { x: 15, y: 72, radius: 38, color: 'cyan' },
+    { x: 13, y: 77, radius: 34, color: 'gold' },
+    // Beacon & Promenade Lamps for Shining Glitter Lighthouse (27,32)
+    { x: 26, y: 33, radius: 38, color: 'gold' },
+    { x: 29, y: 33, radius: 38, color: 'amber' },
+    // Lamps for Royal Orangerie (53,80), Meteor Crater (54,87), Bellchime Pagoda (25,9) & Shipwreck Cove (18,54)
+    { x: 50, y: 79, radius: 36, color: 'gold' },
+    { x: 57, y: 79, radius: 36, color: 'gold' },
+    { x: 61, y: 79, radius: 36, color: 'gold' },
+    { x: 53, y: 78, radius: 36, color: 'warm' },
+    { x: 51, y: 85, radius: 36, color: 'magenta' },
+    { x: 57, y: 85, radius: 36, color: 'cyan' },
+    { x: 52, y: 88, radius: 36, color: 'magenta' },
+    { x: 56, y: 88, radius: 36, color: 'cyan' },
+    { x: 23, y: 9, radius: 36, color: 'gold' },
+    { x: 27, y: 10, radius: 36, color: 'gold' },
+    { x: 20, y: 53, radius: 34, color: 'warm' },
+    // Game Corner Arcade marquee lamps
+    { x: 22, y: 95, radius: 36, color: 'magenta' },
+    { x: 31, y: 95, radius: 36, color: 'cyan' },
     // Ember Ridge Summit & Hot Spring Lanterns
-    { x: 11, y: 83, radius: 54, color: 'amber' },
-    { x: 17, y: 86, radius: 48, color: 'warm' },
-    // Sacred Ilex Time-Shrine Spirit Lanterns (around 68, 93!)
-    { x: 66, y: 91, radius: 54, color: 'cyan' },
-    { x: 70, y: 91, radius: 54, color: 'gold' },
-    { x: 66, y: 88, radius: 46, color: 'warm' },
-    { x: 70, y: 88, radius: 46, color: 'warm' },
-    { x: 61, y: 93, radius: 46, color: 'warm' },
-    { x: 75, y: 93, radius: 46, color: 'warm' },
-    // Lakeside Tea Gazebo, Pokémon Day Care Ranch, Apricorn Apiary, Harvest Crossroads & Twinleaf Garden Lanterns!
-    { x: 70, y: 74, radius: 52, color: 'amber' },
-    { x: 72, y: 74, radius: 48, color: 'warm' },
-    { x: 76, y: 74, radius: 48, color: 'warm' },
-    { x: 73, y: 80, radius: 56, color: 'amber' },
-    { x: 69, y: 81, radius: 44, color: 'gold' },
-    { x: 77, y: 88, radius: 48, color: 'gold' },
-    { x: 64, y: 80, radius: 50, color: 'amber' },
-    { x: 85, y: 84, radius: 52, color: 'gold' },
-    { x: 93, y: 85, radius: 46, color: 'warm' },
-    { x: 92, y: 91, radius: 46, color: 'warm' },
-    // Poseidon Trident Aqueduct Dome & Aqua-Flame Braziers at (28, 43)!
-    { x: 28, y: 39, radius: 58, color: 'cyan' },
-    { x: 25, y: 41, radius: 50, color: 'cyan' },
-    { x: 25, y: 44, radius: 50, color: 'cyan' },
-    { x: 33, y: 41, radius: 50, color: 'gold' },
-    { x: 33, y: 45, radius: 50, color: 'gold' },
-    // Alolan Tapu Tiki Flame-Totems & Iridescent Giant Pearl Glow at (15, 62)!
-    { x: 18, y: 61, radius: 50, color: 'amber' },
-    { x: 18, y: 63, radius: 50, color: 'amber' },
-    { x: 8, y: 63, radius: 50, color: 'amber' },
-    { x: 14, y: 60, radius: 54, color: 'warm' },
-    { x: 10, y: 62, radius: 48, color: 'magenta' },
-    // Starlight Ember-Crystal Glade, Geothermal Cascade & Forge Sanctuary at (10, 95)!
-    { x: 10, y: 93, radius: 64, color: 'amber' },
-    { x: 10, y: 95, radius: 52, color: 'gold' },
-    { x: 13, y: 93, radius: 50, color: 'cyan' },
-    { x: 6, y: 92, radius: 50, color: 'cyan' },
-    { x: 18, y: 93, radius: 48, color: 'warm' },
-    { x: 18, y: 96, radius: 48, color: 'warm' },
-    { x: 8, y: 96, radius: 48, color: 'warm' },
+    { x: 11, y: 83, radius: 38, color: 'amber' },
+    { x: 17, y: 86, radius: 34, color: 'warm' },
+    // Sacred Ilex Time-Shrine Spirit Lanterns (around 68, 93)
+    { x: 66, y: 91, radius: 36, color: 'gold' },
+    { x: 70, y: 91, radius: 36, color: 'gold' },
+    { x: 66, y: 88, radius: 34, color: 'warm' },
+    { x: 70, y: 88, radius: 34, color: 'warm' },
+    { x: 61, y: 93, radius: 34, color: 'warm' },
+    { x: 75, y: 93, radius: 34, color: 'warm' },
+    // Lakeside Tea Gazebo, Pokémon Day Care Ranch, Apricorn Apiary, Harvest Crossroads & Twinleaf Garden Lanterns
+    { x: 70, y: 74, radius: 34, color: 'warm' },
+    { x: 72, y: 74, radius: 32, color: 'warm' },
+    { x: 76, y: 74, radius: 32, color: 'warm' },
+    { x: 73, y: 80, radius: 36, color: 'warm' },
+    { x: 69, y: 81, radius: 32, color: 'gold' },
+    { x: 77, y: 88, radius: 34, color: 'gold' },
+    { x: 64, y: 80, radius: 34, color: 'warm' },
+    { x: 85, y: 84, radius: 36, color: 'gold' },
+    { x: 93, y: 85, radius: 34, color: 'warm' },
+    { x: 92, y: 91, radius: 34, color: 'warm' },
+    // Poseidon Trident Aqueduct Dome & Aqua-Flame Braziers at (28, 43)
+    { x: 28, y: 39, radius: 42, color: 'cyan' },
+    { x: 25, y: 41, radius: 36, color: 'cyan' },
+    { x: 25, y: 44, radius: 36, color: 'cyan' },
+    { x: 33, y: 41, radius: 36, color: 'gold' },
+    { x: 33, y: 45, radius: 36, color: 'gold' },
+    // Alolan Tapu Tiki Flame-Totems at (15, 62)
+    { x: 18, y: 61, radius: 36, color: 'amber' },
+    { x: 18, y: 63, radius: 36, color: 'amber' },
+    { x: 8, y: 63, radius: 34, color: 'warm' },
+    { x: 14, y: 60, radius: 36, color: 'gold' },
+    { x: 10, y: 62, radius: 34, color: 'amber' },
+    // Starlight Ember-Crystal Glade, Geothermal Cascade & Forge Sanctuary at (10, 95)
+    { x: 10, y: 93, radius: 44, color: 'amber' },
+    { x: 10, y: 95, radius: 38, color: 'gold' },
+    { x: 13, y: 93, radius: 36, color: 'cyan' },
+    { x: 6, y: 92, radius: 36, color: 'cyan' },
+    { x: 18, y: 93, radius: 34, color: 'warm' },
+    { x: 18, y: 96, radius: 34, color: 'warm' },
+    { x: 8, y: 96, radius: 34, color: 'warm' },
   ];
 
   return { decorations, extraSigns, extraLamps };

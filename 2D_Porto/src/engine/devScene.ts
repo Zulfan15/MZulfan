@@ -144,32 +144,52 @@ export function textPixelWidth(text: string): number {
   return width;
 }
 
-export type DevEffectKind = 'ev' | 'tutor' | 'gym' | 'sparring';
+export type DevEffectKind = 'ev' | 'tutor' | 'gym' | 'sparring' | 'belt' | 'sim';
 
 let floatingDevFx: { text: string; color: string; y: number; timer: number; maxTimer: number; kind: DevEffectKind } | null = null;
 let highlightedDevPropId: string | null = null;
-let devVisualState: { hasCascadeBadge: boolean; drillsDone: number; gymWins: number } = {
+let devVisualState: {
+  hasCascadeBadge: boolean;
+  drillsDone: number;
+  gymWins: number;
+  beltRank: string;
+  claimableBelts: number;
+  sparFreeLeft: number;
+} = {
   hasCascadeBadge: false,
   drillsDone: 0,
   gymWins: 0,
+  beltRank: 'WHITE',
+  claimableBelts: 0,
+  sparFreeLeft: 5,
 };
 
 export function setHighlightedDevStation(propId: string | null) {
   highlightedDevPropId = propId;
 }
 
-export function syncDevVisualState(next: { hasCascadeBadge?: boolean; drillsDone?: number; gymWins?: number }) {
+export function syncDevVisualState(next: {
+  hasCascadeBadge?: boolean;
+  drillsDone?: number;
+  gymWins?: number;
+  beltRank?: string;
+  claimableBelts?: number;
+  sparFreeLeft?: number;
+}) {
   if (typeof next.hasCascadeBadge === 'boolean') devVisualState.hasCascadeBadge = next.hasCascadeBadge;
   if (typeof next.drillsDone === 'number') devVisualState.drillsDone = next.drillsDone;
   if (typeof next.gymWins === 'number') devVisualState.gymWins = next.gymWins;
+  if (typeof next.beltRank === 'string') devVisualState.beltRank = next.beltRank;
+  if (typeof next.claimableBelts === 'number') devVisualState.claimableBelts = next.claimableBelts;
+  if (typeof next.sparFreeLeft === 'number') devVisualState.sparFreeLeft = next.sparFreeLeft;
 }
 
 export function triggerDevDojoAnimation(text = 'DOJO TRAINING!', color = '#fde047', kind: DevEffectKind = 'ev') {
-  const maxTimer = kind === 'gym' ? 92 : 76;
+  const maxTimer = kind === 'gym' || kind === 'belt' ? 92 : 76;
   floatingDevFx = {
     text,
     color,
-    y: kind === 'gym' ? 196 : 124,
+    y: kind === 'gym' ? 196 : kind === 'belt' || kind === 'sim' ? 96 : 124,
     timer: maxTimer,
     maxTimer,
     kind,
@@ -270,6 +290,19 @@ export const DEV_PROPS: DevProp[] = [
     style: 'telemetry',
     labelLift: -6,
     hint: 'Open Move Tutor Forge 💿',
+  },
+  {
+    id: 'dojo-coach',
+    kind: 'npc',
+    x: 11,
+    y: 6,
+    w: 1,
+    h: 1,
+    target: { type: 'event', name: 'dojo-coach' },
+    label: 'Coach Julian',
+    style: 'dojo-coach',
+    labelLift: 0.25,
+    hint: 'Talk to Dojo Coach Julian (Mastery & DPS Sim) 🥋',
   },
   {
     id: 'console-wasm',
@@ -433,6 +466,7 @@ function markDevSolid(x: number, y: number, w: number, h: number) {
 // Mark solid interior props
 markDevSolid(1, 3, 2, 2);   // Stack radar
 markDevSolid(12, 3, 2, 3);  // Telemetry wall
+markDevSolid(11, 6, 1, 1);  // Dojo Coach Julian NPC at (11, 6)
 markDevSolid(2, 8, 3, 1);   // Console WASM
 markDevSolid(6, 8, 3, 1);   // Console Edge
 markDevSolid(10, 8, 3, 1);  // Console Static
@@ -1661,7 +1695,12 @@ export function renderDevAnimations(ctx: CanvasRenderingContext2D, now: number) 
     const progress = (floatingDevFx.maxTimer - floatingDevFx.timer) / Math.max(1, floatingDevFx.maxTimer);
     const alpha = Math.min(1, floatingDevFx.timer / 20);
     const centerX = (DEV_COLS * 16) / 2;
-    const burstY = floatingDevFx.kind === 'gym' ? 14 * 16 : 8 * 16 + 8;
+    const burstY =
+      floatingDevFx.kind === 'gym'
+        ? 14 * 16
+        : floatingDevFx.kind === 'belt' || floatingDevFx.kind === 'sim'
+          ? 6 * 16 + 8
+          : 8 * 16 + 8;
 
     ctx.save();
     // Shockwave ring + Dojo energy sparks
@@ -1687,8 +1726,25 @@ export function renderDevAnimations(ctx: CanvasRenderingContext2D, now: number) 
     if (floatingDevFx.timer <= 0) floatingDevFx = null;
   }
 
-  // Academy Engineer Julian (npc_char_28) inspecting Edge AI & WASM workstations at (12, 6)
-  drawNpcCharacterOverworld(ctx, 'npc_char_28', 'down', 0, 12 * 16, 6 * 16, 1, false);
+  // Academy Engineer & Dojo Coach Julian (npc_char_28) at (11, 6)
+  const julianFrame =
+    floatingDevFx &&
+    floatingDevFx.timer > 0 &&
+    (floatingDevFx.kind === 'tutor' || floatingDevFx.kind === 'belt' || floatingDevFx.kind === 'sim')
+      ? Math.floor(now / 120) % 4
+      : 0;
+  drawNpcCharacterOverworld(ctx, 'npc_char_28', 'down', julianFrame, 11 * 16, 6 * 16, 1, false);
+
+  if ((devVisualState.claimableBelts || 0) > 0 || (devVisualState.sparFreeLeft || 0) > 0) {
+    const isBeltCue = (devVisualState.claimableBelts || 0) > 0;
+    const cueText = isBeltCue ? 'BELT!' : 'FREE EV!';
+    const cueX = 11 * 16 + 8;
+    const cueY = Math.round(6 * 16 - 9 + Math.sin(now * 0.008) * 1.4);
+    const cueW = isBeltCue ? 26 : 36;
+    ctx.fillStyle = isBeltCue ? 'rgba(120, 53, 15, 0.94)' : 'rgba(8, 47, 73, 0.92)';
+    ctx.fillRect(cueX - Math.floor(cueW / 2), cueY, cueW, 8);
+    drawPixelText(ctx, cueText, cueX, cueY + 1, isBeltCue ? '#fef08a' : '#7dd3fc', 1, 'center', '#0f172a');
+  }
 
   // Active UI Station Spotlight Bracket (Synced with Right 4-Tab Dojo Panel)
   if (highlightedDevPropId) {

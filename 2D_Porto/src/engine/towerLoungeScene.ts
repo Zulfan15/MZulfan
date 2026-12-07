@@ -4,6 +4,9 @@ import { drawNpcCharacterOverworld } from './npcCharacterSprites';
 import { drawPixelText } from './devScene';
 import type { PokemonPMDAnimator } from './pokemonPMDAnimator';
 import type { TowerProp } from './towerScene';
+import type { LoungeSkyView } from '../game/towerSystems';
+
+export type { LoungeSkyView };
 
 export const TOWER_LOUNGE_COLS = 15;
 export const TOWER_LOUNGE_ROWS = 14;
@@ -17,6 +20,15 @@ let loungeFxMax = 84;
 let loungeFxKind: LoungeFxKind = 'brew';
 let loungeFxText = '';
 let loungeLatiosBlessingTimer = 0;
+let loungeSkyView: LoungeSkyView = 'sunset';
+
+export function setTowerLoungeSkyView(mode: LoungeSkyView) {
+  loungeSkyView = mode;
+}
+
+export function getTowerLoungeSkyView(): LoungeSkyView {
+  return loungeSkyView;
+}
 
 export function triggerTowerLoungeFx(kind: LoungeFxKind, text?: string) {
   loungeFxKind = kind;
@@ -44,7 +56,6 @@ const C_COBALT_LIT = '#3b82f6';
 const C_SKY_CYAN = '#38bdf8';
 const C_SKY_PALE = '#bae6fd';
 const C_PEARL = '#f1f5f9';
-const C_PEARL_DIM = '#cbd5e1';
 const C_PLINTH = '#475569';
 const C_GOLD = '#eab308';
 const C_GOLD_LIT = '#fef08a';
@@ -88,7 +99,7 @@ export const TOWER_LOUNGE_PROPS: TowerProp[] = [
     label: 'Barista Vera',
     style: 'lounge-bar',
     labelLift: 0.35,
-    hint: 'Order Executive Speed Brews or Sky Berry Matcha ☕',
+    hint: 'Order Executive Speed Brews or Sky Berry Matcha',
   },
   {
     id: 'lounge-latios',
@@ -101,7 +112,7 @@ export const TOWER_LOUNGE_PROPS: TowerProp[] = [
     label: 'Latios (Eon)',
     style: 'lounge-latios',
     labelLift: -0.65,
-    hint: 'Receive Latios’s Eon Jet-Stream Blessing ✨',
+    hint: 'Eon Jet-Stream Blessing, Follow Partner or 2v2 Sky Spar',
   },
   {
     id: 'lounge-sofa',
@@ -114,7 +125,7 @@ export const TOWER_LOUNGE_PROPS: TowerProp[] = [
     label: 'VIP Cloud Sofa',
     style: 'lounge-sofa',
     labelLift: 0.35,
-    hint: 'Rest Party & Boost Lead Friendship on VIP Sofas 🛋️',
+    hint: 'Rest Party & Boost All Partner Bond on VIP Sofas',
   },
   {
     id: 'lounge-telescope',
@@ -127,7 +138,7 @@ export const TOWER_LOUNGE_PROPS: TowerProp[] = [
     label: 'Sky Telescope',
     style: 'lounge-telescope',
     labelLift: 0.35,
-    hint: 'Scan Zulfan’s Town & Overworld Swarms from 6F 🔭',
+    hint: 'Scan Zulfan’s Town & Overworld Swarms from 6F',
   },
   {
     id: 'lounge-jukebox',
@@ -140,7 +151,7 @@ export const TOWER_LOUNGE_PROPS: TowerProp[] = [
     label: 'Hi-Fi Vinyl',
     style: 'lounge-jukebox',
     labelLift: 0.35,
-    hint: 'Stream Penthouse Chiptune Radio & Buena’s Show ♫',
+    hint: 'Stream Penthouse Chiptune Radio & Buena’s Show',
   },
   {
     id: 'lounge-exit',
@@ -153,7 +164,7 @@ export const TOWER_LOUNGE_PROPS: TowerProp[] = [
     label: 'Spire Lobby (1F)',
     style: 'lounge-exit',
     labelLift: 0.15,
-    hint: 'Ride the Sky Lift back down to Silph Spire Lobby 🔽',
+    hint: 'Ride the Sky Lift back down to Silph Spire Lobby',
   },
 ];
 
@@ -320,45 +331,64 @@ function drawEspressoBar(ctx: CanvasRenderingContext2D, x: number, y: number, w:
 }
 
 function drawLatiosPerch(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  // Soft shadow under raised marble terrace
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
-  ctx.fillRect(x + 2, y + 3, w - 2, h);
+  // Soft shadow under recessed sapphire pedestal
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+  ctx.fillRect(x + 2, y + 4, w - 2, h);
 
-  // Elevated Pearl-Marble & Gold Celestial Terrace (3×2)
+  // Recessed Deep Sapphire & Brushed-Gold Eon Viewing Pedestal (3x2)
   ctx.fillStyle = C_INK;
   ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = C_PEARL_DIM;
-  ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
-  ctx.fillStyle = C_PEARL;
-  ctx.fillRect(x + 2, y + 2, w - 4, h - 6);
   ctx.fillStyle = C_GOLD;
-  ctx.fillRect(x + 2, y + h - 4, w - 4, 2);
+  ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillRect(x + 2, y + 2, w - 4, h - 5);
+  // Chamfered upper cobalt inlay apron
+  ctx.fillStyle = '#1e3a8a';
+  ctx.fillRect(x + 4, y + 4, w - 8, h - 10);
+  // Lower beveled marble riser edge
+  ctx.fillStyle = '#93c5fd';
+  ctx.fillRect(x + 2, y + h - 4, w - 4, 1);
+  ctx.fillStyle = C_GOLD_LIT;
+  ctx.fillRect(x + 2, y + h - 3, w - 4, 1.5);
 
-  // Inlaid Cobalt Eon-Triangle Medallion on the terrace floor
+  // Glowing Celestial Sapphire Ring + Golden Eon Wing Emblem on Dais Center
   const cx = x + Math.floor(w / 2);
   const cy = y + Math.floor(h / 2) - 1;
-  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillStyle = C_GOLD;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 11.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#0f2557';
   ctx.beginPath();
   ctx.arc(cx, cy, 10, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = C_SKY_CYAN;
   ctx.beginPath();
-  ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = C_WHITE;
+  // Eon Wing V-crest inside medallion
+  ctx.fillStyle = C_GOLD_LIT;
   ctx.beginPath();
-  ctx.moveTo(cx, cy - 4);
-  ctx.lineTo(cx + 4, cy + 3);
-  ctx.lineTo(cx - 4, cy + 3);
+  ctx.moveTo(cx, cy - 5);
+  ctx.lineTo(cx + 5, cy + 3);
+  ctx.lineTo(cx, cy + 1);
+  ctx.lineTo(cx - 5, cy + 3);
   ctx.closePath();
   ctx.fill();
 
-  // Twin brass skylight bollards flanking perch
-  for (const bx of [x + 3, x + w - 6]) {
+  // Four glowing sapphire corner beacons
+  for (const [bx, by] of [
+    [x + 3, y + 2],
+    [x + w - 6, y + 2],
+    [x + 3, y + h - 7],
+    [x + w - 6, y + h - 7],
+  ]) {
+    ctx.fillStyle = C_INK;
+    ctx.fillRect(bx, by, 3, 4);
     ctx.fillStyle = C_GOLD;
-    ctx.fillRect(bx, y + 2, 3, 4);
+    ctx.fillRect(bx + 0.5, by + 2, 2, 2);
     ctx.fillStyle = C_SKY_PALE;
-    ctx.fillRect(bx + 1, y + 3, 1, 2);
+    ctx.fillRect(bx + 0.5, by + 0.5, 2, 2);
   }
 }
 
@@ -366,36 +396,48 @@ function drawVipSofaSuite(ctx: CanvasRenderingContext2D, x: number, y: number, w
   ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
   ctx.fillRect(x + 2, y + 3, w - 2, h);
 
-  // Left Cobalt Velvet Armchair (facing right)
+  // Left Tufted Cobalt Velvet Armchair (walnut arms + gold studs)
   ctx.fillStyle = C_INK;
   ctx.fillRect(x, y + 3, 18, h - 6);
+  ctx.fillStyle = C_WALNUT;
+  ctx.fillRect(x + 1, y + 4, 4, h - 8);
   ctx.fillStyle = C_COBALT_DEEP;
-  ctx.fillRect(x + 1, y + 4, 16, h - 8);
+  ctx.fillRect(x + 4, y + 4, 13, h - 8);
   ctx.fillStyle = C_COBALT_LIT;
-  ctx.fillRect(x + 5, y + 6, 11, h - 12);
+  ctx.fillRect(x + 6, y + 6, 10, h - 12);
   ctx.fillStyle = C_GOLD;
-  ctx.fillRect(x + 7, y + 11, 4, 6);
+  ctx.fillRect(x + 8, y + 11, 4, 6);
+  ctx.fillRect(x + 2, y + 6, 1, 1);
+  ctx.fillRect(x + 2, y + h - 8, 1, 1);
 
-  // Right Cobalt Velvet Armchair (facing left)
+  // Right Tufted Cobalt Velvet Armchair
   ctx.fillStyle = C_INK;
   ctx.fillRect(x + w - 18, y + 3, 18, h - 6);
+  ctx.fillStyle = C_WALNUT;
+  ctx.fillRect(x + w - 5, y + 4, 4, h - 8);
   ctx.fillStyle = C_COBALT_DEEP;
-  ctx.fillRect(x + w - 17, y + 4, 16, h - 8);
+  ctx.fillRect(x + w - 17, y + 4, 13, h - 8);
   ctx.fillStyle = C_COBALT_LIT;
-  ctx.fillRect(x + w - 16, y + 6, 11, h - 12);
+  ctx.fillRect(x + w - 16, y + 6, 10, h - 12);
   ctx.fillStyle = C_GOLD;
-  ctx.fillRect(x + w - 11, y + 11, 4, 6);
+  ctx.fillRect(x + w - 12, y + 11, 4, 6);
+  ctx.fillRect(x + w - 3, y + 6, 1, 1);
+  ctx.fillRect(x + w - 3, y + h - 8, 1, 1);
 
-  // Top Wide Cobalt Velvet Loveseat Sofa (facing down)
+  // Top Wide Cobalt Velvet Loveseat Sofa (with diamond cushion buttons & walnut trim)
   ctx.fillStyle = C_INK;
   ctx.fillRect(x + 20, y, w - 40, 12);
+  ctx.fillStyle = C_WALNUT;
+  ctx.fillRect(x + 21, y + 1, w - 42, 2);
   ctx.fillStyle = C_COBALT_DEEP;
-  ctx.fillRect(x + 21, y + 1, w - 42, 10);
+  ctx.fillRect(x + 21, y + 3, w - 42, 8);
   ctx.fillStyle = C_COBALT_LIT;
   ctx.fillRect(x + 23, y + 5, w - 46, 6);
   ctx.fillStyle = C_GOLD;
   ctx.fillRect(x + 26, y + 4, 6, 4);
   ctx.fillRect(x + w - 32, y + 4, 6, 4);
+  ctx.fillStyle = C_SKY_PALE;
+  ctx.fillRect(x + 39, y + 7, 2, 1.5);
 
   // Low Marble & Brass Executive Coffee Table (center)
   ctx.fillStyle = C_INK;
@@ -404,13 +446,19 @@ function drawVipSofaSuite(ctx: CanvasRenderingContext2D, x: number, y: number, w
   ctx.fillRect(x + 23, y + 15, w - 46, 12);
   ctx.fillStyle = C_GOLD;
   ctx.fillRect(x + 23, y + 26, w - 46, 2);
-  // Pour-over carafe, Poké-Puff tray & glowing mini table lamp
+  // Pour-over carafe, Tiered Poké-Puff stand & glowing mini table lamp
   ctx.fillStyle = C_WALNUT;
   ctx.fillRect(x + 26, y + 18, 6, 6);
   ctx.fillStyle = C_SKY_PALE;
   ctx.fillRect(x + 27, y + 17, 4, 2);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(x + 36, y + 18, 8, 6);
   ctx.fillStyle = '#f472b6';
-  ctx.fillRect(x + 37, y + 19, 6, 4);
+  ctx.fillRect(x + 37, y + 19, 3, 2.5);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(x + 40, y + 19, 3, 2.5);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(x + 38, y + 21, 4, 2);
   ctx.fillStyle = C_GOLD_LIT;
   ctx.fillRect(x + 48, y + 17, 5, 5);
 }
@@ -419,7 +467,7 @@ function drawTelescopeDeck(ctx: CanvasRenderingContext2D, x: number, y: number, 
   const cx = x + Math.floor(w / 2);
   const cy = y + Math.floor(h / 2);
 
-  // Brass circular observation pad
+  // Brass circular observation pad with compass-rose ticks
   ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
   ctx.beginPath();
   ctx.arc(cx + 1, cy + 2, 14, 0, Math.PI * 2);
@@ -438,27 +486,35 @@ function drawTelescopeDeck(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.arc(cx, cy, 10, 0, Math.PI * 2);
   ctx.stroke();
 
+  ctx.fillStyle = C_GOLD_LIT;
+  ctx.fillRect(cx - 0.5, cy - 12, 1, 2);
+  ctx.fillRect(cx - 0.5, cy + 10, 1, 2);
+  ctx.fillRect(cx - 12, cy - 0.5, 2, 1);
+  ctx.fillRect(cx + 10, cy - 0.5, 2, 1);
+
   // Tripod & Angled Brass Stratosphere Telescope
   ctx.fillStyle = C_INK;
   ctx.fillRect(cx - 5, cy + 4, 2, 6);
   ctx.fillRect(cx + 3, cy + 4, 2, 6);
   ctx.fillRect(cx - 1, cy + 1, 2, 8);
-  // Optical tube
+  // Optical tube + eyepiece
   ctx.fillStyle = C_INK;
-  ctx.fillRect(cx - 8, cy - 6, 16, 7);
+  ctx.fillRect(cx - 9, cy - 6, 18, 7);
   ctx.fillStyle = C_GOLD;
-  ctx.fillRect(cx - 7, cy - 5, 14, 5);
+  ctx.fillRect(cx - 8, cy - 5, 16, 5);
   ctx.fillStyle = C_COBALT;
   ctx.fillRect(cx - 3, cy - 5, 6, 5);
   ctx.fillStyle = C_SKY_PALE;
-  ctx.fillRect(cx - 7, cy - 4, 2, 3);
+  ctx.fillRect(cx - 8, cy - 4, 2, 3);
+  ctx.fillStyle = C_GOLD_LIT;
+  ctx.fillRect(cx + 6, cy - 4, 2, 3);
 }
 
 function drawVinylHiFiDeck(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
   ctx.fillRect(x + 2, y + 3, w - 2, h);
 
-  // Midnight-Cobalt & Walnut Audiophile Cabinet (2×2)
+  // Midnight-Cobalt & Walnut Audiophile Cabinet (2x2)
   ctx.fillStyle = C_INK;
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = C_WALNUT;
@@ -468,11 +524,16 @@ function drawVinylHiFiDeck(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.fillStyle = C_GOLD;
   ctx.fillRect(x + 2, y + 17, w - 4, 1.5);
 
-  // Vinyl Platter
+  // Grooved Vinyl Platter
   ctx.fillStyle = '#090d16';
   ctx.beginPath();
   ctx.arc(x + 12, y + 9, 6, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 0.7;
+  ctx.beginPath();
+  ctx.arc(x + 12, y + 9, 4.2, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.fillStyle = C_AMBER;
   ctx.beginPath();
   ctx.arc(x + 12, y + 9, 2, 0, Math.PI * 2);
@@ -483,15 +544,49 @@ function drawVinylHiFiDeck(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.fillStyle = C_SKY_CYAN;
   ctx.fillRect(x + 25, y + 5, 3, 7);
 
-  // Twin Lower Hi-Fi Speakers
+  // Twin Lower Hi-Fi Speakers with Silph cobalt rings
   for (const sx of [x + 4, x + 18]) {
     ctx.fillStyle = C_INK;
     ctx.fillRect(sx, y + 20, 10, 9);
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(sx + 1, y + 21, 8, 7);
+    ctx.fillStyle = C_COBALT;
+    ctx.fillRect(sx + 2, y + 22, 6, 5);
     ctx.fillStyle = C_GOLD;
     ctx.fillRect(sx + 3, y + 23, 4, 3);
   }
+}
+
+function drawCornerLoungePalm(ctx: CanvasRenderingContext2D, px: number, py: number) {
+  // Compact ornate potted gold-rim indoor palm sitting cleanly on the south wall ledge
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(px + 2, py + 2, 12, 10);
+  ctx.fillStyle = C_COBALT_DEEP;
+  ctx.fillRect(px + 3, py + 3, 10, 8);
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(px + 2, py + 2, 12, 2);
+  // Lush layered emerald fronds above planter
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(px + 1, py - 8, 14, 10);
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(px + 2, py - 7, 12, 8);
+  ctx.fillStyle = '#22c55e';
+  ctx.fillRect(px + 4, py - 9, 8, 5);
+  ctx.fillRect(px + 1, py - 5, 4, 4);
+  ctx.fillRect(px + 11, py - 5, 4, 4);
+  ctx.fillStyle = '#86efac';
+  ctx.fillRect(px + 6, py - 8, 4, 2);
+}
+
+function drawWallPlaque(ctx: CanvasRenderingContext2D, x: number, y: number, accent: string) {
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(x, y, 12, 8);
+  ctx.fillStyle = C_GOLD;
+  ctx.fillRect(x + 1, y + 1, 10, 6);
+  ctx.fillStyle = '#0f2557';
+  ctx.fillRect(x + 2, y + 2, 8, 4);
+  ctx.fillStyle = accent;
+  ctx.fillRect(x + 4, y + 3, 4, 2);
 }
 
 export function createTowerLoungeBackgroundCanvas(): HTMLCanvasElement {
@@ -518,21 +613,20 @@ export function createTowerLoungeBackgroundCanvas(): HTMLCanvasElement {
     }
   }
 
+  // Perimeter walnut-and-brass floor inlay border (purely floor graphic — 0 collision)
+  ctx.strokeStyle = C_WALNUT_DARK;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(TILE_SIZE + 2, 2 * TILE_SIZE + 2, (TOWER_LOUNGE_COLS - 2) * TILE_SIZE - 4, (TOWER_LOUNGE_ROWS - 3) * TILE_SIZE - 4);
+  ctx.strokeStyle = 'rgba(234, 179, 8, 0.42)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(TILE_SIZE + 4.5, 2 * TILE_SIZE + 4.5, (TOWER_LOUNGE_COLS - 2) * TILE_SIZE - 9, (TOWER_LOUNGE_ROWS - 3) * TILE_SIZE - 9);
+
   // Soft 2.5D Perimeter Ambient Occlusion
   ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
   ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, (TOWER_LOUNGE_COLS - 2) * TILE_SIZE, 4);
   ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
   ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, 3, (TOWER_LOUNGE_ROWS - 3) * TILE_SIZE);
   ctx.fillRect((TOWER_LOUNGE_COLS - 1) * TILE_SIZE - 3, 2 * TILE_SIZE, 3, (TOWER_LOUNGE_ROWS - 3) * TILE_SIZE);
-
-  // Warm Golden-Sky Window Reflection Beams across North Promenade
-  const beamGrad = ctx.createLinearGradient(0, 2 * TILE_SIZE, 0, 4 * TILE_SIZE);
-  beamGrad.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
-  beamGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.10)');
-  beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-  ctx.fillStyle = beamGrad;
-  ctx.fillRect(18, 2 * TILE_SIZE, 64, 28);
-  ctx.fillRect(158, 2 * TILE_SIZE, 64, 28);
 
   // 2. Royal Cobalt & Gold Celestial Lounge Carpet (x: 4..10, y: 6..10)
   const carpX = 4 * TILE_SIZE;
@@ -547,22 +641,49 @@ export function createTowerLoungeBackgroundCanvas(): HTMLCanvasElement {
   ctx.fillRect(carpX + 2, carpY + 2, carpW - 4, carpH - 4);
   ctx.fillStyle = '#1e3a8a';
   ctx.fillRect(carpX + 4, carpY + 4, carpW - 8, carpH - 8);
-  ctx.strokeStyle = 'rgba(254, 240, 138, 0.4)';
+  ctx.strokeStyle = 'rgba(254, 240, 138, 0.48)';
   ctx.lineWidth = 1;
   ctx.strokeRect(carpX + 7.5, carpY + 7.5, carpW - 15, carpH - 15);
+  // Gold corner tassels
+  for (const [tx, ty] of [
+    [carpX + 5, carpY + 5],
+    [carpX + carpW - 8, carpY + 5],
+    [carpX + 5, carpY + carpH - 8],
+    [carpX + carpW - 8, carpY + carpH - 8],
+  ]) {
+    ctx.fillStyle = C_GOLD_LIT;
+    ctx.fillRect(tx, ty, 3, 3);
+  }
 
-  // Inlaid Star-Compass Medallion on Carpet Center (below VIP Sofa table)
-  ctx.fillStyle = 'rgba(234, 179, 8, 0.35)';
+  // Woven Gold-Trimmed Poké Ball Star Medallion on South Carpet Center
+  const medY = carpY + carpH - 12;
+  ctx.fillStyle = C_GOLD;
   ctx.beginPath();
-  ctx.arc(midX, carpY + carpH - 12, 7, 0, Math.PI * 2);
+  ctx.arc(midX, medY, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1d4ed8';
+  ctx.beginPath();
+  ctx.arc(midX, medY, 7.5, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath();
+  ctx.arc(midX, medY, 7.5, 0, Math.PI);
+  ctx.fill();
+  ctx.fillStyle = C_INK;
+  ctx.fillRect(midX - 7.5, medY - 1, 15, 2);
+  ctx.fillStyle = C_GOLD_LIT;
+  ctx.beginPath();
+  ctx.arc(midX, medY, 2.6, 0, Math.PI * 2);
   ctx.fill();
 
   // Walkable Elevator Welcome Runner leading to South Sky-Lift
   ctx.fillStyle = C_COBALT_DEEP;
   ctx.fillRect(6 * TILE_SIZE + 4, 11 * TILE_SIZE, 2 * TILE_SIZE + 8, 2 * TILE_SIZE);
   ctx.fillStyle = C_GOLD;
-  ctx.fillRect(6 * TILE_SIZE + 4, 11 * TILE_SIZE, 1, 2 * TILE_SIZE);
-  ctx.fillRect(9 * TILE_SIZE - 5, 11 * TILE_SIZE, 1, 2 * TILE_SIZE);
+  ctx.fillRect(6 * TILE_SIZE + 4, 11 * TILE_SIZE, 1.5, 2 * TILE_SIZE);
+  ctx.fillRect(9 * TILE_SIZE - 5.5, 11 * TILE_SIZE, 1.5, 2 * TILE_SIZE);
+  ctx.fillStyle = 'rgba(254, 240, 138, 0.32)';
+  ctx.fillRect(7 * TILE_SIZE + 4, 11 * TILE_SIZE, 8, 2 * TILE_SIZE);
 
   // 3. Panoramic Stratosphere North Wall (y: 0..31px)
   ctx.fillStyle = C_COBALT_DEEP;
@@ -579,6 +700,10 @@ export function createTowerLoungeBackgroundCanvas(): HTMLCanvasElement {
   // Left & Right Sweeping Panoramic Cloud Windows
   drawPanoramicWindow(ctx, 20, 7, 58, 18);
   drawPanoramicWindow(ctx, 162, 7, 58, 18);
+  // Wall-mounted Eon Starlight & Gold Disc Plaques framing the South Wall dado
+  const bottomY = (TOWER_LOUNGE_ROWS - 1) * TILE_SIZE;
+  drawWallPlaque(ctx, 52, bottomY + 3, C_SKY_CYAN);
+  drawWallPlaque(ctx, canvas.width - 64, bottomY + 3, C_GOLD_LIT);
 
   // Center Penthouse Marquee: "SKY LOUNGE 6F"
   const domeW = 76;
@@ -627,7 +752,6 @@ export function createTowerLoungeBackgroundCanvas(): HTMLCanvasElement {
   }
 
   // South Centered Glass Sky-Lift Return Door ("LOBBY")
-  const bottomY = (TOWER_LOUNGE_ROWS - 1) * TILE_SIZE;
   ctx.fillStyle = C_INK;
   ctx.fillRect(0, bottomY, canvas.width, TILE_SIZE);
   ctx.fillStyle = C_COBALT_DEEP;
@@ -653,6 +777,12 @@ export function createTowerLoungeBackgroundCanvas(): HTMLCanvasElement {
   ctx.fillRect(doorX + 4, bottomY + 5, doorW - 8, 7);
   drawPixelText(ctx, 'LOBBY', midX, bottomY + 6, C_GOLD_LIT, 1, 'center', '#0f172a');
 
+  // Re-stamp plaques & corner potted palms cleanly atop south wall trim (0 walkable tiles covered!)
+  drawWallPlaque(ctx, 52, bottomY + 3, C_SKY_CYAN);
+  drawWallPlaque(ctx, canvas.width - 64, bottomY + 3, C_GOLD_LIT);
+  drawCornerLoungePalm(ctx, 18, bottomY + 2);
+  drawCornerLoungePalm(ctx, canvas.width - 34, bottomY + 2);
+
   // 5. All 5 Executive Penthouse Stations
   drawEspressoBar(ctx, 1 * TILE_SIZE, 3 * TILE_SIZE, 4 * TILE_SIZE, 2 * TILE_SIZE);
   drawLatiosPerch(ctx, 10 * TILE_SIZE, 3 * TILE_SIZE, 3 * TILE_SIZE, 2 * TILE_SIZE);
@@ -671,27 +801,102 @@ export function renderTowerLoungeAnimations(
   ctx.save();
   const midX = Math.floor((TOWER_LOUNGE_COLS * TILE_SIZE) / 2);
 
-  // 1. Drifting Clouds & Twinkling Stars inside Both Panoramic Windows
-  const drawWindowClouds = (wx: number, wy: number, ww: number) => {
-    const c1 = wx + Math.floor((tick * 0.14) % (ww - 14));
-    const c2 = wx + Math.floor(((tick * 0.09) + 26) % (ww - 12));
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.fillRect(c1, wy + 9, 12, 3);
-    ctx.fillRect(c1 + 2, wy + 7, 7, 2);
-    ctx.fillStyle = 'rgba(254, 240, 138, 0.65)';
-    ctx.fillRect(c2, wy + 13, 10, 2);
-    // Twinkling stars in upper stratosphere
-    if (Math.floor(tick / 18) % 2 === 0) {
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(wx + 8, wy + 3, 1, 1);
-      ctx.fillRect(wx + ww - 10, wy + 4, 1, 1);
+  // 1. Live Panoramic Skyline Backdrop + Drifting Clouds/Aurora/Stars inside Both Windows
+  const drawPanoramicSkyLive = (wx: number, wy: number, ww: number, wh: number) => {
+    const grad = ctx.createLinearGradient(wx, wy, wx, wy + wh);
+    if (loungeSkyView === 'night') {
+      grad.addColorStop(0, '#020617');
+      grad.addColorStop(0.55, '#0f172a');
+      grad.addColorStop(1, '#1e3a8a');
+    } else if (loungeSkyView === 'aurora') {
+      grad.addColorStop(0, '#04091a');
+      grad.addColorStop(0.5, '#0f2942');
+      grad.addColorStop(1, '#065f46');
+    } else if (loungeSkyView === 'day') {
+      grad.addColorStop(0, '#0284c7');
+      grad.addColorStop(0.6, '#38bdf8');
+      grad.addColorStop(1, '#bae6fd');
     } else {
-      ctx.fillStyle = '#bae6fd';
-      ctx.fillRect(wx + 24, wy + 2, 1, 1);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(0.45, '#1d4ed8');
+      grad.addColorStop(0.78, '#38bdf8');
+      grad.addColorStop(1, '#fbbf24');
     }
+    ctx.fillStyle = grad;
+    ctx.fillRect(wx, wy, ww, wh);
+
+    if (loungeSkyView === 'aurora') {
+      for (let ax = 0; ax < ww; ax += 2) {
+        const wave = Math.sin(tick * 0.06 + ax * 0.14) * 3;
+        ctx.fillStyle = ax % 4 === 0 ? 'rgba(52, 211, 153, 0.42)' : 'rgba(56, 189, 248, 0.34)';
+        ctx.fillRect(wx + ax, wy + 4 + wave, 2, 5);
+      }
+    }
+
+    if (loungeSkyView === 'night' || loungeSkyView === 'aurora') {
+      // Crescent moon & twinkling stars
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(wx + ww - 11, wy + 2, 4, 4);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(wx + ww - 10, wy + 2, 3, 3);
+      if (Math.floor(tick / 16) % 2 === 0) {
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(wx + 8, wy + 3, 1, 1);
+        ctx.fillRect(wx + 29, wy + 5, 1, 1);
+        ctx.fillRect(wx + ww - 18, wy + 3, 1, 1);
+      } else {
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillRect(wx + 16, wy + 2, 1, 1);
+        ctx.fillRect(wx + 42, wy + 4, 1, 1);
+      }
+    } else {
+      // Drifting clouds
+      const c1 = wx + Math.floor((tick * 0.14) % (ww - 14));
+      const c2 = wx + Math.floor(((tick * 0.09) + 26) % (ww - 12));
+      ctx.fillStyle = loungeSkyView === 'day' ? 'rgba(255, 255, 255, 0.88)' : 'rgba(255, 255, 255, 0.72)';
+      ctx.fillRect(c1, wy + 8, 12, 3);
+      ctx.fillRect(c1 + 2, wy + 6, 7, 2);
+      ctx.fillStyle = loungeSkyView === 'day' ? 'rgba(255, 255, 255, 0.76)' : 'rgba(254, 240, 138, 0.65)';
+      ctx.fillRect(c2, wy + 12, 10, 2);
+    }
+
+    // Distant skyline spire silhouettes + lit city windows in night/sunset
+    ctx.fillStyle = loungeSkyView === 'day' ? 'rgba(3, 105, 161, 0.45)' : 'rgba(15, 23, 42, 0.72)';
+    ctx.fillRect(wx + 4, wy + wh - 5, 5, 5);
+    ctx.fillRect(wx + 12, wy + wh - 7, 4, 7);
+    ctx.fillRect(wx + ww - 15, wy + wh - 6, 5, 6);
+    ctx.fillRect(wx + ww - 7, wy + wh - 4, 4, 4);
+    if (loungeSkyView === 'night' || loungeSkyView === 'sunset') {
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(wx + 13, wy + wh - 5, 1, 1);
+      ctx.fillRect(wx + ww - 13, wy + wh - 4, 1, 1);
+    }
+    // Crisp mullions
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.25)';
+    ctx.fillRect(wx, wy, ww, 1);
+    ctx.fillStyle = '#334155';
+    const thirds = Math.floor(ww / 3);
+    ctx.fillRect(wx + thirds, wy, 1, wh);
+    ctx.fillRect(wx + thirds * 2, wy, 1, wh);
   };
-  drawWindowClouds(20, 7, 58);
-  drawWindowClouds(162, 7, 58);
+  drawPanoramicSkyLive(20, 7, 58, 18);
+  drawPanoramicSkyLive(162, 7, 58, 18);
+
+  // Subtle matching window light wash across the North Promenade floor
+  const skyWashTop =
+    loungeSkyView === 'night'
+      ? 'rgba(56, 189, 248, 0.10)'
+      : loungeSkyView === 'aurora'
+        ? 'rgba(52, 211, 153, 0.16)'
+        : loungeSkyView === 'day'
+          ? 'rgba(186, 230, 253, 0.22)'
+          : 'rgba(251, 191, 36, 0.18)';
+  const beamGrad = ctx.createLinearGradient(0, 2 * TILE_SIZE, 0, 4 * TILE_SIZE);
+  beamGrad.addColorStop(0, skyWashTop);
+  beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+  ctx.fillStyle = beamGrad;
+  ctx.fillRect(18, 2 * TILE_SIZE, 64, 24);
+  ctx.fillRect(158, 2 * TILE_SIZE, 64, 24);
 
   // 2. Live Digimon DS Barista Vera (npc_char_24 — Executive Lounge Hostess) behind Espresso Bar
   const barX = 1 * TILE_SIZE;
@@ -776,9 +981,17 @@ export function renderTowerLoungeAnimations(
     ctx.fillRect(1 * TILE_SIZE + 9, 8 * TILE_SIZE + 9, 1, 4);
   }
 
-  // 5. Hi-Fi Vinyl Turntable Equalizer & Floating Music Notes (12..13, 8..9)
+  // 5. Hi-Fi Vinyl Turntable Equalizer, Rotating Platter Glint & Floating Music Notes (12..13, 8..9)
   const jx = 12 * TILE_SIZE;
   const jy = 8 * TILE_SIZE;
+  const vinylAngle = tick * 0.14;
+  ctx.fillStyle = 'rgba(248, 250, 252, 0.45)';
+  ctx.fillRect(
+    Math.round(jx + 12 + Math.cos(vinylAngle) * 3.5),
+    Math.round(jy + 9 + Math.sin(vinylAngle) * 3.5),
+    1.5,
+    1.5
+  );
   for (let b = 0; b < 3; b++) {
     const bh = 2 + Math.floor(Math.abs(Math.sin(tick * 0.16 + b * 1.1)) * 5);
     ctx.fillStyle = b === 1 ? C_GOLD_LIT : C_SKY_CYAN;
