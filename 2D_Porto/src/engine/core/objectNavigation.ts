@@ -24,6 +24,11 @@ import { ARENA_PROPS } from '../arenaScene';
 import { GARDEN_PROPS, GARDEN_ROWS } from '../gardenScene';
 import { CONTEST_PROPS, CONTEST_ROWS } from '../contestScene';
 import { NEIGHBOUR_PROPS } from '../neighbourScene';
+import { LIGHTHOUSE_PROPS } from '../lighthouseScene';
+import { BOATHOUSE_PROPS } from '../boathouseScene';
+import { EMBER_FORGE_PROPS } from '../emberForgeScene';
+import { SHRINE_PROPS } from '../shrineScene';
+import { SPEAR_PILLAR_PROPS } from '../spearPillarScene';
 
 export function walkToObjectHelper(engine: TownEngine, id: string): void {
     if (
@@ -400,6 +405,206 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           const prop = NEIGHBOUR_PROPS.find((p) => p.id === id);
           if (prop) engine.walkTo(prop.x, prop.y + prop.h);
           break;
+      }
+      return;
+    }
+
+    if (engine.currentScene === 'lighthouse') {
+      engine.pendingTarget = id;
+      switch (id) {
+        case 'beacon-core':
+          engine.walkTo(7, 4);
+          break;
+        case 'keeper-jasmine':
+          engine.walkTo(5, 4);
+          break;
+        case 'beacon-amphy':
+          engine.walkTo(9, 4);
+          break;
+        case 'ocean-telescope':
+          engine.walkTo(2, 4);
+          break;
+        case 'aqua-sonar':
+          engine.walkTo(12, 4);
+          break;
+        case 'volt-generator':
+          engine.walkTo(3, 7);
+          break;
+        case 'coast-samurott':
+          engine.walkTo(8, 7);
+          break;
+        case 'maritime-logbook':
+          engine.walkTo(11, 7);
+          break;
+        case 'exit':
+          engine.pendingTarget = null;
+          engine.walkTo(7, 11);
+          break;
+        default: {
+          const prop = LIGHTHOUSE_PROPS.find((p) => p.id === id);
+          if (prop) engine.walkTo(prop.x, prop.y + prop.h);
+          break;
+        }
+      }
+      return;
+    }
+
+    if (engine.currentScene === 'boathouse') {
+      engine.pendingTarget = id;
+      switch (id) {
+        case 'charter-helm':
+          engine.walkTo(7, 4);
+          break;
+        case 'captain-briney':
+          engine.walkTo(5, 4);
+          break;
+        case 'peeko-wingull':
+          engine.walkTo(9, 4);
+          break;
+        case 'sea-chart-table':
+          engine.walkTo(2, 4);
+          break;
+        case 'fishing-rack':
+          engine.walkTo(12, 4);
+          break;
+        case 'salvage-bench':
+          engine.walkTo(3, 7);
+          break;
+        case 'sailor-empoleon':
+          engine.walkTo(8, 7);
+          break;
+        case 'coastal-hearth':
+          engine.walkTo(11, 7);
+          break;
+        case 'exit':
+          engine.pendingTarget = null;
+          engine.walkTo(7, 11);
+          break;
+        default: {
+          const prop = BOATHOUSE_PROPS.find((p) => p.id === id);
+          if (prop) engine.walkTo(prop.x, prop.y + prop.h);
+          break;
+        }
+      }
+      return;
+    }
+
+    if (engine.currentScene === 'forge') {
+      engine.pendingTarget = id;
+      switch (id) {
+        case 'molten-anvil':
+          engine.walkTo(7, 4);
+          break;
+        case 'smith-flannery':
+          engine.walkTo(5, 4);
+          break;
+        case 'forge-torkoal':
+          engine.walkTo(9, 4);
+          break;
+        case 'ore-smelter':
+          engine.walkTo(2, 4);
+          break;
+        case 'relic-shelf':
+          engine.walkTo(12, 4);
+          break;
+        case 'mineral-onsen':
+          engine.walkTo(3, 7);
+          break;
+        case 'guardian-groudon':
+          engine.walkTo(8, 7);
+          break;
+        case 'volcanic-ledger':
+          engine.walkTo(11, 7);
+          break;
+        case 'exit':
+          engine.pendingTarget = null;
+          engine.walkTo(7, 11);
+          break;
+        default: {
+          const prop = EMBER_FORGE_PROPS.find((p) => p.id === id);
+          if (prop) engine.walkTo(prop.x, prop.y + prop.h);
+          break;
+        }
+      }
+      return;
+    }
+
+    if (engine.currentScene === 'shrine') {
+      engine.pendingTarget = id;
+      switch (id) {
+        case 'gs-altar':
+          engine.walkTo(7, 4);
+          break;
+        case 'maiden-sayo':
+          engine.walkTo(5, 4);
+          break;
+        case 'shrine-celebi':
+          engine.walkTo(9, 4);
+          break;
+        case 'omikuji-stand':
+          engine.walkTo(2, 4);
+          break;
+        case 'shrine-amulet-shop':
+          engine.walkTo(12, 4);
+          break;
+        case 'purification-basin':
+          engine.walkTo(3, 7);
+          break;
+        case 'guardian-gardevoir':
+          engine.walkTo(8, 7);
+          break;
+        case 'shrine-scroll':
+          engine.walkTo(11, 7);
+          break;
+        case 'exit':
+          engine.pendingTarget = null;
+          engine.walkTo(7, 11);
+          break;
+        default: {
+          const prop = SHRINE_PROPS.find((p) => p.id === id);
+          if (prop) engine.walkTo(prop.x, prop.y + prop.h);
+          break;
+        }
+      }
+      return;
+    }
+
+    if (engine.currentScene === 'spear-pillar') {
+      engine.pendingTarget = id;
+      switch (id) {
+        case 'tri-orb-altar':
+          engine.walkTo(7, 4);
+          break;
+        case 'champion-cynthia':
+          engine.walkTo(5, 4);
+          break;
+        case 'celestial-dialga':
+          engine.walkTo(9, 4);
+          break;
+        case 'celestial-tablet':
+          engine.walkTo(2, 4);
+          break;
+        case 'relic-treasury':
+          engine.walkTo(12, 4);
+          break;
+        case 'astral-fountain':
+          engine.walkTo(3, 7);
+          break;
+        case 'celestial-palkia':
+          engine.walkTo(8, 7);
+          break;
+        case 'sinnoh-chronicle':
+          engine.walkTo(11, 7);
+          break;
+        case 'exit':
+          engine.pendingTarget = null;
+          engine.walkTo(7, 11);
+          break;
+        default: {
+          const prop = SPEAR_PILLAR_PROPS.find((p) => p.id === id);
+          if (prop) engine.walkTo(prop.x, prop.y + prop.h);
+          break;
+        }
       }
       return;
     }
@@ -919,6 +1124,35 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         break;
       case 'hobby':
         walkToBuildingDoor('gazebo', 8 + ox, 31, 'hobby');
+        break;
+      case 'glitter-lighthouse':
+        engine.pendingTarget = 'glitter-lighthouse';
+        engine.walkTo(27, 32);
+        break;
+      case 'boathouse-cottage':
+        engine.pendingTarget = 'boathouse-cottage';
+        engine.walkTo(17, 44);
+        break;
+      case 'ember-forge':
+        engine.pendingTarget = 'ember-forge';
+        engine.walkTo(10, 95);
+        break;
+      case 'ilex-torii':
+        engine.pendingTarget = 'ilex-torii';
+        engine.walkTo(68, 94);
+        break;
+      case 'coronet-torii':
+        engine.pendingTarget = 'coronet-torii';
+        engine.walkTo(87, 17);
+        break;
+      case 'whirl-sanctum':
+        if (engine.isRidingPokemon && engine.getRideClass() !== 'charge') {
+          engine.pendingTarget = 'whirl-sanctum';
+          engine.walkTo(5, 21);
+        } else {
+          engine.pendingTarget = 'boathouse-cottage';
+          engine.walkTo(17, 44);
+        }
         break;
       case 'digi-gate':
         engine.pendingTarget = null;

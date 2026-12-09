@@ -390,6 +390,42 @@ export function findOffshoreBoatAtTile(x: number, y: number): OffshoreFloatingBo
   );
 }
 
+export interface WestSeaDiveSpot {
+  id: 'dive_north_kelp' | 'dive_whirl_basin' | 'dive_galleon_rift';
+  name: string;
+  x: number;
+  y: number;
+  lore: string;
+}
+
+export const WEST_SEA_DIVE_SPOTS: readonly WestSeaDiveSpot[] = [
+  {
+    id: 'dive_north_kelp',
+    name: 'North Kelp Abyss Trench',
+    x: 4,
+    y: 10,
+    lore: 'Bioluminescent sea-kelp sways over a cobalt trench south of SS Peeko Breeze.',
+  },
+  {
+    id: 'dive_whirl_basin',
+    name: 'Whirlpool Sapphire Trench',
+    x: 3,
+    y: 31,
+    lore: 'Swirling sapphire currents conceal sunken treasure just north of the Olivine T-Pier.',
+  },
+  {
+    id: 'dive_galleon_rift',
+    name: 'Sunken Galleon Deep Rift',
+    x: 3,
+    y: 56,
+    lore: 'An ancient merchant wreck lies beneath glittering bubbles southwest of Coral Islet.',
+  },
+] as const;
+
+export function findWestSeaDiveSpotAtTile(x: number, y: number): WestSeaDiveSpot | undefined {
+  return WEST_SEA_DIVE_SPOTS.find((s) => Math.abs(x - s.x) <= 1 && Math.abs(y - s.y) <= 1);
+}
+
 export const SUMMIT_VISTA_POINT = {
   id: 'highland_vista',
   x: 87,
@@ -613,7 +649,7 @@ export function applyLivingWorldGeography(
   // Natural Coral Tide-Pool on Coconut Cape Headland (13..14, 25..26)
   fillRect(13, 25, 2, 2, Tile.SHALLOW_WATER, true);
 
-  // Offshore Coral Treasure Islet (X: 2..8, Y: 45..52)
+  // Offshore Coral Treasure Islet (X: 2..8, Y: 45..52) + Coral Relic Pedestal at (5, 47)
   for (let y = 45; y <= 52; y++) {
     for (let x = 2; x <= 8; x++) {
       const dist = Math.hypot((x - 5) / 2.8, (y - 48.5) / 3.2);
@@ -624,6 +660,21 @@ export function applyLivingWorldGeography(
       }
     }
   }
+  setTile(5, 47, Tile.PLAZA, true); // Solid 1x1 Coral Relic Pedestal overlooking (5, 48) & (4, 48)
+
+  // Whirl Islands Sanctum (X: 2..7, Y: 18..24) with Silver Wing Sea-Altar at (4..5, 19..20)
+  for (let y = 18; y <= 24; y++) {
+    for (let x = 2; x <= 7; x++) {
+      const dist = Math.hypot((x - 4.5) / 2.6, (y - 21) / 2.9);
+      if (dist <= 0.78) {
+        setTile(x, y, Tile.SAND, false);
+      } else if (dist <= 1.15) {
+        setTile(x, y, Tile.SHALLOW_WATER, true);
+      }
+    }
+  }
+  fillRect(3, 20, 4, 3, Tile.PLAZA, false); // Walkable atoll sanctuary terrace (specifically 4..5, 21)
+  fillRect(4, 19, 2, 2, Tile.PLAZA, true);  // Solid 2x2 Silver Wing Sea-Altar pedestal
 
   // Jagged Stepped Coastal Cliff Bluff framing West side of Town Core (X: 22..28, Y: 29..55)
   for (let x = 23; x <= 28; x++) {

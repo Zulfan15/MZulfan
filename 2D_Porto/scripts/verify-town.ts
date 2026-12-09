@@ -100,6 +100,100 @@ import {
 } from '../src/game/arcadeRewards';
 import { ARCADE_COLLISION, ARCADE_COLS, ARCADE_PROPS, ARCADE_ROWS, ARCADE_SPAWN } from '../src/engine/arcadeScene';
 import { SPECIES_TYPING_MAP } from '../src/game/pokemonTypeChart';
+import {
+  OFFSHORE_FLOATING_BOATS,
+  WEST_SEA_DIVE_SPOTS,
+} from '../src/engine/world/townGeography';
+import {
+  buildEmberForgeGuardianTrainer,
+  buildIlexShrineGuardianTrainer,
+  buildLighthouseGuardianTrainer,
+  buildWhirlSanctumTrainer,
+  canChannelLighthouseDirectly,
+  rollAbyssalDiveSalvage,
+} from '../src/game/worldSideQuests';
+import {
+  LIGHTHOUSE_COLLISION,
+  LIGHTHOUSE_COLS,
+  LIGHTHOUSE_PROPS,
+  LIGHTHOUSE_ROWS,
+  LIGHTHOUSE_SPAWN,
+} from '../src/engine/lighthouseScene';
+import {
+  LIGHTHOUSE_HORIZON_SECTORS,
+  LIGHTHOUSE_SUPPLY_SHOP,
+  SIGNAL_LAMP_COLORS,
+  SIGNAL_LAMP_TIERS,
+  WEST_SEA_ENCOUNTER_FORECAST,
+  buildLighthouseRematchTrainer,
+  computeLighthouseDiscountPct,
+  generateSignalSequence,
+  getLighthouseKeeperRank,
+} from '../src/game/lighthouseSystems';
+import {
+  BOATHOUSE_COLLISION,
+  BOATHOUSE_COLS,
+  BOATHOUSE_PROPS,
+  BOATHOUSE_ROWS,
+  BOATHOUSE_SPAWN,
+} from '../src/engine/boathouseScene';
+import {
+  BOATHOUSE_DIVE_SHOP,
+  BOATHOUSE_FISH_SPECIES,
+  BOATHOUSE_SELL_PREMIUM,
+  buildCaptainBrineyTrainer,
+  evaluateFishingCast,
+  getBoathouseMarinerRank,
+} from '../src/game/boathouseSystems';
+import {
+  EMBER_FORGE_COLLISION,
+  EMBER_FORGE_COLS,
+  EMBER_FORGE_PROPS,
+  EMBER_FORGE_ROWS,
+  EMBER_FORGE_SPAWN,
+} from '../src/engine/emberForgeScene';
+import {
+  EMBER_FORGE_SHOP,
+  buildEmberForgeMasterTrainer,
+  evaluateAnvilStrike,
+  getEmberForgeRank,
+} from '../src/game/emberForgeSystems';
+import {
+  SHRINE_COLLISION,
+  SHRINE_COLS,
+  SHRINE_PROPS,
+  SHRINE_ROWS,
+  SHRINE_SPAWN,
+} from '../src/engine/shrineScene';
+import {
+  SHRINE_AMULET_SHOP,
+  SHRINE_CHIME_BELLS,
+  buildShrineMasterTrainer,
+  evaluateChimeMelody,
+  generateChimeMelody,
+  getShrineKeeperRank,
+} from '../src/game/shrineSystems';
+import {
+  SPEAR_PILLAR_COLLISION,
+  SPEAR_PILLAR_COLS,
+  SPEAR_PILLAR_PROPS,
+  SPEAR_PILLAR_ROWS,
+  SPEAR_PILLAR_SPAWN,
+} from '../src/engine/spearPillarScene';
+import {
+  SPEAR_ALIGN_TIERS,
+  SPEAR_PILLAR_SHOP,
+  applyOrbDialStep,
+  buildSpearCreationTrainer,
+  buildSpearCynthiaTrainer,
+  getSpearPillarRank,
+  isOrbAligned,
+} from '../src/game/spearPillarSystems';
+import {
+  sanitizeSavedPlayerPosition,
+  shouldRestoreInteriorPosition,
+} from '../src/engine/core/playerPositionStorage';
+import { townConfig } from '../src/engine/townConfig';
 
 const root = process.cwd();
 let errors = 0;
@@ -1090,6 +1184,856 @@ if (!ARCADE_PROPS.some((p) => p.id === 'slot-machine') || !ARCADE_PROPS.some((p)
   fail('ARCADE_PROPS missing slot-machine or secret-poster');
 }
 console.log('✅ Game Corner overhaul (icons, 777 slots, VIP claw, discounts, Deoxys 2v2 & reachability) verified');
+
+// 13. West Sea Expansion, 4 Landmark Quests & Monolith Refactor Health
+if (WEST_SEA_DIVE_SPOTS.length !== 3) {
+  fail(`Expected 3 WEST_SEA_DIVE_SPOTS, got ${WEST_SEA_DIVE_SPOTS.length}`);
+}
+for (const spot of WEST_SEA_DIVE_SPOTS) {
+  const g = townMapCheck.ground[spot.y * townMapCheck.w + spot.x];
+  if (spot.x > 10 || (g !== 3 && g !== 13)) {
+    fail(`West Sea Dive spot "${spot.id}" (${spot.x}, ${spot.y}) expected West Sea water tile (3 or 13), got ${g}`);
+  }
+}
+
+const surfNavColl = new Uint8Array(townMapCheck.collision);
+for (let y = 0; y < townMapCheck.h; y++) {
+  for (let x = 0; x < townMapCheck.w; x++) {
+    const g = townMapCheck.ground[y * townMapCheck.w + x];
+    if (g === 3 || g === 13) surfNavColl[y * townMapCheck.w + x] = 0;
+  }
+}
+for (const boat of OFFSHORE_FLOATING_BOATS) {
+  for (let dy = 0; dy < boat.hullH; dy++) {
+    for (let dx = 0; dx < boat.hullW; dx++) {
+      surfNavColl[(boat.hullY + dy) * townMapCheck.w + (boat.hullX + dx)] = 1;
+    }
+  }
+}
+
+for (const [label, tx, ty] of [
+  ['Whirl Sanctum', 5, 21],
+  ['Coral Islet Dock', 4, 48],
+  ...WEST_SEA_DIVE_SPOTS.map((s) => [s.name, s.x, s.y] as const),
+] as const) {
+  const path = findPath({ x: 11, y: 41 }, { x: tx, y: ty }, surfNavColl, townMapCheck.w, townMapCheck.h);
+  if (!path || path.length === 0) {
+    fail(`West Sea Surf target "${label}" (${tx}, ${ty}) is unreachable from Boathouse launch (11, 41)`);
+  }
+}
+
+for (const [label, lx, ly] of [
+  ['Whirl Sanctum landing', 5, 21],
+  ['Coral Islet dock', 4, 48],
+] as const) {
+  const idx = ly * townMapCheck.w + lx;
+  if (townMapCheck.collision[idx] !== 0) {
+    fail(`Expected "${label}" (${lx}, ${ly}) to be dry walkable collision === 0`);
+  }
+}
+
+for (const [label, lx, ly] of [
+  ['Glitter Lighthouse', 27, 32],
+  ["Captain Briney's Beach House", 17, 44],
+  ['SW Obsidian Ember Forge', 10, 95],
+  ['SE Sacred Ilex Torii Shrine', 68, 94],
+  ['East Coronet Torii', 87, 17],
+] as const) {
+  const idx = ly * townMapCheck.w + lx;
+  if (townMapCheck.collision[idx] !== 0) {
+    fail(`Expected landmark entrance "${label}" (${lx}, ${ly}) to be walkable collision === 0`);
+  }
+  const footPath = findPath({ x: 48, y: 28 }, { x: lx, y: ly }, swarmNavColl, townMapCheck.w, townMapCheck.h);
+  if (!footPath || footPath.length === 0) {
+    fail(`Landmark "${label}" (${lx}, ${ly}) is unreachable on foot from Town Square (48, 28)`);
+  }
+}
+
+for (const tr of [
+  buildLighthouseGuardianTrainer(20),
+  buildEmberForgeGuardianTrainer(22),
+  buildIlexShrineGuardianTrainer(22),
+  buildWhirlSanctumTrainer(24),
+]) {
+  if (tr.team.length < 2) {
+    fail(`Quest trainer "${tr.name}" expected at least 2 Pokémon`);
+  }
+  for (const mon of tr.team) {
+    const cid = mon.critterId || '';
+    if (!hasCritterBattleSprite(cid)) {
+      fail(`Quest trainer "${tr.name}" Pokemon "${mon.name}" missing battle sprite for "${cid}"`);
+    }
+    for (const mv of mon.moves || []) {
+      if (!MOVES_DB[mv]) {
+        fail(`Quest trainer "${tr.name}" Pokemon "${mon.name}" references unknown move "${mv}"`);
+      }
+    }
+  }
+  if (!CHARACTER_NPC_CATALOG.some((n) => n.id === tr.npcSpriteId) && resolvePmdSpeciesId(tr.npcSpriteId) === null) {
+    fail(`Quest trainer "${tr.name}" npcSpriteId "${tr.npcSpriteId}" does not resolve to NPC sheet or PMD sprite`);
+  }
+}
+
+if (
+  !canChannelLighthouseDirectly([{ type: 'Electric' }]) ||
+  canChannelLighthouseDirectly([{ type: 'Normal' }])
+) {
+  fail('canChannelLighthouseDirectly helper returned unexpected result');
+}
+
+const diveRollTreasure1 = rollAbyssalDiveSalvage('dive_north_kelp', false, false, 0.1);
+const diveRollTreasure2 = rollAbyssalDiveSalvage('dive_whirl_basin', false, false, 0.5);
+const diveRollEncounter = rollAbyssalDiveSalvage('dive_galleon_rift', true, true, 0.85);
+if (
+  diveRollTreasure1.kind !== 'treasure' ||
+  diveRollTreasure2.kind !== 'treasure' ||
+  diveRollEncounter.kind !== 'encounter' ||
+  !diveRollEncounter.wildSpecies
+) {
+  fail('rollAbyssalDiveSalvage returned invalid results across deterministic rolls');
+}
+
+const domLabelsSrc = readFileSync(resolve(root, 'src/engine/core/domLabels.ts'), 'utf8');
+const townCanvasSrc = readFileSync(resolve(root, 'src/components/TownCanvas.astro'), 'utf8');
+const staticLabelsMatch = domLabelsSrc.match(/const STATIC_LABELS = new Set\(\[([\s\S]*?)\]\);/);
+if (!staticLabelsMatch) {
+  fail('Could not locate STATIC_LABELS = new Set([...]) in src/engine/core/domLabels.ts');
+}
+const staticLabelsBlock = staticLabelsMatch?.[1] ?? '';
+for (const labelId of [
+  'glitter-lighthouse',
+  'boathouse-cottage',
+  'ember-forge',
+  'ilex-torii',
+  'coronet-torii',
+  'whirl-sanctum',
+]) {
+  if (!staticLabelsBlock.includes(`'${labelId}'`)) {
+    fail(`domLabels.ts STATIC_LABELS is missing '${labelId}'`);
+  }
+  if (!domLabelsSrc.includes(`'${labelId}':`)) {
+    fail(`domLabels.ts labelDefs/LABEL_PRIORITY is missing '${labelId}':`);
+  }
+  if (!townCanvasSrc.includes(`data-id="${labelId}"`)) {
+    fail(`TownCanvas.astro is missing floating label button data-id="${labelId}"`);
+  }
+}
+
+const sceneInteractionsLines = readFileSync(resolve(root, 'src/engine/core/sceneInteractions.ts'), 'utf8').split(/\r?\n/).length;
+const arcadeAstroLines = readFileSync(resolve(root, 'src/pages/arcade.astro'), 'utf8').split(/\r?\n/).length;
+if (sceneInteractionsLines >= 120) {
+  fail(`Expected refactored sceneInteractions.ts < 120 lines, got ${sceneInteractionsLines}`);
+}
+if (arcadeAstroLines >= 850) {
+  fail(`Expected refactored arcade.astro < 850 lines, got ${arcadeAstroLines}`);
+}
+console.log(
+  `✅ West Sea expansion, 4 Landmark side quests & monolith refactor verified (sceneInteractions: ${sceneInteractionsLines}L, arcade.astro: ${arcadeAstroLines}L)`
+);
+
+// 14. Glitter Lighthouse Interior (/lighthouse) Integrity Checks
+if (LIGHTHOUSE_COLLISION.length !== LIGHTHOUSE_COLS * LIGHTHOUSE_ROWS) {
+  fail(`LIGHTHOUSE_COLLISION length ${LIGHTHOUSE_COLLISION.length} != ${LIGHTHOUSE_COLS * LIGHTHOUSE_ROWS}`);
+}
+const lhSpawnIdx = LIGHTHOUSE_SPAWN.y * LIGHTHOUSE_COLS + LIGHTHOUSE_SPAWN.x;
+const lhExitIdx = (LIGHTHOUSE_ROWS - 1) * LIGHTHOUSE_COLS + 7;
+if (LIGHTHOUSE_COLLISION[lhSpawnIdx] !== 0 || LIGHTHOUSE_COLLISION[lhExitIdx] !== 0) {
+  fail('Glitter Lighthouse spawn or exit tile is blocked');
+}
+
+const lhCollArr = Uint8Array.from(LIGHTHOUSE_COLLISION);
+for (const [label, tx, ty] of [
+  ['Fresnel Beacon Core', 7, 4],
+  ['Keeper Jasmine', 5, 4],
+  ['Beacon Amphy', 9, 4],
+  ['Horizon Telescope', 2, 4],
+  ['Aqua Sonar Radar', 12, 4],
+  ['Dynamo Volt Coils', 3, 7],
+  ['Coast Guard Samurott', 8, 7],
+  ['Maritime Logbook', 11, 7],
+  ['Exit Door', 7, 11],
+] as const) {
+  const path = findPath(
+    { x: LIGHTHOUSE_SPAWN.x, y: LIGHTHOUSE_SPAWN.y },
+    { x: tx, y: ty },
+    lhCollArr,
+    LIGHTHOUSE_COLS,
+    LIGHTHOUSE_ROWS
+  );
+  if (!path || path.length === 0) {
+    fail(`Glitter Lighthouse station "${label}" (${tx}, ${ty}) unreachable from spawn`);
+  }
+}
+
+const jasmineRematch = buildLighthouseRematchTrainer(24);
+if (jasmineRematch.team.length < 3) {
+  fail('buildLighthouseRematchTrainer expected at least 3 Pokémon');
+}
+for (const mon of jasmineRematch.team) {
+  const cid = mon.critterId || '';
+  if (!hasCritterBattleSprite(cid)) {
+    fail(`Lighthouse rematch Pokemon "${mon.name}" missing battle sprite for "${cid}"`);
+  }
+  for (const mv of mon.moves || []) {
+    if (!MOVES_DB[mv]) {
+      fail(`Lighthouse rematch Pokemon "${mon.name}" references unknown move "${mv}"`);
+    }
+  }
+}
+if (!CHARACTER_NPC_CATALOG.some((n) => n.id === jasmineRematch.npcSpriteId)) {
+  fail(`Lighthouse rematch npcSpriteId "${jasmineRematch.npcSpriteId}" not in CHARACTER_NPC_CATALOG`);
+}
+
+for (const sec of LIGHTHOUSE_HORIZON_SECTORS) {
+  if (!hasPokemonItemIcon(sec.iconKey)) {
+    fail(`LIGHTHOUSE_HORIZON_SECTORS['${sec.id}'] missing pixel icon '${sec.iconKey}'`);
+  }
+}
+for (const sp of WEST_SEA_ENCOUNTER_FORECAST) {
+  if (!hasPokemonMiniSprite(sp.speciesId)) {
+    fail(`WEST_SEA_ENCOUNTER_FORECAST '${sp.speciesId}' missing mini sprite`);
+  }
+}
+
+const rankDeckhand = getLighthouseKeeperRank({
+  lighthouseLit: false,
+  jasmineWins: 0,
+  chartCount: 0,
+  whirlCleared: false,
+  totalScans: 0,
+});
+const rankMaster = getLighthouseKeeperRank({
+  lighthouseLit: true,
+  jasmineWins: 2,
+  chartCount: 3,
+  whirlCleared: true,
+  totalScans: 6,
+});
+if (rankDeckhand.tier !== 'deckhand' || rankMaster.tier !== 'master') {
+  fail(`getLighthouseKeeperRank mismatch: deckhand=${rankDeckhand.tier}, master=${rankMaster.tier}`);
+}
+
+const lhFly = getRouteFlyCoords('/lighthouse');
+if (lhFly.x !== 27 || lhFly.y !== 32) {
+  fail(`getRouteFlyCoords('/lighthouse') mismatch: ${JSON.stringify(lhFly)}`);
+}
+if (!existsSync(resolve(root, 'src/pages/lighthouse.astro'))) {
+  fail('Missing src/pages/lighthouse.astro');
+} else {
+  const lhAstro = readFileSync(resolve(root, 'src/pages/lighthouse.astro'), 'utf8');
+  if (!lhAstro.includes('<style is:global>')) {
+    fail('src/pages/lighthouse.astro must use <style is:global> so dynamic DS chips render styled');
+  }
+  for (const tabId of ['beacon', 'signal', 'sonar', 'telescope', 'supply']) {
+    if (!lhAstro.includes(`data-lh-tab="${tabId}"`)) {
+      fail(`src/pages/lighthouse.astro missing data-lh-tab="${tabId}"`);
+    }
+  }
+}
+
+for (const shopItem of LIGHTHOUSE_SUPPLY_SHOP) {
+  if (!hasPokemonItemIcon(shopItem.iconKey)) {
+    fail(`LIGHTHOUSE_SUPPLY_SHOP['${shopItem.id}'] missing icon '${shopItem.iconKey}'`);
+  }
+}
+if (
+  computeLighthouseDiscountPct('deckhand') !== 0 ||
+  computeLighthouseDiscountPct('master') !== 15
+) {
+  fail('computeLighthouseDiscountPct returned unexpected tier discount');
+}
+
+const deterministicSeq = generateSignalSequence(5, () => 0.25);
+if (
+  SIGNAL_LAMP_TIERS.length !== 3 ||
+  deterministicSeq.length !== 5 ||
+  deterministicSeq[0] !== SIGNAL_LAMP_COLORS[1].id
+) {
+  fail(`Signal Lamp mini-game sequence helper failed: ${JSON.stringify(deterministicSeq)}`);
+}
+console.log(
+  `✅ Glitter Lighthouse interior (/lighthouse, ${LIGHTHOUSE_PROPS.length} props, Signal Lamp, Supply & Jasmine 3v3) verified`
+);
+
+// 15. Captain Briney's Beach House (/boathouse) Integrity Checks
+if (BOATHOUSE_COLLISION.length !== BOATHOUSE_COLS * BOATHOUSE_ROWS) {
+  fail(`BOATHOUSE_COLLISION length ${BOATHOUSE_COLLISION.length} != ${BOATHOUSE_COLS * BOATHOUSE_ROWS}`);
+}
+const bhSpawnIdx = BOATHOUSE_SPAWN.y * BOATHOUSE_COLS + BOATHOUSE_SPAWN.x;
+const bhExitIdx = (BOATHOUSE_ROWS - 1) * BOATHOUSE_COLS + 7;
+if (BOATHOUSE_COLLISION[bhSpawnIdx] !== 0 || BOATHOUSE_COLLISION[bhExitIdx] !== 0) {
+  fail('Boathouse spawn or exit tile is blocked');
+}
+
+const bhCollArr = Uint8Array.from(BOATHOUSE_COLLISION);
+for (const [label, tx, ty] of [
+  ['Charter Helm', 7, 4],
+  ['Captain Briney', 5, 4],
+  ['Peeko Wingull', 9, 4],
+  ['Sea Chart Table', 2, 4],
+  ['Fishing Tackle Rack', 12, 4],
+  ['Salvage Appraisal Bench', 3, 7],
+  ['Harbor Empoleon', 8, 7],
+  ['Coastal Tea Nook', 11, 7],
+  ['Exit Door', 7, 11],
+] as const) {
+  const path = findPath(
+    { x: BOATHOUSE_SPAWN.x, y: BOATHOUSE_SPAWN.y },
+    { x: tx, y: ty },
+    bhCollArr,
+    BOATHOUSE_COLS,
+    BOATHOUSE_ROWS
+  );
+  if (!path || path.length === 0) {
+    fail(`Boathouse station "${label}" (${tx}, ${ty}) unreachable from spawn`);
+  }
+}
+
+const brineyBoss = buildCaptainBrineyTrainer(24);
+if (brineyBoss.team.length < 3) {
+  fail('buildCaptainBrineyTrainer expected at least 3 Pokémon');
+}
+for (const mon of brineyBoss.team) {
+  const cid = mon.critterId || '';
+  if (!hasCritterBattleSprite(cid)) {
+    fail(`Boathouse Briney Pokemon "${mon.name}" missing battle sprite for "${cid}"`);
+  }
+  for (const mv of mon.moves || []) {
+    if (!MOVES_DB[mv]) {
+      fail(`Boathouse Briney Pokemon "${mon.name}" references unknown move "${mv}"`);
+    }
+  }
+}
+if (!CHARACTER_NPC_CATALOG.some((n) => n.id === brineyBoss.npcSpriteId)) {
+  fail(`Boathouse Briney npcSpriteId "${brineyBoss.npcSpriteId}" not in CHARACTER_NPC_CATALOG`);
+}
+
+for (const sp of BOATHOUSE_FISH_SPECIES) {
+  if (!hasPokemonMiniSprite(sp.speciesId)) {
+    fail(`BOATHOUSE_FISH_SPECIES '${sp.speciesId}' missing mini sprite`);
+  }
+}
+for (const shopItem of BOATHOUSE_DIVE_SHOP) {
+  if (!hasPokemonItemIcon(shopItem.iconKey)) {
+    fail(`BOATHOUSE_DIVE_SHOP['${shopItem.id}'] missing icon '${shopItem.iconKey}'`);
+  }
+}
+for (const sellItem of BOATHOUSE_SELL_PREMIUM) {
+  if (!hasPokemonItemIcon(sellItem.iconKey)) {
+    fail(`BOATHOUSE_SELL_PREMIUM['${sellItem.bagKey}'] missing icon '${sellItem.iconKey}'`);
+  }
+}
+
+const fishHit = evaluateFishingCast('super', 0.5, () => 0.1);
+const fishMiss = evaluateFishingCast('bamboo', 0.05, () => 0.1);
+if (!fishHit.hit || fishHit.grade !== 'perfect' || fishMiss.hit) {
+  fail(`evaluateFishingCast returned unexpected outcome: hit=${JSON.stringify(fishHit)}, miss=${JSON.stringify(fishMiss)}`);
+}
+
+const swabRank = getBoathouseMarinerRank({
+  boathouseCompleted: false,
+  chartCount: 0,
+  brineyWins: 0,
+  fishCaughtTotal: 0,
+  fishDexCount: 0,
+});
+const captainRank = getBoathouseMarinerRank({
+  boathouseCompleted: true,
+  chartCount: 3,
+  brineyWins: 2,
+  fishCaughtTotal: 6,
+  fishDexCount: 6,
+});
+if (swabRank.tier !== 'swab' || captainRank.tier !== 'captain') {
+  fail(`getBoathouseMarinerRank mismatch: swab=${swabRank.tier}, captain=${captainRank.tier}`);
+}
+
+const bhFly = getRouteFlyCoords('/boathouse');
+if (bhFly.x !== 17 || bhFly.y !== 44) {
+  fail(`getRouteFlyCoords('/boathouse') mismatch: ${JSON.stringify(bhFly)}`);
+}
+if (!existsSync(resolve(root, 'src/pages/boathouse.astro'))) {
+  fail('Missing src/pages/boathouse.astro');
+} else {
+  const bhAstro = readFileSync(resolve(root, 'src/pages/boathouse.astro'), 'utf8');
+  if (!bhAstro.includes('<style is:global>')) {
+    fail('src/pages/boathouse.astro must use <style is:global>');
+  }
+  for (const tabId of ['charter', 'fishing', 'voyage', 'salvage', 'logbook']) {
+    if (!bhAstro.includes(`data-bh-tab="${tabId}"`)) {
+      fail(`src/pages/boathouse.astro missing data-bh-tab="${tabId}"`);
+    }
+  }
+}
+console.log(
+  `✅ Captain Briney's Beach House (/boathouse, ${BOATHOUSE_PROPS.length} props, Angling, Salvage & Briney 3v3) verified`
+);
+
+// 16. Obsidian Ember Forge (/forge) Integrity Checks
+if (EMBER_FORGE_COLLISION.length !== EMBER_FORGE_COLS * EMBER_FORGE_ROWS) {
+  fail(`EMBER_FORGE_COLLISION length ${EMBER_FORGE_COLLISION.length} != ${EMBER_FORGE_COLS * EMBER_FORGE_ROWS}`);
+}
+const fgSpawnIdx = EMBER_FORGE_SPAWN.y * EMBER_FORGE_COLS + EMBER_FORGE_SPAWN.x;
+const fgExitIdx = (EMBER_FORGE_ROWS - 1) * EMBER_FORGE_COLS + 7;
+if (EMBER_FORGE_COLLISION[fgSpawnIdx] !== 0 || EMBER_FORGE_COLLISION[fgExitIdx] !== 0) {
+  fail('Ember Forge spawn or exit tile is blocked');
+}
+
+const fgCollArr = Uint8Array.from(EMBER_FORGE_COLLISION);
+for (const [label, tx, ty] of [
+  ['Smith Flannery', 5, 4],
+  ['Torkoal', 9, 4],
+  ['Obsidian Anvil', 7, 4],
+  ['Magma Smelter', 2, 4],
+  ['Relic Supply Counter', 12, 4],
+  ['Hinoki Onsen', 3, 7],
+  ['Smithing Spirit Groudon', 8, 7],
+  ['Forgemaster Ledger', 11, 7],
+  ['Exit Door', 7, 11],
+] as const) {
+  const path = findPath(
+    { x: EMBER_FORGE_SPAWN.x, y: EMBER_FORGE_SPAWN.y },
+    { x: tx, y: ty },
+    fgCollArr,
+    EMBER_FORGE_COLS,
+    EMBER_FORGE_ROWS
+  );
+  if (!path || path.length === 0) {
+    fail(`Ember Forge station "${label}" (${tx}, ${ty}) unreachable from spawn`);
+  }
+}
+
+const forgeMasterBoss = buildEmberForgeMasterTrainer(24);
+if (forgeMasterBoss.team.length !== 3 || forgeMasterBoss.arenaTheme !== 'volcanic') {
+  fail(`buildEmberForgeMasterTrainer expected 3 Pokémon & volcanic arena`);
+}
+for (const mon of forgeMasterBoss.team) {
+  const cid = mon.critterId || '';
+  if (!hasCritterBattleSprite(cid)) {
+    fail(`Ember Forge Master Pokemon "${mon.name}" missing battle sprite for "${cid}"`);
+  }
+  for (const mv of mon.moves || []) {
+    if (!MOVES_DB[mv]) {
+      fail(`Ember Forge Master Pokemon "${mon.name}" references unknown move "${mv}"`);
+    }
+  }
+}
+if (!forgeMasterBoss.npcSpriteId || !PMD_POKEMON_CONFIGS[forgeMasterBoss.npcSpriteId]) {
+  fail(`Ember Forge Master npcSpriteId "${forgeMasterBoss.npcSpriteId}" missing in PMD_POKEMON_CONFIGS`);
+}
+
+for (const shopItem of EMBER_FORGE_SHOP) {
+  if (!hasPokemonItemIcon(shopItem.iconKey)) {
+    fail(`EMBER_FORGE_SHOP['${shopItem.id}'] missing icon '${shopItem.iconKey}'`);
+  }
+}
+
+const strikePerfect = evaluateAnvilStrike('obsidian_mold', 0.5);
+const strikeGreat = evaluateAnvilStrike('obsidian_mold', 0.4);
+const strikeMiss = evaluateAnvilStrike('obsidian_mold', 0.05);
+if (strikePerfect.grade !== 'perfect' || strikeGreat.grade !== 'great' || strikeMiss.grade !== 'miss') {
+  fail(`evaluateAnvilStrike returned unexpected grades: perfect=${strikePerfect.grade}, great=${strikeGreat.grade}, miss=${strikeMiss.grade}`);
+}
+
+const fgApprentice = getEmberForgeRank({
+  emberForgeCompleted: false,
+  torkoalBond: 0,
+  forgeWins: 0,
+  itemsTemperedTotal: 0,
+  perfectTempersTotal: 0,
+});
+const fgStoker = getEmberForgeRank({
+  emberForgeCompleted: true,
+  torkoalBond: 1,
+  forgeWins: 0,
+  itemsTemperedTotal: 1,
+  perfectTempersTotal: 0,
+});
+const fgObsidian = getEmberForgeRank({
+  emberForgeCompleted: true,
+  torkoalBond: 2,
+  forgeWins: 1,
+  itemsTemperedTotal: 2,
+  perfectTempersTotal: 1,
+});
+const fgGrandmaster = getEmberForgeRank({
+  emberForgeCompleted: true,
+  torkoalBond: 5,
+  forgeWins: 3,
+  itemsTemperedTotal: 6,
+  perfectTempersTotal: 4,
+});
+if (
+  fgApprentice.discountPct !== 0 ||
+  fgStoker.discountPct !== 5 ||
+  fgObsidian.discountPct !== 10 ||
+  fgGrandmaster.discountPct !== 15
+) {
+  fail(
+    `getEmberForgeRank discount tiers failed: ${fgApprentice.discountPct}/${fgStoker.discountPct}/${fgObsidian.discountPct}/${fgGrandmaster.discountPct}`
+  );
+}
+
+const fgFly = getRouteFlyCoords('/forge');
+if (fgFly.x !== 10 || fgFly.y !== 95) {
+  fail(`getRouteFlyCoords('/forge') mismatch: ${JSON.stringify(fgFly)}`);
+}
+
+// Regression guard: Town /forge exits to (10,95,down) while Dark Castle /dark-castle/forge stays at (33,25,down)
+const forgeRespawn = townConfig.getExitRespawnForPlace('forge');
+const darkForgeRespawn = townConfig.getExitRespawnForPlace('dark-forge');
+const darkCastleForgeRespawn = townConfig.getExitRespawnForPlace('dark-castle/forge');
+if (
+  forgeRespawn !== '10,95,down' ||
+  darkForgeRespawn !== '33,25,down' ||
+  darkCastleForgeRespawn !== '33,25,down'
+) {
+  fail(
+    `getExitRespawnForPlace regression: forge="${forgeRespawn}", dark-forge="${darkForgeRespawn}", dark-castle/forge="${darkCastleForgeRespawn}"`
+  );
+}
+
+if (!existsSync(resolve(root, 'src/pages/forge.astro'))) {
+  fail('Missing src/pages/forge.astro');
+} else {
+  const fgAstro = readFileSync(resolve(root, 'src/pages/forge.astro'), 'utf8');
+  if (!fgAstro.includes('<style is:global>')) {
+    fail('src/pages/forge.astro must use <style is:global>');
+  }
+  for (const tabId of ['forge', 'anvil', 'onsen', 'supply', 'logbook']) {
+    if (!fgAstro.includes(`data-fg-tab="${tabId}"`)) {
+      fail(`src/pages/forge.astro missing data-fg-tab="${tabId}"`);
+    }
+  }
+}
+console.log(
+  `✅ Obsidian Ember Forge (/forge, ${EMBER_FORGE_PROPS.length} props, Anvil Tempering, Onsen & Groudon 3v3) verified`
+);
+
+// 17. Sacred Ilex Shrine (/shrine) Integrity Checks
+if (SHRINE_COLLISION.length !== SHRINE_COLS * SHRINE_ROWS) {
+  fail(`SHRINE_COLLISION length ${SHRINE_COLLISION.length} != ${SHRINE_COLS * SHRINE_ROWS}`);
+}
+const shSpawnIdx = SHRINE_SPAWN.y * SHRINE_COLS + SHRINE_SPAWN.x;
+const shExitIdx = (SHRINE_ROWS - 1) * SHRINE_COLS + 7;
+if (SHRINE_COLLISION[shSpawnIdx] !== 0 || SHRINE_COLLISION[shExitIdx] !== 0) {
+  fail('Shrine spawn or exit tile is blocked');
+}
+
+const shCollArr = Uint8Array.from(SHRINE_COLLISION);
+for (const [label, tx, ty] of [
+  ['Maiden Sayo', 5, 4],
+  ['Celebi', 9, 4],
+  ['GS Ball Altar', 7, 4],
+  ['Omikuji Stand', 2, 4],
+  ['Sacred Amulet Counter', 12, 4],
+  ['Temizuya Basin', 3, 7],
+  ['Guardian Gardevoir', 8, 7],
+  ['Johto Chronicle Desk', 11, 7],
+  ['Exit Door', 7, 11],
+] as const) {
+  const path = findPath(
+    { x: SHRINE_SPAWN.x, y: SHRINE_SPAWN.y },
+    { x: tx, y: ty },
+    shCollArr,
+    SHRINE_COLS,
+    SHRINE_ROWS
+  );
+  if (!path || path.length === 0) {
+    fail(`Shrine station "${label}" (${tx}, ${ty}) unreachable from spawn`);
+  }
+}
+
+const shrineMasterBoss = buildShrineMasterTrainer(24);
+if (shrineMasterBoss.team.length !== 3 || shrineMasterBoss.arenaTheme !== 'meadow') {
+  fail('buildShrineMasterTrainer expected 3 Pokémon & meadow arena');
+}
+for (const mon of shrineMasterBoss.team) {
+  const cid = mon.critterId || '';
+  if (!hasCritterBattleSprite(cid)) {
+    fail(`Shrine Master Pokemon "${mon.name}" missing battle sprite for "${cid}"`);
+  }
+  for (const mv of mon.moves || []) {
+    if (!MOVES_DB[mv]) {
+      fail(`Shrine Master Pokemon "${mon.name}" references unknown move "${mv}"`);
+    }
+  }
+}
+if (!shrineMasterBoss.npcSpriteId || !PMD_POKEMON_CONFIGS[shrineMasterBoss.npcSpriteId]) {
+  fail(`Shrine Master npcSpriteId "${shrineMasterBoss.npcSpriteId}" missing in PMD_POKEMON_CONFIGS`);
+}
+
+for (const shopItem of SHRINE_AMULET_SHOP) {
+  if (!hasPokemonItemIcon(shopItem.iconKey)) {
+    fail(`SHRINE_AMULET_SHOP['${shopItem.id}'] missing icon '${shopItem.iconKey}'`);
+  }
+}
+
+const melody = generateChimeMelody(4, () => 0.3);
+const validBells = new Set(SHRINE_CHIME_BELLS.map((b) => b.id));
+const chimeMatch = evaluateChimeMelody(melody, melody);
+const chimeMismatch = evaluateChimeMelody(['gold', 'gold', 'gold', 'gold'], ['leaf', 'breeze', 'moon', 'gold']);
+if (
+  melody.length !== 4 ||
+  melody.some((id) => !validBells.has(id)) ||
+  !chimeMatch.matched ||
+  chimeMismatch.matched
+) {
+  fail(`Shrine Chime melody evaluation failed: melody=${JSON.stringify(melody)}`);
+}
+
+const shPilgrim = getShrineKeeperRank({
+  ilexToriiCompleted: false,
+  celebiBond: 0,
+  shrineWins: 0,
+  chimesClearedTotal: 0,
+});
+const shAcolyte = getShrineKeeperRank({
+  ilexToriiCompleted: true,
+  celebiBond: 0,
+  shrineWins: 0,
+  chimesClearedTotal: 0,
+});
+const shWarden = getShrineKeeperRank({
+  ilexToriiCompleted: true,
+  celebiBond: 2,
+  shrineWins: 1,
+  chimesClearedTotal: 2,
+});
+const shOracle = getShrineKeeperRank({
+  ilexToriiCompleted: true,
+  celebiBond: 5,
+  shrineWins: 2,
+  chimesClearedTotal: 4,
+});
+if (
+  shPilgrim.discountPct !== 0 ||
+  shAcolyte.discountPct !== 5 ||
+  shWarden.discountPct !== 10 ||
+  shOracle.discountPct !== 15
+) {
+  fail(
+    `getShrineKeeperRank discount tiers failed: ${shPilgrim.discountPct}/${shAcolyte.discountPct}/${shWarden.discountPct}/${shOracle.discountPct}`
+  );
+}
+
+const shFly = getRouteFlyCoords('/shrine');
+const shExit = townConfig.getExitRespawnForPlace('shrine');
+if (shFly.x !== 68 || shFly.y !== 94 || shExit !== '68,94,down') {
+  fail(`Shrine coordinates check failed: fly=${JSON.stringify(shFly)}, exit="${shExit}"`);
+}
+
+if (!existsSync(resolve(root, 'src/pages/shrine.astro'))) {
+  fail('Missing src/pages/shrine.astro');
+} else {
+  const shAstro = readFileSync(resolve(root, 'src/pages/shrine.astro'), 'utf8');
+  if (!shAstro.includes('<style is:global>')) {
+    fail('src/pages/shrine.astro must use <style is:global>');
+  }
+  for (const tabId of ['shrine', 'chimes', 'omikuji', 'amulets', 'chronicle']) {
+    if (!shAstro.includes(`data-sh-tab="${tabId}"`)) {
+      fail(`src/pages/shrine.astro missing data-sh-tab="${tabId}"`);
+    }
+  }
+}
+console.log(
+  `✅ Sacred Ilex Shrine (/shrine, ${SHRINE_PROPS.length} props, Wind-Chimes, Omikuji & Celebi 3v3) verified`
+);
+
+// 18. Mt. Coronet Spear Pillar Sanctum (/spear-pillar) Integrity Checks
+if (SPEAR_PILLAR_COLLISION.length !== SPEAR_PILLAR_COLS * SPEAR_PILLAR_ROWS) {
+  fail(`SPEAR_PILLAR_COLLISION length ${SPEAR_PILLAR_COLLISION.length} != ${SPEAR_PILLAR_COLS * SPEAR_PILLAR_ROWS}`);
+}
+const spSpawnIdx = SPEAR_PILLAR_SPAWN.y * SPEAR_PILLAR_COLS + SPEAR_PILLAR_SPAWN.x;
+const spExitIdx = (SPEAR_PILLAR_ROWS - 1) * SPEAR_PILLAR_COLS + 7;
+if (SPEAR_PILLAR_COLLISION[spSpawnIdx] !== 0 || SPEAR_PILLAR_COLLISION[spExitIdx] !== 0) {
+  fail('Spear Pillar spawn or exit tile is blocked');
+}
+
+const spCollArr = Uint8Array.from(SPEAR_PILLAR_COLLISION);
+for (const [label, tx, ty] of [
+  ['Champion Cynthia', 5, 4],
+  ['Dialga', 9, 4],
+  ['Tri-Orb Altar', 7, 4],
+  ['Celestic Star Tablet', 2, 4],
+  ['Relic Treasury Counter', 12, 4],
+  ['Astral Starlight Basin', 3, 7],
+  ['Palkia', 8, 7],
+  ['Sinnoh Chronicle Desk', 11, 7],
+  ['Exit Door', 7, 11],
+] as const) {
+  const path = findPath(
+    { x: SPEAR_PILLAR_SPAWN.x, y: SPEAR_PILLAR_SPAWN.y },
+    { x: tx, y: ty },
+    spCollArr,
+    SPEAR_PILLAR_COLS,
+    SPEAR_PILLAR_ROWS
+  );
+  if (!path || path.length === 0) {
+    fail(`Spear Pillar station "${label}" (${tx}, ${ty}) unreachable from spawn`);
+  }
+}
+
+const creationBoss = buildSpearCreationTrainer(24);
+const cynthiaBoss = buildSpearCynthiaTrainer(26);
+if (creationBoss.team.length !== 2 || cynthiaBoss.team.length !== 3) {
+  fail(`Spear Pillar trainers team lengths mismatch: creation=${creationBoss.team.length}, cynthia=${cynthiaBoss.team.length}`);
+}
+for (const tr of [creationBoss, cynthiaBoss]) {
+  if (tr.arenaTheme !== 'cosmic') {
+    fail(`Spear Pillar trainer "${tr.name}" expected cosmic arenaTheme`);
+  }
+  if (!tr.npcSpriteId || !PMD_POKEMON_CONFIGS[tr.npcSpriteId]) {
+    fail(`Spear Pillar trainer "${tr.name}" npcSpriteId missing in PMD_POKEMON_CONFIGS`);
+  }
+  for (const mon of tr.team) {
+    const cid = mon.critterId || '';
+    if (!hasCritterBattleSprite(cid)) {
+      fail(`Spear Pillar Pokemon "${mon.name}" missing battle sprite for "${cid}"`);
+    }
+    for (const mv of mon.moves || []) {
+      if (!MOVES_DB[mv]) {
+        fail(`Spear Pillar Pokemon "${mon.name}" references unknown move "${mv}"`);
+      }
+    }
+  }
+}
+
+for (const shopItem of SPEAR_PILLAR_SHOP) {
+  if (!hasPokemonItemIcon(shopItem.iconKey)) {
+    fail(`SPEAR_PILLAR_SHOP['${shopItem.id}'] missing icon '${shopItem.iconKey}'`);
+  }
+}
+
+// Verify deterministic Tri-Orb puzzle solvability across all 3 tiers
+const solPaths: Record<string, (0 | 1 | 2)[]> = {
+  time_ring: [0, 2],
+  space_rift: [0, 1, 2],
+  origin_seal: [0, 0, 1, 2],
+};
+for (const tier of SPEAR_ALIGN_TIERS) {
+  let rings: [number, number, number] = [tier.initialRings[0], tier.initialRings[1], tier.initialRings[2]];
+  if (isOrbAligned(rings)) {
+    fail(`Spear Pillar Tri-Orb preset '${tier.id}' started already aligned`);
+  }
+  for (const step of solPaths[tier.id] || []) {
+    rings = applyOrbDialStep(rings, step);
+  }
+  if (!isOrbAligned(rings)) {
+    fail(`Spear Pillar Tri-Orb preset '${tier.id}' did not solve to [0,0,0]: got ${JSON.stringify(rings)}`);
+  }
+}
+
+const spPilgrim = getSpearPillarRank({
+  creationCleared: false,
+  celestialBond: 0,
+  sanctumWins: 0,
+  alignmentsTotal: 0,
+});
+const spScholar = getSpearPillarRank({
+  creationCleared: true,
+  celestialBond: 0,
+  sanctumWins: 0,
+  alignmentsTotal: 0,
+});
+const spWarden = getSpearPillarRank({
+  creationCleared: true,
+  celestialBond: 2,
+  sanctumWins: 1,
+  alignmentsTotal: 2,
+});
+const spChampion = getSpearPillarRank({
+  creationCleared: true,
+  celestialBond: 5,
+  sanctumWins: 2,
+  alignmentsTotal: 4,
+});
+if (
+  spPilgrim.discountPct !== 0 ||
+  spScholar.discountPct !== 5 ||
+  spWarden.discountPct !== 10 ||
+  spChampion.discountPct !== 15
+) {
+  fail(
+    `getSpearPillarRank discount tiers failed: ${spPilgrim.discountPct}/${spScholar.discountPct}/${spWarden.discountPct}/${spChampion.discountPct}`
+  );
+}
+
+// Separation guard: /spear-pillar exits to Coronet Torii (87,17,down), while /shrine stays at Ilex Torii (68,94,down)
+const spFly = getRouteFlyCoords('/spear-pillar');
+const spExit = townConfig.getExitRespawnForPlace('spear-pillar');
+const shrineSepExit = townConfig.getExitRespawnForPlace('shrine');
+if (
+  spFly.x !== 87 ||
+  spFly.y !== 17 ||
+  spExit !== '87,17,down' ||
+  shrineSepExit !== '68,94,down'
+) {
+  fail(`Spear Pillar / Shrine separation guard failed: fly=${JSON.stringify(spFly)}, spExit="${spExit}", shrineExit="${shrineSepExit}"`);
+}
+
+if (!existsSync(resolve(root, 'src/pages/spear-pillar.astro'))) {
+  fail('Missing src/pages/spear-pillar.astro');
+} else {
+  const spAstro = readFileSync(resolve(root, 'src/pages/spear-pillar.astro'), 'utf8');
+  if (!spAstro.includes('<style is:global>')) {
+    fail('src/pages/spear-pillar.astro must use <style is:global>');
+  }
+  for (const tabId of ['sanctum', 'orbs', 'myths', 'treasury', 'chronicle']) {
+    if (!spAstro.includes(`data-sp-tab="${tabId}"`)) {
+      fail(`src/pages/spear-pillar.astro missing data-sp-tab="${tabId}"`);
+    }
+  }
+}
+console.log(
+  `✅ Mt. Coronet Spear Pillar Sanctum (/spear-pillar, ${SPEAR_PILLAR_PROPS.length} props, Tri-Orbs, Dialga/Palkia & Cynthia 3v3) verified`
+);
+
+// 19. Persistent Player Position Across Browser Refresh Checks
+const validPos = sanitizeSavedPlayerPosition(
+  { x: 10, y: 95, dir: 'up', riding: true, followerId: 'samurott', updatedAt: 12345 },
+  100,
+  100
+);
+const validRounded = sanitizeSavedPlayerPosition({ x: 7.4, y: 10.2, dir: 'down' }, 15, 12);
+const badNeg = sanitizeSavedPlayerPosition({ x: -1, y: 5, dir: 'down' }, 100, 100);
+const badOob = sanitizeSavedPlayerPosition({ x: 100, y: 10, dir: 'left' }, 100, 100);
+const badRowOob = sanitizeSavedPlayerPosition({ x: 5, y: 12, dir: 'right' }, 15, 12);
+const badDir = sanitizeSavedPlayerPosition({ x: 5, y: 5, dir: 'diagonal' }, 100, 100);
+const badNull = sanitizeSavedPlayerPosition(null, 100, 100);
+
+if (
+  !validPos ||
+  validPos.x !== 10 ||
+  validPos.y !== 95 ||
+  validPos.dir !== 'up' ||
+  validPos.riding !== true ||
+  validPos.followerId !== 'samurott' ||
+  !validRounded ||
+  validRounded.x !== 7 ||
+  validRounded.y !== 10 ||
+  badNeg !== null ||
+  badOob !== null ||
+  badRowOob !== null ||
+  badDir !== null ||
+  badNull !== null
+) {
+  fail('sanitizeSavedPlayerPosition validation checks failed');
+}
+
+if (
+  !shouldRestoreInteriorPosition('forge', 'forge') ||
+  !shouldRestoreInteriorPosition('', 'spear-pillar') ||
+  !shouldRestoreInteriorPosition(null, 'shrine') ||
+  !shouldRestoreInteriorPosition('about', 'home') ||
+  shouldRestoreInteriorPosition('town', 'forge') ||
+  shouldRestoreInteriorPosition('town', 'shrine') ||
+  shouldRestoreInteriorPosition('digimon', 'dark-castle')
+) {
+  fail('shouldRestoreInteriorPosition refresh vs entrance transition checks failed');
+}
+
+console.log('✅ Persistent Player Position & Interior Refresh Restoration checks passed');
 
 if (errors > 0) {
   console.error(`\n✖ Verification failed with ${errors} error(s).`);

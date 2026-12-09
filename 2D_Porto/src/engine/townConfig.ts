@@ -4170,7 +4170,7 @@ class TownConfigManager {
     if (clean === 'sky-castle') return '33,22,left';
     if (clean === 'dark-castle') return '8,22,right';
     if (clean === 'dark-cathedral' || clean === 'dark-castle/cathedral' || clean === 'cathedral') return '9,21,down';
-    if (clean === 'dark-forge' || clean === 'dark-castle/forge' || clean === 'forge') return '33,25,down';
+    if (clean === 'dark-forge' || clean === 'dark-castle/forge') return '33,25,down';
     if (clean === 'dark-manor' || clean === 'dark-castle/manor' || clean === 'manor') return '11,52,down';
     if (clean === 'dark-vault' || clean === 'dark-castle/vault' || clean === 'vault') return '34,50,down';
 
@@ -4208,6 +4208,17 @@ class TownConfigManager {
       office: 'office',
       neighbour: 'villa',
       villa: 'villa',
+      lighthouse: 'glitter-lighthouse',
+      'glitter-lighthouse': 'glitter-lighthouse',
+      boathouse: 'boathouse-cottage',
+      'boathouse-cottage': 'boathouse-cottage',
+      forge: 'ember-forge',
+      'ember-forge': 'ember-forge',
+      shrine: 'ilex-torii',
+      'ilex-torii': 'ilex-torii',
+      'ilex-shrine': 'ilex-torii',
+      'spear-pillar': 'coronet-torii',
+      'coronet-torii': 'coronet-torii',
       arena: 'arena',
       cafe: 'kiosk',
       kiosk: 'kiosk',
@@ -4232,6 +4243,11 @@ class TownConfigManager {
       garden: '54,44,down',
       contest: '54,56,down',
       twin: '38,23,down',
+      'glitter-lighthouse': '27,32,down',
+      'boathouse-cottage': '17,44,down',
+      'ember-forge': '10,95,down',
+      'ilex-torii': '68,94,down',
+      'coronet-torii': '87,17,down',
     };
 
     const buildingId = aliasToBuildingId[clean] || clean;

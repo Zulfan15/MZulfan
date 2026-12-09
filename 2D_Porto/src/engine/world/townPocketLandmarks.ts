@@ -1,3 +1,7 @@
+import { WEST_SEA_DIVE_SPOTS } from './townGeography';
+import { getCachedSideQuests, isLighthouseBeaconLit } from '../../game/worldSideQuests';
+import { gameStore } from '../../game/store';
+
 const TILE_SIZE = 16;
 
 export type PocketLandmarkId =
@@ -27,7 +31,11 @@ export type PocketLandmarkId =
   | 'cw-sundial'
   | 'cw-cliff-grotto'
   | 'cw-trident'
-  | 'cw-route-gate';
+  | 'cw-route-gate'
+  | 'glitter-lighthouse'
+  | 'boathouse-cottage'
+  | 'whirl-sanctum'
+  | 'coral-islet';
 
 export interface PocketLandmarkDef {
   id: PocketLandmarkId;
@@ -405,6 +413,59 @@ export const POCKET_LANDMARKS: readonly PocketLandmarkDef[] = [
     walkToY: 58,
     usesExistingGeography: true,
   },
+  {
+    id: 'glitter-lighthouse',
+    name: 'Shining Glitter Lighthouse',
+    icon: '🏮',
+    badge: 'Beacon Side Quest',
+    x: 26,
+    y: 30,
+    w: 3,
+    h: 2,
+    walkToX: 27,
+    walkToY: 32,
+    usesExistingGeography: true,
+  },
+  {
+    id: 'boathouse-cottage',
+    name: "Captain Briney's Beach House",
+    icon: '⚓',
+    badge: 'Surf Launch & Sea Chart',
+    x: 16,
+    y: 40,
+    w: 4,
+    h: 4,
+    walkToX: 17,
+    walkToY: 44,
+    usesExistingGeography: true,
+  },
+  {
+    id: 'whirl-sanctum',
+    name: 'Whirl Islands Silver Sanctum',
+    icon: '🌀',
+    badge: 'Offshore Sea Altar',
+    x: 4,
+    y: 19,
+    w: 2,
+    h: 2,
+    walkToX: 5,
+    walkToY: 21,
+    usesExistingGeography: true,
+  },
+  {
+    id: 'coral-islet',
+    name: 'Coral Treasure Islet Relic',
+    icon: '🐚',
+    badge: 'Offshore Pearl Atoll',
+    x: 5,
+    y: 47,
+    w: 1,
+    h: 1,
+    walkToX: 4,
+    walkToY: 48,
+    usesExistingGeography: true,
+    excludeClickTiles: [[5, 48]],
+  },
 ] as const;
 
 export function getPocketLandmarkById(id: string): PocketLandmarkDef | undefined {
@@ -502,6 +563,18 @@ export function findPocketLandmarkNear(
       }
       if (lm.id === 'cw-route-gate') {
         return fx >= 45 && fx <= 49 && fy === 57;
+      }
+      if (lm.id === 'glitter-lighthouse') {
+        return (fx >= 26 && fx <= 28 && fy >= 30 && fy <= 31) || (px === 27 && py === 32);
+      }
+      if (lm.id === 'boathouse-cottage') {
+        return (fx >= 16 && fx <= 19 && fy >= 40 && fy <= 43) || (px === 17 && py === 44);
+      }
+      if (lm.id === 'whirl-sanctum') {
+        return (fx >= 4 && fx <= 5 && fy >= 19 && fy <= 20) || (px === 5 && py === 21);
+      }
+      if (lm.id === 'coral-islet') {
+        return (fx === 5 && fy === 47) || (px === 4 && py === 48);
       }
       return false;
     }
@@ -1869,6 +1942,105 @@ export function renderTownPocketLandmarksFx(
         ctx.fillStyle = cols[(chase + i) % 3];
         ctx.fillRect(46 * TILE_SIZE + 4 + i * 18, 57 * TILE_SIZE + 3, 2, 2);
       }
+    }
+  }
+
+  // 20. Shining Glitter Lighthouse Rotating Searchlight Beam (27.5, 30.2)
+  {
+    const lx = 27.5 * TILE_SIZE;
+    const ly = 30.2 * TILE_SIZE;
+    if (inView(lx, ly, 160)) {
+      const lit = isLighthouseBeaconLit();
+      const sweep = Math.PI + Math.sin(tick * (lit ? 0.028 : 0.015)) * (lit ? 0.85 : 0.42);
+      const beamLen = lit ? 96 : 52;
+      const spread = lit ? 0.28 : 0.16;
+      const grad = ctx.createRadialGradient(lx, ly, 2, lx, ly, beamLen);
+      grad.addColorStop(0, lit ? 'rgba(254, 240, 138, 0.72)' : 'rgba(253, 224, 71, 0.26)');
+      grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.save();
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.arc(lx, ly, beamLen, sweep - spread, sweep + spread);
+      ctx.closePath();
+      ctx.fill();
+      if (lit) {
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 3 + Math.sin(tick * 0.12) * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // 21. Whirl Islands Sanctum (4..5, 19..20) Vortex Rings & Silver Altar Crest
+  {
+    const wx = 5 * TILE_SIZE;
+    const wy = 20 * TILE_SIZE;
+    if (inView(wx, wy, 96)) {
+      const quests = getCachedSideQuests();
+      ctx.save();
+      ctx.strokeStyle = quests.whirlSanctumCleared ? 'rgba(125, 211, 252, 0.55)' : 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 1.5;
+      const r1 = 18 + ((tick * 0.22) % 14);
+      ctx.beginPath();
+      ctx.ellipse(wx, wy + 8, r1, r1 * 0.65, tick * 0.03, 0, Math.PI * 1.45);
+      ctx.stroke();
+
+      // Silver Wing Stone Altar Pedestal glyph
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(wx - 12, wy - 8, 24, 18);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(wx - 11, wy - 7, 22, 16);
+      ctx.fillStyle = quests.whirlSanctumCleared ? '#38bdf8' : '#7dd3fc';
+      ctx.fillRect(wx - 5, wy - 3, 10, 8);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(wx - 2, wy - 1, 4, 4);
+      ctx.restore();
+    }
+  }
+
+  // 22. Offshore Coral Treasure Islet Pearl Relic Plinth (5, 47)
+  {
+    const cx = 5.5 * TILE_SIZE;
+    const cy = 47.5 * TILE_SIZE;
+    if (inView(cx, cy, 48)) {
+      ctx.fillStyle = '#be123c';
+      ctx.fillRect(Math.round(cx - 5), Math.round(cy - 4), 10, 8);
+      ctx.fillStyle = '#fda4af';
+      ctx.fillRect(Math.round(cx - 4), Math.round(cy - 3), 8, 4);
+      ctx.fillStyle = '#fef9c3';
+      const pearlGlow = Math.sin(tick * 0.1) > 0 ? 3 : 2;
+      ctx.fillRect(Math.round(cx - 1), Math.round(cy - 4), pearlGlow, 2);
+    }
+  }
+
+  // 23. West Sea 3 Abyssal Dive Trenches (pulsing cobalt rings + sonar highlight)
+  {
+    const hasSonar = typeof window !== 'undefined' && gameStore.hasKeyItem('aqua_sonar');
+    for (const spot of WEST_SEA_DIVE_SPOTS) {
+      const sx = (spot.x + 0.5) * TILE_SIZE;
+      const sy = (spot.y + 0.5) * TILE_SIZE;
+      if (!inView(sx, sy, 64)) continue;
+      const pulse = ((tick * 0.03 + spot.y * 0.2) % 1);
+      ctx.save();
+      ctx.fillStyle = 'rgba(7, 22, 58, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 12, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = hasSonar
+        ? `rgba(103, 232, 249, ${(1 - pulse).toFixed(2)})`
+        : `rgba(186, 230, 253, ${((1 - pulse) * 0.72).toFixed(2)})`;
+      ctx.lineWidth = hasSonar ? 1.8 : 1.2;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 6 + pulse * 10, 4 + pulse * 6.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // Rising pearl dive bubbles
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(Math.round(sx - 2), Math.round(sy - pulse * 7), 2, 2);
+      ctx.fillRect(Math.round(sx + 2), Math.round(sy + 2 - ((pulse + 0.4) % 1) * 7), 1.5, 1.5);
+      ctx.restore();
     }
   }
 }

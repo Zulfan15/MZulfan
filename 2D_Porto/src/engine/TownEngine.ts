@@ -27,6 +27,11 @@ import { sfx } from '../game/sfx';
 import { gameStore } from '../game/store';
 import { getStoredActiveFollower, setStoredActiveFollower } from '../game/storage';
 import { townConfig } from './townConfig';
+import {
+  loadSavedPlayerPosition,
+  savePlayerPosition,
+  shouldRestoreInteriorPosition,
+} from './core/playerPositionStorage';
 import type { TownEditor } from './townEditor';
 import { HOME_COLS, HOME_ROWS, HOME_SPAWN, HOME_COLLISION, HOME_PROPS, HOME2F_COLS, HOME2F_ROWS, HOME2F_SPAWN, HOME2F_COLLISION, HOME2F_PROPS, isHomeWalkable, triggerHomeAnimation, setHighlightedHomeStation, syncHomeVisualState, type HomeEffectKind } from './homeScene';
 import { DEV_COLS, DEV_ROWS, DEV_SPAWN, DEV_COLLISION, DEV_PROPS, triggerDevDojoAnimation, setHighlightedDevStation, syncDevVisualState, type DevEffectKind } from './devScene';
@@ -53,6 +58,11 @@ import { ARENA_COLS, ARENA_ROWS, ARENA_SPAWN, ARENA_COLLISION, ARENA_PROPS, trig
 import { GARDEN_COLS, GARDEN_ROWS, GARDEN_SPAWN, GARDEN_COLLISION, GARDEN_PROPS, isGardenNpcHit, triggerGardenHarvestAnimation, setHighlightedGardenStation, triggerBlenderSpinAnimation, syncGardenPlotsVisual, syncGardenVisualState, triggerWateringSplash, type LiveGardenPlotVisual, type GardenVisualState } from './gardenScene';
 import { CONTEST_COLS, CONTEST_ROWS, CONTEST_SPAWN, CONTEST_COLLISION, CONTEST_PROPS, isContestNpcHit, setHighlightedContestStation, syncContestVisualState, triggerContestAppealAnimation, type ContestSpotlightMode } from './contestScene';
 import { NEIGHBOUR_COLS, NEIGHBOUR_ROWS, NEIGHBOUR_SPAWN, NEIGHBOUR_COLLISION, NEIGHBOUR_PROPS, triggerNeighbourAnimation, setHighlightedNeighbourStation, syncNeighbourVisualState, type NeighbourEffectKind } from './neighbourScene';
+import { LIGHTHOUSE_COLS, LIGHTHOUSE_ROWS, LIGHTHOUSE_SPAWN, LIGHTHOUSE_COLLISION, LIGHTHOUSE_PROPS } from './lighthouseScene';
+import { BOATHOUSE_COLS, BOATHOUSE_ROWS, BOATHOUSE_SPAWN, BOATHOUSE_COLLISION, BOATHOUSE_PROPS } from './boathouseScene';
+import { EMBER_FORGE_COLS, EMBER_FORGE_ROWS, EMBER_FORGE_SPAWN, EMBER_FORGE_COLLISION, EMBER_FORGE_PROPS } from './emberForgeScene';
+import { SHRINE_COLS, SHRINE_ROWS, SHRINE_SPAWN, SHRINE_COLLISION, SHRINE_PROPS } from './shrineScene';
+import { SPEAR_PILLAR_COLS, SPEAR_PILLAR_ROWS, SPEAR_PILLAR_SPAWN, SPEAR_PILLAR_COLLISION, SPEAR_PILLAR_PROPS } from './spearPillarScene';
 import { RESHIRAM_IMAGE_SRC } from './reshiramSprite';
 import { ZEKROM_IMAGE_SRC } from './zekromSprite';
 import { GIRATINA_IMAGE_SRC } from './giratinaSprite';
@@ -104,10 +114,12 @@ import { updateDomLabelsHelper } from './core/domLabels';
 import { interactFacingHelper, triggerPendingTargetHelper } from './core/sceneInteractions';
 import {
   findOffshoreBoatAtTile,
+  findWestSeaDiveSpotAtTile,
   getFoundHiddenPokeballs,
   HIDDEN_POKEBALL_ITEMS,
   SUMMIT_VISTA_POINT,
 } from './world/townGeography';
+import { launchAquaSurf, registerWorldSideQuestBattleListener } from './core/interactions/townLandmarkQuests';
 import { renderTownLivingWaterAndWildlife } from './world/townLivingFx';
 import {
   renderTownPillarOcclusion,
@@ -215,7 +227,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   private ctx: CanvasRenderingContext2D;
   map: TownMap;
   callbacks: EngineCallbacks;
-  currentScene: 'town' | 'home' | 'dev' | 'lab' | 'arcade' | 'reception' | 'mart' | 'tower' | 'cafe' | 'arena' | 'garden' | 'contest' | 'neighbour' | 'digimon' | 'kingdom' | 'harbour' | 'sky-castle' | 'dark-castle' | 'dark-cathedral' | 'dark-forge' | 'dark-manor' | 'dark-vault' | KingdomInteriorSceneId | HarbourInteriorSceneId | SkyInteriorSceneId = 'town';
+  currentScene: 'town' | 'home' | 'dev' | 'lab' | 'arcade' | 'reception' | 'mart' | 'tower' | 'cafe' | 'arena' | 'garden' | 'contest' | 'neighbour' | 'lighthouse' | 'boathouse' | 'forge' | 'shrine' | 'spear-pillar' | 'digimon' | 'kingdom' | 'harbour' | 'sky-castle' | 'dark-castle' | 'dark-cathedral' | 'dark-forge' | 'dark-manor' | 'dark-vault' | KingdomInteriorSceneId | HarbourInteriorSceneId | SkyInteriorSceneId = 'town';
   homeFloor: '1F' | '2F' = '1F';
   towerRoom: 'lobby' | 'lounge' = 'lobby';
   public activeTowerFloor: TowerFloorCode = '1F';
@@ -265,6 +277,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   gardenBackgroundCanvas: HTMLCanvasElement | null = null;
   contestBackgroundCanvas: HTMLCanvasElement | null = null;
   neighbourBackgroundCanvas: HTMLCanvasElement | null = null;
+  lighthouseBackgroundCanvas: HTMLCanvasElement | null = null;
+  boathouseBackgroundCanvas: HTMLCanvasElement | null = null;
+  emberForgeBackgroundCanvas: HTMLCanvasElement | null = null;
+  shrineBackgroundCanvas: HTMLCanvasElement | null = null;
+  spearPillarBackgroundCanvas: HTMLCanvasElement | null = null;
   townBackgroundCanvas: HTMLCanvasElement | null = null;
   private digiBackgroundCanvas: HTMLCanvasElement | null = null;
   private kingdomBackgroundCanvas: HTMLCanvasElement | null = null;
@@ -434,6 +451,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       }
     }
 
+    // Track explicit cross-world transitions so refresh restores saved position cleanly
+    let pendingRestoreRide: { followerId: string | null } | null = null;
+    let hasExplicitWorldSpawn = false;
+    const prevActivePlace =
+      typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('town:prev_active_place') : null;
+
     if (initialSpawn === 'about' || initialSpawn === 'home') {
       this.currentScene = 'home';
       const is2F =
@@ -534,6 +557,48 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.cameraX = (NEIGHBOUR_COLS * TILE_SIZE) / 2;
       this.cameraY = (NEIGHBOUR_ROWS * TILE_SIZE) / 2;
       this.pmdAnimator.preloadPokemon('gardevoir');
+    } else if (initialSpawn === 'lighthouse' || initialSpawn === 'glitter-lighthouse') {
+      this.currentScene = 'lighthouse';
+      this.playerPos = { x: LIGHTHOUSE_SPAWN.x, y: LIGHTHOUSE_SPAWN.y };
+      this.playerTarget = { x: LIGHTHOUSE_SPAWN.x, y: LIGHTHOUSE_SPAWN.y };
+      this.playerDir = LIGHTHOUSE_SPAWN.dir;
+      this.cameraX = (LIGHTHOUSE_COLS * TILE_SIZE) / 2;
+      this.cameraY = (LIGHTHOUSE_ROWS * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('samurott');
+    } else if (initialSpawn === 'boathouse' || initialSpawn === 'boathouse-cottage') {
+      this.currentScene = 'boathouse';
+      this.playerPos = { x: BOATHOUSE_SPAWN.x, y: BOATHOUSE_SPAWN.y };
+      this.playerTarget = { x: BOATHOUSE_SPAWN.x, y: BOATHOUSE_SPAWN.y };
+      this.playerDir = BOATHOUSE_SPAWN.dir;
+      this.cameraX = (BOATHOUSE_COLS * TILE_SIZE) / 2;
+      this.cameraY = (BOATHOUSE_ROWS * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('empoleon');
+    } else if (initialSpawn === 'forge' || initialSpawn === 'ember-forge') {
+      this.currentScene = 'forge';
+      this.playerPos = { x: EMBER_FORGE_SPAWN.x, y: EMBER_FORGE_SPAWN.y };
+      this.playerTarget = { x: EMBER_FORGE_SPAWN.x, y: EMBER_FORGE_SPAWN.y };
+      this.playerDir = EMBER_FORGE_SPAWN.dir;
+      this.cameraX = (EMBER_FORGE_COLS * TILE_SIZE) / 2;
+      this.cameraY = (EMBER_FORGE_ROWS * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('groudon');
+    } else if (initialSpawn === 'shrine' || initialSpawn === 'ilex-torii' || initialSpawn === 'ilex-shrine') {
+      this.currentScene = 'shrine';
+      this.playerPos = { x: SHRINE_SPAWN.x, y: SHRINE_SPAWN.y };
+      this.playerTarget = { x: SHRINE_SPAWN.x, y: SHRINE_SPAWN.y };
+      this.playerDir = SHRINE_SPAWN.dir;
+      this.cameraX = (SHRINE_COLS * TILE_SIZE) / 2;
+      this.cameraY = (SHRINE_ROWS * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('celebi');
+      this.pmdAnimator.preloadPokemon('gardevoir');
+    } else if (initialSpawn === 'spear-pillar' || initialSpawn === 'coronet-torii') {
+      this.currentScene = 'spear-pillar';
+      this.playerPos = { x: SPEAR_PILLAR_SPAWN.x, y: SPEAR_PILLAR_SPAWN.y };
+      this.playerTarget = { x: SPEAR_PILLAR_SPAWN.x, y: SPEAR_PILLAR_SPAWN.y };
+      this.playerDir = SPEAR_PILLAR_SPAWN.dir;
+      this.cameraX = (SPEAR_PILLAR_COLS * TILE_SIZE) / 2;
+      this.cameraY = (SPEAR_PILLAR_ROWS * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('dialga');
+      this.pmdAnimator.preloadPokemon('palkia');
     } else if (initialSpawn === 'digimon') {
       this.currentScene = 'digimon';
       let sx = DIGI_SPAWN.x;
@@ -542,6 +607,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       const digiRespawn = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('digimon:respawn') : null;
       if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('digimon:respawn');
       if (digiRespawn) {
+        hasExplicitWorldSpawn = true;
         const [rx, ry, rdir] = digiRespawn.split(',');
         if (!isNaN(Number(rx)) && !isNaN(Number(ry))) {
           sx = Number(rx);
@@ -549,23 +615,35 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           if (rdir === 'up' || rdir === 'down' || rdir === 'left' || rdir === 'right') sdir = rdir;
         }
       } else if (typeof window !== 'undefined' && window.location.search.includes('from=kingdom')) {
+        hasExplicitWorldSpawn = true;
         sx = 20;
         sy = 38;
         sdir = 'up';
       } else if (typeof window !== 'undefined' && window.location.search.includes('from=dark-castle')) {
+        hasExplicitWorldSpawn = true;
         sx = 8;
         sy = 22;
         sdir = 'right';
       } else if (typeof window !== 'undefined' && window.location.search.includes('from=sky-castle')) {
+        hasExplicitWorldSpawn = true;
         sx = 33;
         sy = 22;
         sdir = 'left';
       }
+      if (!hasExplicitWorldSpawn) {
+        const savedDigi = loadSavedPlayerPosition('digimon', DIGI_COLS, DIGI_ROWS);
+        if (savedDigi && (savedDigi.riding || this.isTileWalkableOnFoot(savedDigi.x, savedDigi.y))) {
+          sx = savedDigi.x;
+          sy = savedDigi.y;
+          sdir = savedDigi.dir;
+          if (savedDigi.riding) pendingRestoreRide = { followerId: savedDigi.followerId ?? null };
+        }
+      }
       this.playerPos = { x: sx, y: sy };
       this.playerTarget = { x: sx, y: sy };
       this.playerDir = sdir;
-      this.cameraX = (DIGI_COLS * TILE_SIZE) / 2;
-      this.cameraY = (DIGI_ROWS * TILE_SIZE) / 2;
+      this.cameraX = (sx + 0.5) * TILE_SIZE;
+      this.cameraY = (sy + 0.5) * TILE_SIZE;
     } else if (initialSpawn === 'kingdom') {
       this.currentScene = 'kingdom';
       let kx = KINGDOM_SPAWN.x;
@@ -574,6 +652,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       const kingdomRespawn = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('kingdom:respawn') : null;
       if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('kingdom:respawn');
       if (kingdomRespawn) {
+        hasExplicitWorldSpawn = true;
         const [rx, ry, rdir] = kingdomRespawn.split(',');
         if (!isNaN(Number(rx)) && !isNaN(Number(ry))) {
           kx = Number(rx);
@@ -582,12 +661,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         }
       } else if (typeof window !== 'undefined') {
         if (window.location.search.includes('from=harbour')) {
+          hasExplicitWorldSpawn = true;
           kx = 22;
           ky = 57;
           kdir = 'up';
         } else {
           for (const [slug, door] of Object.entries(KINGDOM_BUILDING_DOORS)) {
             if (window.location.search.includes(`from=${slug}`)) {
+              hasExplicitWorldSpawn = true;
               kx = door.spawn.x;
               ky = door.spawn.y;
               kdir = door.spawn.dir;
@@ -596,11 +677,20 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           }
         }
       }
+      if (!hasExplicitWorldSpawn) {
+        const savedKingdom = loadSavedPlayerPosition('kingdom', KINGDOM_COLS, KINGDOM_ROWS);
+        if (savedKingdom && (savedKingdom.riding || this.isTileWalkableOnFoot(savedKingdom.x, savedKingdom.y))) {
+          kx = savedKingdom.x;
+          ky = savedKingdom.y;
+          kdir = savedKingdom.dir;
+          if (savedKingdom.riding) pendingRestoreRide = { followerId: savedKingdom.followerId ?? null };
+        }
+      }
       this.playerPos = { x: kx, y: ky };
       this.playerTarget = { x: kx, y: ky };
       this.playerDir = kdir;
-      this.cameraX = (KINGDOM_COLS * TILE_SIZE) / 2;
-      this.cameraY = (KINGDOM_ROWS * TILE_SIZE) / 2;
+      this.cameraX = (kx + 0.5) * TILE_SIZE;
+      this.cameraY = (ky + 0.5) * TILE_SIZE;
     } else if (isKingdomInteriorScene(initialSpawn)) {
       const cfg = getKingdomInteriorConfig(initialSpawn)!;
       this.currentScene = cfg.id;
@@ -623,6 +713,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       const harbourRespawn = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('harbour:respawn') : null;
       if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('harbour:respawn');
       if (harbourRespawn) {
+        hasExplicitWorldSpawn = true;
         const [rx, ry, rdir] = harbourRespawn.split(',');
         if (!isNaN(Number(rx)) && !isNaN(Number(ry))) {
           hx = Number(rx);
@@ -632,6 +723,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       } else if (typeof window !== 'undefined') {
         for (const [slug, door] of Object.entries(HARBOUR_BUILDING_DOORS)) {
           if (window.location.search.includes(`from=${slug}`)) {
+            hasExplicitWorldSpawn = true;
             hx = door.spawn.x;
             hy = door.spawn.y;
             hdir = door.spawn.dir;
@@ -639,11 +731,20 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           }
         }
       }
+      if (!hasExplicitWorldSpawn) {
+        const savedHarbour = loadSavedPlayerPosition('harbour', HARBOUR_COLS, HARBOUR_ROWS);
+        if (savedHarbour && (savedHarbour.riding || this.isTileWalkableOnFoot(savedHarbour.x, savedHarbour.y))) {
+          hx = savedHarbour.x;
+          hy = savedHarbour.y;
+          hdir = savedHarbour.dir;
+          if (savedHarbour.riding) pendingRestoreRide = { followerId: savedHarbour.followerId ?? null };
+        }
+      }
       this.playerPos = { x: hx, y: hy };
       this.playerTarget = { x: hx, y: hy };
       this.playerDir = hdir;
-      this.cameraX = (HARBOUR_COLS * TILE_SIZE) / 2;
-      this.cameraY = (HARBOUR_ROWS * TILE_SIZE) / 2;
+      this.cameraX = (hx + 0.5) * TILE_SIZE;
+      this.cameraY = (hy + 0.5) * TILE_SIZE;
     } else if (isHarbourInteriorScene(initialSpawn)) {
       const cfg = getHarbourInteriorConfig(initialSpawn)!;
       this.currentScene = cfg.id;
@@ -666,6 +767,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       const skyRespawn = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('sky-castle:respawn') : null;
       if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('sky-castle:respawn');
       if (skyRespawn) {
+        hasExplicitWorldSpawn = true;
         const [rx, ry, rdir] = skyRespawn.split(',');
         if (!isNaN(Number(rx)) && !isNaN(Number(ry))) {
           sx = Number(rx);
@@ -675,6 +777,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       } else if (typeof window !== 'undefined') {
         for (const [slug, door] of Object.entries(SKY_CASTLE_BUILDING_DOORS)) {
           if (window.location.search.includes(`from=${slug}`)) {
+            hasExplicitWorldSpawn = true;
             sx = door.spawn.x;
             sy = door.spawn.y;
             sdir = door.spawn.dir;
@@ -682,11 +785,19 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           }
         }
       }
+      if (!hasExplicitWorldSpawn) {
+        const savedSky = loadSavedPlayerPosition('sky-castle', SKY_CASTLE_COLS, SKY_CASTLE_ROWS);
+        if (savedSky && this.isTileWalkableOnFoot(savedSky.x, savedSky.y)) {
+          sx = savedSky.x;
+          sy = savedSky.y;
+          sdir = savedSky.dir;
+        }
+      }
       this.playerPos = { x: sx, y: sy };
       this.playerTarget = { x: sx, y: sy };
       this.playerDir = sdir;
-      this.cameraX = (SKY_CASTLE_COLS * TILE_SIZE) / 2;
-      this.cameraY = (SKY_CASTLE_ROWS * TILE_SIZE) / 2;
+      this.cameraX = (sx + 0.5) * TILE_SIZE;
+      this.cameraY = (sy + 0.5) * TILE_SIZE;
     } else if (isSkyInteriorScene(initialSpawn)) {
       const cfg = getSkyInteriorConfig(initialSpawn)!;
       this.currentScene = cfg.id;
@@ -709,6 +820,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       const darkRespawn = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('dark-castle:respawn') : null;
       if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('dark-castle:respawn');
       if (darkRespawn) {
+        hasExplicitWorldSpawn = true;
         const [rx, ry, rdir] = darkRespawn.split(',');
         if (!isNaN(Number(rx)) && !isNaN(Number(ry))) {
           dx = Number(rx);
@@ -716,16 +828,24 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           if (rdir === 'up' || rdir === 'down' || rdir === 'left' || rdir === 'right') ddir = rdir;
         }
       } else if (typeof window !== 'undefined') {
-        if (window.location.search.includes('from=cathedral')) { dx = 9; dy = 21; ddir = 'down'; }
-        else if (window.location.search.includes('from=forge')) { dx = 33; dy = 25; ddir = 'down'; }
-        else if (window.location.search.includes('from=manor')) { dx = 11; dy = 52; ddir = 'down'; }
-        else if (window.location.search.includes('from=vault')) { dx = 34; dy = 50; ddir = 'down'; }
+        if (window.location.search.includes('from=cathedral')) { hasExplicitWorldSpawn = true; dx = 9; dy = 21; ddir = 'down'; }
+        else if (window.location.search.includes('from=forge')) { hasExplicitWorldSpawn = true; dx = 33; dy = 25; ddir = 'down'; }
+        else if (window.location.search.includes('from=manor')) { hasExplicitWorldSpawn = true; dx = 11; dy = 52; ddir = 'down'; }
+        else if (window.location.search.includes('from=vault')) { hasExplicitWorldSpawn = true; dx = 34; dy = 50; ddir = 'down'; }
+      }
+      if (!hasExplicitWorldSpawn) {
+        const savedDark = loadSavedPlayerPosition('dark-castle', DARK_CASTLE_COLS, DARK_CASTLE_ROWS);
+        if (savedDark && this.isTileWalkableOnFoot(savedDark.x, savedDark.y)) {
+          dx = savedDark.x;
+          dy = savedDark.y;
+          ddir = savedDark.dir;
+        }
       }
       this.playerPos = { x: dx, y: dy };
       this.playerTarget = { x: dx, y: dy };
       this.playerDir = ddir;
-      this.cameraX = (DARK_CASTLE_COLS * TILE_SIZE) / 2;
-      this.cameraY = (DARK_CASTLE_ROWS * TILE_SIZE) / 2;
+      this.cameraX = (dx + 0.5) * TILE_SIZE;
+      this.cameraY = (dy + 0.5) * TILE_SIZE;
     } else if (initialSpawn === 'dark-cathedral') {
       this.currentScene = 'dark-cathedral';
       this.playerPos = { x: CATHEDRAL_SPAWN.x, y: CATHEDRAL_SPAWN.y };
@@ -775,9 +895,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
       const exitSpawn = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('town:respawn') : null;
       const lastPlace = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('town:last_place') : null;
+      const autoSurf = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('town:auto_surf') === '1' : false;
       if (typeof sessionStorage !== 'undefined') {
         sessionStorage.removeItem('town:respawn');
         sessionStorage.removeItem('town:last_place');
+        sessionStorage.removeItem('town:auto_surf');
       }
 
       if (exitSpawn) {
@@ -812,13 +934,32 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           }
         }
       } else {
-        const spawn = this.map.spawns[initialSpawn] || this.map.spawns.town;
-        spawnX = spawn?.x ?? 48;
-        spawnY = spawn?.y ?? 28;
-        spawnDir = spawn?.dir ?? 'down';
+        const savedTown = loadSavedPlayerPosition('town', this.map.w, this.map.h);
+        if (savedTown) {
+          if (savedTown.riding) {
+            spawnX = savedTown.x;
+            spawnY = savedTown.y;
+            spawnDir = savedTown.dir;
+            pendingRestoreRide = { followerId: savedTown.followerId ?? 'samurott' };
+          } else if (this.isTileWalkableOnFoot(savedTown.x, savedTown.y)) {
+            spawnX = savedTown.x;
+            spawnY = savedTown.y;
+            spawnDir = savedTown.dir;
+          } else {
+            const safeTown = this.resolveSafeTownRespawn(savedTown.x, savedTown.y);
+            spawnX = safeTown.x;
+            spawnY = safeTown.y;
+            spawnDir = savedTown.dir;
+          }
+        } else {
+          const spawn = this.map.spawns[initialSpawn] || this.map.spawns.town;
+          spawnX = spawn?.x ?? 48;
+          spawnY = spawn?.y ?? 28;
+          spawnDir = spawn?.dir ?? 'down';
+        }
       }
 
-      if (fromExitRespawn) {
+      if (fromExitRespawn && !autoSurf) {
         const safePos = this.resolveSafeTownRespawn(spawnX, spawnY);
         spawnX = safePos.x;
         spawnY = safePos.y;
@@ -827,14 +968,28 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.playerPos = { x: spawnX, y: spawnY };
       this.playerTarget = { x: spawnX, y: spawnY };
       this.playerDir = spawnDir;
-      this.cameraX = (this.map.w * TILE_SIZE) / 2;
-      this.cameraY = (this.map.h * TILE_SIZE) / 2;
+      this.cameraX = (spawnX + 0.5) * TILE_SIZE;
+      this.cameraY = (spawnY + 0.5) * TILE_SIZE;
+      if (autoSurf) {
+        pendingRestoreRide = { followerId: 'samurott' };
+      }
 
       const flyAnim = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('town:fly_anim') : null;
       if (flyAnim) {
         sessionStorage.removeItem('town:fly_anim');
         sfx.fly();
         this.spawnFlyBurst(spawnX, spawnY);
+      }
+    }
+
+    // Restore last interior tile on browser refresh (or direct URL open), while keeping door walks at entrance mat
+    if (!this.isWorldScene() && shouldRestoreInteriorPosition(prevActivePlace, initialSpawn)) {
+      const { cols, rows } = this.getCurrentSceneBounds();
+      const savedInterior = loadSavedPlayerPosition(this.getPositionStorageKey(), cols, rows);
+      if (savedInterior && savedInterior.y < rows - 1 && this.isTileWalkableOnFoot(savedInterior.x, savedInterior.y)) {
+        this.playerPos = { x: savedInterior.x, y: savedInterior.y };
+        this.playerTarget = { x: savedInterior.x, y: savedInterior.y };
+        this.playerDir = savedInterior.dir;
       }
     }
 
@@ -973,6 +1128,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       if (savedFollower) {
         this.setActiveFollower(savedFollower, false);
       }
+      if (pendingRestoreRide) {
+        if (pendingRestoreRide.followerId || !this.activeFollower) {
+          this.setActiveFollower(pendingRestoreRide.followerId || 'samurott', false);
+        }
+        this.setPokeRide(true);
+      }
     }
 
     this.initParticles();
@@ -982,7 +1143,69 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.updateFloorBadge();
       this.updateRoomGuide();
     }
+    this.persistPlayerPosition();
     this.wake();
+  }
+
+  private getCurrentSceneBounds(): { cols: number; rows: number } {
+    const s = this.currentScene;
+    if (s === 'home') {
+      return this.homeFloor === '2F'
+        ? { cols: HOME2F_COLS, rows: HOME2F_ROWS }
+        : { cols: HOME_COLS, rows: HOME_ROWS };
+    }
+    if (s === 'tower') {
+      return this.towerRoom === 'lounge'
+        ? { cols: TOWER_LOUNGE_COLS, rows: TOWER_LOUNGE_ROWS }
+        : { cols: TOWER_COLS, rows: TOWER_ROWS };
+    }
+    if (s === 'dev') return { cols: DEV_COLS, rows: DEV_ROWS };
+    if (s === 'lab') return { cols: LAB_COLS, rows: LAB_ROWS };
+    if (s === 'arcade') return { cols: ARCADE_COLS, rows: ARCADE_ROWS };
+    if (s === 'reception') return { cols: RECEPTION_COLS, rows: RECEPTION_ROWS };
+    if (s === 'mart') return { cols: MART_COLS, rows: MART_ROWS };
+    if (s === 'cafe') return { cols: CAFE_COLS, rows: CAFE_ROWS };
+    if (s === 'arena') return { cols: ARENA_COLS, rows: ARENA_ROWS };
+    if (s === 'garden') return { cols: GARDEN_COLS, rows: GARDEN_ROWS };
+    if (s === 'contest') return { cols: CONTEST_COLS, rows: CONTEST_ROWS };
+    if (s === 'neighbour') return { cols: NEIGHBOUR_COLS, rows: NEIGHBOUR_ROWS };
+    if (s === 'lighthouse') return { cols: LIGHTHOUSE_COLS, rows: LIGHTHOUSE_ROWS };
+    if (s === 'boathouse') return { cols: BOATHOUSE_COLS, rows: BOATHOUSE_ROWS };
+    if (s === 'forge') return { cols: EMBER_FORGE_COLS, rows: EMBER_FORGE_ROWS };
+    if (s === 'shrine') return { cols: SHRINE_COLS, rows: SHRINE_ROWS };
+    if (s === 'spear-pillar') return { cols: SPEAR_PILLAR_COLS, rows: SPEAR_PILLAR_ROWS };
+    if (
+      s === 'dark-cathedral' ||
+      s === 'dark-forge' ||
+      s === 'dark-manor' ||
+      s === 'dark-vault' ||
+      isKingdomInteriorScene(s) ||
+      isHarbourInteriorScene(s) ||
+      isSkyInteriorScene(s)
+    ) {
+      return { cols: 15, rows: 12 };
+    }
+    return { cols: this.map.w, rows: this.map.h };
+  }
+
+  private getPositionStorageKey(): string {
+    if (this.currentScene === 'home') return `home:${this.homeFloor}`;
+    if (this.currentScene === 'tower') return `tower:${this.towerRoom}`;
+    return this.currentScene;
+  }
+
+  public persistPlayerPosition(): void {
+    const { cols, rows } = this.getCurrentSceneBounds();
+    const x = Math.max(0, Math.min(cols - 1, Math.round(this.playerPos.x)));
+    const maxY = !this.isWorldScene() ? Math.max(0, rows - 2) : rows - 1;
+    const y = Math.max(0, Math.min(maxY, Math.round(this.playerPos.y)));
+    savePlayerPosition(this.getPositionStorageKey(), {
+      x,
+      y,
+      dir: this.playerDir,
+      riding: this.isRidingPokemon,
+      followerId: this.activeFollower?.id ?? null,
+    });
   }
 
   public initParticles() {
@@ -990,6 +1213,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   }
 
   public destroy() {
+    this.persistPlayerPosition();
     this.sleep();
     this.unbindEvents.forEach((u) => u());
     this.unbindEvents = [];
@@ -1177,6 +1401,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.cameraX = (clampedX + 0.5) * TILE_SIZE;
     this.cameraY = (clampedY + 0.5) * TILE_SIZE;
     this.updateDomLabels();
+    this.persistPlayerPosition();
     this.wake();
   }
 
@@ -1300,6 +1525,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.playerTarget = { ...land };
         this.isMoving = false;
         this.moveProgress = 0;
+        this.persistPlayerPosition();
       }
     }
   }
@@ -1490,6 +1716,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         })
       );
     }
+    this.persistPlayerPosition();
     return this.isRidingPokemon;
   }
 
@@ -1542,6 +1769,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
     this.spawnFlyBurst(clampedX, clampedY);
     this.updateDomLabels();
+    this.persistPlayerPosition();
     this.wake();
 
     window.dispatchEvent(
@@ -1678,6 +1906,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.currentScene !== 'garden' &&
       this.currentScene !== 'contest' &&
       this.currentScene !== 'neighbour' &&
+      this.currentScene !== 'lighthouse' &&
+      this.currentScene !== 'boathouse' &&
+      this.currentScene !== 'forge' &&
+      this.currentScene !== 'shrine' &&
+      this.currentScene !== 'spear-pillar' &&
       this.currentScene !== 'town' &&
       this.currentScene !== 'digimon' &&
       !(this.isWorldScene() && (this.townAtmosphere === 'night' || this.townAtmosphere === 'sunset' || this.weather !== 'petals')) &&
@@ -2350,7 +2583,267 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         return;
       }
 
-      // In Home & Studio (/about, 1F Crate & Closet + 2F Zulfan's Place): clicking any prop, stairs, or exit walks to & interacts!
+      // In Glitter Lighthouse (/lighthouse): clicking Beacon, Jasmine, Amphy, Telescope, Sonar, Dynamo, Samurott, Logbook, or Exit walks to & interacts!
+      if (this.currentScene === 'lighthouse') {
+        const hitNpcHead =
+          targetTileX === 5 && targetTileY === 2
+            ? 'keeper-jasmine'
+            : targetTileX === 9 && targetTileY === 2
+              ? 'beacon-amphy'
+              : targetTileX === 9 && targetTileY === 6
+                ? 'coast-samurott'
+                : null;
+        const hitProp = hitNpcHead
+          ? LIGHTHOUSE_PROPS.find((p) => p.id === hitNpcHead)
+          : LIGHTHOUSE_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, LIGHTHOUSE_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+      if (this.currentScene === 'forge') {
+        const hitNpcHead =
+          targetTileX === 5 && targetTileY === 2
+            ? 'smith-flannery'
+            : targetTileX === 9 && targetTileY === 2
+              ? 'forge-torkoal'
+              : targetTileX === 9 && targetTileY === 6
+                ? 'guardian-groudon'
+                : null;
+        const hitProp = hitNpcHead
+          ? EMBER_FORGE_PROPS.find((p) => p.id === hitNpcHead)
+          : EMBER_FORGE_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, EMBER_FORGE_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+      if (this.currentScene === 'shrine') {
+        const hitNpcHead =
+          targetTileX === 5 && targetTileY === 2
+            ? 'maiden-sayo'
+            : targetTileX === 9 && targetTileY === 2
+              ? 'shrine-celebi'
+              : targetTileX === 9 && targetTileY === 6
+                ? 'guardian-gardevoir'
+                : null;
+        const hitProp = hitNpcHead
+          ? SHRINE_PROPS.find((p) => p.id === hitNpcHead)
+          : SHRINE_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, SHRINE_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+      if (this.currentScene === 'spear-pillar') {
+        const hitNpcHead =
+          targetTileX === 5 && targetTileY === 2
+            ? 'champion-cynthia'
+            : targetTileX === 9 && targetTileY === 2
+              ? 'celestial-dialga'
+              : targetTileX === 9 && targetTileY === 6
+                ? 'celestial-palkia'
+                : null;
+        const hitProp = hitNpcHead
+          ? SPEAR_PILLAR_PROPS.find((p) => p.id === hitNpcHead)
+          : SPEAR_PILLAR_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, SPEAR_PILLAR_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+      if (this.currentScene === 'boathouse') {
+        const hitNpcHead =
+          targetTileX === 5 && targetTileY === 2
+            ? 'captain-briney'
+            : targetTileX === 9 && targetTileY === 2
+              ? 'peeko-wingull'
+              : targetTileX === 9 && targetTileY === 6
+                ? 'sailor-empoleon'
+                : null;
+        const hitProp = hitNpcHead
+          ? BOATHOUSE_PROPS.find((p) => p.id === hitNpcHead)
+          : BOATHOUSE_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, BOATHOUSE_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
       if (this.currentScene === 'home') {
         const is2F = this.homeFloor === '2F';
         const props = is2F ? HOME2F_PROPS : HOME_PROPS;
@@ -2710,6 +3203,30 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         // Direct click support for the Pocket & Southeast Landmarks (never intercept Hidden Poké Balls!)
         const hitPocket = !hitLoot ? findPocketLandmarkAtTile(targetTileX, targetTileY) : undefined;
         if (hitPocket) {
+          if (
+            (hitPocket.id === 'whirl-sanctum' || hitPocket.id === 'coral-islet') &&
+            (!this.isRidingPokemon || this.getRideClass() === 'charge')
+          ) {
+            this.callbacks.onBubble?.(
+              hitPocket.name,
+              'Offshore island surrounded by open West Sea waters! Launch Aqua Surf from Captain Briney’s Beach House to ride across.',
+              [
+                {
+                  label: `Launch Aqua Surf -> ${hitPocket.name}`,
+                  onClick: () => launchAquaSurf(this, hitPocket.walkToX, hitPocket.walkToY, hitPocket.name),
+                },
+                {
+                  label: "Walk to Captain Briney's Beach House (17, 44)",
+                  onClick: () => {
+                    this.pendingTarget = 'boathouse-cottage';
+                    this.walkTo(17, 44);
+                  },
+                },
+              ]
+            );
+            this.wake();
+            return;
+          }
           if (isPlayerAdjacentToPocketLandmark(this.playerPos.x, this.playerPos.y, hitPocket)) {
             const centerX = hitPocket.x + (hitPocket.w - 1) / 2;
             const centerY = hitPocket.y + (hitPocket.h - 1) / 2;
@@ -2765,6 +3282,30 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
             this.walkTo(adjCandidates[0].x, adjCandidates[0].y);
             return;
           }
+        }
+        const hitDive = !hitLoot && !hitPocket ? findWestSeaDiveSpotAtTile(targetTileX, targetTileY) : undefined;
+        if (hitDive) {
+          if (this.isRidingPokemon && this.getRideClass() !== 'charge') {
+            if (Math.hypot(hitDive.x - this.playerPos.x, hitDive.y - this.playerPos.y) <= 1.5) {
+              this.interactFacing('dive:' + hitDive.id);
+            } else {
+              this.pendingTarget = 'dive:' + hitDive.id;
+              this.walkTo(hitDive.x, hitDive.y);
+            }
+          } else {
+            this.callbacks.onBubble?.(
+              hitDive.name,
+              `${hitDive.lore} Launch Aqua Surf to cross open water and dive down!`,
+              [
+                {
+                  label: `Launch Aqua Surf -> ${hitDive.name}`,
+                  onClick: () => launchAquaSurf(this, hitDive.x, hitDive.y, hitDive.name),
+                },
+              ]
+            );
+          }
+          this.wake();
+          return;
         }
       }
 
@@ -3164,6 +3705,76 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           isNpcHead ||
           NEIGHBOUR_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
         this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'lighthouse') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isNpcHead = (tx === 5 && ty === 2) || (tx === 9 && ty === 2) || (tx === 9 && ty === 6);
+        const hitProp =
+          isNpcHead ||
+          LIGHTHOUSE_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'boathouse') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isNpcHead = (tx === 5 && ty === 2) || (tx === 9 && ty === 2) || (tx === 9 && ty === 6);
+        const hitProp =
+          isNpcHead ||
+          BOATHOUSE_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'forge') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isNpcHead = (tx === 5 && ty === 2) || (tx === 9 && ty === 2) || (tx === 9 && ty === 6);
+        const hitProp =
+          isNpcHead ||
+          EMBER_FORGE_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'shrine') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isNpcHead = (tx === 5 && ty === 2) || (tx === 9 && ty === 2) || (tx === 9 && ty === 6);
+        const hitProp =
+          isNpcHead ||
+          SHRINE_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'spear-pillar') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isNpcHead = (tx === 5 && ty === 2) || (tx === 9 && ty === 2) || (tx === 9 && ty === 6);
+        const hitProp =
+          isNpcHead ||
+          SPEAR_PILLAR_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
       } else if (this.currentScene === 'home') {
         const rect = this.canvas.getBoundingClientRect();
         const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
@@ -3216,6 +3827,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
         const hitInteractive =
           Boolean(findPocketLandmarkAtTile(tx, ty)) ||
+          Boolean(findWestSeaDiveSpotAtTile(tx, ty)) ||
           Boolean(this.rpgOverworld.findRouteTrainerAt(tx, ty, this)) ||
           Boolean(this.rpgOverworld.findTownCitizenAt(tx, ty, this)) ||
           townConfig.getBuildings().some((b) => {
@@ -3419,6 +4031,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.togglePokeRide();
     };
     window.addEventListener('town:toggle-pokeride', onTogglePokeRide);
+    const unsubSideQuestBattle = registerWorldSideQuestBattleListener(this);
     const onTriggerMove = (e: Event) => {
       const custom = e as CustomEvent<{ pokemonId: string; originX?: number; originY?: number }>;
       if (custom.detail?.pokemonId) {
@@ -4048,7 +4661,13 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     };
     window.addEventListener('town:set-autoclock', onSetAutoClock);
 
+    const onPageHidePersist = () => this.persistPlayerPosition();
+    window.addEventListener('pagehide', onPageHidePersist);
+    window.addEventListener('beforeunload', onPageHidePersist);
+
     this.unbindEvents.push(
+      () => window.removeEventListener('pagehide', onPageHidePersist),
+      () => window.removeEventListener('beforeunload', onPageHidePersist),
       () => window.removeEventListener('keydown', onKeyDown),
       () => window.removeEventListener('keyup', onKeyUp),
       () => window.removeEventListener('blur', onBlur),
@@ -4140,7 +4759,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       () => window.removeEventListener('town:rpg-talk-follower', onRpgTalkFollower),
       () => window.removeEventListener('town:set-autoclock', onSetAutoClock),
       () => window.removeEventListener('digimon:set-companion', onSetDigiCompanion),
-      () => window.removeEventListener('digimon:toggle-patrol', onToggleDigiPatrol)
+      () => window.removeEventListener('digimon:toggle-patrol', onToggleDigiPatrol),
+      unsubSideQuestBattle
     );
   }
 
@@ -4178,6 +4798,16 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                             ? CONTEST_COLS
                             : this.currentScene === 'neighbour'
                               ? NEIGHBOUR_COLS
+                              : this.currentScene === 'lighthouse'
+                                ? LIGHTHOUSE_COLS
+                                : this.currentScene === 'boathouse'
+                                  ? BOATHOUSE_COLS
+                                  : this.currentScene === 'forge'
+                                    ? EMBER_FORGE_COLS
+                                    : this.currentScene === 'shrine'
+                                      ? SHRINE_COLS
+                                      : this.currentScene === 'spear-pillar'
+                                        ? SPEAR_PILLAR_COLS
                               : this.currentScene === 'dark-cathedral' || this.currentScene === 'dark-forge' || this.currentScene === 'dark-manor' || this.currentScene === 'dark-vault' || isKingdomInteriorScene(this.currentScene) || isHarbourInteriorScene(this.currentScene) || isSkyInteriorScene(this.currentScene)
                                 ? 15
                                 : this.map.w;
@@ -4206,6 +4836,16 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                             ? CONTEST_ROWS
                             : this.currentScene === 'neighbour'
                               ? NEIGHBOUR_ROWS
+                              : this.currentScene === 'lighthouse'
+                                ? LIGHTHOUSE_ROWS
+                                : this.currentScene === 'boathouse'
+                                  ? BOATHOUSE_ROWS
+                                  : this.currentScene === 'forge'
+                                    ? EMBER_FORGE_ROWS
+                                    : this.currentScene === 'shrine'
+                                      ? SHRINE_ROWS
+                                      : this.currentScene === 'spear-pillar'
+                                        ? SPEAR_PILLAR_ROWS
                               : this.currentScene === 'dark-cathedral' || this.currentScene === 'dark-forge' || this.currentScene === 'dark-manor' || this.currentScene === 'dark-vault' || isKingdomInteriorScene(this.currentScene) || isHarbourInteriorScene(this.currentScene) || isSkyInteriorScene(this.currentScene)
                                 ? 12
                                 : this.map.h;
@@ -4247,6 +4887,16 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                                   ? CONTEST_COLLISION
                                   : this.currentScene === 'neighbour'
                                     ? NEIGHBOUR_COLLISION
+                                    : this.currentScene === 'lighthouse'
+                                      ? LIGHTHOUSE_COLLISION
+                                      : this.currentScene === 'boathouse'
+                                        ? BOATHOUSE_COLLISION
+                                        : this.currentScene === 'forge'
+                                          ? EMBER_FORGE_COLLISION
+                                          : this.currentScene === 'shrine'
+                                            ? SHRINE_COLLISION
+                                            : this.currentScene === 'spear-pillar'
+                                              ? SPEAR_PILLAR_COLLISION
                                     : this.currentScene === 'dark-cathedral'
                                       ? CATHEDRAL_COLLISION
                                       : this.currentScene === 'dark-forge'
@@ -4914,6 +5564,26 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       if (x < 0 || x >= NEIGHBOUR_COLS || y < 0 || y >= NEIGHBOUR_ROWS) return false;
       return NEIGHBOUR_COLLISION[y * NEIGHBOUR_COLS + x] === 0;
     }
+    if (this.currentScene === 'lighthouse') {
+      if (x < 0 || x >= LIGHTHOUSE_COLS || y < 0 || y >= LIGHTHOUSE_ROWS) return false;
+      return LIGHTHOUSE_COLLISION[y * LIGHTHOUSE_COLS + x] === 0;
+    }
+    if (this.currentScene === 'boathouse') {
+      if (x < 0 || x >= BOATHOUSE_COLS || y < 0 || y >= BOATHOUSE_ROWS) return false;
+      return BOATHOUSE_COLLISION[y * BOATHOUSE_COLS + x] === 0;
+    }
+    if (this.currentScene === 'forge') {
+      if (x < 0 || x >= EMBER_FORGE_COLS || y < 0 || y >= EMBER_FORGE_ROWS) return false;
+      return EMBER_FORGE_COLLISION[y * EMBER_FORGE_COLS + x] === 0;
+    }
+    if (this.currentScene === 'shrine') {
+      if (x < 0 || x >= SHRINE_COLS || y < 0 || y >= SHRINE_ROWS) return false;
+      return SHRINE_COLLISION[y * SHRINE_COLS + x] === 0;
+    }
+    if (this.currentScene === 'spear-pillar') {
+      if (x < 0 || x >= SPEAR_PILLAR_COLS || y < 0 || y >= SPEAR_PILLAR_ROWS) return false;
+      return SPEAR_PILLAR_COLLISION[y * SPEAR_PILLAR_COLS + x] === 0;
+    }
     if (this.currentScene === 'dark-cathedral') {
       if (x < 0 || x >= CATHEDRAL_COLS || y < 0 || y >= CATHEDRAL_ROWS) return false;
       return CATHEDRAL_COLLISION[y * CATHEDRAL_COLS + x] === 0;
@@ -5324,6 +5994,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const wasJumpingLedge = this.isJumpingLedge;
         this.isJumpingLedge = false;
         this.playerPos = { ...this.playerTarget };
+        this.persistPlayerPosition();
         if (this.activeFollower) {
           this.followerPos = { ...this.followerTarget };
         }
@@ -5873,6 +6544,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       garden: { x: 7, y: GARDEN_ROWS - 1 },
       contest: { x: 7, y: CONTEST_ROWS - 1 },
       neighbour: { x: 7, y: 11 },
+      lighthouse: { x: 7, y: LIGHTHOUSE_ROWS - 1 },
+      boathouse: { x: 7, y: BOATHOUSE_ROWS - 1 },
+      forge: { x: 7, y: EMBER_FORGE_ROWS - 1 },
+      shrine: { x: 7, y: SHRINE_ROWS - 1 },
+      'spear-pillar': { x: 7, y: SPEAR_PILLAR_ROWS - 1 },
       reception: { x: 7, y: RECEPTION_ROWS - 1 },
       'dark-cathedral': { x: 7, y: 11 },
       'dark-forge': { x: 7, y: 11 },

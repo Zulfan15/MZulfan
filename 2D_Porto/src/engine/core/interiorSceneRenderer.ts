@@ -31,6 +31,11 @@ import { ARENA_COLS, ARENA_ROWS, createArenaBackgroundCanvas, renderArenaAnimati
 import { GARDEN_COLS, GARDEN_ROWS, GARDEN_FRAME_BG, createGardenBackgroundCanvas, renderGardenAnimations } from '../gardenScene';
 import { CONTEST_COLS, CONTEST_ROWS, CONTEST_FRAME_BG, createContestBackgroundCanvas, renderContestAnimations } from '../contestScene';
 import { NEIGHBOUR_COLS, NEIGHBOUR_ROWS, createNeighbourBackgroundCanvas, renderNeighbourAnimations } from '../neighbourScene';
+import { LIGHTHOUSE_COLS, LIGHTHOUSE_ROWS, LIGHTHOUSE_FRAME_BG, createLighthouseBackgroundCanvas, renderLighthouseAnimations } from '../lighthouseScene';
+import { BOATHOUSE_COLS, BOATHOUSE_ROWS, BOATHOUSE_FRAME_BG, createBoathouseBackgroundCanvas, renderBoathouseAnimations } from '../boathouseScene';
+import { EMBER_FORGE_COLS, EMBER_FORGE_ROWS, EMBER_FORGE_FRAME_BG, createEmberForgeBackgroundCanvas, drawEmberForgeDynamic } from '../emberForgeScene';
+import { SHRINE_COLS, SHRINE_ROWS, SHRINE_FRAME_BG, createShrineBackgroundCanvas, drawShrineDynamic } from '../shrineScene';
+import { SPEAR_PILLAR_COLS, SPEAR_PILLAR_ROWS, SPEAR_PILLAR_FRAME_BG, createSpearPillarBackgroundCanvas, drawSpearPillarDynamic } from '../spearPillarScene';
 import { renderCathedralScene } from '../cathedralScene';
 import { renderForgeScene } from '../forgeScene';
 import { renderManorScene } from '../manorScene';
@@ -52,6 +57,11 @@ const ROOM_DIMENSIONS: Record<string, { cols: number; rows: number }> = {
   garden: { cols: GARDEN_COLS, rows: GARDEN_ROWS },
   contest: { cols: CONTEST_COLS, rows: CONTEST_ROWS },
   neighbour: { cols: NEIGHBOUR_COLS, rows: NEIGHBOUR_ROWS },
+  lighthouse: { cols: LIGHTHOUSE_COLS, rows: LIGHTHOUSE_ROWS },
+  boathouse: { cols: BOATHOUSE_COLS, rows: BOATHOUSE_ROWS },
+  forge: { cols: EMBER_FORGE_COLS, rows: EMBER_FORGE_ROWS },
+  shrine: { cols: SHRINE_COLS, rows: SHRINE_ROWS },
+  'spear-pillar': { cols: SPEAR_PILLAR_COLS, rows: SPEAR_PILLAR_ROWS },
 };
 
 function isCastleStyleInterior(scene: string): boolean {
@@ -302,6 +312,61 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
       }
       ctx.drawImage(engine.neighbourBackgroundCanvas, 0, 0);
       renderNeighbourAnimations(ctx, engine.tick, engine.pmdAnimator);
+    });
+    return true;
+  }
+
+  if (scene === 'lighthouse') {
+    renderFramedInterior(engine, ctx, LIGHTHOUSE_COLS, LIGHTHOUSE_ROWS, LIGHTHOUSE_FRAME_BG, () => {
+      if (!engine.lighthouseBackgroundCanvas) {
+        engine.lighthouseBackgroundCanvas = createLighthouseBackgroundCanvas();
+      }
+      ctx.drawImage(engine.lighthouseBackgroundCanvas, 0, 0);
+      renderLighthouseAnimations(ctx, engine.tick, engine.pmdAnimator);
+    });
+    return true;
+  }
+
+  if (scene === 'boathouse') {
+    renderFramedInterior(engine, ctx, BOATHOUSE_COLS, BOATHOUSE_ROWS, BOATHOUSE_FRAME_BG, () => {
+      if (!engine.boathouseBackgroundCanvas) {
+        engine.boathouseBackgroundCanvas = createBoathouseBackgroundCanvas();
+      }
+      ctx.drawImage(engine.boathouseBackgroundCanvas, 0, 0);
+      renderBoathouseAnimations(ctx, engine.tick, engine.pmdAnimator);
+    });
+    return true;
+  }
+
+  if (scene === 'forge') {
+    renderFramedInterior(engine, ctx, EMBER_FORGE_COLS, EMBER_FORGE_ROWS, EMBER_FORGE_FRAME_BG, () => {
+      if (!engine.emberForgeBackgroundCanvas) {
+        engine.emberForgeBackgroundCanvas = createEmberForgeBackgroundCanvas();
+      }
+      ctx.drawImage(engine.emberForgeBackgroundCanvas, 0, 0);
+      drawEmberForgeDynamic(ctx, engine.tick, engine.pmdAnimator);
+    });
+    return true;
+  }
+
+  if (scene === 'shrine') {
+    renderFramedInterior(engine, ctx, SHRINE_COLS, SHRINE_ROWS, SHRINE_FRAME_BG, () => {
+      if (!engine.shrineBackgroundCanvas) {
+        engine.shrineBackgroundCanvas = createShrineBackgroundCanvas();
+      }
+      ctx.drawImage(engine.shrineBackgroundCanvas, 0, 0);
+      drawShrineDynamic(ctx, engine.tick, engine.pmdAnimator);
+    });
+    return true;
+  }
+
+  if (scene === 'spear-pillar') {
+    renderFramedInterior(engine, ctx, SPEAR_PILLAR_COLS, SPEAR_PILLAR_ROWS, SPEAR_PILLAR_FRAME_BG, () => {
+      if (!engine.spearPillarBackgroundCanvas) {
+        engine.spearPillarBackgroundCanvas = createSpearPillarBackgroundCanvas();
+      }
+      ctx.drawImage(engine.spearPillarBackgroundCanvas, 0, 0);
+      drawSpearPillarDynamic(ctx, engine.tick, engine.pmdAnimator);
     });
     return true;
   }

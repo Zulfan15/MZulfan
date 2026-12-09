@@ -40,6 +40,11 @@ const dataPlaces = {
   garden: { name: 'Berry Garden', href: '/garden' },
   contest: { name: 'Contest Hall', href: '/contest' },
   neighbour: { name: 'Pokémon Day Care', href: '/neighbour' },
+  lighthouse: { name: 'Glitter Lighthouse', href: '/lighthouse' },
+  boathouse: { name: "Briney's Beach House", href: '/boathouse' },
+  forge: { name: 'Obsidian Ember Forge', href: '/forge' },
+  shrine: { name: 'Sacred Ilex Shrine', href: '/shrine' },
+  'spear-pillar': { name: 'Spear Pillar Sanctum', href: '/spear-pillar' },
   digimon: { name: 'Digi-Sanctuary', href: '/digimon' },
   kingdom: { name: 'Royal Kingdom', href: '/kingdom' },
   harbour: { name: 'Harbour Town', href: '/harbour' },
@@ -389,8 +394,8 @@ const dataPlaceRooms = {
   data-places={JSON.stringify(dataPlaces)}
   data-links={JSON.stringify(dataLinks)}
   data-place-rooms={JSON.stringify(dataPlaceRooms)}
-  data-scene={currentPlace === 'about' ? 'home' : currentPlace === 'dev' ? 'dev' : currentPlace === 'lab' ? 'lab' : currentPlace === 'arcade' ? 'arcade' : currentPlace === 'reception' ? 'reception' : currentPlace === 'mart' ? 'mart' : currentPlace === 'tower' ? 'tower' : currentPlace === 'cafe' ? 'cafe' : currentPlace === 'arena' ? 'arena' : currentPlace === 'garden' ? 'garden' : currentPlace === 'contest' ? 'contest' : currentPlace === 'neighbour' ? 'neighbour' : currentPlace === 'digimon' ? 'digimon' : currentPlace === 'kingdom' ? 'kingdom' : currentPlace === 'harbour' ? 'harbour' : currentPlace === 'sky-castle' ? 'sky-castle' : currentPlace === 'dark-castle' ? 'dark-castle' : currentPlace === 'dark-cathedral' ? 'dark-cathedral' : currentPlace === 'dark-forge' ? 'dark-forge' : currentPlace === 'dark-manor' ? 'dark-manor' : currentPlace === 'dark-vault' ? 'dark-vault' : currentPlace.startsWith('kingdom-') || currentPlace.startsWith('harbour-') || (currentPlace.startsWith('sky-') && currentPlace !== 'sky-castle') ? currentPlace : 'town'}
-  data-retro={currentPlace === 'about' || currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'arcade' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' ? '' : undefined}
+  data-scene={currentPlace === 'about' ? 'home' : currentPlace === 'dev' ? 'dev' : currentPlace === 'lab' ? 'lab' : currentPlace === 'arcade' ? 'arcade' : currentPlace === 'reception' ? 'reception' : currentPlace === 'mart' ? 'mart' : currentPlace === 'tower' ? 'tower' : currentPlace === 'cafe' ? 'cafe' : currentPlace === 'arena' ? 'arena' : currentPlace === 'garden' ? 'garden' : currentPlace === 'contest' ? 'contest' : currentPlace === 'neighbour' ? 'neighbour' : currentPlace === 'lighthouse' ? 'lighthouse' : currentPlace === 'boathouse' ? 'boathouse' : currentPlace === 'forge' ? 'forge' : currentPlace === 'shrine' ? 'shrine' : currentPlace === 'spear-pillar' ? 'spear-pillar' : currentPlace === 'digimon' ? 'digimon' : currentPlace === 'kingdom' ? 'kingdom' : currentPlace === 'harbour' ? 'harbour' : currentPlace === 'sky-castle' ? 'sky-castle' : currentPlace === 'dark-castle' ? 'dark-castle' : currentPlace === 'dark-cathedral' ? 'dark-cathedral' : currentPlace === 'dark-forge' ? 'dark-forge' : currentPlace === 'dark-manor' ? 'dark-manor' : currentPlace === 'dark-vault' ? 'dark-vault' : currentPlace.startsWith('kingdom-') || currentPlace.startsWith('harbour-') || (currentPlace.startsWith('sky-') && currentPlace !== 'sky-castle') ? currentPlace : 'town'}
+  data-retro={currentPlace === 'about' || currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'arcade' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' || currentPlace === 'lighthouse' || currentPlace === 'boathouse' || currentPlace === 'forge' || currentPlace === 'shrine' || currentPlace === 'spear-pillar' ? '' : undefined}
 >
   <h2 id="town-title" class="visually-hidden">Interactive Town Map</h2>
   <p id="town-help" class="visually-hidden">
@@ -830,6 +835,16 @@ const dataPlaceRooms = {
         ? '🎪 Contest'
         : currentPlace === 'neighbour'
         ? '🥚 Day Care'
+        : currentPlace === 'lighthouse'
+        ? '🏮 Lighthouse'
+        : currentPlace === 'boathouse'
+        ? '⚓ Beach House'
+        : currentPlace === 'forge'
+        ? '🔥 Ember Forge'
+        : currentPlace === 'shrine'
+        ? '⛩️ Ilex Shrine'
+        : currentPlace === 'spear-pillar'
+        ? '✨ Spear Pillar'
         : currentPlace === 'digimon'
         ? '👾 Digi-Sanctuary'
         : currentPlace === 'kingdom' || currentPlace.startsWith('kingdom-')
@@ -1349,6 +1364,141 @@ const dataPlaceRooms = {
           <span class="town-label__text">Rater Shelf</span>
         </button>
       </>
+    ) : currentPlace === 'lighthouse' ? (
+      <>
+        <button type="button" class="town-label town-label--statue" data-id="beacon-core" aria-label="Inspect Fresnel Beacon Core">
+          <span class="town-label__text">Beacon Core</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="keeper-jasmine" aria-label="Talk to Beacon Keeper Jasmine">
+          <span class="town-label__text">Keeper Jasmine</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="beacon-amphy" aria-label="Tend Amphy the Ampharos">
+          <span class="town-label__text">Amphy</span>
+        </button>
+        <button type="button" class="town-label" data-id="ocean-telescope" aria-label="Use Brass Horizon Telescope">
+          <span class="town-label__text">Telescope</span>
+        </button>
+        <button type="button" class="town-label" data-id="aqua-sonar" aria-label="Open Aqua Sonar Radar">
+          <span class="town-label__text">Aqua Sonar</span>
+        </button>
+        <button type="button" class="town-label" data-id="volt-generator" aria-label="Heal at Dynamo Volt Coils">
+          <span class="town-label__text">Dynamo Coils</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="coast-samurott" aria-label="Launch Surf with Samurott">
+          <span class="town-label__text">Samurott</span>
+        </button>
+        <button type="button" class="town-label" data-id="maritime-logbook" aria-label="Inspect Maritime Logbook">
+          <span class="town-label__text">Logbook</span>
+        </button>
+      </>
+    ) : currentPlace === 'boathouse' ? (
+      <>
+        <button type="button" class="town-label" data-id="sea-chart-table" aria-label="Inspect West Sea Chart Table">
+          <span class="town-label__text">Sea Chart</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="captain-briney" aria-label="Talk to Captain Briney">
+          <span class="town-label__text">Capt. Briney</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="charter-helm" aria-label="Spin Ship's Charter Helm">
+          <span class="town-label__text">Charter Helm</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="peeko-wingull" aria-label="Greet Peeko the Wingull">
+          <span class="town-label__text">Peeko</span>
+        </button>
+        <button type="button" class="town-label" data-id="fishing-rack" aria-label="Play Pier Angling Mini-Game">
+          <span class="town-label__text">Rod Rack</span>
+        </button>
+        <button type="button" class="town-label" data-id="salvage-bench" aria-label="Appraise Salvage Treasures">
+          <span class="town-label__text">Salvage</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="sailor-empoleon" aria-label="Consult Harbor Navigator Empoleon">
+          <span class="town-label__text">Empoleon</span>
+        </button>
+        <button type="button" class="town-label town-label--coffee" data-id="coastal-hearth" aria-label="Drink Sea-Salt Tea to Heal Party">
+          <span class="town-label__text">Tea Nook</span>
+        </button>
+      </>
+    ) : currentPlace === 'forge' ? (
+      <>
+        <button type="button" class="town-label" data-id="ore-smelter" aria-label="Stoke the Magma Smelter">
+          <span class="town-label__text">Smelter</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="smith-flannery" aria-label="Talk to Smith Master Flannery">
+          <span class="town-label__text">Flannery</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="molten-anvil" aria-label="Temper on the Obsidian Anvil">
+          <span class="town-label__text">Obsidian Anvil</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="forge-torkoal" aria-label="Feed Torkoal a Lava Cookie">
+          <span class="town-label__text">Torkoal</span>
+        </button>
+        <button type="button" class="town-label" data-id="relic-shelf" aria-label="Browse Volcanic Supply Counter">
+          <span class="town-label__text">Supply</span>
+        </button>
+        <button type="button" class="town-label town-label--coffee" data-id="mineral-onsen" aria-label="Soak in Hinoki Hot Spring to Warm Eggs">
+          <span class="town-label__text">Hinoki Onsen</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="guardian-groudon" aria-label="Challenge Smithing Spirit Groudon">
+          <span class="town-label__text">Groudon</span>
+        </button>
+        <button type="button" class="town-label" data-id="volcanic-ledger" aria-label="Inspect Forgemaster Ledger">
+          <span class="town-label__text">Forge Ledger</span>
+        </button>
+      </>
+    ) : currentPlace === 'shrine' ? (
+      <>
+        <button type="button" class="town-label" data-id="omikuji-stand" aria-label="Draw Daily Johto Omikuji Fortune">
+          <span class="town-label__text">Omikuji</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="maiden-sayo" aria-label="Talk to Shrine Maiden Sayo">
+          <span class="town-label__text">Maiden Sayo</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="gs-altar" aria-label="Play Sacred GS Ball Wind-Chimes">
+          <span class="town-label__text">GS Ball Altar</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="shrine-celebi" aria-label="Offer Forest Treat to Celebi">
+          <span class="town-label__text">Celebi</span>
+        </button>
+        <button type="button" class="town-label" data-id="shrine-amulet-shop" aria-label="Browse Sacred Amulet Counter">
+          <span class="town-label__text">Amulets</span>
+        </button>
+        <button type="button" class="town-label town-label--coffee" data-id="purification-basin" aria-label="Purify Party at Temizuya Spirit Basin">
+          <span class="town-label__text">Temizuya</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="guardian-gardevoir" aria-label="Challenge Guardian Gardevoir">
+          <span class="town-label__text">Gardevoir</span>
+        </button>
+        <button type="button" class="town-label" data-id="shrine-scroll" aria-label="Inspect Johto Chronicle Desk">
+          <span class="town-label__text">Chronicle</span>
+        </button>
+      </>
+    ) : currentPlace === 'spear-pillar' ? (
+      <>
+        <button type="button" class="town-label" data-id="celestial-tablet" aria-label="Read Celestic Ruin Star Tablet">
+          <span class="town-label__text">Star Tablet</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="champion-cynthia" aria-label="Talk to Champion Cynthia">
+          <span class="town-label__text">Cynthia</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="tri-orb-altar" aria-label="Align the Tri-Orb Creation Pedestal">
+          <span class="town-label__text">Tri-Orbs</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="celestial-dialga" aria-label="Offer Starlight to Dialga">
+          <span class="town-label__text">Dialga</span>
+        </button>
+        <button type="button" class="town-label" data-id="relic-treasury" aria-label="Browse Celestic Relic Treasury">
+          <span class="town-label__text">Treasury</span>
+        </button>
+        <button type="button" class="town-label town-label--coffee" data-id="astral-fountain" aria-label="Purify Party at Astral Starlight Basin">
+          <span class="town-label__text">Astral Basin</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="celestial-palkia" aria-label="Offer Starlight to Palkia">
+          <span class="town-label__text">Palkia</span>
+        </button>
+        <button type="button" class="town-label" data-id="sinnoh-chronicle" aria-label="Inspect Hall of Origin Chronicle">
+          <span class="town-label__text">Chronicle</span>
+        </button>
+      </>
     ) : currentPlace === 'digimon' ? (
       <>
         <button type="button" class="town-label town-label--portal" data-id="digi-return" aria-label="Return to Zulfan's Town">
@@ -1740,6 +1890,30 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🔱</span>
           <span class="town-label__text">Trident Cascade</span>
         </button>
+        <button type="button" class="town-label town-label--building" data-id="glitter-lighthouse" aria-label="Visit Shining Glitter Lighthouse">
+          <span class="town-label__icon" aria-hidden="true">🏮</span>
+          <span class="town-label__text">Lighthouse</span>
+        </button>
+        <button type="button" class="town-label town-label--building" data-id="boathouse-cottage" aria-label="Visit Captain Briney's Beach House">
+          <span class="town-label__icon" aria-hidden="true">⚓</span>
+          <span class="town-label__text">Beach House</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="ember-forge" aria-label="Visit Obsidian Ember Forge">
+          <span class="town-label__icon" aria-hidden="true">🌋</span>
+          <span class="town-label__text">Ember Forge</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="ilex-torii" aria-label="Visit Sacred Ilex Torii Shrine">
+          <span class="town-label__icon" aria-hidden="true">⛩️</span>
+          <span class="town-label__text">Torii Shrine</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="coronet-torii" aria-label="Visit East Coronet Vermilion Torii">
+          <span class="town-label__icon" aria-hidden="true">⛩️</span>
+          <span class="town-label__text">Spear Torii</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="whirl-sanctum" aria-label="Visit Whirl Islands Silver Sanctum">
+          <span class="town-label__icon" aria-hidden="true">🌀</span>
+          <span class="town-label__text">Whirl Isles</span>
+        </button>
         <button type="button" class="town-label town-label--statue" data-id="arena" aria-label="Visit Battle Colosseum">
           <span class="town-label__icon" aria-hidden="true">⚔️</span>
           <span class="town-label__text">Colosseum</span>
@@ -1854,7 +2028,7 @@ const dataPlaceRooms = {
     >
       <div class="town-guide__body">
         <strong id="town-guide-title" data-town-guide-title="">
-          {currentPlace === 'about' ? 'CRATE & CLOSET' : currentPlace === 'dev' ? 'CASCADE DOJO · EV & GYM TRIAL' : currentPlace === 'lab' ? "PROFESSOR'S LAB · FOSSIL & EVO" : currentPlace === 'arcade' ? 'NEON GAME CORNER · VOLTORB & MANCALA' : currentPlace === 'reception' ? 'POKÉ CENTER · FRONT DESK' : currentPlace === 'mart' ? 'POKÉ MART · CERULEAN SUPPLY' : currentPlace === 'tower' ? 'SILPH SPIRE · 5F ELEVATOR & RADIO TOWER' : currentPlace === 'cafe' ? 'POKÉMON CAFÉ · TREATS & JUKEBOX' : currentPlace === 'arena' ? 'BATTLE COLOSSEUM · FRONTIER TOWER' : currentPlace === 'garden' ? 'BERRY GARDEN · FARM & POFFIN' : currentPlace === 'contest' ? 'GRAND CONTEST HALL · SUPER CONTEST' : currentPlace === 'neighbour' ? "POKÉMON DAY CARE · RIVAL MAYA & EGGS" : currentPlace === 'digimon' ? 'DIGI-SANCTUARY ISLAND · DIGITAL WORLD' : currentPlace === 'kingdom' ? 'ROYAL KINGDOM OF AVALON · MEDIEVAL CITADEL' : activeKingdomInteriorMeta ? activeKingdomInteriorMeta.guideTitle : currentPlace === 'harbour' ? 'HARBOUR TOWN · ROYAL PORT' : currentPlace === 'sky-castle' ? 'SKY CASTLE · FLOATING CLOUD CITADEL' : currentPlace === 'dark-castle' ? 'DARK CASTLE · ABYSSAL CITADEL' : 'Town Square'}
+          {currentPlace === 'about' ? 'CRATE & CLOSET' : currentPlace === 'dev' ? 'CASCADE DOJO · EV & GYM TRIAL' : currentPlace === 'lab' ? "PROFESSOR'S LAB · FOSSIL & EVO" : currentPlace === 'arcade' ? 'NEON GAME CORNER · VOLTORB & MANCALA' : currentPlace === 'reception' ? 'POKÉ CENTER · FRONT DESK' : currentPlace === 'mart' ? 'POKÉ MART · CERULEAN SUPPLY' : currentPlace === 'tower' ? 'SILPH SPIRE · 5F ELEVATOR & RADIO TOWER' : currentPlace === 'cafe' ? 'POKÉMON CAFÉ · TREATS & JUKEBOX' : currentPlace === 'arena' ? 'BATTLE COLOSSEUM · FRONTIER TOWER' : currentPlace === 'garden' ? 'BERRY GARDEN · FARM & POFFIN' : currentPlace === 'contest' ? 'GRAND CONTEST HALL · SUPER CONTEST' : currentPlace === 'neighbour' ? "POKÉMON DAY CARE · RIVAL MAYA & EGGS" : currentPlace === 'lighthouse' ? 'GLITTER LIGHTHOUSE · BEACON & AQUA SONAR' : currentPlace === 'boathouse' ? "BRINEY'S BEACH HOUSE · CHARTER & ANGLING" : currentPlace === 'forge' ? 'OBSIDIAN EMBER FORGE · ANVIL & ONSEN' : currentPlace === 'shrine' ? 'SACRED ILEX SHRINE · GS BALL & CHIMES' : currentPlace === 'spear-pillar' ? 'SPEAR PILLAR SANCTUM · TRI-ORB & DIALGA' : currentPlace === 'digimon' ? 'DIGI-SANCTUARY ISLAND · DIGITAL WORLD' : currentPlace === 'kingdom' ? 'ROYAL KINGDOM OF AVALON · MEDIEVAL CITADEL' : activeKingdomInteriorMeta ? activeKingdomInteriorMeta.guideTitle : currentPlace === 'harbour' ? 'HARBOUR TOWN · ROYAL PORT' : currentPlace === 'sky-castle' ? 'SKY CASTLE · FLOATING CLOUD CITADEL' : currentPlace === 'dark-castle' ? 'DARK CASTLE · ABYSSAL CITADEL' : 'Town Square'}
         </strong>
         <p data-town-guide-text="">
           {activeKingdomInteriorMeta
@@ -1883,6 +2057,16 @@ const dataPlaceRooms = {
             ? "Welcome to the Grand Contest Hall! Step onto the Star Podium with Latios & Latias for 3-Round Super Contests across 5 categories (Cool, Beauty, Cute, Smart, Tough), control DMX Spotlights at the Lighting Rig, or view your Master Ribbon showcase!"
             : currentPlace === 'neighbour'
             ? "Welcome to Maya's Pokémon Day Care Cottage! Adopt up to 3 Mystery Eggs at the Egg Incubator Board, spar against Rival Maya's scaling Espeon & Gardevoir on the Sparring TV, trade for Shiny Eevee 'Vee' at the Trade Desk, check Nicknames & Bond at the Rater Shelf, or heal with hot Oolong tea!"
+            : currentPlace === 'lighthouse'
+            ? "Welcome atop Shining Glitter Lighthouse! Challenge Beacon Keeper Jasmine or channel Energy to light the Fresnel Core, tend to Amphy for daily gifts, scan West Sea sectors with the Horizon Telescope, recharge HP at the Dynamo Coils, or warp onto Dive Trenches via Aqua Sonar!"
+            : currentPlace === 'boathouse'
+            ? "Welcome inside Captain Briney's Beach House! Cast a line at the Rod Rack to catch West Sea Pokémon, feed Peeko for daily gifts, spar Captain Briney 3v3, sell Dive Salvage at +25% Wharf Premium, or spin the Charter Helm to surf West Sea!"
+            : currentPlace === 'forge'
+            ? "Welcome to Obsidian Ember Forge! Play the Anvil Tempering timing game, soak in the Hinoki Onsen to warm Mystery Eggs (-25 steps), feed Torkoal Lava Cookies, stock Fire/Dawn Stones, and challenge Smithing Spirit Groudon!"
+            : currentPlace === 'shrine'
+            ? "Welcome inside Sacred Ilex Shrine! Play the pentatonic Wind-Chime Ritual at the GS Ball Altar, draw a daily Omikuji fortune slip, purify at the Temizuya Spirit Spring, bond with Celebi, or summon Wild Celebi!"
+            : currentPlace === 'spear-pillar'
+            ? "Welcome atop Mt. Coronet's Spear Pillar Sanctum! Align the Tri-Orb Creation Dials, challenge Dialga & Palkia 2v2 or Champion Cynthia 3v3, purify at the Astral Basin, and summon Wild Dialga or Palkia!"
             : currentPlace === 'digimon'
             ? "Welcome to Digi-Sanctuary Island (40×45)! Explore Central Digi-Plaza, inspect the DigiDex Master Console, or visit the 4 Elemental Habitat Zones. Head West to (5, 22) for the Dark Castle Void Gate, South to (20, 40) for the Royal Kingdom, or North Return Gate to Town."
             : currentPlace === 'kingdom'
@@ -2089,8 +2273,13 @@ const dataPlaceRooms = {
                 : 'town'
     );
     townConfig.loadFromStorage();
-    if (typeof sessionStorage !== 'undefined' && spawnPlace !== 'town') {
-      sessionStorage.setItem('town:last_place', spawnPlace);
+    if (typeof sessionStorage !== 'undefined') {
+      const prevActive = sessionStorage.getItem('town:active_place');
+      sessionStorage.setItem('town:prev_active_place', prevActive ?? '');
+      sessionStorage.setItem('town:active_place', spawnPlace);
+      if (spawnPlace !== 'town') {
+        sessionStorage.setItem('town:last_place', spawnPlace);
+      }
     }
 
     const bubble = document.querySelector('[data-town-bubble]') as HTMLDivElement | null;

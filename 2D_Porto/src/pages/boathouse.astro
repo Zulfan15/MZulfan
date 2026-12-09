@@ -1,0 +1,453 @@
+---
+import TownLayout from '../layouts/TownLayout.astro';
+---
+
+<TownLayout
+  place="boathouse"
+  title="Captain Briney's Beach House · Pier Angling, Charter & Salvage — Zulfan's Town"
+  description="Gen 4/5 Hoenn-style Beach House & Wharf: cast fishing rods off the pier, spar Captain Briney 3v3, treat Peeko the Wingull, launch Samurott Aqua Surf, and sell West Sea salvage at +25% premium!"
+>
+  <div class="pkm-ds pkm-ds--teal pb-6" id="boathouse-root">
+    <!-- ═══════════════ 1. SEAFOAM-TEAL BOATHOUSE DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--teal">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="super_rod" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Briney's Beach House</h1>
+          <span class="pkm-header__sub">CHARTER HELM · PIER ANGLING · PEEKO · SALVAGE</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <button type="button" id="bh-chip-chart" class="pkm-stat-chip pkm-chip--gold" style="cursor:pointer;" title="Open West Sea Voyage Chart">
+          <span class="pkm-stat-chip__label">CHART</span>
+          <span id="bh-chart-chip">0/3</span>
+        </button>
+        <button type="button" id="bh-chip-rank" class="pkm-stat-chip" style="cursor:pointer;" title="Inspect Mariner Rank & Discount">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="bh-rank-chip">CABIN SWAB</span>
+        </button>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">FISH</span>
+          <span id="bh-fish-chip">0/6</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="bh-bp-chip">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="bh-wallet-chip">₽650</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS DECK ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Beach House Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-bh-tab="charter" aria-selected="true">
+          <canvas width="24" height="24" data-item-icon="super_rod" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Charter</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-bh-tab="fishing" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="good_rod" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Angling</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-bh-tab="voyage" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="town_map" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Voyage</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-bh-tab="salvage" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="pearl" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Salvage</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-bh-tab="logbook" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="mart_stamp" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Logbook</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: CHARTER, PARTY LEAD & CAPTAIN BRINEY ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-bh-pane="charter" id="bh-pane-charter">
+          <div class="pkm-gc-lcd">
+            <span>CHART: <strong id="bh-lcd-chart">0/3</strong></span>
+            <span>DIVE MASK: <strong id="bh-lcd-mask">LOCKED</strong></span>
+            <span>PEEKO ♥: <strong id="bh-lcd-peeko">0/5</strong></span>
+            <span>WINS: <strong id="bh-lcd-wins">0</strong></span>
+          </div>
+
+          <!-- Party Lead Selector + Free Tea Kettle Heal -->
+          <div class="pkm-win pkm-win--teal space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.7rem;font-weight:900;color:#115e59;">CLICK PARTY CHIP TO SET LEAD POKÉMON</span>
+              <button type="button" id="bh-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                TEA KETTLE HEAL (FREE)
+              </button>
+            </div>
+            <div id="bh-party-row" class="pkm-pk-strip"></div>
+          </div>
+
+          <!-- Captain Briney 3v3 Admiral Trial + Aqua Dive Mask Quest -->
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.72rem;font-weight:900;color:#0f766e;">CAPTAIN BRINEY · 3V3 SEA CREW (+₽480 &amp; +10 BP)</span>
+              <span class="pkm-stock-pill is-owned">WEAK TO: ELECTRIC · GRASS · FIGHTING</span>
+            </div>
+            <div id="bh-briney-roster" class="bh-scout-grid"></div>
+            <p id="bh-quest-desc" style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.74rem;line-height:1.42;color:#334155;">
+              Chart Whirl Isles, Coral Islet &amp; any Dive Trench to earn Captain Briney's Aqua Dive Mask (2× daily dives)!
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" id="bh-battle-btn" class="pkm-btn pkm-btn--sm pkm-btn--teal">
+                SPAR CAPTAIN BRINEY 3V3 (+10 BP)
+              </button>
+              <button type="button" id="bh-mask-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                CLAIM AQUA DIVE MASK (0/3)
+              </button>
+            </div>
+          </div>
+
+          <!-- Peeko Daily Poké-Puff & 5-Heart Bond -->
+          <div class="pkm-promo-strip" style="background:#f0fdfa;border-left-color:#0d9488;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
+                <canvas width="24" height="24" data-item-icon="soothe_bell" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+              </span>
+              <div style="font-family:var(--font-sans,sans-serif);font-size:0.71rem;color:#334155;line-height:1.38;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>PEEKO BOND:</strong>
+                  <span id="bh-peeko-hearts" style="font-family:var(--font-mono,monospace);font-weight:800;color:#e11d48;letter-spacing:0.08em;">○○○○○</span>
+                  <span id="bh-peeko-next" class="pkm-stock-pill">LV.3: PEARL</span>
+                </div>
+                <span id="bh-peeko-status">Feed Peeko daily for +₽140, Lead Bond +6 &amp; 100% Party Heal!</span>
+              </div>
+            </div>
+            <button type="button" id="bh-peeko-btn" class="pkm-btn pkm-btn--sm pkm-btn--teal">
+              FEED PEEKO PUFF (+₽140)
+            </button>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: PIER ANGLING TIMING MINI-GAME ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-bh-pane="fishing" id="bh-pane-fishing" hidden>
+          <div class="pkm-gc-lcd">
+            <span>TODAY: <strong id="bh-fish-today">0/4 BOUNTIES</strong></span>
+            <span>TOTAL HAUL: <strong id="bh-fish-total">0</strong></span>
+            <span>RECORD: <strong id="bh-fish-record">0 cm</strong></span>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.71rem;font-weight:900;color:#0f766e;">PICK ANGLING ROD TIER</span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <button type="button" class="pkm-filter-btn is-active" data-bh-rod="bamboo">OLD ROD</button>
+                <button type="button" class="pkm-filter-btn" data-bh-rod="salt">GOOD ROD</button>
+                <button type="button" class="pkm-filter-btn" data-bh-rod="super">SUPER ROD</button>
+              </div>
+            </div>
+            <div id="bh-rod-desc" style="font-family:var(--font-mono,monospace);font-size:0.65rem;color:#475569;">
+              Old Bamboo Rod · Wide green catch zone (+₽80 &amp; +2 BP per haul).
+            </div>
+          </div>
+
+          <!-- Live Timing Meter Stage -->
+          <div class="bh-fishing-stage">
+            <div class="bh-meter-track" id="bh-meter-track">
+              <div id="bh-zone-good" class="bh-zone-good"></div>
+              <div id="bh-zone-perfect" class="bh-zone-perfect"></div>
+              <div id="bh-bobber" class="bh-bobber" style="left:50%;"></div>
+            </div>
+            <p id="bh-fish-prompt" style="margin:0;font-family:var(--font-mono,monospace);font-size:0.68rem;color:#ccfbf1;text-align:center;">
+              Press CAST LINE, then hit REEL IN when the bobber crosses the gold center!
+            </p>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="bh-cast-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">CAST LINE</button>
+              <button type="button" id="bh-reel-btn" class="pkm-btn pkm-btn--sm pkm-btn--red" disabled>REEL IN!</button>
+            </div>
+          </div>
+
+          <!-- 6-Species Pier Catch Dex -->
+          <div class="pkm-win space-y-1.5">
+            <div style="font-size:0.71rem;font-weight:900;color:#0f766e;">WHARF ANGLER RECORD BOOK</div>
+            <div id="bh-fish-dex" class="bh-fish-grid"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: WEST SEA VOYAGE & AUTO-SURF LAUNCHER ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-bh-pane="voyage" id="bh-pane-voyage" hidden>
+          <div class="pkm-win pkm-win--teal" style="font-family:var(--font-sans,sans-serif);font-size:0.74rem;color:#134e4a;">
+            <strong>SAMUROTT CHARTER SERVICE:</strong> Depart straight from Captain Briney's Wharf into West Sea open waters, Whirl Sanctum, or all 3 Dive Trenches!
+          </div>
+          <div id="bh-voyage-list" class="space-y-1.5"></div>
+        </section>
+
+        <!-- ─────────── TAB 4: CAPTAIN'S SALVAGE APPRAISAL & DIVE SUPPLY ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-bh-pane="salvage" id="bh-pane-salvage" hidden>
+          <div class="pkm-win space-y-1.5" style="background:#f0fdfa;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:0.72rem;font-weight:900;color:#0f766e;">SALVAGE APPRAISAL (+25% CAPTAIN PREMIUM)</span>
+              <span style="font-family:var(--font-mono,monospace);font-size:0.62rem;color:#475569;">SELL DIVE LOOT AT TOP PRICE</span>
+            </div>
+            <div id="bh-sell-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:0.72rem;font-weight:900;color:#0f766e;">WHARF DIVE &amp; ANGLING GEAR</span>
+              <span id="bh-discount-pill" class="pkm-stock-pill">0% MARINER DISCOUNT</span>
+            </div>
+            <div id="bh-shop-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: MARINER RANK, DAILY STAMPS & MILESTONES ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-bh-pane="logbook" id="bh-pane-logbook" hidden>
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span id="bh-rank-title" class="bh-rank-badge">CABIN SWAB</span>
+              <span id="bh-rank-pts" style="font-family:var(--font-mono,monospace);font-size:0.66rem;font-weight:800;color:#475569;">0 / 3 PTS</span>
+            </div>
+            <div class="bh-progress-track">
+              <div id="bh-rank-fill" class="bh-progress-fill" style="width:0%;"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:2px dashed #e2e8f0;">
+              <div id="bh-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+              <button type="button" id="bh-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                CLAIM 3/3 STAMP (+₽300, +5 BP)
+              </button>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div style="font-size:0.7rem;font-weight:900;color:#0f766e;">WEST SEA MARINER MILESTONES</div>
+            <div id="bh-milestones-grid" class="bh-milestones-grid"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. AUTHENTIC NINTENDO DS DIALOGUE BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--teal" aria-live="polite">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="super_rod" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div style="font-family:var(--font-sans,sans-serif);font-size:0.76rem;line-height:1.45;color:#1e293b;padding-right:16px;">
+          <strong id="bh-dialogue-speaker" style="color:#0f766e;">Captain Briney: </strong>
+          <span id="bh-dialogue-text">Ahoy! Cast a line off the pier, feed Peeko a puff, or charter Samurott into the West Ocean!</span>
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. STATION QUICK-WALK & ROUTE BAR ═══════════════ -->
+    <div class="pkm-win space-y-2" style="padding:8px 10px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-bh-walk="captain-briney">Briney</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-bh-walk="peeko-wingull">Peeko</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-bh-walk="charter-helm">Ship's Helm</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-bh-walk="sea-chart-table">Sea Chart</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-bh-walk="fishing-rack">Rod Rack</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-bh-walk="salvage-bench">Salvage</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-bh-walk="sailor-empoleon">Empoleon</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-bh-walk="coastal-hearth">Tea Nook</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:5px;border-top:2px dashed #e2e8f0;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/lighthouse" class="pkm-btn pkm-btn--sm pkm-btn--gold">Lighthouse</a>
+        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+        <a href="/arcade" class="pkm-btn pkm-btn--sm pkm-btn--blue">Game Corner</a>
+      </div>
+    </div>
+  </div>
+</TownLayout>
+
+<style is:global>
+  #boathouse-root .bh-scout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+  }
+  #boathouse-root .bh-scout-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #e2e8f0;
+  }
+  #boathouse-root .bh-scout-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #boathouse-root .bh-scout-name {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #boathouse-root .bh-fishing-stage {
+    padding: 12px 10px;
+    background: #042f2e;
+    border: 3px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #0d9488, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #boathouse-root .bh-meter-track {
+    position: relative;
+    height: 28px;
+    background: #0f172a;
+    border: 3px solid #cbd5e1;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  #boathouse-root .bh-zone-good {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 26%;
+    width: 48%;
+    background: rgba(56, 189, 248, 0.35);
+    border-left: 2px solid #38bdf8;
+    border-right: 2px solid #38bdf8;
+  }
+  #boathouse-root .bh-zone-perfect {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 42%;
+    width: 16%;
+    background: rgba(250, 204, 21, 0.55);
+    border-left: 2px solid #fde047;
+    border-right: 2px solid #fde047;
+  }
+  #boathouse-root .bh-bobber {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    width: 10px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #ef4444 0 50%, #ffffff 50% 100%);
+    border: 2px solid #0f172a;
+    border-radius: 3px;
+    box-shadow: 0 0 8px rgba(254, 240, 138, 0.7);
+  }
+  #boathouse-root .bh-fish-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 6px;
+  }
+  #boathouse-root .bh-fish-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border: 2px solid #cbd5e1;
+    border-radius: 5px;
+    background: #f8fafc;
+    opacity: 0.72;
+  }
+  #boathouse-root .bh-fish-card.is-caught {
+    border-color: #0d9488;
+    background: #f0fdfa;
+    opacity: 1;
+    box-shadow: inset 0 -2px 0 #99f6e4;
+  }
+  #boathouse-root .bh-rank-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    color: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 800;
+  }
+  #boathouse-root .bh-progress-track {
+    height: 10px;
+    background: #e2e8f0;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #boathouse-root .bh-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #14b8a6, #0d9488);
+    transition: width 0.25s ease;
+  }
+  #boathouse-root .bh-stamp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    background: #f8fafc;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  #boathouse-root .bh-stamp-pill.is-done {
+    border-color: #0d9488;
+    background: #ccfbf1;
+    color: #134e4a;
+  }
+  #boathouse-root .bh-milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 5px;
+  }
+  #boathouse-root .bh-milestone {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    color: #64748b;
+  }
+  #boathouse-root .bh-milestone.is-done {
+    background: #ccfbf1;
+    border-color: #0d9488;
+    color: #134e4a;
+    font-weight: 800;
+  }
+</style>
+
+<script>
+  import { initBoathousePage } from '../game/boathouse/boathouseController';
+
+  let bhCleanup: (() => void) | null = null;
+  let globalBhBound = false;
+
+  function mountBoathouse() {
+    bhCleanup?.();
+    bhCleanup = initBoathousePage();
+  }
+
+  if (!globalBhBound) {
+    globalBhBound = true;
+    document.addEventListener('astro:page-load', mountBoathouse);
+    document.addEventListener('DOMContentLoaded', mountBoathouse);
+    document.addEventListener('astro:before-swap', () => {
+      bhCleanup?.();
+      bhCleanup = null;
+    });
+  }
+  mountBoathouse();
+</script>

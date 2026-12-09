@@ -223,6 +223,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       return;
     }
 
+
     if (engine.currentScene === 'tower') {
       const towerLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> =
         engine.towerRoom === 'lounge'
@@ -273,6 +274,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       return;
     }
 
+
     if (engine.currentScene === 'mart') {
       const martLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         clerk: { x: 5, y: 3, w: 1, h: 1, lift: 0.75 },
@@ -313,6 +315,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       });
       return;
     }
+
 
     if (engine.currentScene === 'cafe') {
       const cafeLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
@@ -355,6 +358,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       return;
     }
 
+
     if (engine.currentScene === 'arena') {
       const arenaLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         'mewtwo-boss': { x: 7, y: 2, w: 1, h: 1, lift: 0.45 },
@@ -394,6 +398,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       });
       return;
     }
+
 
     if (engine.currentScene === 'garden') {
       const gardenLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
@@ -440,6 +445,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       return;
     }
 
+
     if (engine.currentScene === 'contest') {
       const contestLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         'stage-podium': { x: 6, y: 2, w: 3, h: 2, lift: 0.75 },
@@ -479,6 +485,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       });
       return;
     }
+
 
     if (
       engine.currentScene === 'dark-cathedral' ||
@@ -623,6 +630,211 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       return;
     }
 
+    if (engine.currentScene === 'lighthouse') {
+      const lighthouseLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
+        'ocean-telescope': { x: 1, y: 2, w: 3, h: 2, lift: 0.45 },
+        'keeper-jasmine': { x: 5, y: 3, w: 1, h: 1, lift: 1.05 },
+        'beacon-core': { x: 6, y: 2, w: 3, h: 2, lift: 0.45 },
+        'beacon-amphy': { x: 9, y: 3, w: 1, h: 1, lift: 0.9 },
+        'aqua-sonar': { x: 11, y: 2, w: 3, h: 2, lift: 0.45 },
+        'volt-generator': { x: 1, y: 7, w: 2, h: 2, lift: 0.45 },
+        'coast-samurott': { x: 9, y: 7, w: 1, h: 1, lift: 1.05 },
+        'maritime-logbook': { x: 12, y: 7, w: 2, h: 2, lift: 0.45 },
+      };
+
+      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
+      buttons.forEach((btn) => {
+        const id = btn.getAttribute('data-id');
+        if (!id || !lighthouseLabels[id]) {
+          btn.style.visibility = 'hidden';
+          btn.style.display = 'none';
+          return;
+        }
+
+        btn.style.display = '';
+        const obj = lighthouseLabels[id];
+        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
+        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
+
+        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
+        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssX = canvasX / dpr;
+        const cssY = canvasY / dpr;
+
+        btn.style.left = `${Math.round(cssX)}px`;
+        btn.style.top = `${Math.round(cssY)}px`;
+        btn.style.transform = '';
+        btn.style.visibility = 'visible';
+      });
+      return;
+    }
+
+    if (engine.currentScene === 'boathouse') {
+      const boathouseLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
+        'sea-chart-table': { x: 1, y: 2, w: 3, h: 2, lift: 0.45 },
+        'captain-briney': { x: 5, y: 3, w: 1, h: 1, lift: 1.05 },
+        'charter-helm': { x: 6, y: 2, w: 3, h: 2, lift: 0.45 },
+        'peeko-wingull': { x: 9, y: 3, w: 1, h: 1, lift: 0.9 },
+        'fishing-rack': { x: 11, y: 2, w: 3, h: 2, lift: 0.45 },
+        'salvage-bench': { x: 1, y: 7, w: 2, h: 2, lift: 0.45 },
+        'sailor-empoleon': { x: 9, y: 7, w: 1, h: 1, lift: 1.05 },
+        'coastal-hearth': { x: 12, y: 7, w: 2, h: 2, lift: 0.45 },
+      };
+
+      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
+      buttons.forEach((btn) => {
+        const id = btn.getAttribute('data-id');
+        if (!id || !boathouseLabels[id]) {
+          btn.style.visibility = 'hidden';
+          btn.style.display = 'none';
+          return;
+        }
+
+        btn.style.display = '';
+        const obj = boathouseLabels[id];
+        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
+        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
+
+        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
+        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssX = canvasX / dpr;
+        const cssY = canvasY / dpr;
+
+        btn.style.left = `${Math.round(cssX)}px`;
+        btn.style.top = `${Math.round(cssY)}px`;
+        btn.style.transform = '';
+        btn.style.visibility = 'visible';
+      });
+      return;
+    }
+
+    if (engine.currentScene === 'forge') {
+      const emberForgeLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
+        'ore-smelter': { x: 1, y: 2, w: 3, h: 2, lift: 0.45 },
+        'smith-flannery': { x: 5, y: 3, w: 1, h: 1, lift: 1.05 },
+        'molten-anvil': { x: 6, y: 2, w: 3, h: 2, lift: 0.45 },
+        'forge-torkoal': { x: 9, y: 3, w: 1, h: 1, lift: 0.9 },
+        'relic-shelf': { x: 11, y: 2, w: 3, h: 2, lift: 0.45 },
+        'mineral-onsen': { x: 1, y: 7, w: 2, h: 2, lift: 0.45 },
+        'guardian-groudon': { x: 9, y: 7, w: 1, h: 1, lift: 1.05 },
+        'volcanic-ledger': { x: 12, y: 7, w: 2, h: 2, lift: 0.45 },
+      };
+
+      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
+      buttons.forEach((btn) => {
+        const id = btn.getAttribute('data-id');
+        if (!id || !emberForgeLabels[id]) {
+          btn.style.visibility = 'hidden';
+          btn.style.display = 'none';
+          return;
+        }
+
+        btn.style.display = '';
+        const obj = emberForgeLabels[id];
+        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
+        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
+
+        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
+        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssX = canvasX / dpr;
+        const cssY = canvasY / dpr;
+
+        btn.style.left = `${Math.round(cssX)}px`;
+        btn.style.top = `${Math.round(cssY)}px`;
+        btn.style.transform = '';
+        btn.style.visibility = 'visible';
+      });
+      return;
+    }
+
+    if (engine.currentScene === 'shrine') {
+      const shrineLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
+        'omikuji-stand': { x: 1, y: 2, w: 3, h: 2, lift: 0.45 },
+        'maiden-sayo': { x: 5, y: 3, w: 1, h: 1, lift: 1.05 },
+        'gs-altar': { x: 6, y: 2, w: 3, h: 2, lift: 0.45 },
+        'shrine-celebi': { x: 9, y: 3, w: 1, h: 1, lift: 0.95 },
+        'shrine-amulet-shop': { x: 11, y: 2, w: 3, h: 2, lift: 0.45 },
+        'purification-basin': { x: 1, y: 7, w: 2, h: 2, lift: 0.45 },
+        'guardian-gardevoir': { x: 9, y: 7, w: 1, h: 1, lift: 1.05 },
+        'shrine-scroll': { x: 12, y: 7, w: 2, h: 2, lift: 0.45 },
+      };
+
+      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
+      buttons.forEach((btn) => {
+        const id = btn.getAttribute('data-id');
+        if (!id || !shrineLabels[id]) {
+          btn.style.visibility = 'hidden';
+          btn.style.display = 'none';
+          return;
+        }
+
+        btn.style.display = '';
+        const obj = shrineLabels[id];
+        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
+        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
+
+        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
+        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssX = canvasX / dpr;
+        const cssY = canvasY / dpr;
+
+        btn.style.left = `${Math.round(cssX)}px`;
+        btn.style.top = `${Math.round(cssY)}px`;
+        btn.style.transform = '';
+        btn.style.visibility = 'visible';
+      });
+      return;
+    }
+
+    if (engine.currentScene === 'spear-pillar') {
+      const spearLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
+        'celestial-tablet': { x: 1, y: 2, w: 3, h: 2, lift: 0.45 },
+        'champion-cynthia': { x: 5, y: 3, w: 1, h: 1, lift: 1.05 },
+        'tri-orb-altar': { x: 6, y: 2, w: 3, h: 2, lift: 0.45 },
+        'celestial-dialga': { x: 9, y: 3, w: 1, h: 1, lift: 0.95 },
+        'relic-treasury': { x: 11, y: 2, w: 3, h: 2, lift: 0.45 },
+        'astral-fountain': { x: 1, y: 7, w: 2, h: 2, lift: 0.45 },
+        'celestial-palkia': { x: 9, y: 7, w: 1, h: 1, lift: 1.05 },
+        'sinnoh-chronicle': { x: 12, y: 7, w: 2, h: 2, lift: 0.45 },
+      };
+
+      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
+      buttons.forEach((btn) => {
+        const id = btn.getAttribute('data-id');
+        if (!id || !spearLabels[id]) {
+          btn.style.visibility = 'hidden';
+          btn.style.display = 'none';
+          return;
+        }
+
+        btn.style.display = '';
+        const obj = spearLabels[id];
+        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
+        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
+
+        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
+        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssX = canvasX / dpr;
+        const cssY = canvasY / dpr;
+
+        btn.style.left = `${Math.round(cssX)}px`;
+        btn.style.top = `${Math.round(cssY)}px`;
+        btn.style.transform = '';
+        btn.style.visibility = 'visible';
+      });
+      return;
+    }
+
     if (engine.currentScene === 'reception') {
       const receptionLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         'directory-board': { x: 2, y: 1, w: 3, h: 1, lift: -0.95 },
@@ -665,6 +877,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       return;
     }
 
+
     if (engine.currentScene === 'arcade') {
       const arcadeLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         robot: { x: 8, y: 4, w: 3, h: 3, lift: 1.375 },
@@ -703,6 +916,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       });
       return;
     }
+
 
     if (engine.currentScene === 'lab') {
       const labLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
@@ -746,6 +960,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       return;
     }
 
+
     if (engine.currentScene === 'dev') {
       const devLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         timeline: { x: 4, y: 1, w: 7, h: 1, lift: -1.15 },
@@ -788,6 +1003,7 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       });
       return;
     }
+
 
     const isEditorOpen = Boolean(
       engine.editor && engine.editor.isEnabled() && !engine.editor.isPlaytesting()
@@ -911,7 +1127,20 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       kiosk: ['cafe', 'bar'],
     };
 
-    const STATIC_LABELS = new Set(['linkedin', 'resume', 'github', 'email', 'social-plaza', 'digi-gate']);
+    const STATIC_LABELS = new Set([
+      'linkedin',
+      'resume',
+      'github',
+      'email',
+      'social-plaza',
+      'digi-gate',
+      'glitter-lighthouse',
+      'boathouse-cottage',
+      'ember-forge',
+      'ilex-torii',
+      'coronet-torii',
+      'whirl-sanctum',
+    ]);
     const SOCIAL_PEDESTAL_IDS = new Set(['linkedin', 'resume', 'github', 'email']);
     const MINOR_SCENIC_IDS = new Set(['hobby', 'lookout', 'twin', 'statue']);
 
@@ -934,6 +1163,12 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       garden: 86,
       contest: 86,
       'social-plaza': 80,
+      'glitter-lighthouse': 86,
+      'boathouse-cottage': 86,
+      'ember-forge': 86,
+      'ilex-torii': 86,
+      'coronet-torii': 85,
+      'whirl-sanctum': 85,
       hobby: 62,
       lookout: 60,
       twin: 58,
@@ -1008,6 +1243,12 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       email: { x: 41.5 + ox, y: 53.5, w: 1, h: 1, kind: 'mailbox', lift: -0.25 },
       'social-plaza': { x: 38.0 + ox, y: 47.6, w: 1, h: 1, kind: 'board', lift: 0.25 },
       lookout: { x: 26, y: 38, w: 5, h: 2, kind: 'statue', lift: -0.35 },
+      'glitter-lighthouse': { x: 26, y: 30, w: 3, h: 2, kind: 'building', lift: 0.1 },
+      'boathouse-cottage': { x: 16, y: 40, w: 4, h: 4, kind: 'building', lift: 0.1 },
+      'ember-forge': { x: 8, y: 80, w: 4, h: 3, kind: 'statue', lift: 0.1 },
+      'ilex-torii': { x: 66, y: 91, w: 5, h: 3, kind: 'statue', lift: 0.1 },
+      'coronet-torii': { x: 85, y: 15, w: 5, h: 2, kind: 'statue', lift: 0.1 },
+      'whirl-sanctum': { x: 3, y: 19, w: 4, h: 3, kind: 'statue', lift: 0.1 },
       arena: { x: 33 + ox, y: 35, w: 10, h: 9, kind: 'statue', lift: 0.25 },
       berry: { x: 25 + ox, y: 35, w: 7, h: 9, kind: 'statue', lift: 0.22 },
       contest: { x: 25 + ox, y: 48, w: 7, h: 8, kind: 'statue', lift: 0.25 },

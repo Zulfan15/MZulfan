@@ -1,0 +1,487 @@
+---
+import TownLayout from '../layouts/TownLayout.astro';
+---
+
+<TownLayout
+  place="shrine"
+  title="Sacred Ilex Shrine · GS Ball, Wind-Chimes & Celebi — Zulfan's Town"
+  description="Johto Sacred Ilex Time-Shrine interior: play the pentatonic Wind-Chime Ritual, draw daily Omikuji fortunes, purify at the Temizuya Spirit Spring, bond with Celebi, and summon wild Celebi with the GS Time-Chime!"
+>
+  <div class="pkm-ds pkm-ds--green pb-6" id="shrine-root">
+    <!-- ═══════════════ 1. SACRED ILEX SHRINE DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--green">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="gs_ball" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Sacred Ilex Shrine</h1>
+          <span class="pkm-header__sub">GS BALL ALTAR · WIND-CHIMES · OMIKUJI · CELEBI</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <button type="button" id="sh-chip-gs" class="pkm-stat-chip pkm-chip--gold" style="cursor:pointer;" title="Inspect GS Time-Chime & Celebi Trial">
+          <span class="pkm-stat-chip__label">GS CHIME</span>
+          <span id="sh-gs-chip">SEALED</span>
+        </button>
+        <button type="button" id="sh-chip-rank" class="pkm-stat-chip" style="cursor:pointer;" title="Inspect Shrine Keeper Rank & Discount">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="sh-rank-chip">PILGRIM</span>
+        </button>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">CHIMES</span>
+          <span id="sh-chime-chip">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="sh-bp-chip">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="sh-wallet-chip">₽650</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS DECK ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Sacred Shrine Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-sh-tab="shrine" aria-selected="true">
+          <canvas width="24" height="24" data-item-icon="gs_ball" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Shrine</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sh-tab="chimes" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="soothe_bell" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Chimes</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sh-tab="omikuji" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="town_map" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Omikuji</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sh-tab="amulets" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="luxuryball" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Amulets</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sh-tab="chronicle" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="mart_stamp" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Chronicle</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: SHRINE ALTAR, PARTY LEAD & CELEBI ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sh-pane="shrine" id="sh-pane-shrine">
+          <div class="pkm-gc-lcd">
+            <span>GS CHIME: <strong id="sh-lcd-gs">SEALED</strong></span>
+            <span>CELEBI ♥: <strong id="sh-lcd-celebi">0/5</strong></span>
+            <span>OMIKUJI: <strong id="sh-lcd-omikuji">READY</strong></span>
+            <span>WINS: <strong id="sh-lcd-wins">0</strong></span>
+          </div>
+
+          <!-- Party Lead Selector + Free Temizuya Spirit Spring Heal -->
+          <div class="pkm-win space-y-2" style="background:#f0fdf4;border-color:#15803d;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.7rem;font-weight:900;color:#14532d;">CLICK PARTY CHIP TO SET LEAD POKÉMON</span>
+              <button type="button" id="sh-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                TEMIZUYA HEAL (FREE)
+              </button>
+            </div>
+            <div id="sh-party-row" class="pkm-pk-strip"></div>
+          </div>
+
+          <!-- Guardian Celebi & Timeless Sanctuary Trial -->
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span id="sh-boss-title" style="font-size:0.72rem;font-weight:900;color:#15803d;">ILEX TORII TIME TRIAL · 2V2 GUARDIANS</span>
+              <span class="pkm-stock-pill is-owned">WEAK TO: BUG · GHOST · DARK</span>
+            </div>
+            <div id="sh-boss-roster" class="sh-scout-grid"></div>
+            <p id="sh-quest-desc" style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.74rem;line-height:1.42;color:#334155;">
+              Defeat Guardian Celebi’s 2v2 duo to awaken Key Item GS Time-Chime (+2 Luxury Balls, +2 Sitrus Berries &amp; +10 BP), unlock 3v3 Rematches, and summon Wild Celebi!
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" id="sh-battle-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                CHALLENGE ILEX TRIAL 2V2
+              </button>
+              <button type="button" id="sh-summon-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                SUMMON WILD CELEBI (WIN TRIAL FIRST)
+              </button>
+            </div>
+          </div>
+
+          <!-- Celebi Daily Berry Offering & 5-Heart Bond -->
+          <div class="pkm-promo-strip" style="background:#f0fdf4;border-left-color:#16a34a;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
+                <canvas width="24" height="24" data-item-icon="sitrus_berry" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+              </span>
+              <div style="font-family:var(--font-sans,sans-serif);font-size:0.71rem;color:#334155;line-height:1.38;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>CELEBI BOND:</strong>
+                  <span id="sh-celebi-hearts" style="font-family:var(--font-mono,monospace);font-weight:800;color:#16a34a;letter-spacing:0.08em;">○○○○○</span>
+                  <span id="sh-celebi-next" class="pkm-stock-pill">LV.3: LUXURY ×2</span>
+                </div>
+                <span id="sh-celebi-status">Offer Celebi a forest berry treat daily for +₽150, Lead Bond +6 &amp; 100% Party Heal!</span>
+              </div>
+            </div>
+            <button type="button" id="sh-celebi-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+              OFFER TREAT (+₽150)
+            </button>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: SACRED WIND-CHIME PENTATONIC RITUAL ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sh-pane="chimes" id="sh-pane-chimes" hidden>
+          <div class="pkm-gc-lcd">
+            <span>TODAY: <strong id="sh-chime-today">0/4 BOUNTIES</strong></span>
+            <span>TOTAL RITUALS: <strong id="sh-chime-total">0</strong></span>
+            <span>SEQ: <strong id="sh-chime-step">READY</strong></span>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.71rem;font-weight:900;color:#15803d;">PICK WIND-CHIME RITUAL LENGTH</span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <button type="button" class="pkm-filter-btn is-active" data-sh-tier="novice_breeze">3 CHIMES</button>
+                <button type="button" class="pkm-filter-btn" data-sh-tier="forest_gale">4 CHIMES</button>
+                <button type="button" class="pkm-filter-btn" data-sh-tier="timeless_echo">5 CHIMES</button>
+              </div>
+            </div>
+            <div id="sh-tier-desc" style="font-family:var(--font-mono,monospace);font-size:0.65rem;color:#475569;">
+              3-Chime Breeze · Listen &amp; echo 3 sacred wind-chimes (+₽100 &amp; +2 BP).
+            </div>
+          </div>
+
+          <div class="sh-chime-stage">
+            <div class="sh-bell-grid">
+              <button type="button" class="sh-bell-pad" data-sh-bell="leaf" disabled>
+                <span class="sh-bell-name">LEAF BELL</span>
+                <span class="sh-bell-note">C5 · CEDAR</span>
+              </button>
+              <button type="button" class="sh-bell-pad" data-sh-bell="breeze" disabled>
+                <span class="sh-bell-name">BREEZE BELL</span>
+                <span class="sh-bell-note">D5 · WIND</span>
+              </button>
+              <button type="button" class="sh-bell-pad" data-sh-bell="moon" disabled>
+                <span class="sh-bell-name">MOON BELL</span>
+                <span class="sh-bell-note">E5 · MIST</span>
+              </button>
+              <button type="button" class="sh-bell-pad" data-sh-bell="gold" disabled>
+                <span class="sh-bell-name">GS BELL</span>
+                <span class="sh-bell-note">G5 · GOLD</span>
+              </button>
+            </div>
+            <p id="sh-chime-prompt" style="margin:0;font-family:var(--font-mono,monospace);font-size:0.68rem;color:#dcfce7;text-align:center;">
+              Press LISTEN TO CHIMES, watch &amp; hear the sequence, then ring the Bells in order!
+            </p>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="sh-listen-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">LISTEN TO CHIMES</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: DAILY OMIKUJI & 4-SHRINE PILGRIMAGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sh-pane="omikuji" id="sh-pane-omikuji" hidden>
+          <div class="pkm-win space-y-2" style="background:#fffbeb;border-color:#b45309;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.72rem;font-weight:900;color:#92400e;">DAILY JOHTO OMIKUJI FORTUNE SLIP</span>
+              <span id="sh-omikuji-badge" class="pkm-stock-pill">READY TO DRAW</span>
+            </div>
+            <div id="sh-omikuji-slip" class="sh-omikuji-slip">
+              <div style="font-family:var(--font-mono,monospace);font-size:0.71rem;font-weight:900;color:#7c2d12;">
+                SHAKE THE CEDAR FORTUNE BOX
+              </div>
+              <p style="margin:4px 0 0;font-family:var(--font-sans,sans-serif);font-size:0.73rem;color:#475569;">
+                Draw your daily Omikuji once per day for Pokédollars, Heart Scales / Berries / Quick Balls &amp; All-Party Friendship!
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" id="sh-draw-omikuji-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                DRAW DAILY OMIKUJI
+              </button>
+              <button type="button" id="sh-coronet-blessing-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                CORONET TORII DAILY CHARM
+              </button>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div style="font-size:0.7rem;font-weight:900;color:#15803d;">4-SHRINE CELEBI PILGRIMAGE NETWORK</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px;">
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--green" data-sh-warp-x="68" data-sh-warp-y="94">
+                ILEX TORII (68, 94)
+              </button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--red" data-sh-warp-x="87" data-sh-warp-y="16">
+                CORONET TORII (87, 16)
+              </button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--teal" data-sh-warp-x="83" data-sh-warp-y="61">
+                SAKURA ISLE (83, 61)
+              </button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-sh-warp-x="87" data-sh-warp-y="12">
+                SPEAR PILLAR (87, 12)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: SACRED AMULET & SUPPLY COUNTER ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sh-pane="amulets" id="sh-pane-amulets" hidden>
+          <div class="pkm-win space-y-1.5">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:0.72rem;font-weight:900;color:#15803d;">SACRED AMULETS, BERRIES &amp; BALLS</span>
+              <span id="sh-discount-pill" class="pkm-stock-pill">0% SHRINE DISCOUNT</span>
+            </div>
+            <div id="sh-shop-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: SHRINE KEEPER RANK, STAMPS & MILESTONES ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sh-pane="chronicle" id="sh-pane-chronicle" hidden>
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span id="sh-rank-title" class="sh-rank-badge">FOREST PILGRIM</span>
+              <span id="sh-rank-pts" style="font-family:var(--font-mono,monospace);font-size:0.66rem;font-weight:800;color:#475569;">0 / 3 PTS</span>
+            </div>
+            <div class="sh-progress-track">
+              <div id="sh-rank-fill" class="sh-progress-fill" style="width:0%;"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:2px dashed #e2e8f0;">
+              <div id="sh-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+              <button type="button" id="sh-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                CLAIM 0/3 STAMP (+₽300, +5 BP)
+              </button>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div style="font-size:0.7rem;font-weight:900;color:#15803d;">SACRED ILEX CHRONICLE MILESTONES</div>
+            <div id="sh-milestones-grid" class="sh-milestones-grid"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. AUTHENTIC NINTENDO DS DIALOGUE BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--green" aria-live="polite">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="gs_ball" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div style="font-family:var(--font-sans,sans-serif);font-size:0.76rem;line-height:1.45;color:#1e293b;padding-right:16px;">
+          <strong id="sh-dialogue-speaker" style="color:#15803d;">Maiden Sayo: </strong>
+          <span id="sh-dialogue-text">May the wind-chimes of Ilex Forest guide your journey! Draw a daily Omikuji, purify at the Temizuya basin, or test your bond before Celebi’s GS Ball!</span>
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. STATION QUICK-WALK & ROUTE BAR ═══════════════ -->
+    <div class="pkm-win space-y-2" style="padding:8px 10px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sh-walk="maiden-sayo">Maiden Sayo</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sh-walk="shrine-celebi">Celebi</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sh-walk="gs-altar">GS Altar</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sh-walk="omikuji-stand">Omikuji</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sh-walk="purification-basin">Temizuya</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sh-walk="guardian-gardevoir">Gardevoir</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sh-walk="shrine-amulet-shop">Amulets</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sh-walk="shrine-scroll">Chronicle</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:5px;border-top:2px dashed #e2e8f0;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+        <a href="/garden" class="pkm-btn pkm-btn--sm pkm-btn--teal">Berry Garden</a>
+        <a href="/neighbour" class="pkm-btn pkm-btn--sm pkm-btn--gold">Day Care</a>
+      </div>
+    </div>
+  </div>
+</TownLayout>
+
+<style is:global>
+  #shrine-root .sh-scout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+  }
+  #shrine-root .sh-scout-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #bbf7d0;
+  }
+  #shrine-root .sh-scout-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #shrine-root .sh-scout-name {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #shrine-root .sh-chime-stage {
+    padding: 12px 10px;
+    background: #062b1e;
+    border: 3px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #16a34a, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #shrine-root .sh-bell-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #shrine-root .sh-bell-pad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 10px 8px;
+    border: 3px solid #222633;
+    border-radius: 6px;
+    background: #f8fafc;
+    box-shadow: inset 0 -3px 0 #cbd5e1;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+  }
+  #shrine-root .sh-bell-pad:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+  }
+  #shrine-root .sh-bell-pad[data-sh-bell='leaf'] {
+    border-color: #15803d;
+    background: #dcfce7;
+  }
+  #shrine-root .sh-bell-pad[data-sh-bell='breeze'] {
+    border-color: #0284c7;
+    background: #e0f2fe;
+  }
+  #shrine-root .sh-bell-pad[data-sh-bell='moon'] {
+    border-color: #7c3aed;
+    background: #ede9fe;
+  }
+  #shrine-root .sh-bell-pad[data-sh-bell='gold'] {
+    border-color: #d97706;
+    background: #fef3c7;
+  }
+  #shrine-root .sh-bell-pad.is-lit {
+    transform: scale(1.03);
+    background: #fef08a !important;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.85), inset 0 -2px 0 #eab308;
+  }
+  #shrine-root .sh-bell-name {
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  #shrine-root .sh-bell-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.61rem;
+    font-weight: 700;
+    color: #475569;
+  }
+  #shrine-root .sh-omikuji-slip {
+    padding: 9px 10px;
+    background: #ffffff;
+    border: 2px dashed #d97706;
+    border-radius: 5px;
+  }
+  #shrine-root .sh-rank-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    color: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 800;
+  }
+  #shrine-root .sh-progress-track {
+    height: 10px;
+    background: #e2e8f0;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #shrine-root .sh-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4ade80, #15803d);
+    transition: width 0.25s ease;
+  }
+  #shrine-root .sh-stamp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    background: #f8fafc;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  #shrine-root .sh-stamp-pill.is-done {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #14532d;
+  }
+  #shrine-root .sh-milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 5px;
+  }
+  #shrine-root .sh-milestone {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    color: #64748b;
+  }
+  #shrine-root .sh-milestone.is-done {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+    font-weight: 800;
+  }
+</style>
+
+<script>
+  import { initShrinePage } from '../game/shrine/shrineController';
+
+  let shCleanup: (() => void) | null = null;
+  let globalShBound = false;
+
+  function mountShrine() {
+    shCleanup?.();
+    shCleanup = initShrinePage();
+  }
+
+  if (!globalShBound) {
+    globalShBound = true;
+    document.addEventListener('astro:page-load', mountShrine);
+    document.addEventListener('DOMContentLoaded', mountShrine);
+    document.addEventListener('astro:before-swap', () => {
+      shCleanup?.();
+      shCleanup = null;
+    });
+  }
+  mountShrine();
+</script>

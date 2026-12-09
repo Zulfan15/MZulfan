@@ -1,0 +1,457 @@
+---
+import TownLayout from '../layouts/TownLayout.astro';
+---
+
+<TownLayout
+  place="spear-pillar"
+  title="Spear Pillar Sanctum · Tri-Orb Altar, Dialga, Palkia & Cynthia — Zulfan's Town"
+  description="Mt. Coronet Sinnoh Temple interior: align the Tri-Orb Creation Dials, challenge Dialga & Palkia 2v2 and Champion Cynthia 3v3, purify at the Astral Starlight Basin, and summon Wild Dialga or Palkia!"
+>
+  <div class="pkm-ds pkm-ds--indigo pb-6" id="spear-pillar-root">
+    <!-- ═══════════════ 1. SPEAR PILLAR CELESTIAL DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--indigo">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="star_piece" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Spear Pillar Sanctum</h1>
+          <span class="pkm-header__sub">TRI-ORB ALIGNMENT · DIALGA &amp; PALKIA · CYNTHIA</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <button type="button" id="sp-chip-seal" class="pkm-stat-chip pkm-chip--gold" style="cursor:pointer;" title="Inspect Creation Trial & Dialga/Palkia Summon">
+          <span class="pkm-stat-chip__label">SEAL</span>
+          <span id="sp-seal-chip">DORMANT</span>
+        </button>
+        <button type="button" id="sp-chip-rank" class="pkm-stat-chip" style="cursor:pointer;" title="Inspect Celestic Keeper Rank & Discount">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="sp-rank-chip">PILGRIM</span>
+        </button>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">ALIGNS</span>
+          <span id="sp-align-chip">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="sp-bp-chip">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="sp-wallet-chip">₽650</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS DECK ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Spear Pillar Sanctum Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-sp-tab="sanctum" aria-selected="true">
+          <canvas width="24" height="24" data-item-icon="star_piece" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Sanctum</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sp-tab="orbs" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="dawn_stone" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Tri-Orbs</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sp-tab="myths" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="town_map" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Myths</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sp-tab="treasury" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="ultraball" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Treasury</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sp-tab="chronicle" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="mart_stamp" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Chronicle</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen">
+        <!-- ─────────── TAB 1: SANCTUM TRIAL, PARTY LEAD & CREATION DUO ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sp-pane="sanctum" id="sp-pane-sanctum">
+          <div class="pkm-gc-lcd">
+            <span>CREATION: <strong id="sp-lcd-creation">SEALED</strong></span>
+            <span>DUO ♥: <strong id="sp-lcd-duo">0/5</strong></span>
+            <span>TORII CHARM: <strong id="sp-lcd-torii">READY</strong></span>
+            <span>WINS: <strong id="sp-lcd-wins">0</strong></span>
+          </div>
+
+          <!-- Party Lead Selector + Free Astral Starlight Heal -->
+          <div class="pkm-win space-y-2" style="background:#eef2ff;border-color:#3730a3;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.7rem;font-weight:900;color:#312e81;">CLICK PARTY CHIP TO SET LEAD POKÉMON</span>
+              <button type="button" id="sp-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                ASTRAL BASIN HEAL (FREE)
+              </button>
+            </div>
+            <div id="sp-party-row" class="pkm-pk-strip"></div>
+          </div>
+
+          <!-- Creation Duo 2v2 / Champion Cynthia 3v3 Trial -->
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span id="sp-boss-title" style="font-size:0.72rem;font-weight:900;color:#312e81;">CREATION DUO TRIAL · 2V2 DIALGA &amp; PALKIA</span>
+              <span class="pkm-stock-pill is-owned">WEAK TO: GROUND · FIGHTING · DRAGON</span>
+            </div>
+            <div id="sp-boss-roster" class="sp-scout-grid"></div>
+            <p id="sp-quest-desc" style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.74rem;line-height:1.42;color:#334155;">
+              Defeat Temporal Dialga &amp; Spatial Palkia in a 2v2 Creation Trial for +1 Dawn Stone, +1 Star Piece &amp; +10 BP, unlocking Champion Cynthia 3v3 &amp; Wild Dialga/Palkia Summons!
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" id="sp-battle-btn" class="pkm-btn pkm-btn--sm pkm-btn--violet">
+                CHALLENGE CREATION DUO 2V2
+              </button>
+              <button type="button" id="sp-summon-dialga-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue" disabled>
+                SUMMON DIALGA (WIN TRIAL FIRST)
+              </button>
+              <button type="button" id="sp-summon-palkia-btn" class="pkm-btn pkm-btn--sm pkm-btn--red" disabled>
+                SUMMON PALKIA
+              </button>
+            </div>
+          </div>
+
+          <!-- Creation Duo Starlight Offering & 5-Heart Bond -->
+          <div class="pkm-promo-strip" style="background:#eef2ff;border-left-color:#4338ca;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
+                <canvas width="24" height="24" data-item-icon="dawn_stone" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+              </span>
+              <div style="font-family:var(--font-sans,sans-serif);font-size:0.71rem;color:#334155;line-height:1.38;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>CREATION DUO ♥:</strong>
+                  <span id="sp-duo-hearts" style="font-family:var(--font-mono,monospace);font-weight:800;color:#4338ca;letter-spacing:0.08em;">○○○○○</span>
+                  <span id="sp-duo-next" class="pkm-stock-pill">LV.3: DAWN STONE</span>
+                </div>
+                <span id="sp-duo-status">Offer starlight daily for +₽160, Lead Bond +6 &amp; 100% Party Heal!</span>
+              </div>
+            </div>
+            <button type="button" id="sp-duo-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+              OFFER STARLIGHT (+₽160)
+            </button>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: TRI-ORB CELESTIAL ALIGNMENT PUZZLE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sp-pane="orbs" id="sp-pane-orbs" hidden>
+          <div class="pkm-gc-lcd">
+            <span>TODAY: <strong id="sp-align-today">0/4 BOUNTIES</strong></span>
+            <span>TOTAL ALIGNS: <strong id="sp-align-total">0</strong></span>
+            <span>MOVES: <strong id="sp-align-moves">0</strong></span>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.71rem;font-weight:900;color:#312e81;">PICK CELESTIAL SEAL TIER</span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <button type="button" class="pkm-filter-btn is-active" data-sp-tier="time_ring">PAR 2</button>
+                <button type="button" class="pkm-filter-btn" data-sp-tier="space_rift">PAR 3</button>
+                <button type="button" class="pkm-filter-btn" data-sp-tier="origin_seal">PAR 4 ★</button>
+              </div>
+            </div>
+            <div id="sp-tier-desc" style="font-family:var(--font-mono,monospace);font-size:0.65rem;color:#475569;">
+              Time Ring (Par 2) · Align all 3 Orbs to 0° in 2 steps (+₽110 &amp; +2 BP).
+            </div>
+          </div>
+
+          <!-- Linked 3-Orb Celestial Rings Stage -->
+          <div class="sp-orbs-stage">
+            <div class="sp-dials-grid">
+              <div class="sp-dial-card" data-sp-orb="0">
+                <span class="sp-dial-title" style="color:#38bdf8;">TIME · ADAMANT</span>
+                <span class="sp-dial-deg" id="sp-deg-0">180°</span>
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-sp-rot="0">ROTATE +90°</button>
+                <span class="sp-dial-link">Shifts Time + Space</span>
+              </div>
+              <div class="sp-dial-card" data-sp-orb="1">
+                <span class="sp-dial-title" style="color:#f0abfc;">SPACE · LUSTROUS</span>
+                <span class="sp-dial-deg" id="sp-deg-1">270°</span>
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--violet" data-sp-rot="1">ROTATE +90°</button>
+                <span class="sp-dial-link">Shifts Space + Origin</span>
+              </div>
+              <div class="sp-dial-card" data-sp-orb="2">
+                <span class="sp-dial-title" style="color:#fde047;">ORIGIN · GRISEOUS</span>
+                <span class="sp-dial-deg" id="sp-deg-2">270°</span>
+                <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-sp-rot="2">ROTATE +90°</button>
+                <span class="sp-dial-link">Shifts Origin + Time</span>
+              </div>
+            </div>
+            <p id="sp-orb-prompt" style="margin:0;font-family:var(--font-mono,monospace);font-size:0.68rem;color:#e0e7ff;text-align:center;">
+              Bring all 3 Celestial Rings to 0° simultaneously! Each dial rotates itself + the next ring by +90°.
+            </p>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="sp-reset-orbs-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">RESET RINGS</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: CELESTIC MYTHS, CORONET CHARM & WARPS ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sp-pane="myths" id="sp-pane-myths" hidden>
+          <div class="pkm-win space-y-2" style="background:#eef2ff;border-color:#4338ca;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.72rem;font-weight:900;color:#312e81;">EAST CORONET TORII DAILY CELESTIAL BLESSING</span>
+              <button type="button" id="sp-torii-charm-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                CLAIM TORII CHARM (SITRUS + QUICK BALL)
+              </button>
+            </div>
+            <p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.73rem;color:#334155;">
+              Carved into the Celestic Star Tablet: <em>"From the vortex of the Original One spun Time (Dialga) and Space (Palkia). Beneath the Spear Torii, both pulses harmonise atop Mt. Coronet."</em>
+            </p>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div style="font-size:0.7rem;font-weight:900;color:#312e81;">MT. CORONET &amp; SINNOH OVERWORLD SHORTCUTS</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px;">
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--violet" data-sp-warp-x="87" data-sp-warp-y="17">
+                SPEAR TORII GATE (87, 17)
+              </button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-sp-warp-x="87" data-sp-warp-y="12">
+                SPEAR PILLAR ALTAR (87, 12)
+              </button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-sp-warp-x="82" data-sp-warp-y="29">
+                CRYSTAL GEODE MINE (82, 29)
+              </button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--teal" data-sp-warp-x="89" data-sp-warp-y="24">
+                ALPINE HOT SPRING (89, 24)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: CELESTIC RELIC & BALL TREASURY ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sp-pane="treasury" id="sp-pane-treasury" hidden>
+          <div class="pkm-win space-y-1.5">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:0.72rem;font-weight:900;color:#312e81;">CELESTIC RELIC &amp; BALL TREASURY</span>
+              <span id="sp-discount-pill" class="pkm-stock-pill">0% CELESTIC DISCOUNT</span>
+            </div>
+            <div id="sp-shop-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: CELESTIC KEEPER RANK, STAMPS & MILESTONES ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sp-pane="chronicle" id="sp-pane-chronicle" hidden>
+          <div class="pkm-win space-y-2">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span id="sp-rank-title" class="sp-rank-badge">SUMMIT PILGRIM</span>
+              <span id="sp-rank-pts" style="font-family:var(--font-mono,monospace);font-size:0.66rem;font-weight:800;color:#475569;">0 / 3 PTS</span>
+            </div>
+            <div class="sp-progress-track">
+              <div id="sp-rank-fill" class="sp-progress-fill" style="width:0%;"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:2px dashed #e2e8f0;">
+              <div id="sp-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+              <button type="button" id="sp-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                CLAIM 0/3 STAMP (+₽300, +5 BP)
+              </button>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div style="font-size:0.7rem;font-weight:900;color:#312e81;">SPEAR PILLAR SANCTUM MILESTONES</div>
+            <div id="sp-milestones-grid" class="sp-milestones-grid"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. AUTHENTIC NINTENDO DS DIALOGUE BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--indigo" aria-live="polite">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="star_piece" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div style="font-family:var(--font-sans,sans-serif);font-size:0.76rem;line-height:1.45;color:#1e293b;padding-right:16px;">
+          <strong id="sp-dialogue-speaker" style="color:#312e81;">Cynthia: </strong>
+          <span id="sp-dialogue-text">Welcome atop Mt. Coronet’s Spear Pillar Sanctum! Align the Tri-Orbs, soak in our Astral Basin, or challenge Dialga &amp; Palkia!</span>
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. STATION QUICK-WALK & ROUTE BAR ═══════════════ -->
+    <div class="pkm-win space-y-2" style="padding:8px 10px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sp-walk="champion-cynthia">Cynthia</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sp-walk="celestial-dialga">Dialga</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sp-walk="tri-orb-altar">Tri-Orbs</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sp-walk="celestial-tablet">Star Tablet</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sp-walk="astral-fountain">Astral Basin</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sp-walk="celestial-palkia">Palkia</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sp-walk="relic-treasury">Treasury</button>
+        <button type="button" class="pkm-btn pkm-btn--sm" data-sp-walk="sinnoh-chronicle">Chronicle</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:5px;border-top:2px dashed #e2e8f0;">
+        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+        <a href="/tower" class="pkm-btn pkm-btn--sm pkm-btn--blue">Silph Spire</a>
+        <a href="/shrine" class="pkm-btn pkm-btn--sm pkm-btn--teal">Ilex Shrine</a>
+      </div>
+    </div>
+  </div>
+</TownLayout>
+
+<style is:global>
+  #spear-pillar-root .sp-scout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+  }
+  #spear-pillar-root .sp-scout-card {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #c7d2fe;
+  }
+  #spear-pillar-root .sp-scout-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #spear-pillar-root .sp-scout-name {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #spear-pillar-root .sp-orbs-stage {
+    padding: 12px 10px;
+    background: #0f172a;
+    border: 3px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #4338ca, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #spear-pillar-root .sp-dials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #spear-pillar-root .sp-dial-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 6px;
+    background: #1e1b4b;
+    border: 2px solid #6366f1;
+    border-radius: 6px;
+    text-align: center;
+  }
+  #spear-pillar-root .sp-dial-card.is-aligned {
+    border-color: #fde047;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+  }
+  #spear-pillar-root .sp-dial-title {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 900;
+  }
+  #spear-pillar-root .sp-dial-deg {
+    font-family: var(--font-mono, monospace);
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #f8fafc;
+  }
+  #spear-pillar-root .sp-dial-link {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    color: #a5b4fc;
+  }
+  #spear-pillar-root .sp-rank-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    color: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 800;
+  }
+  #spear-pillar-root .sp-progress-track {
+    height: 10px;
+    background: #e2e8f0;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #spear-pillar-root .sp-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #312e81);
+    transition: width 0.25s ease;
+  }
+  #spear-pillar-root .sp-stamp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    background: #f8fafc;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  #spear-pillar-root .sp-stamp-pill.is-done {
+    border-color: #4338ca;
+    background: #e0e7ff;
+    color: #312e81;
+  }
+  #spear-pillar-root .sp-milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 5px;
+  }
+  #spear-pillar-root .sp-milestone {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    color: #64748b;
+  }
+  #spear-pillar-root .sp-milestone.is-done {
+    background: #e0e7ff;
+    border-color: #4338ca;
+    color: #312e81;
+    font-weight: 800;
+  }
+</style>
+
+<script>
+  import { initSpearPillarPage } from '../game/spearPillar/spearPillarController';
+
+  let spCleanup: (() => void) | null = null;
+  let globalSpBound = false;
+
+  function mountSpearPillar() {
+    spCleanup?.();
+    spCleanup = initSpearPillarPage();
+  }
+
+  if (!globalSpBound) {
+    globalSpBound = true;
+    document.addEventListener('astro:page-load', mountSpearPillar);
+    document.addEventListener('DOMContentLoaded', mountSpearPillar);
+    document.addEventListener('astro:before-swap', () => {
+      spCleanup?.();
+      spCleanup = null;
+    });
+  }
+  mountSpearPillar();
+</script>
