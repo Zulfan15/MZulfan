@@ -20,6 +20,8 @@ import { handleBoathouseInteraction } from './interactions/boathouseInteractions
 import { handleEmberForgeInteraction } from './interactions/emberForgeInteractions';
 import { handleShrineInteraction } from './interactions/shrineInteractions';
 import { handleSpearPillarInteraction } from './interactions/spearPillarInteractions';
+import { handleWhirlIslesInteraction } from './interactions/whirlIslesInteractions';
+import { handleSurfShackInteraction } from './interactions/surfShackInteractions';
 import { handleTownOverworldInteraction } from './interactions/townOverworldInteractions';
 
 export { triggerPendingTargetHelper };
@@ -62,6 +64,12 @@ export function interactFacingHelper(engine: TownEngine, targetId?: string): voi
       return;
     case 'spear-pillar':
       handleSpearPillarInteraction(engine, activeTarget);
+      return;
+    case 'whirl-isles':
+      handleWhirlIslesInteraction(engine, activeTarget);
+      return;
+    case 'surf-shack':
+      handleSurfShackInteraction(engine, activeTarget);
       return;
     case 'mart':
       handleMartInteraction(engine, activeTarget);

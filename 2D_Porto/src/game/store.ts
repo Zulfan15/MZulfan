@@ -231,6 +231,16 @@ export interface RpgBag {
   poffin_spicy: number;
   poffin_sweet: number;
   poffin_dry: number;
+  red_shard: number;
+  blue_shard: number;
+  yellow_shard: number;
+  green_shard: number;
+  leaf_stone: number;
+  pecha_berry: number;
+  moomoo_milk: number;
+  shoal_salt: number;
+  shoal_shell: number;
+  shell_bell: number;
 }
 
 export type BagItemKey = keyof RpgBag;
@@ -343,6 +353,16 @@ function defaultBag(balls = 8): RpgBag {
     poffin_spicy: 0,
     poffin_sweet: 0,
     poffin_dry: 0,
+    red_shard: 0,
+    blue_shard: 0,
+    yellow_shard: 0,
+    green_shard: 0,
+    leaf_stone: 0,
+    pecha_berry: 0,
+    moomoo_milk: 0,
+    shoal_salt: 0,
+    shoal_shell: 0,
+    shell_bell: 0,
   };
 }
 

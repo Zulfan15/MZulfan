@@ -36,6 +36,8 @@ import { BOATHOUSE_COLS, BOATHOUSE_ROWS, BOATHOUSE_FRAME_BG, createBoathouseBack
 import { EMBER_FORGE_COLS, EMBER_FORGE_ROWS, EMBER_FORGE_FRAME_BG, createEmberForgeBackgroundCanvas, drawEmberForgeDynamic } from '../emberForgeScene';
 import { SHRINE_COLS, SHRINE_ROWS, SHRINE_FRAME_BG, createShrineBackgroundCanvas, drawShrineDynamic } from '../shrineScene';
 import { SPEAR_PILLAR_COLS, SPEAR_PILLAR_ROWS, SPEAR_PILLAR_FRAME_BG, createSpearPillarBackgroundCanvas, drawSpearPillarDynamic } from '../spearPillarScene';
+import { WHIRL_ISLES_COLS, WHIRL_ISLES_ROWS, WHIRL_ISLES_FRAME_BG, createWhirlIslesBackgroundCanvas, drawWhirlIslesDynamic } from '../whirlIslesScene';
+import { SURF_SHACK_COLS, SURF_SHACK_ROWS, SURF_SHACK_FRAME_BG, createSurfShackBackgroundCanvas, drawSurfShackDynamic } from '../surfShackScene';
 import { renderCathedralScene } from '../cathedralScene';
 import { renderForgeScene } from '../forgeScene';
 import { renderManorScene } from '../manorScene';
@@ -62,6 +64,8 @@ const ROOM_DIMENSIONS: Record<string, { cols: number; rows: number }> = {
   forge: { cols: EMBER_FORGE_COLS, rows: EMBER_FORGE_ROWS },
   shrine: { cols: SHRINE_COLS, rows: SHRINE_ROWS },
   'spear-pillar': { cols: SPEAR_PILLAR_COLS, rows: SPEAR_PILLAR_ROWS },
+  'whirl-isles': { cols: WHIRL_ISLES_COLS, rows: WHIRL_ISLES_ROWS },
+  'surf-shack': { cols: SURF_SHACK_COLS, rows: SURF_SHACK_ROWS },
 };
 
 function isCastleStyleInterior(scene: string): boolean {
@@ -367,6 +371,28 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
       }
       ctx.drawImage(engine.spearPillarBackgroundCanvas, 0, 0);
       drawSpearPillarDynamic(ctx, engine.tick, engine.pmdAnimator);
+    });
+    return true;
+  }
+
+  if (scene === 'whirl-isles') {
+    renderFramedInterior(engine, ctx, WHIRL_ISLES_COLS, WHIRL_ISLES_ROWS, WHIRL_ISLES_FRAME_BG, () => {
+      if (!engine.whirlIslesBackgroundCanvas) {
+        engine.whirlIslesBackgroundCanvas = createWhirlIslesBackgroundCanvas();
+      }
+      ctx.drawImage(engine.whirlIslesBackgroundCanvas, 0, 0);
+      drawWhirlIslesDynamic(ctx, engine.tick, engine.pmdAnimator);
+    });
+    return true;
+  }
+
+  if (scene === 'surf-shack') {
+    renderFramedInterior(engine, ctx, SURF_SHACK_COLS, SURF_SHACK_ROWS, SURF_SHACK_FRAME_BG, () => {
+      if (!engine.surfShackBackgroundCanvas) {
+        engine.surfShackBackgroundCanvas = createSurfShackBackgroundCanvas();
+      }
+      ctx.drawImage(engine.surfShackBackgroundCanvas, 0, 0);
+      drawSurfShackDynamic(ctx, engine.tick, engine.pmdAnimator);
     });
     return true;
   }

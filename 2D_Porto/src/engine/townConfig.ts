@@ -4219,6 +4219,10 @@ class TownConfigManager {
       'ilex-shrine': 'ilex-torii',
       'spear-pillar': 'coronet-torii',
       'coronet-torii': 'coronet-torii',
+      'whirl-isles': 'whirl-sanctum',
+      'whirl-sanctum': 'whirl-sanctum',
+      'surf-shack': 'surf-hut',
+      'surf-hut': 'surf-hut',
       arena: 'arena',
       cafe: 'kiosk',
       kiosk: 'kiosk',
@@ -4248,6 +4252,8 @@ class TownConfigManager {
       'ember-forge': '10,95,down',
       'ilex-torii': '68,94,down',
       'coronet-torii': '87,17,down',
+      'whirl-sanctum': '5,21,down',
+      'surf-hut': '18,27,down',
     };
 
     const buildingId = aliasToBuildingId[clean] || clean;

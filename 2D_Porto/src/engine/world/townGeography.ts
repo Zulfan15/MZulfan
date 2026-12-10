@@ -3075,6 +3075,8 @@ export function applyLivingWorldGeography(
     { x: 9, y: 36, radius: 34, color: 'warm' },
     { x: 13, y: 36, radius: 34, color: 'warm' },
     { x: 18, y: 22, radius: 36, color: 'amber' },
+    { x: 17, y: 13, radius: 36, color: 'amber' },
+    { x: 20, y: 22, radius: 36, color: 'amber' },
     { x: 13, y: 41, radius: 34, color: 'warm' },
     { x: 27, y: 66, radius: 34, color: 'warm' },
     // Spear Pillar Summit Shrine (North-East Sacred Sanctuary)

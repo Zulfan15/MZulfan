@@ -15,11 +15,12 @@ import { sfx } from '../../../game/sfx';
 import { gameStore } from '../../../game/store';
 import { ROUTE_TRAINERS, TOWN_CITIZENS, MOVES_DB, resolveOverworldEncounterSpec } from '../../../game/pokemonRpgData';
 import { townConfig, SPAWNABLE_TEMPLATES } from '../../townConfig';
-import { findOffshoreBoatAtTile, getFoundHiddenPokeballs, HIDDEN_POKEBALL_ITEMS, markHiddenPokeballFound, SUMMIT_VISTA_POINT } from '../../world/townGeography';
+import { getFoundHiddenPokeballs, HIDDEN_POKEBALL_ITEMS, markHiddenPokeballFound, SUMMIT_VISTA_POINT } from '../../world/townGeography';
 import { findPocketLandmarkNear, getPocketLandmarkById } from '../../world/townPocketLandmarks';
 import { isWanderingHumanNpc } from '../../npcWanderController';
 import { buildOverworldCatchAction } from './shared';
 import { handleLandmarkQuestsAndWestSea } from './townLandmarkQuests';
+import { handleCoralCoastBoatsAndWhirlpool, handleCoralCoastLandmarks } from './coralCoastInteractions';
 
 export function handleTownOverworldInteraction(engine: TownEngine, activeTarget: string | null): void {
     const fx = engine.playerPos.x + DIRS[engine.playerDir].x;
@@ -860,6 +861,10 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
         return;
       }
 
+      if (handleCoralCoastLandmarks(engine, fx, fy, activeTarget)) {
+        return;
+      }
+
       const isAtVista =
         activeTarget === SUMMIT_VISTA_POINT.id ||
         (fx === SUMMIT_VISTA_POINT.x &&
@@ -1106,8 +1111,12 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
                 ? 'Golden Surf Hour'
                 : 'Bioluminescent Night Swell';
           const title = 'Alolan Surfboard & Beach Tiki Hut 🏄‍♂️🥥🌺';
-          const text = `Current coastal report: ${atmoLabel}! Waxed surfboards line the bamboo rack. Pro Tip: mount Poké Ride (R) to surf across Turquoise Bay and uncover the hidden treasure on Coral Islet (5, 48)!`;
+          const text = `Current coastal report: ${atmoLabel}! Waxed surfboards line the bamboo rack. Step inside the Alola Surf Shack for Mantine Surf, Beach Volleyball, Shell Bell crafting & Surf Kahuna Kai 3v3!`;
           const actions: BubbleAction[] = [
+            {
+              label: '🏄 Enter Alola Surf Shack (/surf-shack)',
+              href: '/surf-shack',
+            },
             {
               label: '🏄 Toggle Poké Ride (Surf & Speed)',
               onClick: () => {
@@ -3855,18 +3864,9 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
       return;
     }
 
-    // 5. Check Offshore Floating Boats at (7, 5) & (3, 14) when Surfing / Flying nearby!
-    if (engine.currentScene === 'town') {
-      const boat = findOffshoreBoatAtTile(fx, fy);
-      if (boat) {
-        sfx.select();
-        if (engine.callbacks.onBubble) {
-          engine.callbacks.onBubble(boat.name, boat.lore);
-        } else {
-          engine.callbacks.onDialogue(boat.name, [boat.lore]);
-        }
-        engine.wake();
-        return;
-      }
+    // 5. Check Offshore Floating Boats at (7, 5) & (3, 14) + Whirlpool Sea-Rock Secret Grotto (4, 8)
+    if (handleCoralCoastBoatsAndWhirlpool(engine, fx, fy, activeTarget)) {
+      engine.wake();
+      return;
     }
 }

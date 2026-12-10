@@ -29,6 +29,8 @@ import { BOATHOUSE_PROPS } from '../boathouseScene';
 import { EMBER_FORGE_PROPS } from '../emberForgeScene';
 import { SHRINE_PROPS } from '../shrineScene';
 import { SPEAR_PILLAR_PROPS } from '../spearPillarScene';
+import { WHIRL_ISLES_PROPS } from '../whirlIslesScene';
+import { SURF_SHACK_PROPS } from '../surfShackScene';
 
 export function walkToObjectHelper(engine: TownEngine, id: string): void {
     if (
@@ -609,6 +611,85 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
       return;
     }
 
+    if (engine.currentScene === 'surf-shack') {
+      engine.pendingTarget = id;
+      switch (id) {
+        case 'mantine-wave-board':
+          engine.walkTo(7, 4);
+          break;
+        case 'surf-captain-kai':
+          engine.walkTo(5, 4);
+          break;
+        case 'shack-samurott':
+          engine.walkTo(9, 4);
+          break;
+        case 'volley-gear-rack':
+          engine.walkTo(2, 4);
+          break;
+        case 'shell-bell-counter':
+          engine.walkTo(12, 4);
+          break;
+        case 'refresh-shower':
+          engine.walkTo(3, 7);
+          break;
+        case 'guardian-gyarados':
+          engine.walkTo(8, 7);
+          break;
+        case 'coast-chronicle':
+          engine.walkTo(11, 7);
+          break;
+        case 'exit':
+          engine.walkTo(7, 11);
+          break;
+        default: {
+          const prop = SURF_SHACK_PROPS.find((p) => p.id === id);
+          if (prop) engine.walkTo(prop.x, prop.y + prop.h);
+          break;
+        }
+      }
+      return;
+    }
+
+    if (engine.currentScene === 'whirl-isles') {
+      engine.pendingTarget = id;
+      switch (id) {
+        case 'tidal-bell-altar':
+          engine.walkTo(7, 4);
+          break;
+        case 'kimono-kura':
+          engine.walkTo(5, 4);
+          break;
+        case 'sanctum-lugia':
+          engine.walkTo(9, 4);
+          break;
+        case 'abyss-dive-chart':
+          engine.walkTo(2, 4);
+          break;
+        case 'sea-relic-counter':
+          engine.walkTo(12, 4);
+          break;
+        case 'tidal-spring-pool':
+          engine.walkTo(3, 7);
+          break;
+        case 'guardian-kyogre':
+          engine.walkTo(8, 7);
+          break;
+        case 'voyager-ledger':
+          engine.walkTo(11, 7);
+          break;
+        case 'exit':
+          engine.pendingTarget = null;
+          engine.walkTo(7, 11);
+          break;
+        default: {
+          const prop = WHIRL_ISLES_PROPS.find((p) => p.id === id);
+          if (prop) engine.walkTo(prop.x, prop.y + prop.h);
+          break;
+        }
+      }
+      return;
+    }
+
     if (engine.currentScene === 'reception') {
       engine.pendingTarget = id;
       switch (id) {
@@ -1153,6 +1234,22 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
           engine.pendingTarget = 'boathouse-cottage';
           engine.walkTo(17, 44);
         }
+        break;
+      case 'surf-hut':
+        engine.pendingTarget = 'surf-hut';
+        engine.walkTo(19, 15);
+        break;
+      case 'tiki-oasis':
+        engine.pendingTarget = 'tiki-oasis';
+        engine.walkTo(18, 23);
+        break;
+      case 'bellchime-pagoda':
+        engine.pendingTarget = 'bellchime-pagoda';
+        engine.walkTo(25, 9);
+        break;
+      case 'tidal-grotto':
+        engine.pendingTarget = 'tidal-grotto';
+        engine.walkTo(27, 19);
         break;
       case 'digi-gate':
         engine.pendingTarget = null;

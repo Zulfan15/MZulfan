@@ -2,7 +2,7 @@ import { type TownEngine } from '../../TownEngine';
 import { sfx } from '../../../game/sfx';
 
 export function triggerPendingTargetHelper(engine: TownEngine, id: string): void {
-    if (id.startsWith('route_trainer:') || id.startsWith('dive:')) {
+    if (id.startsWith('route_trainer:') || id.startsWith('dive:') || id.startsWith('beachcomb:')) {
       engine.interactFacing(id);
       return;
     }
@@ -147,12 +147,19 @@ export function triggerPendingTargetHelper(engine: TownEngine, id: string): void
       case 'coronet-torii':
       case 'whirl-sanctum':
       case 'coral-islet':
+      case 'tiki-oasis':
+      case 'bellchime-pagoda':
+      case 'tidal-grotto':
+      case 'boat:boat_peeko_yacht':
         engine.playerDir = 'up';
         engine.interactFacing(id);
         break;
       case 'sw-gachapon':
       case 'sw-magma-crater':
       case 'star-telescope':
+      case 'coast-boulder':
+      case 'boat:boat_angler_skiff':
+      case 'whirlpool-grotto':
         engine.playerDir = 'left';
         engine.interactFacing(id);
         break;
@@ -574,6 +581,28 @@ export function triggerPendingTargetHelper(engine: TownEngine, id: string): void
       case 'coord-iris':
         engine.playerDir = 'right';
         engine.interactFacing('coord-iris');
+        break;
+      // Alola Surf Shack props
+      case 'mantine-wave-board':
+      case 'surf-captain-kai':
+      case 'shack-samurott':
+      case 'volley-gear-rack':
+      case 'shell-bell-counter':
+        engine.playerDir = 'up';
+        engine.interactFacing(id);
+        break;
+      case 'refresh-shower':
+        engine.playerDir = 'left';
+        engine.interactFacing(id);
+        break;
+      case 'guardian-gyarados':
+      case 'coast-chronicle':
+        engine.playerDir = 'right';
+        engine.interactFacing(id);
+        break;
+      case 'coral-tide-pool':
+        engine.playerDir = 'left';
+        engine.interactFacing(id);
         break;
       default:
         engine.interactFacing(id);

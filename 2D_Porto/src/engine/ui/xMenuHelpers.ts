@@ -32,6 +32,8 @@ const CLEAN_PLACE_NAMES: Record<string, string> = {
   forge: 'OBSIDIAN EMBER FORGE',
   shrine: 'SACRED ILEX SHRINE',
   'spear-pillar': 'SPEAR PILLAR SANCTUM',
+  'whirl-isles': 'WHIRL ISLANDS CAVERN',
+  'surf-shack': 'ALOLA SURF SHACK',
   digimon: 'DIGI-SANCTUARY',
   kingdom: 'ROYAL KINGDOM',
   harbour: 'HARBOUR TOWN',

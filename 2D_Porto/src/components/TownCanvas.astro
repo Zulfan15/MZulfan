@@ -45,6 +45,8 @@ const dataPlaces = {
   forge: { name: 'Obsidian Ember Forge', href: '/forge' },
   shrine: { name: 'Sacred Ilex Shrine', href: '/shrine' },
   'spear-pillar': { name: 'Spear Pillar Sanctum', href: '/spear-pillar' },
+  'whirl-isles': { name: 'Whirl Islands Cavern', href: '/whirl-isles' },
+  'surf-shack': { name: 'Alola Surf Shack', href: '/surf-shack' },
   digimon: { name: 'Digi-Sanctuary', href: '/digimon' },
   kingdom: { name: 'Royal Kingdom', href: '/kingdom' },
   harbour: { name: 'Harbour Town', href: '/harbour' },
@@ -394,8 +396,8 @@ const dataPlaceRooms = {
   data-places={JSON.stringify(dataPlaces)}
   data-links={JSON.stringify(dataLinks)}
   data-place-rooms={JSON.stringify(dataPlaceRooms)}
-  data-scene={currentPlace === 'about' ? 'home' : currentPlace === 'dev' ? 'dev' : currentPlace === 'lab' ? 'lab' : currentPlace === 'arcade' ? 'arcade' : currentPlace === 'reception' ? 'reception' : currentPlace === 'mart' ? 'mart' : currentPlace === 'tower' ? 'tower' : currentPlace === 'cafe' ? 'cafe' : currentPlace === 'arena' ? 'arena' : currentPlace === 'garden' ? 'garden' : currentPlace === 'contest' ? 'contest' : currentPlace === 'neighbour' ? 'neighbour' : currentPlace === 'lighthouse' ? 'lighthouse' : currentPlace === 'boathouse' ? 'boathouse' : currentPlace === 'forge' ? 'forge' : currentPlace === 'shrine' ? 'shrine' : currentPlace === 'spear-pillar' ? 'spear-pillar' : currentPlace === 'digimon' ? 'digimon' : currentPlace === 'kingdom' ? 'kingdom' : currentPlace === 'harbour' ? 'harbour' : currentPlace === 'sky-castle' ? 'sky-castle' : currentPlace === 'dark-castle' ? 'dark-castle' : currentPlace === 'dark-cathedral' ? 'dark-cathedral' : currentPlace === 'dark-forge' ? 'dark-forge' : currentPlace === 'dark-manor' ? 'dark-manor' : currentPlace === 'dark-vault' ? 'dark-vault' : currentPlace.startsWith('kingdom-') || currentPlace.startsWith('harbour-') || (currentPlace.startsWith('sky-') && currentPlace !== 'sky-castle') ? currentPlace : 'town'}
-  data-retro={currentPlace === 'about' || currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'arcade' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' || currentPlace === 'lighthouse' || currentPlace === 'boathouse' || currentPlace === 'forge' || currentPlace === 'shrine' || currentPlace === 'spear-pillar' ? '' : undefined}
+  data-scene={currentPlace === 'about' ? 'home' : currentPlace === 'dev' ? 'dev' : currentPlace === 'lab' ? 'lab' : currentPlace === 'arcade' ? 'arcade' : currentPlace === 'reception' ? 'reception' : currentPlace === 'mart' ? 'mart' : currentPlace === 'tower' ? 'tower' : currentPlace === 'cafe' ? 'cafe' : currentPlace === 'arena' ? 'arena' : currentPlace === 'garden' ? 'garden' : currentPlace === 'contest' ? 'contest' : currentPlace === 'neighbour' ? 'neighbour' : currentPlace === 'lighthouse' ? 'lighthouse' : currentPlace === 'boathouse' ? 'boathouse' : currentPlace === 'forge' ? 'forge' : currentPlace === 'shrine' ? 'shrine' : currentPlace === 'spear-pillar' ? 'spear-pillar' : currentPlace === 'whirl-isles' ? 'whirl-isles' : currentPlace === 'surf-shack' ? 'surf-shack' : currentPlace === 'digimon' ? 'digimon' : currentPlace === 'kingdom' ? 'kingdom' : currentPlace === 'harbour' ? 'harbour' : currentPlace === 'sky-castle' ? 'sky-castle' : currentPlace === 'dark-castle' ? 'dark-castle' : currentPlace === 'dark-cathedral' ? 'dark-cathedral' : currentPlace === 'dark-forge' ? 'dark-forge' : currentPlace === 'dark-manor' ? 'dark-manor' : currentPlace === 'dark-vault' ? 'dark-vault' : currentPlace.startsWith('kingdom-') || currentPlace.startsWith('harbour-') || (currentPlace.startsWith('sky-') && currentPlace !== 'sky-castle') ? currentPlace : 'town'}
+  data-retro={currentPlace === 'about' || currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'arcade' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' || currentPlace === 'lighthouse' || currentPlace === 'boathouse' || currentPlace === 'forge' || currentPlace === 'shrine' || currentPlace === 'spear-pillar' || currentPlace === 'whirl-isles' || currentPlace === 'surf-shack' ? '' : undefined}
 >
   <h2 id="town-title" class="visually-hidden">Interactive Town Map</h2>
   <p id="town-help" class="visually-hidden">
@@ -845,6 +847,10 @@ const dataPlaceRooms = {
         ? '⛩️ Ilex Shrine'
         : currentPlace === 'spear-pillar'
         ? '✨ Spear Pillar'
+        : currentPlace === 'whirl-isles'
+        ? '🌀 Whirl Isles'
+        : currentPlace === 'surf-shack'
+        ? '🏄 Surf Shack'
         : currentPlace === 'digimon'
         ? '👾 Digi-Sanctuary'
         : currentPlace === 'kingdom' || currentPlace.startsWith('kingdom-')
@@ -1499,6 +1505,60 @@ const dataPlaceRooms = {
           <span class="town-label__text">Chronicle</span>
         </button>
       </>
+    ) : currentPlace === 'surf-shack' ? (
+      <>
+        <button type="button" class="town-label" data-id="volley-gear-rack" aria-label="Play Beach Volleyball">
+          <span class="town-label__text">Volley Rack</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="surf-captain-kai" aria-label="Talk to Surf Kahuna Kai">
+          <span class="town-label__text">Kahuna Kai</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="mantine-wave-board" aria-label="Open Mantine Surf Wave Deck">
+          <span class="town-label__text">Wave Deck</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="shack-samurott" aria-label="Spar with Samurott">
+          <span class="town-label__text">Samurott</span>
+        </button>
+        <button type="button" class="town-label" data-id="shell-bell-counter" aria-label="Open Surf Shop and Shell Bell Workbench">
+          <span class="town-label__text">Gear Bench</span>
+        </button>
+        <button type="button" class="town-label" data-id="refresh-shower" aria-label="Use Fresh Rinse Basin">
+          <span class="town-label__text">Rinse Basin</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="guardian-gyarados" aria-label="Inspect Guardian Gyarados">
+          <span class="town-label__text">Gyarados</span>
+        </button>
+        <button type="button" class="town-label" data-id="coast-chronicle" aria-label="Open Coast Logbook and Fast Warps">
+          <span class="town-label__text">Coast Log</span>
+        </button>
+      </>
+    ) : currentPlace === 'whirl-isles' ? (
+      <>
+        <button type="button" class="town-label" data-id="abyss-dive-chart" aria-label="Inspect Deep-Sea Abyss Chart">
+          <span class="town-label__text">Abyss Chart</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="kimono-kura" aria-label="Talk to Kimono Elder Kura">
+          <span class="town-label__text">Elder Kura</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="tidal-bell-altar" aria-label="Calibrate Silver Wing Tidal Bell">
+          <span class="town-label__text">Tidal Bell</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="sanctum-lugia" aria-label="Offer Silver Feather to Lugia">
+          <span class="town-label__text">Lugia</span>
+        </button>
+        <button type="button" class="town-label" data-id="sea-relic-counter" aria-label="Browse Sea-Cave Relic Counter">
+          <span class="town-label__text">Relic Vault</span>
+        </button>
+        <button type="button" class="town-label town-label--coffee" data-id="tidal-spring-pool" aria-label="Purify Party at Silver Tide-Spring Pool">
+          <span class="town-label__text">Tide Spring</span>
+        </button>
+        <button type="button" class="town-label town-label--npc" data-id="guardian-kyogre" aria-label="Approach Abyssal Sovereign Kyogre">
+          <span class="town-label__text">Kyogre</span>
+        </button>
+        <button type="button" class="town-label" data-id="voyager-ledger" aria-label="Inspect Sea-Voyager Chronicle">
+          <span class="town-label__text">Voyager</span>
+        </button>
+      </>
     ) : currentPlace === 'digimon' ? (
       <>
         <button type="button" class="town-label town-label--portal" data-id="digi-return" aria-label="Return to Zulfan's Town">
@@ -1914,6 +1974,22 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🌀</span>
           <span class="town-label__text">Whirl Isles</span>
         </button>
+        <button type="button" class="town-label town-label--building" data-id="surf-hut" aria-label="Visit Alolan Surf Shack">
+          <span class="town-label__icon" aria-hidden="true">🏄</span>
+          <span class="town-label__text">Surf Shack</span>
+        </button>
+        <button type="button" class="town-label town-label--board" data-id="tiki-oasis" aria-label="Visit Coconut Tiki Smoothie Bar">
+          <span class="town-label__icon" aria-hidden="true">🥥</span>
+          <span class="town-label__text">Tiki Bar</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="bellchime-pagoda" aria-label="Visit Bellchime Bamboo Pagoda">
+          <span class="town-label__icon" aria-hidden="true">🎐</span>
+          <span class="town-label__text">Bellchime Pagoda</span>
+        </button>
+        <button type="button" class="town-label town-label--statue" data-id="tidal-grotto" aria-label="Visit Tidal Sea-Glass Arch">
+          <span class="town-label__icon" aria-hidden="true">💎</span>
+          <span class="town-label__text">Sea-Glass Arch</span>
+        </button>
         <button type="button" class="town-label town-label--statue" data-id="arena" aria-label="Visit Battle Colosseum">
           <span class="town-label__icon" aria-hidden="true">⚔️</span>
           <span class="town-label__text">Colosseum</span>
@@ -2028,7 +2104,7 @@ const dataPlaceRooms = {
     >
       <div class="town-guide__body">
         <strong id="town-guide-title" data-town-guide-title="">
-          {currentPlace === 'about' ? 'CRATE & CLOSET' : currentPlace === 'dev' ? 'CASCADE DOJO · EV & GYM TRIAL' : currentPlace === 'lab' ? "PROFESSOR'S LAB · FOSSIL & EVO" : currentPlace === 'arcade' ? 'NEON GAME CORNER · VOLTORB & MANCALA' : currentPlace === 'reception' ? 'POKÉ CENTER · FRONT DESK' : currentPlace === 'mart' ? 'POKÉ MART · CERULEAN SUPPLY' : currentPlace === 'tower' ? 'SILPH SPIRE · 5F ELEVATOR & RADIO TOWER' : currentPlace === 'cafe' ? 'POKÉMON CAFÉ · TREATS & JUKEBOX' : currentPlace === 'arena' ? 'BATTLE COLOSSEUM · FRONTIER TOWER' : currentPlace === 'garden' ? 'BERRY GARDEN · FARM & POFFIN' : currentPlace === 'contest' ? 'GRAND CONTEST HALL · SUPER CONTEST' : currentPlace === 'neighbour' ? "POKÉMON DAY CARE · RIVAL MAYA & EGGS" : currentPlace === 'lighthouse' ? 'GLITTER LIGHTHOUSE · BEACON & AQUA SONAR' : currentPlace === 'boathouse' ? "BRINEY'S BEACH HOUSE · CHARTER & ANGLING" : currentPlace === 'forge' ? 'OBSIDIAN EMBER FORGE · ANVIL & ONSEN' : currentPlace === 'shrine' ? 'SACRED ILEX SHRINE · GS BALL & CHIMES' : currentPlace === 'spear-pillar' ? 'SPEAR PILLAR SANCTUM · TRI-ORB & DIALGA' : currentPlace === 'digimon' ? 'DIGI-SANCTUARY ISLAND · DIGITAL WORLD' : currentPlace === 'kingdom' ? 'ROYAL KINGDOM OF AVALON · MEDIEVAL CITADEL' : activeKingdomInteriorMeta ? activeKingdomInteriorMeta.guideTitle : currentPlace === 'harbour' ? 'HARBOUR TOWN · ROYAL PORT' : currentPlace === 'sky-castle' ? 'SKY CASTLE · FLOATING CLOUD CITADEL' : currentPlace === 'dark-castle' ? 'DARK CASTLE · ABYSSAL CITADEL' : 'Town Square'}
+          {currentPlace === 'about' ? 'CRATE & CLOSET' : currentPlace === 'dev' ? 'CASCADE DOJO · EV & GYM TRIAL' : currentPlace === 'lab' ? "PROFESSOR'S LAB · FOSSIL & EVO" : currentPlace === 'arcade' ? 'NEON GAME CORNER · VOLTORB & MANCALA' : currentPlace === 'reception' ? 'POKÉ CENTER · FRONT DESK' : currentPlace === 'mart' ? 'POKÉ MART · CERULEAN SUPPLY' : currentPlace === 'tower' ? 'SILPH SPIRE · 5F ELEVATOR & RADIO TOWER' : currentPlace === 'cafe' ? 'POKÉMON CAFÉ · TREATS & JUKEBOX' : currentPlace === 'arena' ? 'BATTLE COLOSSEUM · FRONTIER TOWER' : currentPlace === 'garden' ? 'BERRY GARDEN · FARM & POFFIN' : currentPlace === 'contest' ? 'GRAND CONTEST HALL · SUPER CONTEST' : currentPlace === 'neighbour' ? "POKÉMON DAY CARE · RIVAL MAYA & EGGS" : currentPlace === 'lighthouse' ? 'GLITTER LIGHTHOUSE · BEACON & AQUA SONAR' : currentPlace === 'boathouse' ? "BRINEY'S BEACH HOUSE · CHARTER & ANGLING" : currentPlace === 'forge' ? 'OBSIDIAN EMBER FORGE · ANVIL & ONSEN' : currentPlace === 'shrine' ? 'SACRED ILEX SHRINE · GS BALL & CHIMES' : currentPlace === 'spear-pillar' ? 'SPEAR PILLAR SANCTUM · TRI-ORB & DIALGA' : currentPlace === 'whirl-isles' ? 'WHIRL ISLANDS CAVERN · LUGIA & TIDAL BELL' : currentPlace === 'surf-shack' ? 'ALOLA SURF SHACK · MANTINE SURF & VOLLEY' : currentPlace === 'digimon' ? 'DIGI-SANCTUARY ISLAND · DIGITAL WORLD' : currentPlace === 'kingdom' ? 'ROYAL KINGDOM OF AVALON · MEDIEVAL CITADEL' : activeKingdomInteriorMeta ? activeKingdomInteriorMeta.guideTitle : currentPlace === 'harbour' ? 'HARBOUR TOWN · ROYAL PORT' : currentPlace === 'sky-castle' ? 'SKY CASTLE · FLOATING CLOUD CITADEL' : currentPlace === 'dark-castle' ? 'DARK CASTLE · ABYSSAL CITADEL' : 'Town Square'}
         </strong>
         <p data-town-guide-text="">
           {activeKingdomInteriorMeta
@@ -2067,6 +2143,10 @@ const dataPlaceRooms = {
             ? "Welcome inside Sacred Ilex Shrine! Play the pentatonic Wind-Chime Ritual at the GS Ball Altar, draw a daily Omikuji fortune slip, purify at the Temizuya Spirit Spring, bond with Celebi, or summon Wild Celebi!"
             : currentPlace === 'spear-pillar'
             ? "Welcome atop Mt. Coronet's Spear Pillar Sanctum! Align the Tri-Orb Creation Dials, challenge Dialga & Palkia 2v2 or Champion Cynthia 3v3, purify at the Astral Basin, and summon Wild Dialga or Palkia!"
+            : currentPlace === 'whirl-isles'
+            ? "Welcome inside Whirl Islands Sea-Cavern! Calibrate the 2D Tidal Bell Wave Harmonics, challenge Guardian Lugia 2v2, Kimono Elder Kura 3v3 or Abyssal Sovereigns 3v3, purify at the Silver Tide-Spring, and summon Wild Lugia or Kyogre!"
+            : currentPlace === 'surf-shack'
+            ? "Welcome inside Alola Surf Shack! Shred 3 courses in Mantine Surf, play Beach Volleyball rallies, craft Shell Bells on the Shoal Workbench, rinse your party 100%, or battle Surf Kahuna Kai 3v3!"
             : currentPlace === 'digimon'
             ? "Welcome to Digi-Sanctuary Island (40×45)! Explore Central Digi-Plaza, inspect the DigiDex Master Console, or visit the 4 Elemental Habitat Zones. Head West to (5, 22) for the Dark Castle Void Gate, South to (20, 40) for the Royal Kingdom, or North Return Gate to Town."
             : currentPlace === 'kingdom'

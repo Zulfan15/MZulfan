@@ -221,6 +221,28 @@ export const PLACES_LIST: PlaceMeta[] = [
     exitAriaLabel: 'Back to the town map',
     respawnKey: 'town:respawn',
   },
+  {
+    id: 'whirl-isles',
+    route: '/whirl-isles',
+    name: 'Whirl Islands Cavern',
+    icon: '🌀',
+    blurb: 'SoulSilver Sea-Cavern Sanctum: 2D Tidal Bell Wave Harmonics, Guardian Lugia 2v2, Kimono Elder Kura 3v3 & Abyssal Kyogre 3v3.',
+    exitRoute: '/',
+    exitLabel: '← Town',
+    exitAriaLabel: 'Back to the town map',
+    respawnKey: 'town:respawn',
+  },
+  {
+    id: 'surf-shack',
+    route: '/surf-shack',
+    name: 'Alola Surf Shack',
+    icon: '🏄',
+    blurb: 'Coral Coast Surf Association Hub: 3-Course Mantine Surf, Beach Volleyball, Shell Bell Workbench & Surf Kahuna Kai 3v3.',
+    exitRoute: '/',
+    exitLabel: '← Town',
+    exitAriaLabel: 'Back to the town map',
+    respawnKey: 'town:respawn',
+  },
 
   // ── Outer Worlds ────────────────────────────────────────────────────────────
   {

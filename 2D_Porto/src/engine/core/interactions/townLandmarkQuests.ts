@@ -75,7 +75,7 @@ export function registerWorldSideQuestBattleListener(engine: TownEngine): () => 
       engine.wake();
     } else if (tid === WHIRL_SANCTUM_TRAINER_ID) {
       const res = completeWhirlSanctumQuest();
-      engine.spawnFlyBurst(5, 20);
+      if (engine.currentScene === 'town') engine.spawnFlyBurst(5, 20);
       engine.callbacks.onBubble?.('Whirl Islands Sanctum', res.message);
       engine.wake();
     }
@@ -436,6 +436,11 @@ export function handleLandmarkQuestsAndWestSea(
         ? 'Crystal tides shimmer calmly around the Silver Wing Altar. Rematch Guardian Lugia & Gyarados or launch a wild Lugia encounter!'
         : 'Whirlpools churn around the forgotten Silver Wing Sea-Altar! Charted on your West Sea Map. Challenge Guardian Lugia 2v2 to earn the Silver Tide Crest!',
       [
+        {
+          label: 'Enter Whirl Islands Cavern (/whirl-isles)',
+          href: '/whirl-isles',
+          tag: 'GO',
+        },
         {
           label: 'Challenge Whirl Guardian Lugia 2v2',
           onClick: () => {

@@ -10,6 +10,11 @@
 import type { BagItemKey, GameState, PartyPokemon } from './store';
 import type { RouteTrainer, TownCitizen } from './pokemonRpgData';
 import type { PokeType } from './pokemonTypeChart';
+import {
+  getCoralCoastRangerProgress,
+  getCoralCoastTideState,
+  setCoralTideOverride,
+} from './coralCoast/coralCoastBeachcombing';
 
 export type CitizenAtmosphere = 'day' | 'sunset' | 'night';
 export type CitizenWeather = 'petals' | 'rain' | 'stars';
@@ -99,6 +104,7 @@ export interface CitizenHostActions {
   walkToObject: (id: string) => void;
   setAtmosphere: (atmo: CitizenAtmosphere) => void;
   setWeather: (weather: CitizenWeather) => void;
+  grantKeyItem?: (key: string) => void;
   triggerSparkle: (x: number, y: number, speciesId?: string) => void;
   playSfx: (kind: 'select' | 'heal' | 'confirm' | 'bump' | 'encounter') => void;
 }
@@ -139,6 +145,13 @@ export const CITIZEN_COMPANIONS: Record<string, CitizenCompanionSpec> = {
     offsetX: 18,
     offsetY: 2,
     label: "Marina's Empoleon",
+  },
+  citizen_coral_ranger: {
+    speciesId: 'samurott',
+    scale: 0.65,
+    offsetX: 18,
+    offsetY: 2,
+    label: "Garrick's Samurott",
   },
 };
 
@@ -315,6 +328,15 @@ export function getCitizenOverheadStatus(
   }
   if (citizenId === 'citizen_vance' && !questDone('vance_4badges') && state.badges.length >= 4) {
     return { kind: 'quest', symbol: '!', color: '#7c2d12', bgColor: '#fde047' };
+  }
+  if (citizenId === 'citizen_coral_ranger') {
+    const rangerProg = getCoralCoastRangerProgress(state);
+    if (!questDone('coral_ranger_5stamps') && rangerProg.complete) {
+      return { kind: 'quest', symbol: '!', color: '#7c2d12', bgColor: '#fde047' };
+    }
+    if (dailyReady('coral_ranger:pack')) {
+      return { kind: 'gift', symbol: '🐚', color: '#0c4a6e', bgColor: '#bae6fd' };
+    }
   }
 
   // 2. Trade Ready Check (Orange/Violet '⇄')
@@ -1080,6 +1102,90 @@ export function buildCitizenInteraction(
         label: 'STAB & Crit Mechanics',
         tag: 'DEX',
         onClick: () => host.openBattleBook({ tab: 'mechanics' }),
+      });
+      break;
+    }
+
+    case 'citizen_coral_ranger': {
+      const prog = getCoralCoastRangerProgress(state);
+      const tide = getCoralCoastTideState();
+      const stampStr = prog.stamps
+        .map((s) => `${s.done ? '✓' : '○'} ${s.id.toUpperCase()}`)
+        .join(' · ');
+      dynamicNote = `\nCoral Coast Stamps (${prog.count}/5): ${stampStr}\nTide Report: ${tide.label} · Next shift ~${tide.nextChangeMinutes}m.`;
+
+      if (prog.complete && !state.claimedCitizenQuests.includes('coral_ranger_5stamps')) {
+        actions.push({
+          label: 'Claim 5/5 Prize (Wailmer Pail + ₽800 + 15 BP)',
+          tag: 'QUEST',
+          onClick: () => {
+            if (
+              host.claimQuest('coral_ranger_5stamps', {
+                money: 800,
+                bp: 15,
+                bagGrants: [
+                  { key: 'shell_bell', qty: 1 },
+                  { key: 'netball', qty: 3 },
+                ],
+              })
+            ) {
+              host.grantKeyItem?.('wailmer_pail');
+              if (!state.keyItems.includes('good_rod')) {
+                host.grantKeyItem?.('good_rod');
+              }
+              host.playSfx('confirm');
+              host.triggerSparkle(citizen.x, citizen.y, 'samurott');
+              host.showBubble(
+                speaker,
+                '5/5 Coral Coast Stamps Complete! Received Key Item: Wailmer Pail, 1× Shell Bell, 3× Net Balls, +₽800 & +15 BP!'
+              );
+            }
+          },
+        });
+      }
+
+      if (state.citizenDailyCooldowns['coral_ranger:pack'] !== dk) {
+        actions.push({
+          label: 'Daily Coastal Pack (2× Pecha + Shoal Salt)',
+          tag: 'GIFT',
+          onClick: () => {
+            if (
+              host.claimDaily('coral_ranger:pack', {
+                bagGrants: [
+                  { key: 'pecha_berry', qty: 2 },
+                  { key: 'shoal_salt', qty: 1 },
+                ],
+              })
+            ) {
+              host.playSfx('confirm');
+              host.showBubble(
+                speaker,
+                'Stay hydrated along Coral Coast! Received 2× Pecha Berries & 1× Shoal Salt!'
+              );
+            }
+          },
+        });
+      }
+
+      actions.push({
+        label: tide.isLowTide ? 'Set High Tide (Flood Tide Pool)' : 'Set Low Tide (Open Tide Pool)',
+        tag: 'SKY',
+        onClick: () => {
+          const next = setCoralTideOverride(tide.isLowTide ? 'high' : 'low');
+          host.playSfx('select');
+          host.showBubble(
+            speaker,
+            next.tideOverride === 'low'
+              ? 'Low Tide has receded! The Coral Coast Tide Pool at (13..14, 25..26) is now open for Corsola, Shellder & Krabby!'
+              : 'High Tide swells have returned across (13..14, 25..26).'
+          );
+        },
+      });
+
+      actions.push({
+        label: 'Visit Alola Surf Shack (/surf-shack)',
+        tag: 'GO',
+        onClick: () => host.navigate('/surf-shack'),
       });
       break;
     }

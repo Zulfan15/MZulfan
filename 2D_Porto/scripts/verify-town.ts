@@ -64,7 +64,16 @@ import {
   getDayCareRank,
   getEggHatchStageMessage,
 } from '../src/game/neighbourDaycare';
-import { MOVES_DB, ROAMING_LEGENDARY_SPOTS, getTownZoneAt } from '../src/game/pokemonRpgData';
+import {
+  CORAL_COAST_TRAINER_IDS,
+  MOVES_DB,
+  ROAMING_LEGENDARY_SPOTS,
+  ROUTE_TRAINERS,
+  TOWN_CITIZENS,
+  getTownZoneAt,
+  resolveSpeciesTyping,
+} from '../src/game/pokemonRpgData';
+import { DIRS } from '../src/engine/types';
 import { findPath } from '../src/engine/pathfinding';
 import { hasCritterBattleSprite, resolvePmdSpeciesId } from '../src/game/critterArt';
 import { hasPokemonMiniSprite } from '../src/game/pokemonSpriteHelper';
@@ -215,7 +224,49 @@ import {
   sanitizeSavedPlayerPosition,
   shouldRestoreInteriorPosition,
 } from '../src/engine/core/playerPositionStorage';
+import {
+  WHIRL_ISLES_COLLISION,
+  WHIRL_ISLES_COLS,
+  WHIRL_ISLES_PROPS,
+  WHIRL_ISLES_ROWS,
+  WHIRL_ISLES_SPAWN,
+} from '../src/engine/whirlIslesScene';
+import {
+  WHIRL_ABYSS_TRAINER_ID,
+  WHIRL_CAVERN_ENCOUNTERS,
+  WHIRL_CURRENT_BUFFS,
+  WHIRL_EXPEDITION_DESTS,
+  WHIRL_ISLES_SHOP,
+  WHIRL_KIMONO_TRAINER_ID,
+  WHIRL_LORE_CHAPTERS,
+  WHIRL_PEARL_EXCHANGES,
+  buildWhirlAbyssTrainer,
+  buildWhirlCavernEncounterDetail,
+  buildWhirlKimonoTrainer,
+  evaluateTidalStrike,
+  getWhirlVoyagerRank,
+} from '../src/game/whirlIslesSystems';
 import { townConfig } from '../src/engine/townConfig';
+import {
+  SURF_SHACK_COLLISION,
+  SURF_SHACK_COLS,
+  SURF_SHACK_PROPS,
+  SURF_SHACK_ROWS,
+  SURF_SHACK_SPAWN,
+} from '../src/engine/surfShackScene';
+import {
+  SURF_KAHUNA_TRAINER_ID,
+  SURF_SHACK_SHOP,
+  SHELL_BELL_RECIPES,
+  buildSurfKahunaTrainer,
+  getSurfRank,
+} from '../src/game/coralCoast/surfShackSystems';
+import {
+  BEACHCOMBING_CANDIDATES,
+  TIDE_POOL_STAND_TILE,
+  getDailyBeachcombingSpots,
+} from '../src/game/coralCoast/coralCoastBeachcombing';
+import { CORAL_SURF_SPECIES, getDailyBubblingFishingSpots } from '../src/game/coralCoast/coralCoastOcean';
 
 const root = process.cwd();
 let errors = 0;
@@ -2285,6 +2336,363 @@ if (
 }
 
 console.log('✅ Persistent Player Position & Interior Refresh Restoration checks passed');
+
+// 20. Johto Whirl Islands Sea-Cavern (/whirl-isles) Integrity Checks
+if (WHIRL_ISLES_COLLISION.length !== WHIRL_ISLES_COLS * WHIRL_ISLES_ROWS) {
+  fail(`WHIRL_ISLES_COLLISION length ${WHIRL_ISLES_COLLISION.length} != ${WHIRL_ISLES_COLS * WHIRL_ISLES_ROWS}`);
+}
+const wiSpawnIdx = WHIRL_ISLES_SPAWN.y * WHIRL_ISLES_COLS + WHIRL_ISLES_SPAWN.x;
+const wiExitIdx = (WHIRL_ISLES_ROWS - 1) * WHIRL_ISLES_COLS + 7;
+if (WHIRL_ISLES_COLLISION[wiSpawnIdx] !== 0 || WHIRL_ISLES_COLLISION[wiExitIdx] !== 0) {
+  fail('Whirl Isles spawn or exit tile is blocked');
+}
+
+const wiCollArr = Uint8Array.from(WHIRL_ISLES_COLLISION);
+for (const [label, tx, ty] of [
+  ['Kimono Elder Kura', 5, 4],
+  ['Guardian Lugia', 9, 4],
+  ['Tidal Bell Altar', 7, 4],
+  ['Deep-Sea Abyss Chart', 2, 4],
+  ['Sea-Cave Relic Counter', 12, 4],
+  ['Silver Tide-Spring Pool', 3, 7],
+  ['Abyssal Kyogre', 8, 7],
+  ['Sea-Voyager Chronicle Desk', 11, 7],
+  ['Exit Door', 7, 11],
+] as const) {
+  const path = findPath(
+    { x: WHIRL_ISLES_SPAWN.x, y: WHIRL_ISLES_SPAWN.y },
+    { x: tx, y: ty },
+    wiCollArr,
+    WHIRL_ISLES_COLS,
+    WHIRL_ISLES_ROWS
+  );
+  if (!path || path.length === 0) {
+    fail(`Whirl Isles station "${label}" (${tx}, ${ty}) unreachable from spawn`);
+  }
+}
+
+const wiBaseBoss = buildWhirlSanctumTrainer(24);
+const wiKimonoBoss = buildWhirlKimonoTrainer(26);
+const wiAbyssBoss = buildWhirlAbyssTrainer(28);
+if (wiBaseBoss.team.length !== 2 || wiKimonoBoss.team.length !== 3 || wiAbyssBoss.team.length !== 3) {
+  fail(
+    `Whirl Isles trainers team lengths mismatch: whirl=${wiBaseBoss.team.length}, kimono=${wiKimonoBoss.team.length}, abyss=${wiAbyssBoss.team.length}`
+  );
+}
+if (wiKimonoBoss.id !== WHIRL_KIMONO_TRAINER_ID || wiAbyssBoss.id !== WHIRL_ABYSS_TRAINER_ID) {
+  fail(`Whirl Isles trainer ID mismatch: kimono="${wiKimonoBoss.id}", abyss="${wiAbyssBoss.id}"`);
+}
+for (const tr of [wiBaseBoss, wiKimonoBoss, wiAbyssBoss]) {
+  if (tr.arenaTheme !== 'water') {
+    fail(`Whirl Isles trainer "${tr.name}" expected water arenaTheme`);
+  }
+  if (!tr.npcSpriteId || !PMD_POKEMON_CONFIGS[tr.npcSpriteId]) {
+    fail(`Whirl Isles trainer "${tr.name}" npcSpriteId missing in PMD_POKEMON_CONFIGS`);
+  }
+  for (const mon of tr.team) {
+    const cid = mon.critterId || '';
+    if (!hasCritterBattleSprite(cid)) {
+      fail(`Whirl Isles Pokemon "${mon.name}" missing battle sprite for "${cid}"`);
+    }
+    for (const mv of mon.moves || []) {
+      if (!MOVES_DB[mv]) {
+        fail(`Whirl Isles Pokemon "${mon.name}" references unknown move "${mv}"`);
+      }
+    }
+  }
+}
+
+if (WHIRL_CAVERN_ENCOUNTERS.length < 6) {
+  fail(`Expected at least 6 WHIRL_CAVERN_ENCOUNTERS species, got ${WHIRL_CAVERN_ENCOUNTERS.length}`);
+}
+for (const enc of WHIRL_CAVERN_ENCOUNTERS) {
+  if (!hasCritterBattleSprite(enc.id)) {
+    fail(`WHIRL_CAVERN_ENCOUNTERS['${enc.id}'] missing battle sprite`);
+  }
+  const detail = buildWhirlCavernEncounterDetail(enc.id, 26, true);
+  if (detail.forcedSpecies.id !== enc.id || detail.forcedLevel < 18) {
+    fail(`buildWhirlCavernEncounterDetail failed for '${enc.id}'`);
+  }
+}
+
+for (const shopItem of WHIRL_ISLES_SHOP) {
+  if (!hasPokemonItemIcon(shopItem.iconKey)) {
+    fail(`WHIRL_ISLES_SHOP['${shopItem.id}'] missing icon '${shopItem.iconKey}'`);
+  }
+}
+for (const ex of WHIRL_PEARL_EXCHANGES) {
+  for (const inp of ex.inputs) {
+    if (!hasPokemonItemIcon(inp.iconKey)) {
+      fail(`WHIRL_PEARL_EXCHANGES['${ex.id}'] input missing icon '${inp.iconKey}'`);
+    }
+  }
+  for (const out of ex.outputs) {
+    if (!hasPokemonItemIcon(out.iconKey)) {
+      fail(`WHIRL_PEARL_EXCHANGES['${ex.id}'] output missing icon '${out.iconKey}'`);
+    }
+  }
+}
+if (WHIRL_CURRENT_BUFFS.length !== 3 || WHIRL_LORE_CHAPTERS.length !== 4 || WHIRL_EXPEDITION_DESTS.length !== 4) {
+  fail('Whirl Isles Current Buffs (3), Lore Chapters (4), or Expedition Dests (4) count mismatch');
+}
+for (const buff of WHIRL_CURRENT_BUFFS) {
+  if (!hasPokemonItemIcon(buff.iconKey)) {
+    fail(`WHIRL_CURRENT_BUFFS['${buff.id}'] missing icon '${buff.iconKey}'`);
+  }
+}
+for (const ch of WHIRL_LORE_CHAPTERS) {
+  if (!hasPokemonItemIcon(ch.iconKey)) {
+    fail(`WHIRL_LORE_CHAPTERS['${ch.id}'] missing icon '${ch.iconKey}'`);
+  }
+}
+
+const perfStrike = evaluateTidalStrike(0.5, 'abyss_maelstrom');
+const missStrike = evaluateTidalStrike(0.05, 'calm_tide');
+if (!perfStrike.hit || !perfStrike.perfect || missStrike.hit) {
+  fail(`evaluateTidalStrike checks failed: perf=${JSON.stringify(perfStrike)}, miss=${JSON.stringify(missStrike)}`);
+}
+
+const wiPilgrim = getWhirlVoyagerRank({ whirlCleared: false, lugiaBond: 0, sanctumWins: 0, tidesCalmedTotal: 0 });
+const wiMariner = getWhirlVoyagerRank({ whirlCleared: true, lugiaBond: 0, sanctumWins: 0, tidesCalmedTotal: 0 });
+const wiWarden = getWhirlVoyagerRank({ whirlCleared: true, lugiaBond: 2, sanctumWins: 1, tidesCalmedTotal: 2 });
+const wiSovereign = getWhirlVoyagerRank({ whirlCleared: true, lugiaBond: 5, sanctumWins: 2, tidesCalmedTotal: 4 });
+if (
+  wiPilgrim.discountPct !== 0 ||
+  wiMariner.discountPct !== 5 ||
+  wiWarden.discountPct !== 10 ||
+  wiSovereign.discountPct !== 15
+) {
+  fail(
+    `getWhirlVoyagerRank discount tiers failed: ${wiPilgrim.discountPct}/${wiMariner.discountPct}/${wiWarden.discountPct}/${wiSovereign.discountPct}`
+  );
+}
+
+const wiFly = getRouteFlyCoords('/whirl-isles');
+const wiExit = townConfig.getExitRespawnForPlace('whirl-isles');
+if (wiFly.x !== 5 || wiFly.y !== 21 || wiExit !== '5,21,down') {
+  fail(`Whirl Isles fly/exit coords mismatch: fly=${JSON.stringify(wiFly)}, wiExit="${wiExit}"`);
+}
+
+if (!existsSync(resolve(root, 'src/pages/whirl-isles.astro'))) {
+  fail('Missing src/pages/whirl-isles.astro');
+} else {
+  const wiAstro = readFileSync(resolve(root, 'src/pages/whirl-isles.astro'), 'utf8');
+  if (!wiAstro.includes('<style is:global>')) {
+    fail('src/pages/whirl-isles.astro must use <style is:global>');
+  }
+  for (const tabId of ['sanctum', 'tides', 'currents', 'relics', 'chronicle']) {
+    if (!wiAstro.includes(`data-wi-tab="${tabId}"`)) {
+      fail(`src/pages/whirl-isles.astro missing data-wi-tab="${tabId}"`);
+    }
+  }
+  for (const uiToken of ['wi-tide-canvas', 'pkm-party-grid', 'pkm-footer-nav', 'wi-vs-banner']) {
+    if (!wiAstro.includes(uiToken)) {
+      fail(`src/pages/whirl-isles.astro missing "${uiToken}"`);
+    }
+  }
+}
+const wiSceneSrc = readFileSync(resolve(root, 'src/engine/whirlIslesScene.ts'), 'utf8');
+if (wiSceneSrc.includes('ctx.arc(') || wiSceneSrc.includes('ctx.ellipse(')) {
+  fail('src/engine/whirlIslesScene.ts must use pure pixel rendering (zero ctx.arc / ctx.ellipse)');
+}
+const wiTideSrc = readFileSync(resolve(root, 'src/game/whirlIsles/whirlTideCanvas.ts'), 'utf8');
+if (wiTideSrc.includes('ctx.arc(') || wiTideSrc.includes('ctx.ellipse(')) {
+  fail('src/game/whirlIsles/whirlTideCanvas.ts must use pure pixel rendering (zero ctx.arc / ctx.ellipse)');
+}
+const wiCtrlSrc = readFileSync(resolve(root, 'src/game/whirlIsles/whirlIslesController.ts'), 'utf8');
+if (!wiCtrlSrc.includes('pkm-shop-row') || wiCtrlSrc.includes('pkm-mart-row')) {
+  fail('whirlIslesController.ts must use pkm-shop-row and never pkm-mart-row');
+}
+const questSrc = readFileSync(resolve(root, 'src/engine/core/interactions/townLandmarkQuests.ts'), 'utf8');
+if (!questSrc.includes("href: '/whirl-isles'")) {
+  fail('townLandmarkQuests.ts must include href: \'/whirl-isles\' entry action at Whirl Islands Sanctum');
+}
+console.log(
+  `✅ Johto Whirl Islands Sea-Cavern (/whirl-isles, ${WHIRL_ISLES_PROPS.length} props, Live 2D Tidal Bell, Cavern Echoes, Lugia & Kyogre 3v3) verified`
+);
+
+// 21. Coral Coast Upgrade & Alola Surf Shack (/surf-shack) Integrity Checks
+if (SURF_SHACK_COLS !== 15 || SURF_SHACK_ROWS !== 12 || SURF_SHACK_COLLISION.length !== 180) {
+  fail(`Surf Shack scene dims invalid: ${SURF_SHACK_COLS}x${SURF_SHACK_ROWS}`);
+}
+if (SURF_SHACK_COLLISION[SURF_SHACK_SPAWN.y * SURF_SHACK_COLS + SURF_SHACK_SPAWN.x] !== 0) {
+  fail(`Surf Shack spawn (${SURF_SHACK_SPAWN.x},${SURF_SHACK_SPAWN.y}) is blocked`);
+}
+if (SURF_SHACK_PROPS.length < 9) {
+  fail(`Expected at least 9 SURF_SHACK_PROPS, got ${SURF_SHACK_PROPS.length}`);
+}
+
+const ssFly = getRouteFlyCoords('/surf-shack');
+const ssExit = townConfig.getExitRespawnForPlace('surf-shack');
+if (ssFly.x !== 18 || ssFly.y !== 27 || ssExit !== '18,27,down') {
+  fail(`Surf Shack fly/exit coords mismatch: fly=${JSON.stringify(ssFly)}, ssExit="${ssExit}"`);
+}
+
+if (!existsSync(resolve(root, 'src/pages/surf-shack.astro'))) {
+  fail('Missing src/pages/surf-shack.astro');
+} else {
+  const ssAstro = readFileSync(resolve(root, 'src/pages/surf-shack.astro'), 'utf8');
+  if (!ssAstro.includes('<style is:global>')) {
+    fail('src/pages/surf-shack.astro must use <style is:global>');
+  }
+  for (const tabId of ['surf', 'volley', 'gear', 'battle', 'log']) {
+    if (!ssAstro.includes(`data-ss-tab="${tabId}"`)) {
+      fail(`src/pages/surf-shack.astro missing data-ss-tab="${tabId}"`);
+    }
+  }
+  for (const uiToken of ['ss-mantine-canvas', 'ss-volley-canvas', 'pkm-party-grid', 'pkm-footer-nav', 'ss-vs-banner']) {
+    if (!ssAstro.includes(uiToken)) {
+      fail(`src/pages/surf-shack.astro missing "${uiToken}"`);
+    }
+  }
+}
+
+for (const pxFile of [
+  'src/engine/surfShackScene.ts',
+  'src/game/coralCoast/mantineSurfCanvas.ts',
+  'src/game/coralCoast/beachVolleyCanvas.ts',
+]) {
+  const pxSrc = readFileSync(resolve(root, pxFile), 'utf8');
+  if (pxSrc.includes('ctx.arc(') || pxSrc.includes('ctx.ellipse(')) {
+    fail(`${pxFile} must use pure pixel rendering (zero ctx.arc / ctx.ellipse)`);
+  }
+}
+
+const ssCtrlSrc = readFileSync(resolve(root, 'src/game/coralCoast/surfShackController.ts'), 'utf8');
+if (!ssCtrlSrc.includes('pkm-shop-row') || ssCtrlSrc.includes('pkm-mart-row')) {
+  fail('surfShackController.ts must use pkm-shop-row and never pkm-mart-row');
+}
+
+const kaiTrainer = buildSurfKahunaTrainer(24);
+if (kaiTrainer.id !== SURF_KAHUNA_TRAINER_ID || kaiTrainer.team.length !== 3) {
+  fail(`buildSurfKahunaTrainer invalid: id=${kaiTrainer.id}, team=${kaiTrainer.team.length}`);
+}
+for (const mon of kaiTrainer.team) {
+  const cid = mon.critterId || mon.name.toLowerCase();
+  if (!hasCritterBattleSprite(cid)) {
+    fail(`Kai trainer Pokemon "${mon.name}" (${cid}) missing battle sprite`);
+  }
+  for (const mv of mon.moves || []) {
+    if (!MOVES_DB[mv]) fail(`Kai trainer Pokemon "${mon.name}" references unknown move "${mv}"`);
+  }
+}
+
+const r0 = getSurfRank({
+  mantineBestScore: 0,
+  mantineRunsTotal: 0,
+  volleyBestRally: 0,
+  volleyWinsTotal: 0,
+  surfTrialWins: 0,
+  samurottBond: 0,
+  samurottTreatDate: '',
+  shellBellsCrafted: 0,
+  dailyRinseDate: '',
+});
+const r15 = getSurfRank({
+  mantineBestScore: 500,
+  mantineRunsTotal: 5,
+  volleyBestRally: 10,
+  volleyWinsTotal: 3,
+  surfTrialWins: 2,
+  samurottBond: 3,
+  samurottTreatDate: '',
+  shellBellsCrafted: 1,
+  dailyRinseDate: '',
+});
+if (r0.discountPct !== 0 || r15.discountPct !== 15) {
+  fail(`getSurfRank discount tiers failed: ${r0.discountPct}/${r15.discountPct}`);
+}
+
+for (const shopItem of SURF_SHACK_SHOP) {
+  if (!hasPokemonItemIcon(shopItem.iconKey)) {
+    fail(`SURF_SHACK_SHOP['${shopItem.id}'] missing icon '${shopItem.iconKey}'`);
+  }
+}
+for (const rec of SHELL_BELL_RECIPES) {
+  for (const inp of rec.inputs) {
+    if (!hasPokemonItemIcon(inp.iconKey)) fail(`SHELL_BELL_RECIPES input missing icon '${inp.iconKey}'`);
+  }
+  for (const out of rec.outputs) {
+    if (!hasPokemonItemIcon(out.iconKey)) fail(`SHELL_BELL_RECIPES output missing icon '${out.iconKey}'`);
+  }
+}
+
+// Validate 4 Coral Coast Beach Trainers (walkability, unobstructed sightlines, teams/moves)
+for (const tid of CORAL_COAST_TRAINER_IDS) {
+  const tr = ROUTE_TRAINERS.find((t) => t.id === tid);
+  if (!tr) {
+    fail(`Missing Coral Coast RouteTrainer "${tid}" in ROUTE_TRAINERS`);
+    continue;
+  }
+  if (townMapCheck.collision[tr.y * townMapCheck.w + tr.x] !== 0) {
+    fail(`Coral Coast trainer "${tid}" (${tr.x},${tr.y}) stands on solid tile`);
+  }
+  const dVec = DIRS[tr.facing];
+  for (let step = 1; step <= tr.sightRange; step++) {
+    const sx = tr.x + dVec.x * step;
+    const sy = tr.y + dVec.y * step;
+    if (sx < 0 || sx >= townMapCheck.w || sy < 0 || sy >= townMapCheck.h) {
+      fail(`Coral Coast trainer "${tid}" sightline step ${step} (${sx},${sy}) out of bounds`);
+    } else if (townMapCheck.collision[sy * townMapCheck.w + sx] !== 0) {
+      fail(`Coral Coast trainer "${tid}" sightline step ${step} (${sx},${sy}) blocked by collision`);
+    }
+  }
+  for (const mon of tr.team) {
+    const cid = mon.critterId || mon.name.toLowerCase();
+    if (!hasCritterBattleSprite(cid)) fail(`Trainer ${tid} mon "${mon.name}" (${cid}) missing battle sprite`);
+    for (const mv of mon.moves || []) {
+      if (!MOVES_DB[mv]) fail(`Trainer ${tid} mon "${mon.name}" references unknown move "${mv}"`);
+    }
+  }
+}
+
+const coralRanger = TOWN_CITIZENS.find((c) => c.id === 'citizen_coral_ranger');
+if (!coralRanger || townMapCheck.collision[coralRanger.y * townMapCheck.w + coralRanger.x] !== 0) {
+  fail('Missing or blocked citizen_coral_ranger in TOWN_CITIZENS');
+}
+
+for (const bc of BEACHCOMBING_CANDIDATES) {
+  if (townMapCheck.collision[bc.y * townMapCheck.w + bc.x] !== 0) {
+    fail(`Beachcombing candidate ${bc.id} (${bc.x},${bc.y}) is blocked`);
+  }
+}
+if (townMapCheck.collision[TIDE_POOL_STAND_TILE.y * townMapCheck.w + TIDE_POOL_STAND_TILE.x] !== 0) {
+  fail(`TIDE_POOL_STAND_TILE (${TIDE_POOL_STAND_TILE.x},${TIDE_POOL_STAND_TILE.y}) is blocked`);
+}
+if (new Set(getDailyBeachcombingSpots('2026-12-10').map((s) => s.id)).size !== 5) {
+  fail('getDailyBeachcombingSpots must return 5 unique spots');
+}
+if (new Set(getDailyBubblingFishingSpots('2026-12-10').map((s) => s.id)).size !== 3) {
+  fail('getDailyBubblingFishingSpots must return 3 unique spots');
+}
+
+for (const spId of [
+  'chimecho',
+  'tentacool',
+  'wingull',
+  'mantine',
+  'chinchou',
+  'staryu',
+  'lapras',
+  'corsola',
+  'shellder',
+  'krabby',
+  'wailmer',
+]) {
+  if (!hasCritterBattleSprite(spId)) {
+    fail(`Coral Coast species "${spId}" missing battle sprite in critterArt`);
+  }
+  const typing = resolveSpeciesTyping(spId);
+  if (!typing || !typing.type) {
+    fail(`Coral Coast species "${spId}" missing typing in pokemonTypeChart`);
+  }
+}
+if (!CORAL_SURF_SPECIES.some((s) => s.id === 'wailmer')) {
+  fail('CORAL_SURF_SPECIES should include wailmer');
+}
+console.log(
+  `✅ Coral Coast Upgrade & Alola Surf Shack (/surf-shack, ${CORAL_COAST_TRAINER_IDS.length} beach trainers, ${BEACHCOMBING_CANDIDATES.length} beachcombing spots, 11 coastal species) verified`
+);
 
 if (errors > 0) {
   console.error(`\n✖ Verification failed with ${errors} error(s).`);

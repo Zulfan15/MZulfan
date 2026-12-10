@@ -25,6 +25,13 @@ import {
   type CitizenContextSnapshot,
   type CitizenHostActions,
 } from '../../game/citizenSystems';
+import {
+  findBubblingFishingSpotNear,
+  getPlayerRodTier,
+  incrementFishingChain,
+  resetFishingChain,
+  rollCoralCoastFishingEncounter,
+} from '../../game/coralCoast/coralCoastOcean';
 
 interface GrassLeafParticle {
   x: number;
@@ -42,6 +49,7 @@ interface FishingState {
   bobberY: number;
   timer: number;
   biteWindow: number;
+  isBubbling: boolean;
 }
 
 interface DowsingState {
@@ -176,6 +184,7 @@ export class RpgOverworldController {
       walkToObject: (id) => engine.walkToObject(id),
       setAtmosphere: (atmo) => engine.setAtmosphere(atmo),
       setWeather: (weather) => engine.setWeather(weather),
+      grantKeyItem: (key) => gameStore.addKeyItem(key),
       triggerSparkle: (x, y, speciesId) => {
         engine.spawnFlyBurst(x, y);
         if (speciesId) engine.triggerSignatureMove(speciesId, x, y);
@@ -391,35 +400,54 @@ export class RpgOverworldController {
     // If currently fishing, check reel-in timing!
     if (this.fishing) {
       if (this.fishing.phase === 'bite') {
-        const hasSuperRod = gameStore.hasKeyItem('super_rod');
+        const rodTier = getPlayerRodTier();
+        const hasSuperRod = rodTier === 'super_rod';
+        const isBubbling = this.fishing.isBubbling;
         const bx = this.fishing.bobberX;
         const by = this.fishing.bobberY;
+        const tileX = Math.floor(bx / TILE_SIZE);
         this.fishing = null;
         sfx.catchSuccess();
-        engine.spawnFlyBurst(Math.floor(bx / TILE_SIZE), Math.floor(by / TILE_SIZE));
+        engine.spawnFlyBurst(tileX, Math.floor(by / TILE_SIZE));
+
+        const chainRes = incrementFishingChain(isBubbling);
+        const chainToast = `🎣 Chain ×${chainRes.chain}! (${rodTier.replace('_', ' ').toUpperCase()})${chainRes.shinyBuffActivated ? ' ✨ Shiny Odds Boosted!' : ''}`;
+        window.dispatchEvent(new CustomEvent('town:editor-toast', { detail: chainToast }));
 
         // 35% chance to fish up Sunken Treasure / Loot, 65% Water Wild Battle!
         if (Math.random() < 0.35) {
-          const lootPool: Array<{ key: 'pearl' | 'heart_scale' | 'nugget' | 'dome_fossil'; label: string }> = [
+          const lootPool: Array<{ key: 'pearl' | 'heart_scale' | 'nugget' | 'dome_fossil' | 'blue_shard' | 'shoal_shell'; label: string }> = [
             { key: 'pearl', label: '1× Sea Pearl 🦪 (sell ₽500 at Mart)' },
             { key: 'heart_scale', label: '1× Heart Scale 🩷 (for Move Relearner)' },
             { key: 'nugget', label: '1× Gold Nugget 🥇 (sell ₽1,000 at Mart!)' },
             { key: 'dome_fossil', label: '1× Dome Fossil 🪨 (revive at Professor Lab!)' },
+            { key: 'blue_shard', label: '1× Blue Shard 🔵 (trade at Sea-Glass Arch!)' },
+            { key: 'shoal_shell', label: '1× Shoal Shell 🐚 (coastal salvage!)' },
           ];
           const picked = lootPool[Math.floor(Math.random() * lootPool.length)];
-          const prize = hasSuperRod ? 320 : 180;
+          const prize = hasSuperRod ? 320 : rodTier === 'good_rod' ? 220 : 150;
           gameStore.addMoney(prize);
           gameStore.addBagItem(picked.key, 1);
           engine.callbacks.onBubble?.(
-            '🎣 Sunken Underwater Treasure!',
+            `🎣 Sunken Underwater Treasure! (Chain ×${chainRes.chain})`,
             `You reeled in a Sunken Chest! Received ₽${prize} & ${picked.label}!`
           );
+        } else if (tileX <= 20) {
+          const leadLv = gameStore.getState().party[0]?.level || 16;
+          const detail = rollCoralCoastFishingEncounter({
+            rodTier,
+            chain: chainRes.chain,
+            isBubbling,
+            atmosphere: engine.townAtmosphere,
+            leadLevel: leadLv,
+          });
+          document.dispatchEvent(new CustomEvent('town:wild-encounter', { detail }));
         } else {
           document.dispatchEvent(
             new CustomEvent('town:wild-encounter', {
               detail: {
                 habitat: 'water',
-                superRod: hasSuperRod,
+                superRod: hasSuperRod || chainRes.chain >= 3 || isBubbling,
                 zoneName: this.getCurrentZone(engine).name,
               },
             })
@@ -429,10 +457,11 @@ export class RpgOverworldController {
       } else {
         // Pulled too early!
         this.fishing = null;
+        resetFishingChain();
         sfx.bump();
         window.dispatchEvent(
           new CustomEvent('town:editor-toast', {
-            detail: '🎣 Reeled in too soon! Wait for the "❗" alert on the bobber.',
+            detail: '🎣 Reeled in too soon — fishing chain reset! Wait for the "❗" alert.',
           })
         );
         return true;
@@ -467,18 +496,24 @@ export class RpgOverworldController {
       return false;
     }
 
+    const bubblingSpot = findBubblingFishingSpotNear(targetWater.x, targetWater.y);
+    const isBubbling = Boolean(bubblingSpot);
+    const baseTimer = 72 + Math.floor(Math.random() * 68);
     engine.stopMovementForEvent();
     sfx.select();
     this.fishing = {
       phase: 'waiting',
       bobberX: targetWater.x * TILE_SIZE + 8,
       bobberY: targetWater.y * TILE_SIZE + 8,
-      timer: 72 + Math.floor(Math.random() * 68),
+      timer: isBubbling ? Math.round(baseTimer * 0.65) : baseTimer,
       biteWindow: 110,
+      isBubbling,
     };
     window.dispatchEvent(
       new CustomEvent('town:editor-toast', {
-        detail: '🎣 Line cast... Wait for a bite (❗), then press F / Space!',
+        detail: isBubbling
+          ? `🫧 Bubbling Spot (${bubblingSpot!.name})! Faster bites & boosted Chain odds!`
+          : '🎣 Line cast... Wait for a bite (❗), then press F / Space!',
       })
     );
     engine.wake();
@@ -595,10 +630,11 @@ export class RpgOverworldController {
         this.fishing.biteWindow -= 1;
         if (this.fishing.biteWindow <= 0) {
           this.fishing = null;
+          resetFishingChain();
           sfx.bump();
           window.dispatchEvent(
             new CustomEvent('town:editor-toast', {
-              detail: '🎣 The Pokémon got away! Press F again to cast.',
+              detail: '🎣 The Pokémon got away — fishing chain reset! Press F again to cast.',
             })
           );
         }

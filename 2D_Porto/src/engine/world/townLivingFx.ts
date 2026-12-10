@@ -10,6 +10,7 @@
 import type { TownEngine } from '../TownEngine';
 import { getSouthRiverCenterY, getWestCoastWaterEdgeX, WATERFALL_CHUTES } from './townGeography';
 import { renderTownPocketLandmarksFx } from './townPocketLandmarks';
+import { isCoastBoulderSmashedToday } from '../../game/coralCoast/coralCoastSystems';
 import { TILE_SIZE } from '../sprites';
 import { Tile } from '../types';
 
@@ -704,7 +705,7 @@ export function renderTownLivingWaterAndWildlife(
     }
   }
 
-  // 2. Curved West Coastline Surf Waves (Strictly on open shallow-water-to-sand beach, never over buildings or palm canopies!)
+  // 2. Curved West Coastline Dual-Layer Surf Waves + Sea-Stack Foam + Coastal Tiki Flames
   if (minTileX <= 16 && minTileY <= 55) {
     const startY = Math.max(2, minTileY);
     const endY = Math.min(55, maxTileY);
@@ -713,14 +714,12 @@ export function renderTownLivingWaterAndWildlife(
       const shallowEdgeX = getWestCoastWaterEdgeX(y) + 2;
       if (shallowEdgeX < minTileX - 1 || shallowEdgeX > maxTileX + 1) continue;
       if (shallowEdgeX < 0 || shallowEdgeX + 1 >= engine.map.w) continue;
-      // Verify this tile is truly open SHALLOW_WATER bordering open SAND (skips piers, shipwrecks & coves!)
       if (
         engine.map.ground[y * engine.map.w + shallowEdgeX] !== Tile.SHALLOW_WATER ||
         engine.map.ground[y * engine.map.w + shallowEdgeX + 1] !== Tile.SAND
       ) {
         continue;
       }
-      // Also skip if a coastal palm canopy or structure overlaps this surf edge!
       const underCanopy = decs.some(
         (d) =>
           (d.kind === 'tree_palm' || d.kind === 'sunken_galleon' || d.kind === 'outpost_boathouse') &&
@@ -731,18 +730,97 @@ export function renderTownLivingWaterAndWildlife(
       if (underCanopy) continue;
 
       const waveCycle = Math.sin(tick * 0.06 + y * 0.35);
-      const foamAlpha = 0.3 + (waveCycle + 1) * 0.25;
+      const foamAlpha = 0.34 + (waveCycle + 1) * 0.26;
       const surgePx = Math.round((waveCycle + 1) * 2.5);
       const sx = shallowEdgeX * TILE_SIZE + 10 + surgePx;
       const sy = y * TILE_SIZE;
 
+      ctx.fillStyle = `rgba(186, 230, 253, ${(foamAlpha * 0.72).toFixed(2)})`;
+      ctx.fillRect(sx - 2, sy + 2, 2, 12);
       ctx.fillStyle = `rgba(248, 255, 255, ${foamAlpha.toFixed(2)})`;
       ctx.fillRect(sx, sy + 2, 3, 5);
       ctx.fillRect(sx + 1, sy + 9, 3, 5);
     }
   }
 
-  // 3. Signature HGSS/BW 4-Point Twinkling Crystal Water Glints (Viewport-Culled!)
+  // 2b. Animated Surf Foam Rings around 5 West Sea Stacks & Coastal Tiki Torch Flame Tongues
+  const seaStacks: ReadonlyArray<[number, number]> = [
+    [4, 8],
+    [6, 19],
+    [3, 30],
+    [8, 43],
+    [5, 56],
+  ];
+  for (const [rx, ry] of seaStacks) {
+    const cx = rx * TILE_SIZE + 8;
+    const cy = ry * TILE_SIZE + 12;
+    if (cx < minPx - 24 || cx > maxPx + 24 || cy < minPy - 24 || cy > maxPy + 24) continue;
+    const phase = Math.floor(tick / 18 + rx + ry) % 2;
+    ctx.fillStyle = phase === 0 ? 'rgba(240, 253, 255, 0.72)' : 'rgba(186, 230, 253, 0.55)';
+    ctx.fillRect(cx - 10 - phase, cy, 3, 1);
+    ctx.fillRect(cx + 8 + phase, cy, 3, 1);
+    ctx.fillRect(cx - 4, cy + 4 + phase, 8, 1);
+  }
+
+  const coralTikiCoords: ReadonlyArray<[number, number]> = [
+    [17, 13],
+    [20, 22],
+    [23, 9],
+    [27, 10],
+    [25, 19],
+    [29, 21],
+    [22, 27],
+    [22, 48],
+    [20, 53],
+  ];
+  for (const [tx, ty] of coralTikiCoords) {
+    const fx = tx * TILE_SIZE + 8;
+    const fy = ty * TILE_SIZE - 6;
+    if (fx < minPx - 24 || fx > maxPx + 24 || fy < minPy - 24 || fy > maxPy + 24) continue;
+    const sway = Math.round(Math.sin(tick * 0.2 + tx * 2 + ty));
+    const hot = engine.townAtmosphere === 'night' || engine.townAtmosphere === 'sunset';
+    ctx.fillStyle = hot ? 'rgba(251, 146, 60, 0.36)' : 'rgba(251, 146, 60, 0.22)';
+    ctx.fillRect(fx - 5, fy - 4, 10, 8);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(fx - 1 + sway, fy - 2, 2, 3);
+    ctx.fillStyle = '#fef9c3';
+    ctx.fillRect(fx + sway, fy - 3, 1, 2);
+  }
+
+  // Cracked Coast Boulder (15.9, 14.7) subtle hidden-mineral glint when smashable today
+  {
+    const bx = 15.9 * TILE_SIZE;
+    const by = 14.7 * TILE_SIZE;
+    if (bx >= minPx - 24 && bx <= maxPx + 24 && by >= minPy - 24 && by <= maxPy + 24) {
+      if (!isCoastBoulderSmashedToday()) {
+        const spark = Math.sin(tick * 0.14);
+        if (spark > 0.35) {
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(Math.round(bx) - 1, Math.round(by), 3, 1);
+          ctx.fillRect(Math.round(bx), Math.round(by) - 1, 1, 3);
+        }
+      } else {
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+        ctx.fillRect(Math.round(bx) - 2, Math.round(by) + 2, 2, 1);
+        ctx.fillRect(Math.round(bx) + 3, Math.round(by) + 1, 2, 1);
+      }
+    }
+  }
+
+  // 3. HGSS 2-Frame Stepped Ocean Waves (West Sea x < 16) & Crystal Water Glints (Inland x >= 16)
+  const waveShift = Math.floor(tick / 24) % 2 === 0 ? 0 : 1;
+  for (let ty = minTileY; ty <= maxTileY; ty += 2) {
+    for (let tx = minTileX; tx <= Math.min(maxTileX, 15); tx += 2) {
+      const gx = tx + (ty & 1);
+      if (gx >= 16 || gx >= engine.map.w || ty >= engine.map.h) continue;
+      if (engine.map.ground[ty * engine.map.w + gx] !== Tile.WATER) continue;
+      const wx = gx * TILE_SIZE + 3 + waveShift;
+      const wy = ty * TILE_SIZE + 6;
+      ctx.fillStyle = 'rgba(224, 247, 255, 0.32)';
+      ctx.fillRect(wx, wy, 4, 1);
+      ctx.fillRect(wx + 5, wy + 7, 3, 1);
+    }
+  }
   for (let ty = minTileY; ty <= maxTileY; ty += 3) {
     for (let tx = minTileX; tx <= maxTileX; tx += 3) {
       const h = (tx * 37 + ty * 61) & 255;
@@ -757,9 +835,15 @@ export function renderTownLivingWaterAndWildlife(
       const alpha = ((twinkle - 0.68) / 0.32) * 0.92;
       const px = gx * TILE_SIZE + 6 + (h % 5);
       const py = gy * TILE_SIZE + 6 + ((h >> 3) % 5);
-      ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-      ctx.fillRect(px - 2, py, 5, 1);
-      ctx.fillRect(px, py - 2, 1, 5);
+      if (gx < 16) {
+        // Calm 2-3px horizontal wave highlight instead of noisy + crosshairs in West Sea
+        ctx.fillStyle = `rgba(240, 253, 255, ${(alpha * 0.55).toFixed(2)})`;
+        ctx.fillRect(px - 1, py, 3, 1);
+      } else {
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+        ctx.fillRect(px - 2, py, 5, 1);
+        ctx.fillRect(px, py - 2, 1, 5);
+      }
     }
   }
 
@@ -890,8 +974,8 @@ export function renderTownLivingWaterAndWildlife(
           s % 3 === 0
             ? `rgba(244, 114, 182, ${twinkle.toFixed(2)})`
             : s % 3 === 1
-            ? `rgba(103, 232, 249, ${twinkle.toFixed(2)})`
-            : `rgba(253, 224, 71, ${twinkle.toFixed(2)})`;
+              ? `rgba(103, 232, 249, ${twinkle.toFixed(2)})`
+              : `rgba(253, 224, 71, ${twinkle.toFixed(2)})`;
         ctx.fillRect(Math.round(sx) - 2, Math.round(sy), 5, 1);
         ctx.fillRect(Math.round(sx), Math.round(sy) - 2, 1, 5);
       }
@@ -1642,15 +1726,17 @@ function drawFloatingSailboat(
   ctx.fillStyle = '#0ea5e9';
   ctx.fillRect(0.5, -18, 9.5 + sailBillow * 0.4, 3);
 
-  // Fluttering Crimson Masthead Pennant Flag
+  // Fluttering Sapphire-White Hoenn Wing Masthead Pennant Flag
   const flutter = Math.sin(tick * 0.16) * 1.5;
-  ctx.fillStyle = '#ef4444';
+  ctx.fillStyle = '#0284c7';
   ctx.beginPath();
   ctx.moveTo(-1, -31);
-  ctx.lineTo(7, -29.5 + flutter);
+  ctx.lineTo(8, -29.5 + flutter);
   ctx.lineTo(-1, -27.5);
   ctx.closePath();
   ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, -30, 4, 1);
 
   // Warm Glowing Bow Brass Lantern
   ctx.fillStyle = '#fde047';
@@ -1781,12 +1867,28 @@ function drawFloatingFishingSkiff(
   ctx.fillStyle = '#fef9c3';
   ctx.fillRect(-17.5, -4, 1.5, 1.5);
 
-  // Curved Bamboo Fishing Rod extending from Stern (East)
+  // Seated Pokémon Angler NPC inside Skiff (Straw Hat, Navy Vest, Holding Rod)
+  ctx.fillStyle = '#1e3a8a';
+  ctx.fillRect(-1, -8, 6, 6);
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(0, -7, 4, 4);
+  ctx.fillStyle = '#fcd2b0';
+  ctx.fillRect(0, -12, 4, 4);
+  ctx.fillRect(5, -6, 3, 2);
+  // Straw fisherman hat
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(-1, -14, 7, 2);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(0, -16, 5, 3);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(0, -14, 5, 1);
+
+  // Curved Bamboo Fishing Rod extending from Angler Hands (East)
   ctx.strokeStyle = '#ca8a04';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(9, -2);
-  ctx.quadraticCurveTo(16, -11, 22, -7);
+  ctx.moveTo(7, -5);
+  ctx.quadraticCurveTo(15, -12, 22, -7);
   ctx.stroke();
   ctx.restore();
 

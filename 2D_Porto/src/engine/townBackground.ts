@@ -817,48 +817,79 @@ function renderOceanTile(ctx: CanvasRenderingContext2D, px: number, py: number, 
     return;
   }
 
-  // Far-West Crescent Coral Bay 5-Layer Curved Bathymetric Ocean Depth Gradient!
+  // Far-West Crescent Coral Bay: 3 Bathymetric HGSS Ocean Bands with 2px Checkerboard Dither + Wave Motif!
   const coastEdgeX = getWestCoastWaterEdgeX(y);
   const effectiveEdge = coastEdgeX >= 0 ? coastEdgeX : 10;
-  const swellCurve = Math.sin(y * 0.21 + x * 0.33) * 0.9 + Math.cos(y * 0.11 - x * 0.22) * 0.45;
-  const distFromShallows = Math.max(0, effectiveEdge - x + swellCurve);
+  const bandColors = [
+    '#2f98db', // 0: Sunlit Coastal Reef
+    '#1f6fb2', // 1: Mid-Channel Cerulean
+    '#134c82', // 2: Deep Pelagic Sapphire
+  ] as const;
 
-  const depthPalette = [
-    '#3299dc', // 0: Sunlit Reef Azure (blends smoothly into #4ec4eb SHALLOW_WATER!)
-    '#2479b8', // 1: Vibrant Cerulean Sea
-    '#195c94', // 2: Rich Cobalt Ocean Swell
-    '#104170', // 3: Deep Pelagic Sapphire
-    '#082847', // 4: Abyssal Western Trench (X = 0..2)
-  ];
-  const band =
-    distFromShallows < 1.5
-      ? 0
-      : distFromShallows < 3.4
-        ? 1
-        : distFromShallows < 5.7
-          ? 2
-          : distFromShallows < 8.2
-            ? 3
-            : 4;
-  ctx.fillStyle = depthPalette[band];
-  ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+  const baseSwell = Math.sin(y * 0.21 + x * 0.33) * 0.85 + Math.cos(y * 0.11 - x * 0.22) * 0.45;
+  const centerDist = Math.max(0, effectiveEdge - x + baseSwell);
 
-  //Subtle submerged coral/kelp reef silhouette in outer reef bands
+  // Fast interior fill when well inside one depth tier (outside +-0.65 dither band of thresholds 2.2 & 5.6)
+  if (centerDist < 1.55) {
+    ctx.fillStyle = bandColors[0];
+    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+  } else if (centerDist > 2.85 && centerDist < 4.95) {
+    ctx.fillStyle = bandColors[1];
+    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+  } else if (centerDist > 6.25) {
+    ctx.fillStyle = bandColors[2];
+    ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+  } else {
+    // 2px checkerboard pixel dither across depth transitions (zero 16px staircase jumps)
+    for (let sy = 0; sy < TILE_SIZE; sy += 2) {
+      const wy = y + sy / TILE_SIZE;
+      const edgeY = getWestCoastWaterEdgeX(Math.round(wy));
+      const effY = edgeY >= 0 ? edgeY : 10;
+      for (let sx = 0; sx < TILE_SIZE; sx += 2) {
+        const wx = x + sx / TILE_SIZE;
+        const swell = Math.sin(wy * 0.21 + wx * 0.33) * 0.85 + Math.cos(wy * 0.11 - wx * 0.22) * 0.45;
+        const dist = Math.max(0, effY - wx + swell);
+        const checker = (((px + sx) >> 1) + ((py + sy) >> 1)) & 1;
+
+        let colorIdx: number;
+        if (dist < 1.75) {
+          colorIdx = 0;
+        } else if (dist < 2.55) {
+          colorIdx = checker === 0 ? 0 : 1;
+        } else if (dist < 5.15) {
+          colorIdx = 1;
+        } else if (dist < 5.95) {
+          colorIdx = checker === 0 ? 1 : 2;
+        } else {
+          colorIdx = 2;
+        }
+        ctx.fillStyle = bandColors[colorIdx];
+        ctx.fillRect(px + sx, py + sy, 2, 2);
+      }
+    }
+  }
+
+  // Subtle submerged kelp/reef patch in shallow reef tier
   const h = Math.abs(x * 19 + y * 31);
-  if (band <= 1 && h % 7 === 0) {
-    ctx.fillStyle = 'rgba(12, 64, 108, 0.28)';
-    ctx.fillRect(px + 3 + (h % 6), py + 6 + (h % 5), 5, 3);
+  const band = centerDist < 2.2 ? 0 : centerDist < 5.6 ? 1 : 2;
+  if (band === 0 && h % 9 === 0) {
+    ctx.fillStyle = 'rgba(12, 64, 108, 0.24)';
+    ctx.fillRect(px + 4 + (h % 5), py + 6 + (h % 4), 5, 3);
   }
 
-  // Sunlit wave crests & deep swell troughs
-  ctx.fillStyle = band >= 3 ? 'rgba(186, 230, 253, 0.22)' : 'rgba(235, 252, 255, 0.38)';
-  if ((x * 3 + y * 7) % 4 === 0) {
-    ctx.fillRect(px + 2, py + 4, 8, 1);
-    ctx.fillRect(px + 4, py + 5, 5, 1);
-  }
-  if ((x * 5 + y * 11) % 5 === 0) {
-    ctx.fillRect(px + 6, py + 11, 7, 1);
-  }
+  // Repeating HGSS 16x16 staggered wave-crest arch & shadow trough motif
+  const troughCol = band === 2 ? 'rgba(7, 29, 58, 0.34)' : 'rgba(12, 62, 108, 0.22)';
+  const crestCol = band === 2 ? 'rgba(125, 211, 252, 0.24)' : 'rgba(224, 247, 255, 0.40)';
+  ctx.fillStyle = troughCol;
+  ctx.fillRect(px + 2, py + 5, 6, 1);
+  ctx.fillRect(px + 9, py + 13, 6, 1);
+  ctx.fillStyle = crestCol;
+  ctx.fillRect(px + 3, py + 4, 4, 1);
+  ctx.fillRect(px + 2, py + 5, 1, 1);
+  ctx.fillRect(px + 7, py + 5, 1, 1);
+  ctx.fillRect(px + 10, py + 12, 4, 1);
+  ctx.fillRect(px + 9, py + 13, 1, 1);
+  ctx.fillRect(px + 14, py + 13, 1, 1);
 }
 
 export function drawMaritimeSeaRailing(
@@ -2584,12 +2615,45 @@ function renderStreetLampsAndBenches(ctx: CanvasRenderingContext2D, map?: TownMa
     drawArcadeVendingMachine(ctx, vm.x * TILE_SIZE, vm.y * TILE_SIZE);
   }
 
-  // C. Physical Ornate Twin-Globe Streetlamps (Town Core) & Rustic Cedar Lanterns (Outer Trails)
+  // C. Physical Ornate Twin-Globe Streetlamps (Town Core), Rustic Lanterns & Coral Coast Tiki Torches
   if (map && map.lamps) {
     const buildings = townConfig.getBuildings();
+    const isCoralCoastTikiTorch = (lx: number, ly: number): boolean =>
+      (lx === 17 && ly === 13) ||
+      (lx === 20 && ly === 22) ||
+      (lx === 23 && ly === 9) ||
+      (lx === 27 && ly === 10) ||
+      (lx === 25 && ly === 19) ||
+      (lx === 29 && ly === 21) ||
+      (lx === 22 && ly === 27) ||
+      (lx === 22 && ly === 48) ||
+      (lx === 20 && ly === 53);
+
     for (const lp of map.lamps) {
       if (lp.x < 1 || lp.y < 1 || lp.x >= map.w - 1 || lp.y >= map.h - 1) continue;
-      // Spear Pillar summit & Dragon's Den Glacier Pavilion use custom stone/crystal temple lanterns instead of iron streetlamps!
+
+      const g = map.ground[lp.y * map.w + lp.x];
+      if (
+        g === Tile.WATER ||
+        g === Tile.SHALLOW_WATER ||
+        g === Tile.WATERFALL ||
+        g === Tile.CLIFF ||
+        g === Tile.CLIFF_STAIRS ||
+        g === Tile.TREE
+      ) {
+        continue;
+      }
+      const overlapsEntity = buildings.some(
+        (b) => !b.hidden && lp.x >= b.x && lp.x < b.x + b.w && lp.y >= b.y && lp.y < b.y + b.h
+      );
+      if (overlapsEntity) continue;
+
+      if (isCoralCoastTikiTorch(lp.x, lp.y)) {
+        drawCoastalTikiTorch(ctx, lp.x * TILE_SIZE, lp.y * TILE_SIZE);
+        continue;
+      }
+
+      // Spear Pillar Summit & Dragon's Den Glacier Pavilion use custom stone/crystal temple lanterns instead of iron streetlamps!
       if (lp.x >= 82 && lp.x <= 92 && lp.y >= 6 && lp.y <= 18) continue;
       if (lp.x >= 87 && lp.x <= 93 && lp.y >= 25 && lp.y <= 31) continue;
       if (lp.x >= 72 && lp.x <= 78 && lp.y >= 14 && lp.y <= 20) continue;
@@ -2617,21 +2681,6 @@ function renderStreetLampsAndBenches(ctx: CanvasRenderingContext2D, map?: TownMa
       ) {
         continue;
       }
-      const g = map.ground[lp.y * map.w + lp.x];
-      if (
-        g === Tile.WATER ||
-        g === Tile.SHALLOW_WATER ||
-        g === Tile.WATERFALL ||
-        g === Tile.CLIFF ||
-        g === Tile.CLIFF_STAIRS ||
-        g === Tile.TREE
-      ) {
-        continue;
-      }
-      const overlapsEntity = buildings.some(
-        (b) => !b.hidden && lp.x >= b.x && lp.x < b.x + b.w && lp.y >= b.y && lp.y < b.y + b.h
-      );
-      if (overlapsEntity) continue;
       drawSingleStreetLamp(ctx, lp.x * TILE_SIZE, lp.y * TILE_SIZE);
     }
   }
@@ -2736,6 +2785,48 @@ export function renderConfiguredBenchesAndLamps(ctx: CanvasRenderingContext2D, u
       drawSingleStreetLamp(ctx, lp.x * TILE_SIZE, lp.y * TILE_SIZE);
     }
   }
+}
+
+function drawCoastalTikiTorch(ctx: CanvasRenderingContext2D, lx: number, ly: number) {
+  // Pure stepped-pixel bamboo beach Tiki Torch replacing city streetlamps along Coral Coast!
+  ctx.save();
+  // Ground shadow
+  ctx.fillStyle = 'rgba(18, 28, 18, 0.34)';
+  ctx.fillRect(lx + 4, ly + 14, 8, 2);
+  ctx.fillRect(lx + 5, ly + 13, 6, 1);
+
+  // Bamboo stake base & segmented shaft
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(lx + 6, ly + 1, 4, 14);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(lx + 7, ly + 2, 2, 12);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(lx + 7, ly + 2, 1, 12);
+  // Bamboo internode rings + lashed twine
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(lx + 6, ly + 5, 4, 1);
+  ctx.fillRect(lx + 6, ly + 10, 4, 1);
+
+  // Flared woven bamboo fire-cup
+  ctx.fillStyle = '#291003';
+  ctx.fillRect(lx + 4, ly - 3, 8, 5);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(lx + 5, ly - 2, 6, 3);
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(lx + 5, ly + 1, 6, 1);
+
+  // Warm torch flame halo & stepped pixel flame
+  ctx.fillStyle = 'rgba(251, 146, 60, 0.24)';
+  ctx.fillRect(lx + 3, ly - 10, 10, 7);
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(lx + 5, ly - 7, 6, 4);
+  ctx.fillRect(lx + 6, ly - 9, 4, 2);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(lx + 6, ly - 6, 4, 3);
+  ctx.fillRect(lx + 7, ly - 8, 2, 2);
+  ctx.fillStyle = '#fef9c3';
+  ctx.fillRect(lx + 7, ly - 5, 2, 2);
+  ctx.restore();
 }
 
 function drawSingleStreetLamp(ctx: CanvasRenderingContext2D, lx: number, ly: number) {
@@ -3913,22 +4004,41 @@ export function drawLilyPond(ctx: CanvasRenderingContext2D, px: number, py: numb
   ctx.restore();
 }
 
-export function drawPalmTree(ctx: CanvasRenderingContext2D, px: number, py: number) {
-  // Authentic HGSS/BW 38x38px Radial Star-Frond Tropical Coconut Palm (Reference 1 & 2!)
+export function drawPalmTree(ctx: CanvasRenderingContext2D, px: number, py: number, variant = 0) {
+  // Authentic HGSS/BW 38x38px Radial Star-Frond Tropical Coconut Palm with 3 coastal variants!
+  const v = ((variant % 3) + 3) % 3;
   ctx.save();
-  ctx.fillStyle = 'rgba(12, 30, 14, 0.34)';
-  ctx.beginPath();
-  ctx.ellipse(px + 16, py + 31, 14, 4.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // Stepped pixel sand shadow
+  ctx.fillStyle = 'rgba(12, 30, 14, 0.30)';
+  ctx.fillRect(px + 4, py + 29, 24, 3);
+  ctx.fillRect(px + 7, py + 28, 18, 5);
+  ctx.fillRect(px + 10, py + 27, 12, 7);
 
-  // Gently curving ringed coconut trunk
-  const segs: readonly [number, number, number][] = [
-    [13, 26, 7],
-    [13.5, 22, 6],
-    [14, 18, 5.5],
-    [15, 14, 5],
-    [15.5, 10, 4.5],
-  ];
+  // Gently curving ringed coconut trunk (right-leaning, left-leaning, or tall slender)
+  const segs: readonly [number, number, number][] =
+    v === 1
+      ? [
+          [14, 26, 7],
+          [13, 22, 6],
+          [11.5, 18, 5.5],
+          [11, 14, 5],
+          [11.5, 10, 4.5],
+        ]
+      : v === 2
+        ? [
+            [14, 27, 6],
+            [14.5, 23, 5.5],
+            [14, 18, 5],
+            [13, 13, 4.5],
+            [13.5, 8, 4],
+          ]
+        : [
+            [13, 26, 7],
+            [13.5, 22, 6],
+            [14, 18, 5.5],
+            [15, 14, 5],
+            [15.5, 10, 4.5],
+          ];
   for (const [sx, sy, sw] of segs) {
     ctx.fillStyle = '#2e1606';
     ctx.fillRect(px + sx - 1, py + sy, sw + 2, 5);
@@ -3938,64 +4048,84 @@ export function drawPalmTree(ctx: CanvasRenderingContext2D, px: number, py: numb
     ctx.fillRect(px + sx, py + sy + 1, 2, 3);
   }
 
-  // Cluster of 3 glossy brown coconuts under crown
-  for (const [cx, cy] of [[14, 10], [19, 10], [16.5, 12]]) {
+  const cx = v === 1 ? px + 14 : v === 2 ? px + 15.5 : px + 17;
+  const cy = v === 2 ? py + 6 : py + 8;
+
+  // Cluster of crisp stepped pixel coconuts under crown
+  const cocoOffsets = v === 1 ? [[-3, 2], [2, 2]] : [[-3, 2], [2, 2], [-0.5, 4]];
+  for (const [ox, oy] of cocoOffsets) {
     ctx.fillStyle = '#241105';
-    ctx.beginPath();
-    ctx.arc(px + cx, py + cy, 2.6, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(Math.round(cx + ox - 2), Math.round(cy + oy - 2), 5, 5);
     ctx.fillStyle = '#7c4319';
-    ctx.beginPath();
-    ctx.arc(px + cx - 0.3, py + cy - 0.3, 1.7, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(Math.round(cx + ox - 1), Math.round(cy + oy - 1), 3, 3);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(Math.round(cx + ox - 1), Math.round(cy + oy - 1), 1, 1);
   }
 
-  // 8 Sweeping Arched Star Fronds radiating from crown center (px+17, py+8)
-  const cx = px + 17;
-  const cy = py + 8;
-  const frondSpecs: readonly [number, number, number, number, boolean][] = [
-    [-16, 4, -9, -3, false],   // West-Lower
-    [16, 4, 9, -3, false],     // East-Lower
-    [-14, 11, -7, 3, false],   // SW Drooping
-    [14, 11, 7, 3, false],     // SE Drooping
-    [-15, -4, -8, -8, true],   // NW Upper
-    [15, -4, 8, -8, true],     // NE Upper
-    [-6, -11, -3, -8, true],   // North-Left Crown
-    [6, -11, 3, -8, true],     // North-Right Crown
-  ];
+  // Sweeping Arched Star Fronds radiating from crown center
+  const frondSpecs: readonly [number, number, number, number, boolean][] =
+    v === 1
+      ? [
+          [-16, 6, -9, -1, false],
+          [15, 5, 8, -2, false],
+          [-12, 12, -6, 4, false],
+          [13, 11, 7, 3, false],
+          [-14, -3, -8, -7, true],
+          [14, -3, 8, -7, true],
+          [-5, -10, -2, -7, true],
+          [6, -10, 3, -7, true],
+        ]
+      : v === 2
+        ? [
+            [-14, 3, -8, -3, false],
+            [16, 4, 9, -2, false],
+            [-11, 10, -6, 3, false],
+            [13, 10, 7, 3, false],
+            [-13, -5, -7, -9, true],
+            [14, -5, 8, -9, true],
+            [-4, -12, -2, -9, true],
+            [6, -12, 3, -9, true],
+          ]
+        : [
+            [-16, 4, -9, -3, false],
+            [16, 4, 9, -3, false],
+            [-14, 11, -7, 3, false],
+            [14, 11, 7, 3, false],
+            [-15, -4, -8, -8, true],
+            [15, -4, 8, -8, true],
+            [-6, -11, -3, -8, true],
+            [6, -11, 3, -8, true],
+          ];
 
   for (const [ex, ey, qx, qy, sunlit] of frondSpecs) {
-    // Dark outline & leaf blade fan
     ctx.strokeStyle = '#0d2b10';
-    ctx.lineWidth = 6.5;
+    ctx.lineWidth = 6.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.quadraticCurveTo(cx + qx, cy + qy, cx + ex, cy + ey);
     ctx.stroke();
 
-    // Rich palm emerald leaf body
-    ctx.strokeStyle = sunlit ? '#3ea638' : '#247826';
-    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = sunlit ? (v === 2 ? '#4ade80' : '#3ea638') : '#247826';
+    ctx.lineWidth = 4.2;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.quadraticCurveTo(cx + qx, cy + qy, cx + ex, cy + ey);
     ctx.stroke();
 
-    // Bright lime sunlit midrib spine
-    ctx.strokeStyle = sunlit ? '#94eb60' : '#65cc47';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = sunlit ? (v === 2 ? '#bef264' : '#94eb60') : '#65cc47';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.quadraticCurveTo(cx + qx, cy + qy, cx + ex * 0.9, cy + ey * 0.9);
     ctx.stroke();
   }
 
-  // Central palm crown rosette
+  // Stepped pixel palm crown rosette
   ctx.fillStyle = '#a8f272';
-  ctx.beginPath();
-  ctx.arc(cx, cy - 1, 2.5, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(Math.round(cx - 2), Math.round(cy - 3), 4, 4);
+  ctx.fillStyle = '#d9f99d';
+  ctx.fillRect(Math.round(cx - 1), Math.round(cy - 2), 2, 2);
   ctx.restore();
 }
 

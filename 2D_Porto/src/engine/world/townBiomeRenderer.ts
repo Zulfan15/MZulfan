@@ -35,7 +35,7 @@ export interface BiomePropDrawHelpers {
   drawOakTree: (ctx: CanvasRenderingContext2D, px: number, py: number) => void;
   drawPineTree: (ctx: CanvasRenderingContext2D, px: number, py: number) => void;
   drawSakuraTree: (ctx: CanvasRenderingContext2D, px: number, py: number) => void;
-  drawPalmTree: (ctx: CanvasRenderingContext2D, px: number, py: number) => void;
+  drawPalmTree: (ctx: CanvasRenderingContext2D, px: number, py: number, variant?: number) => void;
   drawAutumnTree: (ctx: CanvasRenderingContext2D, px: number, py: number) => void;
   drawGoldenTree: (ctx: CanvasRenderingContext2D, px: number, py: number) => void;
   drawBoulder: (ctx: CanvasRenderingContext2D, px: number, py: number) => void;
@@ -827,26 +827,32 @@ export function renderSandBeachTile(
     if (grS && grE) roundSandGrassCorner(true, true);
   }
 
-  if (h % 11 === 0) {
-    // Coral-pink Staryu-style beach starfish!
-    ctx.fillStyle = '#fb7185';
-    ctx.fillRect(px + 6, py + 7, 3, 3);
-    ctx.fillRect(px + 7, py + 6, 1, 5);
-    ctx.fillRect(px + 5, py + 8, 5, 1);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(px + 7, py + 8, 1, 1);
-  } else if (h % 9 === 0) {
-    // Iridescent scallop & spiral seashell!
+  // Subtle wind-blown beach sand ripple & rare quiet coastal accents (~7% of tiles)
+  if ((x * 3 + y * 5) % 9 === 0) {
+    ctx.fillStyle = '#e0c27e';
+    ctx.fillRect(px + 3, py + 11, 7, 1);
+    ctx.fillStyle = '#fbf0cf';
+    ctx.fillRect(px + 4, py + 10, 5, 1);
+  }
+  if (h % 29 === 0) {
+    // Pale cream scallop shell
+    ctx.fillStyle = '#d6b888';
+    ctx.fillRect(px + 7, py + 9, 4, 3);
     ctx.fillStyle = '#fffbeb';
-    ctx.fillRect(px + 8, py + 9, 4, 3);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(px + 9, py + 10, 2, 1.5);
-  } else if (h % 13 === 0) {
-    // Tiny golden sea-star!
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(px + 4, py + 5, 3, 3);
-    ctx.fillStyle = '#fef9c3';
-    ctx.fillRect(px + 5, py + 6, 1, 1);
+    ctx.fillRect(px + 8, py + 9, 2, 2);
+  } else if (x >= 14 && h % 23 === 0) {
+    // Small coastal dune grass tuft
+    ctx.fillStyle = '#3f8a27';
+    ctx.fillRect(px + 5, py + 7, 1, 3);
+    ctx.fillRect(px + 7, py + 6, 1, 4);
+    ctx.fillRect(px + 9, py + 8, 1, 2);
+    ctx.fillStyle = '#84cc16';
+    ctx.fillRect(px + 6, py + 7, 1, 2);
+  } else if (map && x > 0 && isWaterLike(map, x - 1, y) && h % 31 === 0) {
+    // Faint washed-up coastal kelp / pebble speck near wet shoreline
+    ctx.fillStyle = '#4d7c0f';
+    ctx.fillRect(px + 6, py + 10, 3, 1);
+    ctx.fillRect(px + 7, py + 11, 2, 1);
   }
 }
 
@@ -1611,38 +1617,43 @@ function drawDirtPatch(ctx: CanvasRenderingContext2D, px: number, py: number) {
 }
 
 function drawLargeCragBoulder(ctx: CanvasRenderingContext2D, px: number, py: number) {
+  // Authentic HGSS Strength / Rock-Smash Faceted Cracked Boulder (pure stepped pixel art)
   ctx.save();
-  ctx.fillStyle = 'rgba(18, 28, 14, 0.36)';
-  ctx.beginPath();
-  ctx.ellipse(px + 16, py + 27, 14, 5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillStyle = 'rgba(18, 28, 14, 0.34)';
+  ctx.fillRect(px + 4, py + 24, 24, 4);
+  ctx.fillRect(px + 7, py + 23, 18, 6);
 
+  // Stepped dark rock outline
   ctx.fillStyle = '#261509';
-  ctx.beginPath();
-  ctx.arc(px + 16, py + 16, 13, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillRect(px + 3, py + 14, 26, 13);
+  ctx.fillRect(px + 6, py + 4, 20, 22);
+  ctx.fillRect(px + 4, py + 7, 24, 17);
+  ctx.fillRect(px + 3, py + 11, 26, 11);
 
-  ctx.fillStyle = '#6e4928';
-  ctx.beginPath();
-  ctx.arc(px + 16, py + 16, 11.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillRect(px + 4, py + 14, 24, 12);
+  // Shaded slate-brown rock planes
+  ctx.fillStyle = '#574435';
+  ctx.fillRect(px + 5, py + 8, 22, 16);
+  ctx.fillRect(px + 4, py + 12, 24, 10);
+  ctx.fillStyle = '#7c634e';
+  ctx.fillRect(px + 7, py + 6, 18, 15);
+  ctx.fillRect(px + 5, py + 10, 19, 10);
+  ctx.fillStyle = '#a88b70';
+  ctx.fillRect(px + 8, py + 6, 14, 10);
+  ctx.fillRect(px + 6, py + 9, 11, 7);
+  ctx.fillStyle = '#d6bfa5';
+  ctx.fillRect(px + 10, py + 6, 9, 4);
+  ctx.fillRect(px + 8, py + 8, 5, 2);
 
-  ctx.fillStyle = '#94663c';
-  ctx.beginPath();
-  ctx.arc(px + 15, py + 14, 9.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#c49464';
-  ctx.fillRect(px + 8, py + 6, 11, 7);
-  ctx.fillRect(px + 6, py + 10, 9, 6);
-  ctx.fillStyle = '#e5be90';
-  ctx.fillRect(px + 10, py + 6, 7, 3);
-
-  ctx.fillStyle = '#3d2412';
-  ctx.fillRect(px + 16, py + 11, 2, 8);
-  ctx.fillRect(px + 18, py + 17, 2, 6);
+  // Iconic HGSS Strength/Rock-Smash jagged fracture fissures across center
+  ctx.fillStyle = '#2e1a0c';
+  ctx.fillRect(px + 14, py + 8, 2, 4);
+  ctx.fillRect(px + 16, py + 12, 2, 4);
+  ctx.fillRect(px + 14, py + 16, 2, 3);
+  ctx.fillRect(px + 16, py + 19, 2, 4);
+  ctx.fillRect(px + 11, py + 13, 3, 2);
+  ctx.fillRect(px + 18, py + 15, 4, 2);
+  ctx.fillStyle = '#e7d5be';
+  ctx.fillRect(px + 13, py + 9, 1, 3);
+  ctx.fillRect(px + 15, py + 13, 1, 3);
   ctx.restore();
 }
 
@@ -2341,22 +2352,27 @@ function drawTidalShrineArch(ctx: CanvasRenderingContext2D, px: number, py: numb
   ctx.fillStyle = '#22d3ee';
   ctx.fillRect(px + 22, py - 14, 4, 3);
 
-  // 4. Levitating Iridescent Tidal Sea-Glass Pearl & Coral Crystals inside Arch!
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
-  ctx.beginPath();
-  ctx.arc(px + 24, py + 9, 8.5, 0, Math.PI * 2);
-  ctx.fill();
+  // 4. Levitating Iridescent Sea-Glass Prism Diamond inside Marble Arch (pure stepped pixel art)
+  const prismCx = px + 24;
+  const prismCy = py + 9;
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+  ctx.fillRect(prismCx - 7, prismCy - 6, 14, 12);
+  ctx.fillRect(prismCx - 5, prismCy - 8, 10, 16);
 
+  ctx.fillStyle = '#075985';
+  ctx.fillRect(prismCx - 2, prismCy - 6, 4, 12);
+  ctx.fillRect(prismCx - 4, prismCy - 4, 8, 8);
+  ctx.fillRect(prismCx - 5, prismCy - 2, 10, 4);
   ctx.fillStyle = '#0284c7';
-  ctx.beginPath();
-  ctx.arc(px + 24, py + 9, 5.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#67e8f9';
-  ctx.beginPath();
-  ctx.arc(px + 23.5, py + 8.5, 4, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(prismCx - 3, prismCy - 4, 6, 8);
+  ctx.fillRect(prismCx - 4, prismCy - 2, 8, 4);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(prismCx - 2, prismCy - 4, 4, 6);
+  ctx.fillRect(prismCx - 3, prismCy - 2, 5, 3);
+  ctx.fillStyle = '#bae6fd';
+  ctx.fillRect(prismCx - 2, prismCy - 3, 2, 3);
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(px + 21, py + 6, 3, 2);
+  ctx.fillRect(prismCx - 1, prismCy - 3, 1, 2);
 
   // Flanking Pink & Aqua Sea-Coral Crystal Clusters at Column Bases
   ctx.fillStyle = '#fb7185';
@@ -2955,11 +2971,17 @@ function drawBellchimePagoda(ctx: CanvasRenderingContext2D, px: number, py: numb
     ctx.fill();
 
     ctx.fillStyle = '#facc15';
-    ctx.fillRect(px + 24 - halfW + 5, ry, (halfW - 5) * 2, 1.5);
-    // Golden corner Fūrin wind-bells!
+    ctx.fillRect(px + 24 - halfW + 5, ry, (halfW - 5) * 2, 2);
+    // Golden corner Fūrin wind-bells + red/gold paper talisman strips
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(px + 24 - halfW - 3, ry + 7, 4, 4);
+    ctx.fillRect(px + 24 + halfW - 1, ry + 7, 4, 4);
     ctx.fillStyle = '#fde047';
-    ctx.fillRect(px + 24 - halfW - 2, ry + 7, 2.5, 3);
-    ctx.fillRect(px + 24 + halfW, ry + 7, 2.5, 3);
+    ctx.fillRect(px + 24 - halfW - 2, ry + 7, 2, 3);
+    ctx.fillRect(px + 24 + halfW, ry + 7, 2, 3);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(px + 24 - halfW - 1, ry + 10, 1, 3);
+    ctx.fillRect(px + 24 + halfW + 1, ry + 10, 1, 3);
   };
 
   drawTierRoof(py + 1, 16);
@@ -2971,16 +2993,16 @@ function drawBellchimePagoda(ctx: CanvasRenderingContext2D, px: number, py: numb
   ctx.fillRect(px + 16, py - 8, 16, 9);
   ctx.fillStyle = '#1c1917';
   ctx.fillRect(px + 19, py - 7, 10, 8);
-  // Great Golden Bell inside open belfry!
+  // Great Stepped-Pixel Golden Bell inside open belfry
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(px + 22, py - 6, 4, 1);
   ctx.fillStyle = '#f59e0b';
-  ctx.beginPath();
-  ctx.arc(px + 24, py - 3.5, 3.2, Math.PI, 0);
-  ctx.lineTo(px + 27.5, py);
-  ctx.lineTo(px + 20.5, py);
-  ctx.closePath();
-  ctx.fill();
+  ctx.fillRect(px + 21, py - 5, 6, 4);
+  ctx.fillRect(px + 20, py - 2, 8, 2);
   ctx.fillStyle = '#fef08a';
-  ctx.fillRect(px + 23, py - 5, 2, 4);
+  ctx.fillRect(px + 22, py - 5, 2, 4);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(px + 23, py, 2, 1);
 
   drawTierRoof(py - 15, 13);
 
@@ -6489,24 +6511,40 @@ function drawRouteRangerCabin(ctx: CanvasRenderingContext2D, px: number, py: num
 }
 
 function drawSeaStackRock(ctx: CanvasRenderingContext2D, px: number, py: number) {
+  // Faceted Pokémon Coastal Granite Sea-Boulder with Stepped White Ocean Foam Ring
   ctx.save();
-  ctx.fillStyle = 'rgba(235, 252, 255, 0.72)';
-  ctx.beginPath();
-  ctx.ellipse(px + 8, py + 12, 11, 6, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // Stepped pixel white surf foam collar around boulder base
+  ctx.fillStyle = 'rgba(224, 247, 255, 0.78)';
+  ctx.fillRect(px - 2, py + 11, 20, 4);
+  ctx.fillRect(px, py + 9, 16, 7);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(px + 1, py + 12, 14, 2);
 
-  ctx.fillStyle = '#29180b';
-  ctx.beginPath();
-  ctx.arc(px + 8, py + 9, 6.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#7c532f';
-  ctx.beginPath();
-  ctx.arc(px + 8, py + 8.5, 5.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ba8a5a';
-  ctx.fillRect(px + 5, py + 4, 5, 4);
-  ctx.fillStyle = '#569e3a';
-  ctx.fillRect(px + 5, py + 3, 4, 2);
+  // Dark craggy boulder silhouette
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(px + 2, py + 4, 12, 9);
+  ctx.fillRect(px + 4, py + 2, 8, 12);
+  ctx.fillRect(px + 1, py + 7, 14, 6);
+
+  // Wet lower slate & sunlit upper granite facets
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(px + 2, py + 8, 12, 5);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(px + 3, py + 5, 10, 6);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(px + 4, py + 3, 8, 5);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(px + 5, py + 3, 6, 3);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(px + 6, py + 3, 3, 2);
+
+  // Crisp crack & coastal sea-moss tuft
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(px + 9, py + 6, 1, 4);
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(px + 4, py + 4, 3, 2);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(px + 4, py + 4, 2, 1);
   ctx.restore();
 }
 
@@ -7197,12 +7235,12 @@ function drawMirrorTeaBelvedere(ctx: CanvasRenderingContext2D, px: number, py: n
 // ============================================================================
 
 function drawBeachSurfOasis(ctx: CanvasRenderingContext2D, px: number, py: number) {
-  // 5x5 Woven Bamboo-Mat & Beach Volleyball Oasis on Coconut Cape (16..20, 23..27 -> 80x80px)
+  // 5x5 Woven Pandanus Beach Lounge & Rope-Lined Sand Volleyball Court (16..20, 23..27 -> 80x80px)
   const w = 5 * TILE_SIZE;
   const h = 5 * TILE_SIZE;
   ctx.save();
 
-  // Bamboo log border framing golden sand lounge & volleyball court
+  // Bamboo log court border framing golden sand lounge & volleyball court
   ctx.fillStyle = '#5c3a18';
   ctx.fillRect(px, py, w, h);
   ctx.fillStyle = '#d4a359';
@@ -7210,90 +7248,126 @@ function drawBeachSurfOasis(ctx: CanvasRenderingContext2D, px: number, py: numbe
   ctx.fillStyle = '#f6df9d';
   ctx.fillRect(px + 3, py + 3, w - 6, h - 6);
 
-  // Woven Alolan Pandanus Mat on North Lounge Half (py + 4 .. py + 34)
+  // Woven Alolan Pandanus Mat on North Lounge Half (py + 4 .. py + 32)
   ctx.fillStyle = '#eab308';
-  ctx.fillRect(px + 6, py + 5, w - 12, 28);
+  ctx.fillRect(px + 6, py + 5, w - 12, 26);
   ctx.fillStyle = '#fef08a';
-  for (let my = py + 7; my < py + 31; my += 4) {
+  for (let my = py + 7; my < py + 29; my += 4) {
     ctx.fillRect(px + 8, my, w - 16, 2);
   }
-  // Coral-red & turquoise hibiscus border stripe on mat
   ctx.fillStyle = '#f43f5e';
-  ctx.fillRect(px + 6, py + 5, w - 12, 3);
+  ctx.fillRect(px + 6, py + 5, w - 12, 2);
   ctx.fillStyle = '#06b6d4';
-  ctx.fillRect(px + 6, py + 30, w - 12, 3);
+  ctx.fillRect(px + 6, py + 29, w - 12, 2);
 
-  // Mini Beach Sand Court Lines &Hibiscus Sun Emblem on South Half (py + 38 .. py + 74)
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(px + 8, py + 38, w - 16, 34);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-  ctx.fillRect(px + 8, py + 54, w - 16, 1.5);
-  //Hibiscus flower sand art at center
-  const cx = px + w / 2;
+  // Pure stepped-pixel hibiscus crest at center of beach lounge mat
+  const cx = Math.round(px + w / 2);
+  const hy = py + 18;
+  ctx.fillStyle = '#e11d48';
+  ctx.fillRect(cx - 4, hy - 3, 8, 6);
+  ctx.fillRect(cx - 3, hy - 4, 6, 8);
   ctx.fillStyle = '#fb7185';
-  ctx.beginPath();
-  ctx.arc(cx, py + 19, 6, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(cx - 3, hy - 2, 6, 4);
   ctx.fillStyle = '#fde047';
-  ctx.fillRect(cx - 1.5, py + 17.5, 3, 3);
+  ctx.fillRect(cx - 1, hy - 1, 2, 2);
+
+  // Rope-lined Sand Volleyball Court on South Half (py + 36 .. py + 74)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.fillRect(px + 8, py + 36, w - 16, 1);
+  ctx.fillRect(px + 8, py + 72, w - 16, 1);
+  ctx.fillRect(px + 8, py + 36, 1, 37);
+  ctx.fillRect(px + w - 9, py + 36, 1, 37);
+
+  // Twin Bamboo Net Posts + Taut Stepped Pixel-Mesh Volleyball Net (py + 50 .. py + 56)
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(px + 6, py + 45, 3, 12);
+  ctx.fillRect(px + w - 9, py + 45, 3, 12);
+  ctx.fillStyle = '#a16207';
+  ctx.fillRect(px + 7, py + 46, 1, 10);
+  ctx.fillRect(px + w - 8, py + 46, 1, 10);
+  // Top white net tape + checkerboard mesh
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(px + 8, py + 46, w - 16, 2);
+  ctx.fillStyle = 'rgba(51, 65, 85, 0.72)';
+  for (let nx = px + 9; nx < px + w - 9; nx += 3) {
+    ctx.fillRect(nx, py + 48, 1, 5);
+  }
+  ctx.fillRect(px + 8, py + 50, w - 16, 1);
+  ctx.fillRect(px + 8, py + 52, w - 16, 1);
   ctx.restore();
 }
 
 function drawTikiJuiceHut(ctx: CanvasRenderingContext2D, px: number, py: number) {
-  // 3x2 Thatched Alolan Coconut & Moomoo Smoothie Beach Bar (17..19, 21..22 -> 48x32px)
+  // 3x2 Tiered Thatched Alolan Moomoo-Berry Tiki Smoothie Bar + 3 Bamboo Barstools (17..19, 21..22 -> 48x32px)
   const w = 3 * TILE_SIZE;
   ctx.save();
   ctx.fillStyle = 'rgba(28, 18, 8, 0.36)';
   ctx.fillRect(px + 2, py + 27, w - 4, 5);
 
-  // Bamboo counter base & tropical drink bar
+  // Slatted Bamboo Bar Counter & Open Drink Shelf
   ctx.fillStyle = '#451a03';
-  ctx.fillRect(px + 3, py + 14, w - 6, 16);
-  ctx.fillStyle = '#b4692c';
-  ctx.fillRect(px + 4, py + 20, w - 8, 9);
-  for (let bx = px + 7; bx < px + w - 6; bx += 5) {
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(bx, py + 20, 1, 9);
+  ctx.fillRect(px + 3, py + 14, w - 6, 15);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(px + 4, py + 20, w - 8, 8);
+  for (let bx = px + 6; bx < px + w - 5; bx += 4) {
+    ctx.fillStyle = '#b4692c';
+    ctx.fillRect(bx, py + 20, 2, 8);
   }
-  // Open counter interior + pineapple/berry smoothie glasses
-  ctx.fillStyle = '#291407';
-  ctx.fillRect(px + 6, py + 14, w - 12, 6);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(px + 10, py + 16, 4, 4); // Pineapple smoothie
+  // Open counter interior + Pinap / Pecha / Moomoo smoothie glasses & blender
+  ctx.fillStyle = '#241106';
+  ctx.fillRect(px + 6, py + 13, w - 12, 7);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(px + 7, py + 14, 4, 5); // Blender base
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(px + 14, py + 15, 4, 4); // Golden Pinap glass
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(px + 16, py + 13, 1, 2); // Straw
   ctx.fillStyle = '#fb7185';
-  ctx.fillRect(px + 18, py + 16, 4, 4); // Pecha smoothie
+  ctx.fillRect(px + 22, py + 15, 4, 4); // Pink Pecha glass
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(px + 24, py + 13, 1, 2);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(px + 30, py + 15, 4, 4); // Moomoo Milk glass
   ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(px + 26, py + 16, 4, 4); // Blue Hawaii coconut drink
+  ctx.fillRect(px + 31, py + 16, 2, 2);
   ctx.fillStyle = '#fef3c7';
   ctx.fillRect(px + 2, py + 19, w - 4, 2); // Polished bamboo bar top
 
-  // Pitched Golden Palm-Thatch Roof + Surfboard Marquee Crest!
-  ctx.fillStyle = '#3b1d0a';
-  ctx.beginPath();
-  ctx.moveTo(px - 2, py + 15);
-  ctx.lineTo(px + w / 2, py + 1);
-  ctx.lineTo(px + w + 2, py + 15);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#d97706';
-  ctx.beginPath();
-  ctx.moveTo(px, py + 14);
-  ctx.lineTo(px + w / 2, py + 3);
-  ctx.lineTo(px + w, py + 14);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#fbbf24';
-  for (let tx = px + 4; tx < px + w - 4; tx += 5) {
-    ctx.fillRect(tx, py + 12, 3, 3);
+  // 3 Bamboo Barstools along front apron
+  for (const sx of [px + 10, px + 22, px + 34]) {
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(sx + 1, py + 28, 3, 4);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(sx, py + 26, 5, 3);
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(sx + 1, py + 26, 3, 1);
   }
-  // Turquoise mini surfboard sign on gable
-  ctx.fillStyle = '#06b6d4';
-  ctx.fillRect(px + 16, py + 8, 16, 4);
+
+  // 2-Tier Stepped Pixel Golden Palm-Thatch Roof + Carved Tiki Crest
+  ctx.fillStyle = '#3b1d0a';
+  ctx.fillRect(px + 1, py + 8, w - 2, 6);
+  ctx.fillRect(px + 5, py + 3, w - 10, 6);
+  ctx.fillRect(px + 11, py - 1, w - 22, 5);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(px + 2, py + 9, w - 4, 4);
+  ctx.fillRect(px + 6, py + 4, w - 12, 5);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(px + 12, py, w - 24, 4);
+  ctx.fillStyle = '#fbbf24';
+  for (let tx = px + 3; tx < px + w - 4; tx += 4) {
+    ctx.fillRect(tx, py + 12, 2, 3);
+  }
+  // Carved Wooden Tiki Mask Crest on Upper Thatch
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(px + 19, py + 3, 10, 6);
+  ctx.fillStyle = '#2dd4bf';
+  ctx.fillRect(px + 21, py + 5, 2, 1);
+  ctx.fillRect(px + 25, py + 5, 2, 1);
+  // Warm hibiscus string bulbs under eaves
+  ctx.fillStyle = '#fb7185';
+  ctx.fillRect(px + 8, py + 11, 2, 2);
   ctx.fillStyle = '#fde047';
-  ctx.fillRect(px + 22, py + 8, 4, 4);
+  ctx.fillRect(px + 38, py + 11, 2, 2);
   ctx.restore();
 }
 
@@ -8069,7 +8143,7 @@ export function renderWorldBiomeDecorations(
         helpers.drawSakuraTree(ctx, px - 4, py - 8);
         break;
       case 'tree_palm':
-        helpers.drawPalmTree(ctx, px - 3, py - 6);
+        helpers.drawPalmTree(ctx, px - 3, py - 6, (d.x * 7 + d.y * 13) % 3);
         break;
       case 'tree_autumn':
         helpers.drawAutumnTree(ctx, px, py);

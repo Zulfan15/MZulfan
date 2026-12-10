@@ -63,6 +63,8 @@ import { BOATHOUSE_COLS, BOATHOUSE_ROWS, BOATHOUSE_SPAWN, BOATHOUSE_COLLISION, B
 import { EMBER_FORGE_COLS, EMBER_FORGE_ROWS, EMBER_FORGE_SPAWN, EMBER_FORGE_COLLISION, EMBER_FORGE_PROPS } from './emberForgeScene';
 import { SHRINE_COLS, SHRINE_ROWS, SHRINE_SPAWN, SHRINE_COLLISION, SHRINE_PROPS } from './shrineScene';
 import { SPEAR_PILLAR_COLS, SPEAR_PILLAR_ROWS, SPEAR_PILLAR_SPAWN, SPEAR_PILLAR_COLLISION, SPEAR_PILLAR_PROPS } from './spearPillarScene';
+import { WHIRL_ISLES_COLS, WHIRL_ISLES_ROWS, WHIRL_ISLES_SPAWN, WHIRL_ISLES_COLLISION, WHIRL_ISLES_PROPS } from './whirlIslesScene';
+import { SURF_SHACK_COLS, SURF_SHACK_ROWS, SURF_SHACK_SPAWN, SURF_SHACK_COLLISION, SURF_SHACK_PROPS } from './surfShackScene';
 import { RESHIRAM_IMAGE_SRC } from './reshiramSprite';
 import { ZEKROM_IMAGE_SRC } from './zekromSprite';
 import { GIRATINA_IMAGE_SRC } from './giratinaSprite';
@@ -120,6 +122,7 @@ import {
   SUMMIT_VISTA_POINT,
 } from './world/townGeography';
 import { launchAquaSurf, registerWorldSideQuestBattleListener } from './core/interactions/townLandmarkQuests';
+import { rollCoralCoastSurfEncounter } from '../game/coralCoast/coralCoastOcean';
 import { renderTownLivingWaterAndWildlife } from './world/townLivingFx';
 import {
   renderTownPillarOcclusion,
@@ -137,6 +140,10 @@ import {
   type NpcWanderActorInput,
 } from './npcWanderController';
 import { detectRealWorldAtmosphere, ROUTE_TRAINERS, TOWN_CITIZENS } from '../game/pokemonRpgData';
+import {
+  getDailyBeachcombingSpots,
+  isBeachcombClaimedToday,
+} from '../game/coralCoast/coralCoastBeachcombing';
 
 export interface BubbleAction {
   label: string;
@@ -227,7 +234,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   private ctx: CanvasRenderingContext2D;
   map: TownMap;
   callbacks: EngineCallbacks;
-  currentScene: 'town' | 'home' | 'dev' | 'lab' | 'arcade' | 'reception' | 'mart' | 'tower' | 'cafe' | 'arena' | 'garden' | 'contest' | 'neighbour' | 'lighthouse' | 'boathouse' | 'forge' | 'shrine' | 'spear-pillar' | 'digimon' | 'kingdom' | 'harbour' | 'sky-castle' | 'dark-castle' | 'dark-cathedral' | 'dark-forge' | 'dark-manor' | 'dark-vault' | KingdomInteriorSceneId | HarbourInteriorSceneId | SkyInteriorSceneId = 'town';
+  currentScene: 'town' | 'home' | 'dev' | 'lab' | 'arcade' | 'reception' | 'mart' | 'tower' | 'cafe' | 'arena' | 'garden' | 'contest' | 'neighbour' | 'lighthouse' | 'boathouse' | 'forge' | 'shrine' | 'spear-pillar' | 'whirl-isles' | 'surf-shack' | 'digimon' | 'kingdom' | 'harbour' | 'sky-castle' | 'dark-castle' | 'dark-cathedral' | 'dark-forge' | 'dark-manor' | 'dark-vault' | KingdomInteriorSceneId | HarbourInteriorSceneId | SkyInteriorSceneId = 'town';
   homeFloor: '1F' | '2F' = '1F';
   towerRoom: 'lobby' | 'lounge' = 'lobby';
   public activeTowerFloor: TowerFloorCode = '1F';
@@ -282,6 +289,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   emberForgeBackgroundCanvas: HTMLCanvasElement | null = null;
   shrineBackgroundCanvas: HTMLCanvasElement | null = null;
   spearPillarBackgroundCanvas: HTMLCanvasElement | null = null;
+  whirlIslesBackgroundCanvas: HTMLCanvasElement | null = null;
+  surfShackBackgroundCanvas: HTMLCanvasElement | null = null;
   townBackgroundCanvas: HTMLCanvasElement | null = null;
   private digiBackgroundCanvas: HTMLCanvasElement | null = null;
   private kingdomBackgroundCanvas: HTMLCanvasElement | null = null;
@@ -326,6 +335,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   private isBikeActive = false;
   public isRidingPokemon = false;
   private coffeeBoostTimer = 0;
+  private surfEncounterGrace = 0;
   private lastResonanceKey = '';
   private dustPuffs: DustPuff[] = [];
   private flyBurstParticles: FlyParticle[] = [];
@@ -599,6 +609,24 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.cameraY = (SPEAR_PILLAR_ROWS * TILE_SIZE) / 2;
       this.pmdAnimator.preloadPokemon('dialga');
       this.pmdAnimator.preloadPokemon('palkia');
+    } else if (initialSpawn === 'whirl-isles' || initialSpawn === 'whirl-sanctum') {
+      this.currentScene = 'whirl-isles';
+      this.playerPos = { x: WHIRL_ISLES_SPAWN.x, y: WHIRL_ISLES_SPAWN.y };
+      this.playerTarget = { x: WHIRL_ISLES_SPAWN.x, y: WHIRL_ISLES_SPAWN.y };
+      this.playerDir = WHIRL_ISLES_SPAWN.dir;
+      this.cameraX = (WHIRL_ISLES_COLS * TILE_SIZE) / 2;
+      this.cameraY = (WHIRL_ISLES_ROWS * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('lugia');
+      this.pmdAnimator.preloadPokemon('kyogre');
+    } else if (initialSpawn === 'surf-shack' || initialSpawn === 'surf-hut') {
+      this.currentScene = 'surf-shack';
+      this.playerPos = { x: SURF_SHACK_SPAWN.x, y: SURF_SHACK_SPAWN.y };
+      this.playerTarget = { x: SURF_SHACK_SPAWN.x, y: SURF_SHACK_SPAWN.y };
+      this.playerDir = SURF_SHACK_SPAWN.dir;
+      this.cameraX = (SURF_SHACK_COLS * TILE_SIZE) / 2;
+      this.cameraY = (SURF_SHACK_ROWS * TILE_SIZE) / 2;
+      this.pmdAnimator.preloadPokemon('samurott');
+      this.pmdAnimator.preloadPokemon('gyarados');
     } else if (initialSpawn === 'digimon') {
       this.currentScene = 'digimon';
       let sx = DIGI_SPAWN.x;
@@ -1174,6 +1202,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     if (s === 'forge') return { cols: EMBER_FORGE_COLS, rows: EMBER_FORGE_ROWS };
     if (s === 'shrine') return { cols: SHRINE_COLS, rows: SHRINE_ROWS };
     if (s === 'spear-pillar') return { cols: SPEAR_PILLAR_COLS, rows: SPEAR_PILLAR_ROWS };
+    if (s === 'whirl-isles') return { cols: WHIRL_ISLES_COLS, rows: WHIRL_ISLES_ROWS };
+    if (s === 'surf-shack') return { cols: SURF_SHACK_COLS, rows: SURF_SHACK_ROWS };
     if (
       s === 'dark-cathedral' ||
       s === 'dark-forge' ||
@@ -1911,6 +1941,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.currentScene !== 'forge' &&
       this.currentScene !== 'shrine' &&
       this.currentScene !== 'spear-pillar' &&
+      this.currentScene !== 'whirl-isles' &&
+      this.currentScene !== 'surf-shack' &&
       this.currentScene !== 'town' &&
       this.currentScene !== 'digimon' &&
       !(this.isWorldScene() && (this.townAtmosphere === 'night' || this.townAtmosphere === 'sunset' || this.weather !== 'petals')) &&
@@ -2792,6 +2824,110 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.walkTo(targetTileX, targetTileY);
         return;
       }
+      if (this.currentScene === 'whirl-isles') {
+        const hitNpcHead =
+          targetTileX === 5 && targetTileY === 2
+            ? 'kimono-kura'
+            : targetTileX === 9 && targetTileY === 2
+              ? 'sanctum-lugia'
+              : targetTileX === 9 && targetTileY === 6
+                ? 'guardian-kyogre'
+                : null;
+        const hitProp = hitNpcHead
+          ? WHIRL_ISLES_PROPS.find((p) => p.id === hitNpcHead)
+          : WHIRL_ISLES_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, WHIRL_ISLES_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
+      if (this.currentScene === 'surf-shack') {
+        const hitNpcHead =
+          targetTileX === 5 && targetTileY === 2
+            ? 'surf-captain-kai'
+            : targetTileX === 9 && targetTileY === 2
+              ? 'shack-samurott'
+              : targetTileX === 9 && targetTileY === 6
+                ? 'guardian-gyarados'
+                : null;
+        const hitProp = hitNpcHead
+          ? SURF_SHACK_PROPS.find((p) => p.id === hitNpcHead)
+          : SURF_SHACK_PROPS.find(
+              (p) =>
+                targetTileX >= p.x &&
+                targetTileX < p.x + p.w &&
+                targetTileY >= p.y &&
+                targetTileY < p.y + p.h
+            );
+
+        if (hitProp) {
+          if (hitProp.id === 'exit') {
+            this.pendingTarget = null;
+            this.walkTo(7, SURF_SHACK_ROWS - 1);
+            this.wake();
+            return;
+          }
+
+          const isAdjacent =
+            this.playerPos.x >= hitProp.x - 1 &&
+            this.playerPos.x <= hitProp.x + hitProp.w &&
+            this.playerPos.y >= hitProp.y - 1 &&
+            this.playerPos.y <= hitProp.y + hitProp.h;
+
+          if (isAdjacent) {
+            if (this.playerPos.x < hitProp.x) this.playerDir = 'right';
+            else if (this.playerPos.x >= hitProp.x + hitProp.w) this.playerDir = 'left';
+            else if (this.playerPos.y < hitProp.y) this.playerDir = 'down';
+            else if (this.playerPos.y >= hitProp.y + hitProp.h) this.playerDir = 'up';
+            this.interactFacing(hitProp.id);
+            this.wake();
+            return;
+          }
+
+          this.walkToObject(hitProp.id);
+          this.wake();
+          return;
+        }
+
+        this.pendingTarget = null;
+        this.walkTo(targetTileX, targetTileY);
+        return;
+      }
       if (this.currentScene === 'boathouse') {
         const hitNpcHead =
           targetTileX === 5 && targetTileY === 2
@@ -3171,6 +3307,36 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const isVistaClick =
           targetTileX === SUMMIT_VISTA_POINT.x && targetTileY === SUMMIT_VISTA_POINT.y;
 
+        const hitBeachSpot = !hitLoot
+          ? getDailyBeachcombingSpots().find(
+              (spot) => !isBeachcombClaimedToday(spot.id) && spot.x === targetTileX && spot.y === targetTileY
+            )
+          : undefined;
+        if (hitBeachSpot) {
+          if (Math.hypot(this.playerPos.x - hitBeachSpot.x, this.playerPos.y - hitBeachSpot.y) <= 1.2) {
+            this.interactFacing(`beachcomb:${hitBeachSpot.id}`);
+            this.wake();
+            return;
+          }
+          this.pendingTarget = `beachcomb:${hitBeachSpot.id}`;
+          this.walkTo(hitBeachSpot.x, hitBeachSpot.y);
+          this.wake();
+          return;
+        }
+
+        if (targetTileX >= 13 && targetTileX <= 14 && targetTileY >= 25 && targetTileY <= 26) {
+          if (this.playerPos.x === 15 && (this.playerPos.y === 25 || this.playerPos.y === 26)) {
+            this.playerDir = 'left';
+            this.interactFacing('coral-tide-pool');
+            this.wake();
+            return;
+          }
+          this.pendingTarget = 'coral-tide-pool';
+          this.walkTo(15, 25);
+          this.wake();
+          return;
+        }
+
         // Direct click support on Starlight Ember-Crystal Glade (10, 95), Forge Shrine, Anvil & Onsen Footbath!
         const isEmberMedallionClick = targetTileX === 10 && targetTileY === 95;
         const isEmberForgeClick =
@@ -3300,6 +3466,81 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                 {
                   label: `Launch Aqua Surf -> ${hitDive.name}`,
                   onClick: () => launchAquaSurf(this, hitDive.x, hitDive.y, hitDive.name),
+                },
+              ]
+            );
+          }
+          this.wake();
+          return;
+        }
+
+        const hitBoat = !hitLoot && !hitPocket ? findOffshoreBoatAtTile(targetTileX, targetTileY) : undefined;
+        if (hitBoat) {
+          if (hitBoat.id === 'boat_peeko_yacht') {
+            if (this.isRidingPokemon && this.getRideClass() !== 'charge') {
+              if (Math.hypot(hitBoat.cx - this.playerPos.x, hitBoat.cy - this.playerPos.y) <= 2.6) {
+                this.interactFacing('boat:boat_peeko_yacht');
+              } else {
+                this.pendingTarget = 'boat:boat_peeko_yacht';
+                this.walkTo(7, 6);
+              }
+            } else {
+              this.callbacks.onBubble?.(
+                hitBoat.name,
+                hitBoat.lore,
+                [
+                  {
+                    label: '⛵ Hail SS Peeko Breeze Ferry',
+                    onClick: () => this.interactFacing('boat:boat_peeko_yacht'),
+                  },
+                  {
+                    label: '🌊 Launch Aqua Surf -> SS Peeko Breeze',
+                    onClick: () => launchAquaSurf(this, 7, 6, hitBoat.name),
+                  },
+                ]
+              );
+            }
+          } else {
+            if (this.isRidingPokemon && this.getRideClass() !== 'charge') {
+              if (Math.hypot(hitBoat.cx - this.playerPos.x, hitBoat.cy - this.playerPos.y) <= 2.6) {
+                this.interactFacing('boat:boat_angler_skiff');
+              } else {
+                this.pendingTarget = 'boat:boat_angler_skiff';
+                this.walkTo(4, 14);
+              }
+            } else {
+              this.callbacks.onBubble?.(
+                hitBoat.name,
+                `${hitBoat.lore} Surf out to the Skiff to talk with the Old Angler and upgrade your Fishing Rod!`,
+                [
+                  {
+                    label: "🌊 Launch Aqua Surf -> Angler's Skiff",
+                    onClick: () => launchAquaSurf(this, 4, 14, hitBoat.name),
+                  },
+                ]
+              );
+            }
+          }
+          this.wake();
+          return;
+        }
+
+        if (!hitLoot && !hitPocket && targetTileX === 4 && targetTileY === 8) {
+          if (this.isRidingPokemon && this.getRideClass() !== 'charge') {
+            if (Math.hypot(4 - this.playerPos.x, 8 - this.playerPos.y) <= 1.5) {
+              this.interactFacing('whirlpool-grotto');
+            } else {
+              this.pendingTarget = 'whirlpool-grotto';
+              this.walkTo(5, 8);
+            }
+          } else {
+            this.callbacks.onBubble?.(
+              'Whirlpool Sea-Rock Secret Grotto 🌀',
+              'Churning ocean whirlpools guard a hidden sea-cave inside this northern crag! Launch Aqua Surf to investigate.',
+              [
+                {
+                  label: '🌊 Launch Aqua Surf -> Whirlpool Grotto',
+                  onClick: () => launchAquaSurf(this, 5, 8, 'Whirlpool Sea-Rock Grotto'),
                 },
               ]
             );
@@ -3774,6 +4015,34 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         const hitProp =
           isNpcHead ||
           SPEAR_PILLAR_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'whirl-isles') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isNpcHead = (tx === 5 && ty === 2) || (tx === 9 && ty === 2) || (tx === 9 && ty === 6);
+        const hitProp =
+          isNpcHead ||
+          WHIRL_ISLES_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
+        this.canvas.style.cursor = hitProp ? 'pointer' : '';
+      } else if (this.currentScene === 'surf-shack') {
+        const rect = this.canvas.getBoundingClientRect();
+        const mouseScreenX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+        const mouseScreenY = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+        const worldX = (mouseScreenX - this.canvas.width / 2) / this.zoom + this.cameraX;
+        const worldY = (mouseScreenY - this.canvas.height / 2) / this.zoom + this.cameraY;
+        const tx = Math.floor(worldX / TILE_SIZE);
+        const ty = Math.floor(worldY / TILE_SIZE);
+
+        const isNpcHead = (tx === 5 && ty === 2) || (tx === 9 && ty === 2) || (tx === 9 && ty === 6);
+        const hitProp =
+          isNpcHead ||
+          SURF_SHACK_PROPS.some((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h);
         this.canvas.style.cursor = hitProp ? 'pointer' : '';
       } else if (this.currentScene === 'home') {
         const rect = this.canvas.getBoundingClientRect();
@@ -4808,6 +5077,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                                       ? SHRINE_COLS
                                       : this.currentScene === 'spear-pillar'
                                         ? SPEAR_PILLAR_COLS
+                                        : this.currentScene === 'whirl-isles'
+                                          ? WHIRL_ISLES_COLS
+                                          : this.currentScene === 'surf-shack'
+                                            ? SURF_SHACK_COLS
                               : this.currentScene === 'dark-cathedral' || this.currentScene === 'dark-forge' || this.currentScene === 'dark-manor' || this.currentScene === 'dark-vault' || isKingdomInteriorScene(this.currentScene) || isHarbourInteriorScene(this.currentScene) || isSkyInteriorScene(this.currentScene)
                                 ? 15
                                 : this.map.w;
@@ -4844,8 +5117,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                                     ? EMBER_FORGE_ROWS
                                     : this.currentScene === 'shrine'
                                       ? SHRINE_ROWS
-                                      : this.currentScene === 'spear-pillar'
+                                        : this.currentScene === 'spear-pillar'
                                         ? SPEAR_PILLAR_ROWS
+                                        : this.currentScene === 'whirl-isles'
+                                          ? WHIRL_ISLES_ROWS
+                                          : this.currentScene === 'surf-shack'
+                                            ? SURF_SHACK_ROWS
                               : this.currentScene === 'dark-cathedral' || this.currentScene === 'dark-forge' || this.currentScene === 'dark-manor' || this.currentScene === 'dark-vault' || isKingdomInteriorScene(this.currentScene) || isHarbourInteriorScene(this.currentScene) || isSkyInteriorScene(this.currentScene)
                                 ? 12
                                 : this.map.h;
@@ -4897,6 +5174,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                                             ? SHRINE_COLLISION
                                             : this.currentScene === 'spear-pillar'
                                               ? SPEAR_PILLAR_COLLISION
+                                              : this.currentScene === 'whirl-isles'
+                                                ? WHIRL_ISLES_COLLISION
+                                                : this.currentScene === 'surf-shack'
+                                                  ? SURF_SHACK_COLLISION
                                     : this.currentScene === 'dark-cathedral'
                                       ? CATHEDRAL_COLLISION
                                       : this.currentScene === 'dark-forge'
@@ -5583,6 +5864,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     if (this.currentScene === 'spear-pillar') {
       if (x < 0 || x >= SPEAR_PILLAR_COLS || y < 0 || y >= SPEAR_PILLAR_ROWS) return false;
       return SPEAR_PILLAR_COLLISION[y * SPEAR_PILLAR_COLS + x] === 0;
+    }
+    if (this.currentScene === 'whirl-isles') {
+      if (x < 0 || x >= WHIRL_ISLES_COLS || y < 0 || y >= WHIRL_ISLES_ROWS) return false;
+      return WHIRL_ISLES_COLLISION[y * WHIRL_ISLES_COLS + x] === 0;
+    }
+    if (this.currentScene === 'surf-shack') {
+      if (x < 0 || x >= SURF_SHACK_COLS || y < 0 || y >= SURF_SHACK_ROWS) return false;
+      return SURF_SHACK_COLLISION[y * SURF_SHACK_COLS + x] === 0;
     }
     if (this.currentScene === 'dark-cathedral') {
       if (x < 0 || x >= CATHEDRAL_COLS || y < 0 || y >= CATHEDRAL_ROWS) return false;
@@ -6549,6 +6838,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       forge: { x: 7, y: EMBER_FORGE_ROWS - 1 },
       shrine: { x: 7, y: SHRINE_ROWS - 1 },
       'spear-pillar': { x: 7, y: SPEAR_PILLAR_ROWS - 1 },
+      'whirl-isles': { x: 7, y: WHIRL_ISLES_ROWS - 1 },
+      'surf-shack': { x: 7, y: SURF_SHACK_ROWS - 1 },
       reception: { x: 7, y: RECEPTION_ROWS - 1 },
       'dark-cathedral': { x: 7, y: 11 },
       'dark-forge': { x: 7, y: 11 },
@@ -6744,6 +7035,34 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
             },
           })
         );
+      }
+    }
+
+    // Coral Coast Open-Sea Surf Encounters when surfing West Ocean (x <= 15, y <= 62)
+    if (
+      this.currentScene === 'town' &&
+      this.isRidingPokemon &&
+      this.getRideClass() === 'surf' &&
+      this.playerPos.x <= 15 &&
+      this.playerPos.y <= 62 &&
+      (this.map.ground[tileIdx] === Tile.WATER || this.map.ground[tileIdx] === Tile.SHALLOW_WATER)
+    ) {
+      if (this.surfEncounterGrace > 0) {
+        this.surfEncounterGrace -= 1;
+      } else if (gameStore.getState().repelSteps <= 0 && Math.random() < 0.11) {
+        this.surfEncounterGrace = 6;
+        sfx.encounter();
+        this.spawnFlyBurst(this.playerPos.x, this.playerPos.y);
+        const leadLv = gameStore.getState().party[0]?.level || 16;
+        const nearWhirlpoolCave =
+          Math.hypot(this.playerPos.x - 4, this.playerPos.y - 8) <= 3.5;
+        const detail = rollCoralCoastSurfEncounter({
+          atmosphere: this.townAtmosphere,
+          weather: this.weather,
+          leadLevel: leadLv,
+          nearWhirlpoolCave,
+        });
+        window.dispatchEvent(new CustomEvent('town:wild-encounter', { detail }));
       }
     }
   }

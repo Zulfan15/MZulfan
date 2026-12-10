@@ -61,6 +61,8 @@ const PLACE_ICON_KEYS: Record<string, string> = {
   forge: 'fire_stone',
   shrine: 'gs_ball',
   'spear-pillar': 'star_piece',
+  'whirl-isles': 'pearl',
+  'surf-shack': 'shell_bell',
   arena: 'arena_crest',
   garden: 'botanical_crest',
   contest: 'contest_mic',

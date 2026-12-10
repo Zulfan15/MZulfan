@@ -472,6 +472,8 @@ export const ROUTE_FLY_COORDS: Record<string, { x: number; y: number; name: stri
   '/forge': { x: 10, y: 95, name: 'Obsidian Ember Forge' },
   '/shrine': { x: 68, y: 94, name: 'Sacred Ilex Shrine' },
   '/spear-pillar': { x: 87, y: 17, name: 'Spear Pillar Sanctum' },
+  '/whirl-isles': { x: 5, y: 21, name: 'Whirl Islands Cavern' },
+  '/surf-shack': { x: 18, y: 27, name: 'Alola Surf Shack' },
   '/twin': { x: 41, y: 22, name: 'Digital Twin Plaza' },
   '/contest': { x: 54, y: 53, name: 'Grand Contest Hall' },
   '/cafe': { x: 55, y: 32, name: 'Pokémon Café' },

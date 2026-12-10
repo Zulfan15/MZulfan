@@ -35,7 +35,11 @@ export type PocketLandmarkId =
   | 'glitter-lighthouse'
   | 'boathouse-cottage'
   | 'whirl-sanctum'
-  | 'coral-islet';
+  | 'coral-islet'
+  | 'bellchime-pagoda'
+  | 'tidal-grotto'
+  | 'tiki-oasis'
+  | 'coast-boulder';
 
 export interface PocketLandmarkDef {
   id: PocketLandmarkId;
@@ -466,6 +470,58 @@ export const POCKET_LANDMARKS: readonly PocketLandmarkDef[] = [
     usesExistingGeography: true,
     excludeClickTiles: [[5, 48]],
   },
+  {
+    id: 'bellchime-pagoda',
+    name: 'Bellchime Bamboo Pagoda',
+    icon: '🎐',
+    badge: 'Wind-Chime Shrine',
+    x: 24,
+    y: 7,
+    w: 3,
+    h: 2,
+    walkToX: 25,
+    walkToY: 9,
+    usesExistingGeography: true,
+  },
+  {
+    id: 'tidal-grotto',
+    name: 'Tidal Sea-Glass Arch',
+    icon: '💎',
+    badge: 'Treasure Hunter',
+    x: 26,
+    y: 17,
+    w: 3,
+    h: 2,
+    walkToX: 27,
+    walkToY: 19,
+    usesExistingGeography: true,
+  },
+  {
+    id: 'tiki-oasis',
+    name: 'Coconut Cape Tiki Smoothie Bar',
+    icon: '🥥',
+    badge: 'Island Smoothie Bar',
+    x: 17,
+    y: 21,
+    w: 3,
+    h: 2,
+    walkToX: 18,
+    walkToY: 23,
+    usesExistingGeography: true,
+  },
+  {
+    id: 'coast-boulder',
+    name: 'Cracked Coastal Boulder',
+    icon: '🪨',
+    badge: 'HM Rock Smash',
+    x: 15,
+    y: 14,
+    w: 2,
+    h: 2,
+    walkToX: 17,
+    walkToY: 14,
+    usesExistingGeography: true,
+  },
 ] as const;
 
 export function getPocketLandmarkById(id: string): PocketLandmarkDef | undefined {
@@ -575,6 +631,18 @@ export function findPocketLandmarkNear(
       }
       if (lm.id === 'coral-islet') {
         return (fx === 5 && fy === 47) || (px === 4 && py === 48);
+      }
+      if (lm.id === 'bellchime-pagoda') {
+        return (fx >= 24 && fx <= 26 && fy >= 7 && fy <= 8) || (px === 25 && py === 9);
+      }
+      if (lm.id === 'tidal-grotto') {
+        return (fx >= 26 && fx <= 28 && fy >= 17 && fy <= 18) || (px === 27 && py === 19);
+      }
+      if (lm.id === 'tiki-oasis') {
+        return (fx >= 17 && fx <= 19 && fy >= 21 && fy <= 22) || (px === 18 && py === 23);
+      }
+      if (lm.id === 'coast-boulder') {
+        return (fx >= 15 && fx <= 16 && fy >= 14 && fy <= 15) || (px === 17 && py === 14);
       }
       return false;
     }
@@ -710,84 +778,98 @@ function drawStarlightYataiStall(ctx: CanvasRenderingContext2D, px: number, py: 
   }
 }
 
-/** 2. Alolan Surfboard & Beach Tiki Hut (18, 13) — 48×32 footprint */
+/** 2. Pokémon Alola Coastal Surf Shack (18, 13) — 48×32 footprint (distinct from Tiki Bar & visibly enterable) */
 function drawAlolanSurfHut(ctx: CanvasRenderingContext2D, px: number, py: number): void {
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
-  ctx.fillRect(px + 2, py + 25, 44, 7);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(px + 3, py + 18, 42, 12);
+  // Soft sandy contact shadow
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+  ctx.fillRect(px + 2, py + 26, 44, 6);
+
+  // Wooden coastal deck porch base & steps leading into open doorway
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(px + 6, py + 25, 36, 6);
+  ctx.fillStyle = '#a16207';
+  ctx.fillRect(px + 7, py + 26, 34, 4);
   ctx.fillStyle = '#d97706';
-  ctx.fillRect(px + 4, py + 19, 40, 10);
-  ctx.fillStyle = '#92400e';
-  for (let dx = 9; dx < 43; dx += 5) {
-    ctx.fillRect(px + dx, py + 19, 1, 10);
+  ctx.fillRect(px + 18, py + 27, 12, 4);
+
+  // Sun-bleached coastal timber walls
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(px + 6, py + 11, 36, 16);
+  ctx.fillStyle = '#d6c4a5';
+  ctx.fillRect(px + 7, py + 12, 34, 14);
+  ctx.fillStyle = '#b89f78';
+  for (let pyRow = py + 15; pyRow <= py + 23; pyRow += 4) {
+    ctx.fillRect(px + 7, pyRow, 34, 1);
   }
 
-  for (const bx of [px + 5, px + 40]) {
-    ctx.fillStyle = '#3f6212';
-    ctx.fillRect(bx, py + 4, 3, 21);
-    ctx.fillStyle = '#bef264';
-    ctx.fillRect(bx + 1, py + 5, 1, 19);
-    ctx.fillStyle = '#365314';
-    ctx.fillRect(bx, py + 9, 3, 1);
-    ctx.fillRect(bx, py + 15, 3, 1);
-  }
+  // Real centered open doorway (px + 18..29, py + 15..26) + blue welcome mat
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(px + 18, py + 15, 12, 12);
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(px + 19, py + 16, 10, 10);
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(px + 19, py + 25, 10, 2);
+  ctx.fillStyle = '#bae6fd';
+  ctx.fillRect(px + 21, py + 25, 6, 1);
 
+  // 3 Iconic Pixel Surfboards planted upright in beach sand along left shack flank
   const boards = [
-    { x: px + 9, body: '#0284c7', stripe: '#e0f2fe', fin: '#38bdf8' },
-    { x: px + 16, body: '#e11d48', stripe: '#fef08a', fin: '#fb7185' },
-    { x: px + 23, body: '#eab308', stripe: '#ffffff', fin: '#f97316' },
+    { x: px + 1, body: '#0284c7', stripe: '#e0f2fe', fin: '#38bdf8' }, // Mantine Blue Wave
+    { x: px + 6, body: '#facc15', stripe: '#ffffff', fin: '#78350f' }, // Pikachu Lightning
+    { x: px + 11, body: '#fb7185', stripe: '#fef08a', fin: '#f43f5e' }, // Corsola Coral
   ];
   for (const b of boards) {
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(b.x, py + 9, 6, 15);
-    ctx.fillRect(b.x + 1, py + 7, 4, 2);
+    ctx.fillRect(b.x, py + 14, 5, 15);
+    ctx.fillRect(b.x + 1, py + 12, 3, 2);
     ctx.fillStyle = b.body;
-    ctx.fillRect(b.x + 1, py + 9, 4, 14);
-    ctx.fillRect(b.x + 2, py + 8, 2, 1);
+    ctx.fillRect(b.x + 1, py + 14, 3, 14);
+    ctx.fillRect(b.x + 2, py + 13, 1, 1);
     ctx.fillStyle = b.stripe;
-    ctx.fillRect(b.x + 2, py + 10, 2, 11);
+    ctx.fillRect(b.x + 2, py + 15, 1, 10);
     ctx.fillStyle = b.fin;
-    ctx.fillRect(b.x + 1, py + 14, 4, 2);
+    ctx.fillRect(b.x + 1, py + 19, 3, 2);
   }
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(px + 8, py + 18, 22, 2);
-  ctx.fillStyle = '#a16207';
-  ctx.fillRect(px + 9, py + 18, 20, 1);
 
+  // Sunlit seaside window left/right + red-and-white life preserver buoy on right post
+  ctx.fillStyle = '#075985';
+  ctx.fillRect(px + 32, py + 16, 6, 5);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.fillRect(px + 33, py + 17, 4, 3);
   ctx.fillStyle = '#0f172a';
-  ctx.fillRect(px + 30, py + 15, 9, 10);
-  ctx.fillStyle = '#06b6d4';
-  ctx.fillRect(px + 31, py + 18, 7, 6);
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(px + 31, py + 16, 7, 2);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(px + 32, py + 13, 3, 3);
-  ctx.fillStyle = '#f43f5e';
-  ctx.fillRect(px + 32, py + 12, 2, 1);
-  ctx.fillStyle = '#22c55e';
-  ctx.fillRect(px + 36, py + 13, 2, 3);
+  ctx.fillRect(px + 41, py + 16, 6, 6);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(px + 42, py + 17, 4, 4);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(px + 42, py + 17, 2, 2);
+  ctx.fillRect(px + 44, py + 19, 2, 2);
 
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(px + 2, py - 5, 44, 12);
+  // Pitched Turquoise-Trimmed Palm-Thatch Shingle Roof + Wave Crest Signboard
+  ctx.fillStyle = '#075985';
+  ctx.fillRect(px + 3, py + 8, 42, 6);
+  ctx.fillRect(px + 7, py + 3, 34, 6);
+  ctx.fillRect(px + 13, py - 1, 22, 5);
   ctx.fillStyle = '#d97706';
-  ctx.fillRect(px + 3, py - 4, 42, 10);
+  ctx.fillRect(px + 4, py + 9, 40, 3);
+  ctx.fillRect(px + 8, py + 4, 32, 4);
   ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(px + 5, py - 4, 38, 6);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(px + 8, py - 3, 32, 3);
-  for (let fx = 3; fx < 44; fx += 3) {
-    ctx.fillStyle = fx % 6 === 0 ? '#b45309' : '#f59e0b';
-    ctx.fillRect(px + fx, py + 5, 2, 3);
-  }
-  ctx.fillStyle = '#f43f5e';
-  ctx.fillRect(px + 9, py + 2, 3, 3);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(px + 10, py + 3, 1, 1);
-  ctx.fillStyle = '#ec4899';
-  ctx.fillRect(px + 36, py + 2, 3, 3);
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(px + 37, py + 3, 1, 1);
+  ctx.fillRect(px + 14, py, 20, 4);
+  // Ocean-blue eaves trim
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(px + 3, py + 12, 42, 2);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(px + 4, py + 12, 40, 1);
+
+  // Wave Crest wooden signboard above doorway
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(px + 15, py + 6, 18, 7);
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillRect(px + 16, py + 7, 16, 5);
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(px + 17, py + 9, 14, 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(px + 19, py + 8, 4, 2);
+  ctx.fillRect(px + 25, py + 8, 4, 2);
 }
 
 /** 3. Lakeside Sakura Tea Pavilion & Golden Wishing Bell (64, 56) — 48×32 footprint */
@@ -1974,30 +2056,79 @@ export function renderTownPocketLandmarksFx(
     }
   }
 
-  // 21. Whirl Islands Sanctum (4..5, 19..20) Vortex Rings & Silver Altar Crest
+  // 21. Whirl Islands Sanctum (4..5, 19..20) HGSS Sea-Cavern Archway & Stepped Swirling Whirlpool Foam
   {
-    const wx = 5 * TILE_SIZE;
-    const wy = 20 * TILE_SIZE;
+    const wx = Math.round(5 * TILE_SIZE);
+    const wy = Math.round(20 * TILE_SIZE);
     if (inView(wx, wy, 96)) {
       const quests = getCachedSideQuests();
-      ctx.save();
-      ctx.strokeStyle = quests.whirlSanctumCleared ? 'rgba(125, 211, 252, 0.55)' : 'rgba(56, 189, 248, 0.75)';
-      ctx.lineWidth = 1.5;
-      const r1 = 18 + ((tick * 0.22) % 14);
-      ctx.beginPath();
-      ctx.ellipse(wx, wy + 8, r1, r1 * 0.65, tick * 0.03, 0, Math.PI * 1.45);
-      ctx.stroke();
+      const cleared = quests.whirlSanctumCleared;
 
-      // Silver Wing Stone Altar Pedestal glyph
+      // Animated stepped-pixel swirling ocean whirlpool foam arcs orbiting coastal rock base
+      const phase = tick * 0.06;
+      const foamCol = cleared ? 'rgba(125, 211, 252, 0.72)' : 'rgba(186, 230, 253, 0.85)';
+      const ringCol = cleared ? 'rgba(56, 189, 248, 0.45)' : 'rgba(56, 189, 248, 0.65)';
+      ctx.fillStyle = ringCol;
+      for (let i = 0; i < 16; i++) {
+        const ang = phase + (i / 16) * Math.PI * 1.4;
+        const fx = Math.round(wx + Math.cos(ang) * 20);
+        const fy = Math.round(wy + 7 + Math.sin(ang) * 11);
+        ctx.fillRect(fx - 1, fy, 3, 2);
+        if (i % 3 === 0) {
+          ctx.fillStyle = foamCol;
+          ctx.fillRect(fx, fy, 2, 1);
+          ctx.fillStyle = ringCol;
+        }
+      }
+
+      // Drop shadow beneath sea-cavern rock mound
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+      ctx.fillRect(wx - 14, wy + 8, 28, 4);
+
+      // Sculpted 16-bit HGSS Sea-Cavern Archway (layered sapphire-slate rock & sea highlights)
       ctx.fillStyle = '#0f172a';
-      ctx.fillRect(wx - 12, wy - 8, 24, 18);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(wx - 11, wy - 7, 22, 16);
-      ctx.fillStyle = quests.whirlSanctumCleared ? '#38bdf8' : '#7dd3fc';
-      ctx.fillRect(wx - 5, wy - 3, 10, 8);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(wx - 2, wy - 1, 4, 4);
-      ctx.restore();
+      ctx.fillRect(wx - 15, wy - 12, 30, 22);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(wx - 14, wy - 11, 28, 20);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(wx - 13, wy - 10, 26, 17);
+      // Stepped sea-rock ridge bevel & snow-spray highlights
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(wx - 11, wy - 12, 22, 3);
+      ctx.fillRect(wx - 12, wy - 9, 5, 6);
+      ctx.fillRect(wx + 7, wy - 9, 5, 6);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(wx - 9, wy - 12, 18, 1);
+      ctx.fillRect(wx - 11, wy - 9, 3, 2);
+      ctx.fillRect(wx + 8, wy - 9, 3, 2);
+
+      // Recessed dark cavern doorway mouth + shimmering silver-cyan cave mist
+      ctx.fillStyle = '#090d1f';
+      ctx.fillRect(wx - 7, wy - 4, 14, 14);
+      ctx.fillStyle = '#0c4a6e';
+      ctx.fillRect(wx - 6, wy - 3, 12, 4);
+      const mistShift = Math.round(Math.sin(tick * 0.08) * 1.5);
+      ctx.fillStyle = cleared ? '#38bdf8' : '#7dd3fc';
+      ctx.fillRect(wx - 4 + mistShift, wy + 5, 8, 2);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(wx - 2 - mistShift, wy + 7, 4, 1);
+
+      // Twin glowing Silver Wing sea-lanterns flanking entrance
+      const lanternGlow = Math.floor(tick / 14) % 2 === 0;
+      for (const lx of [wx - 11, wx + 8]) {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(lx, wy - 1, 3, 5);
+        ctx.fillStyle = cleared ? '#fde047' : lanternGlow ? '#bae6fd' : '#38bdf8';
+        ctx.fillRect(lx + 1, wy, 1, 3);
+      }
+
+      // Silver Wing Arch Crest Glyph (icy cyan -> radiant sapphire-gold once cleared)
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(wx - 5, wy - 10, 10, 5);
+      ctx.fillStyle = cleared ? '#38bdf8' : '#7dd3fc';
+      ctx.fillRect(wx - 4, wy - 9, 8, 3);
+      ctx.fillStyle = cleared ? '#fde047' : '#ffffff';
+      ctx.fillRect(wx - 2, wy - 9, 4, 2);
     }
   }
 
@@ -2016,30 +2147,46 @@ export function renderTownPocketLandmarksFx(
     }
   }
 
-  // 23. West Sea 3 Abyssal Dive Trenches (pulsing cobalt rings + sonar highlight)
+  // 23. West Sea 3 Abyssal Dive Trenches (RSE/ORAS stepped-pixel deep-water trench + swaying kelp + bubbles)
   {
     const hasSonar = typeof window !== 'undefined' && gameStore.hasKeyItem('aqua_sonar');
     for (const spot of WEST_SEA_DIVE_SPOTS) {
-      const sx = (spot.x + 0.5) * TILE_SIZE;
-      const sy = (spot.y + 0.5) * TILE_SIZE;
+      const sx = Math.round((spot.x + 0.5) * TILE_SIZE);
+      const sy = Math.round((spot.y + 0.5) * TILE_SIZE);
       if (!inView(sx, sy, 64)) continue;
-      const pulse = ((tick * 0.03 + spot.y * 0.2) % 1);
+      const pulse = (tick * 0.03 + spot.y * 0.2) % 1;
+      const sway = Math.round(Math.sin(tick * 0.08 + spot.x) * 1.5);
+
       ctx.save();
-      ctx.fillStyle = 'rgba(7, 22, 58, 0.72)';
-      ctx.beginPath();
-      ctx.ellipse(sx, sy, 12, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = hasSonar
-        ? `rgba(103, 232, 249, ${(1 - pulse).toFixed(2)})`
-        : `rgba(186, 230, 253, ${((1 - pulse) * 0.72).toFixed(2)})`;
-      ctx.lineWidth = hasSonar ? 1.8 : 1.2;
-      ctx.beginPath();
-      ctx.ellipse(sx, sy, 6 + pulse * 10, 4 + pulse * 6.5, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      // Rising pearl dive bubbles
+      // Stepped-pixel 3x3 deep-indigo abyssal dive water patch (no black ellipse hole)
+      ctx.fillStyle = 'rgba(11, 44, 89, 0.52)';
+      ctx.fillRect(sx - 16, sy - 8, 32, 16);
+      ctx.fillRect(sx - 12, sy - 11, 24, 22);
+      ctx.fillStyle = 'rgba(8, 32, 66, 0.72)';
+      ctx.fillRect(sx - 12, sy - 6, 24, 12);
+      ctx.fillRect(sx - 8, sy - 8, 16, 16);
+
+      // Subtle swaying submerged kelp fronds inside dive trench
+      ctx.fillStyle = 'rgba(15, 118, 110, 0.65)';
+      ctx.fillRect(sx - 7 + sway, sy - 4, 2, 7);
+      ctx.fillRect(sx + 5 - sway, sy - 3, 2, 6);
+
+      // Stepped-pixel concentric surface wave ripple ticks
+      const rippleAlpha = hasSonar ? 1 - pulse : (1 - pulse) * 0.72;
+      const rw = Math.round(7 + pulse * 10);
+      const rh = Math.round(4 + pulse * 5);
+      ctx.fillStyle = hasSonar
+        ? `rgba(103, 232, 249, ${rippleAlpha.toFixed(2)})`
+        : `rgba(186, 230, 253, ${rippleAlpha.toFixed(2)})`;
+      ctx.fillRect(sx - rw + 3, sy - rh, rw * 2 - 6, 1);
+      ctx.fillRect(sx - rw + 3, sy + rh, rw * 2 - 6, 1);
+      ctx.fillRect(sx - rw, sy - rh + 2, 1, rh * 2 - 4);
+      ctx.fillRect(sx + rw - 1, sy - rh + 2, 1, rh * 2 - 4);
+
+      // Crisp rising pearl dive bubbles
       ctx.fillStyle = '#e0f2fe';
-      ctx.fillRect(Math.round(sx - 2), Math.round(sy - pulse * 7), 2, 2);
-      ctx.fillRect(Math.round(sx + 2), Math.round(sy + 2 - ((pulse + 0.4) % 1) * 7), 1.5, 1.5);
+      ctx.fillRect(sx - 3, Math.round(sy - pulse * 8), 2, 2);
+      ctx.fillRect(sx + 3, Math.round(sy + 2 - ((pulse + 0.45) % 1) * 8), 2, 2);
       ctx.restore();
     }
   }

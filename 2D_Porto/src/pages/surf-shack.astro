@@ -1,0 +1,565 @@
+---
+import TownLayout from '../layouts/TownLayout.astro';
+---
+
+<TownLayout
+  place="surf-shack"
+  title="Alola Surf Shack · Mantine Surf, Beach Volleyball & Shell Bell Bench — Zulfan's Town"
+  description="Coral Coast Surf Association Shack: carve West Sea waves in Mantine Surf, spike rallies on the Beach Volleyball court, craft Shell Bells from Shoal items, and battle Surf Kahuna Kai 3v3!"
+>
+  <div class="pkm-ds pkm-ds--blue pb-6" id="surf-shack-root">
+    <!-- ═══════════════ 1. ALOLA SURF ASSOCIATION HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--blue ss-header">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box ss-emblem-box" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="shell_bell" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">ALOLA SURF SHACK</h1>
+          <span class="pkm-header__sub">CORAL COAST · MANTINE WAVE &amp; VOLLEY HUB</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <span class="pkm-stat-chip pkm-chip--gold">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="ss-rank-chip">BEACH ROOKIE</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BEST</span>
+          <span id="ss-best-chip">0 PTS</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="ss-bp-chip">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="ss-wallet-chip">₽650</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC DS DECK ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Surf Shack Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-ss-tab="surf" aria-selected="true">
+          <canvas width="24" height="24" data-item-icon="fresh_water" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Mantine Surf</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-ss-tab="volley" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="pokeball" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Volley</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-ss-tab="gear" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="shell_bell" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Surf Gear</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-ss-tab="battle" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="water_stone" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Kahuna 3v3</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-ss-tab="log" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="town_map" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Coast Log</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen ss-ds-screen">
+        <!-- ─────────── TAB 1: MANTINE SURF SIMULATOR ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-ss-pane="surf" id="ss-pane-surf">
+          <div class="pkm-gc-lcd">
+            <span>SCORE: <strong id="ss-mantine-score">0</strong></span>
+            <span>COMBO: <strong id="ss-mantine-combo">×0</strong></span>
+            <span>TIME: <strong id="ss-mantine-time">18.0s</strong></span>
+          </div>
+
+          <div class="ss-stage-frame">
+            <canvas id="ss-mantine-canvas" class="ss-stage-canvas" width="280" height="124"></canvas>
+            <div class="ss-stage-status" id="ss-mantine-status">PRESS RIDE / SPACE WHEN WAVE LIP NEARS!</div>
+          </div>
+
+          <div id="ss-course-list" class="ss-course-grid"></div>
+
+          <div class="ss-btn-row">
+            <button type="button" id="ss-mantine-start" class="pkm-btn pkm-btn--blue" style="flex:1;">
+              SURF WAVE RUN (18s)
+            </button>
+            <button type="button" id="ss-mantine-action" class="pkm-btn pkm-btn--gold" style="flex:1;" disabled>
+              CARVE / SPIN FLIP [SPACE]
+            </button>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: BEACH VOLLEYBALL ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-ss-pane="volley" id="ss-pane-volley" hidden>
+          <div class="pkm-gc-lcd">
+            <span>MATCH: <strong id="ss-volley-score">0 - 0</strong></span>
+            <span>RALLY: <strong id="ss-volley-rally">×0</strong></span>
+            <span>FIRST TO: <strong>3 PTS</strong></span>
+          </div>
+
+          <div class="ss-stage-frame">
+            <canvas id="ss-volley-canvas" class="ss-stage-canvas" width="280" height="124"></canvas>
+            <div class="ss-stage-status" id="ss-volley-status">PRESS PLAY / SPACE TO RETURN THE VOLLEY!</div>
+          </div>
+
+          <div class="ss-btn-row">
+            <button type="button" id="ss-volley-start" class="pkm-btn pkm-btn--blue" style="flex:1;">
+              START VOLLEY MATCH
+            </button>
+            <button type="button" id="ss-volley-hit" class="pkm-btn pkm-btn--gold" style="flex:1;" disabled>
+              SPIKE / VOLLEY [SPACE]
+            </button>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: SURF GEAR & SHELL BELL WORKBENCH ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-ss-pane="gear" id="ss-pane-gear" hidden>
+          <div class="pkm-win space-y-1.5" style="background:#fffbeb;">
+            <div class="ss-win-head">
+              <span class="ss-win-title" style="color:#92400e;">SHOAL CAVE SHELL BELL WORKBENCH</span>
+              <span class="ss-mono-note">COLLECT SALT &amp; SHELLS ON CORAL COAST</span>
+            </div>
+            <div id="ss-craft-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div class="ss-win-head">
+              <span class="ss-win-title">ALOLA SURF SUPPLY COUNTER</span>
+              <span id="ss-discount-pill" class="pkm-stock-pill">0% BEACH ROOKIE DISCOUNT</span>
+            </div>
+            <div id="ss-shop-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: KAHUNA KAI 3V3 & PARTY RINSE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-ss-pane="battle" id="ss-pane-battle" hidden>
+          <div class="pkm-win pkm-win--blue space-y-2">
+            <div class="ss-win-head">
+              <span class="ss-win-title">PARTY SQUAD · TAP TO SET BATTLE LEAD</span>
+              <button type="button" id="ss-rinse-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                FRESH RINSE HEAL 100%
+              </button>
+            </div>
+            <div id="ss-party-row" class="pkm-party-grid"></div>
+          </div>
+
+          <div class="ss-vs-panel">
+            <div class="ss-vs-banner" id="ss-vs-banner">
+              <div class="ss-vs-portrait-frame">
+                <canvas id="ss-vs-kai-portrait" width="44" height="44" class="ss-pixel-portrait"></canvas>
+              </div>
+              <div class="ss-vs-meta">
+                <div class="ss-vs-kicker">VS SURF ASSOCIATION KAHUNA · <span id="ss-kai-wins">0 WINS</span></div>
+                <div class="ss-vs-name">SURF KAHUNA KAI</div>
+                <div class="ss-vs-weak">TIP: ELECTRIC &amp; GRASS EXCEL VS KAI'S COASTAL WATER TRIO!</div>
+              </div>
+            </div>
+            <div class="p-2.5 space-y-2">
+              <div id="ss-kai-roster" class="ss-roster-grid"></div>
+              <button type="button" id="ss-battle-btn" class="pkm-btn pkm-btn--gold" style="width:100%;">
+                CHALLENGE KAHUNA KAI 3V3 (+₽520 · +12 BP)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: COAST LOG, SAMUROTT & FAST WARPS ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-ss-pane="log" id="ss-pane-log" hidden>
+          <div class="ss-license-card">
+            <div class="ss-license-head">
+              <span>ALOLA SURF ASSOCIATION · RIDER CARD</span>
+              <span id="ss-log-rank-title" class="ss-rank-badge">BEACH ROOKIE</span>
+            </div>
+            <div class="ss-license-body">
+              <div id="ss-log-stats" class="ss-stat-grid"></div>
+              <div class="ss-license-seal">
+                <canvas id="ss-log-portrait" width="44" height="44" class="ss-pixel-portrait"></canvas>
+                <span id="ss-log-pts" class="ss-mono-note" style="font-weight:900;">0 / 4 PTS</span>
+              </div>
+            </div>
+            <div class="ss-progress-track">
+              <div id="ss-log-progress-fill" class="ss-progress-fill" style="width:0%;"></div>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#f0f9ff;">
+            <div class="ss-win-head">
+              <span class="ss-win-title">SURF PARTNER · SAMUROTT</span>
+              <button type="button" id="ss-samurott-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                SPAR SAMUROTT (LV.0/5)
+              </button>
+            </div>
+            <p class="ss-mono-note" id="ss-samurott-status">Spar daily for Lead Friendship +8 &amp; 1× Net Ball!</p>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div class="ss-win-head">
+              <span class="ss-win-title">CORAL COAST QUICK WARPS</span>
+              <span class="ss-mono-note">INSTANT FAST-TRAVEL TO COAST SPOTS</span>
+            </div>
+            <div id="ss-warp-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. DS DIALOGUE BOX ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--blue" aria-live="polite">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span class="ss-dlg-portrait-box" aria-hidden="true">
+          <canvas id="ss-speaker-portrait" width="44" height="44" class="ss-pixel-portrait"></canvas>
+        </span>
+        <div class="ss-dlg-copy">
+          <strong id="ss-dialogue-speaker" class="ss-dlg-speaker">SURF KAHUNA KAI: </strong>
+          <span id="ss-dialogue-text">Alola! Shred West Sea swells on Mantine Surf, spike rallies on the Volleyball court, or craft Shell Bells here!</span>
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. QUICK-WALK & COAST ROUTE BAR ═══════════════ -->
+    <div class="pkm-footer-nav" aria-label="Surf Shack Quick Actions">
+      <button type="button" class="pkm-btn pkm-btn--sm" data-ss-walk="surf-captain-kai">Kahuna Kai</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-ss-walk="shack-samurott">Samurott</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-ss-walk="mantine-wave-board">Wave Board</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-ss-walk="volley-gear-rack">Volley Rack</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-ss-walk="shell-bell-counter">Gear Bench</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-ss-walk="refresh-shower">Shower</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-ss-walk="coast-chronicle">Logbook</button>
+      <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+      <a href="/boathouse" class="pkm-btn pkm-btn--sm pkm-btn--blue">Beach House</a>
+      <a href="/whirl-isles" class="pkm-btn pkm-btn--sm pkm-btn--gold">Whirl Isles</a>
+    </div>
+  </div>
+</TownLayout>
+
+<style is:global>
+  #surf-shack-root .ss-header {
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+    border-bottom: 3px solid #222633;
+  }
+  #surf-shack-root .ss-emblem-box {
+    width: 32px;
+    height: 32px;
+    background: #fef9c3;
+    border: 2px solid #222633;
+  }
+  #surf-shack-root .ss-ds-screen {
+    background-color: #eff6ff;
+    background-image: radial-gradient(rgba(3, 105, 161, 0.14) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  #surf-shack-root .ss-win-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #surf-shack-root .ss-win-title {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #075985;
+  }
+  #surf-shack-root .ss-mono-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    line-height: 1.38;
+    color: #1e293b;
+  }
+  #surf-shack-root .ss-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #surf-shack-root .ss-stage-frame {
+    background: #082032;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 6px;
+    box-shadow: inset 0 0 0 2px #0ea5e9;
+  }
+  #surf-shack-root .ss-stage-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border-radius: 3px;
+  }
+  #surf-shack-root .ss-stage-status {
+    margin-top: 5px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #e0f2fe;
+    text-align: center;
+  }
+  #surf-shack-root .ss-course-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #surf-shack-root .ss-course-btn {
+    border: 2px solid #222633;
+    background: #ffffff;
+    border-radius: 5px;
+    padding: 6px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-family: var(--font-mono, monospace);
+    cursor: pointer;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #surf-shack-root .ss-course-btn strong {
+    font-size: 0.65rem;
+    color: #0f172a;
+  }
+  #surf-shack-root .ss-course-btn span {
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #0284c7;
+  }
+  #surf-shack-root .ss-course-btn.is-active {
+    background: #fef9c3;
+    border-color: #d97706;
+    box-shadow: 0 2px 0 #b45309;
+  }
+  #surf-shack-root .ss-craft-eq {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 5px;
+    background: #fefce8;
+    border: 1.5px solid #d97706;
+    border-radius: 4px;
+  }
+  #surf-shack-root .ss-craft-arrow {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #b45309;
+  }
+  #surf-shack-root .ss-price-strike {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    color: #94a3b8;
+    text-decoration: line-through;
+  }
+  #surf-shack-root .ss-pixel-portrait {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #surf-shack-root .ss-dlg-portrait-box {
+    width: 48px;
+    height: 48px;
+    background: #0c4a6e;
+    border: 2.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px #7dd3fc;
+  }
+  #surf-shack-root .ss-dlg-copy {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #181425;
+    padding-right: 16px;
+  }
+  #surf-shack-root .ss-dlg-speaker {
+    color: #0369a1;
+    font-weight: 900;
+  }
+  #surf-shack-root .ss-vs-panel {
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #surf-shack-root .ss-vs-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 8px 10px;
+    background: linear-gradient(125deg, #0f172a 0%, #0369a1 58%, #0284c7 58%, #0ea5e9 100%);
+    color: #ffffff;
+    border-bottom: 2.5px solid #222633;
+  }
+  #surf-shack-root .ss-vs-portrait-frame {
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid #fde047;
+    border-radius: 4px;
+    background: #0c4a6e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #surf-shack-root .ss-vs-meta {
+    flex: 1;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #surf-shack-root .ss-vs-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 900;
+    color: #bae6fd;
+  }
+  #surf-shack-root .ss-vs-name {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.85rem;
+    font-weight: 900;
+    color: #fef08a;
+  }
+  #surf-shack-root .ss-vs-weak {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    color: #e0f2fe;
+  }
+  #surf-shack-root .ss-roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 6px;
+  }
+  #surf-shack-root .ss-scout-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 5px;
+  }
+  #surf-shack-root .ss-scout-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #surf-shack-root .ss-scout-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  #surf-shack-root .ss-license-card {
+    background: linear-gradient(145deg, #0f172a 0%, #075985 100%);
+    color: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 9px 10px;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #surf-shack-root .ss-license-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #bae6fd;
+    margin-bottom: 6px;
+  }
+  #surf-shack-root .ss-rank-badge {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.62rem;
+    color: #ffffff;
+    border: 1.5px solid #fde047;
+  }
+  #surf-shack-root .ss-license-body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #surf-shack-root .ss-stat-grid {
+    flex: 1;
+    min-width: 180px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #surf-shack-root .ss-stat-cell {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(186, 230, 253, 0.35);
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono, monospace);
+  }
+  #surf-shack-root .ss-stat-cell span {
+    font-size: 0.56rem;
+    color: #bae6fd;
+  }
+  #surf-shack-root .ss-stat-cell strong {
+    font-size: 0.68rem;
+    color: #fef08a;
+  }
+  #surf-shack-root .ss-license-seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: #f8fafc;
+    color: #0f172a;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 2px solid #fde047;
+  }
+  #surf-shack-root .ss-progress-track {
+    margin-top: 8px;
+    height: 8px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1.5px solid #bae6fd;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #surf-shack-root .ss-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #fde047);
+    transition: width 0.25s ease;
+  }
+</style>
+
+<script>
+  import { initSurfShackPage } from '../game/coralCoast/surfShackController';
+
+  let ssCleanup: (() => void) | null = null;
+  let globalSsBound = false;
+
+  function mountSurfShack() {
+    ssCleanup?.();
+    ssCleanup = initSurfShackPage();
+  }
+
+  if (!globalSsBound) {
+    globalSsBound = true;
+    document.addEventListener('astro:page-load', mountSurfShack);
+    document.addEventListener('DOMContentLoaded', mountSurfShack);
+    document.addEventListener('astro:before-swap', () => {
+      ssCleanup?.();
+      ssCleanup = null;
+    });
+  }
+  mountSurfShack();
+</script>

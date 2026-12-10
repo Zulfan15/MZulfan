@@ -1,0 +1,825 @@
+---
+import TownLayout from '../layouts/TownLayout.astro';
+---
+
+<TownLayout
+  place="whirl-isles"
+  title="Whirl Islands Cavern · Tidal Bell, Lugia, Kyogre & Kimono Kura — Zulfan's Town"
+  description="Johto SoulSilver Whirl Islands Sea-Cavern interior: calibrate the live 2D Tidal Bell Wave Harmonics, challenge Guardian Lugia 2v2, Kimono Elder Kura 3v3 & Abyssal Sovereigns 3v3, purify at the Silver Tide-Spring, attune Ocean Currents, and summon Wild Lugia or Kyogre!"
+>
+  <div class="pkm-ds pkm-ds--blue pb-6" id="whirl-isles-root">
+    <!-- ═══════════════ 1. SOULSILVER OCEANIC DS HEADER ═══════════════ -->
+    <header class="pkm-header wi-silver-header">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box wi-emblem-box" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="pearl" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Whirl Islands Cavern</h1>
+          <span class="pkm-header__sub">SOULSILVER SANCTUM · TIDAL BELL · LUGIA · KYOGRE</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <button type="button" id="wi-chip-seal" class="pkm-stat-chip pkm-chip--gold" style="cursor:pointer;" title="Inspect Sanctum Trial & Wild Summons">
+          <span class="pkm-stat-chip__label">TIDE CREST</span>
+          <span id="wi-seal-chip">DORMANT</span>
+        </button>
+        <button type="button" id="wi-chip-rank" class="pkm-stat-chip" style="cursor:pointer;" title="Inspect Sea-Voyager Rank & Discount">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="wi-rank-chip">PILGRIM</span>
+        </button>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">TIDES</span>
+          <span id="wi-tides-chip">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="wi-bp-chip">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="wi-wallet-chip">₽650</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS DECK ═══════════════ -->
+    <div class="pkm-ds-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Whirl Islands Cavern Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-wi-tab="sanctum" aria-selected="true">
+          <canvas width="24" height="24" data-item-icon="pearl" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Sanctum</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-wi-tab="tides" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="soothe_bell" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Tidal Bell</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-wi-tab="currents" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="town_map" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Currents</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-wi-tab="relics" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="netball" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Relics</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-wi-tab="chronicle" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="mart_stamp" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Voyager</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen wi-ds-screen">
+        <!-- ─────────── TAB 1: SANCTUM TRIAL, PARTY CAPSULES & LUGIA ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-wi-pane="sanctum" id="wi-pane-sanctum">
+          <div class="pkm-gc-lcd">
+            <span>SILVER WING: <strong id="wi-lcd-crest">SEALED</strong></span>
+            <span>LUGIA ♥: <strong id="wi-lcd-lugia">0/5</strong></span>
+            <span>CURRENT: <strong id="wi-lcd-current">READY</strong></span>
+            <span>WINS: <strong id="wi-lcd-wins">0</strong></span>
+          </div>
+
+          <!-- Party Lead Selector with Pixel HP Capsules -->
+          <div class="pkm-win space-y-2" style="background:#eff6ff;border-color:#0369a1;">
+            <div class="wi-win-head">
+              <span class="wi-win-title">PARTY SQUAD · TAP TO SET BATTLE LEAD</span>
+              <button type="button" id="wi-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                TIDE-SPRING HEAL 100%
+              </button>
+            </div>
+            <div id="wi-party-row" class="pkm-party-grid"></div>
+          </div>
+
+          <!-- HGSS SoulSilver VS Trainer Cut-In Panel -->
+          <div class="wi-vs-panel">
+            <div class="wi-vs-banner">
+              <div class="wi-vs-portrait-frame">
+                <canvas id="wi-vs-portrait" width="44" height="44" class="wi-pixel-portrait"></canvas>
+              </div>
+              <div class="wi-vs-meta">
+                <div class="wi-vs-kicker" id="wi-boss-title">VS SILVER SANCTUM · GUARDIAN LUGIA 2V2</div>
+                <div class="wi-vs-name" id="wi-boss-name">WHIRL SANCTUM TRIAL</div>
+                <div class="wi-vs-weak">
+                  <span>WEAK TO:</span>
+                  <span class="pkm-type pkm-type--electric">ELECTRIC</span>
+                  <span class="pkm-type pkm-type--rock">ROCK</span>
+                  <span class="pkm-type pkm-type--ice">ICE</span>
+                  <span class="pkm-type pkm-type--dark">DARK</span>
+                </div>
+              </div>
+              <div class="wi-tier-switch" id="wi-tier-switch" hidden role="group" aria-label="Whirl Isles Trial Difficulty Tier">
+                <button type="button" class="wi-tier-btn" data-wi-trial="whirl">2V2 WHIRL</button>
+                <button type="button" class="wi-tier-btn is-active" data-wi-trial="kimono">3V3 KIMONO</button>
+                <button type="button" class="wi-tier-btn" data-wi-trial="abyss">3V3 ABYSS ★</button>
+              </div>
+            </div>
+
+            <div id="wi-boss-roster" class="wi-scout-grid"></div>
+
+            <div class="wi-quest-bar">
+              <div id="wi-quest-desc" class="wi-mono-note">
+                Defeat Whirl Guardian Lugia &amp; Tidal Gyarados in 2v2 to earn Key Item Silver Tide Crest, +1 Star Piece &amp; +12 BP, unlocking Kimono Elder Kura 3v3 &amp; Abyssal Sovereigns 3v3!
+              </div>
+              <div class="wi-btn-row">
+                <button type="button" id="wi-battle-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                  CHALLENGE WHIRL SANCTUM 2V2
+                </button>
+                <button type="button" id="wi-summon-lugia-btn" class="pkm-btn pkm-btn--sm pkm-btn--teal" disabled>
+                  SUMMON LUGIA (WIN TRIAL FIRST)
+                </button>
+                <button type="button" id="wi-summon-kyogre-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  SUMMON KYOGRE (WIN ABYSS ★)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guardian Lugia Sanctuary Partner Card -->
+          <div class="wi-lugia-card">
+            <div class="wi-lugia-portrait-wrap">
+              <canvas id="wi-lugia-portrait" width="44" height="44" class="wi-pixel-portrait"></canvas>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="wi-win-title">LUGIA · GUARDIAN OF THE SEAS</span>
+                <span id="wi-lugia-hearts" class="wi-hearts">○○○○○</span>
+                <span id="wi-lugia-next" class="pkm-stock-pill">LV.3: WATER STONE</span>
+              </div>
+              <div id="wi-lugia-status" class="wi-mono-note">
+                Offer a Silver Feather daily for +₽160, Lead Bond +6, &amp; unlock Tide Pearl Gifts!
+              </div>
+              <div class="wi-btn-row" style="margin-top:5px;">
+                <button type="button" id="wi-lugia-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                  OFFER SILVER FEATHER (+₽160)
+                </button>
+                <button type="button" id="wi-lugia-gift-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  TIDE PEARL GIFT
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: LIVE 2D TIDAL BELL WAVE HARMONICS & CAVERN ECHOES ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-wi-pane="tides" id="wi-pane-tides" hidden>
+          <div class="pkm-gc-lcd">
+            <span>BOUNTIES: <strong id="wi-tide-today">0/4</strong></span>
+            <span>TOTAL: <strong id="wi-tide-total">0</strong></span>
+            <span>STREAK: <strong id="wi-tide-streak">0×</strong></span>
+            <span>CHIMES: <strong id="wi-tide-step">0/3</strong></span>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="wi-win-head">
+              <span class="wi-win-title">PICK TIDAL WAVE CALIBRATION TEMPO</span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <button type="button" class="pkm-filter-btn is-active" data-wi-tier="calm_tide">CALM</button>
+                <button type="button" class="pkm-filter-btn" data-wi-tier="silver_gale">GALE</button>
+                <button type="button" class="pkm-filter-btn" data-wi-tier="abyss_maelstrom">MAELSTROM ★</button>
+              </div>
+            </div>
+            <div id="wi-tier-desc" class="wi-mono-note" style="color:#475569;">
+              Calm Tide · Calm 3 Silver Tidal surges inside the blue resonance band (+₽110 &amp; +2 BP).
+            </div>
+          </div>
+
+          <!-- Live 2D Tidal Bell Wave Harmonics Stage (360x126) -->
+          <div class="wi-tide-stage">
+            <div class="wi-tide-viewport">
+              <canvas id="wi-tide-canvas" width="360" height="126" class="wi-tide-canvas"></canvas>
+            </div>
+            <p id="wi-tide-prompt" class="wi-tide-prompt">
+              Press START WAVE [SPACE], then tap RING TIDAL BELL when the Silver Wave aligns in the center Gold Zone!
+            </p>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="wi-strike-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                START WAVE [SPACE]
+              </button>
+            </div>
+          </div>
+
+          <!-- Abyssal Cavern Echo Wild Encounter Scanner -->
+          <div class="pkm-win space-y-1.5" style="background:#eff6ff;border-color:#0369a1;">
+            <div class="wi-win-head">
+              <span class="wi-win-title">ABYSSAL CAVERN ECHO SCANNER</span>
+              <span id="wi-echo-count" class="pkm-stock-pill">0 ECHOES MET</span>
+            </div>
+            <div id="wi-echo-body"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: OCEAN CURRENTS, JOHTO LORE & EXPEDITIONS ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-wi-pane="currents" id="wi-pane-currents" hidden>
+          <div class="pkm-win space-y-2" style="background:#eff6ff;border-color:#0369a1;">
+            <div class="wi-win-head">
+              <span class="wi-win-title">DAILY OCEAN CURRENT RESONANCE</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <span id="wi-buff-active-badge" class="pkm-stock-pill">NO ACTIVE BUFF</span>
+                <span id="wi-buff-badge" class="pkm-stock-pill">READY</span>
+              </div>
+            </div>
+            <div id="wi-current-buffs-grid" class="wi-current-grid"></div>
+          </div>
+
+          <!-- Interactive 4-Chapter Johto Whirl Islands Lore Archive -->
+          <div class="pkm-win space-y-2">
+            <div class="wi-win-head">
+              <span class="wi-win-title">WHIRL ISLANDS &amp; SILVER WING ARCHIVE</span>
+              <div id="wi-lore-tabs" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+            </div>
+            <div id="wi-lore-card" class="wi-lore-card"></div>
+          </div>
+
+          <!-- 4/4 West Sea Expedition Network -->
+          <div class="pkm-win space-y-1.5">
+            <div class="wi-win-head">
+              <span class="wi-win-title">WEST SEA EXPEDITION &amp; TRENCH WARPS</span>
+              <span id="wi-expedition-badge" class="pkm-stock-pill">0/4 EXPLORED</span>
+            </div>
+            <div id="wi-expedition-grid" class="wi-expedition-grid"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: SEA-CAVE SUPPLY & TIDAL PEARL EXCHANGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-wi-pane="relics" id="wi-pane-relics" hidden>
+          <div class="pkm-win space-y-1.5">
+            <div class="wi-win-head">
+              <span class="wi-win-title">SEA-CAVE BALL &amp; RELIC COUNTER</span>
+              <span id="wi-discount-pill" class="pkm-stock-pill">0% VOYAGER DISCOUNT</span>
+            </div>
+            <div id="wi-shop-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#eff6ff;border-color:#0369a1;">
+            <div class="wi-win-head">
+              <span class="wi-win-title">TIDAL PEARL EXCHANGE ALTAR</span>
+              <span id="wi-exchange-pill" class="pkm-stock-pill">0 EXCHANGED</span>
+            </div>
+            <div id="wi-exchange-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: SOULSILVER SEA-VOYAGER LICENSE CARD ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-wi-pane="chronicle" id="wi-pane-chronicle" hidden>
+          <div class="wi-license-card">
+            <div class="wi-license-top">
+              <div style="min-width:0;flex:1;">
+                <div class="wi-license-kicker">JOHTO SEA REGISTRY · WHIRL SANCTUARY</div>
+                <div class="wi-license-rank-row">
+                  <span id="wi-rank-title" class="wi-rank-badge">TIDE PILGRIM</span>
+                  <span id="wi-rank-discount-note" class="wi-mono-note" style="color:#bae6fd;font-weight:800;">0% COUNTER DISCOUNT</span>
+                </div>
+              </div>
+              <div class="wi-license-seal">
+                <canvas id="wi-license-portrait" width="44" height="44" class="wi-pixel-portrait"></canvas>
+                <span id="wi-rank-pts" class="wi-mono-note" style="font-weight:900;color:#fde047;">0 / 3 PTS</span>
+              </div>
+            </div>
+            <div class="wi-progress-track">
+              <div id="wi-rank-fill" class="wi-progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="wi-stat-grid">
+              <div class="wi-stat-cell"><span>TIDES CALMED</span><strong id="wi-stat-tides">0</strong></div>
+              <div class="wi-stat-cell"><span>BEST STREAK</span><strong id="wi-stat-streak">0×</strong></div>
+              <div class="wi-stat-cell"><span>GOLD HARMONY</span><strong id="wi-stat-perfect">0</strong></div>
+              <div class="wi-stat-cell"><span>TRIAL WINS</span><strong id="wi-stat-wins">0</strong></div>
+              <div class="wi-stat-cell"><span>LUGIA BOND</span><strong id="wi-stat-bond">0/5</strong></div>
+              <div class="wi-stat-cell"><span>ECHOES / EX</span><strong id="wi-stat-echoes">0 / 0</strong></div>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="wi-win-head">
+              <span class="wi-win-title">DAILY WHIRL ISLES 3/3 STAMP CARD</span>
+              <button type="button" id="wi-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                CLAIM 0/3 STAMP (+₽300, +5 BP)
+              </button>
+            </div>
+            <div id="wi-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div class="wi-win-title">WHIRL ISLANDS CAVERN MILESTONES</div>
+            <div id="wi-milestones-grid" class="wi-milestones-grid"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. GEN 4 SOULSILVER DS DIALOGUE BOX WITH PORTRAIT ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--blue" aria-live="polite">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span class="wi-dlg-portrait-box" aria-hidden="true">
+          <canvas id="wi-speaker-portrait" width="44" height="44" class="wi-pixel-portrait"></canvas>
+        </span>
+        <div class="wi-dlg-copy">
+          <strong id="wi-dialogue-speaker" class="wi-dlg-speaker">ELDER KURA: </strong>
+          <span id="wi-dialogue-text">Welcome inside Whirl Islands Cavern! Calibrate the Silver Tidal Bell, attune Ocean Currents, or test your party against Lugia &amp; Kyogre!</span>
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. POKÉGEAR QUICK-WALK & ROUTE BAR ═══════════════ -->
+    <div class="pkm-footer-nav" aria-label="Whirl Islands Quick Navigation">
+      <button type="button" class="pkm-btn pkm-btn--sm" data-wi-walk="kimono-kura">Elder Kura</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-wi-walk="sanctum-lugia">Lugia</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-wi-walk="tidal-bell-altar">Tidal Bell</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-wi-walk="abyss-dive-chart">Abyss Chart</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-wi-walk="tidal-spring-pool">Tide Spring</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-wi-walk="guardian-kyogre">Kyogre</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-wi-walk="sea-relic-counter">Relic Vault</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-wi-walk="voyager-ledger">Voyager</button>
+      <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+      <a href="/boathouse" class="pkm-btn pkm-btn--sm pkm-btn--teal">Beach House</a>
+      <a href="/lighthouse" class="pkm-btn pkm-btn--sm pkm-btn--gold">Lighthouse</a>
+      <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+    </div>
+  </div>
+</TownLayout>
+
+<style is:global>
+  #whirl-isles-root .wi-silver-header {
+    background: linear-gradient(180deg, #0284c7 0%, #0c4a6e 100%);
+    border-bottom: 3px solid #222633;
+  }
+  #whirl-isles-root .wi-emblem-box {
+    width: 32px;
+    height: 32px;
+    background: #e0f2fe;
+    border: 2px solid #222633;
+  }
+  #whirl-isles-root .wi-ds-screen {
+    background-color: #f0f7ff;
+    background-image: radial-gradient(rgba(2, 132, 199, 0.11) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  #whirl-isles-root .wi-win-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #whirl-isles-root .wi-win-title {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #0c4a6e;
+  }
+  #whirl-isles-root .wi-mono-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    line-height: 1.4;
+    color: #1e293b;
+  }
+  #whirl-isles-root .wi-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #whirl-isles-root .wi-pixel-portrait {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #whirl-isles-root .wi-dlg-portrait-box {
+    width: 48px;
+    height: 48px;
+    background: #071526;
+    border: 2.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px #7dd3fc;
+  }
+  #whirl-isles-root .wi-dlg-copy {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #181425;
+    padding-right: 16px;
+  }
+  #whirl-isles-root .wi-dlg-speaker {
+    color: #0c4a6e;
+    font-weight: 900;
+  }
+
+  /* SoulSilver VS Trainer Cut-In Banner */
+  #whirl-isles-root .wi-vs-panel {
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #whirl-isles-root .wi-vs-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 8px 10px;
+    background: linear-gradient(125deg, #071526 0%, #0c4a6e 55%, #0284c7 55%, #1d4ed8 100%);
+    color: #ffffff;
+    border-bottom: 2.5px solid #222633;
+  }
+  #whirl-isles-root .wi-vs-portrait-frame {
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid #7dd3fc;
+    border-radius: 4px;
+    background: #071526;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #whirl-isles-root .wi-vs-meta {
+    flex: 1;
+    min-width: 155px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #whirl-isles-root .wi-vs-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.06em;
+  }
+  #whirl-isles-root .wi-vs-name {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.84rem;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 #071526;
+  }
+  #whirl-isles-root .wi-vs-weak {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 800;
+    color: #e0f2fe;
+  }
+  #whirl-isles-root .wi-vs-weak .pkm-type {
+    min-width: 46px;
+    padding: 1px 4px;
+    font-size: 0.52rem;
+  }
+  #whirl-isles-root .wi-tier-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #whirl-isles-root .wi-tier-btn {
+    padding: 4px 7px;
+    border: 2px solid #071526;
+    border-radius: 4px;
+    background: rgba(7, 21, 38, 0.78);
+    color: #bae6fd;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #whirl-isles-root .wi-tier-btn.is-active {
+    background: #fde047;
+    color: #071526;
+  }
+  #whirl-isles-root .wi-scout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+    padding: 8px;
+    background: #eff6ff;
+  }
+  #whirl-isles-root .wi-scout-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 6px 7px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #bae6fd;
+  }
+  #whirl-isles-root .wi-scout-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #whirl-isles-root .wi-scout-name {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #whirl-isles-root .wi-move-tag {
+    display: inline-block;
+    padding: 1px 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    background: #f8fafc;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: #475569;
+  }
+  #whirl-isles-root .wi-quest-bar {
+    padding: 8px;
+    border-top: 2px dashed #bae6fd;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Lugia Sanctuary Partner Card */
+  #whirl-isles-root .wi-lugia-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px;
+    background: #eff6ff;
+    border: 2.5px solid #222633;
+    border-left: 5px solid #0284c7;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #whirl-isles-root .wi-lugia-portrait-wrap {
+    width: 48px;
+    height: 48px;
+    background: #071526;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #whirl-isles-root .wi-hearts {
+    font-family: var(--font-mono, monospace);
+    font-weight: 900;
+    color: #0284c7;
+    letter-spacing: 0.08em;
+  }
+
+  /* Live 2D Tidal Bell Wave Harmonics Stage */
+  #whirl-isles-root .wi-tide-stage {
+    padding: 8px;
+    background: #071526;
+    border: 3px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #0284c7, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #whirl-isles-root .wi-tide-viewport {
+    border: 2px solid #0369a1;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #071526;
+  }
+  #whirl-isles-root .wi-tide-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #whirl-isles-root .wi-tide-prompt {
+    margin: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    color: #e0f2fe;
+    text-align: center;
+  }
+
+  /* Cavern Echo Wild Encounter Strip */
+  #whirl-isles-root .wi-echo-encounter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #0284c7;
+    border-radius: 5px;
+  }
+
+  /* Ocean Currents, Lore & Expeditions */
+  #whirl-isles-root .wi-current-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+  }
+  #whirl-isles-root .wi-current-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #bae6fd;
+    border-radius: 5px;
+  }
+  #whirl-isles-root .wi-current-card.is-active {
+    border-color: #eab308;
+    background: #fefce8;
+  }
+  #whirl-isles-root .wi-lore-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px;
+    background: #eff6ff;
+    border: 2px dashed #0284c7;
+    border-radius: 5px;
+  }
+  #whirl-isles-root .wi-expedition-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+  }
+  #whirl-isles-root .wi-expedition-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 7px;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 5px;
+  }
+  #whirl-isles-root .wi-expedition-card.is-visited {
+    background: #eff6ff;
+    border-color: #0284c7;
+  }
+
+  /* SoulSilver Sea-Voyager License Card */
+  #whirl-isles-root .wi-license-card {
+    background: linear-gradient(155deg, #071526 0%, #0c4a6e 56%, #0369a1 100%);
+    border: 3px solid #222633;
+    border-radius: 6px;
+    padding: 9px 10px;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 2px #7dd3fc, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #whirl-isles-root .wi-license-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #whirl-isles-root .wi-license-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  #whirl-isles-root .wi-license-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #whirl-isles-root .wi-license-seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 6px;
+    border: 2px solid #7dd3fc;
+    border-radius: 4px;
+    background: rgba(7, 21, 38, 0.65);
+  }
+  #whirl-isles-root .wi-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 5px;
+  }
+  #whirl-isles-root .wi-stat-cell {
+    background: rgba(7, 21, 38, 0.65);
+    border: 1.5px solid #38bdf8;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  #whirl-isles-root .wi-stat-cell span {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    color: #bae6fd;
+  }
+  #whirl-isles-root .wi-stat-cell strong {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.72rem;
+    color: #fef08a;
+  }
+
+  #whirl-isles-root .wi-rank-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    color: #ffffff;
+    border: 2px solid #071526;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 800;
+  }
+  #whirl-isles-root .wi-progress-track {
+    height: 10px;
+    background: #071526;
+    border: 2px solid #7dd3fc;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #whirl-isles-root .wi-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #bae6fd, #fde047);
+    transition: width 0.25s ease;
+  }
+  #whirl-isles-root .wi-stamp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    background: #f8fafc;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  #whirl-isles-root .wi-stamp-pill.is-done {
+    border-color: #0284c7;
+    background: #e0f2fe;
+    color: #0c4a6e;
+  }
+  #whirl-isles-root .wi-milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 5px;
+  }
+  #whirl-isles-root .wi-milestone {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    color: #64748b;
+  }
+  #whirl-isles-root .wi-milestone.is-done {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    color: #0c4a6e;
+    font-weight: 800;
+  }
+</style>
+
+<script>
+  import { initWhirlIslesPage } from '../game/whirlIsles/whirlIslesController';
+
+  let wiCleanup: (() => void) | null = null;
+  let globalWiBound = false;
+
+  function mountWhirlIsles() {
+    wiCleanup?.();
+    wiCleanup = initWhirlIslesPage();
+  }
+
+  if (!globalWiBound) {
+    globalWiBound = true;
+    document.addEventListener('astro:page-load', mountWhirlIsles);
+    document.addEventListener('DOMContentLoaded', mountWhirlIsles);
+    document.addEventListener('astro:before-swap', () => {
+      wiCleanup?.();
+      wiCleanup = null;
+    });
+  }
+  mountWhirlIsles();
+</script>

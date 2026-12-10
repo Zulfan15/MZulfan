@@ -835,6 +835,87 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       return;
     }
 
+    if (engine.currentScene === 'whirl-isles') {
+      const whirlLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
+        'abyss-dive-chart': { x: 1, y: 2, w: 3, h: 2, lift: 0.16 },
+        'kimono-kura': { x: 5, y: 3, w: 1, h: 1, lift: 0.96 },
+        'tidal-bell-altar': { x: 6, y: 2, w: 3, h: 2, lift: 0.16 },
+        'sanctum-lugia': { x: 9, y: 3, w: 1, h: 1, lift: 0.96 },
+        'sea-relic-counter': { x: 11, y: 2, w: 3, h: 2, lift: 0.16 },
+        'tidal-spring-pool': { x: 1, y: 7, w: 2, h: 2, lift: 0.32 },
+        'guardian-kyogre': { x: 9, y: 7, w: 1, h: 1, lift: 1.05 },
+        'voyager-ledger': { x: 12, y: 7, w: 2, h: 2, lift: 0.32 },
+      };
+
+      const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
+      buttons.forEach((btn) => {
+        const id = btn.getAttribute('data-id');
+        if (!id || !whirlLabels[id]) {
+          btn.style.visibility = 'hidden';
+          btn.style.display = 'none';
+          return;
+        }
+
+        btn.style.display = '';
+        const obj = whirlLabels[id];
+        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
+        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
+
+        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
+        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssX = canvasX / dpr;
+        const cssY = canvasY / dpr;
+
+        btn.style.left = `${Math.round(cssX)}px`;
+        btn.style.top = `${Math.round(cssY)}px`;
+        btn.style.transform = '';
+        btn.style.visibility = 'visible';
+      });
+      return;
+    }
+
+    if (engine.currentScene === 'surf-shack') {
+      const surfShackLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
+        'volley-gear-rack': { x: 1, y: 2, w: 3, h: 2, lift: 0.16 },
+        'surf-captain-kai': { x: 5, y: 3, w: 1, h: 1, lift: 0.96 },
+        'mantine-wave-board': { x: 6, y: 2, w: 3, h: 2, lift: 0.16 },
+        'shack-samurott': { x: 9, y: 3, w: 1, h: 1, lift: 0.96 },
+        'shell-bell-counter': { x: 11, y: 2, w: 3, h: 2, lift: 0.16 },
+        'refresh-shower': { x: 1, y: 7, w: 2, h: 2, lift: 0.32 },
+        'guardian-gyarados': { x: 9, y: 7, w: 1, h: 1, lift: 1.05 },
+        'coast-chronicle': { x: 12, y: 7, w: 2, h: 2, lift: 0.32 },
+      };
+
+      const labelEls = container.querySelectorAll<HTMLButtonElement>('.town-label');
+      labelEls.forEach((btn) => {
+        const id = btn.dataset.id;
+        if (!id || !surfShackLabels[id]) {
+          btn.style.display = 'none';
+          return;
+        }
+
+        btn.style.display = '';
+        const obj = surfShackLabels[id];
+        const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
+        const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
+
+        const canvasX = engine.canvas.width / 2 + (worldX - engine.cameraX) * engine.zoom;
+        const canvasY = engine.canvas.height / 2 + (worldY - engine.cameraY) * engine.zoom;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssX = canvasX / dpr;
+        const cssY = canvasY / dpr;
+
+        btn.style.left = `${Math.round(cssX)}px`;
+        btn.style.top = `${Math.round(cssY)}px`;
+        btn.style.transform = '';
+        btn.style.visibility = 'visible';
+      });
+      return;
+    }
+
     if (engine.currentScene === 'reception') {
       const receptionLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         'directory-board': { x: 2, y: 1, w: 3, h: 1, lift: -0.95 },
@@ -1140,6 +1221,10 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       'ilex-torii',
       'coronet-torii',
       'whirl-sanctum',
+      'surf-hut',
+      'tiki-oasis',
+      'bellchime-pagoda',
+      'tidal-grotto',
     ]);
     const SOCIAL_PEDESTAL_IDS = new Set(['linkedin', 'resume', 'github', 'email']);
     const MINOR_SCENIC_IDS = new Set(['hobby', 'lookout', 'twin', 'statue']);
@@ -1169,6 +1254,10 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       'ilex-torii': 86,
       'coronet-torii': 85,
       'whirl-sanctum': 85,
+      'surf-hut': 84,
+      'tiki-oasis': 78,
+      'bellchime-pagoda': 78,
+      'tidal-grotto': 78,
       hobby: 62,
       lookout: 60,
       twin: 58,
@@ -1249,6 +1338,10 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       'ilex-torii': { x: 66, y: 91, w: 5, h: 3, kind: 'statue', lift: 0.1 },
       'coronet-torii': { x: 85, y: 15, w: 5, h: 2, kind: 'statue', lift: 0.1 },
       'whirl-sanctum': { x: 3, y: 19, w: 4, h: 3, kind: 'statue', lift: 0.1 },
+      'surf-hut': { x: 18, y: 13, w: 3, h: 2, kind: 'building', lift: 0.15 },
+      'tiki-oasis': { x: 17, y: 21, w: 3, h: 2, kind: 'board', lift: 0.15 },
+      'bellchime-pagoda': { x: 24, y: 7, w: 3, h: 2, kind: 'statue', lift: 0.15 },
+      'tidal-grotto': { x: 26, y: 17, w: 3, h: 2, kind: 'statue', lift: 0.15 },
       arena: { x: 33 + ox, y: 35, w: 10, h: 9, kind: 'statue', lift: 0.25 },
       berry: { x: 25 + ox, y: 35, w: 7, h: 9, kind: 'statue', lift: 0.22 },
       contest: { x: 25 + ox, y: 48, w: 7, h: 8, kind: 'statue', lift: 0.25 },
