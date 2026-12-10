@@ -13,6 +13,9 @@ import {
 } from '../../../game/worldSideQuests';
 import {
   buildShrineMasterTrainer,
+  buildShrineSpiritEncounterDetail,
+  callForestSpirit,
+  consumePendingShrineSpirit,
   markShrineDailyTask,
   offerToShrineCelebi,
   useShrineSpiritBasin,
@@ -155,9 +158,41 @@ export function handleShrineInteraction(engine: TownEngine, activeTarget: string
       triggerShrineBlessing('GS BALL ALTAR', '#fde047', 'chime', 'gs-altar');
       openShrineView('chimes', {
         propId: 'gs-altar',
-        speaker: 'GS Ball Altar',
-        message: 'Choose 3, 4, or 5 Chimes and echo the sacred pentatonic bells (+₽ & +BP)!',
+        speaker: 'Maiden Sayo',
+        message: 'Choose 3, 4, or 5 Chimes and echo the cedar bells [1]-[4] — clearing 4+ Chimes also calls Wild Forest Spirits!',
       });
+      engine.callbacks.onBubble?.(
+        'Sacred GS Ball Altar & Wind-Chimes',
+        'Ancient Johto bells sway beneath the vermilion Torii! Play the Wind-Chime Sanctuary or call a wild Woodland Spirit.',
+        [
+          {
+            label: 'Open Live Wind-Chime Sanctuary',
+            onClick: () =>
+              openShrineView('chimes', {
+                propId: 'gs-altar',
+                speaker: 'Maiden Sayo',
+                message: 'Press [SPACE] to hear the wind-chimes, then ring [1]-[4] in exact harmony!',
+              }),
+          },
+          {
+            label: 'Call Ilex Forest Spirit (Wild Pokémon)',
+            onClick: () => {
+              const called = callForestSpirit();
+              openShrineView('chimes', {
+                propId: 'gs-altar',
+                speaker: 'Maiden Sayo',
+                message: called.message,
+              });
+              if (called.ok && called.spirit) {
+                const sp = called.spirit;
+                consumePendingShrineSpirit();
+                const detail = buildShrineSpiritEncounterDetail(sp.id, leadLv, false);
+                window.dispatchEvent(new CustomEvent('town:wild-encounter', { detail }));
+              }
+            },
+          },
+        ]
+      );
       break;
     }
 
@@ -166,8 +201,8 @@ export function handleShrineInteraction(engine: TownEngine, activeTarget: string
       triggerShrineBlessing('OMIKUJI STAND', '#fde047', 'omikuji', 'omikuji-stand');
       openShrineView('omikuji', {
         propId: 'omikuji-stand',
-        speaker: 'Omikuji Stand',
-        message: 'Draw your daily Johto Omikuji Fortune Slip or warp across the 4 Sacred Celebi Shrines!',
+        speaker: 'Maiden Sayo',
+        message: 'Draw your daily Omikuji Fortune Slip for a 15-minute Shrine Buff (Shiny/XP/Speed), items & warp across the 4 Sacred Shrines!',
       });
       break;
     }
@@ -177,8 +212,8 @@ export function handleShrineInteraction(engine: TownEngine, activeTarget: string
       triggerShrineBlessing('SACRED AMULETS', '#fde047', 'gs', 'shrine-amulet-shop');
       openShrineView('amulets', {
         propId: 'shrine-amulet-shop',
-        speaker: 'Amulet Counter',
-        message: 'Stock Luxury Balls, Quick Balls, Premier Balls, Sitrus Berries, Sweet Poffins & Dawn Stones!',
+        speaker: 'Maiden Sayo',
+        message: 'Browse the Juyosho Amulet Counter or offer Berries, Pearls & Star Pieces for Luxury Balls and Dawn Stones!',
       });
       break;
     }

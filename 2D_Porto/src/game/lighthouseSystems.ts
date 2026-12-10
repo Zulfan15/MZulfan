@@ -13,9 +13,11 @@ export type LighthouseDailyTaskId = 'care' | 'survey' | 'trial';
 export interface LighthouseState {
   beamMode: LighthouseBeamMode;
   amphyCareDate: string;
+  amphyGiftDate: string;
   amphyBond: number;
   amphyBondClaimed: number[];
   scannedSectorsByDate: Record<string, string[]>;
+  interceptedSectorsByDate: Record<string, string[]>;
   jasmineWins: number;
   totalScans: number;
   shipsGuided: number;
@@ -35,6 +37,10 @@ export interface LighthouseBeamModeMeta {
   id: LighthouseBeamMode;
   label: string;
   shortLabel: string;
+  buffTag: string;
+  moneyMult: number;
+  bpBonus: number;
+  shinyBoost: boolean;
   desc: string;
   accentColor: string;
 }
@@ -44,21 +50,33 @@ export const LIGHTHOUSE_BEAM_MODES: readonly LighthouseBeamModeMeta[] = [
     id: 'golden',
     label: 'Golden Searchlight',
     shortLabel: 'GOLDEN',
-    desc: 'Classic Olivine solar sweep across the West Sea shipping lanes.',
+    buffTag: 'PAYOUT +15% ₽',
+    moneyMult: 1.15,
+    bpBonus: 0,
+    shinyBoost: false,
+    desc: 'Solar sweep boosts Signal Escort & Horizon Spyglass ₽ rewards by +15%.',
     accentColor: '#eab308',
   },
   {
     id: 'aurora',
     label: 'Aurora Prism',
     shortLabel: 'AURORA',
-    desc: 'Cyan-emerald prism refraction that reveals Whirl Isles eddies.',
+    buffTag: '2× RARE & SHINY LENS',
+    moneyMult: 1,
+    bpBonus: 0,
+    shinyBoost: true,
+    desc: 'Cyan-emerald prism refraction boosts rare Spyglass & Sonar encounter focus.',
     accentColor: '#0284c7',
   },
   {
     id: 'foghorn',
     label: 'Crimson Fog-Flare',
     shortLabel: 'FOGHORN',
-    desc: 'High-contrast amber beacon flare built for stormy coastal crossings.',
+    buffTag: '+2 BONUS BP ESCORTS',
+    moneyMult: 1,
+    bpBonus: 2,
+    shinyBoost: false,
+    desc: 'Storm flare awards +2 extra BP on every successful Signal Lamp vessel escort.',
     accentColor: '#dc2626',
   },
 ];
@@ -71,6 +89,10 @@ export interface LighthouseHorizonSector {
   coordsLabel: string;
   iconKey: 'dowsing_radar' | 'pokenav' | 'super_rod';
   sighting: string;
+  spotSpeciesId: string;
+  spotSpeciesName: string;
+  spotPrimaryType: 'Water' | 'Dragon' | 'Psychic';
+  spotColors: [string, string];
 }
 
 export const LIGHTHOUSE_HORIZON_SECTORS: readonly LighthouseHorizonSector[] = [
@@ -80,6 +102,10 @@ export const LIGHTHOUSE_HORIZON_SECTORS: readonly LighthouseHorizonSector[] = [
     coordsLabel: '(4, 10)',
     iconKey: 'dowsing_radar',
     sighting: 'Shining sea-glass glint near North Kelp Shoals! Star Pieces and wild Samurott sighted cruising the kelp surface.',
+    spotSpeciesId: 'samurott',
+    spotSpeciesName: 'Samurott',
+    spotPrimaryType: 'Water',
+    spotColors: ['#2563eb', '#f8fafc'],
   },
   {
     id: 'whirl_basin',
@@ -87,13 +113,21 @@ export const LIGHTHOUSE_HORIZON_SECTORS: readonly LighthouseHorizonSector[] = [
     coordsLabel: '(5, 21)',
     iconKey: 'pokenav',
     sighting: 'Twin tidal vortices parted for a moment around Whirl Sanctum! Silver feathers & Gyarados fins spotted on the horizon.',
+    spotSpeciesId: 'gyarados',
+    spotSpeciesName: 'Gyarados',
+    spotPrimaryType: 'Water',
+    spotColors: ['#0284c7', '#fef08a'],
   },
   {
     id: 'galleon_rift',
     name: 'Abyssal Galleon Trench',
-    coordsLabel: '(6, 54)',
+    coordsLabel: '(3, 56)',
     iconKey: 'super_rod',
-    sighting: 'Deep indigo trench sonar echoed off a sunken hull! Heart Scales, Net Balls & rare Kyogre sightings reported.',
+    sighting: 'Deep indigo trench sonar echoed off a sunken hull! Heart Scales, Net Balls & rare Empoleon sightings reported.',
+    spotSpeciesId: 'empoleon',
+    spotSpeciesName: 'Empoleon',
+    spotPrimaryType: 'Water',
+    spotColors: ['#0f766e', '#fde047'],
   },
 ];
 
@@ -280,9 +314,11 @@ function getTodayStamp(): string {
 const DEFAULT_LIGHTHOUSE_STATE: LighthouseState = {
   beamMode: 'golden',
   amphyCareDate: '',
+  amphyGiftDate: '',
   amphyBond: 0,
   amphyBondClaimed: [],
   scannedSectorsByDate: {},
+  interceptedSectorsByDate: {},
   jasmineWins: 0,
   totalScans: 0,
   shipsGuided: 0,
@@ -303,6 +339,7 @@ function freshDefaultLighthouseState(): LighthouseState {
     ...DEFAULT_LIGHTHOUSE_STATE,
     amphyBondClaimed: [],
     scannedSectorsByDate: {},
+    interceptedSectorsByDate: {},
     dailyTasksToday: { care: false, survey: false, trial: false },
   };
 }
@@ -341,6 +378,11 @@ export function loadLighthouseState(): LighthouseState {
         parsed.scannedSectorsByDate && typeof parsed.scannedSectorsByDate === 'object'
           ? parsed.scannedSectorsByDate
           : {},
+      interceptedSectorsByDate:
+        parsed.interceptedSectorsByDate && typeof parsed.interceptedSectorsByDate === 'object'
+          ? parsed.interceptedSectorsByDate
+          : {},
+      amphyGiftDate: typeof parsed.amphyGiftDate === 'string' ? parsed.amphyGiftDate : '',
       shipsGuided: typeof parsed.shipsGuided === 'number' ? parsed.shipsGuided : 0,
       signalBestStreak: typeof parsed.signalBestStreak === 'number' ? parsed.signalBestStreak : 0,
       signalGuidedToday: typeof parsed.signalGuidedToday === 'number' ? parsed.signalGuidedToday : 0,
@@ -379,6 +421,97 @@ export function getTodayScannedSectors(st = loadLighthouseState()): string[] {
   const today = getTodayStamp();
   const arr = st.scannedSectorsByDate[today];
   return Array.isArray(arr) ? arr : [];
+}
+
+export function getTodayInterceptedSectors(st = loadLighthouseState()): string[] {
+  const today = getTodayStamp();
+  const arr = st.interceptedSectorsByDate[today];
+  return Array.isArray(arr) ? arr : [];
+}
+
+export function markSpyglassSectorIntercepted(sectorId: LighthouseSectorId): LighthouseState {
+  const st = loadLighthouseState();
+  const today = getTodayStamp();
+  const list = Array.isArray(st.interceptedSectorsByDate[today]) ? [...st.interceptedSectorsByDate[today]] : [];
+  if (!list.includes(sectorId)) {
+    list.push(sectorId);
+    st.interceptedSectorsByDate[today] = list;
+    st.dailyTasksToday.trial = true;
+    saveLighthouseState(st);
+  }
+  return st;
+}
+
+export function buildSpyglassInterceptDetail(
+  sectorId: LighthouseSectorId,
+  leadLevel = 20
+) {
+  const sector = LIGHTHOUSE_HORIZON_SECTORS.find((s) => s.id === sectorId) || LIGHTHOUSE_HORIZON_SECTORS[0];
+  const st = loadLighthouseState();
+  const auroraActive = st.beamMode === 'aurora';
+  const forcedLevel = Math.max(14, Math.min(44, Math.round(leadLevel * 0.9)));
+  return {
+    habitat: 'water' as const,
+    superRod: auroraActive || sector.id === 'galleon_rift',
+    zoneName: 'Glitter Lighthouse Spyglass',
+    zoneIcon: '🔭',
+    forcedLevel,
+    forcedSpecies: {
+      id: sector.spotSpeciesId,
+      name: sector.spotSpeciesName,
+      type: sector.spotPrimaryType,
+      rarity: 'rare' as const,
+      colors: sector.spotColors,
+      blurb: `Spotted through Olivine's Brass Horizon Telescope at ${sector.name} ${sector.coordsLabel}!`,
+    },
+  };
+}
+
+export function claimAmphyLuminescenceGift(rng: () => number = Math.random): {
+  ok: boolean;
+  message: string;
+  rewardName?: string;
+  state: LighthouseState;
+} {
+  const st = loadLighthouseState();
+  const today = getTodayStamp();
+  if (st.amphyCareDate !== today) {
+    sfx.bump();
+    return {
+      ok: false,
+      message: 'Give Amphy Secret Medicine first today before claiming the Amphy Luminescence Gift!',
+      state: st,
+    };
+  }
+  if (st.amphyGiftDate === today) {
+    sfx.blip();
+    return {
+      ok: false,
+      message: "Amphy's daily Luminescence Gift was already collected today! Check back tomorrow.",
+      state: st,
+    };
+  }
+  const drops: Array<{ key: BagItemKey; name: string }> = [
+    { key: 'netball', name: '1× Net Ball' },
+    { key: 'hyper_potion', name: '1× Hyper Potion' },
+    { key: 'star_piece', name: '1× Star Piece' },
+  ];
+  const picked = drops[Math.min(drops.length - 1, Math.floor(rng() * drops.length))];
+  st.amphyGiftDate = today;
+  st.amphyBond = Math.min(5, st.amphyBond + 1);
+  saveLighthouseState(st);
+
+  gameStore.addBagItem(picked.key, 1);
+  gameStore.addMoney(75);
+  gameStore.boostLeadFriendship(4);
+  sfx.catchSuccess();
+
+  return {
+    ok: true,
+    rewardName: picked.name,
+    message: `AMPHY LUMINESCENCE GIFT! Warm static spark yielded ${picked.name}, +₽75 & Lead Bond +4!`,
+    state: st,
+  };
 }
 
 export function markLighthouseDailyTask(taskId: LighthouseDailyTaskId): LighthouseState {
@@ -511,8 +644,10 @@ export function scanHorizonSector(sectorId: LighthouseSectorId): {
   st.scannedSectorsByDate[today] = todayList;
   st.totalScans += 1;
   st.dailyTasksToday.survey = true;
+  const beamMeta = LIGHTHOUSE_BEAM_MODES.find((b) => b.id === st.beamMode) || LIGHTHOUSE_BEAM_MODES[0];
+  const scanMoney = Math.round(60 * beamMeta.moneyMult);
   saveLighthouseState(st);
-  gameStore.addMoney(60);
+  gameStore.addMoney(scanMoney);
 
   const completedAllToday = todayList.length >= LIGHTHOUSE_HORIZON_SECTORS.length;
   if (completedAllToday) {
@@ -525,7 +660,7 @@ export function scanHorizonSector(sectorId: LighthouseSectorId): {
       sighting: sector.sighting,
       completedAllToday: true,
       scannedCount: todayList.length,
-      message: `3/3 FULL HORIZON LOGGED! (+₽60, +1 Net Ball & +2 BP!) ${sector.sighting}`,
+      message: `3/3 FULL HORIZON LOGGED! (+₽${scanMoney}, +1 Net Ball & +2 BP!) Wild ${sector.spotSpeciesName} spotted — tap INTERCEPT!`,
     };
   }
 
@@ -536,7 +671,7 @@ export function scanHorizonSector(sectorId: LighthouseSectorId): {
     sighting: sector.sighting,
     completedAllToday: false,
     scannedCount: todayList.length,
-    message: `${sector.name} logged (+₽60, ${todayList.length}/3): ${sector.sighting}`,
+    message: `${sector.name} logged (+₽${scanMoney}, ${todayList.length}/3)! Wild ${sector.spotSpeciesName} ready to INTERCEPT!`,
   };
 }
 
@@ -561,6 +696,7 @@ export function claimSignalLampReward(tierId: SignalTierId): {
 } {
   const tier = SIGNAL_LAMP_TIERS.find((t) => t.id === tierId) || SIGNAL_LAMP_TIERS[0];
   const st = loadLighthouseState();
+  const beamMeta = LIGHTHOUSE_BEAM_MODES.find((b) => b.id === st.beamMode) || LIGHTHOUSE_BEAM_MODES[0];
   st.shipsGuided += 1;
   st.signalBestStreak = Math.max(st.signalBestStreak, tier.length);
   st.dailyTasksToday.survey = true;
@@ -569,8 +705,10 @@ export function claimSignalLampReward(tierId: SignalTierId): {
   st.signalGuidedToday += 1;
 
   if (underDailyCap) {
-    gameStore.addMoney(tier.rewardMoney);
-    gameStore.addBp(tier.rewardBp);
+    const earnedMoney = Math.round(tier.rewardMoney * beamMeta.moneyMult);
+    const earnedBp = tier.rewardBp + beamMeta.bpBonus;
+    gameStore.addMoney(earnedMoney);
+    gameStore.addBp(earnedBp);
     let extraNote = '';
     if (tier.bonusNetBall && st.signalGuidedToday === 1) {
       gameStore.addBagItem('netball', 1);
@@ -581,7 +719,7 @@ export function claimSignalLampReward(tierId: SignalTierId): {
     return {
       paidFullReward: true,
       guidedToday: st.signalGuidedToday,
-      message: `${tier.name.toUpperCase()} SAFELY GUIDED! Earned +₽${tier.rewardMoney}, +${tier.rewardBp} BP${extraNote}! (${st.signalGuidedToday}/3 daily payouts)`,
+      message: `${tier.name.toUpperCase()} SAFELY GUIDED (${beamMeta.shortLabel} LENS)! Earned +₽${earnedMoney}, +${earnedBp} BP${extraNote}! (${st.signalGuidedToday}/3 daily)`,
       state: st,
     };
   }

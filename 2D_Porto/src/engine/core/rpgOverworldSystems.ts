@@ -1,4 +1,4 @@
-import type { TownEngine } from '../TownEngine';
+import type { BubbleAction, TownEngine } from '../TownEngine';
 import { DIRS, Tile } from '../types';
 import { TILE_SIZE, drawCharacter } from '../sprites';
 import { sfx } from '../../game/sfx';
@@ -272,16 +272,14 @@ export class RpgOverworldController {
 
   public isRoamingCelebiAt(tx: number, ty: number): boolean {
     const spot = this.getRoamingSpot();
-    return Math.abs(spot.x - tx) <= 1 && Math.abs(spot.y - ty) <= 1;
+    return spot.x === tx && spot.y === ty;
   }
 
   public interactRoamingCelebi(engine: TownEngine) {
     const spot = this.getRoamingSpot();
     sfx.encounter();
     engine.spawnFlyBurst(spot.x, spot.y);
-    engine.callbacks.onBubble?.(
-      '✨ Roaming Legendary: Celebi!',
-      `"Bi-bi-biii! 🌿✨" Celebi, Guardian of Time, paused at ${spot.name}! Battle or catch Celebi before it warps to the next sacred shrine!`,
+    const actions: BubbleAction[] = [
       {
         label: '✨ Challenge & Catch Celebi!',
         onClick: () => {
@@ -298,7 +296,19 @@ export class RpgOverworldController {
           // Shift Celebi to next sanctuary after encounter
           this.advanceRoamingSpot();
         },
-      }
+      },
+    ];
+    if (spot.id === 'ilex') {
+      actions.push({ label: '⛩️ Enter Sacred Ilex Shrine', href: '/shrine', tag: 'GO' });
+    } else if (spot.id === 'ember-glade') {
+      actions.push({ label: '🔥 Enter Obsidian Forge', href: '/forge', tag: 'GO' });
+    } else if (spot.id === 'spear') {
+      actions.push({ label: '🏛️ Enter Spear Pillar', href: '/spear-pillar', tag: 'GO' });
+    }
+    engine.callbacks.onBubble?.(
+      '✨ Roaming Legendary: Celebi!',
+      `"Bi-bi-biii! 🌿✨" Celebi, Guardian of Time, paused at ${spot.name}! Battle or catch Celebi before it warps to the next sacred shrine!`,
+      actions
     );
   }
 

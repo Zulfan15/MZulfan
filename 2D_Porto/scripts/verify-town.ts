@@ -64,7 +64,7 @@ import {
   getDayCareRank,
   getEggHatchStageMessage,
 } from '../src/game/neighbourDaycare';
-import { MOVES_DB, getTownZoneAt } from '../src/game/pokemonRpgData';
+import { MOVES_DB, ROAMING_LEGENDARY_SPOTS, getTownZoneAt } from '../src/game/pokemonRpgData';
 import { findPath } from '../src/engine/pathfinding';
 import { hasCritterBattleSprite, resolvePmdSpeciesId } from '../src/game/critterArt';
 import { hasPokemonMiniSprite } from '../src/game/pokemonSpriteHelper';
@@ -120,6 +120,7 @@ import {
   LIGHTHOUSE_SPAWN,
 } from '../src/engine/lighthouseScene';
 import {
+  LIGHTHOUSE_BEAM_MODES,
   LIGHTHOUSE_HORIZON_SECTORS,
   LIGHTHOUSE_SUPPLY_SHOP,
   SIGNAL_LAMP_COLORS,
@@ -138,12 +139,19 @@ import {
   BOATHOUSE_SPAWN,
 } from '../src/engine/boathouseScene';
 import {
+  BOATHOUSE_BAIT_SPECS,
   BOATHOUSE_DIVE_SHOP,
   BOATHOUSE_FISH_SPECIES,
+  BOATHOUSE_RELIC_BARTER,
   BOATHOUSE_SELL_PREMIUM,
+  buildBrineyDeckhandTrainer,
   buildCaptainBrineyTrainer,
+  computeChainShinyMult,
   evaluateFishingCast,
   getBoathouseMarinerRank,
+  getCurrentWestSeaTide,
+  getFeaturedSalvageKey,
+  getTotalSalvageAppraisalSummary,
 } from '../src/game/boathouseSystems';
 import {
   EMBER_FORGE_COLLISION,
@@ -153,7 +161,10 @@ import {
   EMBER_FORGE_SPAWN,
 } from '../src/engine/emberForgeScene';
 import {
+  EMBER_FORGE_CALDERA_SPECIES,
+  EMBER_FORGE_CRAFTS,
   EMBER_FORGE_SHOP,
+  buildCalderaEncounterDetail,
   buildEmberForgeMasterTrainer,
   evaluateAnvilStrike,
   getEmberForgeRank,
@@ -168,7 +179,10 @@ import {
 import {
   SHRINE_AMULET_SHOP,
   SHRINE_CHIME_BELLS,
+  SHRINE_FOREST_SPIRITS,
+  SHRINE_OFFERINGS,
   buildShrineMasterTrainer,
+  buildShrineSpiritEncounterDetail,
   evaluateChimeMelody,
   generateChimeMelody,
   getShrineKeeperRank,
@@ -182,10 +196,18 @@ import {
 } from '../src/engine/spearPillarScene';
 import {
   SPEAR_ALIGN_TIERS,
+  SPEAR_COSMIC_BUFFS,
+  SPEAR_EXPEDITION_DESTS,
+  SPEAR_MYTH_CHAPTERS,
+  SPEAR_ORIGIN_TRAINER_ID,
   SPEAR_PILLAR_SHOP,
+  SPEAR_SUMMIT_ENCOUNTERS,
+  SPEAR_TRANSMUTES,
   applyOrbDialStep,
   buildSpearCreationTrainer,
   buildSpearCynthiaTrainer,
+  buildSpearOriginTrainer,
+  buildSummitRiftEncounterDetail,
   getSpearPillarRank,
   isOrbAligned,
 } from '../src/game/spearPillarSystems';
@@ -1388,6 +1410,14 @@ for (const sec of LIGHTHOUSE_HORIZON_SECTORS) {
   if (!hasPokemonItemIcon(sec.iconKey)) {
     fail(`LIGHTHOUSE_HORIZON_SECTORS['${sec.id}'] missing pixel icon '${sec.iconKey}'`);
   }
+  if (!hasPokemonMiniSprite(sec.spotSpeciesId) || !hasCritterBattleSprite(sec.spotSpeciesId)) {
+    fail(`LIGHTHOUSE_HORIZON_SECTORS['${sec.id}'] missing mini or battle sprite for '${sec.spotSpeciesId}'`);
+  }
+}
+for (const beam of LIGHTHOUSE_BEAM_MODES) {
+  if (!beam.buffTag || beam.moneyMult <= 0) {
+    fail(`LIGHTHOUSE_BEAM_MODES['${beam.id}'] missing valid buffTag/moneyMult`);
+  }
 }
 for (const sp of WEST_SEA_ENCOUNTER_FORECAST) {
   if (!hasPokemonMiniSprite(sp.speciesId)) {
@@ -1428,6 +1458,13 @@ if (!existsSync(resolve(root, 'src/pages/lighthouse.astro'))) {
     if (!lhAstro.includes(`data-lh-tab="${tabId}"`)) {
       fail(`src/pages/lighthouse.astro missing data-lh-tab="${tabId}"`);
     }
+  }
+  if (!lhAstro.includes('id="lh-signal-canvas"') || !lhAstro.includes('id="lh-speaker-portrait"')) {
+    fail('src/pages/lighthouse.astro missing lh-signal-canvas or lh-speaker-portrait');
+  }
+  const lhCtrlSrc = readFileSync(resolve(root, 'src/game/lighthouse/lighthouseController.ts'), 'utf8');
+  if (!lhCtrlSrc.includes('pkm-shop-row') || lhCtrlSrc.includes('pkm-mart-row')) {
+    fail('lighthouseController.ts must use pkm-shop-row and no leftover undefined pkm-mart-row');
   }
 }
 
@@ -1512,6 +1549,57 @@ for (const sp of BOATHOUSE_FISH_SPECIES) {
   if (!hasPokemonMiniSprite(sp.speciesId)) {
     fail(`BOATHOUSE_FISH_SPECIES '${sp.speciesId}' missing mini sprite`);
   }
+  if (!hasCritterBattleSprite(sp.speciesId)) {
+    fail(`BOATHOUSE_FISH_SPECIES '${sp.speciesId}' missing battle sprite`);
+  }
+}
+for (const bait of BOATHOUSE_BAIT_SPECS) {
+  if (!hasPokemonItemIcon(bait.iconKey)) {
+    fail(`BOATHOUSE_BAIT_SPECS['${bait.id}'] missing icon '${bait.iconKey}'`);
+  }
+}
+for (const barter of BOATHOUSE_RELIC_BARTER) {
+  if (!hasPokemonItemIcon(barter.costIconKey) || !hasPokemonItemIcon(barter.rewardIconKey)) {
+    fail(`BOATHOUSE_RELIC_BARTER['${barter.id}'] missing item icon`);
+  }
+}
+const brineyDeckhand = buildBrineyDeckhandTrainer(22);
+if (brineyDeckhand.team.length !== 2) {
+  fail(`buildBrineyDeckhandTrainer expected 2 Pokémon, got ${brineyDeckhand.team.length}`);
+}
+for (const mon of brineyDeckhand.team) {
+  const cid = mon.critterId || '';
+  if (!hasCritterBattleSprite(cid)) {
+    fail(`Boathouse Deckhand Pokemon "${mon.name}" missing battle sprite for "${cid}"`);
+  }
+  for (const mv of mon.moves || []) {
+    if (!MOVES_DB[mv]) {
+      fail(`Boathouse Deckhand Pokemon "${mon.name}" references unknown move "${mv}"`);
+    }
+  }
+}
+if (computeChainShinyMult(0) !== 1 || computeChainShinyMult(6) !== 4) {
+  fail('computeChainShinyMult threshold check failed');
+}
+const featuredSalvage = getFeaturedSalvageKey('2026-12-10');
+if (!BOATHOUSE_SELL_PREMIUM.some((s) => s.bagKey === featuredSalvage)) {
+  fail(`getFeaturedSalvageKey returned invalid key '${featuredSalvage}'`);
+}
+const tideSample = getCurrentWestSeaTide(new Date('2026-12-10T10:00:00Z'));
+if (!tideSample.label) {
+  fail('getCurrentWestSeaTide returned empty label');
+}
+const salvageSummarySample = getTotalSalvageAppraisalSummary(
+  { pearl: 1, heart_scale: 2 },
+  '2026-12-10',
+  new Date('2026-12-10T10:00:00Z')
+);
+if (salvageSummarySample.totalItems !== 3 || salvageSummarySample.totalValue <= 0) {
+  fail(`getTotalSalvageAppraisalSummary mismatch: ${JSON.stringify(salvageSummarySample)}`);
+}
+const bhCtrlSrc = readFileSync(resolve(root, 'src/game/boathouse/boathouseController.ts'), 'utf8');
+if (!bhCtrlSrc.includes('pkm-shop-row') || bhCtrlSrc.includes('pkm-mart-row')) {
+  fail('boathouseController.ts must use pkm-shop-row (and no leftover undefined pkm-mart-row)');
 }
 for (const shopItem of BOATHOUSE_DIVE_SHOP) {
   if (!hasPokemonItemIcon(shopItem.iconKey)) {
@@ -1563,6 +1651,9 @@ if (!existsSync(resolve(root, 'src/pages/boathouse.astro'))) {
     if (!bhAstro.includes(`data-bh-tab="${tabId}"`)) {
       fail(`src/pages/boathouse.astro missing data-bh-tab="${tabId}"`);
     }
+  }
+  if (!bhAstro.includes('id="bh-pier-canvas"') || !bhAstro.includes('id="bh-speaker-portrait"')) {
+    fail('src/pages/boathouse.astro missing bh-pier-canvas or bh-speaker-portrait');
   }
 }
 console.log(
@@ -1693,6 +1784,29 @@ if (
   );
 }
 
+for (const craft of EMBER_FORGE_CRAFTS) {
+  for (const inp of craft.inputs) {
+    if (!hasPokemonItemIcon(inp.iconKey)) {
+      fail(`EMBER_FORGE_CRAFTS['${craft.id}'] missing input icon '${inp.iconKey}'`);
+    }
+  }
+  for (const out of craft.outputs) {
+    if (!hasPokemonItemIcon(out.iconKey)) {
+      fail(`EMBER_FORGE_CRAFTS['${craft.id}'] missing output icon '${out.iconKey}'`);
+    }
+  }
+}
+
+for (const wildSp of EMBER_FORGE_CALDERA_SPECIES) {
+  if (!hasCritterBattleSprite(wildSp.id)) {
+    fail(`EMBER_FORGE_CALDERA_SPECIES missing battle sprite for "${wildSp.id}"`);
+  }
+  const enc = buildCalderaEncounterDetail(wildSp.id, 24, true);
+  if (enc.habitat !== 'static' || enc.forcedSpecies.id !== wildSp.id) {
+    fail(`buildCalderaEncounterDetail invalid payload for "${wildSp.id}"`);
+  }
+}
+
 if (!existsSync(resolve(root, 'src/pages/forge.astro'))) {
   fail('Missing src/pages/forge.astro');
 } else {
@@ -1705,9 +1819,19 @@ if (!existsSync(resolve(root, 'src/pages/forge.astro'))) {
       fail(`src/pages/forge.astro missing data-fg-tab="${tabId}"`);
     }
   }
+  if (!fgAstro.includes('id="fg-anvil-canvas"') || !fgAstro.includes('id="fg-speaker-portrait"')) {
+    fail('src/pages/forge.astro missing fg-anvil-canvas or fg-speaker-portrait');
+  }
+  if (!fgAstro.includes('href="/neighbour"') || fgAstro.includes('href="/daycare"')) {
+    fail('src/pages/forge.astro must point Day Care links to /neighbour, never /daycare');
+  }
+}
+const fgCtrl = readFileSync(resolve(root, 'src/game/forge/emberForgeController.ts'), 'utf8');
+if (!fgCtrl.includes('pkm-shop-row') || fgCtrl.includes('pkm-mart-row')) {
+  fail('emberForgeController.ts must use pkm-shop-row and never pkm-mart-row');
 }
 console.log(
-  `✅ Obsidian Ember Forge (/forge, ${EMBER_FORGE_PROPS.length} props, Anvil Tempering, Onsen & Groudon 3v3) verified`
+  `✅ Obsidian Ember Forge (/forge, ${EMBER_FORGE_PROPS.length} props, Live Anvil, Caldera Encounters, Relic Crafting & Groudon 3v3) verified`
 );
 
 // 17. Sacred Ilex Shrine (/shrine) Integrity Checks
@@ -1823,6 +1947,29 @@ if (shFly.x !== 68 || shFly.y !== 94 || shExit !== '68,94,down') {
   fail(`Shrine coordinates check failed: fly=${JSON.stringify(shFly)}, exit="${shExit}"`);
 }
 
+for (const offer of SHRINE_OFFERINGS) {
+  for (const inp of offer.inputs) {
+    if (!hasPokemonItemIcon(inp.iconKey)) {
+      fail(`SHRINE_OFFERINGS['${offer.id}'] missing input icon '${inp.iconKey}'`);
+    }
+  }
+  for (const out of offer.outputs) {
+    if (!hasPokemonItemIcon(out.iconKey)) {
+      fail(`SHRINE_OFFERINGS['${offer.id}'] missing output icon '${out.iconKey}'`);
+    }
+  }
+}
+
+for (const sp of SHRINE_FOREST_SPIRITS) {
+  if (!hasCritterBattleSprite(sp.id)) {
+    fail(`SHRINE_FOREST_SPIRITS missing battle sprite for "${sp.id}"`);
+  }
+  const enc = buildShrineSpiritEncounterDetail(sp.id, 24, true);
+  if (enc.habitat !== 'static' || enc.forcedSpecies.id !== sp.id) {
+    fail(`buildShrineSpiritEncounterDetail invalid payload for "${sp.id}"`);
+  }
+}
+
 if (!existsSync(resolve(root, 'src/pages/shrine.astro'))) {
   fail('Missing src/pages/shrine.astro');
 } else {
@@ -1835,9 +1982,50 @@ if (!existsSync(resolve(root, 'src/pages/shrine.astro'))) {
       fail(`src/pages/shrine.astro missing data-sh-tab="${tabId}"`);
     }
   }
+  if (!shAstro.includes('id="sh-chime-canvas"') || !shAstro.includes('id="sh-speaker-portrait"')) {
+    fail('src/pages/shrine.astro missing sh-chime-canvas or sh-speaker-portrait');
+  }
+}
+const shCtrl = readFileSync(resolve(root, 'src/game/shrine/shrineController.ts'), 'utf8');
+if (!shCtrl.includes('pkm-shop-row') || shCtrl.includes('pkm-mart-row')) {
+  fail('shrineController.ts must use pkm-shop-row and never pkm-mart-row');
+}
+const encModal = readFileSync(resolve(root, 'src/components/EncounterModal.astro'), 'utf8');
+if (!encModal.includes("document.addEventListener('town:charizard'")) {
+  fail('EncounterModal.astro missing town:charizard listener');
+}
+const refillIdx = encModal.indexOf("document.addEventListener('town:refill-balls'");
+if (refillIdx === -1 || encModal.slice(refillIdx, refillIdx + 220).includes('startCharizardEncounter')) {
+  fail('EncounterModal.astro town:refill-balls listener must NOT trigger startCharizardEncounter');
+}
+const ilexSpot = ROAMING_LEGENDARY_SPOTS.find((s) => s.id === 'ilex');
+if (!ilexSpot || (ilexSpot.x === 68 && ilexSpot.y === 94)) {
+  fail('Roaming Celebi ilex spot must not stand on the Sacred Ilex Shrine doorway (68, 94)');
+}
+const emberSpot = ROAMING_LEGENDARY_SPOTS.find((s) => s.id === 'ember-glade');
+if (!emberSpot || (emberSpot.x === 10 && emberSpot.y === 95)) {
+  fail('Roaming Celebi ember-glade spot must not stand on the Obsidian Forge doorway (10, 95)');
+}
+for (const spot of [ilexSpot, emberSpot]) {
+  if (!spot) continue;
+  if (townMapCheck.collision[spot.y * townMapCheck.w + spot.x] !== 0) {
+    fail(`Roaming Celebi spot "${spot.id}" (${spot.x}, ${spot.y}) must be walkable collision === 0`);
+  }
+  const footPath = findPath({ x: 48, y: 28 }, { x: spot.x, y: spot.y }, swarmNavColl, townMapCheck.w, townMapCheck.h);
+  if (!footPath || footPath.length === 0) {
+    fail(`Roaming Celebi spot "${spot.id}" (${spot.x}, ${spot.y}) must be reachable on foot from Town Square (48, 28)`);
+  }
+}
+const rpgSysSrc = readFileSync(resolve(root, 'src/engine/core/rpgOverworldSystems.ts'), 'utf8');
+if (!rpgSysSrc.includes('return spot.x === tx && spot.y === ty;')) {
+  fail('rpgOverworldSystems.ts isRoamingCelebiAt must use exact tile match (spot.x === tx && spot.y === ty)');
+}
+const townOverworldSrc = readFileSync(resolve(root, 'src/engine/core/interactions/townOverworldInteractions.ts'), 'utf8');
+if (!townOverworldSrc.includes('!activeTarget && engine.rpgOverworld.isRoamingCelebiAt(fx, fy)')) {
+  fail('townOverworldInteractions.ts must not let Roaming Celebi hijack an explicit activeTarget landmark');
 }
 console.log(
-  `✅ Sacred Ilex Shrine (/shrine, ${SHRINE_PROPS.length} props, Wind-Chimes, Omikuji & Celebi 3v3) verified`
+  `✅ Sacred Ilex Shrine (/shrine, ${SHRINE_PROPS.length} props, Live Chimes, Forest Spirits, Offerings & Celebi 3v3) verified`
 );
 
 // 18. Mt. Coronet Spear Pillar Sanctum (/spear-pillar) Integrity Checks
@@ -1876,10 +2064,16 @@ for (const [label, tx, ty] of [
 
 const creationBoss = buildSpearCreationTrainer(24);
 const cynthiaBoss = buildSpearCynthiaTrainer(26);
-if (creationBoss.team.length !== 2 || cynthiaBoss.team.length !== 3) {
-  fail(`Spear Pillar trainers team lengths mismatch: creation=${creationBoss.team.length}, cynthia=${cynthiaBoss.team.length}`);
+const originBoss = buildSpearOriginTrainer(28);
+if (creationBoss.team.length !== 2 || cynthiaBoss.team.length !== 3 || originBoss.team.length !== 3) {
+  fail(
+    `Spear Pillar trainers team lengths mismatch: creation=${creationBoss.team.length}, cynthia=${cynthiaBoss.team.length}, origin=${originBoss.team.length}`
+  );
 }
-for (const tr of [creationBoss, cynthiaBoss]) {
+if (originBoss.id !== SPEAR_ORIGIN_TRAINER_ID) {
+  fail(`buildSpearOriginTrainer ID mismatch: "${originBoss.id}"`);
+}
+for (const tr of [creationBoss, cynthiaBoss, originBoss]) {
   if (tr.arenaTheme !== 'cosmic') {
     fail(`Spear Pillar trainer "${tr.name}" expected cosmic arenaTheme`);
   }
@@ -1902,6 +2096,46 @@ for (const tr of [creationBoss, cynthiaBoss]) {
 for (const shopItem of SPEAR_PILLAR_SHOP) {
   if (!hasPokemonItemIcon(shopItem.iconKey)) {
     fail(`SPEAR_PILLAR_SHOP['${shopItem.id}'] missing icon '${shopItem.iconKey}'`);
+  }
+}
+
+if (SPEAR_SUMMIT_ENCOUNTERS.length < 6) {
+  fail(`Expected at least 6 SPEAR_SUMMIT_ENCOUNTERS species, got ${SPEAR_SUMMIT_ENCOUNTERS.length}`);
+}
+for (const enc of SPEAR_SUMMIT_ENCOUNTERS) {
+  if (!hasCritterBattleSprite(enc.id)) {
+    fail(`SPEAR_SUMMIT_ENCOUNTERS['${enc.id}'] missing battle sprite`);
+  }
+  const riftDetail = buildSummitRiftEncounterDetail(enc.id, 26, true);
+  if (riftDetail.forcedSpecies.id !== enc.id || riftDetail.forcedLevel < 18) {
+    fail(`buildSummitRiftEncounterDetail failed for '${enc.id}'`);
+  }
+}
+
+for (const tx of SPEAR_TRANSMUTES) {
+  for (const inp of tx.inputs) {
+    if (!hasPokemonItemIcon(inp.iconKey)) {
+      fail(`SPEAR_TRANSMUTES['${tx.id}'] input missing icon '${inp.iconKey}'`);
+    }
+  }
+  for (const out of tx.outputs) {
+    if (!hasPokemonItemIcon(out.iconKey)) {
+      fail(`SPEAR_TRANSMUTES['${tx.id}'] output missing icon '${out.iconKey}'`);
+    }
+  }
+}
+
+if (SPEAR_COSMIC_BUFFS.length !== 3 || SPEAR_MYTH_CHAPTERS.length !== 4 || SPEAR_EXPEDITION_DESTS.length !== 4) {
+  fail('Spear Pillar Cosmic Buffs (3), Myth Chapters (4), or Expedition Dests (4) count mismatch');
+}
+for (const buff of SPEAR_COSMIC_BUFFS) {
+  if (!hasPokemonItemIcon(buff.iconKey)) {
+    fail(`SPEAR_COSMIC_BUFFS['${buff.id}'] missing icon '${buff.iconKey}'`);
+  }
+}
+for (const ch of SPEAR_MYTH_CHAPTERS) {
+  if (!hasPokemonItemIcon(ch.iconKey)) {
+    fail(`SPEAR_MYTH_CHAPTERS['${ch.id}'] missing icon '${ch.iconKey}'`);
   }
 }
 
@@ -1984,9 +2218,26 @@ if (!existsSync(resolve(root, 'src/pages/spear-pillar.astro'))) {
       fail(`src/pages/spear-pillar.astro missing data-sp-tab="${tabId}"`);
     }
   }
+  for (const uiToken of ['sp-orb-canvas', 'pkm-party-grid', 'pkm-footer-nav', 'sp-vs-banner']) {
+    if (!spAstro.includes(uiToken)) {
+      fail(`src/pages/spear-pillar.astro missing "${uiToken}"`);
+    }
+  }
+}
+const spSceneSrc = readFileSync(resolve(root, 'src/engine/spearPillarScene.ts'), 'utf8');
+if (spSceneSrc.includes('ctx.arc(') || spSceneSrc.includes('ctx.ellipse(')) {
+  fail('src/engine/spearPillarScene.ts must use pure pixel rendering (zero ctx.arc / ctx.ellipse)');
+}
+const spOrbSrc = readFileSync(resolve(root, 'src/game/spearPillar/spearOrbCanvas.ts'), 'utf8');
+if (spOrbSrc.includes('ctx.arc(') || spOrbSrc.includes('ctx.ellipse(')) {
+  fail('src/game/spearPillar/spearOrbCanvas.ts must use pure pixel rendering (zero ctx.arc / ctx.ellipse)');
+}
+const spCtrlSrc = readFileSync(resolve(root, 'src/game/spearPillar/spearPillarController.ts'), 'utf8');
+if (!spCtrlSrc.includes('pkm-shop-row') || spCtrlSrc.includes('pkm-mart-row')) {
+  fail('spearPillarController.ts must use pkm-shop-row and never pkm-mart-row');
 }
 console.log(
-  `✅ Mt. Coronet Spear Pillar Sanctum (/spear-pillar, ${SPEAR_PILLAR_PROPS.length} props, Tri-Orbs, Dialga/Palkia & Cynthia 3v3) verified`
+  `✅ Mt. Coronet Spear Pillar Sanctum (/spear-pillar, ${SPEAR_PILLAR_PROPS.length} props, Live 2D Orrery, Distortion Rifts, Origin 3v3 & Cynthia) verified`
 );
 
 // 19. Persistent Player Position Across Browser Refresh Checks

@@ -10,6 +10,7 @@ import {
 import {
   buildSpearCreationTrainer,
   buildSpearCynthiaTrainer,
+  buildSpearOriginTrainer,
   loadSpearPillarState,
   markSpearPillarDailyTask,
   offerToCreationDuo,
@@ -74,33 +75,44 @@ export function handleSpearPillarInteraction(engine: TownEngine, activeTarget: s
         propId: 'champion-cynthia',
         speaker: 'Champion Cynthia',
         message: spState.creationCleared
-          ? 'Dialga & Palkia recognize you! Rematch my 3v3 Summit Squad (+14 BP) or summon Dialga/Palkia directly!'
-          : 'Welcome atop Mt. Coronet! Defeat Temporal Dialga & Spatial Palkia first to unlock my 3v3 Summit Rematch!',
+          ? 'Dialga & Palkia recognize you! Rematch my 3v3 Summit Squad, challenge Hall of Origin 3v3, or summon Dialga, Palkia & Giratina!'
+          : 'Welcome atop Mt. Coronet! Defeat Temporal Dialga & Spatial Palkia first to unlock my 3v3 Summit Rematch & Hall of Origin 3v3!',
       });
+      const cynthiaActions: Array<{ label: string; onClick: () => void }> = [
+        {
+          label: spState.creationCleared ? 'Rematch Cynthia 3v3 (+14 BP)' : 'Challenge Creation Duo 2v2',
+          onClick: () => {
+            sfx.select();
+            const trainer = spState.creationCleared
+              ? buildSpearCynthiaTrainer(leadLv)
+              : buildSpearCreationTrainer(leadLv);
+            window.dispatchEvent(new CustomEvent('town:trainer-battle', { detail: { trainer } }));
+          },
+        },
+        {
+          label: 'Play Tri-Orb Astral Orrery',
+          onClick: () =>
+            openSpearView('orbs', {
+              propId: 'tri-orb-altar',
+              speaker: 'Champion Cynthia',
+              message: 'Rotate the linked Adamant, Lustrous & Origin Rings until all 3 read 0° to open Distortion Rifts!',
+            }),
+        },
+      ];
+      if (spState.creationCleared) {
+        cynthiaActions.splice(1, 0, {
+          label: 'Challenge Hall of Origin 3v3 (+18 BP)',
+          onClick: () => {
+            sfx.select();
+            const trainer = buildSpearOriginTrainer(leadLv + 2);
+            window.dispatchEvent(new CustomEvent('town:trainer-battle', { detail: { trainer } }));
+          },
+        });
+      }
       engine.callbacks.onBubble?.(
         'Champion Cynthia · Sinnoh Summit',
         '"The myths of Mt. Coronet speak of harmony between Time and Space. Ready to test your team atop Spear Pillar?"',
-        [
-          {
-            label: spState.creationCleared ? 'Rematch Cynthia 3v3 (+14 BP)' : 'Challenge Creation Duo 2v2',
-            onClick: () => {
-              sfx.select();
-              const trainer = spState.creationCleared
-                ? buildSpearCynthiaTrainer(leadLv)
-                : buildSpearCreationTrainer(leadLv);
-              window.dispatchEvent(new CustomEvent('town:trainer-battle', { detail: { trainer } }));
-            },
-          },
-          {
-            label: 'Play Tri-Orb Alignment Puzzle',
-            onClick: () =>
-              openSpearView('orbs', {
-                propId: 'tri-orb-altar',
-                speaker: 'Champion Cynthia',
-                message: 'Rotate the linked Adamant, Lustrous & Origin Rings until all 3 read 0°!',
-              }),
-          },
-        ]
+        cynthiaActions
       );
       break;
     }
@@ -112,11 +124,11 @@ export function handleSpearPillarInteraction(engine: TownEngine, activeTarget: s
       openSpearView('sanctum', {
         propId: 'celestial-dialga',
         speaker: 'Dialga',
-        message: res.message,
+        message: `${res.message} (Claim daily Creation Shard Gifts in Sanctum once Bond Lv.1+ is reached!)`,
       });
       const actions: Array<{ label: string; onClick: () => void }> = [
         {
-          label: 'Open Creation Duo & Scout Roster',
+          label: 'Open Sanctum & Shard Gift',
           onClick: () =>
             openSpearView('sanctum', {
               propId: 'celestial-dialga',
@@ -155,11 +167,11 @@ export function handleSpearPillarInteraction(engine: TownEngine, activeTarget: s
       openSpearView('sanctum', {
         propId: 'celestial-palkia',
         speaker: 'Palkia',
-        message: res.message,
+        message: `${res.message} (Check Creation Shard Gift & Wild Summons in the Sanctum deck!)`,
       });
       const actions: Array<{ label: string; onClick: () => void }> = [
         {
-          label: 'Open Creation Duo & Scout Roster',
+          label: 'Open Sanctum & Shard Gift',
           onClick: () =>
             openSpearView('sanctum', {
               propId: 'celestial-palkia',
@@ -196,30 +208,30 @@ export function handleSpearPillarInteraction(engine: TownEngine, activeTarget: s
       triggerSpearPillarPulse('TRI-ORB ALTAR', '#fde047', 'orb', 'tri-orb-altar');
       openSpearView('orbs', {
         propId: 'tri-orb-altar',
-        speaker: 'Tri-Orb Pedestal',
-        message: 'Rotate the linked Celestial Rings until Time, Space & Origin all align at 0°!',
+        speaker: 'Champion Cynthia',
+        message: 'Align the 2D Tri-Orb Astral Orrery to 0°! Solving within Par opens a Summit Distortion Rift!',
       });
       break;
     }
 
     case 'celestial-tablet': {
       setHighlightedSpearPillarStation('celestial-tablet');
-      triggerSpearPillarPulse('CELESTIC MYTHS', '#38bdf8', 'orb', 'celestial-tablet');
+      triggerSpearPillarPulse('COSMIC MYTHS', '#38bdf8', 'orb', 'celestial-tablet');
       openSpearView('myths', {
         propId: 'celestial-tablet',
-        speaker: 'Celestic Star Tablet',
-        message: 'Read Sinnoh’s Creation Myths, claim your daily Coronet Torii Charm, or warp onto Mt. Coronet Summit!',
+        speaker: 'Champion Cynthia',
+        message: 'Attune daily Cosmic Buffs (Haste / +35% XP / Shiny), read all 4 Sinnoh Myth chapters, or warp across Mt. Coronet!',
       });
       break;
     }
 
     case 'relic-treasury': {
       setHighlightedSpearPillarStation('relic-treasury');
-      triggerSpearPillarPulse('TREASURY OPEN', '#fde047', 'orb', 'relic-treasury');
+      triggerSpearPillarPulse('TREASURY & ALTAR', '#fde047', 'orb', 'relic-treasury');
       openSpearView('treasury', {
         propId: 'relic-treasury',
-        speaker: 'Celestic Relic Counter',
-        message: 'Stock Ultra Balls, Quick Balls, Dusk Balls, Full Restores, Dawn Stones & Star Pieces!',
+        speaker: 'Champion Cynthia',
+        message: 'Stock Ultra/Quick/Dusk Balls & Dawn Stones, or transmute Pearls, Heart Scales & Berries at the Relic Transmutation Altar!',
       });
       break;
     }
@@ -240,11 +252,11 @@ export function handleSpearPillarInteraction(engine: TownEngine, activeTarget: s
 
     case 'sinnoh-chronicle': {
       setHighlightedSpearPillarStation('sinnoh-chronicle');
-      triggerSpearPillarPulse('SUMMIT CHRONICLE', '#fde047', 'orb', 'sinnoh-chronicle');
+      triggerSpearPillarPulse('CELESTIC LICENSE', '#fde047', 'orb', 'sinnoh-chronicle');
       openSpearView('chronicle', {
         propId: 'sinnoh-chronicle',
-        speaker: 'Hall of Origin Chronicle',
-        message: 'Check your Celestic Keeper Rank (-5% to -15% discount), Daily 3/3 Stamp Card, and Summit milestones!',
+        speaker: 'Champion Cynthia',
+        message: 'Inspect your Platinum Celestic Research License Card (-5% to -15% Treasury discount), 3/3 Daily Stamps, and 10 Summit milestones!',
       });
       break;
     }

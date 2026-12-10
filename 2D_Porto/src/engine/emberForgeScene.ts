@@ -36,8 +36,8 @@ export const EMBER_FORGE_COLLISION: number[] = [
   1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, // Y=2: Magma Smelter(1..3,2..3) | Obsidian Anvil(6..8,2..3) | Supply Counter(11..13,2..3)
   1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, // Y=3: Smelter | Flannery(5,3) | Anvil(6..8,3) | Torkoal(9,3) | Supply Counter
   1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=4: Wide Forge Promenade
-  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=5: Crimson & Gold Ember Crest Carpet
-  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=6: Crimson & Gold Ember Crest Carpet
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=5: Woven Lavaridge Ember Crest Tapestry
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=6: Woven Lavaridge Ember Crest Tapestry
   1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, // Y=7: Hinoki Onsen(1..2,7..8) | PMD Groudon(9,7) | Forge Ledger(12..13,7..8)
   1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, // Y=8: Hinoki Onsen | Open Hearth Floor | Forge Ledger
   1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=9: South Promenade
@@ -237,6 +237,30 @@ export function triggerEmberForgeSpark(
   }
 }
 
+/** Stepped pixel oval helper (zero vector arcs/ellipses) for shadows & light halos */
+function drawPixelShadow(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  color = 'rgba(20, 12, 10, 0.34)'
+) {
+  ctx.fillStyle = color;
+  const x0 = Math.round(cx);
+  const y0 = Math.round(cy);
+  for (let dy = -ry; dy <= ry; dy++) {
+    const norm = dy / Math.max(1, ry);
+    const halfW = Math.max(1, Math.round(rx * Math.sqrt(Math.max(0, 1 - norm * norm))));
+    ctx.fillRect(x0 - halfW, y0 + dy, halfW * 2, 1);
+  }
+}
+
+const LEFT_CALDERA_X = 18;
+const RIGHT_CALDERA_X = 180;
+const CALDERA_W = 42;
+const CALDERA_Y = 4;
+
 export function createEmberForgeBackgroundCanvas(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = EMBER_FORGE_COLS * TILE_SIZE;
@@ -244,455 +268,936 @@ export function createEmberForgeBackgroundCanvas(): HTMLCanvasElement {
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
+  const W = canvas.width;
+  const H = canvas.height;
   ctx.imageSmoothingEnabled = false;
 
-  // 1. Dark Basalt Flagstone Floor with Subtle Warm Magma Glint
-  for (let y = 0; y < EMBER_FORGE_ROWS; y++) {
-    for (let x = 0; x < EMBER_FORGE_COLS; x++) {
-      const px = x * TILE_SIZE;
-      const py = y * TILE_SIZE;
-      const isAlt = (x + y) % 2 === 0;
-      ctx.fillStyle = isAlt ? '#2c1e1d' : '#241817';
-      ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+  // 1. Warm Lavaridge Staggered Ashlar Volcanic Terracotta-Slate Flagstones (8px courses)
+  const stoneTones = ['#5a4136', '#543c31', '#60463b', '#4f382e'];
+  for (let py = 2 * TILE_SIZE; py < H - TILE_SIZE; py += 8) {
+    const rowIdx = Math.floor(py / 8);
+    const stagger = (rowIdx % 2) * 8;
+    for (let px = TILE_SIZE; px < W - TILE_SIZE; px += 16) {
+      const stoneX = px + stagger - (stagger && px === TILE_SIZE ? 8 : 0);
+      const stoneW = stagger && px === TILE_SIZE ? 8 : Math.min(16, W - TILE_SIZE - stoneX);
+      if (stoneW <= 0) continue;
 
-      // Stone slab mortar lines & warm edge highlight
-      ctx.fillStyle = '#160d0c';
-      ctx.fillRect(px, py + 7, TILE_SIZE, 1);
-      ctx.fillRect(px, py + 15, TILE_SIZE, 1);
-      ctx.fillRect(px + (isAlt ? 7 : 11), py, 1, 7);
-      ctx.fillRect(px + (isAlt ? 12 : 4), py + 8, 1, 7);
+      const hash = ((stoneX >> 3) * 5 + rowIdx * 7) % stoneTones.length;
+      ctx.fillStyle = stoneTones[hash];
+      ctx.fillRect(stoneX, py, stoneW, 8);
 
-      ctx.fillStyle = 'rgba(251, 146, 60, 0.08)';
-      if ((x + y * 2) % 3 === 0) ctx.fillRect(px + 2, py + 2, 5, 1);
-      if ((x * 3 + y) % 5 === 0) ctx.fillRect(px + 7, py + 10, 4, 1);
+      // Soft warm highlight top & left rim + understated stone mortar
+      ctx.fillStyle = 'rgba(255, 228, 196, 0.14)';
+      ctx.fillRect(stoneX + 1, py + 1, Math.max(1, stoneW - 2), 1);
+      ctx.fillStyle = '#38251d';
+      ctx.fillRect(stoneX, py + 7, stoneW, 1);
+      ctx.fillRect(stoneX + stoneW - 1, py, 1, 7);
+
+      // Subtle mineral flecks on select blocks
+      if ((rowIdx + (stoneX >> 4)) % 4 === 0 && stoneW >= 12) {
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.14)';
+        ctx.fillRect(stoneX + 4, py + 3, 2, 1);
+        ctx.fillRect(stoneX + 9, py + 5, 1, 1);
+      }
     }
   }
 
-  // Magma Fissure Floor Vents framing the north smithing platform
-  ctx.fillStyle = '#450a0a';
-  ctx.fillRect(TILE_SIZE + 2, 4 * TILE_SIZE - 2, (EMBER_FORGE_COLS - 2) * TILE_SIZE - 4, 2);
-  ctx.fillStyle = '#ea580c';
-  for (let gx = TILE_SIZE + 8; gx < (EMBER_FORGE_COLS - 1) * TILE_SIZE - 8; gx += 12) {
-    ctx.fillRect(gx, 4 * TILE_SIZE - 2, 5, 1);
+  // Soft Stepped-Pixel Ambient Lighting Pools (Caldera Windows + Onsen Mist + Braziers)
+  ctx.fillStyle = 'rgba(251, 146, 60, 0.14)';
+  for (const wx of [LEFT_CALDERA_X, RIGHT_CALDERA_X]) {
+    for (let row = 0; row < 22; row++) {
+      const shift = Math.floor(row / 5);
+      ctx.fillRect(wx + shift + 2, 2 * TILE_SIZE + row, CALDERA_W - 6, 1);
+    }
   }
+  // Cool serene turquoise ambient reflection beside the Hinoki Hot Spring
+  drawPixelShadow(ctx, 2.2 * TILE_SIZE, 8.2 * TILE_SIZE, 22, 14, 'rgba(45, 212, 191, 0.08)');
+  // Warm amber firelight pools on south floor beside corner pedestal braziers
+  drawPixelShadow(ctx, 1.5 * TILE_SIZE, 10.5 * TILE_SIZE, 18, 10, 'rgba(251, 146, 60, 0.16)');
+  drawPixelShadow(ctx, 13.5 * TILE_SIZE, 10.5 * TILE_SIZE, 18, 10, 'rgba(251, 146, 60, 0.16)');
 
-  // 2. Central Crimson & Gold Ember Crest Carpet (x: 4..10, y: 4..8)
+  // 2. Clean Back-Wall Geothermal Magma Conduit behind Flannery (Smelter -> Anvil, never under Flannery's legs!)
+  drawMagmaConduitRow(ctx, 3 * TILE_SIZE + 12, 2 * TILE_SIZE + 8, 2 * TILE_SIZE + 6);
+  // Short West Cavern Hot-Spring Mineral Feeder entering Hinoki Onsen rim
+  drawMagmaConduitRow(ctx, TILE_SIZE - 4, 7 * TILE_SIZE + 11, 8);
+
+  // 3. Grand Hoenn Lavaridge / Primal Groudon Ceremonial Tapestry Rug (x: 4..10, y: 5..8)
   const rugX = 4 * TILE_SIZE + 2;
-  const rugY = 4 * TILE_SIZE + 6;
+  const rugY = 5 * TILE_SIZE - 5;
   const rugW = 7 * TILE_SIZE - 4;
-  const rugH = 4 * TILE_SIZE + 4;
-  ctx.fillStyle = '#180c0a';
-  ctx.fillRect(rugX - 1, rugY - 1, rugW + 2, rugH + 2);
-  ctx.fillStyle = '#b45309';
+  const rugH = 3 * TILE_SIZE + 11;
+
+  // Drop shadow & cream woven fringe tassels along sides
+  ctx.fillStyle = 'rgba(18, 8, 6, 0.42)';
+  ctx.fillRect(rugX + 2, rugY + 2, rugW, rugH);
+  ctx.fillStyle = '#fef3c7';
+  for (let ty = rugY + 2; ty < rugY + rugH - 2; ty += 3) {
+    ctx.fillRect(rugX - 2, ty, 2, 1);
+    ctx.fillRect(rugX + rugW, ty, 2, 1);
+  }
+  // Outer obsidian border -> hammered gold band -> cream inner trim -> woven crimson field
+  ctx.fillStyle = '#1c1010';
   ctx.fillRect(rugX, rugY, rugW, rugH);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(rugX + 2, rugY + 2, rugW - 4, rugH - 4);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(rugX + 1, rugY + 1, rugW - 2, rugH - 2);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(rugX + 3, rugY + 3, rugW - 6, rugH - 6);
   ctx.fillStyle = '#7f1d1d';
   ctx.fillRect(rugX + 4, rugY + 4, rugW - 8, rugH - 8);
   ctx.fillStyle = '#991b1b';
-  ctx.fillRect(rugX + 8, rugY + 8, rugW - 16, rugH - 16);
+  ctx.fillRect(rugX + 7, rugY + 7, rugW - 14, rugH - 14);
 
-  // Golden Groudon / Flame Diamond Crest inside Carpet
+  // Two-tone diagonal woven textile pattern
+  ctx.fillStyle = '#881818';
+  for (let wy = rugY + 8; wy < rugY + rugH - 8; wy += 4) {
+    for (let wx = rugX + 8; wx < rugX + rugW - 8; wx += 4) {
+      if (((wx + wy) >> 2) % 2 === 0) {
+        ctx.fillRect(wx, wy, 2, 2);
+      }
+    }
+  }
+
+  // Woven Hoenn Corner Geometric Key-Motifs + Side Embroidered Flame Pillars
+  for (const [kx, ky, dx, dy] of [
+    [rugX + 8, rugY + 8, 1, 1],
+    [rugX + rugW - 9, rugY + 8, -1, 1],
+    [rugX + 8, rugY + rugH - 9, 1, -1],
+    [rugX + rugW - 9, rugY + rugH - 9, -1, -1],
+  ]) {
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(dx > 0 ? kx : kx - 5, ky, 6, 1);
+    ctx.fillRect(kx, dy > 0 ? ky : ky - 5, 1, 6);
+    ctx.fillRect(kx + dx * 2, ky + dy * 2, 2, 2);
+  }
+
+  // Ornate Central Hoenn Heat-Badge / Primal Groudon Sun Medallion (~30x22 px)
   const rugCx = Math.round(7.5 * TILE_SIZE);
-  const rugCy = Math.round(6.3 * TILE_SIZE);
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(rugCx - 10, rugCy - 10, 20, 20);
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(rugCx - 7, rugCy - 7, 14, 14);
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(rugCx - 4, rugCy - 4, 8, 8);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(rugCx - 2, rugCy - 2, 4, 4);
+  const rugCy = Math.round(6.35 * TILE_SIZE);
+  drawWovenFlameMedallion(ctx, rugCx, rugCy);
 
-  // Red & Gold Carpet Runner to Exit (x: 7, y: 8..10)
-  ctx.fillStyle = '#450a0a';
-  ctx.fillRect(7 * TILE_SIZE + 1, 8 * TILE_SIZE + 8, TILE_SIZE - 2, 2.5 * TILE_SIZE);
-  ctx.fillStyle = '#b91c1c';
-  ctx.fillRect(7 * TILE_SIZE + 3, 8 * TILE_SIZE + 8, TILE_SIZE - 6, 2.5 * TILE_SIZE);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(7 * TILE_SIZE + 2, 8 * TILE_SIZE + 8, 1, 2.5 * TILE_SIZE);
-  ctx.fillRect(7 * TILE_SIZE + TILE_SIZE - 3, 8 * TILE_SIZE + 8, 1, 2.5 * TILE_SIZE);
-
-  // 3. Basalt Cavern & Lavaridge Cedar North Wall (Y=0..1)
-  ctx.fillStyle = '#3b2420';
-  ctx.fillRect(0, 0, EMBER_FORGE_COLS * TILE_SIZE, 2 * TILE_SIZE);
-  // Ashlar volcanic stone masonry courses
-  ctx.fillStyle = '#241412';
-  ctx.fillRect(0, 8, EMBER_FORGE_COLS * TILE_SIZE, 1);
-  ctx.fillRect(0, 16, EMBER_FORGE_COLS * TILE_SIZE, 1);
-  ctx.fillRect(0, 24, EMBER_FORGE_COLS * TILE_SIZE, 1);
-  for (let bx = 0; bx < EMBER_FORGE_COLS * TILE_SIZE; bx += 16) {
-    ctx.fillRect(bx, 0, 1, 8);
-    ctx.fillRect(bx + 8, 9, 1, 7);
-    ctx.fillRect(bx + 4, 17, 1, 7);
-  }
-  // Obsidian Crown Cornice & Warm Gold Wainscoting Rail
+  // Gold-Trimmed Crimson Runner leading smoothly down to the EXIT mat (x: 7, y: 8..10)
+  const runX = 7 * TILE_SIZE + 1;
+  const runY = rugY + rugH - 1;
+  const runH = H - TILE_SIZE - runY + 3;
   ctx.fillStyle = '#1c1010';
-  ctx.fillRect(0, 0, EMBER_FORGE_COLS * TILE_SIZE, 5);
-  ctx.fillStyle = '#7c2d12';
-  ctx.fillRect(0, 2 * TILE_SIZE - 5, EMBER_FORGE_COLS * TILE_SIZE, 5);
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(0, 2 * TILE_SIZE - 5, EMBER_FORGE_COLS * TILE_SIZE, 1);
-
-  // Timber & Iron Structural Pilasters
-  for (const pilX of [TILE_SIZE - 2, 4 * TILE_SIZE + 2, 10 * TILE_SIZE + 4, (EMBER_FORGE_COLS - 1) * TILE_SIZE - 2]) {
-    ctx.fillStyle = '#1c1917';
-    ctx.fillRect(pilX, 5, 4, 2 * TILE_SIZE - 10);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(pilX + 1, 9, 2, 2);
+  ctx.fillRect(runX - 1, runY, TILE_SIZE + 2, runH);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(runX, runY, TILE_SIZE, runH);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(runX + 1, runY, 1, runH);
+  ctx.fillRect(runX + TILE_SIZE - 2, runY, 1, runH);
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(runX + 2, runY, TILE_SIZE - 4, runH);
+  ctx.fillStyle = '#b91c1c';
+  ctx.fillRect(runX + 4, runY, TILE_SIZE - 8, runH);
+  // Subtle gold center stitch along runner
+  ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+  for (let ry = runY + 3; ry < runY + runH - 4; ry += 5) {
+    ctx.fillRect(7 * TILE_SIZE + 7, ry, 2, 2);
   }
 
-  // Side & South Obsidian Bulkhead Walls
-  ctx.fillStyle = '#1c1110';
-  ctx.fillRect(0, 0, TILE_SIZE, EMBER_FORGE_ROWS * TILE_SIZE);
-  ctx.fillRect((EMBER_FORGE_COLS - 1) * TILE_SIZE, 0, TILE_SIZE, EMBER_FORGE_ROWS * TILE_SIZE);
-  ctx.fillRect(0, (EMBER_FORGE_ROWS - 1) * TILE_SIZE, EMBER_FORGE_COLS * TILE_SIZE, TILE_SIZE);
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(TILE_SIZE - 2, 2 * TILE_SIZE, 2, (EMBER_FORGE_ROWS - 3) * TILE_SIZE);
-  ctx.fillRect((EMBER_FORGE_COLS - 1) * TILE_SIZE, 2 * TILE_SIZE, 2, (EMBER_FORGE_ROWS - 3) * TILE_SIZE);
+  // 4. Cutaway Basalt Cavern Masonry North Wall (Y = 0..31)
+  ctx.fillStyle = '#4e312a';
+  ctx.fillRect(0, 0, W, 2 * TILE_SIZE);
+  for (let by = 5; by < 24; by += 6) {
+    ctx.fillStyle = '#2b1814';
+    ctx.fillRect(0, by, W, 1);
+    const stagger = (by / 6) % 2 === 0 ? 0 : 7;
+    for (let bx = stagger; bx < W; bx += 14) {
+      ctx.fillRect(bx, by + 1, 1, 5);
+      ctx.fillStyle = '#68453b';
+      ctx.fillRect(bx + 2, by + 1, 6, 1);
+      ctx.fillStyle = '#2b1814';
+    }
+  }
+  // Crimson-Iron Cutaway Crown & Chamfered Cavern Top Cap
+  ctx.fillStyle = '#180c0a';
+  ctx.fillRect(0, 0, W, 4);
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(2, 1, W - 4, 2);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(6, 3, W - 12, 1);
 
-  // Ambient Cavern Shadow
+  // Warm Timber & Gold Belt Wainscoting Rail along Base of North Wall
+  ctx.fillStyle = '#5f3b31';
+  ctx.fillRect(0, 25, W, 7);
+  ctx.fillStyle = '#1c0f0d';
+  ctx.fillRect(0, 24, W, 1);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(0, 25, W, 2);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(0, 25, W, 1);
+  ctx.fillStyle = '#1c0f0d';
+  ctx.fillRect(0, 31, W, 1);
+
+  // Structural Iron Pilasters flanking Center Hearth Plaque
+  for (const pilX of [TILE_SIZE - 3, 4 * TILE_SIZE + 1, 10 * TILE_SIZE + 6, W - TILE_SIZE - 2]) {
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(pilX, 4, 5, 27);
+    ctx.fillStyle = '#57534e';
+    ctx.fillRect(pilX + 1, 4, 2, 26);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(pilX + 1, 7, 2, 2);
+    ctx.fillRect(pilX + 1, 21, 2, 2);
+  }
+
+  // Layered Cutaway Side & South Masonry Walls (zero flat empty brown side bars!)
+  ctx.fillStyle = '#180c0a';
+  ctx.fillRect(0, 0, TILE_SIZE, H);
+  ctx.fillRect(W - TILE_SIZE, 0, TILE_SIZE, H);
+  ctx.fillRect(0, H - TILE_SIZE, W, TILE_SIZE);
+
+  // Textured stone courses inside side & bottom cutaway walls
+  for (let wy = 4; wy < H - 4; wy += 8) {
+    for (const sx of [2, W - TILE_SIZE + 2]) {
+      ctx.fillStyle = wy % 16 === 4 ? '#5c3d33' : '#4a3028';
+      ctx.fillRect(sx, wy, TILE_SIZE - 5, 7);
+      ctx.fillStyle = '#291713';
+      ctx.fillRect(sx, wy + 7, TILE_SIZE - 5, 1);
+      ctx.fillStyle = '#755043';
+      ctx.fillRect(sx + 1, wy + 1, TILE_SIZE - 8, 1);
+    }
+  }
+  // Bottom stone course
+  for (let bx = 2; bx < W - 2; bx += 16) {
+    ctx.fillStyle = (bx >> 4) % 2 === 0 ? '#5c3d33' : '#4a3028';
+    ctx.fillRect(bx, H - TILE_SIZE + 2, 15, TILE_SIZE - 4);
+    ctx.fillStyle = '#755043';
+    ctx.fillRect(bx + 1, H - TILE_SIZE + 2, 13, 1);
+  }
+
+  // Chamfered Inner Wall Trim + Crimson-Gold Cutaway Top Rim
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(2, 2, TILE_SIZE - 4, 3);
+  ctx.fillRect(W - TILE_SIZE + 2, 2, TILE_SIZE - 4, 3);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(TILE_SIZE - 2, 2 * TILE_SIZE, 2, H - 3 * TILE_SIZE);
+  ctx.fillRect(W - TILE_SIZE, 2 * TILE_SIZE, 2, H - 3 * TILE_SIZE);
+  ctx.fillRect(TILE_SIZE - 2, H - TILE_SIZE, (EMBER_FORGE_COLS - 2) * TILE_SIZE + 4, 2);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(TILE_SIZE - 2, H - TILE_SIZE, (EMBER_FORGE_COLS - 2) * TILE_SIZE + 4, 1);
+
+  // Chamfered Cavern Rock Outcrops at Upper Left & Upper Right Corners
+  ctx.fillStyle = '#140908';
+  ctx.fillRect(0, 0, 11, 11);
+  ctx.fillRect(W - 11, 0, 11, 11);
+  ctx.fillStyle = '#44403c';
+  ctx.fillRect(5, 4, 9, 6);
+  ctx.fillRect(W - 14, 4, 9, 6);
+  ctx.fillStyle = '#78716c';
+  ctx.fillRect(6, 4, 7, 2);
+  ctx.fillRect(W - 13, 4, 7, 2);
+
+  // Sculpted Wrought-Iron Wall Torch Sconces (x=5..11 & x=W-12..W-6, y=82 & y=132)
+  for (const ty of [82, 132]) {
+    for (const tx of [5, W - 12]) {
+      drawPixelShadow(ctx, tx + 3, ty + 6, 8, 8, 'rgba(251, 146, 60, 0.14)');
+      ctx.fillStyle = '#1c1917';
+      ctx.fillRect(tx, ty + 4, 7, 10);
+      ctx.fillStyle = '#57534e';
+      ctx.fillRect(tx + 1, ty + 5, 5, 4);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(tx + 2, ty + 8, 3, 5);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(tx + 1, ty + 4, 5, 2);
+    }
+  }
+
+  // Soft Ambient Drop Shadow beneath North & West Walls
   ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
   ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, (EMBER_FORGE_COLS - 2) * TILE_SIZE, 4);
   ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, 3, (EMBER_FORGE_ROWS - 3) * TILE_SIZE);
 
-  // 4. Wide Centered Brass & Obsidian Plaque: OBSIDIAN FORGE (6 * TILE_SIZE = 96px!)
-  const signW = 6 * TILE_SIZE;
+  // 5. Centered Riveted Iron & Brass Hanging Plaque: OBSIDIAN FORGE (with twin pixel badges, zero overlapping sconces!)
+  const signW = 98;
   const signX = Math.round(7.5 * TILE_SIZE - signW / 2);
+  // Short iron hanging chains
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(signX + 8, 2, 2, 4);
+  ctx.fillRect(signX + signW - 10, 2, 2, 4);
   ctx.fillStyle = '#09090b';
-  ctx.fillRect(signX - 1, 7, signW + 2, 16);
+  ctx.fillRect(signX - 1, 5, signW + 2, 17);
   ctx.fillStyle = '#b45309';
-  ctx.fillRect(signX, 8, signW, 14);
+  ctx.fillRect(signX, 6, signW, 15);
+  // Corner gold rivets
   ctx.fillStyle = '#fde047';
-  ctx.fillRect(signX + 1, 9, 2, 2);
-  ctx.fillRect(signX + signW - 3, 9, 2, 2);
-  ctx.fillRect(signX + 1, 19, 2, 2);
-  ctx.fillRect(signX + signW - 3, 19, 2, 2);
+  ctx.fillRect(signX + 1, 7, 2, 2);
+  ctx.fillRect(signX + signW - 3, 7, 2, 2);
+  ctx.fillRect(signX + 1, 18, 2, 2);
+  ctx.fillRect(signX + signW - 3, 18, 2, 2);
   ctx.fillStyle = '#450a0a';
-  ctx.fillRect(signX + 4, 10, signW - 8, 10);
-  drawPixelText(ctx, 'OBSIDIAN FORGE', 7.5 * TILE_SIZE, 12, '#fef08a', 1, 'center', '#1c1010');
-
-  // Glowing Fire-Stone Sconces flanking the plaque
-  for (const sx of [signX - 7, signX + signW + 3]) {
-    ctx.fillStyle = '#1c1917';
-    ctx.fillRect(sx - 1, 10, 6, 8);
-    ctx.fillStyle = '#f97316';
-    ctx.fillRect(sx, 11, 4, 5);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(sx + 1, 12, 2, 3);
+  ctx.fillRect(signX + 4, 8, signW - 8, 11);
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(signX + 5, 9, signW - 10, 9);
+  // Twin Mini Flame-Crest Badges flanking title
+  for (const bx of [signX + 7, signX + signW - 12]) {
+    ctx.fillStyle = '#ea580c';
+    ctx.fillRect(bx, 11, 5, 5);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(bx + 1, 10, 3, 5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(bx + 2, 12, 1, 2);
   }
+  drawPixelText(ctx, 'OBSIDIAN FORGE', 7.5 * TILE_SIZE, 11, '#fef08a', 1, 'center', '#1c1010');
 
-  // 5. Two Glowing Magma-Cascade Alcove Windows
-  drawMagmaAlcoveWindow(ctx, 1 * TILE_SIZE + 8, 5);
-  drawMagmaAlcoveWindow(ctx, 11 * TILE_SIZE + 8, 5);
+  // 6. Twin Upper-Glass Caldera Viewing Windows (Magma Waterfalls & Peaks cleanly above station pills)
+  drawMagmaAlcoveWindow(ctx, LEFT_CALDERA_X, CALDERA_Y);
+  drawMagmaAlcoveWindow(ctx, RIGHT_CALDERA_X, CALDERA_Y);
 
-  // 6. Stations
+  // 7. Five Sculpted 2.5D 16-Bit Pokémon Stations + Corner Temple Braziers
   drawMagmaSmelter(ctx, 1 * TILE_SIZE, 2 * TILE_SIZE);
   drawObsidianAnvilHearth(ctx, 6 * TILE_SIZE, 2 * TILE_SIZE);
   drawVolcanicSupplyCounter(ctx, 11 * TILE_SIZE, 2 * TILE_SIZE);
   drawHinokiMineralOnsen(ctx, 1 * TILE_SIZE, 7 * TILE_SIZE);
   drawForgemasterLedgerDesk(ctx, 12 * TILE_SIZE, 7 * TILE_SIZE);
 
-  // Corner Iron Ember Braziers at (1, 10) & (13, 10)
   drawEmberBrazier(ctx, 1 * TILE_SIZE, 10 * TILE_SIZE);
   drawEmberBrazier(ctx, 13 * TILE_SIZE, 10 * TILE_SIZE);
 
-  // South Obsidian & Gold Exit Mat at (7, 11)
+  // 8. Carved Stone Doorway Jambs + Stepped Pokémon DS Exit Mat at (7, 11)
   const ex = 7 * TILE_SIZE;
   const ey = 11 * TILE_SIZE;
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(ex - 4, ey, 3, TILE_SIZE);
+  ctx.fillRect(ex + TILE_SIZE + 1, ey, 3, TILE_SIZE);
+  ctx.fillStyle = '#78716c';
+  ctx.fillRect(ex - 3, ey + 1, 1, TILE_SIZE - 2);
+  ctx.fillRect(ex + TILE_SIZE + 2, ey + 1, 1, TILE_SIZE - 2);
+
   ctx.fillStyle = '#09090b';
-  ctx.fillRect(ex - 2, ey, TILE_SIZE + 4, TILE_SIZE);
+  ctx.fillRect(ex - 1, ey, TILE_SIZE + 2, TILE_SIZE);
   ctx.fillStyle = '#d97706';
   ctx.fillRect(ex, ey + 1, TILE_SIZE, TILE_SIZE - 2);
   ctx.fillStyle = '#fde047';
-  ctx.fillRect(ex + 1, ey + 2, TILE_SIZE - 2, 2);
+  ctx.fillRect(ex + 1, ey + 2, TILE_SIZE - 2, 1);
   ctx.fillStyle = '#7f1d1d';
-  ctx.fillRect(ex + 1, ey + 5, TILE_SIZE - 2, 9);
+  ctx.fillRect(ex + 1, ey + 4, TILE_SIZE - 2, 10);
   drawPixelText(ctx, 'EXIT', ex + 8, ey + 7, '#fef08a', 1, 'center', '#1c1010');
 
   return canvas;
 }
 
-function drawMagmaAlcoveWindow(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 36;
-  const h = 21;
-  ctx.fillStyle = '#1c1917';
-  ctx.fillRect(x - 2, y - 1, w + 4, h + 3);
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(x - 1, y, w + 2, h + 1);
-  // Deep Caldera Wall + Glowing Magma Stream
-  ctx.fillStyle = '#291514';
-  ctx.fillRect(x + 1, y + 2, w - 2, h - 2);
-  ctx.fillStyle = '#991b1b';
-  ctx.fillRect(x + 11, y + 2, 14, h - 2);
+function drawMagmaConduitRow(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
+  ctx.fillStyle = '#291814';
+  ctx.fillRect(x, y - 1, w, 6);
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(x, y, w, 4);
   ctx.fillStyle = '#ea580c';
-  ctx.fillRect(x + 14, y + 2, 8, h - 2);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(x + 17, y + 2, 2, h - 2);
-  // Iron Grille Bars
+  ctx.fillRect(x, y + 1, w, 2);
   ctx.fillStyle = '#1c1917';
-  ctx.fillRect(x + 12, y + 1, 2, h);
-  ctx.fillRect(x + 22, y + 1, 2, h);
-  ctx.fillRect(x + 1, y + 11, w - 2, 2);
+  for (let gx = x + 2; gx < x + w - 2; gx += 6) {
+    ctx.fillRect(gx, y, 2, 4);
+  }
+}
+
+function drawWovenFlameMedallion(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
+  // Large Ornate Hoenn Heat-Badge / Groudon Sun-Crest Embroidered Medallion (~28x22)
+  ctx.fillStyle = '#450a0a';
+  for (let dy = -11; dy <= 11; dy++) {
+    const hw = Math.max(2, 14 - Math.abs(dy));
+    ctx.fillRect(cx - hw, cy + dy, hw * 2, 1);
+  }
+  ctx.fillStyle = '#d97706';
+  for (let dy = -10; dy <= 10; dy++) {
+    const hw = Math.max(2, 12 - Math.abs(dy));
+    ctx.fillRect(cx - hw, cy + dy, hw * 2, 1);
+  }
+  ctx.fillStyle = '#fde047';
+  for (let dy = -8; dy <= 8; dy++) {
+    const hw = Math.max(1, 9 - Math.abs(dy));
+    ctx.fillRect(cx - hw, cy + dy, hw * 2, 1);
+  }
+  // Cardinal sun rays & Groudon obsidian-crimson inner crest
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(cx - 17, cy - 1, 34, 2);
+  ctx.fillRect(cx - 1, cy - 13, 2, 26);
+
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(cx - 5, cy - 5, 10, 10);
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(cx - 3, cy - 3, 6, 6);
+  ctx.fillStyle = '#fef9c3';
+  ctx.fillRect(cx - 1, cy - 1, 2, 2);
+
+  // Side decorative gold diamond accents along rug wings
+  for (const sx of [cx - 31, cx + 31]) {
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(sx - 2, cy - 1, 4, 2);
+    ctx.fillRect(sx - 1, cy - 2, 2, 4);
+  }
+}
+
+function drawMagmaAlcoveWindow(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  const w = CALDERA_W;
+  const h = 17;
+  // Basalt Stone Window Frame + Thick Beveled Sill
+  ctx.fillStyle = '#181110';
+  ctx.fillRect(x - 2, y - 1, w + 4, h + 4);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x - 1, y, w + 2, h + 2);
+  // Deep Indigo-Crimson Cavern Backdrop
+  ctx.fillStyle = '#24121d';
+  ctx.fillRect(x + 1, y + 2, w - 2, h - 4);
+  // Layered Volcanic Silhouettes in upper glass
+  ctx.fillStyle = '#3b1820';
+  ctx.fillRect(x + 2, y + 7, 11, 6);
+  ctx.fillRect(x + 5, y + 4, 5, 3);
+  ctx.fillRect(x + w - 13, y + 6, 11, 7);
+  ctx.fillRect(x + w - 10, y + 3, 5, 3);
+  // Winding Glowing Magma Waterfall
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(x + 13, y + 2, 15, h - 4);
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(x + 16, y + 2, 9, h - 4);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(x + 19, y + 2, 3, h - 4);
+  // Carved Stone Sill beneath glass (above floating pill zone)
+  ctx.fillStyle = '#57534e';
+  ctx.fillRect(x, y + h - 2, w, 3);
+  ctx.fillStyle = '#a8a29e';
+  ctx.fillRect(x + 1, y + h - 2, w - 2, 1);
+  // Crisp Iron Mullions
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(x + 13, y + 1, 2, h - 2);
+  ctx.fillRect(x + 26, y + 1, 2, h - 2);
 }
 
 function drawMagmaSmelter(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.36)';
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
   ctx.fillRect(x + 2, y + h - 3, w - 4, 4);
 
-  // Basalt Blast Furnace Body
+  // Riveted Iron Chimney Stack rising into north wall
   ctx.fillStyle = '#1c1917';
-  ctx.fillRect(x + 2, y + 3, w - 4, h - 5);
-  ctx.fillStyle = '#44403c';
-  ctx.fillRect(x + 3, y + 4, w - 6, h - 7);
-
-  // Glowing Smelter Arch & Coal Grate
-  ctx.fillStyle = '#7f1d1d';
-  ctx.fillRect(x + 8, y + 11, 18, 13);
-  ctx.fillStyle = '#ea580c';
-  ctx.fillRect(x + 10, y + 13, 14, 10);
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(x + 13, y + 17, 8, 5);
-
-  // Iron Leather Bellows on right side
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(x + 30, y + 10, 12, 12);
+  ctx.fillRect(x + 10, y - 4, 13, 9);
+  ctx.fillStyle = '#57534e';
+  ctx.fillRect(x + 12, y - 4, 9, 8);
+  ctx.fillStyle = '#a8a29e';
+  ctx.fillRect(x + 13, y - 4, 2, 8);
   ctx.fillStyle = '#d97706';
-  ctx.fillRect(x + 31, y + 11, 10, 2);
-  ctx.fillRect(x + 31, y + 15, 10, 2);
+  ctx.fillRect(x + 10, y + 1, 13, 2);
+
+  // Tapered 2.5D Domed Stone & Cast-Iron Blast Furnace Body
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(x + 5, y + 3, 23, 3);
+  ctx.fillRect(x + 3, y + 5, 27, h - 7);
+  ctx.fillStyle = '#44403c';
+  ctx.fillRect(x + 6, y + 4, 21, 3);
+  ctx.fillRect(x + 4, y + 6, 25, h - 9);
+  // Top highlight stone crown & side shading
+  ctx.fillStyle = '#78716c';
+  ctx.fillRect(x + 6, y + 4, 21, 2);
+  ctx.fillRect(x + 5, y + 6, 23, 2);
+  ctx.fillStyle = '#292524';
+  ctx.fillRect(x + 26, y + 6, 3, h - 9);
+
+  // Deep Arched Firebox Mouth & Layered Glowing Coals
+  ctx.fillStyle = '#450a0a';
+  ctx.fillRect(x + 7, y + 10, 19, 18);
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(x + 9, y + 11, 15, 16);
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(x + 10, y + 14, 13, 13);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(x + 12, y + 19, 9, 7);
+  // Vertical Iron Grate Bars & Stone Arch Keystone
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(x + 12, y + 16, 2, 11);
+  ctx.fillRect(x + 19, y + 16, 2, 11);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(x + 15, y + 9, 3, 2);
+
+  // Brass Air Nozzle + Wooden-and-Crimson Leather Bellows on Right
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(x + 28, y + 15, 5, 3);
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(x + 32, y + 10, 13, 12);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(x + 33, y + 11, 11, 10);
+  ctx.fillStyle = '#b91c1c';
+  ctx.fillRect(x + 34, y + 12, 9, 7);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(x + 34, y + 14, 9, 1);
+  ctx.fillRect(x + 34, y + 17, 9, 1);
+
+  // 3D Iron Ore Bin filled with Gold & Ember Nuggets
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(x + 31, y + 22, 15, 8);
+  ctx.fillStyle = '#57534e';
+  ctx.fillRect(x + 32, y + 23, 13, 6);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(x + 34, y + 21, 3, 3);
+  ctx.fillRect(x + 38, y + 20, 4, 3);
+  ctx.fillStyle = '#fb923c';
+  ctx.fillRect(x + 41, y + 21, 3, 2);
 }
 
 function drawObsidianAnvilHearth(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  const cx = x + Math.floor(w / 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.44)';
   ctx.fillRect(x + 2, y + h - 3, w - 4, 4);
 
-  // Stepped Obsidian Hearth Plinth
+  // Elevated 3/4 Carved Basalt Forgemaster Dais (top deck + shaded front stone step)
   ctx.fillStyle = '#18181b';
-  ctx.fillRect(x + 4, y + 12, w - 8, h - 14);
-  ctx.fillStyle = '#44403c';
-  ctx.fillRect(x + 5, y + 13, w - 10, h - 16);
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(x + 8, y + 23, w - 16, 3);
-
-  // Timber Anvil Stump + Heavy Steel/Obsidian Horned Anvil
-  const cx = x + Math.floor(w / 2);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(cx - 8, y + 12, 16, 10);
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(cx - 12, y + 6, 24, 7);
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(cx - 10, y + 6, 20, 3);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.fillRect(cx - 7, y + 6, 12, 1);
-
-  // Crucible Ladle & Glowing Ingot beside Anvil
+  ctx.fillRect(x + 2, y + 11, w - 4, h - 13);
+  ctx.fillStyle = '#52525b';
+  ctx.fillRect(x + 3, y + 12, w - 6, 12);
+  ctx.fillStyle = '#71717a';
+  ctx.fillRect(x + 4, y + 12, w - 8, 2);
+  ctx.fillStyle = '#27272a';
+  ctx.fillRect(x + 3, y + 24, w - 6, 5);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + 3, y + 23, w - 6, 1);
+  // Hearth Coal Trough Accent on front rim
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(cx - 10, y + 25, 20, 3);
   ctx.fillStyle = '#f97316';
-  ctx.fillRect(x + 7, y + 15, 5, 4);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(x + 8, y + 16, 3, 2);
+  ctx.fillRect(cx - 8, y + 26, 16, 1);
+
+  // Rear Molten Crest Shrine Pedestal (centered north of anvil)
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(cx - 8, y + 1, 16, 7);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(cx - 7, y + 2, 14, 5);
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(cx - 4, y + 3, 8, 3);
+
+  // Iron-Hooped Oak Log Stump
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(cx - 7, y + 14, 14, 10);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(cx - 6, y + 14, 12, 9);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(cx - 4, y + 14, 3, 9);
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(cx - 7, y + 18, 14, 2);
+
+  // Unmistakable High-Contrast 16-Bit Horned Steel/Obsidian Blacksmith Anvil
+  ctx.fillStyle = '#09090b';
+  ctx.fillRect(cx - 9, y + 12, 18, 3); // foot outline
+  ctx.fillRect(cx - 5, y + 9, 10, 4);  // waist
+  ctx.fillRect(cx - 13, y + 5, 26, 5); // crown
+  ctx.fillRect(cx - 16, y + 6, 4, 3);  // pointed horn
+  // Metallic face & crisp specular highlight
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(cx - 8, y + 12, 16, 2);
+  ctx.fillRect(cx - 4, y + 10, 8, 2);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(cx - 12, y + 6, 24, 3);
+  ctx.fillRect(cx - 15, y + 7, 3, 1);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(cx - 10, y + 6, 19, 1);
+  // Glowing white-hot forged blade/ingot across anvil table
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(cx - 6, y + 4, 11, 2);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(cx - 4, y + 4, 7, 1);
+
+  // Left: Round Wooden Quench Barrel with Iron Hoops & Standing Smith Tongs
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(x + 5, y + 14, 10, 10);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(x + 6, y + 15, 8, 8);
+  ctx.fillStyle = '#52525b';
+  ctx.fillRect(x + 5, y + 19, 10, 1);
+  ctx.fillStyle = '#14b8a6';
+  ctx.fillRect(x + 6, y + 15, 8, 3);
+  ctx.fillStyle = '#99f6e4';
+  ctx.fillRect(x + 8, y + 15, 3, 1);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(x + 16, y + 15, 2, 7);
+
+  // Right: Glowing Molten Crucible Pot & Forgemaster Hammer
+  ctx.fillStyle = '#292524';
+  ctx.fillRect(x + w - 15, y + 14, 9, 8);
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(x + w - 14, y + 15, 7, 3);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(x + w - 13, y + 15, 5, 2);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + w - 13, y + 23, 7, 1);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(x + w - 7, y + 21, 3, 4);
 }
 
 function drawVolcanicSupplyCounter(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.34)';
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
   ctx.fillRect(x + 2, y + h - 3, w - 4, 4);
 
-  // Dark Mahogany & Brass Relic Counter
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(x + 2, y + 6, w - 4, h - 8);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(x + 3, y + 7, w - 6, h - 10);
+  // 3/4 Lavaridge Relic Display Counter (honey-walnut top + paneled mahogany cabinetry below)
+  ctx.fillStyle = '#291206';
+  ctx.fillRect(x + 2, y + 5, w - 4, h - 7);
+  // Top tabletop deck
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(x + 3, y + 6, w - 6, 12);
   ctx.fillStyle = '#b45309';
-  ctx.fillRect(x + 3, y + 16, w - 6, 2);
-
-  // Display: Dusk Ball, Ultra Ball, Fire Stone & Dawn Stone
-  ctx.fillStyle = '#312e81';
-  ctx.fillRect(x + 7, y + 9, 5, 5);
-  ctx.fillStyle = '#4ade80';
-  ctx.fillRect(x + 8, y + 10, 3, 2);
-
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x + 15, y + 9, 5, 5);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(x + 16, y + 10, 3, 2);
-
-  // Fire Stone & Dawn Stone Pedestals
-  ctx.fillStyle = '#ef4444';
-  ctx.fillRect(x + 24, y + 8, 6, 6);
+  ctx.fillRect(x + 4, y + 6, w - 8, 2);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(x + 3, y + 17, w - 6, 2);
+  // Detailed Carved Front Cabinet Panels + Brass Handles (eliminates empty brown rectangle!)
+  ctx.fillStyle = '#5c2b0e';
+  ctx.fillRect(x + 3, y + 19, w - 6, 10);
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(x + 6, y + 21, 10, 6);
+  ctx.fillRect(x + 19, y + 21, 10, 6);
+  ctx.fillRect(x + 32, y + 21, 10, 6);
   ctx.fillStyle = '#fde047';
-  ctx.fillRect(x + 26, y + 10, 2, 2);
+  ctx.fillRect(x + 10, y + 23, 2, 1);
+  ctx.fillRect(x + 23, y + 23, 2, 1);
+  ctx.fillRect(x + 36, y + 23, 2, 1);
+  // Crimson velvet runner draped center front
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(x + 21, y + 16, 6, 4);
 
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(x + 34, y + 8, 6, 6);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(x + 36, y + 10, 2, 2);
+  // Left: Round Pixel-Shaded Dusk Ball & Ultra Ball on Velvet Pads
+  // Dusk Ball
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 6, y + 8, 7, 7);
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(x + 7, y + 9, 5, 3);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(x + 8, y + 9, 2, 1);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(x + 7, y + 12, 5, 2);
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(x + 9, y + 11, 1, 2);
+  // Ultra Ball
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 15, y + 8, 7, 7);
+  ctx.fillStyle = '#27272a';
+  ctx.fillRect(x + 16, y + 9, 5, 3);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(x + 16, y + 9, 1, 2);
+  ctx.fillRect(x + 20, y + 9, 1, 2);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(x + 16, y + 12, 5, 2);
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 18, y + 11, 1, 2);
+
+  // Right: Faceted Fire Stone & Dawn Stone inside Glass Cloche Domes
+  for (const [dx, core, hi] of [
+    [x + 25, '#ef4444', '#fde047'],
+    [x + 35, '#0284c7', '#bae6fd'],
+  ] as const) {
+    // Glass cloche dome + dark stone plinth
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(dx, y + 14, 8, 2);
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.34)';
+    ctx.fillRect(dx + 1, y + 6, 6, 8);
+    ctx.fillRect(dx + 2, y + 5, 4, 1);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.fillRect(dx + 1, y + 7, 1, 5);
+    // Faceted stone crystal
+    ctx.fillStyle = core;
+    ctx.fillRect(dx + 2, y + 9, 4, 5);
+    ctx.fillRect(dx + 3, y + 8, 2, 1);
+    ctx.fillStyle = hi;
+    ctx.fillRect(dx + 3, y + 10, 2, 2);
+  }
 }
 
 function drawHinokiMineralOnsen(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 2 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.fillRect(x + 1, y + h - 3, w - 2, 4);
 
-  // Lavaridge Hinoki Cedar & River Stone Tub
-  ctx.fillStyle = '#78350f';
+  // Lavaridge Warm Hinoki Cedar Timber Frame
+  ctx.fillStyle = '#5c2b0e';
   ctx.fillRect(x + 1, y + 3, w - 2, h - 5);
   ctx.fillStyle = '#b45309';
   ctx.fillRect(x + 2, y + 4, w - 4, h - 7);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(x + 3, y + 4, w - 6, 2);
 
-  // Steaming Geothermal Mineral Pool
+  // Geothermal Turquoise-Aqua Mineral Water Pool with Depth & Pebbles
   ctx.fillStyle = '#0f766e';
   ctx.fillRect(x + 5, y + 7, w - 10, h - 13);
-  ctx.fillStyle = '#2dd4bf';
+  ctx.fillStyle = '#14b8a6';
   ctx.fillRect(x + 6, y + 8, w - 12, h - 15);
-  ctx.fillStyle = '#99f6e4';
-  ctx.fillRect(x + 8, y + 10, 7, 3);
+  ctx.fillStyle = '#2dd4bf';
+  ctx.fillRect(x + 7, y + 9, w - 14, h - 17);
+  // Subtle submerged river pebbles
+  ctx.fillStyle = '#0d9488';
+  ctx.fillRect(x + 9, y + 16, 3, 2);
+  ctx.fillRect(x + 18, y + 11, 2, 2);
 
-  // Wooden Onsen Ladle Bucket on rim
+  // Multi-Tone Sculpted Volcanic River Boulders with Mossy Tufts framing Corners
+  ctx.fillStyle = '#292524';
+  ctx.fillRect(x, y + 1, 9, 7);
+  ctx.fillRect(x + w - 9, y + h - 11, 9, 9);
+  ctx.fillStyle = '#57534e';
+  ctx.fillRect(x + 1, y + 2, 7, 5);
+  ctx.fillRect(x + w - 8, y + h - 10, 7, 7);
+  ctx.fillStyle = '#a8a29e';
+  ctx.fillRect(x + 2, y + 2, 4, 2);
+  ctx.fillRect(x + w - 7, y + h - 10, 4, 2);
+  ctx.fillStyle = '#22c55e';
+  ctx.fillRect(x + 1, y + 4, 2, 2);
+
+  // Angled Green Bamboo Shishi-Odoshi Water Spout
+  ctx.fillStyle = '#166534';
+  ctx.fillRect(x + 4, y + 1, 7, 4);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(x + 5, y + 1, 5, 2);
+  ctx.fillStyle = '#bae6fd';
+  ctx.fillRect(x + 9, y + 4, 2, 5);
+
+  // Golden-Wood Oke Bath Bucket (top-right rim) & Folded Striped Towel (bottom-left deck)
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(x + w - 10, y + 2, 6, 5);
   ctx.fillStyle = '#fde68a';
-  ctx.fillRect(x + w - 9, y + 3, 6, 5);
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(x + w - 8, y + 4, 4, 3);
+  ctx.fillRect(x + w - 9, y + 3, 4, 3);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(x + 4, y + h - 5, 7, 3);
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(x + 5, y + h - 4, 5, 1);
 }
 
 function drawForgemasterLedgerDesk(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 2 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.34)';
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
   ctx.fillRect(x + 2, y + h - 3, w - 4, 4);
 
-  // Ironbound Forgemaster Ledger & Trophy Stand
-  ctx.fillStyle = '#451a03';
+  // 3/4 Brass-Cornered Forgemaster Study Desk with Front Drawers
+  ctx.fillStyle = '#291206';
   ctx.fillRect(x + 2, y + 5, w - 4, h - 7);
   ctx.fillStyle = '#92400e';
-  ctx.fillRect(x + 3, y + 6, w - 6, h - 9);
+  ctx.fillRect(x + 3, y + 6, w - 6, 15);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + 4, y + 6, w - 8, 2);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(x + 3, y + 6, 2, 2);
+  ctx.fillRect(x + w - 5, y + 6, 2, 2);
+  // Shaded Front Drawer Cabinets & Brass Pulls
+  ctx.fillStyle = '#5c2b0e';
+  ctx.fillRect(x + 3, y + 21, w - 6, 7);
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(x + 5, y + 23, 9, 4);
+  ctx.fillRect(x + 17, y + 23, 9, 4);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(x + 9, y + 24, 2, 1);
+  ctx.fillRect(x + 21, y + 24, 2, 1);
 
-  // Open Forging Ledger Page + Gold Molten Crest Trophy
+  // Open Crimson-Bound Forgemaster Tome + Feather Quill & Inkwell
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(x + 4, y + 8, 13, 11);
   ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(x + 5, y + 9, 12, 10);
-  ctx.fillStyle = '#b91c1c';
-  ctx.fillRect(x + 7, y + 11, 8, 1);
-  ctx.fillRect(x + 7, y + 14, 6, 1);
+  ctx.fillRect(x + 5, y + 9, 5, 9);
+  ctx.fillRect(x + 11, y + 9, 5, 9);
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(x + 6, y + 11, 3, 1);
+  ctx.fillRect(x + 12, y + 12, 3, 1);
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 15, y + 8, 2, 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x + 16, y + 5, 2, 4);
 
+  // 3D Gilded Anvil Trophy + Rolled Blueprint Scroll
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + 20, y + 14, 7, 2);
   ctx.fillStyle = '#facc15';
-  ctx.fillRect(x + 20, y + 8, 6, 8);
-  ctx.fillStyle = '#ea580c';
-  ctx.fillRect(x + 22, y + 10, 2, 3);
+  ctx.fillRect(x + 20, y + 8, 7, 5);
+  ctx.fillStyle = '#fef9c3';
+  ctx.fillRect(x + 21, y + 9, 4, 2);
+  ctx.fillStyle = '#bae6fd';
+  ctx.fillRect(x + 19, y + 17, 9, 3);
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(x + 23, y + 17, 1, 3);
 }
 
 function drawEmberBrazier(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  ctx.fillStyle = 'rgba(0,0,0,0.34)';
-  ctx.fillRect(x + 3, y + 11, 10, 4);
+  // Warm radial firelight + crisp Pokémon Gym Fluted Stone & Cast-Iron Brazier Pillar
+  drawPixelShadow(ctx, x + 8, y + 13, 8, 4, 'rgba(234, 88, 12, 0.28)');
+  drawPixelShadow(ctx, x + 8, y + 13, 5, 2, 'rgba(0, 0, 0, 0.4)');
+  // Stone pedestal base & gold collar
   ctx.fillStyle = '#292524';
-  ctx.fillRect(x + 3, y + 7, 10, 6);
-  ctx.fillStyle = '#7c2d12';
-  ctx.fillRect(x + 4, y + 5, 8, 4);
-  ctx.fillStyle = '#f97316';
-  ctx.fillRect(x + 5, y + 2, 6, 5);
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(x + 7, y + 1, 2, 4);
+  ctx.fillRect(x + 4, y + 10, 8, 4);
+  ctx.fillStyle = '#57534e';
+  ctx.fillRect(x + 5, y + 9, 6, 4);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(x + 4, y + 8, 8, 1);
+  // Wide flared cast-iron ember bowl
+  ctx.fillStyle = '#1c1917';
+  ctx.fillRect(x + 2, y + 4, 12, 5);
+  ctx.fillStyle = '#44403c';
+  ctx.fillRect(x + 2, y + 4, 12, 2);
+  // Glowing red coal bed base
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(x + 4, y + 2, 8, 3);
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(x + 5, y + 1, 6, 3);
 }
 
-// Bespoke Gen 4 Lava-Gym / Smith Master Flannery Sprite Matrix
-// Crimson-orange side-ponytail hair, dark charcoal Lavaridge tunic, fiery gold trim
+// Authentic Gen 4/5 Hoenn Lavaridge Leader Flannery (18x21) — Natural anime eyes, fluffy twin ponytails
 const FLANNERY_PALETTE: Record<string, string> = {
-  K: '#181425',
-  R: '#dc2626',
-  O: '#f97316',
-  Y: '#fde047',
-  S: '#ffd6bd',
-  s: '#d99b72',
-  T: '#292524',
-  t: '#44403c',
-  B: '#1d4ed8',
+  K: '#181425', // crisp dark outline
+  R: '#dc2626', // bright flame hair
+  r: '#991b1b', // deep crimson hair shadow
+  O: '#f97316', // fiery hair highlight & halter trim
+  Y: '#fde047', // yellow hair ties & badge belt
+  S: '#fcd2b0', // natural warm skin
+  s: '#e8a37c', // skin shadow
+  E: '#450a0a', // dark expressive anime iris
+  W: '#ffffff', // crisp eye catchlight
+  T: '#292524', // dark charcoal Lavaridge top
+  t: '#44403c', // top highlight
+  B: '#2563eb', // blue denim jeans
+  b: '#1d4ed8', // shaded denim
 };
 
 const FLANNERY_MATRIX: string[] = [
-  '....KKKKKKKK.....',
-  '..KKRRRRRRRROKK..',
-  '.KRRRRROORRRRRKK.',
-  'KRRR.KSSSSSSK.ORK',
-  'KRR..KSSKSSKSK.OK',
-  '.KK..KSSSSSSSK...',
-  '....KKTTTTTTTKK..',
-  '...KTTTTYYTTTTTK.',
-  '..KSSKTTTTTTKSSK.',
-  '..KSSKTTYYTTKSSK.',
-  '...KK.KTTTTK.KK..',
-  '......KBBBBK.....',
-  '.....KBBBBBBK....',
-  '.....KBBK.BBK....',
-  '.....KTTK.TTK....',
-  '.....KKK..KKK....',
+  '....KKKKKKKKKK....',
+  '..KKRRRRRRRRRRKK..',
+  '.KRRRROORRRROORRK.',
+  'KRRRYYRRRRRRRRYYRK',
+  'KRr.KSSSSSSSSK.rRK',
+  'KK..KSWKSSKWSK..KK',
+  '....KSEKSSKESK....',
+  '....KSSSSSSSSK....',
+  '....KKsSSSSsKK....',
+  '.....KTTTTTTK.....',
+  '....KTTYYYYTTK....',
+  '...KSSKTOOTKSSK...',
+  '...KSSKTTTTKSSK...',
+  '....KKKRROORRRKK..',
+  '.....KBBBBBBBBK...',
+  '.....KBBBBBBBBK...',
+  '.....KBBbKKbBBK...',
+  '.....KBBK..KBBK...',
+  '.....KTTK..KTTK...',
+  '.....KORK..KORK...',
+  '.....KKK....KKK...',
 ];
 
 function drawSmithFlannery(ctx: CanvasRenderingContext2D, x: number, y: number, tick: number) {
-  const bob = Math.sin(tick * 0.085) * 0.55;
+  const bob = Math.sin(tick * 0.085) * 0.45;
   ctx.save();
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
-  ctx.beginPath();
-  ctx.ellipse(x + 8, y + 14, 7, 3, 0, 0, Math.PI * 2);
-  ctx.fill();
-  drawPixelMatrix(ctx, FLANNERY_MATRIX, FLANNERY_PALETTE, x - 1, Math.round(y - 3 + bob), 1, false);
+  drawPixelShadow(ctx, x + 8, y + 15, 7, 3);
+  drawPixelMatrix(ctx, FLANNERY_MATRIX, FLANNERY_PALETTE, x - 1, Math.round(y - 6 + bob), 1, false);
   ctx.restore();
 }
 
-// Bespoke Torkoal Pixel Sprite (Orange-red tortoise head & legs, dark volcanic shell with glowing cracks)
+// Adorable Sculpted 18x13 2-Frame Torkoal (Domed charcoal shell, glowing orange vents, cute forward head)
 const TORKOAL_PALETTE: Record<string, string> = {
   K: '#181425',
-  D: '#3f3f46',
-  d: '#27272a',
-  O: '#f97316',
-  R: '#ea580c',
-  Y: '#facc15',
+  D: '#3f3f46', // dark shell base
+  M: '#52525b', // shell dome highlight
+  d: '#27272a', // shell underside
+  O: '#f97316', // tortoise skin
+  r: '#c2410c', // shaded skin
+  R: '#ef4444', // glowing shell vent
+  Y: '#fde047', // golden vent/rim
   W: '#ffffff',
 };
 
-const TORKOAL_MATRIX: string[] = [
-  '....KKKKKKKK....',
-  '..KKDDDDDDDDKK..',
-  '.KDDDDOORODDDDK.',
-  '.KDDDOYYDYYDDDK.',
-  'KDDDDDDDDDDDDDDK',
-  'KDDDRRDDDDDRRDDK',
-  'KYYYYYYYYYYYYYYK',
-  'KKOOOKKKKKKOOOKK',
-  '.KOWOK....KOOOK.',
-  '.KOOOK....KOOOK.',
-  '..KKK......KKK..',
+const TORKOAL_FRAMES: string[][] = [
+  [
+    '.....KKKKKKKK.....',
+    '...KKMMMMMMMMKK...',
+    '..KMMDDRRRRDDMMK..',
+    '.KMDDRYYDDRYYDDMK.',
+    'KDDDDDDDDDDDDDDDDK',
+    'KDDYDDDRRRRDDDYDDK',
+    'KdYYYYYYYYYYYYYYdK',
+    'KKOOOKKKKKKKKOOOKK',
+    '.KOOWKKKKKKKWOOK..',
+    '.KOOOK......KOOOK.',
+    '.KOrOK......KOrOK.',
+    '..KKK........KKK..',
+  ],
+  [
+    '.....KKKKKKKK.....',
+    '...KKMMMMMMMMKK...',
+    '..KMMDDYYYYDDMMK..',
+    '.KMDDRYYDDRYYDDMK.',
+    'KDDDDDDDDDDDDDDDDK',
+    'KDDYDDDOOOODDDYDDK',
+    'KdYYYYYYYYYYYYYYdK',
+    'KKOOOKKKKKKKKOOOKK',
+    '.KOOWKKKKKKKWOOK..',
+    '.KOOOK......KOOOK.',
+    '.KOrOK......KOrOK.',
+    '..KKK........KKK..',
+  ],
 ];
 
 function drawForgeTorkoal(ctx: CanvasRenderingContext2D, x: number, y: number, tick: number, happy: boolean) {
   const cx = x + 8;
-  const cy = y + 12;
-  const puffY = (tick * 0.25) % 8;
+  const cy = y + 13;
+  const puffY = (tick * 0.24) % 9;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.34)';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 3, 8, 3.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#7c2d12';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 2, 7, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  drawPixelShadow(ctx, cx, cy + 2, 8, 3);
+  drawPixelShadow(ctx, cx, cy + 1, 7, 2, '#991b1b');
 
-  const bounce = Math.sin(tick * (happy ? 0.26 : 0.09)) * (happy ? 1.3 : 0.45);
-  drawPixelMatrix(ctx, TORKOAL_MATRIX, TORKOAL_PALETTE, x, Math.round(y + 1 + bounce), 1, false);
+  const frameIdx = happy ? Math.floor(tick / 8) % 2 : Math.floor(tick / 22) % 2;
+  const bounce = Math.sin(tick * (happy ? 0.25 : 0.09)) * (happy ? 1.1 : 0.35);
+  drawPixelMatrix(ctx, TORKOAL_FRAMES[frameIdx], TORKOAL_PALETTE, x - 1, Math.round(y + bounce), 1, false);
 
-  // Cute rising Torkoal coal steam puff
-  ctx.fillStyle = `rgba(248, 250, 252, ${(0.78 - puffY * 0.08).toFixed(2)})`;
-  ctx.fillRect(cx - 2 + Math.sin(tick * 0.12) * 1.4, Math.round(y - 2 - puffY), 3, 3);
+  // Cute billowing cotton-ball coal steam puffs rising smoothly from shell vent
+  const alpha = Math.max(0.15, 0.85 - puffY * 0.08);
+  ctx.fillStyle = `rgba(248, 250, 252, ${alpha.toFixed(2)})`;
+  const sx = Math.round(cx - 2 + Math.sin(tick * 0.12) * 1.4);
+  const sy = Math.round(y - 3 - puffY);
+  ctx.fillRect(sx, sy, 4, 3);
+  ctx.fillRect(sx + 1, sy - 1, 2, 1);
+
   if (happy && Math.floor(tick / 12) % 2 === 0) {
     ctx.fillStyle = '#fb7185';
     ctx.fillRect(cx + 5, y - 5, 2, 2);
   }
   ctx.restore();
+}
+
+/** Render Smith Master Flannery portrait for the PokéGear/DS panel & Trainer Card. */
+export function renderFlanneryPortrait(canvas: HTMLCanvasElement, frame = 0) {
+  const size = 44;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, size, size);
+
+  ctx.fillStyle = '#450a0a';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(0, 0, size, 28);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(0, 28, size, 2);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(0, 28, size, 1);
+
+  const bob = Math.abs(frame) % 2 === 1 ? 1 : 0;
+  drawPixelMatrix(ctx, FLANNERY_MATRIX, FLANNERY_PALETTE, 4, 1 + bob, 2, false);
+}
+
+/** Render Forge Partner Torkoal portrait for the PokéGear/DS panel & Dialogue box. */
+export function renderTorkoalPortrait(canvas: HTMLCanvasElement, frame = 0) {
+  const size = 44;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, size, size);
+
+  ctx.fillStyle = '#291206';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#7c2d12';
+  ctx.fillRect(0, 0, size, 29);
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(0, 29, size, 2);
+
+  const f = Math.abs(frame) % TORKOAL_FRAMES.length;
+  drawPixelMatrix(ctx, TORKOAL_FRAMES[f], TORKOAL_PALETTE, 4, 10 - f, 2, false);
 }
 
 export function drawEmberForgeDynamic(
@@ -702,76 +1207,116 @@ export function drawEmberForgeDynamic(
 ) {
   const sideState = getCachedSideQuests();
   const crestActive = emberForgeVisualState.crestLit || sideState.emberForgeCompleted;
+  const W = EMBER_FORGE_COLS * TILE_SIZE;
 
-  // 1. Live Glowing Magma Cascades in Alcove Windows
-  for (const wx of [1 * TILE_SIZE + 8, 11 * TILE_SIZE + 8]) {
-    const wy = 5;
-    const flowY = Math.floor((tick * 0.14) % 10);
+  // 1. Live Glowing Magma Waterfalls & Embers in Upper Caldera Windows
+  for (const wx of [LEFT_CALDERA_X, RIGHT_CALDERA_X]) {
+    const flowY = Math.floor((tick * 0.14) % 9);
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(wx + 17, wy + 3 + (flowY % 8), 2, 3);
-    ctx.fillRect(wx + 15, wy + 12 + ((flowY + 4) % 6), 2, 2);
+    ctx.fillRect(wx + 20, CALDERA_Y + 2 + (flowY % 7), 2, 3);
+    ctx.fillRect(wx + 18, CALDERA_Y + 4 + ((flowY + 4) % 6), 2, 2);
+    // Crisp mullions re-stamped
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(wx + 13, CALDERA_Y + 1, 2, 14);
+    ctx.fillRect(wx + 26, CALDERA_Y + 1, 2, 14);
   }
 
-  // 2. Pulsing Magma Smelter Fire & Bellows Glow (1..3, 2..3)
+  // 2. Flowing Magma Energy Pips along Upper Back Hearth Conduit (behind Flannery!)
+  if (emberForgeVisualState.heatingActive || crestActive) {
+    const speed = emberForgeVisualState.heatingActive ? 0.95 : 0.45;
+    const pip = Math.floor((tick * speed) % 34);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(3 * TILE_SIZE + 12 + pip, 2 * TILE_SIZE + 9, 3, 2);
+  }
+
+  // 3. Pulsing Magma Smelter Fire & Pumping Leather Bellows (1..3, 2..3)
   const fireFlicker = Math.sin(tick * 0.24) > 0;
   ctx.fillStyle = fireFlicker ? '#fef08a' : '#f97316';
-  ctx.fillRect(1 * TILE_SIZE + 12, 2 * TILE_SIZE + 14, 10, 4);
+  ctx.fillRect(1 * TILE_SIZE + 12, 2 * TILE_SIZE + 18, 10, 5);
   if (emberForgeVisualState.heatingActive || fireFlicker) {
-    ctx.fillStyle = 'rgba(251, 146, 60, 0.35)';
-    ctx.fillRect(1 * TILE_SIZE + 8, 2 * TILE_SIZE + 10, 18, 14);
+    ctx.fillStyle = 'rgba(251, 146, 60, 0.34)';
+    ctx.fillRect(1 * TILE_SIZE + 9, 2 * TILE_SIZE + 13, 16, 13);
+  }
+  if (emberForgeVisualState.heatingActive) {
+    const squeeze = Math.floor(tick / 6) % 2;
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(1 * TILE_SIZE + 34 + squeeze, 2 * TILE_SIZE + 14, 9 - squeeze * 2, 2);
   }
 
-  // 3. Obsidian Anvil Molten Core & Crest Starlight Glow (6..8, 2..3)
-  const anvilGlow = crestActive || Date.now() < anvilSparkUntil;
+  // 4. Obsidian Anvil Molten Core & Crest Shrine Pedestal Flame (6..8, 2..3)
+  const anvilGlow = crestActive || emberForgeVisualState.heatingActive || Date.now() < anvilSparkUntil;
   if (anvilGlow) {
-    ctx.fillStyle = Math.floor(tick / 10) % 2 === 0 ? '#fef08a' : '#fb923c';
-    ctx.fillRect(7 * TILE_SIZE + 5, 2 * TILE_SIZE + 17, 6, 2);
+    ctx.fillStyle = Math.floor(tick / 8) % 2 === 0 ? '#fef08a' : '#fb923c';
+    ctx.fillRect(7 * TILE_SIZE + 3, 2 * TILE_SIZE + 25, 10, 2);
     if (crestActive) {
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(6 * TILE_SIZE + 8, 3 * TILE_SIZE + 9, 2, 2);
-      ctx.fillRect(8 * TILE_SIZE + 6, 3 * TILE_SIZE + 9, 2, 2);
+      ctx.fillStyle = Math.floor(tick / 10) % 2 === 0 ? '#fde047' : '#f97316';
+      ctx.fillRect(7 * TILE_SIZE + 6, 2 * TILE_SIZE + 2, 4, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(7 * TILE_SIZE + 7, 2 * TILE_SIZE + 3, 2, 2);
     }
   }
 
-  // 4. Rising Steam above Hinoki Mineral Onsen (1..2, 7..8) & Flickering Braziers
-  const onsenSteam = (tick * 0.22) % 10;
+  // 5. Hinoki Mineral Onsen Ripples + Pouring Bamboo Spout Froth + Steam (1..2, 7..8)
+  const onsenWave = Math.floor(tick / 12) % 2;
+  ctx.fillStyle = '#ccfbf1';
+  ctx.fillRect(1 * TILE_SIZE + 8 + onsenWave * 2, 7 * TILE_SIZE + 11, 5, 1);
+  ctx.fillRect(1 * TILE_SIZE + 15 - onsenWave * 2, 7 * TILE_SIZE + 17, 5, 1);
+  // Frothy splash beneath bamboo spout
+  ctx.fillStyle = onsenWave === 0 ? '#ffffff' : '#99f6e4';
+  ctx.fillRect(1 * TILE_SIZE + 9, 7 * TILE_SIZE + 9, 3, 2);
+  const onsenSteam = (tick * 0.2) % 10;
   ctx.fillStyle = `rgba(204, 251, 241, ${(0.68 - onsenSteam * 0.06).toFixed(2)})`;
   ctx.fillRect(1 * TILE_SIZE + 8 + Math.sin(tick * 0.14) * 1.5, 7 * TILE_SIZE + 7 - onsenSteam, 2, 3);
   ctx.fillRect(1 * TILE_SIZE + 18 - Math.sin(tick * 0.11) * 1.5, 7 * TILE_SIZE + 9 - ((onsenSteam + 4) % 10), 2, 2);
 
+  // 6. Animated Multi-Tone Fire Plumes on Corner Pedestal Braziers & Side Wall Sconces
   for (const bx of [1 * TILE_SIZE, 13 * TILE_SIZE]) {
     const by = 10 * TILE_SIZE;
-    ctx.fillStyle = Math.floor(tick / 9) % 2 === 0 ? '#fef08a' : '#f97316';
-    ctx.fillRect(bx + 6, by + 1, 4, 3);
+    const sway = Math.round(Math.sin(tick * 0.22 + bx) * 1);
+    const fFlip = Math.floor(tick / 7) % 2;
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(bx + 5, by - 1, 6, 3);
+    ctx.fillStyle = fFlip === 0 ? '#fde047' : '#fb923c';
+    ctx.fillRect(bx + 6 + sway, by - 3, 4, 4);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(bx + 7, by + 1, 2, 2);
+  }
+  for (const ty of [82, 132]) {
+    for (const tx of [5, W - 12]) {
+      const sFlip = Math.floor(tick / 7) % 2;
+      ctx.fillStyle = '#ea580c';
+      ctx.fillRect(tx + 2, ty + 1, 3, 3);
+      ctx.fillStyle = sFlip === 0 ? '#fde047' : '#fb923c';
+      ctx.fillRect(tx + 2 + sFlip, ty - 1, 2, 3);
+    }
   }
 
-  // 5. Smith Master Flannery (5, 3) & Torkoal (9, 3)
+  // 7. Smith Master Flannery (5, 3) & Torkoal (9, 3)
   drawSmithFlannery(ctx, 5 * TILE_SIZE, 3 * TILE_SIZE, tick);
   const torkoalHappy = Date.now() < torkoalHappyUntil || emberForgeVisualState.torkoalFed;
   drawForgeTorkoal(ctx, 9 * TILE_SIZE, 3 * TILE_SIZE, tick, torkoalHappy);
 
-  // 6. Animated PMD Smithing Spirit Groudon at (9, 7)
+  // 8. Animated PMD Smithing Spirit Groudon at (9, 7) with Stepped Shadow
   const grCx = 9 * TILE_SIZE + 8;
   const grCy = 7 * TILE_SIZE + 11;
   ctx.save();
-  ctx.fillStyle = 'rgba(220, 38, 38, 0.26)';
-  ctx.beginPath();
-  ctx.ellipse(grCx, grCy + 4, 10, 4.2, 0, 0, Math.PI * 2);
-  ctx.fill();
+  drawPixelShadow(ctx, grCx, grCy + 4, 10, 4, 'rgba(220, 38, 38, 0.22)');
+  drawPixelShadow(ctx, grCx, grCy + 3, 8, 3, 'rgba(0, 0, 0, 0.34)');
   const drewGroudon = pmdAnimator?.draw(ctx, 'groudon', 'idle', 'down', grCx, grCy, tick, 0.72);
   if (!drewGroudon) {
     ctx.fillStyle = '#b91c1c';
-    ctx.beginPath();
-    ctx.arc(grCx, grCy - 5, 6, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(grCx - 5, grCy - 9, 10, 9);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(grCx - 3, grCy - 7, 2, 2);
+    ctx.fillRect(grCx + 1, grCy - 7, 2, 2);
   }
   ctx.restore();
 
-  // 7. Highlight Bracket Synced with Active Tab / Clicked Station
+  // 9. Crisp DS Double-Layered Gold & White Corner Highlight Brackets
   if (highlightedForgePropId) {
     const hi = EMBER_FORGE_PROPS.find((p) => p.id === highlightedForgePropId);
     if (hi) {
-      const pulse = 0.65 + 0.35 * Math.sin(tick * 0.14);
+      const pulse = 0.72 + 0.28 * Math.sin(tick * 0.14);
       const isNpc =
         hi.id === 'smith-flannery' || hi.id === 'forge-torkoal' || hi.id === 'guardian-groudon';
       const bxHi = hi.x * TILE_SIZE - 2;
@@ -782,29 +1327,30 @@ export function drawEmberForgeDynamic(
 
       ctx.save();
       ctx.globalAlpha = pulse;
-      ctx.fillStyle = '#fb923c';
-      ctx.fillRect(bxHi, byHi, 5, 1.5);
-      ctx.fillRect(bxHi, byHi, 1.5, 5);
-      ctx.fillRect(bxHi + bwHi - 5, byHi, 5, 1.5);
-      ctx.fillRect(bxHi + bwHi - 1.5, byHi, 1.5, 5);
-      ctx.fillRect(bxHi, byHi + bhHi - 1.5, 5, 1.5);
-      ctx.fillRect(bxHi, byHi + bhHi - 5, 1.5, 5);
-      ctx.fillRect(bxHi + bwHi - 5, byHi + bhHi - 1.5, 5, 1.5);
-      ctx.fillRect(bxHi + bwHi - 1.5, byHi + bhHi - 5, 1.5, 5);
+      // Outer dark pixel outline + crisp gold L-brackets
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(bxHi, byHi, 5, 2);
+      ctx.fillRect(bxHi, byHi, 2, 5);
+      ctx.fillRect(bxHi + bwHi - 5, byHi, 5, 2);
+      ctx.fillRect(bxHi + bwHi - 2, byHi, 2, 5);
+      ctx.fillRect(bxHi, byHi + bhHi - 2, 5, 2);
+      ctx.fillRect(bxHi, byHi + bhHi - 5, 2, 5);
+      ctx.fillRect(bxHi + bwHi - 5, byHi + bhHi - 2, 5, 2);
+      ctx.fillRect(bxHi + bwHi - 2, byHi + bhHi - 5, 2, 5);
 
       const cxArrow = Math.round(bxHi + bwHi / 2);
-      const ayArrow = byHi - 5 + arrowBob;
-      ctx.fillStyle = '#7f1d1d';
-      ctx.fillRect(cxArrow - 3, ayArrow - 1, 7, 1.5);
+      const ayArrow = byHi - 6 + arrowBob;
+      ctx.fillStyle = '#181425';
+      ctx.fillRect(cxArrow - 3, ayArrow - 1, 7, 2);
       ctx.fillStyle = '#fde047';
-      ctx.fillRect(cxArrow - 2, ayArrow, 5, 1.5);
-      ctx.fillRect(cxArrow - 1, ayArrow + 1.5, 3, 1.5);
-      ctx.fillRect(cxArrow, ayArrow + 3, 1, 1);
+      ctx.fillRect(cxArrow - 2, ayArrow, 5, 2);
+      ctx.fillRect(cxArrow - 1, ayArrow + 2, 3, 2);
+      ctx.fillRect(cxArrow, ayArrow + 4, 1, 1);
       ctx.restore();
     }
   }
 
-  // 8. Burst Ember Spark Particles
+  // 10. Burst Ember Spark Particles
   if (forgeParticles.length > 0) {
     ctx.save();
     for (let i = forgeParticles.length - 1; i >= 0; i--) {
@@ -824,7 +1370,7 @@ export function drawEmberForgeDynamic(
     ctx.restore();
   }
 
-  // 9. Floating Celebration Text
+  // 11. Floating Celebration Text
   if (activeForgeFx) {
     const elapsed = performance.now() - activeForgeFx.startTick;
     if (elapsed < 2400) {

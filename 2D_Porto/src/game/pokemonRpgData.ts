@@ -1673,10 +1673,10 @@ export interface RoamingSpot {
 }
 
 export const ROAMING_LEGENDARY_SPOTS: RoamingSpot[] = [
-  { id: 'ilex', name: 'Sacred Ilex Shrine', x: 68, y: 94 },
+  { id: 'ilex', name: 'Sacred Ilex Shrine', x: 67, y: 95 },
   { id: 'souldew', name: 'Mirror Lake Sakura Island', x: 83, y: 61 },
   { id: 'spear', name: 'Mt. Coronet Spear Pillar', x: 87, y: 12 },
-  { id: 'ember-glade', name: 'Starlight Ember Glade', x: 10, y: 95 },
+  { id: 'ember-glade', name: 'Starlight Ember Glade', x: 12, y: 95 },
 ];
 
 export interface RpgMartItem {

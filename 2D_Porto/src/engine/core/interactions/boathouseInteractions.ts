@@ -12,8 +12,11 @@ import {
   getWestSeaChartProgress,
 } from '../../../game/worldSideQuests';
 import {
+  buildBrineyDeckhandTrainer,
   buildCaptainBrineyTrainer,
+  dispatchPeekoSeaScout,
   markBoathouseDailyTask,
+  openDailySeaBottle,
   treatBoathousePeeko,
 } from '../../../game/boathouseSystems';
 
@@ -91,7 +94,18 @@ export function handleBoathouseInteraction(engine: TownEngine, activeTarget: str
       triggerBoathouseAnimation('CAPTAIN BRINEY!', '#5eead4', 'battle', 'captain-briney');
       const actions = [
         {
-          label: 'Spar Captain Briney 3v3 (+₽480 & +10 BP)',
+          label: 'Deckhand Spar 2v2 (+₽260 & +5 BP)',
+          onClick: () => {
+            sfx.select();
+            window.dispatchEvent(
+              new CustomEvent('town:trainer-battle', {
+                detail: { trainer: buildBrineyDeckhandTrainer(leadLv) },
+              })
+            );
+          },
+        },
+        {
+          label: 'Admiral Spar 3v3 (+₽480 & +10 BP)',
           onClick: () => {
             sfx.select();
             window.dispatchEvent(
@@ -143,6 +157,18 @@ export function handleBoathouseInteraction(engine: TownEngine, activeTarget: str
       const res = treatBoathousePeeko();
       triggerBoathouseAnimation('PEE-YAH! ♥', '#fb7185', 'heart', 'peeko-wingull');
       engine.callbacks.onBubble?.('Peeko · Wingull First Mate', res.message, [
+        {
+          label: 'Dispatch Peeko Sea-Scout Parcel (Daily)',
+          onClick: () => {
+            const scout = dispatchPeekoSeaScout();
+            if (scout.ok) triggerBoathouseAnimation('SEA PARCEL!', '#fde047', 'heart', 'peeko-wingull');
+            openBoathouseView('charter', {
+              propId: 'peeko-wingull',
+              speaker: 'Peeko',
+              message: scout.message,
+            });
+          },
+        },
         {
           label: 'Open Peeko Bond & Charter Tab',
           onClick: () =>
@@ -197,11 +223,37 @@ export function handleBoathouseInteraction(engine: TownEngine, activeTarget: str
     case 'sea-chart-table': {
       setHighlightedBoathouseStation('sea-chart-table');
       triggerBoathouseAnimation(`CHART ${chart.count}/3`, '#fde047', 'sail', 'sea-chart-table');
-      openBoathouseView('voyage', {
-        propId: 'sea-chart-table',
-        speaker: 'West Sea Cartography Table',
-        message: `Chart Progress (${chart.count}/3): click any destination below to launch Aqua Surf directly!`,
-      });
+      engine.callbacks.onBubble?.(
+        'West Sea Cartography Table',
+        `Hoenn West Sea Chart (${chart.count}/3): study interactive dive trenches or uncork today’s driftwood bottle!`,
+        [
+          {
+            label: 'Uncork Daily Driftwood Bottle',
+            onClick: () => {
+              const bottle = openDailySeaBottle();
+              if (bottle.ok) triggerBoathouseAnimation('SEA BOTTLE!', '#fde047', 'sail', 'sea-chart-table');
+              openBoathouseView('voyage', {
+                propId: 'sea-chart-table',
+                speaker: 'Captain Briney',
+                message: bottle.message,
+              });
+            },
+          },
+          {
+            label: 'Open Interactive Nautical Chart',
+            onClick: () =>
+              openBoathouseView('voyage', {
+                propId: 'sea-chart-table',
+                speaker: 'Captain Briney',
+                message: `Chart Progress (${chart.count}/3): click any West Sea pin to sail via Samurott Aqua Surf!`,
+              }),
+          },
+          {
+            label: 'Sail -> Open West Sea (11, 41)',
+            onClick: () => sailFromBoathouse(engine, 11, 41, true),
+          },
+        ]
+      );
       break;
     }
 
@@ -240,8 +292,8 @@ export function handleBoathouseInteraction(engine: TownEngine, activeTarget: str
             onClick: () => sailFromBoathouse(engine, 4, 48, true),
           },
           {
-            label: 'Surf -> Galleon Rift Trench (6, 54)',
-            onClick: () => sailFromBoathouse(engine, 6, 54, true),
+            label: 'Surf -> Galleon Rift Trench (3, 56)',
+            onClick: () => sailFromBoathouse(engine, 3, 56, true),
           },
           {
             label: 'Open Maritime Logbook',

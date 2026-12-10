@@ -4,19 +4,19 @@ import TownLayout from '../layouts/TownLayout.astro';
 
 <TownLayout
   place="lighthouse"
-  title="Glitter Lighthouse · Beacon Core, Signal Lamp, Keeper Jasmine & Aqua Sonar — Zulfan's Town"
-  description="Gen 4/5 Olivine-inspired Glitter Lighthouse: ignite the Fresnel Beacon with Keeper Jasmine & Amphy, play the Signal Lamp Morse mini-game, scan West Sea sectors, and shop discounted maritime supplies!"
+  title="Glitter Lighthouse · PokéGear Beacon, Signal Harbor & Spyglass — Zulfan's Town"
+  description="Olivine-style Glitter Lighthouse PokéGear Deck: ignite the Fresnel Beacon with Keeper Jasmine & Amphy, guide twilight ships on a 2D pixel harbor canvas, intercept West Sea Pokémon via Spyglass, and stock Keeper supplies!"
 >
   <div class="pkm-ds pkm-ds--amber pb-6" id="lighthouse-root">
-    <!-- ═══════════════ 1. OLIVINE AMBER-GOLD LIGHTHOUSE DS HEADER ═══════════════ -->
-    <header class="pkm-header pkm-header--amber">
+    <!-- ═══════════════ 1. OLIVINE POKÉGEAR BEACON DS HEADER ═══════════════ -->
+    <header class="pkm-header pkm-header--amber lh-gear-header">
       <div class="pkm-header__brand">
-        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+        <span class="pkm-item-icon-box lh-emblem-box" aria-hidden="true">
           <canvas width="24" height="24" data-item-icon="menu_lantern" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
         </span>
         <div>
-          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Glitter Lighthouse</h1>
-          <span class="pkm-header__sub">OLIVINE BEACON · SIGNAL LAMP · AQUA SONAR · SUPPLY</span>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">GLITTER LIGHTHOUSE</h1>
+          <span class="pkm-header__sub">OLIVINE TOWER · BEACON · SIGNAL · SONAR</span>
         </div>
       </div>
 
@@ -25,11 +25,11 @@ import TownLayout from '../layouts/TownLayout.astro';
           <span class="pkm-stat-chip__label">BEACON</span>
           <span id="lh-beacon-chip">DIM</span>
         </button>
-        <button type="button" id="lh-chip-rank" class="pkm-stat-chip" style="cursor:pointer;" title="Inspect Keeper Rank & Supply Discount">
+        <button type="button" id="lh-chip-rank" class="pkm-stat-chip" style="cursor:pointer;" title="Inspect Keeper License & Supply Discount">
           <span class="pkm-stat-chip__label">RANK</span>
           <span id="lh-rank-chip">DECKHAND</span>
         </button>
-        <button type="button" id="lh-chip-sonar" class="pkm-stat-chip" style="cursor:pointer;" title="Open Aqua Sonar Chart">
+        <button type="button" id="lh-chip-sonar" class="pkm-stat-chip" style="cursor:pointer;" title="Open Aqua Sonar Radar">
           <span class="pkm-stat-chip__label">SONAR</span>
           <span id="lh-sonar-chip">0/3</span>
         </button>
@@ -43,7 +43,7 @@ import TownLayout from '../layouts/TownLayout.astro';
       </div>
     </header>
 
-    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS DECK ═══════════════ -->
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB OLIVINE DS DECK ═══════════════ -->
     <div class="pkm-ds-deck">
       <nav class="pkm-tabs" role="tablist" aria-label="Glitter Lighthouse Console">
         <button type="button" role="tab" class="pkm-tab is-active" data-lh-tab="beacon" aria-selected="true">
@@ -68,129 +68,155 @@ import TownLayout from '../layouts/TownLayout.astro';
         </button>
       </nav>
 
-      <div class="pkm-screen">
-        <!-- ─────────── TAB 1: BEACON CORE, PARTY LEAD & JASMINE TRIAL ─────────── -->
+      <div class="pkm-screen lh-pokegear-screen">
+        <!-- ─────────── TAB 1: BEACON CORE, PARTY HP CAPSULES & JASMINE VS CARD ─────────── -->
         <section class="pkm-pane space-y-2.5" data-lh-pane="beacon" id="lh-pane-beacon">
           <div class="pkm-gc-lcd">
             <span>LANTERN: <strong id="lh-lcd-lantern">DIMMED</strong></span>
-            <span>BEAM: <strong id="lh-lcd-mode">GOLDEN</strong></span>
+            <span>LENS: <strong id="lh-lcd-mode">GOLDEN</strong></span>
             <span>AMPHY ♥: <strong id="lh-lcd-amphy">0/5</strong></span>
-            <span>JASMINE WINS: <strong id="lh-lcd-wins">0</strong></span>
+            <span>WINS: <strong id="lh-lcd-wins">0</strong></span>
           </div>
 
-          <!-- Party Lead Selector + Free Dynamo Heal -->
+          <!-- Authentic DS Party Capsules with Pixel HP Bars -->
           <div class="pkm-win space-y-2" style="background:#fffbeb;">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-              <span style="font-size:0.7rem;font-weight:900;color:#9a3412;letter-spacing:0.03em;">
-                CLICK PARTY CHIP TO SET BATTLE LEAD
-              </span>
+            <div class="lh-win-head">
+              <span class="lh-win-title">PARTY SQUAD · TAP TO SET BATTLE LEAD</span>
               <button type="button" id="lh-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
-                DYNAMO HEAL (FREE)
+                DYNAMO HEAL 100%
               </button>
             </div>
-            <div id="lh-party-row" class="pkm-pk-strip"></div>
+            <div id="lh-party-row" class="pkm-party-grid"></div>
           </div>
 
-          <!-- Keeper Jasmine Scout Card & Fresnel Ignition -->
-          <div class="pkm-win space-y-2">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-              <span id="lh-scout-heading" style="font-size:0.72rem;font-weight:900;color:#78350f;">
-                KEEPER JASMINE · SCOUT SQUAD
-              </span>
-              <span class="pkm-stock-pill is-owned">WEAK TO: GROUND · FIGHTING · FIRE</span>
-            </div>
-            <div id="lh-jasmine-roster" class="lh-scout-grid"></div>
-            <p id="lh-beacon-desc" style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.75rem;line-height:1.42;color:#334155;">
-              Ignite the Fresnel Beacon via Party Energy or defeat Keeper Jasmine 2v2!
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button type="button" id="lh-channel-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
-                CHANNEL PARTY ENERGY
-              </button>
-              <button type="button" id="lh-jasmine-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
-                CHALLENGE JASMINE 2V2
-              </button>
-            </div>
-            <div id="lh-beam-modes" hidden style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:6px;border-top:2px dashed #e2e8f0;">
-              <span style="font-family:var(--font-mono,monospace);font-size:0.64rem;font-weight:800;color:#78350f;">LENS MODE:</span>
-              <button type="button" class="pkm-filter-btn is-active" data-beam-mode="golden">GOLDEN</button>
-              <button type="button" class="pkm-filter-btn" data-beam-mode="aurora">AURORA</button>
-              <button type="button" class="pkm-filter-btn" data-beam-mode="foghorn">FOGHORN</button>
-            </div>
-          </div>
-
-          <!-- Amphy Daily Secret Medicine & 5-Heart Bond Bar -->
-          <div class="pkm-promo-strip" style="background:#fef2f2;border-left-color:#dc2626;">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-              <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
-                <canvas width="24" height="24" data-item-icon="soothe_bell" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
-              </span>
-              <div style="font-family:var(--font-sans,sans-serif);font-size:0.71rem;color:#334155;line-height:1.38;">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <strong>AMPHY BOND:</strong>
-                  <span id="lh-amphy-hearts" style="font-family:var(--font-mono,monospace);font-weight:800;color:#dc2626;letter-spacing:0.08em;">♥♥○○○</span>
-                  <span id="lh-amphy-next" class="pkm-stock-pill">LV.3: STAR PIECE</span>
+          <!-- Pokémon DS VS Trainer Banner: Keeper Jasmine -->
+          <div class="lh-vs-panel">
+            <div class="lh-vs-banner">
+              <div class="lh-vs-portrait-frame">
+                <canvas id="lh-vs-jasmine-portrait" width="44" height="44" class="lh-pixel-portrait"></canvas>
+              </div>
+              <div class="lh-vs-meta">
+                <div class="lh-vs-kicker" id="lh-scout-heading">VS OLIVINE LEADER · KEEPER TRIAL</div>
+                <div class="lh-vs-name">BEACON KEEPER JASMINE</div>
+                <div class="lh-vs-weak">
+                  <span>WEAK TO:</span>
+                  <span class="pkm-type pkm-type--ground">GROUND</span>
+                  <span class="pkm-type pkm-type--fighting">FIGHTING</span>
+                  <span class="pkm-type pkm-type--fire">FIRE</span>
                 </div>
-                <span id="lh-amphy-status">Tend Amphy daily for +₽150, Lead Bond +6 &amp; Full Party Heal!</span>
+              </div>
+              <div class="lh-tier-switch" id="lh-jasmine-tier-switch" hidden role="group" aria-label="Jasmine Rematch Tier">
+                <button type="button" class="lh-tier-btn" data-lh-tier="trial">2V2 TRIAL</button>
+                <button type="button" class="lh-tier-btn is-active" data-lh-tier="master">3V3 MASTER</button>
               </div>
             </div>
-            <button type="button" id="lh-amphy-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
-              GIVE MEDICINE (+₽150)
-            </button>
+
+            <div id="lh-jasmine-roster" class="lh-scout-grid"></div>
+
+            <div class="lh-quest-bar">
+              <div id="lh-beacon-desc" class="lh-mono-note">
+                Ignite the Fresnel Beacon via Party Energy or defeat Keeper Jasmine 2v2!
+              </div>
+              <div class="lh-btn-row">
+                <button type="button" id="lh-channel-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                  CHANNEL PARTY ENERGY
+                </button>
+                <button type="button" id="lh-jasmine-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+                  CHALLENGE JASMINE 2V2
+                </button>
+              </div>
+              <!-- Fresnel Lens Buff Modes -->
+              <div id="lh-beam-modes" hidden class="lh-lens-box">
+                <span class="lh-win-title" style="font-size:0.62rem;">FRESNEL LENS BUFF:</span>
+                <div class="lh-lens-pills">
+                  <button type="button" class="lh-lens-btn is-active" data-beam-mode="golden">GOLDEN (+15% ₽)</button>
+                  <button type="button" class="lh-lens-btn" data-beam-mode="aurora">AURORA (2× SHINY)</button>
+                  <button type="button" class="lh-lens-btn" data-beam-mode="foghorn">FOGHORN (+2 BP)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Amphy the Ampharos: Daily Secret Medicine + Luminescence Gift -->
+          <div class="lh-amphy-card">
+            <div class="lh-amphy-portrait-wrap">
+              <canvas id="lh-amphy-portrait" width="44" height="44" class="lh-pixel-portrait"></canvas>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="lh-win-title" style="color:#991b1b;">AMPHY · BEACON AMPHAROS</span>
+                <span id="lh-amphy-hearts" class="lh-hearts">○○○○○</span>
+                <span id="lh-amphy-next" class="pkm-stock-pill">LV.3: STAR PIECE</span>
+              </div>
+              <div id="lh-amphy-status" class="lh-mono-note">
+                Give Secret Medicine (+₽150, Lead Bond +6) then claim Amphy’s daily Luminescence Gift!
+              </div>
+              <div class="lh-btn-row" style="margin-top:4px;">
+                <button type="button" id="lh-amphy-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+                  GIVE MEDICINE (+₽150)
+                </button>
+                <button type="button" id="lh-amphy-gift-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                  AMPHY VOLT GIFT
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 2: SIGNAL LAMP SHIP-GUIDING MINI-GAME ─────────── -->
+        <!-- ─────────── TAB 2: LIVE 2D PIXEL HARBOR SIGNAL LAMP MINI-GAME ─────────── -->
         <section class="pkm-pane space-y-2.5" data-lh-pane="signal" id="lh-pane-signal" hidden>
           <div class="pkm-gc-lcd">
             <span>GUIDED: <strong id="lh-sig-total">0 SHIPS</strong></span>
-            <span>TODAY: <strong id="lh-sig-today">0/3 PAYOUTS</strong></span>
-            <span>STREAK: <strong id="lh-sig-streak">0 NOTES</strong></span>
+            <span>PAYOUTS: <strong id="lh-sig-today">0/3</strong></span>
+            <span>BEST: <strong id="lh-sig-streak">0 FLASH</strong></span>
+            <span>LENS: <strong id="lh-sig-buff">GOLD +15%</strong></span>
           </div>
 
-          <!-- Ship Tier Selector -->
           <div class="pkm-win space-y-2">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-              <span style="font-size:0.71rem;font-weight:900;color:#78350f;">MORSE SIGNAL RELAY · PICK VESSEL TIER</span>
+            <div class="lh-win-head">
+              <span class="lh-win-title">MORSE HARBOR RELAY · PICK VESSEL TIER</span>
               <div style="display:flex;flex-wrap:wrap;gap:4px;">
                 <button type="button" class="pkm-filter-btn is-active" data-sig-tier="sloop">SLOOP (3)</button>
                 <button type="button" class="pkm-filter-btn" data-sig-tier="ferry">S.S. AQUA (4)</button>
                 <button type="button" class="pkm-filter-btn" data-sig-tier="galleon">GALLEON (5)</button>
               </div>
             </div>
-            <div id="lh-sig-tier-desc" style="font-family:var(--font-mono,monospace);font-size:0.65rem;color:#475569;">
+            <div id="lh-sig-tier-desc" class="lh-mono-note">
               Harbor Sloop · 3-Flash coastal approach (+₽120 &amp; +2 BP)
             </div>
           </div>
 
-          <!-- Brass Fresnel Signal Console -->
+          <!-- Live 2D Pixel Twilight Harbor Stage + Signal Console -->
           <div class="lh-signal-stage">
+            <div class="lh-harbor-viewport">
+              <canvas id="lh-signal-canvas" width="360" height="116" class="lh-harbor-canvas"></canvas>
+            </div>
             <div class="lh-signal-lens-wrap">
               <div id="lh-signal-lens" class="lh-signal-lens" aria-live="polite">READY</div>
               <div id="lh-signal-progress" class="lh-signal-pips"></div>
-              <p id="lh-signal-prompt" style="margin:0;font-family:var(--font-mono,monospace);font-size:0.68rem;color:#fef3c7;text-align:center;">
-                Press START SIGNAL to watch the Fresnel flash sequence, then echo it!
+              <p id="lh-signal-prompt" class="lh-stage-prompt">
+                Press START SIGNAL [SPACE], then echo [1] GOLD · [2] CYAN · [3] CRIMSON · [4] EMERALD!
               </p>
             </div>
 
             <div class="lh-signal-keys" role="group" aria-label="Fresnel Lamp Keys">
               <button type="button" class="lh-sig-key lh-sig-key--gold" data-sig-color="gold" disabled>
-                <span>GOLD</span>
+                <span>[1] GOLD</span>
               </button>
               <button type="button" class="lh-sig-key lh-sig-key--cyan" data-sig-color="cyan" disabled>
-                <span>CYAN</span>
+                <span>[2] CYAN</span>
               </button>
               <button type="button" class="lh-sig-key lh-sig-key--crimson" data-sig-color="crimson" disabled>
-                <span>CRIMSON</span>
+                <span>[3] CRIMSON</span>
               </button>
               <button type="button" class="lh-sig-key lh-sig-key--emerald" data-sig-color="emerald" disabled>
-                <span>EMERALD</span>
+                <span>[4] EMERALD</span>
               </button>
             </div>
 
             <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
               <button type="button" id="lh-sig-start-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
-                START SIGNAL
+                START SIGNAL [SPACE]
               </button>
               <button type="button" id="lh-sig-replay-btn" class="pkm-btn pkm-btn--sm" disabled>
                 REPLAY PATTERN
@@ -204,130 +230,314 @@ import TownLayout from '../layouts/TownLayout.astro';
           <div class="pkm-gc-lcd" id="lh-sonar-banner">
             <span>CHARTED: <strong>0/3</strong></span>
             <span>AQUA SONAR: <strong>STANDBY</strong></span>
-            <span>DIVE MASK: <strong>1X/DAY</strong></span>
+            <span>DIVE MASK: <strong>1×/DAY</strong></span>
           </div>
 
           <div class="lh-sonar-screen" aria-label="West Sea Aqua Sonar Map">
             <div class="lh-sonar-grid">
-              <div class="lh-sonar-coast">TOWN COAST</div>
-              <button type="button" class="lh-blip lh-blip--whirl" data-lh-sail-x="5" data-lh-sail-y="21" data-lh-surf="1" title="Sail to Whirl Islands Sanctum (5, 21)">
-                <span>● WHIRL (5,21)</span>
-              </button>
-              <button type="button" class="lh-blip lh-blip--trench1" data-lh-sail-x="4" data-lh-sail-y="10" data-lh-surf="1" title="Sail to North Kelp Trench (4, 10)">
+              <div class="lh-sonar-sweep" aria-hidden="true"></div>
+              <div class="lh-sonar-coast">OLIVINE COAST</div>
+              <button type="button" class="lh-blip lh-blip--trench1" data-lh-pin="t1" title="Inspect North Kelp Trench (4, 10)">
                 <span>◆ TRENCH N</span>
               </button>
-              <button type="button" class="lh-blip lh-blip--trench2" data-lh-sail-x="3" data-lh-sail-y="32" data-lh-surf="1" title="Sail to Whirl Basin Trench (3, 32)">
+              <button type="button" class="lh-blip lh-blip--whirl" data-lh-pin="whirl" title="Inspect Whirl Islands Sanctum (5, 21)">
+                <span>◎ WHIRL (5,21)</span>
+              </button>
+              <button type="button" class="lh-blip lh-blip--trench2" data-lh-pin="t2" title="Inspect Whirlpool Trench (3, 31)">
                 <span>◆ TRENCH W</span>
               </button>
-              <button type="button" class="lh-blip lh-blip--coral" data-lh-sail-x="4" data-lh-sail-y="48" data-lh-surf="1" title="Sail to Coral Treasure Islet (4, 48)">
-                <span>● CORAL (4,48)</span>
+              <button type="button" class="lh-blip lh-blip--coral" data-lh-pin="coral" title="Inspect Coral Treasure Islet (4, 48)">
+                <span>◎ CORAL (4,48)</span>
               </button>
-              <button type="button" class="lh-blip lh-blip--trench3" data-lh-sail-x="6" data-lh-sail-y="54" data-lh-surf="1" title="Sail to Galleon Rift Trench (6, 54)">
+              <button type="button" class="lh-blip lh-blip--trench3" data-lh-pin="t3" title="Inspect Galleon Rift Trench (3, 56)">
                 <span>◆ TRENCH S</span>
               </button>
-              <button type="button" class="lh-blip lh-blip--wharf" data-lh-sail-x="17" data-lh-sail-y="44" data-lh-surf="0" title="Walk to Beach House Wharf (17, 44)">
+              <button type="button" class="lh-blip lh-blip--wharf is-selected" data-lh-pin="wharf" title="Inspect Briney's Wharf (17, 44)">
                 <span>⚓ WHARF</span>
               </button>
             </div>
           </div>
 
+          <!-- Selected Sonar Blip Briefing -->
+          <div id="lh-sonar-briefing" class="pkm-win space-y-2"></div>
+
           <div id="lh-sonar-list" class="space-y-1.5"></div>
         </section>
 
-        <!-- ─────────── TAB 4: HORIZON TELESCOPE & WILDLIFE FORECAST ─────────── -->
+        <!-- ─────────── TAB 4: HORIZON BRASS SPYGLASS & WILD INTERCEPT ─────────── -->
         <section class="pkm-pane space-y-2.5" data-lh-pane="telescope" id="lh-pane-telescope" hidden>
-          <div class="pkm-win" style="font-family:var(--font-sans,sans-serif);font-size:0.73rem;color:#334155;background:#eff6ff;">
-            <strong>HORIZON SPYGLASS SURVEY (DAILY):</strong> Scan all 3 West Sea sectors once per day (+₽60 each) to earn a <strong>3/3 Bonus (+1 Net Ball &amp; +2 BP)</strong>!
+          <!-- Brass Spyglass Viewport + Wild Pokémon Intercept -->
+          <div id="lh-spyglass-view" class="lh-spyglass-stage">
+            <div class="lh-spyglass-lens">
+              <canvas id="lh-spyglass-sprite" width="32" height="32" style="width:40px;height:40px;image-rendering:pixelated;"></canvas>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div class="lh-win-title" style="color:#fef08a;" id="lh-spy-title">BRASS HORIZON SPYGLASS</div>
+              <div class="lh-mono-note" style="color:#e0f2fe;" id="lh-spy-desc">
+                Scan any West Sea sector below (+₽60 each) to spot &amp; INTERCEPT rare wild Pokémon directly!
+              </div>
+            </div>
+            <button type="button" id="lh-spy-intercept-btn" class="pkm-btn pkm-btn--sm pkm-btn--red" disabled>
+              SCAN FIRST
+            </button>
           </div>
+
           <div id="lh-sector-list" class="space-y-1.5"></div>
 
           <div class="pkm-win space-y-1.5">
-            <div style="font-size:0.74rem;font-weight:900;color:#1e3a8a;">WEST SEA WILDLIFE &amp; TIDE FORECAST</div>
+            <div class="lh-win-title">WEST SEA WILDLIFE &amp; TIDE FORECAST</div>
             <div id="lh-forecast-list" class="space-y-1.5"></div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 5: SUPPLY COUNTER, STAMP CARD & KEEPER LOGBOOK ─────────── -->
+        <!-- ─────────── TAB 5: OLIVINE KEEPER LICENSE, STAMP CARD & SUPPLY COUNTER ─────────── -->
         <section class="pkm-pane space-y-2.5" data-lh-pane="supply" id="lh-pane-supply" hidden>
-          <!-- Keeper Rank + Daily Stamp Card -->
-          <div class="pkm-win space-y-2">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span id="lh-rank-title" class="lh-rank-badge">DECKHAND</span>
-                <span id="lh-discount-pill" class="pkm-stock-pill">0% SHOP DISCOUNT</span>
+          <!-- Authentic Olivine Keeper Trainer License Card -->
+          <div class="lh-trainer-card">
+            <div class="lh-tc-head">
+              <span>OLIVINE LIGHTHOUSE · KEEPER LICENSE</span>
+              <span id="lh-rank-title" class="lh-rank-badge">DECKHAND</span>
+            </div>
+            <div class="lh-tc-body">
+              <div class="lh-tc-stats">
+                <div class="lh-tc-row"><span>KEEPER</span><strong id="lh-tc-name">ZULFAN</strong></div>
+                <div class="lh-tc-row"><span>SHIPS GUIDED</span><strong id="lh-tc-ships">0 VESSELS</strong></div>
+                <div class="lh-tc-row"><span>SPYGLASS LOGS</span><strong id="lh-tc-scans">0 SECTORS</strong></div>
+                <div class="lh-tc-row"><span>JASMINE WINS</span><strong id="lh-tc-wins">0 TRIALS</strong></div>
+                <div class="lh-tc-row"><span>SUPPLY PERK</span><strong id="lh-discount-pill">0% DISCOUNT</strong></div>
               </div>
-              <span id="lh-rank-pts" style="font-family:var(--font-mono,monospace);font-size:0.66rem;font-weight:800;color:#475569;">0 / 3 PTS</span>
+              <div class="lh-tc-seal">
+                <canvas id="lh-license-portrait" width="44" height="44" class="lh-pixel-portrait"></canvas>
+                <span id="lh-rank-pts" class="lh-mono-note" style="font-weight:900;color:#fef08a;">0 / 3 PTS</span>
+              </div>
             </div>
             <div class="lh-progress-track">
               <div id="lh-rank-fill" class="lh-progress-fill" style="width:0%;"></div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:2px dashed #e2e8f0;">
-              <div id="lh-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+
+          <!-- Daily Stamp Card -->
+          <div class="pkm-win space-y-2">
+            <div class="lh-win-head">
+              <span class="lh-win-title">DAILY KEEPER STAMP CARD</span>
               <button type="button" id="lh-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
-                CLAIM 3/3 STAMP (+₽300, +5 BP)
+                CLAIM 3/3 (+₽300, +5 BP)
               </button>
             </div>
+            <div id="lh-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
           </div>
 
           <!-- Keeper's Maritime Supply Counter -->
           <div class="pkm-win space-y-1.5" style="background:#fffbeb;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <span style="font-size:0.72rem;font-weight:900;color:#9a3412;">MARITIME SUPPLY COUNTER</span>
-              <span style="font-family:var(--font-mono,monospace);font-size:0.63rem;color:#64748b;">RANK DISCOUNT APPLIES AUTOMATICALLY</span>
+            <div class="lh-win-head">
+              <span class="lh-win-title">MARITIME SUPPLY COUNTER</span>
+              <span class="lh-mono-note">RANK DISCOUNT APPLIES AUTOMATICALLY</span>
             </div>
             <div id="lh-supply-list" class="space-y-1.5"></div>
           </div>
 
           <!-- 8 West Sea Milestones -->
           <div class="pkm-win space-y-1.5">
-            <div style="font-size:0.7rem;font-weight:900;color:#78350f;">WEST SEA KEEPER MILESTONES</div>
+            <div class="lh-win-title">WEST SEA KEEPER MILESTONES</div>
             <div id="lh-milestones-grid" class="lh-milestones-grid"></div>
           </div>
         </section>
       </div>
     </div>
 
-    <!-- ═══════════════ 3. AUTHENTIC NINTENDO DS DIALOGUE BOX ═══════════════ -->
+    <!-- ═══════════════ 3. GEN 4/5 DS DIALOGUE BOX WITH LIVE PIXEL PORTRAIT ═══════════════ -->
     <div class="pkm-dialog pkm-dialog--amber" aria-live="polite">
       <div style="display:flex;align-items:flex-start;gap:10px;">
-        <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
-          <canvas width="24" height="24" data-item-icon="thunder_stone" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+        <span class="lh-dlg-portrait-box" aria-hidden="true">
+          <canvas id="lh-speaker-portrait" width="44" height="44" class="lh-pixel-portrait"></canvas>
         </span>
-        <div style="font-family:var(--font-sans,sans-serif);font-size:0.76rem;line-height:1.45;color:#1e293b;padding-right:16px;">
-          <strong id="lh-dialogue-speaker" style="color:#b45309;">Keeper Jasmine: </strong>
-          <span id="lh-dialogue-text">Welcome atop Shining Glitter Lighthouse! Light our Fresnel Beacon, guide ships on the Signal Lamp, or chart West Sea with Aqua Sonar.</span>
+        <div class="lh-dlg-copy">
+          <strong id="lh-dialogue-speaker" class="lh-dlg-speaker">KEEPER JASMINE: </strong>
+          <span id="lh-dialogue-text">Welcome atop Shining Glitter Lighthouse! Light our Fresnel Beacon, guide ships on the Signal Harbor, or intercept sea Pokémon via Spyglass!</span>
         </div>
       </div>
       <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
     </div>
 
-    <!-- ═══════════════ 4. STATION QUICK-WALK & ROUTE BAR ═══════════════ -->
-    <div class="pkm-win space-y-2" style="padding:8px 10px;">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
-        <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="beacon-core">Beacon Core</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="keeper-jasmine">Jasmine</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="beacon-amphy">Amphy</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="ocean-telescope">Telescope</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="aqua-sonar">Aqua Sonar</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="volt-generator">Dynamo</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="coast-samurott">Samurott</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="maritime-logbook">Logbook</button>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:5px;border-top:2px dashed #e2e8f0;">
-        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
-        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
-        <a href="/tower" class="pkm-btn pkm-btn--sm pkm-btn--blue">Silph Spire</a>
-        <a href="/arcade" class="pkm-btn pkm-btn--sm pkm-btn--gold">Game Corner</a>
-      </div>
+    <!-- ═══════════════ 4. POKÉGEAR QUICK-WALK & COAST ROUTE BAR ═══════════════ -->
+    <div class="pkm-footer-nav" aria-label="Lighthouse Quick Actions">
+      <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="beacon-core">Beacon Core</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="keeper-jasmine">Jasmine</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="beacon-amphy">Amphy</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="ocean-telescope">Telescope</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="aqua-sonar">Aqua Sonar</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="volt-generator">Dynamo</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="coast-samurott">Samurott</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-lh-walk="maritime-logbook">Logbook</button>
+      <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+      <a href="/boathouse" class="pkm-btn pkm-btn--sm pkm-btn--teal">Beach House</a>
+      <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+      <a href="/tower" class="pkm-btn pkm-btn--sm pkm-btn--blue">Silph Spire</a>
     </div>
   </div>
 </TownLayout>
 
 <style is:global>
+  #lighthouse-root .lh-gear-header {
+    background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+    border-bottom: 3px solid #222633;
+  }
+  #lighthouse-root .lh-emblem-box {
+    width: 32px;
+    height: 32px;
+    background: #fef3c7;
+    border: 2px solid #222633;
+  }
+  #lighthouse-root .lh-pokegear-screen {
+    background-color: #fdf8ee;
+    background-image: radial-gradient(rgba(180, 83, 9, 0.12) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  #lighthouse-root .lh-win-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #lighthouse-root .lh-win-title {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #92400e;
+  }
+  #lighthouse-root .lh-mono-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    line-height: 1.38;
+    color: #1e293b;
+  }
+  #lighthouse-root .lh-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #lighthouse-root .lh-pixel-portrait {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #lighthouse-root .lh-dlg-portrait-box {
+    width: 48px;
+    height: 48px;
+    background: #1e3a8a;
+    border: 2.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px #fde047;
+  }
+  #lighthouse-root .lh-dlg-copy {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #181425;
+    padding-right: 16px;
+  }
+  #lighthouse-root .lh-dlg-speaker {
+    color: #92400e;
+    font-weight: 900;
+  }
+
+  /* Olivine VS Trainer Banner */
+  #lighthouse-root .lh-vs-panel {
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #lighthouse-root .lh-vs-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 8px 10px;
+    background: linear-gradient(125deg, #0f172a 0%, #78350f 58%, #b45309 58%, #d97706 100%);
+    color: #ffffff;
+    border-bottom: 2.5px solid #222633;
+  }
+  #lighthouse-root .lh-vs-portrait-frame {
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid #fde047;
+    border-radius: 4px;
+    background: #1e3a8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #lighthouse-root .lh-vs-meta {
+    flex: 1;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #lighthouse-root .lh-vs-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.06em;
+  }
+  #lighthouse-root .lh-vs-name {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.84rem;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 #0f172a;
+  }
+  #lighthouse-root .lh-vs-weak {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 800;
+    color: #fef3c7;
+  }
+  #lighthouse-root .lh-vs-weak .pkm-type {
+    min-width: 46px;
+    padding: 1px 4px;
+    font-size: 0.52rem;
+  }
+  #lighthouse-root .lh-tier-switch {
+    display: flex;
+    gap: 4px;
+  }
+  #lighthouse-root .lh-tier-btn {
+    padding: 4px 8px;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    background: #1e293b;
+    color: #cbd5e1;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #lighthouse-root .lh-tier-btn.is-active {
+    background: #fde047;
+    color: #181425;
+  }
   #lighthouse-root .lh-scout-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
     gap: 6px;
+    padding: 8px;
+    background: #f8fafc;
   }
   #lighthouse-root .lh-scout-card {
     display: flex;
@@ -337,31 +547,122 @@ import TownLayout from '../layouts/TownLayout.astro';
     background: #ffffff;
     border: 2px solid #222633;
     border-radius: 5px;
-    box-shadow: inset 0 -2px 0 #e2e8f0;
+    box-shadow: inset 0 -2px 0 #cbd5e1;
   }
   #lighthouse-root .lh-scout-meta {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     min-width: 0;
   }
   #lighthouse-root .lh-scout-name {
-    font-size: 0.72rem;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
     font-weight: 800;
     color: #0f172a;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  #lighthouse-root .lh-quest-bar {
+    padding: 8px;
+    border-top: 2px dashed #cbd5e1;
+    background: #fffbeb;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #lighthouse-root .lh-lens-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 2px dashed #fde68a;
+  }
+  #lighthouse-root .lh-lens-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #lighthouse-root .lh-lens-btn {
+    padding: 3px 7px;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #334155;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #lighthouse-root .lh-lens-btn.is-active {
+    background: #fde047;
+    color: #181425;
+  }
+
+  /* Amphy Card */
+  #lighthouse-root .lh-amphy-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, #fef2f2 0%, #fffbeb 100%);
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #lighthouse-root .lh-amphy-portrait-wrap {
+    width: 48px;
+    height: 48px;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    background: #fef3c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #lighthouse-root .lh-hearts {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #dc2626;
+    letter-spacing: 0.08em;
+  }
+
+  /* Live 2D Harbor Signal Stage */
   #lighthouse-root .lh-signal-stage {
-    padding: 10px;
-    background: #1e293b;
+    padding: 8px;
+    background: #0f172a;
     border: 3px solid #222633;
     border-radius: 6px;
     box-shadow: inset 0 0 0 2px #b45309, 0 3px 0 #222633;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+  }
+  #lighthouse-root .lh-harbor-viewport {
+    border: 2.5px solid #222633;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #09152b;
+  }
+  #lighthouse-root .lh-harbor-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #lighthouse-root .lh-stage-prompt {
+    margin: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #fef3c7;
+    text-align: center;
   }
   #lighthouse-root .lh-signal-lens-wrap {
     display: flex;
@@ -371,25 +672,24 @@ import TownLayout from '../layouts/TownLayout.astro';
   }
   #lighthouse-root .lh-signal-lens {
     width: 112px;
-    height: 44px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #0f172a;
+    background: #09152b;
     color: #fef08a;
-    border: 3px solid #f59e0b;
-    border-radius: 6px;
-    font-family: var(--font-pixel, monospace);
-    font-size: 0.78rem;
+    border: 2.5px solid #f59e0b;
+    border-radius: 5px;
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.74rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-    box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.25);
-    transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+    transition: background-color 0.12s ease, transform 0.12s ease;
   }
   #lighthouse-root .lh-signal-lens.is-lit {
     transform: scale(1.06);
     color: #0f172a;
-    box-shadow: 0 0 18px currentColor;
+    box-shadow: 0 0 16px currentColor;
   }
   #lighthouse-root .lh-signal-pips {
     display: flex;
@@ -414,16 +714,15 @@ import TownLayout from '../layouts/TownLayout.astro';
     gap: 6px;
   }
   #lighthouse-root .lh-sig-key {
-    padding: 10px 4px;
-    border: 3px solid #0f172a;
+    padding: 8px 4px;
+    border: 2.5px solid #0f172a;
     border-radius: 5px;
-    font-family: var(--font-pixel, monospace);
-    font-size: 0.72rem;
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.64rem;
     font-weight: 800;
     color: #0f172a;
     cursor: pointer;
-    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(0, 0, 0, 0.25), 0 3px 0 #0f172a;
-    transition: transform 0.08s ease, filter 0.1s ease;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 2px 0 #0f172a;
   }
   #lighthouse-root .lh-sig-key:disabled {
     opacity: 0.55;
@@ -438,6 +737,8 @@ import TownLayout from '../layouts/TownLayout.astro';
   #lighthouse-root .lh-sig-key--cyan { background: #38bdf8; }
   #lighthouse-root .lh-sig-key--crimson { background: #f87171; }
   #lighthouse-root .lh-sig-key--emerald { background: #4ade80; }
+
+  /* Aqua Sonar Radar */
   #lighthouse-root .lh-sonar-screen {
     border: 3px solid #222633;
     border-radius: 6px;
@@ -447,7 +748,7 @@ import TownLayout from '../layouts/TownLayout.astro';
   }
   #lighthouse-root .lh-sonar-grid {
     position: relative;
-    height: 144px;
+    height: 162px;
     background-image:
       linear-gradient(to right, rgba(45, 212, 191, 0.16) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(45, 212, 191, 0.16) 1px, transparent 1px);
@@ -455,22 +756,35 @@ import TownLayout from '../layouts/TownLayout.astro';
     border: 1px solid rgba(45, 212, 191, 0.35);
     overflow: hidden;
   }
+  #lighthouse-root .lh-sonar-sweep {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(45, 212, 191, 0.2) 50%, transparent 100%);
+    width: 40%;
+    animation: lhSonarSweep 3.4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes lhSonarSweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(350%); }
+  }
   #lighthouse-root .lh-sonar-coast {
     position: absolute;
     right: 0;
     top: 0;
     bottom: 0;
-    width: 28%;
-    background: rgba(217, 119, 6, 0.24);
+    width: 24%;
+    background: rgba(217, 119, 6, 0.26);
     border-left: 2px dashed #fbbf24;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    padding-top: 6px;
+    writing-mode: vertical-rl;
     font-family: var(--font-mono, monospace);
-    font-size: 0.58rem;
-    font-weight: 800;
+    font-size: 0.6rem;
+    font-weight: 900;
     color: #fde68a;
+    letter-spacing: 0.1em;
   }
   #lighthouse-root .lh-blip {
     position: absolute;
@@ -483,12 +797,105 @@ import TownLayout from '../layouts/TownLayout.astro';
     cursor: pointer;
     box-shadow: 0 2px 0 #020617;
   }
+  #lighthouse-root .lh-blip.is-selected {
+    outline: 2.5px solid #ffffff;
+    transform: translateY(-2px);
+  }
   #lighthouse-root .lh-blip--trench1 { left: 10%; top: 10%; background: #38bdf8; color: #0f172a; }
-  #lighthouse-root .lh-blip--whirl   { left: 14%; top: 31%; background: #fde047; color: #0f172a; }
-  #lighthouse-root .lh-blip--trench2 { left: 6%;  top: 52%; background: #38bdf8; color: #0f172a; }
-  #lighthouse-root .lh-blip--coral   { left: 12%; top: 71%; background: #f9a8d4; color: #0f172a; }
-  #lighthouse-root .lh-blip--trench3 { left: 32%; top: 80%; background: #38bdf8; color: #0f172a; }
-  #lighthouse-root .lh-blip--wharf   { right: 16%; top: 56%; background: #4ade80; color: #0f172a; }
+  #lighthouse-root .lh-blip--whirl   { left: 16%; top: 31%; background: #fde047; color: #0f172a; }
+  #lighthouse-root .lh-blip--trench2 { left: 8%;  top: 52%; background: #38bdf8; color: #0f172a; }
+  #lighthouse-root .lh-blip--coral   { left: 14%; top: 72%; background: #f9a8d4; color: #0f172a; }
+  #lighthouse-root .lh-blip--trench3 { left: 11%; top: 86%; background: #38bdf8; color: #0f172a; }
+  #lighthouse-root .lh-blip--wharf   { right: 26%; top: 56%; background: #4ade80; color: #0f172a; }
+
+  /* Spyglass Intercept Viewport */
+  #lighthouse-root .lh-spyglass-stage {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 9px 10px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #f59e0b, 0 2px 0 #222633;
+  }
+  #lighthouse-root .lh-spyglass-lens {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid #fbbf24;
+    background: #0c4a6e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Keeper License Trainer Card & Shop Helpers */
+  #lighthouse-root .lh-trainer-card {
+    background: linear-gradient(155deg, #fffbeb 0%, #fef3c7 100%);
+    border: 3px solid #222633;
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #lighthouse-root .lh-tc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #92400e;
+    border-bottom: 2px solid #d97706;
+    padding-bottom: 5px;
+  }
+  #lighthouse-root .lh-tc-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #lighthouse-root .lh-tc-stats {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #lighthouse-root .lh-tc-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 6px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1.5px solid #fcd34d;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    color: #78350f;
+  }
+  #lighthouse-root .lh-tc-seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    background: #1e3a8a;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+  }
+  #lighthouse-root .lh-price-strike {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    color: #94a3b8;
+    text-decoration: line-through;
+  }
   #lighthouse-root .lh-rank-badge {
     display: inline-block;
     padding: 3px 8px;
@@ -496,7 +903,7 @@ import TownLayout from '../layouts/TownLayout.astro';
     border: 2px solid #222633;
     border-radius: 4px;
     font-family: var(--font-mono, monospace);
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     font-weight: 800;
   }
   #lighthouse-root .lh-progress-track {

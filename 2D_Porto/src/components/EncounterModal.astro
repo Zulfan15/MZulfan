@@ -5038,10 +5038,8 @@ const critters = profile.critters;
     });
 
     document.addEventListener('town:refill-balls', () => {
-      if (!modal.isOpen) {
-        modal.canRun = true;
-        startCharizardEncounter(modal);
-      }
+      gameStore.healAllParty();
+      gameStore.refillBalls(5);
     });
 
     document.addEventListener('town:grass', (e: Event) => {

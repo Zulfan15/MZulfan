@@ -13,8 +13,11 @@ import {
   loadWorldSideQuests,
 } from '../../../game/worldSideQuests';
 import {
+  buildCalderaEncounterDetail,
   buildEmberForgeMasterTrainer,
   careForForgeTorkoal,
+  consumePendingCalderaEncounter,
+  stirCalderaVent,
   useForgeMineralOnsen,
 } from '../../../game/emberForgeSystems';
 
@@ -142,16 +145,38 @@ export function handleEmberForgeInteraction(engine: TownEngine, activeTarget: st
     case 'molten-anvil':
     case 'ore-smelter': {
       setHighlightedEmberForgeStation(targetName);
-      triggerEmberForgeSpark('ANVIL HEATED!', '#fde047', 'anvil', targetName);
+      triggerEmberForgeSpark(
+        targetName === 'molten-anvil' ? 'ANVIL HEATED!' : 'BELLOWS ROAR!',
+        '#fde047',
+        targetName === 'molten-anvil' ? 'anvil' : 'temper',
+        targetName
+      );
       const giftActions: Array<{ label: string; onClick: () => void }> = [
         {
-          label: 'Open Anvil Tempering Mini-Game',
+          label: 'Open Live 2D Anvil & Smelter',
           onClick: () =>
             openForgeView('anvil', {
               propId: targetName,
-              speaker: 'Obsidian Anvil',
-              message: 'Heat a Ball Mold, Alloy Plate, or Dragon Crest and strike inside the gold target!',
+              speaker: 'Flannery',
+              message: 'Choose a blueprint and fuel booster, then click STRIKE ANVIL! (or Space) right inside the gold core!',
             }),
+        },
+        {
+          label: 'Stir Caldera Vent (Wild Pokémon)',
+          onClick: () => {
+            const stirred = stirCalderaVent();
+            openForgeView('anvil', {
+              propId: 'ore-smelter',
+              speaker: 'Flannery',
+              message: stirred.message,
+            });
+            if (stirred.ok && stirred.species) {
+              const sp = stirred.species;
+              consumePendingCalderaEncounter();
+              const detail = buildCalderaEncounterDetail(sp.id, leadLv, false);
+              window.dispatchEvent(new CustomEvent('town:wild-encounter', { detail }));
+            }
+          },
         },
       ];
       if (quests.emberForgeCompleted) {
@@ -162,7 +187,7 @@ export function handleEmberForgeInteraction(engine: TownEngine, activeTarget: st
             triggerEmberForgeSpark('DAILY GIFT!', '#fde047', 'anvil', 'molten-anvil');
             openForgeView('forge', {
               propId: 'molten-anvil',
-              speaker: 'Obsidian Anvil',
+              speaker: 'Flannery',
               message: gift.message,
             });
           },
@@ -170,12 +195,12 @@ export function handleEmberForgeInteraction(engine: TownEngine, activeTarget: st
       }
       openForgeView('anvil', {
         propId: targetName,
-        speaker: targetName === 'molten-anvil' ? 'Obsidian Anvil' : 'Magma Smelter',
-        message: 'Choose a forging blueprint and hit STRIKE ANVIL! when the needle crosses the glowing gold core!',
+        speaker: 'Flannery',
+        message: 'Heat a blueprint aboard the live Anvil, chain Combo Strikes, or stir the Caldera Vent for wild Fire/Dragon Pokémon!',
       });
       engine.callbacks.onBubble?.(
         targetName === 'molten-anvil' ? 'Obsidian Anvil & Crucible' : 'Geothermal Magma Smelter',
-        'Superheated Lavaridge magma glows beneath the anvil! Temper up to 4 paid bounties daily (+₽ & +BP).',
+        'Superheated Lavaridge magma glows beneath the anvil! Temper up to 4 paid bounties daily (+₽ & +BP) or draw wild Caldera Pokémon!',
         giftActions
       );
       break;
@@ -183,11 +208,11 @@ export function handleEmberForgeInteraction(engine: TownEngine, activeTarget: st
 
     case 'relic-shelf': {
       setHighlightedEmberForgeStation('relic-shelf');
-      triggerEmberForgeSpark('SUPPLY READY!', '#4ade80', 'supply', 'relic-shelf');
+      triggerEmberForgeSpark('SUPPLY & CRAFT!', '#4ade80', 'supply', 'relic-shelf');
       openForgeView('supply', {
         propId: 'relic-shelf',
-        speaker: 'Volcanic Supply Counter',
-        message: 'Stock Dusk Balls, Ultra Balls, Full Restores, Lava Spicy Poffins, Fire Stones & Dawn Stones!',
+        speaker: 'Flannery',
+        message: 'Stock discounted Dusk Balls, Ultra Balls & Evolution Stones, or smelt Nuggets/Pearls into rare gear at the Crafting Bench!',
       });
       break;
     }
@@ -199,16 +224,16 @@ export function handleEmberForgeInteraction(engine: TownEngine, activeTarget: st
       triggerEmberForgeSpark('100% ONSEN HEAL!', '#5eead4', 'onsen', 'mineral-onsen');
       openForgeView('onsen', {
         propId: 'mineral-onsen',
-        speaker: 'Hinoki Mineral Onsen',
+        speaker: 'Flannery',
         message: res.message,
       });
       engine.callbacks.onBubble?.('Lavaridge Hinoki Hot Spring', res.message, [
         {
-          label: 'Check Egg Incubator & Onsen',
+          label: 'Check Egg Incubator & XP Buff',
           onClick: () =>
             openForgeView('onsen', {
               propId: 'mineral-onsen',
-              speaker: 'Hinoki Onsen',
+              speaker: 'Flannery',
               message: res.message,
             }),
         },

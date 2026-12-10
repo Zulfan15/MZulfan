@@ -21,15 +21,19 @@ import {
   SIGNAL_LAMP_TIERS,
   WEST_SEA_ENCOUNTER_FORECAST,
   buildLighthouseRematchTrainer,
+  buildSpyglassInterceptDetail,
   buyLighthouseSupplyItem,
   careForLighthouseAmphy,
+  claimAmphyLuminescenceGift,
   claimLighthouseDailyStampBonus,
   claimSignalLampReward,
   generateSignalSequence,
   getLighthouseKeeperRank,
+  getTodayInterceptedSectors,
   getTodayScannedSectors,
   loadLighthouseState,
   markLighthouseDailyTask,
+  markSpyglassSectorIntercepted,
   recordJasmineLighthouseWin,
   scanHorizonSector,
   setLighthouseBeamMode,
@@ -40,12 +44,31 @@ import {
 } from '../lighthouseSystems';
 import {
   flashLighthouseSignalLamp,
+  renderAmphyPortrait,
+  renderJasminePortrait,
   setHighlightedLighthouseStation,
   syncLighthouseVisualState,
   triggerLighthouseAnimation,
 } from '../../engine/lighthouseScene';
+import { renderLighthouseSignalFrame } from './lighthouseSignalCanvas';
 
 type LighthouseTab = 'beacon' | 'signal' | 'sonar' | 'telescope' | 'supply';
+type JasmineTier = 'trial' | 'master';
+type SonarPinKey = 'wharf' | 'whirl' | 'coral' | 't1' | 't2' | 't3';
+
+interface SonarDestCard {
+  key: SonarPinKey;
+  title: string;
+  coords: string;
+  iconKey: string;
+  status: string;
+  done: boolean;
+  x: number;
+  y: number;
+  autoSurf: boolean;
+  btnLabel: string;
+  desc: string;
+}
 
 function escHtml(str: string): string {
   return String(str)
@@ -102,21 +125,29 @@ export function initLighthousePage(): (() => void) | null {
 
   const partyRowEl = document.getElementById('lh-party-row');
   const healBtn = document.getElementById('lh-heal-btn') as HTMLButtonElement | null;
+  const vsJasminePortraitEl = document.getElementById('lh-vs-jasmine-portrait') as HTMLCanvasElement | null;
+  const tierSwitchEl = document.getElementById('lh-jasmine-tier-switch');
+  const tierBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lh-tier]'));
   const scoutHeadingEl = document.getElementById('lh-scout-heading');
   const jasmineRosterEl = document.getElementById('lh-jasmine-roster');
   const beaconDescEl = document.getElementById('lh-beacon-desc');
   const channelBtn = document.getElementById('lh-channel-btn') as HTMLButtonElement | null;
   const battleBtn = document.getElementById('lh-jasmine-btn') as HTMLButtonElement | null;
   const beamModeBarEl = document.getElementById('lh-beam-modes');
+
+  const amphyPortraitEl = document.getElementById('lh-amphy-portrait') as HTMLCanvasElement | null;
   const amphyBtn = document.getElementById('lh-amphy-btn') as HTMLButtonElement | null;
+  const amphyGiftBtn = document.getElementById('lh-amphy-gift-btn') as HTMLButtonElement | null;
   const amphyHeartsEl = document.getElementById('lh-amphy-hearts');
   const amphyNextEl = document.getElementById('lh-amphy-next');
   const amphyStatusEl = document.getElementById('lh-amphy-status');
 
-  // Signal Lamp Mini-Game elements
+  // Signal Lamp Harbor Canvas + Controls
+  const signalCanvasEl = document.getElementById('lh-signal-canvas') as HTMLCanvasElement | null;
   const sigTotalEl = document.getElementById('lh-sig-total');
   const sigTodayEl = document.getElementById('lh-sig-today');
   const sigStreakEl = document.getElementById('lh-sig-streak');
+  const sigBuffEl = document.getElementById('lh-sig-buff');
   const sigTierDescEl = document.getElementById('lh-sig-tier-desc');
   const sigLensEl = document.getElementById('lh-signal-lens');
   const sigPipsEl = document.getElementById('lh-signal-progress');
@@ -126,32 +157,63 @@ export function initLighthousePage(): (() => void) | null {
   const sigKeyBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sig-color]'));
   const sigTierBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sig-tier]'));
 
-  // Sonar & Telescope
+  // Sonar & Spyglass
   const sonarBannerEl = document.getElementById('lh-sonar-banner');
+  const sonarBriefingEl = document.getElementById('lh-sonar-briefing');
   const sonarListEl = document.getElementById('lh-sonar-list');
+  const spySpriteEl = document.getElementById('lh-spyglass-sprite') as HTMLCanvasElement | null;
+  const spyTitleEl = document.getElementById('lh-spy-title');
+  const spyDescEl = document.getElementById('lh-spy-desc');
+  const spyInterceptBtn = document.getElementById('lh-spy-intercept-btn') as HTMLButtonElement | null;
   const sectorListEl = document.getElementById('lh-sector-list');
   const forecastListEl = document.getElementById('lh-forecast-list');
 
-  // Supply & Logbook
+  // Keeper License & Supply
   const rankTitleEl = document.getElementById('lh-rank-title');
   const discountPillEl = document.getElementById('lh-discount-pill');
   const rankFillEl = document.getElementById('lh-rank-fill');
   const rankPtsEl = document.getElementById('lh-rank-pts');
+  const tcNameEl = document.getElementById('lh-tc-name');
+  const tcShipsEl = document.getElementById('lh-tc-ships');
+  const tcScansEl = document.getElementById('lh-tc-scans');
+  const tcWinsEl = document.getElementById('lh-tc-wins');
+  const licensePortraitEl = document.getElementById('lh-license-portrait') as HTMLCanvasElement | null;
   const dailyStampsEl = document.getElementById('lh-daily-stamps');
   const claimStampBtn = document.getElementById('lh-claim-stamp-btn') as HTMLButtonElement | null;
   const supplyListEl = document.getElementById('lh-supply-list');
   const milestonesEl = document.getElementById('lh-milestones-grid');
 
-  // Dialogue
+  // Dialogue + Live Portrait
   const dlgSpeakerEl = document.getElementById('lh-dialogue-speaker');
   const dlgTextEl = document.getElementById('lh-dialogue-text');
+  const dlgPortraitEl = document.getElementById('lh-speaker-portrait') as HTMLCanvasElement | null;
 
+  let currentTab: LighthouseTab = 'beacon';
+  let jasmineTier: JasmineTier = 'master';
   let currentDiscountPct = 0;
   let signalTier: SignalTierId = 'sloop';
   let signalSequence: SignalColorId[] = [];
   let signalInputIdx = 0;
   let signalPhase: 'idle' | 'showing' | 'input' = 'idle';
+  let selectedSonarKey: SonarPinKey = 'wharf';
+  let activeSpySectorId: LighthouseSectorId = 'north_reef';
+  let harborRafId: number | null = null;
+  let harborTick = 0;
+  let harborFlashHex: string | null = null;
+  let harborFlashUntil = 0;
+  let harborCelebrateUntil = 0;
+  let lastSpeakerKind: 'jasmine' | 'amphy' = 'jasmine';
   const activeTimers: number[] = [];
+
+  const renderPortraits = () => {
+    if (vsJasminePortraitEl) renderJasminePortrait(vsJasminePortraitEl, 0);
+    if (licensePortraitEl) renderJasminePortrait(licensePortraitEl, 1);
+    if (amphyPortraitEl) renderAmphyPortrait(amphyPortraitEl, 0);
+    if (dlgPortraitEl) {
+      if (lastSpeakerKind === 'amphy') renderAmphyPortrait(dlgPortraitEl, 1);
+      else renderJasminePortrait(dlgPortraitEl, 0);
+    }
+  };
 
   const clearSignalTimers = () => {
     while (activeTimers.length > 0) {
@@ -160,9 +222,51 @@ export function initLighthousePage(): (() => void) | null {
     }
   };
 
+  const stopHarborLoop = () => {
+    if (harborRafId !== null) {
+      cancelAnimationFrame(harborRafId);
+      harborRafId = null;
+    }
+  };
+
+  const stepHarborLoop = () => {
+    if (currentTab !== 'signal' || !root.isConnected) {
+      harborRafId = null;
+      return;
+    }
+    harborTick += 1;
+    const lh = loadLighthouseState();
+    const total = Math.max(1, signalSequence.length || 1);
+    const progress01 = signalPhase === 'input' || harborCelebrateUntil > Date.now() ? signalInputIdx / total : 0;
+    const activeFlash = Date.now() < harborFlashUntil ? harborFlashHex : null;
+    if (signalCanvasEl) {
+      renderLighthouseSignalFrame(signalCanvasEl, {
+        tick: harborTick,
+        tier: signalTier,
+        beamMode: lh.beamMode,
+        phase: signalPhase,
+        progress01,
+        flashHex: activeFlash,
+        celebrateUntil: harborCelebrateUntil,
+      });
+    }
+    harborRafId = requestAnimationFrame(stepHarborLoop);
+  };
+
+  const ensureHarborLoop = () => {
+    if (currentTab === 'signal' && harborRafId === null) {
+      harborRafId = requestAnimationFrame(stepHarborLoop);
+    }
+  };
+
   const setDialogue = (speaker: string, text: string) => {
-    if (dlgSpeakerEl) dlgSpeakerEl.textContent = `${speaker}: `;
+    lastSpeakerKind = speaker.toLowerCase().includes('amphy') ? 'amphy' : 'jasmine';
+    if (dlgSpeakerEl) dlgSpeakerEl.textContent = `${speaker.toUpperCase()}: `;
     if (dlgTextEl) dlgTextEl.textContent = text;
+    if (dlgPortraitEl) {
+      if (lastSpeakerKind === 'amphy') renderAmphyPortrait(dlgPortraitEl, 1);
+      else renderJasminePortrait(dlgPortraitEl, 0);
+    }
   };
 
   const tabDefaultStation: Record<LighthouseTab, string> = {
@@ -174,6 +278,8 @@ export function initLighthousePage(): (() => void) | null {
   };
 
   const switchTab = (next: LighthouseTab, focusPropId?: string) => {
+    currentTab = next;
+    if (next !== 'signal') stopHarborLoop();
     tabBtns.forEach((btn) => {
       const match = btn.getAttribute('data-lh-tab') === next;
       btn.classList.toggle('is-active', match);
@@ -184,6 +290,7 @@ export function initLighthousePage(): (() => void) | null {
       pane.hidden = !match;
     });
     setHighlightedLighthouseStation(focusPropId || tabDefaultStation[next]);
+    if (next === 'signal') ensureHarborLoop();
   };
 
   const setSignalKeysEnabled = (enabled: boolean) => {
@@ -206,6 +313,8 @@ export function initLighthousePage(): (() => void) | null {
   const pulseSignalLens = (colorId: SignalColorId, durationMs = 360) => {
     const spec = SIGNAL_LAMP_COLORS.find((c) => c.id === colorId) || SIGNAL_LAMP_COLORS[0];
     flashLighthouseSignalLamp(spec.hex, durationMs);
+    harborFlashHex = spec.hex;
+    harborFlashUntil = Date.now() + durationMs;
     const keyBtn = sigKeyBtns.find((b) => b.getAttribute('data-sig-color') === colorId);
     if (sigLensEl) {
       sigLensEl.style.backgroundColor = spec.hex;
@@ -218,7 +327,7 @@ export function initLighthousePage(): (() => void) | null {
 
     const tid = window.setTimeout(() => {
       if (sigLensEl) {
-        sigLensEl.style.backgroundColor = '#0f172a';
+        sigLensEl.style.backgroundColor = '#09152b';
         sigLensEl.style.borderColor = '#f59e0b';
         sigLensEl.textContent = signalPhase === 'input' ? 'YOUR TURN' : 'BEACON';
         sigLensEl.classList.remove('is-lit');
@@ -253,10 +362,109 @@ export function initLighthousePage(): (() => void) | null {
       if (sigReplayBtn) sigReplayBtn.disabled = false;
       if (sigLensEl) sigLensEl.textContent = 'YOUR TURN';
       if (sigPromptEl) {
-        sigPromptEl.textContent = `Repeat all ${seq.length} color flashes in order to guide the vessel safely!`;
+        sigPromptEl.textContent = `Echo all ${seq.length} flashes in order ([1]-[4] or tap) to guide vessel!`;
       }
     }, 480 + seq.length * 540);
     activeTimers.push(readyTid);
+  };
+
+  const buildSonarCards = (
+    quests: ReturnType<typeof loadWorldSideQuests>,
+    chart: ReturnType<typeof getWestSeaChartProgress>
+  ): SonarDestCard[] => {
+    const hasMask = gameStore.hasKeyItem('dive_mask');
+    const maxDives = hasMask ? 2 : 1;
+    const t1 = WEST_SEA_DIVE_SPOTS[0];
+    const t2 = WEST_SEA_DIVE_SPOTS[1];
+    const t3 = WEST_SEA_DIVE_SPOTS[2];
+    const d1 = Math.max(0, maxDives - getDailyDiveUsesToday(t1.id));
+    const d2 = Math.max(0, maxDives - getDailyDiveUsesToday(t2.id));
+    const d3 = Math.max(0, maxDives - getDailyDiveUsesToday(t3.id));
+
+    return [
+      {
+        key: 'wharf',
+        title: "Captain Briney's Beach House Wharf",
+        coords: '(17, 44) · Coast Hub',
+        iconKey: 'super_rod',
+        status: quests.boathouseCompleted ? 'MASK UNLOCKED' : `CHART ${chart.count}/3`,
+        done: quests.boathouseCompleted,
+        x: 17,
+        y: 44,
+        autoSurf: false,
+        btnLabel: 'WALK →',
+        desc: 'Home to Chain Fishing, Relic Barter & West Sea Charter.',
+      },
+      {
+        key: 'whirl',
+        title: 'Whirl Islands Silver Sanctum',
+        coords: '(5, 21) · Lugia Altar',
+        iconKey: 'dawn_stone',
+        status: quests.whirlSanctumCleared
+          ? 'SILVER CREST'
+          : chart.state.boathouseCharted.whirl
+            ? 'CHARTED ✓'
+            : 'OPEN',
+        done: quests.whirlSanctumCleared || chart.state.boathouseCharted.whirl,
+        x: 5,
+        y: 21,
+        autoSurf: true,
+        btnLabel: 'SURF →',
+        desc: 'Guarded by swirling sapphire rapids; Legend Guardian Lugia awaits inside.',
+      },
+      {
+        key: 'coral',
+        title: 'Coral Treasure Islet Dock',
+        coords: '(4, 48) · Daily Salvage',
+        iconKey: 'pearl',
+        status: chart.state.boathouseCharted.coralIslet ? 'CHARTED ✓' : 'OPEN',
+        done: chart.state.boathouseCharted.coralIslet,
+        x: 4,
+        y: 48,
+        autoSurf: true,
+        btnLabel: 'SURF →',
+        desc: 'Daily sea-pearl & star-piece beachcombing reef southwest of Wharf.',
+      },
+      {
+        key: 't1',
+        title: t1.name,
+        coords: `(${t1.x}, ${t1.y}) · Abyssal Trench`,
+        iconKey: 'dowsing_radar',
+        status: `${d1}/${maxDives} DIVES LEFT`,
+        done: chart.state.boathouseCharted.diveTrench,
+        x: t1.x,
+        y: t1.y,
+        autoSurf: true,
+        btnLabel: 'DIVE SURF →',
+        desc: t1.lore,
+      },
+      {
+        key: 't2',
+        title: t2.name,
+        coords: `(${t2.x}, ${t2.y}) · Abyssal Trench`,
+        iconKey: 'dowsing_radar',
+        status: `${d2}/${maxDives} DIVES LEFT`,
+        done: chart.state.boathouseCharted.diveTrench,
+        x: t2.x,
+        y: t2.y,
+        autoSurf: true,
+        btnLabel: 'DIVE SURF →',
+        desc: t2.lore,
+      },
+      {
+        key: 't3',
+        title: t3.name,
+        coords: `(${t3.x}, ${t3.y}) · Abyssal Trench`,
+        iconKey: 'star_piece',
+        status: `${d3}/${maxDives} DIVES LEFT`,
+        done: chart.state.boathouseCharted.diveTrench,
+        x: t3.x,
+        y: t3.y,
+        autoSurf: true,
+        btnLabel: 'DIVE SURF →',
+        desc: t3.lore,
+      },
+    ];
   };
 
   const renderState = (gs: GameState = gameStore.getState()) => {
@@ -264,9 +472,11 @@ export function initLighthousePage(): (() => void) | null {
     const chart = getWestSeaChartProgress();
     const lhState = loadLighthouseState();
     const todayScanned = getTodayScannedSectors(lhState);
+    const todayIntercepted = getTodayInterceptedSectors(lhState);
     const todayDate = new Date();
     const todayKey = `${todayDate.getFullYear()}-${String(todayDate.getMonth() + 1).padStart(2, '0')}-${String(todayDate.getDate()).padStart(2, '0')}`;
     const amphyDoneToday = lhState.amphyCareDate === todayKey;
+    const amphyGiftDoneToday = lhState.amphyGiftDate === todayKey;
     const isLit = quests.lighthouseLit;
 
     syncLighthouseVisualState({
@@ -298,19 +508,39 @@ export function initLighthousePage(): (() => void) | null {
     if (lcdAmphyEl) lcdAmphyEl.textContent = `${lhState.amphyBond}/5`;
     if (lcdWinsEl) lcdWinsEl.textContent = String(lhState.jasmineWins);
 
-    // Party Lead Selector (authentic shared .pkm-pk-chip)
+    // 1. Party Capsules with Genuine Pokémon HP Bars
     if (partyRowEl) {
       if (gs.party.length === 0) {
-        partyRowEl.innerHTML = '<span style="font-size:0.72rem;color:#64748b;">No Pokémon in Party yet.</span>';
+        partyRowEl.innerHTML = '<div class="pkm-party-card pkm-party-card--empty">NO POKÉMON IN PARTY</div>';
       } else {
         partyRowEl.innerHTML = gs.party
           .map((mon, idx) => {
             const isLead = idx === 0;
-            const hpPct = mon.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((mon.hp / mon.maxHp) * 100))) : 100;
+            const maxHp = Math.max(1, mon.maxHp || 1);
+            const curHp = Math.max(0, Math.min(maxHp, mon.hp ?? maxHp));
+            const pct = Math.round((curHp / maxHp) * 100);
+            const hpClass = pct <= 20 ? 'is-low' : pct <= 50 ? 'is-mid' : '';
             return `
-              <button type="button" class="pkm-pk-chip ${isLead ? 'is-active' : ''}" data-lh-lead="${idx}" title="Set ${escHtml(mon.name)} as Party Lead">
-                <canvas width="24" height="24" data-mini-sid="${escHtml(mon.speciesId)}" data-mini-type="${escHtml(mon.type)}" data-mini-col="${escHtml(mon.color)}" data-mini-shiny="${mon.isShiny ? '1' : '0'}"></canvas>
-                <span><strong>${escHtml(mon.name)}</strong> Lv.${mon.level} · ${hpPct}%</span>
+              <button type="button" class="pkm-party-card ${isLead ? 'is-lead' : ''} ${curHp <= 0 ? 'is-fainted' : ''}" data-lh-lead="${idx}" title="Set ${escHtml(mon.name)} as Party Lead">
+                <span class="pkm-sprite-frame">
+                  <canvas class="pkm-sprite-canvas" width="40" height="40" data-mini-sid="${escHtml(mon.speciesId)}" data-mini-type="${escHtml(mon.type)}" data-mini-col="${escHtml(mon.color)}" data-mini-shiny="${mon.isShiny ? '1' : '0'}"></canvas>
+                </span>
+                <div class="pkm-party-meta">
+                  <div class="pkm-party-top">
+                    <span class="pkm-party-name">${escHtml(mon.name)}${isLead ? ' ★' : ''}</span>
+                    <span class="pkm-party-lv">Lv.${mon.level}</span>
+                  </div>
+                  <div class="pkm-hp-capsule">
+                    <span class="pkm-hp-tag">HP</span>
+                    <div class="pkm-hp-track">
+                      <div class="pkm-hp-fill ${hpClass}" style="width:${pct}%;"></div>
+                    </div>
+                  </div>
+                  <div class="pkm-party-bottom">
+                    <span>${curHp}/${maxHp} HP</span>
+                    <span>${isLead ? 'LEAD' : `${pct}%`}</span>
+                  </div>
+                </div>
               </button>
             `;
           })
@@ -326,13 +556,19 @@ export function initLighthousePage(): (() => void) | null {
       }
     }
 
-    // Keeper Jasmine Scout Preview Roster
+    // 2. Keeper Jasmine VS Trainer Card + 2-Tier Toggle + Fresnel Lens Buffs
+    if (tierSwitchEl) tierSwitchEl.hidden = !isLit;
+    const effectiveTier: JasmineTier = !isLit ? 'trial' : jasmineTier;
+    tierBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-lh-tier') === effectiveTier));
+
     const leadLv = Math.max(16, gs.party[0]?.level || 20);
-    const scoutTrainer = isLit ? buildLighthouseRematchTrainer(leadLv) : buildLighthouseGuardianTrainer(leadLv);
+    const scoutTrainer =
+      effectiveTier === 'master' ? buildLighthouseRematchTrainer(leadLv) : buildLighthouseGuardianTrainer(leadLv);
     if (scoutHeadingEl) {
-      scoutHeadingEl.textContent = isLit
-        ? 'KEEPER JASMINE · MASTER 3V3 SQUAD (+₽450 & +10 BP)'
-        : 'KEEPER JASMINE · BEACON TRIAL 2V2 (+AQUA SONAR)';
+      scoutHeadingEl.textContent =
+        effectiveTier === 'master'
+          ? 'OLIVINE MASTER REMATCH 3V3 · +₽450 & +10 BP'
+          : 'BEACON IGNITION TRIAL 2V2 · AQUA SONAR';
     }
     if (jasmineRosterEl) {
       jasmineRosterEl.innerHTML = scoutTrainer.team
@@ -348,9 +584,9 @@ export function initLighthousePage(): (() => void) | null {
                   : '';
           return `
             <div class="lh-scout-card">
-              <canvas width="28" height="28" data-scout-sid="${escHtml(mon.critterId || 'rotom')}" data-scout-type="${escHtml(typeStr)}" style="width:26px;height:26px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+              <canvas width="28" height="28" data-scout-sid="${escHtml(mon.critterId || 'rotom')}" data-scout-type="${escHtml(typeStr)}" style="width:28px;height:28px;image-rendering:pixelated;flex-shrink:0;"></canvas>
               <div class="lh-scout-meta">
-                <span class="lh-scout-name">${escHtml(mon.name)} <span style="font-family:var(--font-mono,monospace);color:#475569;">Lv.${mon.level}</span></span>
+                <span class="lh-scout-name">${escHtml(mon.name)} · Lv.${mon.level}</span>
                 <div style="display:flex;gap:3px;flex-wrap:wrap;">
                   <span class="pkm-type pkm-type--${typeStr.toLowerCase()}">${escHtml(typeStr.toUpperCase())}</span>
                   ${secondPill}
@@ -370,19 +606,20 @@ export function initLighthousePage(): (() => void) | null {
 
     const canChannel = canChannelLighthouseDirectly(gs.party);
     if (beaconDescEl) {
-      beaconDescEl.innerHTML = isLit
-        ? `<strong>Fresnel Beacon Lit (${escHtml(modeMeta.label)})!</strong> Rotate searchlight color below or challenge Jasmine's 3v3 Master Squad.`
+      beaconDescEl.textContent = isLit
+        ? `FRESNEL LIT [${modeMeta.shortLabel} · ${modeMeta.buffTag}]: ${modeMeta.desc}`
         : canChannel
-          ? '<strong>Lantern Dimmed!</strong> Channel Electric/Fire/Psychic/Dragon energy or defeat <strong>Keeper Jasmine 2v2</strong> to unlock Aqua Sonar!'
-          : '<strong>Lantern Dimmed!</strong> Bring Electric/Fire/Psychic/Dragon Pokémon or defeat <strong>Keeper Jasmine 2v2</strong> to unlock Aqua Sonar!';
+          ? 'LANTERN DIMMED: Channel Electric/Fire/Psychic/Dragon party spark or challenge Jasmine 2v2 to unlock Aqua Sonar!'
+          : 'LANTERN DIMMED: Bring Electric/Fire/Psychic/Dragon Pokémon or defeat Jasmine 2v2 to unlock Aqua Sonar!';
     }
     if (channelBtn) {
       channelBtn.hidden = isLit;
       channelBtn.disabled = !canChannel;
     }
     if (battleBtn) {
-      battleBtn.textContent = isLit ? 'MASTER REMATCH 3V3 (+10 BP)' : 'CHALLENGE JASMINE 2V2';
-      battleBtn.className = isLit ? 'pkm-btn pkm-btn--sm pkm-btn--gold' : 'pkm-btn pkm-btn--sm pkm-btn--red';
+      battleBtn.textContent =
+        effectiveTier === 'master' ? 'CHALLENGE JASMINE 3V3 (+₽450 · +10 BP)' : 'CHALLENGE JASMINE 2V2';
+      battleBtn.className = effectiveTier === 'master' ? 'pkm-btn pkm-btn--sm pkm-btn--gold' : 'pkm-btn pkm-btn--sm pkm-btn--red';
     }
     if (beamModeBarEl) {
       beamModeBarEl.hidden = !isLit;
@@ -392,131 +629,94 @@ export function initLighthousePage(): (() => void) | null {
       });
     }
 
-    // Amphy 5-Heart Bond Bar
+    // 3. Amphy Bond + Daily Luminescence Gift
     if (amphyHeartsEl) {
       amphyHeartsEl.textContent = `${'♥'.repeat(lhState.amphyBond)}${'○'.repeat(5 - lhState.amphyBond)}`;
     }
     if (amphyNextEl) {
       amphyNextEl.textContent =
-        lhState.amphyBond < 3
-          ? 'LV.3: STAR PIECE'
-          : lhState.amphyBond < 5
-            ? 'LV.5: THUNDER STONE'
-            : 'MAX BOND ★';
+        lhState.amphyBond < 3 ? 'LV.3: STAR PIECE' : lhState.amphyBond < 5 ? 'LV.5: THUNDER STONE' : 'MAX BOND ★';
       amphyNextEl.classList.toggle('is-owned', lhState.amphyBond >= 5);
     }
     if (amphyStatusEl) {
-      amphyStatusEl.textContent = amphyDoneToday
-        ? 'Amphy radiates golden warmth today! Click to heal Party 100% anytime.'
-        : 'Give Secret Medicine today for +₽150, Lead Bond +6, Amphy ♥ +1 & Full Heal!';
+      amphyStatusEl.textContent = !amphyDoneToday
+        ? 'Give Secret Medicine daily for +₽150, Lead Bond +6, & Full Heal!'
+        : amphyGiftDoneToday
+          ? 'Amphy tended & Luminescence Gift collected today! Tap anytime to heal Party.'
+          : 'Amphy is glowing! Tap AMPHY VOLT GIFT for a free maritime drop & +₽75!';
     }
-    if (amphyBtn) {
-      amphyBtn.textContent = amphyDoneToday ? 'PAT AMPHY (+HEAL)' : 'GIVE MEDICINE (+₽150)';
+    if (amphyBtn) amphyBtn.textContent = amphyDoneToday ? 'PAT AMPHY (+HEAL)' : 'GIVE MEDICINE (+₽150)';
+    if (amphyGiftBtn) {
+      amphyGiftBtn.textContent = amphyGiftDoneToday ? 'GIFT CLAIMED ✓' : 'AMPHY VOLT GIFT';
+      amphyGiftBtn.disabled = !amphyDoneToday || amphyGiftDoneToday;
     }
 
-    // Signal Lamp Tab Telemetry
+    // 4. Signal Lamp Harbor Telemetry
     if (sigTotalEl) sigTotalEl.textContent = `${lhState.shipsGuided} SHIPS`;
-    if (sigTodayEl) sigTodayEl.textContent = `${Math.min(3, lhState.signalGuidedToday)}/3 PAYOUTS`;
-    if (sigStreakEl) sigStreakEl.textContent = `${lhState.signalBestStreak} FLASHES`;
+    if (sigTodayEl) sigTodayEl.textContent = `${Math.min(3, lhState.signalGuidedToday)}/3`;
+    if (sigStreakEl) sigStreakEl.textContent = `${lhState.signalBestStreak} FLASH`;
+    if (sigBuffEl) sigBuffEl.textContent = modeMeta.buffTag;
     const activeTierMeta = SIGNAL_LAMP_TIERS.find((t) => t.id === signalTier) || SIGNAL_LAMP_TIERS[0];
-    if (sigTierDescEl) sigTierDescEl.textContent = `${activeTierMeta.name} · ${activeTierMeta.desc}`;
+    if (sigTierDescEl) {
+      const scaledMoney = Math.round(activeTierMeta.rewardMoney * modeMeta.moneyMult);
+      const scaledBp = activeTierMeta.rewardBp + modeMeta.bpBonus;
+      sigTierDescEl.textContent = `${activeTierMeta.name} (${activeTierMeta.length} flashes) → +₽${scaledMoney} & +${scaledBp} BP`;
+    }
     sigTierBtns.forEach((b) => {
       b.classList.toggle('is-active', b.getAttribute('data-sig-tier') === signalTier);
     });
 
-    // Sonar Tab: Sea Destinations (.pkm-shop-row)
+    // 5. Aqua Sonar Radar + Selectable Target Briefing + Route Rows
     if (sonarBannerEl) {
       const hasMask = gameStore.hasKeyItem('dive_mask');
       const hasSonar = gameStore.hasKeyItem('aqua_sonar');
       sonarBannerEl.innerHTML = `
         <span>CHARTED: <strong>${chart.count}/3</strong></span>
         <span>AQUA SONAR: <strong>${hasSonar ? 'ONLINE' : 'STANDBY'}</strong></span>
-        <span>DIVE MASK: <strong>${hasMask ? '2X/DAY' : '1X/DAY'}</strong></span>
+        <span>DIVE MASK: <strong>${hasMask ? '2×/DAY' : '1×/DAY'}</strong></span>
       `;
     }
 
-    if (sonarListEl) {
-      const hasMask = gameStore.hasKeyItem('dive_mask');
-      const maxDives = hasMask ? 2 : 1;
-      const cards: Array<{
-        title: string;
-        coords: string;
-        iconKey: string;
-        status: string;
-        done: boolean;
-        x: number;
-        y: number;
-        autoSurf: boolean;
-        btnLabel: string;
-      }> = [
-        {
-          title: "Captain Briney's Beach House Wharf",
-          coords: '(17, 44) · Coast Hub',
-          iconKey: 'super_rod',
-          status: quests.boathouseCompleted ? 'MASK UNLOCKED' : `CHART ${chart.count}/3`,
-          done: quests.boathouseCompleted,
-          x: 17,
-          y: 44,
-          autoSurf: false,
-          btnLabel: 'WALK →',
-        },
-        {
-          title: 'Whirl Islands Silver Sanctum',
-          coords: '(5, 21) · Lugia Altar',
-          iconKey: 'dawn_stone',
-          status: quests.whirlSanctumCleared
-            ? 'SILVER CREST'
-            : chart.state.boathouseCharted.whirl
-              ? 'CHARTED'
-              : 'OPEN',
-          done: quests.whirlSanctumCleared || chart.state.boathouseCharted.whirl,
-          x: 5,
-          y: 21,
-          autoSurf: true,
-          btnLabel: 'SURF →',
-        },
-        {
-          title: 'Coral Treasure Islet Dock',
-          coords: '(4, 48) · Daily Salvage',
-          iconKey: 'pearl',
-          status: chart.state.boathouseCharted.coralIslet ? 'CHARTED' : 'OPEN',
-          done: chart.state.boathouseCharted.coralIslet,
-          x: 4,
-          y: 48,
-          autoSurf: true,
-          btnLabel: 'SURF →',
-        },
-        ...WEST_SEA_DIVE_SPOTS.map((spot) => {
-          const used = getDailyDiveUsesToday(spot.id);
-          const left = Math.max(0, maxDives - used);
-          return {
-            title: spot.name,
-            coords: `(${spot.x}, ${spot.y}) · Abyssal Trench`,
-            iconKey: 'dowsing_radar',
-            status: `${left}/${maxDives} DIVES LEFT`,
-            done: chart.state.boathouseCharted.diveTrench,
-            x: spot.x,
-            y: spot.y,
-            autoSurf: true,
-            btnLabel: 'DIVE SURF →',
-          };
-        }),
-      ];
+    const sonarCards = buildSonarCards(quests, chart);
+    root.querySelectorAll<HTMLButtonElement>('[data-lh-pin]').forEach((pin) => {
+      pin.classList.toggle('is-selected', pin.getAttribute('data-lh-pin') === selectedSonarKey);
+    });
+    const activePin = sonarCards.find((c) => c.key === selectedSonarKey) || sonarCards[0];
+    if (sonarBriefingEl) {
+      sonarBriefingEl.innerHTML = `
+        <div class="lh-win-head">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+            <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;">
+              <canvas width="24" height="24" data-item-icon="${escHtml(activePin.iconKey)}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+            </span>
+            <div style="min-width:0;">
+              <div class="lh-win-title">${escHtml(activePin.title)}</div>
+              <div class="lh-mono-note">${escHtml(activePin.coords)} · ${escHtml(activePin.desc)}</div>
+            </div>
+          </div>
+          <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-lh-sail-x="${activePin.x}" data-lh-sail-y="${activePin.y}" data-lh-surf="${activePin.autoSurf ? '1' : '0'}">
+            ${escHtml(activePin.btnLabel)}
+          </button>
+        </div>
+      `;
+      hydrateItemIcons(sonarBriefingEl);
+    }
 
-      sonarListEl.innerHTML = cards
+    if (sonarListEl) {
+      sonarListEl.innerHTML = sonarCards
         .map(
           (c) => `
             <article class="pkm-shop-row">
               <div class="pkm-shop-row__left">
                 <div class="pkm-item-icon-box" style="background:#eff6ff;">
-                  <canvas width="24" height="24" data-item-icon="${escHtml(c.iconKey)}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                  <canvas width="24" height="24" data-item-icon="${escHtml(c.iconKey)}"></canvas>
                 </div>
                 <div class="pkm-shop-row__info">
                   <div class="pkm-shop-row__head">
                     <span class="pkm-shop-row__name">${escHtml(c.title)}</span>
                     <span class="pkm-stock-pill ${c.done ? 'is-owned' : ''}">${escHtml(c.status)}</span>
                   </div>
-                  <p class="pkm-shop-row__desc">${escHtml(c.coords)}</p>
+                  <p class="pkm-shop-row__desc">${escHtml(c.coords)} · ${escHtml(c.desc)}</p>
                 </div>
               </div>
               <div class="pkm-shop-row__actions">
@@ -531,27 +731,54 @@ export function initLighthousePage(): (() => void) | null {
       hydrateItemIcons(sonarListEl);
     }
 
-    // Telescope Tab: 3 Horizon Sectors + Wildlife Forecast (.pkm-shop-row)
+    // 6. Horizon Brass Spyglass Viewport + Wild Intercept + Forecast
+    const spySector =
+      LIGHTHOUSE_HORIZON_SECTORS.find((s) => s.id === activeSpySectorId) || LIGHTHOUSE_HORIZON_SECTORS[0];
+    const spyScanned = todayScanned.includes(spySector.id);
+    const spyIntercepted = todayIntercepted.includes(spySector.id);
+    if (spySpriteEl) {
+      renderPokemonMiniSprite(spySpriteEl, {
+        speciesId: spySector.spotSpeciesId,
+        type: spySector.spotPrimaryType,
+      });
+    }
+    if (spyTitleEl) {
+      spyTitleEl.textContent = `${spySector.name.toUpperCase()} ${spySector.coordsLabel} · ${spySector.spotSpeciesName.toUpperCase()}`;
+    }
+    if (spyDescEl) {
+      spyDescEl.textContent = spyScanned
+        ? `Spotted wild ${spySector.spotSpeciesName}! Tap INTERCEPT to launch a water Battle & Catch encounter!`
+        : `${spySector.sighting}`;
+    }
+    if (spyInterceptBtn) {
+      spyInterceptBtn.disabled = !spyScanned;
+      spyInterceptBtn.textContent = !spyScanned
+        ? 'SCAN SECTOR FIRST'
+        : spyIntercepted
+          ? `REMATCH ${spySector.spotSpeciesName.toUpperCase()}`
+          : `⚔ INTERCEPT ${spySector.spotSpeciesName.toUpperCase()}!`;
+    }
+
     if (sectorListEl) {
       sectorListEl.innerHTML = LIGHTHOUSE_HORIZON_SECTORS.map((sec) => {
         const scanned = todayScanned.includes(sec.id);
         return `
-          <article class="pkm-shop-row">
+          <article class="pkm-shop-row ${sec.id === activeSpySectorId ? 'is-selected' : ''}">
             <div class="pkm-shop-row__left">
               <div class="pkm-item-icon-box" style="background:#fef9c3;">
-                <canvas width="24" height="24" data-item-icon="${sec.iconKey}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+                <canvas width="24" height="24" data-item-icon="${sec.iconKey}"></canvas>
               </div>
               <div class="pkm-shop-row__info">
                 <div class="pkm-shop-row__head">
                   <span class="pkm-shop-row__name">${escHtml(sec.name)} ${escHtml(sec.coordsLabel)}</span>
-                  <span class="pkm-stock-pill ${scanned ? 'is-owned' : ''}">${scanned ? 'LOGGED' : 'DAILY +₽60'}</span>
+                  <span class="pkm-stock-pill ${scanned ? 'is-owned' : ''}">${scanned ? `SPOTTED: ${sec.spotSpeciesName.toUpperCase()}` : 'DAILY +₽60'}</span>
                 </div>
                 <p class="pkm-shop-row__desc">${escHtml(sec.sighting)}</p>
               </div>
             </div>
             <div class="pkm-shop-row__actions">
               <button type="button" class="pkm-btn pkm-btn--sm ${scanned ? 'pkm-btn--green' : 'pkm-btn--gold'}" data-lh-scan="${sec.id}">
-                ${scanned ? 'LOGGED ✓' : 'SCAN'}
+                ${scanned ? 'VIEW ✓' : 'SCAN'}
               </button>
             </div>
           </article>
@@ -570,7 +797,7 @@ export function initLighthousePage(): (() => void) | null {
           <article class="pkm-shop-row">
             <div class="pkm-shop-row__left">
               <div class="pkm-item-icon-box" style="background:#f0f9ff;">
-                <canvas width="24" height="24" data-forecast-sid="${escHtml(sp.speciesId)}" style="width:22px;height:22px;image-rendering:pixelated;"></canvas>
+                <canvas width="24" height="24" data-forecast-sid="${escHtml(sp.speciesId)}"></canvas>
               </div>
               <div class="pkm-shop-row__info">
                 <div class="pkm-shop-row__head">
@@ -588,22 +815,25 @@ export function initLighthousePage(): (() => void) | null {
       });
     }
 
-    // Supply Tab: Keeper Rank, Daily Stamp Card, Shop Counter & Milestones
+    // 7. Olivine Keeper License Card, Stamps, Discounted Supply Counter & Milestones
     if (rankTitleEl) {
       rankTitleEl.textContent = rank.title.toUpperCase();
       rankTitleEl.style.background = rank.badgeColor;
     }
     if (discountPillEl) {
-      discountPillEl.textContent = `${rank.discountPct}% SHOP DISCOUNT`;
-      discountPillEl.classList.toggle('is-owned', rank.discountPct > 0);
+      discountPillEl.textContent = `${rank.discountPct}% SUPPLY PERK`;
     }
     if (rankPtsEl) {
-      rankPtsEl.textContent = `${rank.points} / ${rank.nextPoints} PTS · SHIPS: ${lhState.shipsGuided}`;
+      rankPtsEl.textContent = `${rank.points} / ${rank.nextPoints} PTS`;
     }
     if (rankFillEl) {
-      const pct = Math.min(100, Math.round((rank.points / Math.max(1, rank.nextPoints)) * 100));
+      const pct = rank.tier === 'master' ? 100 : Math.min(100, Math.round((rank.points / Math.max(1, rank.nextPoints)) * 100));
       rankFillEl.style.width = `${pct}%`;
     }
+    if (tcNameEl) tcNameEl.textContent = (gs.trainerName || 'ZULFAN').toUpperCase();
+    if (tcShipsEl) tcShipsEl.textContent = `${lhState.shipsGuided} VESSELS`;
+    if (tcScansEl) tcScansEl.textContent = `${lhState.totalScans} SCANS (${todayScanned.length}/3 TODAY)`;
+    if (tcWinsEl) tcWinsEl.textContent = `${lhState.jasmineWins} WINS`;
 
     if (dailyStampsEl) {
       const stampItems = [
@@ -624,9 +854,9 @@ export function initLighthousePage(): (() => void) | null {
         (lhState.dailyTasksToday.survey ? 1 : 0) +
         (lhState.dailyTasksToday.trial ? 1 : 0);
       claimStampBtn.textContent = lhState.dailyStampClaimed
-        ? 'STAMP CLAIMED TODAY ✓'
-        : `CLAIM ${doneCount}/3 STAMP (+₽300, +5 BP)`;
-      claimStampBtn.disabled = lhState.dailyStampClaimed;
+        ? 'STAMP CLAIMED ✓'
+        : `CLAIM ${doneCount}/3 (+₽300, +5 BP)`;
+      claimStampBtn.disabled = lhState.dailyStampClaimed || doneCount < 3;
     }
 
     if (supplyListEl) {
@@ -634,25 +864,28 @@ export function initLighthousePage(): (() => void) | null {
       supplyListEl.innerHTML = LIGHTHOUSE_SUPPLY_SHOP.map((item) => {
         const finalCost = Math.max(1, Math.round(item.baseCost * mult));
         const costLabel = item.currency === 'money' ? `₽${finalCost}` : `${finalCost} BP`;
+        const origLabel = item.currency === 'money' ? `₽${item.baseCost}` : `${item.baseCost} BP`;
+        const owned = gs.bag[item.bagKey] || 0;
         const canAfford =
           item.currency === 'money' ? gs.pokedollars >= finalCost : (gs.bp || 0) >= finalCost;
         return `
           <article class="pkm-shop-row">
             <div class="pkm-shop-row__left">
-              <div class="pkm-item-icon-box" style="background:#fff;">
-                <canvas width="24" height="24" data-item-icon="${item.iconKey}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+              <div class="pkm-item-icon-box">
+                <canvas width="24" height="24" data-item-icon="${item.iconKey}"></canvas>
               </div>
               <div class="pkm-shop-row__info">
                 <div class="pkm-shop-row__head">
                   <span class="pkm-shop-row__name">${escHtml(item.name)}</span>
-                  <span class="pkm-stock-pill">${escHtml(costLabel)}</span>
+                  <span class="pkm-stock-pill ${owned > 0 ? 'is-owned' : ''}">BAG ×${owned}</span>
+                  ${rank.discountPct > 0 ? `<span class="lh-price-strike">${escHtml(origLabel)}</span>` : ''}
                 </div>
                 <p class="pkm-shop-row__desc">${escHtml(item.desc)}</p>
               </div>
             </div>
             <div class="pkm-shop-row__actions">
-              <button type="button" class="pkm-btn pkm-btn--sm ${item.currency === 'money' ? 'pkm-btn--gold' : 'pkm-btn--blue'}" data-lh-buy="${item.id}" ${canAfford ? '' : 'disabled'}>
-                BUY
+              <button type="button" class="pkm-btn pkm-btn--sm ${canAfford ? (item.currency === 'money' ? 'pkm-btn--gold' : 'pkm-btn--blue') : ''}" data-lh-buy="${item.id}" ${canAfford ? '' : 'disabled'}>
+                BUY ${escHtml(costLabel)}
               </button>
             </div>
           </article>
@@ -665,7 +898,7 @@ export function initLighthousePage(): (() => void) | null {
       const items = [
         { label: 'Beacon Ignited', done: isLit },
         { label: 'Aqua Sonar Unlocked', done: gameStore.hasKeyItem('aqua_sonar') },
-        { label: 'Jasmine Rematch Win', done: lhState.jasmineWins >= 1 },
+        { label: 'Jasmine Master Win', done: lhState.jasmineWins >= 1 },
         { label: 'Amphy Bond Lv.3+', done: lhState.amphyBond >= 3 },
         { label: 'Whirl Isles Charted', done: chart.state.boathouseCharted.whirl },
         { label: 'Coral & Dive Charted', done: chart.state.boathouseCharted.coralIslet && chart.state.boathouseCharted.diveTrench },
@@ -707,7 +940,18 @@ export function initLighthousePage(): (() => void) | null {
     switchTab('sonar');
   });
 
-  // Signal Lamp Keys & Tier Buttons
+  tierBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.getAttribute('data-lh-tier') as JasmineTier | null;
+      if (t) {
+        sfx.blip();
+        jasmineTier = t;
+        renderState();
+      }
+    });
+  });
+
+  // Signal Lamp Keys, Tier Buttons & Keyboard Shortcuts (1-4 & Space)
   sigTierBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const t = btn.getAttribute('data-sig-tier') as SignalTierId;
@@ -722,59 +966,93 @@ export function initLighthousePage(): (() => void) | null {
         if (sigStartBtn) sigStartBtn.disabled = false;
         if (sigReplayBtn) sigReplayBtn.disabled = true;
         if (sigLensEl) sigLensEl.textContent = 'READY';
-        if (sigPromptEl) sigPromptEl.textContent = 'Press START SIGNAL to begin relaying to this vessel!';
+        if (sigPromptEl) sigPromptEl.textContent = 'Press START SIGNAL [SPACE] to begin relaying to this vessel!';
         renderSignalPips();
         renderState();
       }
     });
   });
 
-  sigStartBtn?.addEventListener('click', () => {
+  const handleSignalStart = () => {
+    if (signalPhase === 'showing') return;
     const tierMeta = SIGNAL_LAMP_TIERS.find((t) => t.id === signalTier) || SIGNAL_LAMP_TIERS[0];
     signalSequence = generateSignalSequence(tierMeta.length);
     setHighlightedLighthouseStation('beacon-core');
     playSignalPattern(signalSequence);
-  });
+  };
 
-  sigReplayBtn?.addEventListener('click', () => {
+  const handleSignalReplay = () => {
     if (signalSequence.length > 0 && signalPhase !== 'showing') {
       playSignalPattern(signalSequence);
     }
-  });
+  };
 
+  const handleSignalKeyChoice = (chosen: SignalColorId) => {
+    if (signalPhase !== 'input' || signalSequence.length === 0) return;
+    pulseSignalLens(chosen, 260);
+    const expected = signalSequence[signalInputIdx];
+    if (chosen !== expected) {
+      sfx.bump();
+      signalPhase = 'idle';
+      setSignalKeysEnabled(false);
+      if (sigLensEl) sigLensEl.textContent = 'MISSED';
+      if (sigPromptEl) {
+        sigPromptEl.textContent = `Signal mismatch! Hit START SIGNAL [SPACE] or REPLAY PATTERN to retry.`;
+      }
+      setDialogue('Keeper Jasmine', 'Mismatch on the brass shutter! Hit Replay Pattern to guide the ship home.');
+      return;
+    }
+
+    signalInputIdx += 1;
+    renderSignalPips();
+    if (signalInputIdx >= signalSequence.length) {
+      signalPhase = 'idle';
+      setSignalKeysEnabled(false);
+      if (sigReplayBtn) sigReplayBtn.disabled = true;
+      harborCelebrateUntil = Date.now() + 2600;
+      const res = claimSignalLampReward(signalTier);
+      if (sigLensEl) sigLensEl.textContent = 'GUIDED!';
+      if (sigPromptEl) sigPromptEl.textContent = res.message;
+      triggerLighthouseAnimation('SHIP GUIDED SAFELY!', '#fde047', 'beacon', 'beacon-core');
+      setDialogue('Keeper Jasmine', res.message);
+      renderState();
+    }
+  };
+
+  sigStartBtn?.addEventListener('click', handleSignalStart);
+  sigReplayBtn?.addEventListener('click', handleSignalReplay);
   sigKeyBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (signalPhase !== 'input' || signalSequence.length === 0) return;
       const chosen = btn.getAttribute('data-sig-color') as SignalColorId;
-      pulseSignalLens(chosen, 260);
-      const expected = signalSequence[signalInputIdx];
-      if (chosen !== expected) {
-        sfx.bump();
-        signalPhase = 'idle';
-        setSignalKeysEnabled(false);
-        if (sigLensEl) sigLensEl.textContent = 'MISSED';
-        if (sigPromptEl) {
-          sigPromptEl.textContent = `Signal mismatch! Vessel drifted into mist — hit START SIGNAL or REPLAY PATTERN to retry.`;
-        }
-        setDialogue('Signal Lamp', 'Mismatch on the brass shutter! Hit Replay Pattern to guide the ship home.');
-        return;
-      }
-
-      signalInputIdx += 1;
-      renderSignalPips();
-      if (signalInputIdx >= signalSequence.length) {
-        signalPhase = 'idle';
-        setSignalKeysEnabled(false);
-        if (sigReplayBtn) sigReplayBtn.disabled = true;
-        const res = claimSignalLampReward(signalTier);
-        if (sigLensEl) sigLensEl.textContent = 'GUIDED!';
-        if (sigPromptEl) sigPromptEl.textContent = res.message;
-        triggerLighthouseAnimation('SHIP GUIDED SAFELY!', '#fde047', 'beacon', 'beacon-core');
-        setDialogue('Fresnel Signal Lamp', res.message);
-        renderState();
-      }
+      if (chosen) handleSignalKeyChoice(chosen);
     });
   });
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (currentTab !== 'signal') return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+    if (document.querySelector('[aria-modal="true"]:not(.hidden)')) return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (signalSequence.length > 0 && signalPhase === 'idle') handleSignalReplay();
+      else handleSignalStart();
+      return;
+    }
+    const keyMap: Record<string, SignalColorId> = {
+      Digit1: 'gold',
+      Digit2: 'cyan',
+      Digit3: 'crimson',
+      Digit4: 'emerald',
+    };
+    const chosen = keyMap[e.code];
+    if (chosen && signalPhase === 'input') {
+      e.preventDefault();
+      handleSignalKeyChoice(chosen);
+    }
+  };
+  window.addEventListener('keydown', onKeyDown);
 
   // Delegated clicks inside #lighthouse-root
   const onRootClick = (ev: Event) => {
@@ -787,7 +1065,18 @@ export function initLighthousePage(): (() => void) | null {
         sfx.select();
         gameStore.setLeadPartyMember(idx);
         const leadName = gameStore.getState().party[0]?.name || 'Lead Pokémon';
-        setDialogue('Dynamo Deck', `${leadName} stepped forward as Party Lead!`);
+        setDialogue('Keeper Jasmine', `${leadName} stepped forward as Party Lead!`);
+      }
+      return;
+    }
+
+    const pinBtn = target?.closest<HTMLButtonElement>('[data-lh-pin]');
+    if (pinBtn) {
+      const pinKey = pinBtn.getAttribute('data-lh-pin') as SonarPinKey | null;
+      if (pinKey) {
+        sfx.blip();
+        selectedSonarKey = pinKey;
+        renderState();
       }
       return;
     }
@@ -804,6 +1093,7 @@ export function initLighthousePage(): (() => void) | null {
     const scanBtn = target?.closest<HTMLButtonElement>('[data-lh-scan]');
     if (scanBtn) {
       const sectorId = scanBtn.getAttribute('data-lh-scan') as LighthouseSectorId;
+      activeSpySectorId = sectorId;
       const res = scanHorizonSector(sectorId);
       setHighlightedLighthouseStation('ocean-telescope');
       triggerLighthouseAnimation(
@@ -812,7 +1102,7 @@ export function initLighthousePage(): (() => void) | null {
         'telescope',
         'ocean-telescope'
       );
-      setDialogue('Horizon Telescope', res.message);
+      setDialogue('Keeper Jasmine', res.message);
       renderState();
       return;
     }
@@ -826,7 +1116,7 @@ export function initLighthousePage(): (() => void) | null {
         if (res.ok) {
           triggerLighthouseAnimation('SUPPLY PURCHASED!', '#4ade80', 'beacon', 'maritime-logbook');
         }
-        setDialogue('Maritime Supply', res.message);
+        setDialogue('Keeper Jasmine', res.message);
         renderState();
       }
       return;
@@ -844,7 +1134,7 @@ export function initLighthousePage(): (() => void) | null {
         'beacon',
         'beacon-core'
       );
-      setDialogue('Fresnel Beacon Core', `${modeMeta?.label}: ${modeMeta?.desc}`);
+      setDialogue('Keeper Jasmine', `${modeMeta?.label} [${modeMeta?.buffTag}]: ${modeMeta?.desc}`);
       renderState();
       return;
     }
@@ -866,13 +1156,30 @@ export function initLighthousePage(): (() => void) | null {
   };
   root.addEventListener('click', onRootClick);
 
+  spyInterceptBtn?.addEventListener('click', () => {
+    const todayScanned = getTodayScannedSectors();
+    if (!todayScanned.includes(activeSpySectorId)) {
+      sfx.bump();
+      setDialogue('Keeper Jasmine', 'Scan that horizon sector first to lock the wild Pokémon sighting!');
+      return;
+    }
+    const gs = gameStore.getState();
+    const leadLv = Math.max(16, gs.party[0]?.level || 20);
+    markSpyglassSectorIntercepted(activeSpySectorId);
+    sfx.encounter();
+    const detail = buildSpyglassInterceptDetail(activeSpySectorId, leadLv);
+    triggerLighthouseAnimation('TARGET LOCKED!', '#ef4444', 'telescope', 'ocean-telescope');
+    window.dispatchEvent(new CustomEvent('town:wild-encounter', { detail }));
+    renderState();
+  });
+
   healBtn?.addEventListener('click', () => {
     sfx.heal();
     gameStore.healAllParty();
     markLighthouseDailyTask('care');
     setHighlightedLighthouseStation('volt-generator');
     triggerLighthouseAnimation('100% VOLT HEAL!', '#4ade80', 'volt', 'volt-generator');
-    setDialogue('Dynamo Volt Coils', 'Party HP restored to 100% by the Lighthouse Dynamo!');
+    setDialogue('Keeper Jasmine', 'Dynamo Volt Coils restored Party HP to 100% & checked Daily Care!');
     renderState();
   });
 
@@ -880,7 +1187,7 @@ export function initLighthousePage(): (() => void) | null {
     const res = completeLighthouseQuest(false);
     setHighlightedLighthouseStation('beacon-core');
     triggerLighthouseAnimation('BEACON IGNITED!', '#fde047', 'beacon', 'beacon-core');
-    setDialogue('Fresnel Beacon Core', res.message);
+    setDialogue('Keeper Jasmine', res.message);
     renderState();
   });
 
@@ -888,13 +1195,22 @@ export function initLighthousePage(): (() => void) | null {
     const gs = gameStore.getState();
     const leadLv = Math.max(16, gs.party[0]?.level || 20);
     const isLit = loadWorldSideQuests().lighthouseLit;
+    const effectiveTier: JasmineTier = !isLit ? 'trial' : jasmineTier;
     sfx.select();
     setHighlightedLighthouseStation('keeper-jasmine');
-    triggerLighthouseAnimation(isLit ? 'MASTER REMATCH!' : 'BEACON TRIAL!', '#facc15', 'beacon', 'keeper-jasmine');
+    triggerLighthouseAnimation(
+      effectiveTier === 'master' ? 'MASTER 3V3!' : 'BEACON TRIAL 2V2!',
+      '#facc15',
+      'beacon',
+      'keeper-jasmine'
+    );
     window.dispatchEvent(
       new CustomEvent('town:trainer-battle', {
         detail: {
-          trainer: isLit ? buildLighthouseRematchTrainer(leadLv) : buildLighthouseGuardianTrainer(leadLv),
+          trainer:
+            effectiveTier === 'master'
+              ? buildLighthouseRematchTrainer(leadLv)
+              : buildLighthouseGuardianTrainer(leadLv),
         },
       })
     );
@@ -904,7 +1220,15 @@ export function initLighthousePage(): (() => void) | null {
     const res = careForLighthouseAmphy();
     setHighlightedLighthouseStation('beacon-amphy');
     triggerLighthouseAnimation('PHAAA-ROH! ♥', '#fb7185', 'heart', 'beacon-amphy');
-    setDialogue('Amphy · Beacon Ampharos', res.message);
+    setDialogue('Amphy', res.message);
+    renderState();
+  });
+
+  amphyGiftBtn?.addEventListener('click', () => {
+    const res = claimAmphyLuminescenceGift();
+    setHighlightedLighthouseStation('beacon-amphy');
+    if (res.ok) triggerLighthouseAnimation('VOLT GIFT!', '#fde047', 'heart', 'beacon-amphy');
+    setDialogue('Amphy', res.message);
     renderState();
   });
 
@@ -914,7 +1238,7 @@ export function initLighthousePage(): (() => void) | null {
     if (res.ok) {
       triggerLighthouseAnimation('3/3 STAMP BONUS!', '#fde047', 'beacon', 'maritime-logbook');
     }
-    setDialogue('Keeper Logbook', res.message);
+    setDialogue('Keeper Jasmine', res.message);
     renderState();
   });
 
@@ -961,11 +1285,14 @@ export function initLighthousePage(): (() => void) | null {
   window.addEventListener('lighthouse:focus-section', onFocusSection);
   window.addEventListener('town:trainer-battle-ended', onBattleEnded);
 
+  renderPortraits();
   switchTab('beacon');
   renderState();
 
   return () => {
     clearSignalTimers();
+    stopHarborLoop();
+    window.removeEventListener('keydown', onKeyDown);
     root.removeEventListener('click', onRootClick);
     unsubStore();
     window.removeEventListener('town:side-quest-updated', onSideQuestUpdate);

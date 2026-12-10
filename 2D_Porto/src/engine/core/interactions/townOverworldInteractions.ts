@@ -822,7 +822,7 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
         return;
       }
 
-      if (activeTarget === 'roaming-celebi' || engine.rpgOverworld.isRoamingCelebiAt(fx, fy)) {
+      if (activeTarget === 'roaming-celebi' || (!activeTarget && engine.rpgOverworld.isRoamingCelebiAt(fx, fy))) {
         engine.rpgOverworld.interactRoamingCelebi(engine);
         engine.wake();
         return;

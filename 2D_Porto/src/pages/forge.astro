@@ -4,19 +4,19 @@ import TownLayout from '../layouts/TownLayout.astro';
 
 <TownLayout
   place="forge"
-  title="Obsidian Ember Forge · Anvil Tempering, Onsen & Groudon Trial — Zulfan's Town"
-  description="Lavaridge & Stark Mountain Pokémon Smithy: play the Anvil Tempering timing mini-game, soak in the Hinoki Onsen to warm Mystery Eggs (-25 steps), care for Torkoal, and challenge Smithing Spirit Groudon!"
+  title="Obsidian Ember Forge · Lavaridge Smithy, Anvil & Groudon Trial — Zulfan's Town"
+  description="Lavaridge & Stark Mountain Pokémon Smithy: play the live 2D Obsidian Anvil mini-game, craft volcanic relics, soak in the Hinoki Onsen to warm Eggs (-25 steps), summon wild Caldera Pokémon, and battle Smithing Spirit Groudon!"
 >
   <div class="pkm-ds pkm-ds--crimson pb-6" id="forge-root">
-    <!-- ═══════════════ 1. OBSIDIAN FORGE DS HEADER ═══════════════ -->
-    <header class="pkm-header pkm-header--crimson">
+    <!-- ═══════════════ 1. LAVARIDGE POKÉGEAR HEADER ═══════════════ -->
+    <header class="pkm-header fg-gear-header">
       <div class="pkm-header__brand">
-        <span class="pkm-item-icon-box" style="width: 30px; height: 30px; background: #fbf8ee;" aria-hidden="true">
+        <span class="pkm-item-icon-box fg-emblem-box" aria-hidden="true">
           <canvas width="24" height="24" data-item-icon="fire_stone" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
         </span>
         <div>
           <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Obsidian Ember Forge</h1>
-          <span class="pkm-header__sub">ANVIL TEMPERING · HINOKI ONSEN · TORKOAL · GROUDON</span>
+          <span class="pkm-header__sub">LAVARIDGE SMITHY · ANVIL · HINOKI ONSEN · TORKOAL · GROUDON</span>
         </div>
       </div>
 
@@ -25,7 +25,7 @@ import TownLayout from '../layouts/TownLayout.astro';
           <span class="pkm-stat-chip__label">CREST</span>
           <span id="fg-crest-chip">UNLIT</span>
         </button>
-        <button type="button" id="fg-chip-rank" class="pkm-stat-chip" style="cursor:pointer;" title="Inspect Forgemaster Rank & Discount">
+        <button type="button" id="fg-chip-rank" class="pkm-stat-chip" style="cursor:pointer;" title="Inspect Forgemaster License & Discount">
           <span class="pkm-stat-chip__label">RANK</span>
           <span id="fg-rank-chip">APPRENTICE</span>
         </button>
@@ -51,7 +51,7 @@ import TownLayout from '../layouts/TownLayout.astro';
           <span>Forge</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-fg-tab="anvil" aria-selected="false">
-          <canvas width="24" height="24" data-item-icon="dawn_stone" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <canvas width="24" height="24" data-item-icon="nugget" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
           <span>Anvil</span>
         </button>
         <button type="button" role="tab" class="pkm-tab" data-fg-tab="onsen" aria-selected="false">
@@ -64,12 +64,12 @@ import TownLayout from '../layouts/TownLayout.astro';
         </button>
         <button type="button" role="tab" class="pkm-tab" data-fg-tab="logbook" aria-selected="false">
           <canvas width="24" height="24" data-item-icon="mart_stamp" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
-          <span>Logbook</span>
+          <span>License</span>
         </button>
       </nav>
 
-      <div class="pkm-screen">
-        <!-- ─────────── TAB 1: FORGE TRIAL, PARTY LEAD & TORKOAL ─────────── -->
+      <div class="pkm-screen fg-ds-screen">
+        <!-- ─────────── TAB 1: FORGE TRIAL, PARTY CAPSULES & TORKOAL ─────────── -->
         <section class="pkm-pane space-y-2.5" data-fg-pane="forge" id="fg-pane-forge">
           <div class="pkm-gc-lcd">
             <span>CREST: <strong id="fg-lcd-crest">UNLIT</strong></span>
@@ -78,111 +78,151 @@ import TownLayout from '../layouts/TownLayout.astro';
             <span>WINS: <strong id="fg-lcd-wins">0</strong></span>
           </div>
 
-          <!-- Party Lead Selector + Free Onsen Heal -->
-          <div class="pkm-win pkm-win--coral space-y-2">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-              <span style="font-size:0.7rem;font-weight:900;color:#991b1b;">CLICK PARTY CHIP TO SET LEAD POKÉMON</span>
+          <!-- Party Lead Selector with Pixel HP Capsules -->
+          <div class="pkm-win space-y-2" style="background:#fff7ed;">
+            <div class="fg-win-head">
+              <span class="fg-win-title">PARTY SQUAD · TAP TO SET BATTLE LEAD</span>
               <button type="button" id="fg-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
-                ONSEN HEAL (FREE)
+                ONSEN HEAL 100%
               </button>
             </div>
-            <div id="fg-party-row" class="pkm-pk-strip"></div>
+            <div id="fg-party-row" class="pkm-party-grid"></div>
           </div>
 
-          <!-- Smithing Spirit Groudon & Flannery Trial -->
-          <div class="pkm-win space-y-2">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-              <span id="fg-boss-title" style="font-size:0.72rem;font-weight:900;color:#991b1b;">OBSIDIAN FORGE TRIAL · 2V2 VOLCANIC DUO</span>
-              <span class="pkm-stock-pill is-owned">WEAK TO: WATER · GROUND · ROCK</span>
-            </div>
-            <div id="fg-boss-roster" class="fg-scout-grid"></div>
-            <p id="fg-quest-desc" style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.74rem;line-height:1.42;color:#334155;">
-              Defeat Smithing Spirit Groudon's 2v2 Volcanic Duo to forge Key Item Molten Crest (+1 Dawn Stone, +1 Star Piece &amp; +10 BP) and unlock the 3v3 Master Squad!
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button type="button" id="fg-battle-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
-                CHALLENGE FORGE TRIAL 2V2
-              </button>
-              <button type="button" id="fg-daily-gift-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
-                DAILY ANVIL GIFT (WIN TRIAL FIRST)
-              </button>
-            </div>
-          </div>
-
-          <!-- Torkoal Daily Lava Cookie & 5-Heart Bond -->
-          <div class="pkm-promo-strip" style="background:#fff7ed;border-left-color:#ea580c;">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-              <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
-                <canvas width="24" height="24" data-item-icon="soothe_bell" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
-              </span>
-              <div style="font-family:var(--font-sans,sans-serif);font-size:0.71rem;color:#334155;line-height:1.38;">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <strong>TORKOAL BOND:</strong>
-                  <span id="fg-torkoal-hearts" style="font-family:var(--font-mono,monospace);font-weight:800;color:#dc2626;letter-spacing:0.08em;">○○○○○</span>
-                  <span id="fg-torkoal-next" class="pkm-stock-pill">LV.3: FIRE STONE</span>
+          <!-- Pokémon DS VS Trainer Banner: Flannery & Smithing Spirit Groudon -->
+          <div class="fg-vs-panel">
+            <div class="fg-vs-banner">
+              <div class="fg-vs-portrait-frame">
+                <canvas id="fg-vs-flannery-portrait" width="44" height="44" class="fg-pixel-portrait"></canvas>
+              </div>
+              <div class="fg-vs-meta">
+                <div class="fg-vs-kicker" id="fg-boss-title">VS LAVARIDGE GYM · OBSIDIAN FORGE TRIAL</div>
+                <div class="fg-vs-name">FLANNERY &amp; SPIRIT GROUDON</div>
+                <div class="fg-vs-weak">
+                  <span>WEAK TO:</span>
+                  <span class="pkm-type pkm-type--water">WATER</span>
+                  <span class="pkm-type pkm-type--ground">GROUND</span>
+                  <span class="pkm-type pkm-type--rock">ROCK</span>
                 </div>
-                <span id="fg-torkoal-status">Feed Torkoal a Spicy Lava Cookie daily for +₽150, Lead Bond +6 &amp; 100% Party Heal!</span>
+              </div>
+              <div class="fg-tier-switch" id="fg-tier-switch" hidden role="group" aria-label="Forge Trial Difficulty Tier">
+                <button type="button" class="fg-tier-btn" data-fg-tier="trial">2V2 DUO</button>
+                <button type="button" class="fg-tier-btn is-active" data-fg-tier="master">3V3 MASTER</button>
               </div>
             </div>
-            <button type="button" id="fg-torkoal-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
-              FEED LAVA COOKIE (+₽150)
-            </button>
+
+            <div id="fg-boss-roster" class="fg-scout-grid"></div>
+
+            <div class="fg-quest-bar">
+              <div id="fg-quest-desc" class="fg-mono-note">
+                Defeat Smithing Spirit Groudon's 2v2 Volcanic Duo to claim Key Item Molten Crest (+1 Dawn Stone &amp; +10 BP)!
+              </div>
+              <div class="fg-btn-row">
+                <button type="button" id="fg-battle-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+                  CHALLENGE FORGE TRIAL 2V2
+                </button>
+                <button type="button" id="fg-daily-gift-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  DAILY ANVIL GIFT (WIN TRIAL FIRST)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Torkoal Bellows Partner: Lava Cookie + Daily Ember Parcel -->
+          <div class="fg-torkoal-card">
+            <div class="fg-torkoal-portrait-wrap">
+              <canvas id="fg-torkoal-portrait" width="44" height="44" class="fg-pixel-portrait"></canvas>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="fg-win-title">TORKOAL · BELLOWS PARTNER</span>
+                <span id="fg-torkoal-hearts" class="fg-hearts">○○○○○</span>
+                <span id="fg-torkoal-next" class="pkm-stock-pill">LV.3: FIRE STONE</span>
+              </div>
+              <div id="fg-torkoal-status" class="fg-mono-note">
+                Feed Torkoal a Spicy Lava Cookie for +₽150, Lead Bond +6, and warm up its Daily Ember Parcel!
+              </div>
+              <div class="fg-btn-row" style="margin-top:5px;">
+                <button type="button" id="fg-torkoal-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+                  FEED LAVA COOKIE (+₽150)
+                </button>
+                <button type="button" id="fg-torkoal-parcel-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  COAL EMBER PARCEL
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 2: ANVIL TEMPERING RHYTHM MINI-GAME ─────────── -->
+        <!-- ─────────── TAB 2: LIVE 2D OBSIDIAN ANVIL & CALDERA VENT ─────────── -->
         <section class="pkm-pane space-y-2.5" data-fg-pane="anvil" id="fg-pane-anvil" hidden>
           <div class="pkm-gc-lcd">
-            <span>TODAY: <strong id="fg-temper-today">0/4 BOUNTIES</strong></span>
-            <span>TOTAL FORGED: <strong id="fg-temper-total">0</strong></span>
-            <span>BEST HEAT: <strong id="fg-temper-best">0%</strong></span>
+            <span>BOUNTIES: <strong id="fg-temper-today">0/4</strong></span>
+            <span>FORGED: <strong id="fg-temper-total">0</strong></span>
+            <span>BEST: <strong id="fg-temper-best">0%</strong></span>
+            <span>COMBO: <strong id="fg-temper-streak">0×</strong></span>
           </div>
 
+          <!-- Blueprint + Fuel Booster Bar -->
           <div class="pkm-win space-y-2">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-              <span style="font-size:0.71rem;font-weight:900;color:#991b1b;">PICK FORGING BLUEPRINT</span>
+            <div class="fg-win-head">
+              <span class="fg-win-title">1. BLUEPRINT</span>
               <div style="display:flex;flex-wrap:wrap;gap:4px;">
                 <button type="button" class="pkm-filter-btn is-active" data-fg-recipe="obsidian_mold">BALL MOLD</button>
                 <button type="button" class="pkm-filter-btn" data-fg-recipe="volcanic_alloy">ALLOY PLATE</button>
                 <button type="button" class="pkm-filter-btn" data-fg-recipe="molten_crest">DRAGON CREST</button>
               </div>
             </div>
-            <div id="fg-recipe-desc" style="font-family:var(--font-mono,monospace);font-size:0.65rem;color:#475569;">
+            <div class="fg-win-head" style="padding-top:4px;border-top:2px dashed #e2e8f0;">
+              <span class="fg-win-title">2. SMELTER FUEL</span>
+              <div id="fg-fuel-row" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+            </div>
+            <div id="fg-recipe-desc" class="fg-mono-note" style="color:#475569;">
               Obsidian Ball Mold · Wide zone · +₽100 &amp; +2 BP (+1× Dusk Ball on Perfect strike!).
             </div>
           </div>
 
-          <!-- Live Anvil Strike Heat Gauge -->
+          <!-- Live 2D Pixel-Art Smithy Stage Canvas (360x116) -->
           <div class="fg-anvil-stage">
-            <div class="fg-meter-track" id="fg-meter-track">
-              <div id="fg-zone-sweet" class="fg-zone-sweet"></div>
-              <div id="fg-zone-perfect" class="fg-zone-perfect"></div>
-              <div id="fg-hammer-needle" class="fg-hammer-needle" style="left:50%;"></div>
+            <div class="fg-anvil-viewport">
+              <canvas id="fg-anvil-canvas" width="360" height="116" class="fg-anvil-canvas"></canvas>
             </div>
-            <p id="fg-anvil-prompt" style="margin:0;font-family:var(--font-mono,monospace);font-size:0.68rem;color:#fed7aa;text-align:center;">
-              Press START HEAT, then hit STRIKE ANVIL! (or Space) right inside the glowing gold core!
+            <p id="fg-anvil-prompt" class="fg-anvil-prompt">
+              Press START HEAT, then strike right inside the glowing gold core! ([SPACE] or tap STRIKE)
             </p>
             <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
               <button type="button" id="fg-heat-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">START HEAT</button>
-              <button type="button" id="fg-strike-btn" class="pkm-btn pkm-btn--sm pkm-btn--red" disabled>STRIKE ANVIL! (SPACE)</button>
+              <button type="button" id="fg-strike-btn" class="pkm-btn pkm-btn--sm pkm-btn--red" disabled>STRIKE ANVIL! [SPACE]</button>
             </div>
           </div>
 
+          <!-- Caldera Vent Wild Volcanic Encounter Strip -->
+          <div class="pkm-win space-y-1.5" style="background:#fff7ed;" id="fg-caldera-box">
+            <div class="fg-win-head">
+              <span class="fg-win-title">VOLCANIC CALDERA VENT · WILD ENCOUNTER</span>
+              <span id="fg-caldera-count" class="pkm-stock-pill">0 CAUGHT/DRAWN</span>
+            </div>
+            <div id="fg-caldera-body"></div>
+          </div>
+
           <div class="pkm-win space-y-1.5">
-            <div style="font-size:0.7rem;font-weight:900;color:#991b1b;">OBSIDIAN TEMPERING BLUEPRINTS</div>
+            <div class="fg-win-title">TEMPERING PAYOUTS (STREAK BONUSES UP TO +60% ₽)</div>
             <div id="fg-recipe-grid" class="fg-recipe-grid"></div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 3: HINOKI ONSEN & DAY CARE EGG WARMER ─────────── -->
+        <!-- ─────────── TAB 3: HINOKI MINERAL ONSEN & EGG HATCHER ─────────── -->
         <section class="pkm-pane space-y-2.5" data-fg-pane="onsen" id="fg-pane-onsen" hidden>
           <div class="pkm-win pkm-win--teal space-y-2">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-              <span style="font-size:0.72rem;font-weight:900;color:#0f766e;">LAVARIDGE HINOKI MINERAL ONSEN &amp; EGG WARMER</span>
-              <span id="fg-onsen-egg-badge" class="pkm-stock-pill">0 EGGS CARRIED</span>
+            <div class="fg-win-head">
+              <span class="fg-win-title" style="color:#0f766e;">LAVARIDGE HINOKI MINERAL ONSEN</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <span id="fg-onsen-buff-badge" class="pkm-stock-pill">XP VIGOR: READY</span>
+                <span id="fg-onsen-egg-badge" class="pkm-stock-pill">0 EGGS CARRIED</span>
+              </div>
             </div>
-            <p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.74rem;line-height:1.42;color:#134e4a;">
-              Geothermal spring water restores <strong>100% Party HP</strong> anytime, grants <strong>+3 All-Party Friendship daily</strong>, and warms every Day Care Mystery Egg by <strong>-25 hatch steps</strong>!
+            <p class="fg-mono-note" style="color:#134e4a;">
+              Geothermal cedar springs restore <strong>100% Party HP</strong>, grant a daily <strong>+10m Geothermal XP Vigor Buff</strong> &amp; <strong>+3 Party Bond</strong>, and warm Mystery Eggs by <strong>-25 steps</strong>!
             </p>
             <button type="button" id="fg-onsen-soak-btn" class="pkm-btn pkm-btn--sm pkm-btn--teal">
               SOAK PARTY &amp; WARM EGGS (-25 STEPS)
@@ -190,108 +230,292 @@ import TownLayout from '../layouts/TownLayout.astro';
           </div>
 
           <div class="pkm-win space-y-1.5">
-            <div style="font-size:0.7rem;font-weight:900;color:#991b1b;">DAY CARE MYSTERY EGGS IN INCUBATOR</div>
+            <div class="fg-win-head">
+              <span class="fg-win-title">MYSTERY EGG INCUBATOR</span>
+              <a href="/neighbour" class="pkm-stock-pill" style="text-decoration:none;">DAY CARE ➔</a>
+            </div>
             <div id="fg-egg-list" class="space-y-1.5"></div>
           </div>
 
           <div class="pkm-win space-y-1.5">
-            <div style="font-size:0.7rem;font-weight:900;color:#991b1b;">SW EMBER RIDGE OVERWORLD SHORTCUTS</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <div class="fg-win-title">EMBER RIDGE OVERWORLD WARPS</div>
+            <div class="fg-btn-row">
               <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-fg-warp-x="11" data-fg-warp-y="82">
-                ASCEND MAGMA CRATER (11, 82)
+                MAGMA CRATER (11, 82)
               </button>
               <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--teal" data-fg-warp-x="14" data-fg-warp-y="86">
                 OUTDOOR ONSEN (14, 86)
               </button>
-              <a href="/daycare" class="pkm-btn pkm-btn--sm pkm-btn--green">VISIT DAY CARE</a>
+              <a href="/neighbour" class="pkm-btn pkm-btn--sm pkm-btn--green">VISIT DAY CARE</a>
             </div>
           </div>
         </section>
 
-        <!-- ─────────── TAB 4: VOLCANIC SUPPLY COUNTER ─────────── -->
+        <!-- ─────────── TAB 4: VOLCANIC SUPPLY & RELIC CRAFTING BENCH ─────────── -->
         <section class="pkm-pane space-y-2.5" data-fg-pane="supply" id="fg-pane-supply" hidden>
           <div class="pkm-win space-y-1.5">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <span style="font-size:0.72rem;font-weight:900;color:#991b1b;">VOLCANIC RELIC &amp; BALL SUPPLY</span>
+            <div class="fg-win-head">
+              <span class="fg-win-title">VOLCANIC MART COUNTER</span>
               <span id="fg-discount-pill" class="pkm-stock-pill">0% FORGE DISCOUNT</span>
             </div>
             <div id="fg-shop-list" class="space-y-1.5"></div>
           </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#fff7ed;">
+            <div class="fg-win-head">
+              <span class="fg-win-title">MASTER SMITHING RELIC CRAFTING</span>
+              <span id="fg-crafted-pill" class="pkm-stock-pill">0 FORGED</span>
+            </div>
+            <div id="fg-craft-list" class="space-y-1.5"></div>
+          </div>
         </section>
 
-        <!-- ─────────── TAB 5: FORGEMASTER RANK, DAILY STAMPS & MILESTONES ─────────── -->
+        <!-- ─────────── TAB 5: LAVARIDGE FORGEMASTER LICENSE CARD ─────────── -->
         <section class="pkm-pane space-y-2.5" data-fg-pane="logbook" id="fg-pane-logbook" hidden>
-          <div class="pkm-win space-y-2">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <span id="fg-rank-title" class="fg-rank-badge">EMBER APPRENTICE</span>
-              <span id="fg-rank-pts" style="font-family:var(--font-mono,monospace);font-size:0.66rem;font-weight:800;color:#475569;">0 / 4 PTS</span>
+          <div class="fg-license-card">
+            <div class="fg-license-top">
+              <div style="min-width:0;flex:1;">
+                <div class="fg-license-kicker">LAVARIDGE LEAGUE · SMITHY REGISTRY</div>
+                <div class="fg-license-rank-row">
+                  <span id="fg-rank-title" class="fg-rank-badge">EMBER APPRENTICE</span>
+                  <span id="fg-rank-discount-note" class="fg-mono-note" style="color:#fde68a;font-weight:800;">0% SHOP DISCOUNT</span>
+                </div>
+              </div>
+              <div class="fg-license-seal">
+                <canvas id="fg-license-portrait" width="44" height="44" class="fg-pixel-portrait"></canvas>
+                <span id="fg-rank-pts" class="fg-mono-note" style="font-weight:900;color:#fef08a;">0 / 4 PTS</span>
+              </div>
             </div>
             <div class="fg-progress-track">
               <div id="fg-rank-fill" class="fg-progress-fill" style="width:0%;"></div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:2px dashed #e2e8f0;">
-              <div id="fg-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+            <div class="fg-stat-grid">
+              <div class="fg-stat-cell"><span>TOTAL FORGED</span><strong id="fg-stat-forged">0</strong></div>
+              <div class="fg-stat-cell"><span>MASTERWORKS</span><strong id="fg-stat-perfect">0</strong></div>
+              <div class="fg-stat-cell"><span>BEST HEAT</span><strong id="fg-stat-heat">0%</strong></div>
+              <div class="fg-stat-cell"><span>BEST COMBO</span><strong id="fg-stat-streak">0×</strong></div>
+              <div class="fg-stat-cell"><span>TRIAL WINS</span><strong id="fg-stat-wins">0</strong></div>
+              <div class="fg-stat-cell"><span>RELICS CRAFTED</span><strong id="fg-stat-crafted">0</strong></div>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="fg-win-head">
+              <span class="fg-win-title">DAILY FORGEMASTER 3/3 STAMP CARD</span>
               <button type="button" id="fg-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
                 CLAIM 0/3 STAMP (+₽300, +5 BP)
               </button>
             </div>
+            <div id="fg-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
           </div>
 
           <div class="pkm-win space-y-1.5">
-            <div style="font-size:0.7rem;font-weight:900;color:#991b1b;">OBSIDIAN FORGE MILESTONES</div>
+            <div class="fg-win-title">OBSIDIAN FORGE MILESTONES</div>
             <div id="fg-milestones-grid" class="fg-milestones-grid"></div>
           </div>
         </section>
       </div>
     </div>
 
-    <!-- ═══════════════ 3. AUTHENTIC NINTENDO DS DIALOGUE BOX ═══════════════ -->
+    <!-- ═══════════════ 3. GEN 4/5 DS DIALOGUE BOX WITH LIVE PORTRAIT ═══════════════ -->
     <div class="pkm-dialog pkm-dialog--crimson" aria-live="polite">
       <div style="display:flex;align-items:flex-start;gap:10px;">
-        <span class="pkm-item-icon-box" style="width:28px;height:28px;background:#fff;flex-shrink:0;" aria-hidden="true">
-          <canvas width="24" height="24" data-item-icon="fire_stone" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+        <span class="fg-dlg-portrait-box" aria-hidden="true">
+          <canvas id="fg-speaker-portrait" width="44" height="44" class="fg-pixel-portrait"></canvas>
         </span>
-        <div style="font-family:var(--font-sans,sans-serif);font-size:0.76rem;line-height:1.45;color:#1e293b;padding-right:16px;">
-          <strong id="fg-dialogue-speaker" style="color:#991b1b;">Flannery: </strong>
-          <span id="fg-dialogue-text">Welcome to the Obsidian Ember Forge! Strike the glowing Anvil, soak in our Hinoki Onsen, or test your team against Groudon!</span>
+        <div class="fg-dlg-copy">
+          <strong id="fg-dialogue-speaker" class="fg-dlg-speaker">FLANNERY: </strong>
+          <span id="fg-dialogue-text">Welcome to Obsidian Ember Forge! Temper ingots on the live Anvil, warm Mystery Eggs in our Hinoki Onsen, or face Groudon!</span>
         </div>
       </div>
       <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
     </div>
 
-    <!-- ═══════════════ 4. STATION QUICK-WALK & ROUTE BAR ═══════════════ -->
-    <div class="pkm-win space-y-2" style="padding:8px 10px;">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
-        <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="smith-flannery">Flannery</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="forge-torkoal">Torkoal</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="molten-anvil">Obsidian Anvil</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="ore-smelter">Smelter</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="mineral-onsen">Hinoki Onsen</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="guardian-groudon">Groudon</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="relic-shelf">Supply</button>
-        <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="volcanic-ledger">Ledger</button>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:5px;border-top:2px dashed #e2e8f0;">
-        <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
-        <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
-        <a href="/daycare" class="pkm-btn pkm-btn--sm pkm-btn--teal">Day Care</a>
-        <a href="/arcade" class="pkm-btn pkm-btn--sm pkm-btn--blue">Game Corner</a>
-      </div>
+    <!-- ═══════════════ 4. POKÉGEAR QUICK-WALK & ROUTE BAR ═══════════════ -->
+    <div class="pkm-footer-nav" aria-label="Obsidian Forge Quick Navigation">
+      <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="smith-flannery">Flannery</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="molten-anvil">Obsidian Anvil</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="ore-smelter">Smelter</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="forge-torkoal">Torkoal</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="mineral-onsen">Onsen</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="relic-shelf">Supply</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="guardian-groudon">Groudon</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-fg-walk="volcanic-ledger">Ledger</button>
+      <a href="/" class="pkm-btn pkm-btn--sm pkm-btn--green">← Town</a>
+      <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+      <a href="/neighbour" class="pkm-btn pkm-btn--sm pkm-btn--teal">Day Care</a>
+      <a href="/arena" class="pkm-btn pkm-btn--sm pkm-btn--gold">Colosseum</a>
     </div>
   </div>
 </TownLayout>
 
 <style is:global>
+  #forge-root .fg-gear-header {
+    background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+    border-bottom: 3px solid #222633;
+  }
+  #forge-root .fg-emblem-box {
+    width: 32px;
+    height: 32px;
+    background: #fef3c7;
+    border: 2px solid #222633;
+  }
+  #forge-root .fg-ds-screen {
+    background-color: #fdf6f0;
+    background-image: radial-gradient(rgba(185, 28, 28, 0.1) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  #forge-root .fg-win-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #forge-root .fg-win-title {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #991b1b;
+  }
+  #forge-root .fg-mono-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    line-height: 1.4;
+    color: #1e293b;
+  }
+  #forge-root .fg-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #forge-root .fg-pixel-portrait {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #forge-root .fg-dlg-portrait-box {
+    width: 48px;
+    height: 48px;
+    background: #450a0a;
+    border: 2.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px #fde047;
+  }
+  #forge-root .fg-dlg-copy {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #181425;
+    padding-right: 16px;
+  }
+  #forge-root .fg-dlg-speaker {
+    color: #991b1b;
+    font-weight: 900;
+  }
+
+  /* Pokémon DS VS Trainer Banner */
+  #forge-root .fg-vs-panel {
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #forge-root .fg-vs-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 8px 10px;
+    background: linear-gradient(125deg, #0f172a 0%, #7f1d1d 56%, #b91c1c 56%, #ea580c 100%);
+    color: #ffffff;
+    border-bottom: 2.5px solid #222633;
+  }
+  #forge-root .fg-vs-portrait-frame {
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid #fde047;
+    border-radius: 4px;
+    background: #450a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #forge-root .fg-vs-meta {
+    flex: 1;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #forge-root .fg-vs-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.06em;
+  }
+  #forge-root .fg-vs-name {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.84rem;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 #0f172a;
+  }
+  #forge-root .fg-vs-weak {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 800;
+    color: #fef3c7;
+  }
+  #forge-root .fg-vs-weak .pkm-type {
+    min-width: 46px;
+    padding: 1px 4px;
+    font-size: 0.52rem;
+  }
+  #forge-root .fg-tier-switch {
+    display: flex;
+    gap: 4px;
+  }
+  #forge-root .fg-tier-btn {
+    padding: 4px 7px;
+    border: 2px solid #0f172a;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #fed7aa;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #forge-root .fg-tier-btn.is-active {
+    background: #fde047;
+    color: #0f172a;
+  }
   #forge-root .fg-scout-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
     gap: 6px;
+    padding: 8px;
+    background: #fffaf5;
   }
   #forge-root .fg-scout-card {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 7px;
-    padding: 5px 7px;
+    padding: 6px 7px;
     background: #ffffff;
     border: 2px solid #222633;
     border-radius: 5px;
@@ -311,58 +535,90 @@ import TownLayout from '../layouts/TownLayout.astro';
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  #forge-root .fg-anvil-stage {
-    padding: 12px 10px;
-    background: #27100c;
-    border: 3px solid #222633;
-    border-radius: 6px;
-    box-shadow: inset 0 0 0 2px #c2410c, 0 3px 0 #222633;
+  #forge-root .fg-move-tag {
+    display: inline-block;
+    padding: 1px 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    background: #f8fafc;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 700;
+    color: #475569;
+  }
+  #forge-root .fg-quest-bar {
+    padding: 8px;
+    border-top: 2px dashed #fed7aa;
+    background: #ffffff;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
   }
-  #forge-root .fg-meter-track {
-    position: relative;
-    height: 28px;
-    background: linear-gradient(90deg, #1c1917 0%, #450a0a 50%, #1c1917 100%);
-    border: 3px solid #cbd5e1;
-    border-radius: 5px;
+
+  /* Torkoal Partner Card */
+  #forge-root .fg-torkoal-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px;
+    background: #fff7ed;
+    border: 2.5px solid #222633;
+    border-left: 5px solid #ea580c;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #forge-root .fg-torkoal-portrait-wrap {
+    width: 48px;
+    height: 48px;
+    background: #291206;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #forge-root .fg-hearts {
+    font-family: var(--font-mono, monospace);
+    font-weight: 900;
+    color: #dc2626;
+    letter-spacing: 0.08em;
+  }
+
+  /* Live 2D Smithy Anvil Stage */
+  #forge-root .fg-anvil-stage {
+    padding: 8px;
+    background: #1b0d0c;
+    border: 3px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #b45309, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #forge-root .fg-anvil-viewport {
+    border: 2px solid #44403c;
+    border-radius: 4px;
     overflow: hidden;
+    background: #180a09;
   }
-  #forge-root .fg-zone-sweet {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 36%;
-    width: 28%;
-    background: rgba(249, 115, 22, 0.42);
-    border-left: 2px solid #fb923c;
-    border-right: 2px solid #fb923c;
+  #forge-root .fg-anvil-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
   }
-  #forge-root .fg-zone-perfect {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 45%;
-    width: 10%;
-    background: rgba(250, 204, 21, 0.65);
-    border-left: 2px solid #fde047;
-    border-right: 2px solid #fde047;
-  }
-  #forge-root .fg-hammer-needle {
-    position: absolute;
-    top: 2px;
-    bottom: 2px;
-    width: 10px;
-    transform: translateX(-50%);
-    background: linear-gradient(180deg, #facc15 0 45%, #dc2626 45% 100%);
-    border: 2px solid #09090b;
-    border-radius: 3px;
-    box-shadow: 0 0 9px rgba(253, 224, 71, 0.8);
+  #forge-root .fg-anvil-prompt {
+    margin: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    color: #fed7aa;
+    text-align: center;
   }
   #forge-root .fg-recipe-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     gap: 6px;
   }
   #forge-root .fg-recipe-card {
@@ -376,21 +632,117 @@ import TownLayout from '../layouts/TownLayout.astro';
     background: #fff7ed;
     box-shadow: inset 0 -2px 0 #fed7aa;
   }
+
+  /* Caldera Wild Encounter Card */
+  #forge-root .fg-caldera-encounter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #ea580c;
+    border-radius: 5px;
+  }
+
+  /* Egg Warmth Progress Card */
   #forge-root .fg-egg-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 8px;
-    border: 2px solid #cbd5e1;
+    padding: 7px 9px;
+    border: 2px solid #14b8a6;
     border-radius: 5px;
     background: #f0fdfa;
   }
+  #forge-root .fg-egg-track {
+    height: 7px;
+    margin-top: 4px;
+    background: #ccfbf1;
+    border: 1.5px solid #0f766e;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #forge-root .fg-egg-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #14b8a6, #f59e0b);
+  }
+
+  /* Forgemaster License Card */
+  #forge-root .fg-license-card {
+    background: linear-gradient(155deg, #450a0a 0%, #7f1d1d 60%, #991b1b 100%);
+    border: 3px solid #222633;
+    border-radius: 6px;
+    padding: 9px 10px;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 2px #d97706, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #forge-root .fg-license-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #forge-root .fg-license-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  #forge-root .fg-license-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #forge-root .fg-license-seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 6px;
+    border: 2px solid #fde047;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.45);
+  }
+  #forge-root .fg-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 5px;
+  }
+  #forge-root .fg-stat-cell {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1.5px solid #b45309;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  #forge-root .fg-stat-cell span {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    color: #fed7aa;
+  }
+  #forge-root .fg-stat-cell strong {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.72rem;
+    color: #fef08a;
+  }
+
   #forge-root .fg-rank-badge {
     display: inline-block;
     padding: 3px 8px;
     color: #ffffff;
-    border: 2px solid #222633;
+    border: 2px solid #09090b;
     border-radius: 4px;
     font-family: var(--font-mono, monospace);
     font-size: 0.66rem;
@@ -398,14 +750,14 @@ import TownLayout from '../layouts/TownLayout.astro';
   }
   #forge-root .fg-progress-track {
     height: 10px;
-    background: #e2e8f0;
-    border: 2px solid #222633;
+    background: #1c1917;
+    border: 2px solid #fde047;
     border-radius: 4px;
     overflow: hidden;
   }
   #forge-root .fg-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #f97316, #b91c1c);
+    background: linear-gradient(90deg, #f97316, #fde047);
     transition: width 0.25s ease;
   }
   #forge-root .fg-stamp-pill {

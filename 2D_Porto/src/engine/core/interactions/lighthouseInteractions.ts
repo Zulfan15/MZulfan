@@ -17,6 +17,7 @@ import {
   LIGHTHOUSE_BEAM_MODES,
   buildLighthouseRematchTrainer,
   careForLighthouseAmphy,
+  claimAmphyLuminescenceGift,
   getTodayScannedSectors,
   loadLighthouseState,
   markLighthouseDailyTask,
@@ -189,48 +190,70 @@ export function handleLighthouseInteraction(engine: TownEngine, activeTarget: st
       setHighlightedLighthouseStation('keeper-jasmine');
       triggerLighthouseAnimation('KEEPER JASMINE!', '#facc15', 'beacon', 'keeper-jasmine');
       const isLit = quests.lighthouseLit;
+      const actions = isLit
+        ? [
+            {
+              label: 'Master Rematch Jasmine 3v3 (+₽450 & +10 BP)',
+              onClick: () => {
+                sfx.select();
+                window.dispatchEvent(
+                  new CustomEvent('town:trainer-battle', {
+                    detail: { trainer: buildLighthouseRematchTrainer(leadLv) },
+                  })
+                );
+              },
+            },
+            {
+              label: 'Quick Trial Spar 2v2',
+              onClick: () => {
+                sfx.select();
+                window.dispatchEvent(
+                  new CustomEvent('town:trainer-battle', {
+                    detail: { trainer: buildLighthouseGuardianTrainer(leadLv) },
+                  })
+                );
+              },
+            },
+          ]
+        : [
+            {
+              label: 'Challenge Jasmine 2v2 Trial',
+              onClick: () => {
+                sfx.select();
+                window.dispatchEvent(
+                  new CustomEvent('town:trainer-battle', {
+                    detail: { trainer: buildLighthouseGuardianTrainer(leadLv) },
+                  })
+                );
+              },
+            },
+          ];
+      actions.push({
+        label: 'Scout Squad & Open Beacon Panel',
+        onClick: () =>
+          openLighthouseView('beacon', {
+            propId: 'keeper-jasmine',
+            speaker: 'Keeper Jasmine',
+            message: isLit
+              ? 'Check my 3v3 Master Squad & Weaknesses below before challenging!'
+              : 'Channel electric energy or accept my 2v2 Lighthouse Trial to awaken Aqua Sonar!',
+          }),
+      });
+      actions.push({
+        label: 'Open Maritime Supply & Stamp Card',
+        onClick: () =>
+          openLighthouseView('supply', {
+            propId: 'maritime-logbook',
+            speaker: 'Keeper Jasmine',
+            message: 'Higher Keeper Rank unlocks up to 15% discount on Net Balls, Ultra Balls & Evolution Stones!',
+          }),
+      });
       engine.callbacks.onBubble?.(
         'Beacon Keeper Jasmine · Olivine Guard',
         isLit
-          ? `"The sea beacon shines across the West Ocean! Ready for an Olivine Master 3v3 Rematch (+₽450 & +10 BP), or need Keeper supplies?"`
+          ? `"The sea beacon shines across the West Ocean! Ready for an Olivine Master 3v3 Rematch (+₽450 & +10 BP), or a 2v2 Quick Spar?"`
           : `"Mist covers the West Sea until our Fresnel Beacon shines. Defeat my Electric duo 2v2 or tend to Amphy!"`,
-        [
-          {
-            label: isLit ? 'Master Rematch Jasmine 3v3 (+10 BP)' : 'Challenge Jasmine 2v2 Trial',
-            onClick: () => {
-              sfx.select();
-              window.dispatchEvent(
-                new CustomEvent('town:trainer-battle', {
-                  detail: {
-                    trainer: isLit
-                      ? buildLighthouseRematchTrainer(leadLv)
-                      : buildLighthouseGuardianTrainer(leadLv),
-                  },
-                })
-              );
-            },
-          },
-          {
-            label: 'Scout Squad & Open Beacon Panel',
-            onClick: () =>
-              openLighthouseView('beacon', {
-                propId: 'keeper-jasmine',
-                speaker: 'Keeper Jasmine',
-                message: isLit
-                  ? 'Check my 3v3 Master Squad & Weaknesses below before challenging!'
-                  : 'Channel electric energy or accept my 2v2 Lighthouse Trial to awaken Aqua Sonar!',
-              }),
-          },
-          {
-            label: 'Open Maritime Supply & Stamp Card',
-            onClick: () =>
-              openLighthouseView('supply', {
-                propId: 'maritime-logbook',
-                speaker: 'Keeper Jasmine',
-                message: 'Higher Keeper Rank unlocks up to 15% discount on Net Balls, Ultra Balls & Evolution Stones!',
-              }),
-          },
-        ]
+        actions
       );
       break;
     }
@@ -244,6 +267,18 @@ export function handleLighthouseInteraction(engine: TownEngine, activeTarget: st
         res.message,
         [
           {
+            label: 'Claim Amphy Luminescence Gift (Daily)',
+            onClick: () => {
+              const gift = claimAmphyLuminescenceGift();
+              if (gift.ok) triggerLighthouseAnimation('VOLT GIFT!', '#fde047', 'heart', 'beacon-amphy');
+              openLighthouseView('beacon', {
+                propId: 'beacon-amphy',
+                speaker: 'Amphy',
+                message: gift.message,
+              });
+            },
+          },
+          {
             label: 'Open Amphy Bond & Beacon Panel',
             onClick: () =>
               openLighthouseView('beacon', {
@@ -253,7 +288,7 @@ export function handleLighthouseInteraction(engine: TownEngine, activeTarget: st
               }),
           },
           {
-            label: 'Play Signal Lamp Morse Mini-Game',
+            label: 'Play Signal Harbor Mini-Game',
             onClick: () =>
               openLighthouseView('signal', {
                 propId: 'beacon-core',
@@ -272,15 +307,15 @@ export function handleLighthouseInteraction(engine: TownEngine, activeTarget: st
       const scanned = getTodayScannedSectors(lhState);
       engine.callbacks.onBubble?.(
         'Brass Horizon Telescope · Spyglass',
-        `Gaze out over the West Ocean (${scanned.length}/3 daily sectors logged). Scan all 3 horizons today for +₽180, +1 Net Ball & +2 BP!`,
+        `Scan West Sea horizons (${scanned.length}/3 daily) and INTERCEPT spotted Samurott, Gyarados, or Empoleon directly!`,
         [
           {
-            label: 'Open Telescope Spyglass Scans',
+            label: 'Scan & Intercept via Brass Spyglass',
             onClick: () =>
               openLighthouseView('telescope', {
                 propId: 'ocean-telescope',
-                speaker: 'Horizon Telescope',
-                message: 'Pick any West Sea horizon sector to log wildlife sightings and earn Keeper rewards.',
+                speaker: 'Keeper Jasmine',
+                message: 'Scan any sector below (+₽60) to unlock wild Pokémon INTERCEPT encounters!',
               }),
           },
           {
@@ -288,7 +323,7 @@ export function handleLighthouseInteraction(engine: TownEngine, activeTarget: st
             onClick: () =>
               openLighthouseView('sonar', {
                 propId: 'aqua-sonar',
-                speaker: 'Aqua Sonar',
+                speaker: 'Keeper Jasmine',
                 message: 'Jump directly from the Lighthouse to Whirl Isles, Coral Islet, or Abyssal Dive Trenches!',
               }),
           },

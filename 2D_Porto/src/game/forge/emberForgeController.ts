@@ -9,11 +9,18 @@ import {
   loadWorldSideQuests,
 } from '../worldSideQuests';
 import {
+  buildCalderaEncounterDetail,
   buildEmberForgeMasterTrainer,
   buyEmberForgeItem,
   careForForgeTorkoal,
   claimEmberForgeDailyStamp,
+  claimTorkoalEmberParcel,
+  consumePendingCalderaEncounter,
+  craftEmberForgeRelic,
+  EMBER_FORGE_CALDERA_SPECIES,
+  EMBER_FORGE_CRAFTS,
   EMBER_FORGE_DAILY_TEMPER_LIMIT,
+  EMBER_FORGE_FUELS,
   EMBER_FORGE_MASTER_TRAINER_ID,
   EMBER_FORGE_RECIPES,
   EMBER_FORGE_SHOP,
@@ -21,16 +28,22 @@ import {
   loadEmberForgeState,
   recordAnvilTemperResult,
   recordEmberForgeBattleWin,
+  stirCalderaVent,
   useForgeMineralOnsen,
+  type EmberForgeFuelId,
   type EmberForgeRecipeId,
 } from '../emberForgeSystems';
 import {
+  renderFlanneryPortrait,
+  renderTorkoalPortrait,
   setHighlightedEmberForgeStation,
   syncEmberForgeVisualState,
   triggerEmberForgeSpark,
 } from '../../engine/emberForgeScene';
+import { createForgeAnvilCanvas } from './forgeAnvilCanvas';
 
 type EmberForgeTab = 'forge' | 'anvil' | 'onsen' | 'supply' | 'logbook';
+type ForgeTrialTier = 'trial' | 'master';
 
 function escHtml(str: string): string {
   return String(str)
@@ -80,54 +93,90 @@ export function initEmberForgePage(): (() => void) | null {
 
   const partyRowEl = document.getElementById('fg-party-row');
   const healBtn = document.getElementById('fg-heal-btn') as HTMLButtonElement | null;
+  const vsFlanneryPortraitEl = document.getElementById('fg-vs-flannery-portrait') as HTMLCanvasElement | null;
+  const tierSwitchEl = document.getElementById('fg-tier-switch');
+  const tierBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-fg-tier]'));
   const bossTitleEl = document.getElementById('fg-boss-title');
   const bossRosterEl = document.getElementById('fg-boss-roster');
   const questDescEl = document.getElementById('fg-quest-desc');
   const battleBtn = document.getElementById('fg-battle-btn') as HTMLButtonElement | null;
   const dailyGiftBtn = document.getElementById('fg-daily-gift-btn') as HTMLButtonElement | null;
+
+  const torkoalPortraitEl = document.getElementById('fg-torkoal-portrait') as HTMLCanvasElement | null;
   const torkoalHeartsEl = document.getElementById('fg-torkoal-hearts');
   const torkoalNextEl = document.getElementById('fg-torkoal-next');
   const torkoalStatusEl = document.getElementById('fg-torkoal-status');
   const torkoalBtn = document.getElementById('fg-torkoal-btn') as HTMLButtonElement | null;
+  const torkoalParcelBtn = document.getElementById('fg-torkoal-parcel-btn') as HTMLButtonElement | null;
 
   // Anvil Mini-Game Elements
   const temperTodayEl = document.getElementById('fg-temper-today');
   const temperTotalEl = document.getElementById('fg-temper-total');
   const temperBestEl = document.getElementById('fg-temper-best');
+  const temperStreakEl = document.getElementById('fg-temper-streak');
   const recipeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-fg-recipe]'));
+  const fuelRowEl = document.getElementById('fg-fuel-row');
   const recipeDescEl = document.getElementById('fg-recipe-desc');
-  const zoneSweetEl = document.getElementById('fg-zone-sweet');
-  const zonePerfectEl = document.getElementById('fg-zone-perfect');
-  const needleEl = document.getElementById('fg-hammer-needle');
+  const anvilCanvasEl = document.getElementById('fg-anvil-canvas') as HTMLCanvasElement | null;
   const anvilPromptEl = document.getElementById('fg-anvil-prompt');
   const heatBtn = document.getElementById('fg-heat-btn') as HTMLButtonElement | null;
   const strikeBtn = document.getElementById('fg-strike-btn') as HTMLButtonElement | null;
+  const calderaCountEl = document.getElementById('fg-caldera-count');
+  const calderaBodyEl = document.getElementById('fg-caldera-body');
   const recipeGridEl = document.getElementById('fg-recipe-grid');
 
-  // Onsen, Supply & Logbook
+  // Onsen, Supply & License Elements
+  const onsenBuffBadgeEl = document.getElementById('fg-onsen-buff-badge');
   const onsenEggBadgeEl = document.getElementById('fg-onsen-egg-badge');
   const onsenSoakBtn = document.getElementById('fg-onsen-soak-btn') as HTMLButtonElement | null;
   const eggListEl = document.getElementById('fg-egg-list');
   const discountPillEl = document.getElementById('fg-discount-pill');
   const shopListEl = document.getElementById('fg-shop-list');
+  const craftedPillEl = document.getElementById('fg-crafted-pill');
+  const craftListEl = document.getElementById('fg-craft-list');
+
+  const licensePortraitEl = document.getElementById('fg-license-portrait') as HTMLCanvasElement | null;
   const rankTitleEl = document.getElementById('fg-rank-title');
+  const rankDiscountNoteEl = document.getElementById('fg-rank-discount-note');
   const rankPtsEl = document.getElementById('fg-rank-pts');
   const rankFillEl = document.getElementById('fg-rank-fill');
+  const statForgedEl = document.getElementById('fg-stat-forged');
+  const statPerfectEl = document.getElementById('fg-stat-perfect');
+  const statHeatEl = document.getElementById('fg-stat-heat');
+  const statStreakEl = document.getElementById('fg-stat-streak');
+  const statWinsEl = document.getElementById('fg-stat-wins');
+  const statCraftedEl = document.getElementById('fg-stat-crafted');
   const dailyStampsEl = document.getElementById('fg-daily-stamps');
   const claimStampBtn = document.getElementById('fg-claim-stamp-btn') as HTMLButtonElement | null;
   const milestonesEl = document.getElementById('fg-milestones-grid');
 
   const dlgSpeakerEl = document.getElementById('fg-dialogue-speaker');
   const dlgTextEl = document.getElementById('fg-dialogue-text');
+  const dlgPortraitEl = document.getElementById('fg-speaker-portrait') as HTMLCanvasElement | null;
 
   let activeTab: EmberForgeTab = 'forge';
+  let trialTier: ForgeTrialTier = 'master';
   let currentDiscountPct = 0;
   let activeRecipe: EmberForgeRecipeId = 'obsidian_mold';
+  let activeFuel: EmberForgeFuelId = 'charcoal';
   let heatingActive = false;
   let needlePhase = 0;
   let needlePos01 = 0.5;
   let anvilRafId: number | null = null;
   let lastAnvilTs = 0;
+  let lastSpeakerKind: 'flannery' | 'torkoal' = 'flannery';
+
+  const anvilStage = anvilCanvasEl ? createForgeAnvilCanvas(anvilCanvasEl) : null;
+
+  const renderPortraits = () => {
+    if (vsFlanneryPortraitEl) renderFlanneryPortrait(vsFlanneryPortraitEl, 0);
+    if (licensePortraitEl) renderFlanneryPortrait(licensePortraitEl, 1);
+    if (torkoalPortraitEl) renderTorkoalPortrait(torkoalPortraitEl, 0);
+    if (dlgPortraitEl) {
+      if (lastSpeakerKind === 'torkoal') renderTorkoalPortrait(dlgPortraitEl, 1);
+      else renderFlanneryPortrait(dlgPortraitEl, 0);
+    }
+  };
 
   const stopHeatingLoop = () => {
     heatingActive = false;
@@ -138,26 +187,39 @@ export function initEmberForgePage(): (() => void) | null {
     if (heatBtn) heatBtn.disabled = false;
     if (strikeBtn) strikeBtn.disabled = true;
     syncEmberForgeVisualState({ heatingActive: false });
+    anvilStage?.updateState({ heatingActive: false });
   };
 
   const stepHeatingLoop = (ts: number) => {
-    if (!heatingActive) return;
+    if (!heatingActive || activeTab !== 'anvil' || !root.isConnected) {
+      stopHeatingLoop();
+      return;
+    }
     if (!lastAnvilTs) lastAnvilTs = ts;
     const dt = Math.min(0.05, (ts - lastAnvilTs) / 1000);
     lastAnvilTs = ts;
 
     const spec = EMBER_FORGE_RECIPES.find((r) => r.id === activeRecipe) || EMBER_FORGE_RECIPES[0];
-    needlePhase += dt * 3.15 * spec.speedMult;
+    const fuelSpec = EMBER_FORGE_FUELS.find((f) => f.id === activeFuel) || EMBER_FORGE_FUELS[0];
+    needlePhase += dt * 3.15 * spec.speedMult * fuelSpec.speedMult;
     needlePos01 = 0.5 + Math.sin(needlePhase) * 0.46;
-    if (needleEl) {
-      needleEl.style.left = `${(needlePos01 * 100).toFixed(1)}%`;
-    }
+    anvilStage?.updateState({
+      recipeId: activeRecipe,
+      fuelId: activeFuel,
+      heatingActive: true,
+      needlePos01,
+    });
     anvilRafId = requestAnimationFrame(stepHeatingLoop);
   };
 
   const setDialogue = (speaker: string, text: string) => {
-    if (dlgSpeakerEl) dlgSpeakerEl.textContent = `${speaker}: `;
+    lastSpeakerKind = speaker.toLowerCase().includes('torkoal') ? 'torkoal' : 'flannery';
+    if (dlgSpeakerEl) dlgSpeakerEl.textContent = `${speaker.toUpperCase()}: `;
     if (dlgTextEl) dlgTextEl.textContent = text;
+    if (dlgPortraitEl) {
+      if (lastSpeakerKind === 'torkoal') renderTorkoalPortrait(dlgPortraitEl, 1);
+      else renderFlanneryPortrait(dlgPortraitEl, 0);
+    }
   };
 
   const tabDefaultStation: Record<EmberForgeTab, string> = {
@@ -182,6 +244,7 @@ export function initEmberForgePage(): (() => void) | null {
       const match = pane.getAttribute('data-fg-pane') === next;
       pane.hidden = !match;
     });
+    anvilStage?.setActive(next === 'anvil');
     setHighlightedEmberForgeStation(focusPropId || tabDefaultStation[next]);
   };
 
@@ -191,11 +254,27 @@ export function initEmberForgePage(): (() => void) | null {
     const now = new Date();
     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const torkoalDoneToday = fgState.torkoalCareDate === todayKey;
+    const torkoalParcelClaimed = fgState.torkoalParcelDate === todayKey;
     const dailyAnvilClaimed = quests.emberForgeDailyDate === todayKey;
 
     syncEmberForgeVisualState({
       crestLit: quests.emberForgeCompleted,
       torkoalFed: torkoalDoneToday,
+    });
+
+    // Fall back to Charcoal if boosted Fuel ran out in Bag
+    const activeFuelSpec = EMBER_FORGE_FUELS.find((f) => f.id === activeFuel) || EMBER_FORGE_FUELS[0];
+    if (activeFuelSpec.bagKey && (gs.bag[activeFuelSpec.bagKey] || 0) <= 0) {
+      activeFuel = 'charcoal';
+    }
+
+    anvilStage?.updateState({
+      recipeId: activeRecipe,
+      fuelId: activeFuel,
+      heatingActive,
+      needlePos01,
+      streak: fgState.temperStreak,
+      crestLit: quests.emberForgeCompleted,
     });
 
     const rank = getEmberForgeRank({
@@ -208,7 +287,10 @@ export function initEmberForgePage(): (() => void) | null {
     currentDiscountPct = rank.discountPct;
 
     if (crestChipEl) crestChipEl.textContent = quests.emberForgeCompleted ? 'LIT ★' : 'UNLIT';
-    if (rankChipEl) rankChipEl.textContent = rank.discountPct > 0 ? `${rank.title.toUpperCase()} (-${rank.discountPct}%)` : rank.title.toUpperCase();
+    if (rankChipEl) {
+      rankChipEl.textContent =
+        rank.discountPct > 0 ? `${rank.title.toUpperCase()} (-${rank.discountPct}%)` : rank.title.toUpperCase();
+    }
     if (temperedChipEl) temperedChipEl.textContent = String(fgState.itemsTemperedTotal);
     if (bpChipEl) bpChipEl.textContent = String(gs.bp || 0);
     if (walletChipEl) walletChipEl.textContent = `₽${gs.pokedollars}`;
@@ -224,19 +306,39 @@ export function initEmberForgePage(): (() => void) | null {
     }
     if (lcdWinsEl) lcdWinsEl.textContent = String(fgState.forgeWins);
 
-    // Party Lead Selector
+    // Party Lead Selector with authentic DS HP Capsules
     if (partyRowEl) {
       if (gs.party.length === 0) {
-        partyRowEl.innerHTML = '<span style="font-size:0.72rem;color:#64748b;">No Pokémon in Party yet.</span>';
+        partyRowEl.innerHTML = '<span class="fg-mono-note">No Pokémon in Party yet.</span>';
       } else {
         partyRowEl.innerHTML = gs.party
           .map((mon, idx) => {
             const isLead = idx === 0;
-            const hpPct = mon.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((mon.hp / mon.maxHp) * 100))) : 100;
+            const maxHp = Math.max(1, mon.maxHp || 1);
+            const curHp = Math.max(0, Math.min(maxHp, mon.hp ?? maxHp));
+            const pct = Math.round((curHp / maxHp) * 100);
+            const hpClass = pct <= 20 ? 'is-low' : pct <= 50 ? 'is-mid' : '';
             return `
-              <button type="button" class="pkm-pk-chip ${isLead ? 'is-active' : ''}" data-fg-lead="${idx}" title="Set ${escHtml(mon.name)} as Party Lead">
-                <canvas width="24" height="24" data-mini-sid="${escHtml(mon.speciesId)}" data-mini-type="${escHtml(mon.type)}" data-mini-col="${escHtml(mon.color)}" data-mini-shiny="${mon.isShiny ? '1' : '0'}"></canvas>
-                <span><strong>${escHtml(mon.name)}</strong> Lv.${mon.level} · ${hpPct}%</span>
+              <button type="button" class="pkm-party-card ${isLead ? 'is-lead' : ''} ${curHp <= 0 ? 'is-fainted' : ''}" data-fg-lead="${idx}" title="Set ${escHtml(mon.name)} as Party Lead">
+                <span class="pkm-sprite-frame">
+                  <canvas class="pkm-sprite-canvas" width="40" height="40" data-mini-sid="${escHtml(mon.speciesId)}" data-mini-type="${escHtml(mon.type)}" data-mini-col="${escHtml(mon.color)}" data-mini-shiny="${mon.isShiny ? '1' : '0'}"></canvas>
+                </span>
+                <div class="pkm-party-meta">
+                  <div class="pkm-party-top">
+                    <span class="pkm-party-name">${escHtml(mon.name)}${isLead ? ' ★' : ''}</span>
+                    <span class="pkm-party-lv">Lv.${mon.level}</span>
+                  </div>
+                  <div class="pkm-hp-capsule">
+                    <span class="pkm-hp-tag">HP</span>
+                    <div class="pkm-hp-track">
+                      <div class="pkm-hp-fill ${hpClass}" style="width:${pct}%;"></div>
+                    </div>
+                  </div>
+                  <div class="pkm-party-bottom">
+                    <span>${curHp}/${maxHp} HP</span>
+                    <span>${isLead ? 'LEAD' : `${pct}%`}</span>
+                  </div>
+                </div>
               </button>
             `;
           })
@@ -252,16 +354,26 @@ export function initEmberForgePage(): (() => void) | null {
       }
     }
 
-    // Active Forge Trial Roster (2v2 first clear, 3v3 Master Rematch once Molten Crest earned)
+    // 2-Tier Forge Trial Roster
+    if (tierSwitchEl) {
+      tierSwitchEl.hidden = !quests.emberForgeCompleted;
+    }
+    const useMasterTier = quests.emberForgeCompleted && trialTier === 'master';
+    tierBtns.forEach((b) => {
+      b.classList.toggle('is-active', b.getAttribute('data-fg-tier') === (useMasterTier ? 'master' : 'trial'));
+    });
+
     const leadLv = Math.max(18, gs.party[0]?.level || 24);
-    const activeTrainer = quests.emberForgeCompleted
+    const activeTrainer = useMasterTier
       ? buildEmberForgeMasterTrainer(leadLv)
       : buildEmberForgeGuardianTrainer(leadLv);
 
     if (bossTitleEl) {
-      bossTitleEl.textContent = quests.emberForgeCompleted
-        ? 'MASTER OBSIDIAN FORGE · 3V3 VOLCANIC TRIAL (+₽500 & +12 BP)'
-        : 'OBSIDIAN FORGE TRIAL · 2V2 VOLCANIC DUO (+₽420 & MOLTEN CREST)';
+      bossTitleEl.textContent = useMasterTier
+        ? 'VS MASTER SMITHING SPIRIT · 3V3 VOLCANIC TRIAL'
+        : quests.emberForgeCompleted
+          ? 'VS REMATCH · 2V2 VOLCANIC DUO'
+          : 'VS LAVARIDGE GYM · OBSIDIAN FORGE 2V2 TRIAL';
     }
     if (bossRosterEl) {
       bossRosterEl.innerHTML = activeTrainer.team
@@ -273,15 +385,20 @@ export function initEmberForgePage(): (() => void) | null {
                 ? '<span class="pkm-type pkm-type--dragon">DRAGON</span>'
                 : '';
           const mainTypeClass = mon.type.toLowerCase();
+          const moveHtml = (mon.moves || [])
+            .slice(0, 3)
+            .map((m) => `<span class="fg-move-tag">${escHtml(m.replace(/_/g, ' ').toUpperCase())}</span>`)
+            .join('');
           return `
             <div class="fg-scout-card">
-              <canvas width="28" height="28" data-scout-sid="${escHtml(mon.critterId || 'groudon')}" data-scout-type="${escHtml(mon.type)}" style="width:26px;height:26px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+              <canvas width="32" height="32" data-scout-sid="${escHtml(mon.critterId || 'groudon')}" data-scout-type="${escHtml(mon.type)}" style="width:28px;height:28px;image-rendering:pixelated;flex-shrink:0;"></canvas>
               <div class="fg-scout-meta">
                 <span class="fg-scout-name">${escHtml(mon.name)} <span style="font-family:var(--font-mono,monospace);color:#475569;">Lv.${mon.level}</span></span>
                 <div style="display:flex;gap:3px;flex-wrap:wrap;">
                   <span class="pkm-type pkm-type--${escHtml(mainTypeClass)}">${escHtml(mon.type.toUpperCase())}</span>
                   ${secondPill}
                 </div>
+                <div style="display:flex;gap:2px;flex-wrap:wrap;margin-top:1px;">${moveHtml}</div>
               </div>
             </div>
           `;
@@ -297,13 +414,11 @@ export function initEmberForgePage(): (() => void) | null {
 
     if (questDescEl) {
       questDescEl.innerHTML = quests.emberForgeCompleted
-        ? '<strong>Molten Crest Blazing!</strong> Rematch the 3v3 Master Volcanic Squad (+₽500 &amp; +12 BP) and forge a free daily Ultra Ball + Heart Scale at the Anvil.'
+        ? '<strong>Molten Crest Blazing!</strong> Switch between 2v2 Duo or 3v3 Master Rematch (+₽500 &amp; +12 BP) and forge a free daily Ultra Ball + Heart Scale at the Anvil!'
         : 'Defeat Smithing Spirit Groudon’s 2v2 Volcanic Duo to claim Key Item <strong>Molten Crest</strong>, +1 Dawn Stone, +1 Star Piece &amp; +10 BP!';
     }
     if (battleBtn) {
-      battleBtn.textContent = quests.emberForgeCompleted
-        ? 'MASTER REMATCH 3V3 (+12 BP)'
-        : 'CHALLENGE FORGE TRIAL 2V2';
+      battleBtn.textContent = useMasterTier ? 'MASTER REMATCH 3V3 (+12 BP)' : 'CHALLENGE FORGE TRIAL 2V2';
     }
     if (dailyGiftBtn) {
       dailyGiftBtn.disabled = !quests.emberForgeCompleted || dailyAnvilClaimed;
@@ -314,7 +429,7 @@ export function initEmberForgePage(): (() => void) | null {
           : 'TEMPER DAILY GIFT (+ULTRA & SCALE)';
     }
 
-    // Torkoal 5-Heart Bond Bar
+    // Torkoal 5-Heart Bond + Daily Ember Parcel
     if (torkoalHeartsEl) {
       torkoalHeartsEl.textContent = `${'♥'.repeat(fgState.torkoalBond)}${'○'.repeat(5 - fgState.torkoalBond)}`;
     }
@@ -328,32 +443,51 @@ export function initEmberForgePage(): (() => void) | null {
       torkoalNextEl.classList.toggle('is-owned', fgState.torkoalBond >= 5);
     }
     if (torkoalStatusEl) {
-      torkoalStatusEl.textContent = torkoalDoneToday
-        ? 'Torkoal is purring with warm coal steam today! Click anytime to heal Party 100%.'
-        : 'Feed Torkoal a Spicy Lava Cookie for +₽150, Lead Bond +6, Torkoal ♥ +1 & Full Heal!';
+      torkoalStatusEl.textContent = !torkoalDoneToday
+        ? 'Feed Torkoal a Spicy Lava Cookie for +₽150, Lead Bond +6, Torkoal ♥ +1 & Full Heal!'
+        : !torkoalParcelClaimed
+          ? 'Torkoal stoked the coals! Claim its warm Coal Ember Parcel today or pet anytime for 100% Heal!'
+          : 'Torkoal is purring with warm coal steam today! Pet anytime to heal Party 100%.';
     }
     if (torkoalBtn) {
       torkoalBtn.textContent = torkoalDoneToday ? 'PET TORKOAL (+HEAL)' : 'FEED LAVA COOKIE (+₽150)';
     }
+    if (torkoalParcelBtn) {
+      torkoalParcelBtn.disabled = !torkoalDoneToday || torkoalParcelClaimed;
+      torkoalParcelBtn.textContent = !torkoalDoneToday
+        ? 'EMBER PARCEL (FEED FIRST)'
+        : torkoalParcelClaimed
+          ? 'EMBER PARCEL CLAIMED ✓'
+          : 'CLAIM COAL PARCEL ★';
+    }
 
-    // Anvil Mini-Game Tab
-    if (temperTodayEl) temperTodayEl.textContent = `${Math.min(EMBER_FORGE_DAILY_TEMPER_LIMIT, fgState.temperedToday)}/${EMBER_FORGE_DAILY_TEMPER_LIMIT} BOUNTIES`;
+    // Anvil Tab
+    if (temperTodayEl) {
+      temperTodayEl.textContent = `${Math.min(EMBER_FORGE_DAILY_TEMPER_LIMIT, fgState.temperedToday)}/${EMBER_FORGE_DAILY_TEMPER_LIMIT}`;
+    }
     if (temperTotalEl) temperTotalEl.textContent = String(fgState.itemsTemperedTotal);
     if (temperBestEl) temperBestEl.textContent = `${fgState.bestHeatScore}%`;
+    if (temperStreakEl) temperStreakEl.textContent = `${fgState.temperStreak}×`;
 
     const recipeSpec = EMBER_FORGE_RECIPES.find((r) => r.id === activeRecipe) || EMBER_FORGE_RECIPES[0];
     if (recipeDescEl) recipeDescEl.textContent = `${recipeSpec.name} · ${recipeSpec.desc}`;
     recipeBtns.forEach((b) => {
       b.classList.toggle('is-active', b.getAttribute('data-fg-recipe') === activeRecipe);
     });
-    if (zoneSweetEl) {
-      zoneSweetEl.style.left = `${(0.5 - recipeSpec.sweetHalf) * 100}%`;
-      zoneSweetEl.style.width = `${recipeSpec.sweetHalf * 200}%`;
+
+    if (fuelRowEl) {
+      fuelRowEl.innerHTML = EMBER_FORGE_FUELS.map((fl) => {
+        const qty = fl.bagKey ? gs.bag[fl.bagKey] || 0 : 99;
+        const disabled = fl.bagKey !== null && qty <= 0;
+        const isSel = activeFuel === fl.id;
+        return `
+          <button type="button" class="pkm-filter-btn ${isSel ? 'is-active' : ''}" data-fg-fuel="${escHtml(fl.id)}" ${disabled ? 'disabled' : ''} title="${escHtml(fl.desc)}">
+            ${escHtml(fl.shortLabel)}${fl.bagKey ? ` (×${qty})` : ''}
+          </button>
+        `;
+      }).join('');
     }
-    if (zonePerfectEl) {
-      zonePerfectEl.style.left = `${(0.5 - recipeSpec.perfectHalf) * 100}%`;
-      zonePerfectEl.style.width = `${recipeSpec.perfectHalf * 200}%`;
-    }
+
     if (recipeGridEl) {
       recipeGridEl.innerHTML = EMBER_FORGE_RECIPES.map(
         (rec) => `
@@ -367,7 +501,63 @@ export function initEmberForgePage(): (() => void) | null {
       ).join('');
     }
 
-    // Onsen & Egg Warmer Tab
+    // Caldera Vent Wild Encounter Box
+    if (calderaCountEl) {
+      calderaCountEl.textContent = `${fgState.calderaEncountersTotal} ENCOUNTERS`;
+      calderaCountEl.classList.toggle('is-owned', fgState.calderaEncountersTotal > 0);
+    }
+    if (calderaBodyEl) {
+      const pendingSpec = fgState.pendingCalderaSpeciesId
+        ? EMBER_FORGE_CALDERA_SPECIES.find((s) => s.id === fgState.pendingCalderaSpeciesId) ||
+          EMBER_FORGE_CALDERA_SPECIES[0]
+        : null;
+      if (pendingSpec) {
+        calderaBodyEl.innerHTML = `
+          <div class="fg-caldera-encounter">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <canvas width="36" height="36" data-caldera-sid="${escHtml(pendingSpec.id)}" data-caldera-type="${escHtml(pendingSpec.type)}" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;"></canvas>
+              <div style="min-width:0;">
+                <div style="font-size:0.74rem;font-weight:900;color:#991b1b;">Wild ${escHtml(pendingSpec.name)} Surfaced!</div>
+                <div class="fg-mono-note" style="font-size:0.6rem;color:#475569;">${escHtml(pendingSpec.blurb)}</div>
+              </div>
+            </div>
+            <button type="button" id="fg-caldera-battle-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+              ⚔ BATTLE &amp; CATCH ${escHtml(pendingSpec.name.toUpperCase())}!
+            </button>
+          </div>
+        `;
+        calderaBodyEl.querySelectorAll<HTMLCanvasElement>('[data-caldera-sid]').forEach((cv) => {
+          renderPokemonMiniSprite(cv, {
+            speciesId: cv.dataset.calderaSid || 'charmeleon',
+            type: cv.dataset.calderaType || 'Fire',
+          });
+        });
+      } else {
+        const stirUsed = fgState.calderaStirDate === todayKey;
+        calderaBodyEl.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="fg-mono-note">Stir the Caldera Vent once daily—or land a glowing <strong>MASTERWORK</strong> Anvil strike—to draw out Charmeleon, Gible, Charizard, or Gouging Fire!</span>
+            <button type="button" id="fg-caldera-stir-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" ${stirUsed ? 'disabled' : ''}>
+              ${stirUsed ? 'DAILY STIR USED (LAND PERFECT!)' : 'STIR CALDERA VENT (1/DAY)'}
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // Onsen & Mystery Egg Hatcher Tab
+    if (onsenBuffBadgeEl) {
+      const xpRemMs = Math.max(0, (gs.activeBuffs?.xpBoostUntil || 0) - Date.now());
+      if (xpRemMs > 0) {
+        const mins = Math.max(1, Math.ceil(xpRemMs / 60000));
+        onsenBuffBadgeEl.textContent = `XP VIGOR: ${mins}M LEFT`;
+        onsenBuffBadgeEl.classList.add('is-owned');
+      } else {
+        const buffUsed = fgState.onsenBuffDate === todayKey;
+        onsenBuffBadgeEl.textContent = buffUsed ? 'XP VIGOR CLAIMED' : 'XP VIGOR READY ★';
+        onsenBuffBadgeEl.classList.toggle('is-owned', !buffUsed);
+      }
+    }
     if (onsenEggBadgeEl) {
       onsenEggBadgeEl.textContent = `${gs.eggs.length} EGG${gs.eggs.length === 1 ? '' : 'S'} CARRIED`;
       onsenEggBadgeEl.classList.toggle('is-owned', gs.eggs.length > 0);
@@ -375,25 +565,35 @@ export function initEmberForgePage(): (() => void) | null {
     if (eggListEl) {
       if (gs.eggs.length === 0) {
         eggListEl.innerHTML =
-          '<p style="margin:0;font-family:var(--font-sans,sans-serif);font-size:0.73rem;color:#64748b;">No Mystery Eggs in your incubator right now. Visit Day Care to obtain a Pokémon Egg and warm it here (-25 steps per soak)!</p>';
+          '<p class="fg-mono-note" style="color:#64748b;">No Mystery Eggs in your incubator right now. Visit Day Care (/neighbour) to receive a Pokémon Egg and warm it here (-25 steps per soak)!</p>';
       } else {
         eggListEl.innerHTML = gs.eggs
-          .map(
-            (egg) => `
+          .map((egg) => {
+            const totalSteps = Math.max(egg.stepsLeft, egg.stepsTotal || 120);
+            const donePct = Math.max(4, Math.min(100, Math.round(((totalSteps - egg.stepsLeft) / totalSteps) * 100)));
+            const readyToHatch = egg.stepsLeft <= 1;
+            return `
               <div class="fg-egg-card">
-                <div style="min-width:0;">
-                  <div style="font-size:0.73rem;font-weight:900;color:#0f766e;">${escHtml(egg.name)} Egg</div>
-                  <div style="font-family:var(--font-mono,monospace);font-size:0.62rem;color:#475569;">TYPE: ${escHtml(egg.type.toUpperCase())}</div>
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="font-size:0.74rem;font-weight:900;color:#0f766e;">${escHtml(egg.name)} Egg</span>
+                    <span class="pkm-type pkm-type--${escHtml(egg.type.toLowerCase())}" style="padding:1px 5px;font-size:0.52rem;">${escHtml(egg.type.toUpperCase())}</span>
+                  </div>
+                  <div class="fg-egg-track"><div class="fg-egg-fill" style="width:${donePct}%;"></div></div>
                 </div>
-                <span class="pkm-stock-pill is-owned">${egg.stepsLeft} STEPS LEFT</span>
+                ${
+                  readyToHatch
+                    ? `<button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-fg-hatch="${escHtml(egg.id)}">★ HATCH NOW!</button>`
+                    : `<span class="pkm-stock-pill is-owned">${egg.stepsLeft} STEPS</span>`
+                }
               </div>
-            `
-          )
+            `;
+          })
           .join('');
       }
     }
 
-    // Supply Shop Tab
+    // Supply Shop Tab (.pkm-shop-row)
     if (discountPillEl) {
       discountPillEl.textContent = `${rank.discountPct}% FORGE DISCOUNT`;
       discountPillEl.classList.toggle('is-owned', rank.discountPct > 0);
@@ -403,6 +603,8 @@ export function initEmberForgePage(): (() => void) | null {
       shopListEl.innerHTML = EMBER_FORGE_SHOP.map((item) => {
         const finalCost = Math.max(1, Math.round(item.baseCost * mult));
         const costLabel = item.currency === 'money' ? `₽${finalCost}` : `${finalCost} BP`;
+        const baseLabel = item.currency === 'money' ? `₽${item.baseCost}` : `${item.baseCost} BP`;
+        const ownedQty = gs.bag[item.bagKey] || 0;
         const canAfford =
           item.currency === 'money' ? gs.pokedollars >= finalCost : (gs.bp || 0) >= finalCost;
         return `
@@ -414,12 +616,21 @@ export function initEmberForgePage(): (() => void) | null {
               <div class="pkm-shop-row__info">
                 <div class="pkm-shop-row__head">
                   <span class="pkm-shop-row__name">${escHtml(item.name)}</span>
-                  <span class="pkm-stock-pill">${escHtml(costLabel)}</span>
+                  <span class="pkm-stock-pill">BAG ×${ownedQty}</span>
+                  ${rank.discountPct > 0 ? `<span class="pkm-deal-tag">-${rank.discountPct}%</span>` : ''}
                 </div>
                 <p class="pkm-shop-row__desc">${escHtml(item.desc)}</p>
               </div>
             </div>
             <div class="pkm-shop-row__actions">
+              <div style="text-align:right;">
+                ${
+                  rank.discountPct > 0
+                    ? `<span style="font-size:0.58rem;text-decoration:line-through;color:#94a3b8;margin-right:4px;">${escHtml(baseLabel)}</span>`
+                    : ''
+                }
+                <strong style="font-family:var(--font-mono,monospace);font-size:0.72rem;color:#991b1b;">${escHtml(costLabel)}</strong>
+              </div>
               <button type="button" class="pkm-btn pkm-btn--sm ${item.currency === 'money' ? 'pkm-btn--gold' : 'pkm-btn--red'}" data-fg-buy="${escHtml(item.id)}" ${canAfford ? '' : 'disabled'}>
                 BUY
               </button>
@@ -430,18 +641,68 @@ export function initEmberForgePage(): (() => void) | null {
       hydrateItemIcons(shopListEl);
     }
 
-    // Logbook Tab
+    // Master Smithing Relic Crafting Bench (.pkm-shop-row)
+    if (craftedPillEl) {
+      craftedPillEl.textContent = `${fgState.itemsCraftedTotal} FORGED`;
+      craftedPillEl.classList.toggle('is-owned', fgState.itemsCraftedTotal > 0);
+    }
+    if (craftListEl) {
+      craftListEl.innerHTML = EMBER_FORGE_CRAFTS.map((rec) => {
+        const canCraft = rec.inputs.every((inp) => (gs.bag[inp.bagKey] || 0) >= inp.qty);
+        const reqBadges = rec.inputs
+          .map((inp) => {
+            const have = gs.bag[inp.bagKey] || 0;
+            return `<span class="pkm-stock-pill ${have >= inp.qty ? 'is-owned' : ''}">${escHtml(inp.name)} ${have}/${inp.qty}</span>`;
+          })
+          .join('');
+        const outIcon = rec.outputs[0]?.iconKey || 'fire_stone';
+        return `
+          <article class="pkm-shop-row">
+            <div class="pkm-shop-row__left">
+              <div class="pkm-item-icon-box" style="background:#fff7ed;">
+                <canvas width="24" height="24" data-item-icon="${escHtml(outIcon)}" style="width:20px;height:20px;image-rendering:pixelated;"></canvas>
+              </div>
+              <div class="pkm-shop-row__info">
+                <div class="pkm-shop-row__head">
+                  <span class="pkm-shop-row__name">${escHtml(rec.name)}</span>
+                  ${reqBadges}
+                </div>
+                <p class="pkm-shop-row__desc">${escHtml(rec.desc)}</p>
+              </div>
+            </div>
+            <div class="pkm-shop-row__actions">
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--red" data-fg-craft="${escHtml(rec.id)}" ${canCraft ? '' : 'disabled'}>
+                FORGE
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+      hydrateItemIcons(craftListEl);
+    }
+
+    // License & Logbook Tab
     if (rankTitleEl) {
       rankTitleEl.textContent = rank.title.toUpperCase();
       rankTitleEl.style.background = rank.badgeColor;
     }
+    if (rankDiscountNoteEl) {
+      rankDiscountNoteEl.textContent = `${rank.discountPct}% MART DISCOUNT`;
+    }
     if (rankPtsEl) {
-      rankPtsEl.textContent = `${rank.points} / ${rank.nextPoints} PTS · PERFECTS: ${fgState.perfectTempersTotal}`;
+      rankPtsEl.textContent = `${rank.points} / ${rank.nextPoints} PTS`;
     }
     if (rankFillEl) {
       const pct = Math.min(100, Math.round((rank.points / Math.max(1, rank.nextPoints)) * 100));
       rankFillEl.style.width = `${pct}%`;
     }
+    if (statForgedEl) statForgedEl.textContent = String(fgState.itemsTemperedTotal);
+    if (statPerfectEl) statPerfectEl.textContent = String(fgState.perfectTempersTotal);
+    if (statHeatEl) statHeatEl.textContent = `${fgState.bestHeatScore}%`;
+    if (statStreakEl) statStreakEl.textContent = `${fgState.bestStreak}×`;
+    if (statWinsEl) statWinsEl.textContent = String(fgState.forgeWins);
+    if (statCraftedEl) statCraftedEl.textContent = String(fgState.itemsCraftedTotal);
+
     if (dailyStampsEl) {
       const stamps = [
         { label: 'Soak in Onsen', done: fgState.dailyTasksToday.onsen },
@@ -468,13 +729,13 @@ export function initEmberForgePage(): (() => void) | null {
     if (milestonesEl) {
       const items = [
         { label: 'Molten Crest Forged', done: quests.emberForgeCompleted },
-        { label: 'Groudon Master 3v3 Won', done: fgState.forgeWins >= 1 },
+        { label: 'Groudon Trial Won', done: fgState.forgeWins >= 1 },
         { label: 'Torkoal Bond Lv.3+', done: fgState.torkoalBond >= 3 },
         { label: 'Torkoal Max Bond Lv.5', done: fgState.torkoalBond >= 5 },
         { label: 'First Anvil Temper', done: fgState.itemsTemperedTotal >= 1 },
         { label: 'Masterwork Strike', done: fgState.perfectTempersTotal >= 1 },
-        { label: '5+ Items Tempered', done: fgState.itemsTemperedTotal >= 5 },
-        { label: 'Hinoki Onsen Soaked', done: fgState.dailyTasksToday.onsen },
+        { label: '3+ Temper Combo', done: fgState.bestStreak >= 3 },
+        { label: 'Relic Crafted', done: fgState.itemsCraftedTotal >= 1 },
       ];
       milestonesEl.innerHTML = items
         .map(
@@ -489,12 +750,21 @@ export function initEmberForgePage(): (() => void) | null {
     }
   };
 
-  // Wire Tabs & Header Chips
+  // Wire Tabs, Tier Switch & Header Chips
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const t = (btn.getAttribute('data-fg-tab') || 'forge') as EmberForgeTab;
       sfx.blip();
       switchTab(t);
+    });
+  });
+
+  tierBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTier = (btn.getAttribute('data-fg-tier') || 'master') as ForgeTrialTier;
+      trialTier = nextTier;
+      sfx.blip();
+      renderState();
     });
   });
 
@@ -515,7 +785,7 @@ export function initEmberForgePage(): (() => void) | null {
         sfx.blip();
         stopHeatingLoop();
         activeRecipe = rec;
-        if (anvilPromptEl) anvilPromptEl.textContent = 'Press START HEAT, then strike right inside the gold center!';
+        if (anvilPromptEl) anvilPromptEl.textContent = 'Press START HEAT, then strike right inside the gold core!';
         renderState();
       }
     });
@@ -538,9 +808,10 @@ export function initEmberForgePage(): (() => void) | null {
     if (!heatingActive) return;
     const snapPos = needlePos01;
     stopHeatingLoop();
-    const res = recordAnvilTemperResult(activeRecipe, snapPos);
+    const res = recordAnvilTemperResult(activeRecipe, snapPos, activeFuel);
+    anvilStage?.triggerStrike(res.grade, res.label);
     if (anvilPromptEl) anvilPromptEl.textContent = res.message;
-    setDialogue('Obsidian Anvil', res.message);
+    setDialogue('Flannery', res.message);
     if (res.hit) {
       triggerEmberForgeSpark(
         res.grade === 'perfect' ? 'MASTERWORK!' : 'TEMPERED!',
@@ -579,6 +850,65 @@ export function initEmberForgePage(): (() => void) | null {
       return;
     }
 
+    const fuelBtn = target?.closest<HTMLButtonElement>('[data-fg-fuel]');
+    if (fuelBtn) {
+      const fId = fuelBtn.getAttribute('data-fg-fuel') as EmberForgeFuelId;
+      if (fId) {
+        sfx.blip();
+        stopHeatingLoop();
+        activeFuel = fId;
+        renderState();
+      }
+      return;
+    }
+
+    if (target?.closest('#fg-caldera-stir-btn')) {
+      const res = stirCalderaVent();
+      setHighlightedEmberForgeStation('ore-smelter');
+      if (res.ok && res.species) {
+        triggerEmberForgeSpark(`${res.species.name.toUpperCase()}!`, '#fde047', 'temper', 'ore-smelter');
+      }
+      setDialogue('Flannery', res.message);
+      renderState();
+      return;
+    }
+
+    if (target?.closest('#fg-caldera-battle-btn')) {
+      const fg = loadEmberForgeState();
+      const gs = gameStore.getState();
+      const spId = fg.pendingCalderaSpeciesId || 'charmeleon';
+      const detail = buildCalderaEncounterDetail(
+        spId,
+        Math.max(18, gs.party[0]?.level || 22),
+        fg.pendingCalderaFromMasterwork
+      );
+      consumePendingCalderaEncounter();
+      sfx.confirm();
+      setHighlightedEmberForgeStation('ore-smelter');
+      window.dispatchEvent(new CustomEvent('town:wild-encounter', { detail }));
+      renderState();
+      return;
+    }
+
+    const hatchBtn = target?.closest<HTMLButtonElement>('[data-fg-hatch]');
+    if (hatchBtn) {
+      const eggId = hatchBtn.getAttribute('data-fg-hatch');
+      if (eggId) {
+        const hatched = gameStore.hatchEggById(eggId);
+        if (hatched) {
+          sfx.catchSuccess();
+          setHighlightedEmberForgeStation('mineral-onsen');
+          triggerEmberForgeSpark(`HATCHED ${hatched.name.toUpperCase()}!`, '#fde047', 'onsen', 'mineral-onsen');
+          setDialogue(
+            'Flannery',
+            `MYSTERY EGG HATCHED! ${hatched.isShiny ? '✨ SHINY ' : ''}${hatched.name} joined ${hatched.intoParty ? 'your Party' : 'PC Storage'}!`
+          );
+          renderState();
+        }
+      }
+      return;
+    }
+
     const warpBtn = target?.closest<HTMLButtonElement>('[data-fg-warp-x]');
     if (warpBtn) {
       const x = Number(warpBtn.getAttribute('data-fg-warp-x') || '11');
@@ -594,7 +924,20 @@ export function initEmberForgePage(): (() => void) | null {
         const res = buyEmberForgeItem(itemId, currentDiscountPct);
         setHighlightedEmberForgeStation('relic-shelf');
         if (res.ok) triggerEmberForgeSpark('SUPPLY STOCKED!', '#4ade80', 'supply', 'relic-shelf');
-        setDialogue('Relic Counter', res.message);
+        setDialogue('Flannery', res.message);
+        renderState();
+      }
+      return;
+    }
+
+    const craftBtn = target?.closest<HTMLButtonElement>('[data-fg-craft]');
+    if (craftBtn) {
+      const craftId = craftBtn.getAttribute('data-fg-craft');
+      if (craftId) {
+        const res = craftEmberForgeRelic(craftId);
+        setHighlightedEmberForgeStation('relic-shelf');
+        if (res.ok) triggerEmberForgeSpark('RELIC FORGED!', '#fde047', 'anvil', 'relic-shelf');
+        setDialogue('Flannery', res.message);
         renderState();
       }
       return;
@@ -621,7 +964,7 @@ export function initEmberForgePage(): (() => void) | null {
     const res = useForgeMineralOnsen();
     setHighlightedEmberForgeStation('mineral-onsen');
     triggerEmberForgeSpark('100% ONSEN HEAL!', '#5eead4', 'onsen', 'mineral-onsen');
-    setDialogue('Hinoki Onsen', res.message);
+    setDialogue('Flannery', res.message);
     renderState();
   };
 
@@ -632,7 +975,8 @@ export function initEmberForgePage(): (() => void) | null {
     const gs = gameStore.getState();
     const quests = loadWorldSideQuests();
     const leadLv = Math.max(18, gs.party[0]?.level || 24);
-    const trainer = quests.emberForgeCompleted
+    const useMaster = quests.emberForgeCompleted && trialTier === 'master';
+    const trainer = useMaster
       ? buildEmberForgeMasterTrainer(leadLv)
       : buildEmberForgeGuardianTrainer(leadLv);
     sfx.select();
@@ -651,7 +995,7 @@ export function initEmberForgePage(): (() => void) | null {
     if (res.ok) {
       triggerEmberForgeSpark('DAILY GIFT FORGED!', '#fde047', 'anvil', 'molten-anvil');
     }
-    setDialogue('Obsidian Anvil', res.message);
+    setDialogue('Flannery', res.message);
     renderState();
   });
 
@@ -663,13 +1007,23 @@ export function initEmberForgePage(): (() => void) | null {
     renderState();
   });
 
+  torkoalParcelBtn?.addEventListener('click', () => {
+    const res = claimTorkoalEmberParcel();
+    setHighlightedEmberForgeStation('forge-torkoal');
+    if (res.ok) {
+      triggerEmberForgeSpark('EMBER PARCEL ★', '#fde047', 'heart', 'forge-torkoal');
+    }
+    setDialogue('Torkoal', res.message);
+    renderState();
+  });
+
   claimStampBtn?.addEventListener('click', () => {
     const res = claimEmberForgeDailyStamp();
     setHighlightedEmberForgeStation('volcanic-ledger');
     if (res.ok) {
       triggerEmberForgeSpark('3/3 STAMP BONUS!', '#fde047', 'anvil', 'volcanic-ledger');
     }
-    setDialogue('Forgemaster Ledger', res.message);
+    setDialogue('Flannery', res.message);
     renderState();
   });
 
@@ -695,7 +1049,7 @@ export function initEmberForgePage(): (() => void) | null {
       sfx.catchSuccess();
       triggerEmberForgeSpark('MOLTEN CREST LIT!', '#fde047', 'battle', 'guardian-groudon');
       setDialogue(
-        'Smithing Spirit Groudon',
+        'Flannery',
         'Volcanic Trial conquered! Molten Crest blazes aboard the Obsidian Anvil — Master 3v3 Rematch & Daily Anvil Gifts unlocked!'
       );
       renderState();
@@ -703,7 +1057,7 @@ export function initEmberForgePage(): (() => void) | null {
       recordEmberForgeBattleWin(true);
       sfx.catchSuccess();
       triggerEmberForgeSpark('+12 BP VOLCANO MASTER!', '#fde047', 'battle', 'guardian-groudon');
-      setDialogue('Smithing Spirit Groudon', 'Master 3v3 Forge Trial Cleared! Earned +₽500 & +12 BP!');
+      setDialogue('Flannery', 'Master 3v3 Forge Trial Cleared! Earned +₽500 & +12 BP!');
       renderState();
     }
   };
@@ -714,11 +1068,13 @@ export function initEmberForgePage(): (() => void) | null {
   window.addEventListener('town:ember-forge-action', onFocusSection);
   window.addEventListener('town:trainer-battle-ended', onBattleEnded);
 
+  renderPortraits();
   switchTab('forge');
   renderState();
 
   return () => {
     stopHeatingLoop();
+    anvilStage?.destroy();
     window.removeEventListener('keydown', onKeyDown);
     root.removeEventListener('click', onRootClick);
     unsubStore();

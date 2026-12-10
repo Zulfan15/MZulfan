@@ -31,18 +31,18 @@ export interface BoathouseProp {
 
 // 15x12 Collision Grid (1 = solid, 0 = walkable)
 export const BOATHOUSE_COLLISION: number[] = [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // Y=0: Shiplap Cabin Wall, Bay Windows & BRINEY'S WHARF Plaque
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // Y=1: Sea Windows, Hanging Nets & Brass Trim
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // Y=0: Hoenn Cedar Cabin Wall, Bay Windows & BRINEY'S WHARF Plaque
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // Y=1: Bay Windows, Wainscoting & Brass Molding
   1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, // Y=2: Chart Table(1..3,2..3) | Ship's Helm(6..8,2..3) | Tackle Rack(11..13,2..3)
   1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, // Y=3: Chart Table | Capt. Briney(5,3) | Charter Helm(6..8,3) | Peeko(9,3) | Tackle Rack
-  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=4: Wide Sunlit Cabin Promenade
-  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=5: Seafoam Ship-Wheel Rug
-  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=6: Seafoam Ship-Wheel Rug
-  1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, // Y=7: Salvage Bench(1..2,7..8) | PMD Empoleon(9,7) | Tea Hearth(12..13,7..8)
-  1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, // Y=8: Salvage Bench | Open Cabin Floor | Tea Hearth
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=4: Sunlit Cabin Promenade
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=5: Woven Compass Rose Rug
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=6: Woven Compass Rose Rug
+  1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, // Y=7: Salvage Chest(1..2,7..8) | PMD Empoleon(9,7) | Tea Hearth(12..13,7..8)
+  1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, // Y=8: Salvage Chest | Open Cabin Floor | Tea Hearth
   1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, // Y=9: South Promenade
-  1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, // Y=10: Surfboard & Coral Planters(1,10 & 13,10) + Spawn(7,10)
-  1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, // Y=11: South Wall + Exit Mat(7,11)
+  1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, // Y=10: Tropical Palms(1,10 & 13,10) + Spawn(7,10)
+  1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, // Y=11: South Wall + Exit Threshold(7,11)
 ];
 
 export const BOATHOUSE_PROPS: BoathouseProp[] = [
@@ -189,7 +189,7 @@ export function triggerBoathouseAnimation(
     battle: 'captain-briney',
   };
   if (kind === 'heart') {
-    peekoHappyUntil = Date.now() + 2400;
+    peekoHappyUntil = Date.now() + 2600;
   }
   const resolvedId = propId || defaultPropByKind[kind];
   const prop = BOATHOUSE_PROPS.find((p) => p.id === resolvedId);
@@ -233,6 +233,28 @@ export function triggerBoathouseAnimation(
   }
 }
 
+function drawPixelShadow(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  color = 'rgba(24, 20, 37, 0.28)'
+) {
+  ctx.fillStyle = color;
+  const x0 = Math.round(cx);
+  const y0 = Math.round(cy);
+  for (let dy = -ry; dy <= ry; dy++) {
+    const norm = dy / Math.max(1, ry);
+    const halfW = Math.max(1, Math.round(rx * Math.sqrt(Math.max(0, 1 - norm * norm))));
+    ctx.fillRect(x0 - halfW, y0 + dy, halfW * 2, 1);
+  }
+}
+
+const LEFT_WIN_X = 20;
+const RIGHT_WIN_X = 182;
+const WIN_Y = 7;
+
 export function createBoathouseBackgroundCanvas(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = BOATHOUSE_COLS * TILE_SIZE;
@@ -240,419 +262,628 @@ export function createBoathouseBackgroundCanvas(): HTMLCanvasElement {
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
+  const W = canvas.width;
+  const H = canvas.height;
   ctx.imageSmoothingEnabled = false;
 
-  // 1. Sun-Bleached Driftwood Coastal Pine Deck Planks
-  for (let y = 0; y < BOATHOUSE_ROWS; y++) {
-    for (let x = 0; x < BOATHOUSE_COLS; x++) {
+  // 1. Clean Warm Hoenn Route 104 Honey-Driftwood Floorboards (Wide 8px planks, zero grid noise)
+  for (let y = 2; y < BOATHOUSE_ROWS - 1; y++) {
+    for (let x = 1; x < BOATHOUSE_COLS - 1; x++) {
       const px = x * TILE_SIZE;
       const py = y * TILE_SIZE;
-      const isAlt = (x + y) % 2 === 0;
-      ctx.fillStyle = isAlt ? '#c69a6b' : '#bb8e5f';
-      ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
-      ctx.fillStyle = '#8b5e34';
-      ctx.fillRect(px, py + 7, TILE_SIZE, 1);
-      ctx.fillRect(px, py + 15, TILE_SIZE, 1);
-      ctx.fillRect(px + (isAlt ? 6 : 11), py, 1, 7);
-      ctx.fillRect(px + (isAlt ? 12 : 5), py + 8, 1, 7);
+      // 2 wide horizontal planks per 16px tile
+      for (let plank = 0; plank < 2; plank++) {
+        const sy = py + plank * 8;
+        const hash = (x * 5 + (y * 2 + plank) * 3) % 4;
+        ctx.fillStyle =
+          hash === 0 ? '#d8b080' : hash === 1 ? '#d1a776' : hash === 2 ? '#caa06e' : '#d4aa7a';
+        ctx.fillRect(px, sy, TILE_SIZE, 8);
 
-      ctx.fillStyle = 'rgba(255, 251, 235, 0.16)';
-      if ((x + y * 2) % 3 === 0) ctx.fillRect(px + 2, py + 2, 6, 1);
-      if ((x * 3 + y) % 4 === 0) ctx.fillRect(px + 6, py + 10, 5, 1);
+        // Soft top sheen & warm low-contrast plank seam
+        ctx.fillStyle = 'rgba(255, 250, 232, 0.22)';
+        ctx.fillRect(px, sy, TILE_SIZE, 1);
+        ctx.fillStyle = '#b48353';
+        ctx.fillRect(px, sy + 7, TILE_SIZE, 1);
+
+        // Staggered subtle end-joint (1 joint per 2 tiles)
+        if ((x + y + plank) % 2 === 0) {
+          const jx = plank === 0 ? 5 : 11;
+          ctx.fillStyle = '#b48353';
+          ctx.fillRect(px + jx, sy + 1, 1, 6);
+          ctx.fillStyle = 'rgba(255, 250, 232, 0.16)';
+          ctx.fillRect(px + jx + 1, sy + 1, 1, 6);
+        }
+      }
     }
   }
 
-  // 2. Central Seafoam-Teal & Rope-Gold Ship's Wheel Rug (x: 4..10, y: 4..8)
-  const rugCx = 7.5 * TILE_SIZE;
-  const rugCy = 6.2 * TILE_SIZE;
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath();
-  ctx.ellipse(rugCx, rugCy, 45, 31, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#d97706';
-  ctx.beginPath();
-  ctx.ellipse(rugCx, rugCy, 43, 29, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#0f766e';
-  ctx.beginPath();
-  ctx.ellipse(rugCx, rugCy, 39, 25, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#99f6e4';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.ellipse(rugCx, rugCy, 36, 22, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Golden Ship's Wheel Motif at Rug Center
-  ctx.strokeStyle = '#fde047';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(rugCx, rugCy, 14, 10, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(rugCx - 1, rugCy - 13, 2, 26);
-  ctx.fillRect(rugCx - 16, rugCy - 1, 32, 2);
-  ctx.fillStyle = '#0f766e';
-  ctx.fillRect(rugCx - 3, rugCy - 3, 6, 6);
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(rugCx - 1, rugCy - 1, 2, 2);
-
-  // Turquoise & Gold Dockside Runner to Beach Door (x: 7, y: 8..10)
-  ctx.fillStyle = '#134e4a';
-  ctx.fillRect(7 * TILE_SIZE + 1, 8 * TILE_SIZE + 8, TILE_SIZE - 2, 2.5 * TILE_SIZE);
-  ctx.fillStyle = '#0d9488';
-  ctx.fillRect(7 * TILE_SIZE + 3, 8 * TILE_SIZE + 8, TILE_SIZE - 6, 2.5 * TILE_SIZE);
-  ctx.fillStyle = '#fde047';
-  ctx.fillRect(7 * TILE_SIZE + 2, 8 * TILE_SIZE + 8, 1, 2.5 * TILE_SIZE);
-  ctx.fillRect(7 * TILE_SIZE + TILE_SIZE - 3, 8 * TILE_SIZE + 8, 1, 2.5 * TILE_SIZE);
-
-  // 3. White Coastal Shiplap Walls with Hoenn Sea-Teal Trim (Y=0..1)
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(0, 0, BOATHOUSE_COLS * TILE_SIZE, 2 * TILE_SIZE);
-  // Horizontal shiplap plank lines
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(0, 8, BOATHOUSE_COLS * TILE_SIZE, 1);
-  ctx.fillRect(0, 16, BOATHOUSE_COLS * TILE_SIZE, 1);
-  ctx.fillRect(0, 24, BOATHOUSE_COLS * TILE_SIZE, 1);
-  // Sea-teal eaves & brass wainscoting rail
-  ctx.fillStyle = '#0f766e';
-  ctx.fillRect(0, 0, BOATHOUSE_COLS * TILE_SIZE, 6);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(0, 2 * TILE_SIZE - 5, BOATHOUSE_COLS * TILE_SIZE, 5);
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(0, 2 * TILE_SIZE - 5, BOATHOUSE_COLS * TILE_SIZE, 1);
-
-  // Timber Structural Pilasters
-  for (const pilX of [TILE_SIZE - 2, 4 * TILE_SIZE + 2, 10 * TILE_SIZE + 4, (BOATHOUSE_COLS - 1) * TILE_SIZE - 2]) {
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(pilX, 6, 4, 2 * TILE_SIZE - 11);
+  // Soft Stepped Sunlight Pools from the Twin Bay Windows (y = 2..5)
+  ctx.fillStyle = 'rgba(254, 249, 195, 0.20)';
+  for (const wx of [LEFT_WIN_X, RIGHT_WIN_X]) {
+    for (let row = 0; row < 26; row++) {
+      const shift = Math.floor(row / 4);
+      ctx.fillRect(wx + shift, 2 * TILE_SIZE + row, 36, 1);
+    }
   }
 
-  // Side & South Cedar Bulkhead Walls
-  ctx.fillStyle = '#1e3a5f';
-  ctx.fillRect(0, 0, TILE_SIZE, BOATHOUSE_ROWS * TILE_SIZE);
-  ctx.fillRect((BOATHOUSE_COLS - 1) * TILE_SIZE, 0, TILE_SIZE, BOATHOUSE_ROWS * TILE_SIZE);
-  ctx.fillRect(0, (BOATHOUSE_ROWS - 1) * TILE_SIZE, BOATHOUSE_COLS * TILE_SIZE, TILE_SIZE);
-  ctx.fillStyle = '#0d9488';
-  ctx.fillRect(TILE_SIZE - 2, 2 * TILE_SIZE, 2, (BOATHOUSE_ROWS - 3) * TILE_SIZE);
-  ctx.fillRect((BOATHOUSE_COLS - 1) * TILE_SIZE, 2 * TILE_SIZE, 2, (BOATHOUSE_ROWS - 3) * TILE_SIZE);
+  // 2. Refined Woven Hoenn Marine & Compass Rug (x: 5..9, y: 4..7)
+  const rugX = 5 * TILE_SIZE - 4;
+  const rugY = 4 * TILE_SIZE + 6;
+  const rugW = 5 * TILE_SIZE + 8;
+  const rugH = 3 * TILE_SIZE + 6;
 
-  // Ambient Wall Shadows
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
-  ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, (BOATHOUSE_COLS - 2) * TILE_SIZE, 4);
-  ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, 3, (BOATHOUSE_ROWS - 3) * TILE_SIZE);
+  drawPixelShadow(ctx, rugX + rugW / 2, rugY + rugH + 1, Math.floor(rugW / 2) - 2, 2, 'rgba(24,20,37,0.18)');
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(rugX + 2, rugY, rugW - 4, rugH);
+  ctx.fillRect(rugX, rugY + 2, rugW, rugH - 4);
+  // Cream braided rope trim + subtle woven fringe tassels
+  ctx.fillStyle = '#f5e8c8';
+  ctx.fillRect(rugX + 2, rugY + 1, rugW - 4, rugH - 2);
+  ctx.fillRect(rugX + 1, rugY + 2, rugW - 2, rugH - 4);
+  for (let ty = rugY + 5; ty < rugY + rugH - 4; ty += 4) {
+    ctx.fillStyle = '#e5cfa0';
+    ctx.fillRect(rugX - 2, ty, 2, 2);
+    ctx.fillRect(rugX + rugW, ty, 2, 2);
+  }
+  // Coral-crimson outer band & Deep-teal center field
+  ctx.fillStyle = '#b91c1c';
+  ctx.fillRect(rugX + 4, rugY + 4, rugW - 8, rugH - 8);
+  ctx.fillStyle = '#f5e8c8';
+  ctx.fillRect(rugX + 6, rugY + 6, rugW - 12, rugH - 12);
+  ctx.fillStyle = '#0f5e6e';
+  ctx.fillRect(rugX + 7, rugY + 7, rugW - 14, rugH - 14);
+  ctx.fillStyle = '#117488';
+  ctx.fillRect(rugX + 9, rugY + 9, rugW - 18, rugH - 18);
 
-  // 4. Wide Driftwood & Brass Plaque: BRINEY'S WHARF (centered cleanly at 7.5 * TILE_SIZE!)
-  const signW = 6 * TILE_SIZE;
-  const signX = Math.round(7.5 * TILE_SIZE - signW / 2);
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(signX - 1, 7, signW + 2, 16);
+  // Corner gold studs
+  ctx.fillStyle = '#fde047';
+  for (const [ax, ay] of [
+    [rugX + 10, rugY + 10],
+    [rugX + rugW - 12, rugY + 10],
+    [rugX + 10, rugY + rugH - 12],
+    [rugX + rugW - 12, rugY + rugH - 12],
+  ]) {
+    ctx.fillRect(ax, ay, 2, 2);
+  }
+
+  // Clean Crisp Stepped Gold Compass Star in Rug Center
+  const rcx = Math.round(rugX + rugW / 2);
+  const rcy = Math.round(rugY + rugH / 2);
+  ctx.fillStyle = '#093844';
+  ctx.fillRect(rcx - 15, rcy - 1, 30, 3);
+  ctx.fillRect(rcx - 1, rcy - 12, 3, 24);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(rcx - 1, rcy - 12, 2, 24);
+  ctx.fillRect(rcx - 15, rcy - 1, 30, 2);
+  ctx.fillRect(rcx - 5, rcy - 5, 10, 10);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(rcx - 3, rcy - 3, 6, 6);
+  ctx.fillStyle = '#0f5e6e';
+  ctx.fillRect(rcx - 1, rcy - 1, 2, 2);
+
+  // Welcoming Entrance Runner Carpet connecting seamlessly to Exit Door (x: 7, y: 8..10)
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(7 * TILE_SIZE, 8 * TILE_SIZE + 2, TILE_SIZE, 2 * TILE_SIZE + 14);
+  ctx.fillStyle = '#f5e8c8';
+  ctx.fillRect(7 * TILE_SIZE + 1, 8 * TILE_SIZE + 2, TILE_SIZE - 2, 2 * TILE_SIZE + 14);
+  ctx.fillStyle = '#0f766e';
+  ctx.fillRect(7 * TILE_SIZE + 3, 8 * TILE_SIZE + 2, TILE_SIZE - 6, 2 * TILE_SIZE + 14);
+  ctx.fillStyle = '#14b8a6';
+  ctx.fillRect(7 * TILE_SIZE + 5, 8 * TILE_SIZE + 2, TILE_SIZE - 10, 2 * TILE_SIZE + 14);
+
+  // 3. Exterior-Matched North Wall (Y=0..1): Cream Plaster, Cedar Wainscoting & Zero Clutter
+  ctx.fillStyle = '#14213d';
+  ctx.fillRect(0, 0, W, 5);
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(TILE_SIZE, 1, W - 2 * TILE_SIZE, 3);
+
+  ctx.fillStyle = '#faf3e0';
+  ctx.fillRect(TILE_SIZE, 5, W - 2 * TILE_SIZE, 16);
+  ctx.fillStyle = '#e7dcc2';
+  ctx.fillRect(TILE_SIZE, 11, W - 2 * TILE_SIZE, 1);
+  ctx.fillRect(TILE_SIZE, 16, W - 2 * TILE_SIZE, 1);
+
+  // Cedar Wood Wainscoting Dado Rail & Lower Wall Panels (y=21..31)
   ctx.fillStyle = '#92400e';
-  ctx.fillRect(signX, 8, signW, 14);
-  ctx.fillStyle = '#5eead4';
-  ctx.fillRect(signX + 1, 9, 2, 2);
-  ctx.fillRect(signX + signW - 3, 9, 2, 2);
-  ctx.fillRect(signX + 1, 19, 2, 2);
-  ctx.fillRect(signX + signW - 3, 19, 2, 2);
-  ctx.fillStyle = '#134e4a';
-  ctx.fillRect(signX + 4, 10, signW - 8, 10);
-  drawPixelText(ctx, "BRINEY'S WHARF", 7.5 * TILE_SIZE, 12, '#fef08a', 1, 'center', '#0f172a');
+  ctx.fillRect(TILE_SIZE, 20, W - 2 * TILE_SIZE, 2);
+  ctx.fillStyle = '#7c4420';
+  ctx.fillRect(TILE_SIZE, 22, W - 2 * TILE_SIZE, 9);
+  for (let wx = TILE_SIZE + 6; wx < W - TILE_SIZE - 2; wx += 8) {
+    ctx.fillStyle = '#643416';
+    ctx.fillRect(wx, 22, 1, 9);
+  }
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(TILE_SIZE, 31, W - 2 * TILE_SIZE, 1);
 
-  // Red-and-White Life Preservers flanking the plaque
-  for (const lx of [signX - 8, signX + signW + 2]) {
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(lx, 11, 6, 6);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(lx + 2, 11, 2, 6);
-    ctx.fillRect(lx, 13, 6, 2);
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(lx + 2, 13, 2, 2);
+  // Exposed Timber Structural Posts flanking Center Plaque & Corners (cleanly spaced!)
+  for (const pilX of [TILE_SIZE, 4 * TILE_SIZE + 4, 10 * TILE_SIZE + 8, W - TILE_SIZE - 4]) {
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(pilX, 5, 4, 26);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(pilX + 1, 5, 2, 26);
   }
 
-  // 5. Two Arched Coastal Bay Windows looking out to the West Sea
-  drawBoathouseWindow(ctx, 1 * TILE_SIZE + 8, 5);
-  drawBoathouseWindow(ctx, 11 * TILE_SIZE + 8, 5);
+  // Side & South Cutaway Walls
+  ctx.fillStyle = '#14213d';
+  ctx.fillRect(0, 0, TILE_SIZE, H);
+  ctx.fillRect(W - TILE_SIZE, 0, TILE_SIZE, H);
+  ctx.fillRect(0, H - TILE_SIZE, W, TILE_SIZE);
+  // Warm Cedar Molding along inner edges
+  ctx.fillStyle = '#7c4420';
+  ctx.fillRect(TILE_SIZE - 3, 2 * TILE_SIZE, 3, (BOATHOUSE_ROWS - 3) * TILE_SIZE);
+  ctx.fillRect(W - TILE_SIZE, 2 * TILE_SIZE, 3, (BOATHOUSE_ROWS - 3) * TILE_SIZE);
+  ctx.fillRect(TILE_SIZE, H - TILE_SIZE, W - 2 * TILE_SIZE, 3);
 
-  // 6. Stations
+  // Crisp ambient wall shadow onto floor
+  ctx.fillStyle = 'rgba(24, 20, 37, 0.20)';
+  ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, W - 2 * TILE_SIZE, 3);
+  ctx.fillRect(TILE_SIZE, 2 * TILE_SIZE, 2, (BOATHOUSE_ROWS - 3) * TILE_SIZE);
+
+  // Clean Wall-Mounted Life Preservers & Brass Lanterns on Left & Right Bulkheads (Zero Top-Wall Overlap!)
+  for (const bx of [4, W - 12]) {
+    // Life Ring
+    ctx.fillStyle = '#181425';
+    ctx.fillRect(bx, 76, 8, 8);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(bx + 1, 77, 6, 6);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(bx + 3, 77, 2, 6);
+    ctx.fillRect(bx + 1, 79, 6, 2);
+    ctx.fillStyle = '#14213d';
+    ctx.fillRect(bx + 3, 79, 2, 2);
+
+    // Brass Wall Lantern
+    ctx.fillStyle = '#181425';
+    ctx.fillRect(bx + 1, 130, 6, 8);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(bx + 2, 131, 4, 6);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(bx + 3, 132, 2, 4);
+  }
+
+  // 4. Clean Brass-Riveted Center Plaque: "BRINEY'S WHARF" (x: 75..165, y: 6..21 — NO overlapping props!)
+  const signW = 90;
+  const signX = Math.round(7.5 * TILE_SIZE - signW / 2);
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(signX - 1, 6, signW + 2, 16);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(signX, 7, signW, 14);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(signX + 1, 8, signW - 2, 1);
+  ctx.fillStyle = '#0f4c5c';
+  ctx.fillRect(signX + 3, 9, signW - 6, 10);
+  // Brass Rivets
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(signX + 1, 8, 2, 2);
+  ctx.fillRect(signX + signW - 3, 8, 2, 2);
+  ctx.fillRect(signX + 1, 18, 2, 2);
+  ctx.fillRect(signX + signW - 3, 18, 2, 2);
+  // Mini Gold Anchor Emblem on Left Side of Sign Interior
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(signX + 7, 11, 2, 6);
+  ctx.fillRect(signX + 5, 13, 6, 1);
+  ctx.fillRect(signX + 6, 16, 4, 1);
+  drawPixelText(ctx, "BRINEY'S WHARF", signX + 50, 11, '#fef08a', 1, 'center', '#181425');
+
+  // 5. Twin Hoenn Bay Windows with Teal-and-Cream Scalloped Awnings (far clear of center sign)
+  drawBoathouseWindow(ctx, LEFT_WIN_X, WIN_Y);
+  drawBoathouseWindow(ctx, RIGHT_WIN_X, WIN_Y);
+
+  // 6. Sculpted 16-Bit Stations (No Flat Brown Boxes!)
   drawSeaChartTable(ctx, 1 * TILE_SIZE, 2 * TILE_SIZE);
   drawCharterHelmWheel(ctx, 6 * TILE_SIZE, 2 * TILE_SIZE);
   drawFishingTackleRack(ctx, 11 * TILE_SIZE, 2 * TILE_SIZE);
   drawSalvageAppraisalCrate(ctx, 1 * TILE_SIZE, 7 * TILE_SIZE);
   drawCoastalTeaHammock(ctx, 12 * TILE_SIZE, 7 * TILE_SIZE);
 
-  // Corner Surfboard & Coral Bollards at (1, 10) & (13, 10)
-  drawSurfPlanter(ctx, 1 * TILE_SIZE, 10 * TILE_SIZE, '#0284c7');
-  drawSurfPlanter(ctx, 13 * TILE_SIZE, 10 * TILE_SIZE, '#f59e0b');
+  // Peeko's Woven Straw Basket at (9, 3)
+  drawPeekoNestBasket(ctx, 9 * TILE_SIZE, 3 * TILE_SIZE);
 
-  // South Driftwood & Teal Exit Mat at (7, 11)
+  // Lush Potted Tropical Hoenn Palms at (1, 10) & (13, 10)
+  drawTropicalPalmPlanter(ctx, 1 * TILE_SIZE, 10 * TILE_SIZE);
+  drawTropicalPalmPlanter(ctx, 13 * TILE_SIZE, 10 * TILE_SIZE);
+
+  // Framed Hoenn Exit Threshold at (7, 11)
   const ex = 7 * TILE_SIZE;
   const ey = 11 * TILE_SIZE;
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#181425';
   ctx.fillRect(ex - 2, ey, TILE_SIZE + 4, TILE_SIZE);
-  ctx.fillStyle = '#d97706';
+  ctx.fillStyle = '#92400e';
   ctx.fillRect(ex, ey + 1, TILE_SIZE, TILE_SIZE - 2);
-  ctx.fillStyle = '#99f6e4';
+  ctx.fillStyle = '#f5e8c8';
   ctx.fillRect(ex + 1, ey + 2, TILE_SIZE - 2, 2);
   ctx.fillStyle = '#0f766e';
-  ctx.fillRect(ex + 1, ey + 5, TILE_SIZE - 2, 9);
-  drawPixelText(ctx, 'EXIT', ex + 8, ey + 7, '#fef08a', 1, 'center', '#0f172a');
+  ctx.fillRect(ex + 1, ey + 4, TILE_SIZE - 2, 10);
+  drawPixelText(ctx, 'EXIT', ex + 8, ey + 7, '#fef08a', 1, 'center', '#181425');
 
   return canvas;
 }
 
 function drawBoathouseWindow(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const w = 36;
-  const h = 21;
-  ctx.fillStyle = '#0f766e';
-  ctx.fillRect(x - 2, y - 1, w + 4, h + 3);
-  ctx.fillStyle = '#5eead4';
-  ctx.fillRect(x - 1, y, w + 2, h + 1);
-  // Coastal Sky + Turquoise Sea
-  ctx.fillStyle = '#bae6fd';
-  ctx.fillRect(x + 1, y + 2, w - 2, 9);
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(x + 1, y + 11, w - 2, 9);
-  // White Sailboat Silhouette on the horizon
+  const w = 38;
+  const h = 19;
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
   ctx.fillStyle = '#78350f';
-  ctx.fillRect(x + 22, y + 11, 7, 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(x + 24, y + 6, 3, 5);
-  // Window Panes
-  ctx.fillStyle = '#0f766e';
-  ctx.fillRect(x + w / 2 - 1, y + 1, 2, h - 1);
-  ctx.fillRect(x + 1, y + 11, w - 2, 2);
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#bae6fd';
+  ctx.fillRect(x + 2, y + 3, w - 4, 8);
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(x + 2, y + 11, w - 4, 6);
+  // Teal-and-cream coastal scalloped awning along top edge
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#0f766e' : '#faf3e0';
+    ctx.fillRect(x + 1 + i * 6, y - 1, 6, 3);
+    ctx.fillStyle = i % 2 === 0 ? '#14b8a6' : '#d6ccb4';
+    ctx.fillRect(x + 2 + i * 6, y + 2, 4, 1);
+  }
+}
+
+function drawPeekoNestBasket(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  drawPixelShadow(ctx, x + 8, y + 14, 7, 3);
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 1, y + 9, 14, 6);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + 2, y + 10, 12, 4);
+  ctx.fillStyle = '#fde68a';
+  ctx.fillRect(x + 3, y + 10, 10, 2);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(x + 4, y + 12, 8, 2);
 }
 
 function drawSeaChartTable(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.fillRect(x + 3, y + h - 4, w - 6, 4);
+  drawPixelShadow(ctx, x + w / 2, y + h - 2, 22, 3);
 
-  // Teak Cartography Desk
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(x + 2, y + 5, w - 4, h - 7);
-  ctx.fillStyle = '#92400e';
-  ctx.fillRect(x + 3, y + 6, w - 6, h - 9);
-
-  // Unrolled West Sea Nautical Chart Scroll + Red Marker Pins
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(x + 6, y + 8, w - 16, h - 14);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(x + 8, y + 10, 14, h - 18);
-  ctx.fillStyle = '#4ade80';
-  ctx.fillRect(x + 22, y + 10, 14, h - 18);
-  // Red Route Pins (Whirl Isles, Coral Islet, Trench)
-  ctx.fillStyle = '#dc2626';
-  ctx.fillRect(x + 10, y + 12, 2, 2);
-  ctx.fillRect(x + 11, y + 18, 2, 2);
-  ctx.fillRect(x + 16, y + 15, 2, 2);
-
-  // Brass Spyglass + Compass Divider on right corner
+  // 3D Sculpted Oak Desk Body + Front Cabinet Panels + Corner Legs
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 2, y + 4, w - 4, h - 6);
+  // Left & Right Legs protruding 2px at bottom
+  ctx.fillRect(x + 3, y + h - 2, 5, 2);
+  ctx.fillRect(x + w - 8, y + h - 2, 5, 2);
+  // Front Apron & 2 Drawer Pulls
+  ctx.fillStyle = '#5c2d0c';
+  ctx.fillRect(x + 3, y + h - 9, w - 6, 6);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(x + 5, y + h - 8, 16, 4);
+  ctx.fillRect(x + 24, y + h - 8, 16, 4);
   ctx.fillStyle = '#facc15';
-  ctx.fillRect(x + w - 10, y + 9, 5, 5);
-  ctx.fillStyle = '#0f766e';
-  ctx.fillRect(x + w - 9, y + 10, 3, 3);
+  ctx.fillRect(x + 12, y + h - 7, 3, 2);
+  ctx.fillRect(x + 31, y + h - 7, 3, 2);
+
+  // Warm Oak Tabletop Surface
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(x + 3, y + 5, w - 6, h - 14);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + 4, y + 6, w - 8, 2);
+
+  // Detailed Rolled Parchment Sea Chart (Coastal Edge + Ocean + Whirl Swirl + Route Pins)
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(x + 6, y + 7, w - 18, h - 17);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(x + 5, y + 7, 2, h - 17);
+  // Cobalt Ocean & Sandy Hoenn Coast
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(x + 8, y + 8, 15, h - 19);
+  ctx.fillStyle = '#fcd34d';
+  ctx.fillRect(x + 23, y + 8, 3, h - 19);
+  ctx.fillStyle = '#22c55e';
+  ctx.fillRect(x + 26, y + 8, 6, h - 19);
+  // Whirl Isles Ring & Route Pins
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillRect(x + 11, y + 10, 4, 3);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(x + 12, y + 11, 2, 1);
+  ctx.fillRect(x + 17, y + 14, 2, 2);
+  ctx.fillRect(x + 10, y + 16, 2, 2);
+
+  // Brass Lantern on Right Edge
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + w - 12, y + 6, 7, 10);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + w - 11, y + 7, 5, 8);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(x + w - 10, y + 9, 3, 4);
 }
 
 function drawCharterHelmWheel(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.34)';
-  ctx.fillRect(x + 2, y + h - 3, w - 4, 4);
+  drawPixelShadow(ctx, x + w / 2, y + h - 2, 22, 3);
 
-  // Raised Quarterdeck Plinth
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(x + 4, y + 12, w - 8, h - 14);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(x + 5, y + 13, w - 10, h - 16);
-  ctx.fillStyle = '#0d9488';
-  ctx.fillRect(x + 8, y + 14, w - 16, 4);
+  // Oak Quarterdeck Console with Recessed Teal Front Panel
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 4, y + 12, w - 8, h - 13);
+  ctx.fillStyle = '#5c2d0c';
+  ctx.fillRect(x + 5, y + 13, w - 10, h - 15);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(x + 5, y + 13, w - 10, 5);
+  ctx.fillStyle = '#0f766e';
+  ctx.fillRect(x + 10, y + 19, w - 20, 7);
+  ctx.fillStyle = '#5eead4';
+  ctx.fillRect(x + 11, y + 20, w - 22, 1);
 
-  // Wooden Captain's Helm Wheel & Brass Binnacle
+  // Coiled Rope on Left & Hanging Brass Ship Bell on Right
+  ctx.fillStyle = '#f5e8c8';
+  ctx.fillRect(x + 6, y + 15, 6, 5);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(x + 7, y + 17, 4, 1);
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(x + w - 11, y + 14, 5, 6);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + w - 10, y + 19, 3, 2);
+
+  // Authentic Stepped-Pixel 8-Spoke Circular Ship's Wheel (NO Square Box!)
   const cx = x + Math.floor(w / 2);
   const cy = y + 9;
-  ctx.fillStyle = '#92400e';
-  ctx.fillRect(cx - 10, cy - 8, 20, 16);
-  ctx.fillStyle = '#fef3c7';
-  ctx.fillRect(cx - 7, cy - 5, 14, 10);
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(cx - 5, cy - 3, 10, 6);
-  // Brass Wheel Hub & Spokes
-  ctx.fillStyle = '#facc15';
-  ctx.fillRect(cx - 2, cy - 9, 4, 18);
+  const rimPts: Array<[number, number, number, number]> = [
+    [-4, -8, 8, 2],
+    [-4, 6, 8, 2],
+    [-8, -4, 2, 8],
+    [6, -4, 2, 8],
+    [-6, -6, 3, 2],
+    [3, -6, 3, 2],
+    [-6, 4, 3, 2],
+    [3, 4, 3, 2],
+  ];
+  // Outer Ink Outline + Handles
+  ctx.fillStyle = '#181425';
+  for (const [rx, ry, rw, rh] of rimPts) {
+    ctx.fillRect(cx + rx - 1, cy + ry - 1, rw + 2, rh + 2);
+  }
+  ctx.fillRect(cx - 1, cy - 11, 2, 22);
   ctx.fillRect(cx - 11, cy - 1, 22, 2);
+  // Warm Mahogany Wooden Rim
   ctx.fillStyle = '#b45309';
+  for (const [rx, ry, rw, rh] of rimPts) {
+    ctx.fillRect(cx + rx, cy + ry, rw, rh);
+  }
+  // Wooden Handles & Brass Spokes
+  ctx.fillStyle = '#fde68a';
+  ctx.fillRect(cx - 1, cy - 10, 2, 3);
+  ctx.fillRect(cx - 1, cy + 7, 2, 3);
+  ctx.fillRect(cx - 10, cy - 1, 3, 2);
+  ctx.fillRect(cx + 7, cy - 1, 3, 2);
+  // Brass Hub
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(cx - 5, cy - 1, 10, 2);
+  ctx.fillRect(cx - 1, cy - 5, 2, 10);
   ctx.fillRect(cx - 2, cy - 2, 4, 4);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(cx - 1, cy - 1, 2, 2);
 }
 
 function drawFishingTackleRack(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 3 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.fillRect(x + 2, y + h - 3, w - 4, 4);
+  drawPixelShadow(ctx, x + w / 2, y + h - 2, 22, 3);
 
-  // Cedar Rod Stand & Bait Counter
-  ctx.fillStyle = '#451a03';
+  // Shaded Cedar Angler Workbench with Front Legs
+  ctx.fillStyle = '#181425';
   ctx.fillRect(x + 2, y + 6, w - 4, h - 8);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(x + 3, y + 7, w - 6, h - 10);
+  ctx.fillRect(x + 3, y + h - 2, 5, 2);
+  ctx.fillRect(x + w - 8, y + h - 2, 5, 2);
+  ctx.fillStyle = '#5c2d0c';
+  ctx.fillRect(x + 3, y + h - 9, w - 6, 6);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(x + 3, y + 7, w - 6, h - 15);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + 4, y + 8, w - 8, 2);
 
-  // 3 Fishing Rods (Bamboo, Good Salt, Crimson Super Rod)
-  const rodCols = ['#a3e635', '#38bdf8', '#f43f5e'];
+  // 3 Distinct Pokémon Fishing Rods leaning cleanly on Rack (Bamboo, Good Cerulean, Super Crimson)
+  const rodCols = ['#84cc16', '#38bdf8', '#f43f5e'];
   for (let i = 0; i < 3; i++) {
     const rx = x + 6 + i * 7;
+    ctx.fillStyle = '#181425';
+    ctx.fillRect(rx - 1, y + 3, 4, 18);
     ctx.fillStyle = '#fde68a';
-    ctx.fillRect(rx, y + 14, 2, 10);
+    ctx.fillRect(rx, y + 12, 2, 8);
     ctx.fillStyle = rodCols[i];
-    ctx.fillRect(rx, y + 4, 2, 10);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(rx + 2, y + 6, 3, 1);
+    ctx.fillRect(rx, y + 4, 2, 8);
+    // Silver reel & Poké-bobber
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(rx + 2, y + 14, 2, 2);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(rx + 2, y + 6, 2, 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(rx + 2, y + 7, 2, 1);
   }
 
-  // Galvanized Bait Bucket & Bobber Tray
+  // Round Wooden Stave Live-Bait Bucket on Right (Replacing Grey Box!)
+  const bx = x + 28;
+  const by = y + 9;
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(bx, by, 13, 13);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(bx + 1, by + 4, 11, 8);
   ctx.fillStyle = '#94a3b8';
-  ctx.fillRect(x + 29, y + 12, 12, 12);
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(x + 31, y + 13, 8, 5);
+  ctx.fillRect(bx + 1, by + 6, 11, 1);
+  ctx.fillRect(bx + 1, by + 10, 11, 1);
+  // Fresh Blue Water + Bobber Inside
+  ctx.fillStyle = '#0ea5e9';
+  ctx.fillRect(bx + 2, by + 2, 9, 3);
   ctx.fillStyle = '#ef4444';
-  ctx.fillRect(x + 34, y + 14, 3, 2);
+  ctx.fillRect(bx + 5, by + 2, 3, 2);
 }
 
 function drawSalvageAppraisalCrate(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 2 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.32)';
-  ctx.fillRect(x + 2, y + h - 3, w - 4, 4);
+  drawPixelShadow(ctx, x + w / 2, y + h - 2, 14, 3);
 
-  // Ironbound Sea Salvage Crate
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(x + 2, y + 5, w - 4, h - 7);
-  ctx.fillStyle = '#92400e';
-  ctx.fillRect(x + 3, y + 6, w - 6, h - 9);
+  // Open Shipwreck Treasure Chest (Arched Lid on Top, Iron Bands, Overflowing Pearls/Star/Gold)
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 3, y + 3, w - 6, 8);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(x + 4, y + 4, w - 8, 6);
   ctx.fillStyle = '#fbbf24';
-  ctx.fillRect(x + 3, y + 15, w - 6, 2);
+  ctx.fillRect(x + 4, y + 4, 2, 6);
+  ctx.fillRect(x + w - 6, y + 4, 2, 6);
 
-  // Pearls, Star Piece & Turquoise Dive Goggles
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(x + 5, y + 8, 5, 5);
+  // Chest Base & Dark Interior Cavity
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 2, y + 10, w - 4, h - 12);
+  ctx.fillStyle = '#291509';
+  ctx.fillRect(x + 4, y + 10, w - 8, 6);
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(x + 3, y + 16, w - 6, h - 19);
+  // Brass Lock Clasp
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillRect(x + 3, y + 16, w - 6, 2);
+  ctx.fillRect(x + w / 2 - 2, y + 15, 4, 4);
+
+  // Overflowing Pearls, Heart Scale, Star Piece & Gold Nugget
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x + 5, y + 11, 4, 4);
   ctx.fillStyle = '#f472b6';
-  ctx.fillRect(x + 6, y + 9, 3, 3);
+  ctx.fillRect(x + 11, y + 11, 4, 4);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(x + 17, y + 11, 4, 4);
   ctx.fillStyle = '#facc15';
-  ctx.fillRect(x + 13, y + 8, 5, 5);
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(x + 20, y + 8, 7, 4);
+  ctx.fillRect(x + 22, y + 12, 5, 3);
 }
 
 function drawCoastalTeaHammock(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const w = 2 * TILE_SIZE;
   const h = 2 * TILE_SIZE;
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.fillRect(x + 2, y + h - 3, w - 4, 4);
+  drawPixelShadow(ctx, x + w / 2, y + h - 2, 14, 3);
 
-  // Warm Driftwood Table & Cast-Iron Sea Kettle
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(x + 2, y + 6, w - 4, h - 8);
+  // Oak Coastal Table with Blue-and-White Teapot, Jade Matcha Cup & Cushion
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 2, y + 5, w - 4, h - 8);
+  ctx.fillRect(x + 3, y + h - 3, 4, 2);
+  ctx.fillRect(x + w - 7, y + h - 3, 4, 2);
+  ctx.fillStyle = '#5c2d0c';
+  ctx.fillRect(x + 3, y + h - 8, w - 6, 4);
   ctx.fillStyle = '#b45309';
-  ctx.fillRect(x + 3, y + 7, w - 6, h - 10);
+  ctx.fillRect(x + 3, y + 6, w - 6, h - 14);
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(x + 4, y + 7, w - 8, 2);
 
-  // Striped Beach Towel + Emerald Matcha/Sea-Salt Kettle + Cups
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(x + 4, y + 15, w - 8, 7);
-  ctx.fillStyle = '#0d9488';
-  ctx.fillRect(x + 4, y + 17, w - 8, 2);
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(x + 7, y + 8, 9, 6);
+  // Ceramic Sea-Teapot & Jade Tea Cups
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(x + 6, y + 8, 8, 6);
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(x + 7, y + 10, 6, 3);
   ctx.fillStyle = '#22c55e';
-  ctx.fillRect(x + 19, y + 9, 5, 4);
+  ctx.fillRect(x + 17, y + 10, 4, 3);
+  ctx.fillRect(x + 23, y + 10, 4, 3);
+
+  // Sailor Striped Lounge Mat along bottom of Nook
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(x + 4, y + 16, w - 8, 6);
+  ctx.fillStyle = '#0d9488';
+  ctx.fillRect(x + 4, y + 18, w - 8, 2);
 }
 
-function drawSurfPlanter(ctx: CanvasRenderingContext2D, x: number, y: number, boardCol: string) {
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.fillRect(x + 3, y + 11, 10, 4);
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(x + 3, y + 8, 10, 6);
-  // Surfboard propped in planter
-  ctx.fillStyle = boardCol;
-  ctx.fillRect(x + 5, y + 1, 6, 10);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(x + 7, y + 2, 2, 8);
+function drawTropicalPalmPlanter(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  drawPixelShadow(ctx, x + 8, y + 13, 6, 2);
+  // Rounded Terracotta Planter
+  ctx.fillStyle = '#181425';
+  ctx.fillRect(x + 4, y + 8, 8, 6);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(x + 5, y + 10, 6, 3);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(x + 4, y + 9, 8, 2);
+  // Lush 16-bit Emerald Palm Canopy (Not a Stick!)
+  ctx.fillStyle = '#14532d';
+  ctx.fillRect(x + 2, y + 3, 12, 6);
+  ctx.fillRect(x + 4, y + 1, 8, 8);
   ctx.fillStyle = '#16a34a';
-  ctx.fillRect(x + 2, y + 5, 4, 4);
-  ctx.fillRect(x + 10, y + 5, 4, 4);
+  ctx.fillRect(x + 3, y + 3, 10, 5);
+  ctx.fillRect(x + 5, y + 1, 6, 6);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(x + 4, y + 2, 4, 3);
+  ctx.fillRect(x + 9, y + 3, 3, 2);
 }
 
-// Authentic Gen 4 Captain Briney Sprite Matrix (White Sailor Cap, Bushy White Beard, Navy Peacoat)
+// Refined Shaded Gen 4/5 Hoenn Captain Briney Sprite Matrix (18x20)
 const BRINEY_PALETTE: Record<string, string> = {
   K: '#181425',
   W: '#f8fafc',
   w: '#cbd5e1',
   B: '#1e3a8a',
   b: '#2563eb',
+  c: '#60a5fa',
   S: '#ffd6bd',
-  s: '#d99b72',
+  s: '#e5aa84',
   R: '#dc2626',
   G: '#facc15',
 };
 
 const BRINEY_MATRIX: string[] = [
-  '.....KKKKKKK.....',
-  '...KKWWWWWWWKK...',
-  '..KWWWWWWWWWWWK..',
-  '..KKBBBBBBBBBKK..',
-  '....KSSSSSSSK....',
-  '....KSSKSSKSK....',
-  '...KKWWWWWWWKK...',
-  '..KWWWWWWWWWWWK..',
-  '..KKWWRRRRRWWKK..',
-  '..KBBBBBBBBBBBK..',
-  '..KBbBBbGbBBbBK..',
-  '..KBBBBBBBBBBBK..',
-  '...KBBBBBBBBBK...',
-  '...KbbBBBBBbbK...',
-  '....KKKKKKKKK....',
-  '....KBBK.KBBK....',
-  '....KKK...KKK....',
+  '.....KKKKKKKK.....',
+  '...KKWWWWWWWWKK...',
+  '..KWWWWWWGGWWWWK..',
+  '..KWwWWWWWWWWwWK..',
+  '..KKBBBBBBBBBBKK..',
+  '...KSSSSSSSSSSK...',
+  '...KSSSKSSKSSSK...',
+  '..KKWWWWWWWWWWKK..',
+  '.KWWWWWWWWWWWWWWK.',
+  '..KKWWWRRRRWWWKK..',
+  '..KbbbbbbbbbbbbK..',
+  '..KbccbbGGbbccbK..',
+  '..KbbbbbbbbbbbbK..',
+  '..KBBBBBBBBBBBBK..',
+  '...KBBBBBBBBBBK...',
+  '...KbbBBBBBBbbK...',
+  '....KKKKKKKKKK....',
+  '....KBBK..KBBK....',
+  '....KBBK..KBBK....',
+  '....KKK....KKK....',
 ];
 
 function drawCaptainBriney(ctx: CanvasRenderingContext2D, x: number, y: number, tick: number) {
-  const bob = Math.sin(tick * 0.08) * 0.6;
+  const bob = Math.sin(tick * 0.08) * 0.55;
   const destX = x - 1;
-  const destY = Math.round(y - 3 + bob);
+  const destY = Math.round(y - 5 + bob);
 
   ctx.save();
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-  ctx.beginPath();
-  ctx.ellipse(x + 8, y + 14, 7, 3, 0, 0, Math.PI * 2);
-  ctx.fill();
+  drawPixelShadow(ctx, x + 8, y + 14, 7, 3);
   drawPixelMatrix(ctx, BRINEY_MATRIX, BRINEY_PALETTE, destX, destY, 1, false);
   ctx.restore();
 }
 
-// Bespoke Peeko the Wingull Pixel Sprite (White gull body, Sky-blue wingtips, Yellow-orange beak)
 const PEEKO_PALETTE: Record<string, string> = {
   K: '#181425',
   W: '#ffffff',
-  w: '#e2e8f0',
+  w: '#cbd5e1',
   C: '#38bdf8',
   B: '#0284c7',
   O: '#f59e0b',
   o: '#ea580c',
 };
 
-const PEEKO_MATRIX: string[] = [
-  '.....KKKKKK.....',
-  '....KWWWWWWK....',
-  '...KWWKWWKWWK...',
-  '..KWWWWOOOoWWK..',
-  '.KCCWWWWWWWWCCK.',
-  'KBBCCWWWWWWCCBBK',
-  'KBB.KWWWWWWK.BBK',
-  '.KK..KwwwwK..KK.',
-  '.....KWWWWK.....',
-  '......KooK......',
-  '.....KO..OK.....',
+const PEEKO_FRAMES: string[][] = [
+  [
+    '.....KKKKKK.....',
+    '....KWWWWWWK....',
+    '...KWWKWWKWWK...',
+    '..KWWWWOOOoWWK..',
+    '.KCCWWWWWWWWCCK.',
+    'KBBCCWWWWWWCCBBK',
+    'KBB.KWWWWWWK.BBK',
+    '.KK..KwwwwK..KK.',
+    '.....KWWWWK.....',
+    '......KooK......',
+    '.....KO..OK.....',
+  ],
+  [
+    '.....KKKKKK.....',
+    '....KWWWWWWK....',
+    '...KWWKWWKWWK...',
+    '.KKWWWWOOOoWWKK.',
+    'KCCWWWWWWWWWWCCK',
+    'KBB.KWWWWWWK.BBK',
+    '.KK..KWWWWK..KK.',
+    '.....KwwwwK.....',
+    '.....KWWWWK.....',
+    '......KooK......',
+    '.....KO..OK.....',
+  ],
 ];
 
 function drawPeekoWingull(
@@ -663,29 +894,58 @@ function drawPeekoWingull(
   happy: boolean
 ) {
   const cx = x + 8;
-  const cy = y + 11;
-  const flap = Math.sin(tick * (happy ? 0.3 : 0.12)) * (happy ? 2.2 : 1.0);
+  const flap = Math.sin(tick * (happy ? 0.3 : 0.12)) * (happy ? 2.0 : 0.8);
+  const frameIdx = happy && Math.floor(tick / 9) % 2 === 1 ? 1 : 0;
 
-  // Brass & Rope Bird Perch Cushion
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 4, 8, 3.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#0f766e';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 3, 7, 2.8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#fde047';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  drawPixelMatrix(ctx, PEEKO_MATRIX, PEEKO_PALETTE, x, Math.round(y - 2 + flap), 1, false);
+  drawPixelMatrix(ctx, PEEKO_FRAMES[frameIdx], PEEKO_PALETTE, x, Math.round(y - 2 + flap), 1, false);
   if (happy && Math.floor(tick / 12) % 2 === 0) {
     ctx.fillStyle = '#fb7185';
-    ctx.fillRect(cx + 5, y - 6, 2, 2);
+    ctx.fillRect(cx + 4, y - 7, 2, 2);
+    ctx.fillRect(cx + 7, y - 7, 2, 2);
+    ctx.fillRect(cx + 5, y - 5, 3, 2);
   }
   ctx.restore();
+}
+
+export function renderBrineyPortrait(canvas: HTMLCanvasElement, frame = 0) {
+  const size = 44;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, size, size);
+
+  ctx.fillStyle = '#0c4a6e';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(0, 26, size, 18);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(0, 26, size, 2);
+
+  const bob = Math.abs(frame) % 2 === 1 ? 1 : 0;
+  drawPixelMatrix(ctx, BRINEY_MATRIX, BRINEY_PALETTE, 4, 3 + bob, 2, false);
+}
+
+export function renderPeekoPortrait(canvas: HTMLCanvasElement, frame = 0) {
+  const size = 44;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, size, size);
+
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#bae6fd';
+  ctx.fillRect(0, 0, size, 28);
+  ctx.fillStyle = '#0ea5e9';
+  ctx.fillRect(0, 28, size, 16);
+
+  const f = Math.abs(frame) % PEEKO_FRAMES.length;
+  drawPixelMatrix(ctx, PEEKO_FRAMES[f], PEEKO_PALETTE, 6, 10 - f * 2, 2, false);
 }
 
 export function renderBoathouseAnimations(
@@ -695,23 +955,44 @@ export function renderBoathouseAnimations(
 ) {
   const charts = Math.max(boathouseVisualState.chartCount, getWestSeaChartProgress().count);
 
-  // 1. Live West Sea Waves & Boat Bobbing in Bay Windows
-  for (const wx of [1 * TILE_SIZE + 8, 11 * TILE_SIZE + 8]) {
-    const wy = 5;
-    const waveShift = Math.floor((tick * 0.08) % 9);
-    ctx.fillStyle = 'rgba(224, 242, 254, 0.8)';
-    ctx.fillRect(wx + 3 + waveShift, wy + 14, 6, 1);
-    ctx.fillRect(wx + 20 - waveShift, wy + 17, 6, 1);
+  // 1. Live Animated Hoenn West Sea Waves, Bobbing S.S. Tidal (Left Window) & Gliding Wingull (Right Window)
+  const waveShift = Math.floor((tick * 0.08) % 10);
+  const boatBob = Math.floor(tick / 18) % 2;
+
+  for (const wx of [LEFT_WIN_X, RIGHT_WIN_X]) {
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.88)';
+    ctx.fillRect(wx + 4 + waveShift, WIN_Y + 12, 5, 1);
+    ctx.fillRect(wx + 22 - waveShift, WIN_Y + 15, 6, 1);
+  }
+  // Tiny bobbing S.S. Tidal ferry visible through West window
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(LEFT_WIN_X + 22, WIN_Y + 10 + boatBob, 8, 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(LEFT_WIN_X + 24, WIN_Y + 7 + boatBob, 4, 3);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(LEFT_WIN_X + 25, WIN_Y + 5 + boatBob, 2, 2);
+
+  // Tiny gliding Wingull silhouette across East window sky
+  const gullX = RIGHT_WIN_X + 4 + (Math.floor(tick * 0.18) % 24);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(gullX, WIN_Y + 5 + (Math.floor(tick / 10) % 2), 3, 1);
+  ctx.fillRect(gullX + 1, WIN_Y + 6, 1, 1);
+
+  // Re-stamp window mullions crisply in front of animated sea/sky
+  for (const wx of [LEFT_WIN_X, RIGHT_WIN_X]) {
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(wx + 18, WIN_Y + 2, 2, 15);
+    ctx.fillRect(wx + 2, WIN_Y + 10, 34, 2);
   }
 
-  // 2. Charter Helm Brass Glint & Glowing Progress Stars (6..8, 2..3)
+  // 2. Charter Helm Brass Glint & Charted Progress Stars (6..8, 2..3)
   if (Math.floor(tick / 20) % 2 === 0) {
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(7 * TILE_SIZE + 7, 2 * TILE_SIZE + 4, 2, 2);
+    ctx.fillRect(7 * TILE_SIZE + 7, 2 * TILE_SIZE + 5, 2, 2);
   }
   for (let i = 0; i < Math.min(3, charts); i++) {
     ctx.fillStyle = '#fde047';
-    ctx.fillRect(6 * TILE_SIZE + 14 + i * 8, 3 * TILE_SIZE + 11, 2, 2);
+    ctx.fillRect(6 * TILE_SIZE + 14 + i * 8, 3 * TILE_SIZE + 10, 2, 2);
   }
 
   // 3. Captain Briney at (5, 3) & Peeko Wingull at (9, 3)
@@ -723,29 +1004,24 @@ export function renderBoathouseAnimations(
   const empCx = 9 * TILE_SIZE + 8;
   const empCy = 7 * TILE_SIZE + 11;
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.beginPath();
-  ctx.ellipse(empCx, empCy + 4, 9, 3.8, 0, 0, Math.PI * 2);
-  ctx.fill();
+  drawPixelShadow(ctx, empCx, empCy + 4, 9, 3);
   const drewEmp = pmdAnimator?.draw(ctx, 'empoleon', 'idle', 'down', empCx, empCy, tick, 0.72);
   if (!drewEmp) {
     ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(empCx, empCy - 5, 5.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(empCx - 4, empCy - 8, 8, 8);
   }
   ctx.restore();
 
-  // 5. Rising Tea Steam on Driftwood Hearth (12..13, 7..8)
-  const steamOff = (tick * 0.24) % 9;
+  // 5. Soft Rising Tea Steam on Coastal Tea Table (12..13, 7..8)
+  const steamOff = Math.floor((tick * 0.22) % 9);
   ctx.fillStyle = `rgba(255, 255, 255, ${(0.62 - steamOff * 0.06).toFixed(2)})`;
-  ctx.fillRect(12 * TILE_SIZE + 10 + Math.sin(tick * 0.14) * 1.2, 7 * TILE_SIZE + 6 - steamOff, 1.5, 2.5);
+  ctx.fillRect(12 * TILE_SIZE + 9 + (Math.floor(tick / 8) % 2), 7 * TILE_SIZE + 6 - steamOff, 2, 2);
 
-  // 6. Salvage Pearl Sparkle (1..2, 7..8)
+  // 6. Salvage Chest Jewel Sparkle (1..2, 7..8)
   if (Math.floor(tick / 14) % 3 === 0) {
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(1 * TILE_SIZE + 7, 7 * TILE_SIZE + 6, 2, 2);
-    ctx.fillRect(1 * TILE_SIZE + 15, 7 * TILE_SIZE + 7, 2, 2);
+    ctx.fillRect(1 * TILE_SIZE + 6, 7 * TILE_SIZE + 9, 2, 2);
+    ctx.fillRect(1 * TILE_SIZE + 18, 7 * TILE_SIZE + 9, 2, 2);
   }
 
   // 7. Highlight Bracket Synced with Active Tab / Clicked Station
@@ -763,23 +1039,23 @@ export function renderBoathouseAnimations(
       ctx.save();
       ctx.globalAlpha = pulse;
       ctx.fillStyle = '#5eead4';
-      ctx.fillRect(bxHi, byHi, 5, 1.5);
-      ctx.fillRect(bxHi, byHi, 1.5, 5);
-      ctx.fillRect(bxHi + bwHi - 5, byHi, 5, 1.5);
-      ctx.fillRect(bxHi + bwHi - 1.5, byHi, 1.5, 5);
-      ctx.fillRect(bxHi, byHi + bhHi - 1.5, 5, 1.5);
-      ctx.fillRect(bxHi, byHi + bhHi - 5, 1.5, 5);
-      ctx.fillRect(bxHi + bwHi - 5, byHi + bhHi - 1.5, 5, 1.5);
-      ctx.fillRect(bxHi + bwHi - 1.5, byHi + bhHi - 5, 1.5, 5);
+      ctx.fillRect(bxHi, byHi, 5, 2);
+      ctx.fillRect(bxHi, byHi, 2, 5);
+      ctx.fillRect(bxHi + bwHi - 5, byHi, 5, 2);
+      ctx.fillRect(bxHi + bwHi - 2, byHi, 2, 5);
+      ctx.fillRect(bxHi, byHi + bhHi - 2, 5, 2);
+      ctx.fillRect(bxHi, byHi + bhHi - 5, 2, 5);
+      ctx.fillRect(bxHi + bwHi - 5, byHi + bhHi - 2, 5, 2);
+      ctx.fillRect(bxHi + bwHi - 2, byHi + bhHi - 5, 2, 5);
 
       const cxArrow = Math.round(bxHi + bwHi / 2);
       const ayArrow = byHi - 5 + arrowBob;
       ctx.fillStyle = '#0f766e';
-      ctx.fillRect(cxArrow - 3, ayArrow - 1, 7, 1.5);
+      ctx.fillRect(cxArrow - 3, ayArrow - 1, 7, 2);
       ctx.fillStyle = '#fde047';
-      ctx.fillRect(cxArrow - 2, ayArrow, 5, 1.5);
-      ctx.fillRect(cxArrow - 1, ayArrow + 1.5, 3, 1.5);
-      ctx.fillRect(cxArrow, ayArrow + 3, 1, 1);
+      ctx.fillRect(cxArrow - 2, ayArrow, 5, 2);
+      ctx.fillRect(cxArrow - 1, ayArrow + 2, 3, 2);
+      ctx.fillRect(cxArrow, ayArrow + 4, 1, 1);
       ctx.restore();
     }
   }
@@ -812,7 +1088,7 @@ export function renderBoathouseAnimations(
       const floatY = activeBoathouseFx.y - progress * 18;
       ctx.save();
       ctx.globalAlpha = Math.max(0, 1 - progress * 0.85);
-      drawPixelText(ctx, activeBoathouseFx.text, activeBoathouseFx.x, floatY, activeBoathouseFx.color, 1, 'center', '#0f172a');
+      drawPixelText(ctx, activeBoathouseFx.text, activeBoathouseFx.x, floatY, activeBoathouseFx.color, 1, 'center', '#181425');
       ctx.restore();
     } else {
       activeBoathouseFx = null;
