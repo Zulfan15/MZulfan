@@ -1906,7 +1906,7 @@ const critters = profile.critters;
     }
   }
 
-  function rarityMeta(rarity: Critter['rarity']): {
+  function rarityMeta(rarity: Critter['rarity'] | 'epic' | (string & {})): {
     baseOdds: number;
     stars: string;
     levelRange: [number, number];
@@ -1919,8 +1919,12 @@ const critters = profile.critters;
         return { baseOdds: 0.55, stars: '★★ UNCOMMON', levelRange: [10, 16], tone: 'mid' };
       case 'rare':
         return { baseOdds: 0.38, stars: '★★★ RARE', levelRange: [20, 28], tone: 'low' };
+      case 'epic':
+        return { baseOdds: 0.32, stars: '★★★★ EPIC', levelRange: [28, 38], tone: 'gold' };
       case 'legendary':
         return { baseOdds: 0.28, stars: '✦ LEGENDARY', levelRange: [45, 55], tone: 'gold' };
+      default:
+        return { baseOdds: 0.38, stars: '★★★ RARE', levelRange: [20, 28], tone: 'low' };
     }
   }
 
@@ -5024,6 +5028,7 @@ const critters = profile.critters;
     const modal = new CritterBattleModal(root);
 
     document.addEventListener('town:charizard', () => {
+      if (!root.isConnected) return;
       if (!modal.isOpen) {
         modal.canRun = true;
         startCharizardEncounter(modal);
@@ -5031,6 +5036,7 @@ const critters = profile.critters;
     });
 
     document.addEventListener('town:lebron', () => {
+      if (!root.isConnected) return;
       if (!modal.isOpen) {
         modal.canRun = true;
         startCharizardEncounter(modal);
@@ -5043,6 +5049,10 @@ const critters = profile.critters;
     });
 
     document.addEventListener('town:grass', (e: Event) => {
+      if (!root.isConnected) {
+        (e as CustomEvent<{ reply?: (ok: boolean) => void }>).detail?.reply?.(false);
+        return;
+      }
       const detail = (
         e as CustomEvent<{
           reply?: (ok: boolean) => void;
@@ -5147,7 +5157,7 @@ const critters = profile.critters;
     });
 
     const handleWildEncounter = (e: Event) => {
-      if (modal.isOpen || isWildStarting) return;
+      if (!root.isConnected || modal.isOpen || isWildStarting) return;
       const detail = (
         e as CustomEvent<{
           habitat?: 'grass' | 'water' | 'roaming' | 'legendary' | 'static';

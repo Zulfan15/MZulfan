@@ -13,3 +13,4 @@ public/wasm/*
 .DS_Store
 scratch/
 raw_assets/
+src/characters/Update/

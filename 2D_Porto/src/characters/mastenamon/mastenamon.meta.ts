@@ -14,7 +14,7 @@ export const MASTENAMON_META = {
   signatureMove: 'Chaos Degradation & Dark Despair',
   lore:
     'An archangelic fusion knight uniting twelve asymmetric wings of radiant alabaster and obsidian darkness, opening dimensional rifts to banish chaos.',
-  credit: 'Mastenamon Custom 8-Directional Character Set',
+  credit: 'Mastenamon 3-Sheet 8-Directional Character Set',
   overworldTargetHeight: 38,
 } as const;
 

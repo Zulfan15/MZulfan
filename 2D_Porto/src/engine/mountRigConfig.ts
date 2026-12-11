@@ -1,5 +1,9 @@
 import type { DigimonCatalogEntry } from './digimonCatalog';
 
+export const DIGIMON_OVERWORLD_SCALE = 1.52;
+export const DIGIMON_MOUNT_SCALE = 1.72;
+export const DIGIMON_INTERIOR_SCALE = 1.12;
+
 export type MountPosture = 'saddle' | 'shoulder' | 'pillion' | 'aura-platform';
 
 export interface DirectionalOffset {
@@ -75,7 +79,8 @@ export const POKEMON_MOUNT_RIGS: Record<string, MountRigSpec> = {
 const PILLION_DIGIMON_IDS = new Set([
   'shogun_alphamon',
   'beelzemon',
-  'titamon_skullbaluchimon',
+  'titamon_skull',
+  'craniamon_enbarrmon',
   'sakuyamon_x',
   'fiery_biker_warrior',
 ]);
@@ -101,6 +106,16 @@ const SADDLE_DIGIMON_IDS = new Set([
   'varodurumon',
   'crossmon',
   'chronomon_dm',
+  'vortexdramon',
+  'bryweludramon',
+  'vamdramon',
+  'kentaurosmon',
+  'kentaurosmon_x',
+  'black_imp',
+  'dorugoramon',
+  'cannondramon',
+  'hazardgrowlmon',
+  'herculeskabuterimon',
 ]);
 
 const AURA_DIGIMON_IDS = new Set<string>([]);
@@ -123,37 +138,37 @@ export function resolveMountRig(
   const fid = mountId.toLowerCase();
 
   if (digiMount) {
-    // Mirrors TownEngine.drawDigimonOverworldSprite height calculation at heightScale=1.24 (footY = coreY + 3)
-    const targetH = Math.max(18, Math.round((digiMount.overworldTargetHeight || 34) * 1.24));
+    // Mirrors TownEngine.drawDigimonOverworldSprite height calculation at DIGIMON_MOUNT_SCALE (footY = coreY + 3)
+    const targetH = Math.max(18, Math.round((digiMount.overworldTargetHeight || 34) * DIGIMON_MOUNT_SCALE));
 
     if (fid === 'gammamon') {
       return {
         posture: 'saddle',
-        down: { dx: 0, dy: Math.round(3 - targetH * 0.48) },
-        up: { dx: 0, dy: Math.round(3 - targetH * 0.48) },
-        right: { dx: -6, dy: Math.round(3 - targetH * 0.46) },
-        seatShadowRx: 5.5,
+        down: { dx: 0, dy: Math.round(3 - targetH * 0.56) },
+        up: { dx: 0, dy: Math.round(3 - targetH * 0.56) },
+        right: { dx: -7, dy: Math.round(3 - targetH * 0.54) },
+        seatShadowRx: 6,
       };
     }
 
     if (PILLION_DIGIMON_IDS.has(fid)) {
       return {
         posture: 'pillion',
-        down: { dx: 0, dy: Math.round(3 - targetH * 0.84) },
+        down: { dx: 0, dy: Math.round(3 - targetH * 0.72) },
         up: { dx: 0, dy: Math.round(3 - targetH * 0.56) },
-        right: { dx: -7, dy: Math.round(3 - targetH * 0.63) },
-        seatShadowRx: 4.5,
+        right: { dx: -9, dy: Math.round(3 - targetH * 0.60) },
+        seatShadowRx: 5,
       };
     }
 
     if (SADDLE_DIGIMON_IDS.has(fid)) {
-      const saddleY = Math.round(3 - targetH * 0.62);
+      const saddleY = Math.round(3 - targetH * 0.58);
       return {
         posture: 'saddle',
         down: { dx: 0, dy: saddleY },
         up: { dx: 0, dy: saddleY - 1 },
-        right: { dx: -4, dy: saddleY },
-        seatShadowRx: 5,
+        right: { dx: -5, dy: saddleY },
+        seatShadowRx: 5.5,
       };
     }
 
@@ -169,13 +184,13 @@ export function resolveMountRig(
 
     // Default for all humanoid/knight Digimon (Holloknightmon, Jesmon X, Gaspiritamon, WarGreymon, etc.):
     // perch neatly on the upper shoulder just beside the helm.
-    const shoulderY = Math.round(3 - targetH * 0.73);
+    const shoulderY = Math.round(3 - targetH * 0.68);
     return {
       posture: 'shoulder',
-      down: { dx: 7, dy: shoulderY },
-      up: { dx: -7, dy: shoulderY },
-      right: { dx: -3, dy: shoulderY - 1 },
-      seatShadowRx: 4.2,
+      down: { dx: 9, dy: shoulderY },
+      up: { dx: -9, dy: shoulderY },
+      right: { dx: -4, dy: shoulderY - 1 },
+      seatShadowRx: 4.5,
     };
   }
 

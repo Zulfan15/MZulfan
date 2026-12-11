@@ -1,21 +1,32 @@
+import { AMATERASUMON_PORTFOLIO_ENTRY } from '../characters/amaterasumon/adapters/portfolioDigimon';
 import { BELPHEMON_X_PORTFOLIO_ENTRY } from '../characters/belphemon_x/adapters/portfolioDigimon';
+import { BRYWELUDRAMON_PORTFOLIO_ENTRY } from '../characters/bryweludramon/adapters/portfolioDigimon';
+import { CRANIAMON_X_PORTFOLIO_ENTRY } from '../characters/craniamon_x/adapters/portfolioDigimon';
+import { EXAMON_X_PORTFOLIO_ENTRY } from '../characters/examon_x/adapters/portfolioDigimon';
+import { FANGLONGMON_RM_PORTFOLIO_ENTRY } from '../characters/fanglongmon_rm/adapters/portfolioDigimon';
 import { FIVEDRAMON_PORTFOLIO_ENTRY } from '../characters/fivedramon/adapters/portfolioDigimon';
 import { GAMMAMON_PORTFOLIO_ENTRY } from '../characters/gammamon/adapters/portfolioDigimon';
 import { GASPIRITAMON_PORTFOLIO_ENTRY } from '../characters/gaspiritamon/adapters/portfolioDigimon';
+import { GRACENOVAMON_PORTFOLIO_ENTRY } from '../characters/gracenovamon/adapters/portfolioDigimon';
 import { HOLLOKNIGHTMON_PORTFOLIO_ENTRY } from '../characters/holloknightmon/adapters/portfolioDigimon';
 import { JESMON_X_PORTFOLIO_ENTRY } from '../characters/jesmon_x/adapters/portfolioDigimon';
+import { JUPITERMON_WM_PORTFOLIO_ENTRY } from '../characters/jupitermon_wm/adapters/portfolioDigimon';
 import { KARATIAMON_PORTFOLIO_ENTRY } from '../characters/karatiamon/adapters/portfolioDigimon';
+import { KENTAUROSMON_X_PORTFOLIO_ENTRY } from '../characters/kentaurosmon_x/adapters/portfolioDigimon';
 import { MALGADRAMON_PORTFOLIO_ENTRY } from '../characters/malgadramon/adapters/portfolioDigimon';
 import { MASTENAMON_PORTFOLIO_ENTRY } from '../characters/mastenamon/adapters/portfolioDigimon';
 import { MAZAGAMON_PORTFOLIO_ENTRY } from '../characters/mazagamon/adapters/portfolioDigimon';
 import { MEGIDRAMON_X_PORTFOLIO_ENTRY } from '../characters/megidramon_x/adapters/portfolioDigimon';
 import { PLUSIAMON_PORTFOLIO_ENTRY } from '../characters/plusiamon/adapters/portfolioDigimon';
+import { POWERNAMON_PORTFOLIO_ENTRY } from '../characters/powernamon/adapters/portfolioDigimon';
 import { RAGNALOARDMON_PORTFOLIO_ENTRY } from '../characters/ragnaloardmon/adapters/portfolioDigimon';
 import { SAKUYAMON_X_PORTFOLIO_ENTRY } from '../characters/sakuyamon_x/adapters/portfolioDigimon';
 import { SHOGUN_ALPHAMON_PORTFOLIO_ENTRY } from '../characters/shogun_alphamon/adapters/portfolioDigimon';
+import { TITAMON_SKULL_PORTFOLIO_ENTRY } from '../characters/titamon_skull/adapters/portfolioDigimon';
 import { VAMDRAMON_PORTFOLIO_ENTRY } from '../characters/vamdramon/adapters/portfolioDigimon';
 import { VEXATIAMON_BERSERKER_PORTFOLIO_ENTRY } from '../characters/vexatiamon_berserker/adapters/portfolioDigimon';
 import { VICTORYGROWLMON_PORTFOLIO_ENTRY } from '../characters/victorygrowlmon/adapters/portfolioDigimon';
+import { VORTEXDRAMON_PORTFOLIO_ENTRY } from '../characters/vortexdramon/adapters/portfolioDigimon';
 
 export interface SpriteBox {
   x: number;
@@ -978,24 +989,7 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
     overworldTargetHeight: 36,
     overworldPoseMap: HD_8DIR_POSE_MAP,
   },
-  {
-    id: 'craniamon_x',
-    name: 'Craniamon X',
-    title: 'Craniamon (X-Antibody), Soul Guard',
-    tier: 2,
-    iconEmoji: '💀',
-    stage: 'Mega',
-    attribute: 'Vaccine',
-    elementZone: 'cyber',
-    signatureMove: 'End Waltz & Avalon Barrier',
-    lore:
-      'An X-Antibody Royal Knight clad in violet skeletal armor wielding the twin-headed spear Claíomh Solais.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Craniamon X Antibody.png'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 35,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
+  CRANIAMON_X_PORTFOLIO_ENTRY,
   {
     id: 'craniamon_enbarrmon',
     name: 'Craniamon Steed',
@@ -1032,60 +1026,9 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
     overworldTargetHeight: 35,
     overworldPoseMap: HD_8DIR_POSE_MAP,
   },
-  {
-    id: 'jupitermon_wm',
-    name: 'Jupitermon WM',
-    title: 'Jupitermon: Wrath Mode, Thunder King',
-    tier: 4,
-    iconEmoji: '⚡',
-    stage: 'Ultra',
-    attribute: 'Vaccine',
-    elementZone: 'holy',
-    signatureMove: 'Wide Plasment & Thunder Sword',
-    lore:
-      'Leader of the Olympos XII engulfed in golden lightning bolts, gripping a colossal thunder-forged greatsword.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Jupitermon Wrath Mode.jpg'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 36,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
-  {
-    id: 'bryweludramon',
-    name: 'Bryweludramon',
-    title: 'Bryweludramon, Scarlet Shield Dragon',
-    tier: 2,
-    iconEmoji: '🛡️',
-    stage: 'Mega',
-    attribute: 'Data',
-    elementZone: 'flame',
-    signatureMove: 'Red Flare & Blast Shield',
-    lore:
-      'An impenetrable red-armored fortress dragon bearing twin towering Chrome Digizoid shields and blue solar flames.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Bryweludramon.png'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 35,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
-  {
-    id: 'gracenovamon',
-    name: 'GraceNovamon',
-    title: 'GraceNovamon, Galactic Nova Colossus',
-    tier: 4,
-    iconEmoji: '🌌',
-    stage: 'Ultra',
-    attribute: 'Vaccine',
-    elementZone: 'plaza',
-    signatureMove: 'Caloris Tempest & Finger of Dawn',
-    lore:
-      'Jogress of Apollomon and Dianamon whose flowing cloak contains spinning nebulae and solar-lunar gauntlets.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('GraceNovamon.png'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 36,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
+  JUPITERMON_WM_PORTFOLIO_ENTRY,
+  BRYWELUDRAMON_PORTFOLIO_ENTRY,
+  GRACENOVAMON_PORTFOLIO_ENTRY,
   {
     id: 'gaiomon_itto',
     name: 'Gaiomon Itto',
@@ -1140,114 +1083,12 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
     overworldTargetHeight: 35,
     overworldPoseMap: HD_8DIR_POSE_MAP,
   },
-  {
-    id: 'examon_x',
-    name: 'Examon X',
-    title: 'Examon (X-Antibody), Dragon Emperor',
-    tier: 4,
-    iconEmoji: '🐉',
-    stage: 'Ultra',
-    attribute: 'Data',
-    elementZone: 'holy',
-    signatureMove: 'Pendragon’s Glory & Ambrosius Blade',
-    lore:
-      'The supreme Dragon Emperor Royal Knight empowered by the X-Antibody, commanding radiant emerald energy lances.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Examon X Antibody.png'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 37,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
-  {
-    id: 'kentaurosmon_x',
-    name: 'Kentaurosmon X',
-    title: 'Kentaurosmon (X-Antibody), Radiant Bow',
-    tier: 4,
-    iconEmoji: '🏹',
-    stage: 'Mega',
-    attribute: 'Vaccine',
-    elementZone: 'holy',
-    signatureMove: 'Bifrost & Odin’s Breath',
-    lore:
-      'An evolved Sleipmon clad in scarlet draconic barding drawing an incandescent holy star-bow across the battlefield.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Kentaurosmon X Antibody.png'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 36,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
-  {
-    id: 'amaterasumon',
-    name: 'Amaterasumon',
-    title: 'Amaterasumon, Solar Radiance Sovereign',
-    tier: 4,
-    iconEmoji: '☀️',
-    stage: 'Ultra',
-    attribute: 'Vaccine',
-    elementZone: 'holy',
-    signatureMove: 'Heavenly Mirror of Dawn',
-    lore:
-      'A celestial sun goddess framed by twin golden wing-fans bearing sacred balance crests and radiant halos.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Amaterasumon.png'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 36,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
-  {
-    id: 'vortexdramon',
-    name: 'Vortexdramon',
-    title: 'Vortexdramon, Azure Tempest Wyrm',
-    tier: 3,
-    iconEmoji: '🌪️',
-    stage: 'Mega',
-    attribute: 'Data',
-    elementZone: 'aqua',
-    signatureMove: 'Cyclone Lance & Prism Gales',
-    lore:
-      'A sleek winged sea-sky dragon surfing high-altitude winds with iridescent crystal pinions and coiled storm tail.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Vortexdramon.jpg'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 35,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
-  {
-    id: 'fanglongmon_rm',
-    name: 'Fanglongmon RM',
-    title: 'Fanglongmon: Ruin Mode, Abyssal Wyrm',
-    tier: 4,
-    iconEmoji: '🐲',
-    stage: 'Ultra',
-    attribute: 'Virus',
-    elementZone: 'cyber',
-    signatureMove: 'Taiji Ruin & Blue Soul Orbs',
-    lore:
-      'The primordial Earth Sovereign Dragon tainted by dark ruin flames, crowned by four hovering azure spirit fires.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Fanglongmon Ruin Mode.png'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 36,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
-  {
-    id: 'titamon_skull',
-    name: 'Titamon & SkullB.',
-    title: 'Titamon + SkullBaluchimon, Bone Titan',
-    tier: 4,
-    iconEmoji: '🦴',
-    stage: 'Ultra',
-    attribute: 'Virus',
-    elementZone: 'cyber',
-    signatureMove: 'Soul Chopper & Abyssal Trample',
-    lore:
-      'The furious Titan commander riding the winged mechanical bone-steed SkullBaluchimon with the colossal Soul Chopper blade.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Titamon and SkullBaluchimon.png'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 36,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
+  EXAMON_X_PORTFOLIO_ENTRY,
+  KENTAUROSMON_X_PORTFOLIO_ENTRY,
+  AMATERASUMON_PORTFOLIO_ENTRY,
+  VORTEXDRAMON_PORTFOLIO_ENTRY,
+  FANGLONGMON_RM_PORTFOLIO_ENTRY,
+  TITAMON_SKULL_PORTFOLIO_ENTRY,
   {
     id: 'shoutmon_ex6',
     name: 'Shoutmon EX6',
@@ -1375,6 +1216,7 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
   SHOGUN_ALPHAMON_PORTFOLIO_ENTRY,
   MASTENAMON_PORTFOLIO_ENTRY,
   GASPIRITAMON_PORTFOLIO_ENTRY,
+  POWERNAMON_PORTFOLIO_ENTRY,
 ];
 
 // Bind pre-baked transparent DS-style grid sheets for all 41 HD 8-dir Digimon (zero runtime slicing drift/text)

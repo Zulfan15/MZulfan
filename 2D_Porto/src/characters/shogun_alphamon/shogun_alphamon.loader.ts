@@ -26,22 +26,43 @@ import {
   resolveShogunAlphamonAssets,
 } from './shogun_alphamon.assets';
 import {
-  SHOGUN_ALPHAMON_BATTLE_COMBOS,
-  SHOGUN_ALPHAMON_HD_RECTS,
-  SHOGUN_ALPHAMON_JPG_ICON_RECT,
-  SHOGUN_ALPHAMON_MINI_RECTS,
-  SHOGUN_ALPHAMON_STEPS_BY_DIR,
-  SHOGUN_ALPHAMON_WALK_STEPS_BY_DIR,
   walkCell,
+  SHOGUN_ALPHAMON_BATTLE_RECTS,
+  SHOGUN_ALPHAMON_ICON_RECT,
+  SHOGUN_ALPHAMON_IDLE_RECTS_BY_DIR,
+  SHOGUN_ALPHAMON_WALK_STEPS_BY_DIR,
 } from './shogun_alphamon.frames';
 import { SHOGUN_ALPHAMON_META } from './shogun_alphamon.meta';
 
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const inflightByBase = new Map<string, Promise<CharacterSpriteSet>>();
 
+/** Pads non-empty frames to a shared bottom-centered canvas so scale stays uniform across poses. */
+function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
+  const nonEmpty = frames.filter((f) => f.width > 1 || f.height > 1);
+  if (nonEmpty.length <= 1) return frames;
+  const maxW = Math.max(1, ...nonEmpty.map((f) => f.width));
+  const maxH = Math.max(1, ...nonEmpty.map((f) => f.height));
+  return frames.map((f) => {
+    if (f.width <= 1 && f.height <= 1) return f;
+    if (f.width === maxW && f.height === maxH) return f;
+    const canvas = document.createElement('canvas');
+    canvas.width = maxW;
+    canvas.height = maxH;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(f.canvas, Math.floor((maxW - f.width) / 2), maxH - f.height);
+    }
+    return { canvas, width: maxW, height: maxH };
+  });
+}
+
 /**
- * Loads and cleanly slices all 4 Shogun Alphamon sprite sheets into a cached `CharacterSpriteSet`.
- * Deduplicates concurrent requests and caches per `baseUrl`.
+ * Loads and cleanly slices all 3 Shogun Alphamon sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
+ * into a cached `CharacterSpriteSet`.
+ * Uses `border-green-despill` across all 3 sheets + icon so dark-outlined emerald steed eyes stay intact
+ * while enclosed green pockets inside Battle[4]'s flame aura and JPEG halos around cannon fire are stripped.
  */
 export async function loadShogunAlphamon(
   baseUrl = SHOGUN_ALPHAMON_DEFAULT_ASSET_BASE,
@@ -60,32 +81,29 @@ export async function loadShogunAlphamon(
 
   const task = (async () => {
     const urls = resolveShogunAlphamonAssets(baseUrl);
-    const [idleImg, walkImg] = await Promise.all([
-      loadImage(urls.idle),
-      loadImage(urls.walk),
-    ]);
-    const extraPromises =
-      mode === 'full' ? Promise.all([loadImage(urls.battle), loadImage(urls.sheet)]) : null;
+    const [idleImg, walkImg] = await Promise.all([loadImage(urls.idle), loadImage(urls.walk)]);
+    const battlePromise = mode === 'full' ? loadImage(urls.battle) : null;
 
-    // Slice per direction with `trim: 'uniform'` so all 4 frames of a direction
-    // share the exact same union bounding box without wide-row padding bleed.
-    const rawIdle: CharacterFrame[] = [];
+    // 1. Slice 8-dir (or 4 cardinal in overworld mode) idle poses from `idle.webp`
+    const rawIdleDirs: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
-      const rects = SHOGUN_ALPHAMON_STEPS_BY_DIR[dir];
       if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
-        for (let i = 0; i < rects.length; i++) rawIdle.push(createEmptyFrame());
+        rawIdleDirs.push(createEmptyFrame());
         continue;
       }
-      const frames = sliceFrames(idleImg, rects, {
-        chroma: 'lossy-green',
-        trim: 'uniform',
-        isolateMainBody: true,
+      const [sliced] = sliceFrames(idleImg, [SHOGUN_ALPHAMON_IDLE_RECTS_BY_DIR[dir]], {
+        chroma: 'border-green-despill',
+        trim: 'tight',
       });
-      rawIdle.push(...frames);
+      rawIdleDirs.push(sliced ?? createEmptyFrame());
       await yieldToFrame();
     }
-    const idle = rawIdle.map((f) => downscaleFrame(f, 96, true));
+    const rawIdle = padToUniformBottomCenter(rawIdleDirs);
+    const idle = rawIdle.map((f) =>
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+    );
 
+    // 2. Slice 4-step directional gallop cycles from `walk-cycle.webp`
     const walk: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
       const steps = SHOGUN_ALPHAMON_WALK_STEPS_BY_DIR[dir];
@@ -95,9 +113,8 @@ export async function loadShogunAlphamon(
       }
       const rects = steps.map((s) => walkCell(s.row, s.col));
       const frames = sliceFrames(walkImg, rects, {
-        chroma: 'lossy-green',
+        chroma: 'border-green-despill',
         trim: 'uniform',
-        isolateMainBody: dir === 'N',
       })
         .map((f) => downscaleFrame(f, 96, true))
         .map((frame, i) => (steps[i].flipX ? flipFrame(frame) : frame));
@@ -118,38 +135,26 @@ export async function loadShogunAlphamon(
       return set;
     }
 
-    const [battleImg, hdImg] = await extraPromises!;
-    const idleLarge = rawIdle.slice(0, 4).map((f) => downscaleFrame(f, 220, true));
+    // 3. Full mode: HD idle portraits, 8 combat battle frames (no isolateMainBody so sparks/lightning stay intact), and South bust icon
+    const battleImg = await battlePromise!;
+    const idleLarge = rawIdle.map((f) => downscaleFrame(f, 220, true));
 
-    // Slice each 4-frame directional attack combo uniformly so the horse body
-    // does not shift horizontally when the golden flame crescent swings out on frame 2.
-    const rawBattle = SHOGUN_ALPHAMON_BATTLE_COMBOS.flatMap((combo) =>
-      sliceFrames(battleImg, combo, {
-        chroma: 'lossy-green',
-        trim: 'uniform',
+    const rawBattle = padToUniformBottomCenter(
+      sliceFrames(battleImg, SHOGUN_ALPHAMON_BATTLE_RECTS, {
+        chroma: 'border-green-despill',
+        trim: 'tight',
       })
     );
     const battle = rawBattle.map((f) => downscaleFrame(f, 112, true));
     const battleLarge = rawBattle.map((f) => downscaleFrame(f, 220, true));
     await yieldToFrame();
 
-    const [icon = null] = sliceFrames(hdImg, [SHOGUN_ALPHAMON_JPG_ICON_RECT], {
-      chroma: 'lossy-green',
+    const [rawIcon = null] = sliceFrames(idleImg, [SHOGUN_ALPHAMON_ICON_RECT], {
+      chroma: 'border-green-despill',
       trim: 'tight',
-      isolateMainBody: true,
     });
-
-    const hd = sliceFrames(hdImg, SHOGUN_ALPHAMON_HD_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    }).map((f) => downscaleFrame(f, 220, true));
-
-    const mini = sliceFrames(hdImg, SHOGUN_ALPHAMON_MINI_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    });
+    const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+    const mini = idle.slice();
 
     const set: CharacterSpriteSet = {
       id: SHOGUN_ALPHAMON_META.id,
@@ -160,7 +165,7 @@ export async function loadShogunAlphamon(
         walk,
         battle,
         battleLarge,
-        hd,
+        hd: idleLarge,
         mini,
       },
       icon,

@@ -259,6 +259,7 @@ export function buildChimechoEncounterDetail(leadLevel = 20, isNight = false) {
     zoneName: isNight ? 'Bellchime Pagoda (Night Resonance)' : 'Bellchime Bamboo Pagoda',
     zoneIcon: '🎐',
     forcedLevel,
+    forcedMoves: ['psychic', 'calm_mind', 'moonblast', 'quick_attack'],
     forcedSpecies: {
       id: 'chimecho',
       name: isNight ? 'Moonlit Chimecho' : 'Shrine Chimecho',

@@ -2,6 +2,7 @@ import { TILE_SIZE } from './sprites';
 import { drawPixelText } from './devScene';
 import type { PokemonPMDAnimator } from './pokemonPMDAnimator';
 import { getDigimonById } from './digimonCatalog';
+import { DIGIMON_INTERIOR_SCALE } from './mountRigConfig';
 import { requestDigimonSprites, selectDigimonOverworldFrame } from './digiSpriteLoader';
 import {
   DARK_INTERIOR_COLS,
@@ -463,7 +464,7 @@ function drawMachinedramonGuardian(ctx: CanvasRenderingContext2D, tick: number):
   // Shadow under Machinedramon
   ctx.fillStyle = 'rgba(0,0,0,0.52)';
   ctx.beginPath();
-  ctx.ellipse(centerX, footY, 9, 3.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(centerX, footY, 12, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Official Digimon World DS Machinedramon Spritesheet
@@ -472,7 +473,7 @@ function drawMachinedramonGuardian(ctx: CanvasRenderingContext2D, tick: number):
   if (entry && sprites) {
     const { frame, flipX } = selectDigimonOverworldFrame(entry, sprites, 'S', tick, false, false);
     if (frame) {
-      const targetH = Math.round((entry.overworldTargetHeight || 35) * 0.78);
+      const targetH = Math.round((entry.overworldTargetHeight || 35) * DIGIMON_INTERIOR_SCALE);
       const scale = targetH / frame.height;
       const drawW = Math.max(14, Math.round(frame.width * scale));
       const drawH = Math.max(14, Math.round(frame.height * scale));

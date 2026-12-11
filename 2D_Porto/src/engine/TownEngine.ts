@@ -19,6 +19,7 @@ import { VAULT_COLS, VAULT_ROWS, VAULT_SPAWN, VAULT_COLLISION, VAULT_PROPS, trig
 import { isAllSealsUnlocked } from './darkInteriorShared';
 import { DigimonPatrolController } from './digimonAnimator';
 import { getDigimonById, type DigimonCatalogEntry } from './digimonCatalog';
+import { DIGIMON_OVERWORLD_SCALE } from './mountRigConfig';
 import { requestDigimonSprites, selectDigimonOverworldFrame } from './digiSpriteLoader';
 import { TILE_SIZE, drawCharacter } from './sprites';
 import { renderLighting } from './tiles';
@@ -7788,23 +7789,23 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         : Math.sin(this.tick * 0.055 + b.x * 0.7) * 0.8;
 
       const entityScale = b.scaleMultiplier || 1;
-      const digiHeightScale = 1.22 * entityScale;
+      const digiHeightScale = DIGIMON_OVERWORLD_SCALE * entityScale;
       const aura = zoneAuraColors[entry.elementZone] || zoneAuraColors.plaza;
       ctx.save();
       ctx.fillStyle = aura.inner;
       ctx.beginPath();
-      ctx.ellipse(centerX, footY, 17 * entityScale, 6 * entityScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(centerX, footY, 20 * entityScale, 7 * entityScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = aura.rim;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(centerX, footY, 15.8 * entityScale, 5.2 * entityScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(centerX, footY, 18.6 * entityScale, 6.1 * entityScale, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.fillStyle = 'rgba(4, 10, 24, 0.48)';
       ctx.beginPath();
-      ctx.ellipse(centerX, footY, 12.5 * entityScale, 4 * entityScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(centerX, footY, 15 * entityScale, 4.8 * entityScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       this.drawDigimonOverworldSprite(

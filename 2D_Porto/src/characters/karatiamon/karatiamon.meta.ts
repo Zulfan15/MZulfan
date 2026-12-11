@@ -14,7 +14,7 @@ export const KARATIAMON_META = {
   signatureMove: 'Violet Hex Blade',
   lore:
     'A winged wolf swordsman cloaked in midnight tatters, swinging a rune-carved broadsword while phantom violet flames engulf its paw.',
-  credit: 'Karatiamon 4-Sheet 8-Directional Character Set',
+  credit: 'Karatiamon 3-Sheet 8-Directional Character Set',
   overworldTargetHeight: 36,
 } as const;
 

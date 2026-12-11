@@ -5,29 +5,29 @@ import { SAKUYAMON_X_META } from '../sakuyamon_x.meta';
 
 /**
  * Layout inside `adaptSakuyamonXForPortfolio().overworld`:
- * - [0..31]  : idle (`S(0..3), SW(4..7), W(8..11), NW(12..15), N(16..19), NE(20..23), E(24..27), SE(28..31)`) from `idle.png`
- * - [32..63] : walk (`S(32..35) .. SE(60..63)`) from `walk-cycle.png`
- * - [64..75] : sequential 4-frame Izuna Amaterasu combos (`S(64..67), W(68..71), E(72..75)`) from `battle.png`
+ * - [0..7]   : idle (`S(0), SW(1), W(2), NW(3), N(4), NE(5), E(6), SE(7)`) from `idle.webp`
+ * - [8..39]  : walk (`S(8..11), SW(12..15), W(16..19), NW(20..23), N(24..27), NE(28..31), E(32..35), SE(36..39)`) from `walk-cycle.webp`
+ * - [40..47] : Izuna Amaterasu & Kongo Kaimandala combat frames (`0..7`) from `battle.webp`
  */
 export const SAKUYAMON_X_PORTFOLIO_POSE_MAP: OverworldPoseMap = {
-  back: [48, 49, 50, 51],
-  front: [32, 33, 34, 35],
-  side: [40, 41, 42, 43],
-  west: [40, 41, 42, 43],
-  east: [56, 57, 58, 59],
+  back: [24, 25, 26, 27],
+  front: [8, 9, 10, 11],
+  side: [16, 17, 18, 19],
+  west: [16, 17, 18, 19],
+  east: [32, 33, 34, 35],
   idle: {
-    front: [0, 1, 2, 3],
-    west: [8, 9, 10, 11],
-    back: [16, 17, 18, 19],
-    east: [24, 25, 26, 27],
+    front: [0],
+    west: [2],
+    back: [4],
+    east: [6],
   },
-  action: [64, 65, 66, 67],
-  nativeFacing: 'left',
+  action: [44, 45, 42, 43],
+  nativeFacing: 'right',
 };
 
 export const SAKUYAMON_X_PORTFOLIO_ENTRY: DigimonCatalogEntry = {
   ...SAKUYAMON_X_META,
-  spriteSheetUrl: '/assets/characters/sakuyamon_x/sakuyamon-x.webp',
+  spriteSheetUrl: '/assets/characters/sakuyamon_x/idle.webp',
   overworldPoseMap: SAKUYAMON_X_PORTFOLIO_POSE_MAP,
 };
 
@@ -44,10 +44,13 @@ export async function adaptSakuyamonXForPortfolio(
     const battleLarge = set.groups.battleLarge ?? battle;
     const hd = set.groups.hd ?? [];
 
-    // DigiDex Battle Idle plays South idle frames from `idle.png`,
-    // while Signature Attack unleashes the Row 0 Izuna Amaterasu combo from `battle.png`.
-    const largeIdle = idleLarge.length >= 4 ? idleLarge.slice(0, 4) : hd.slice(0, 1);
-    const largeAttack = battleLarge.slice(0, 4);
+    // DigiDex Battle Idle showcases the South HD idle from `idle.webp`,
+    // while Signature Attack unleashes Fox-Fire Aura Charge -> Izuna Amaterasu Beam from `battle.webp`.
+    const largeIdle = idleLarge[0] ? [idleLarge[0]] : hd.slice(0, 1);
+    const largeAttack =
+      battleLarge.length >= 6
+        ? [battleLarge[4], battleLarge[5], battleLarge[2], battleLarge[3]]
+        : battleLarge.slice(0, 4);
     const overworld = [...idle, ...walk, ...battle];
 
     return {

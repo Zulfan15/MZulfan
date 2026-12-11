@@ -19,7 +19,7 @@ export const GASPIRITAMON_WALK_CLIP: DirectionalClip = {
 export type GaspiritamonActionId = 'fenrirMaelstrom' | 'wolfLunge' | 'runeSweep';
 
 export const GASPIRITAMON_ACTIONS: Record<GaspiritamonActionId, ActionClip> = {
-  fenrirMaelstrom: { group: 'battle', frames: [0, 1, 2, 3], fps: 8, loop: false },
-  wolfLunge: { group: 'battle', frames: [0, 1, 7], fps: 8, loop: false },
-  runeSweep: { group: 'battle', frames: [4, 5, 6, 7], fps: 8, loop: false },
+  fenrirMaelstrom: { group: 'battle', frames: [4, 5, 2, 3], fps: 7, loop: false },
+  wolfLunge: { group: 'battle', frames: [0, 1, 5, 7], fps: 8, loop: false },
+  runeSweep: { group: 'battle', frames: [0, 2, 3, 6], fps: 8, loop: false },
 };

@@ -14,7 +14,7 @@ export const HOLLOKNIGHTMON_META = {
   signatureMove: 'Radiance Decree',
   lore:
     'An ivory four-armed paladin crowned with solar spokes and glowing amber wings, delivering judgment with a silver greatsword.',
-  credit: 'Holloknightmon 4-Sheet 8-Directional Character Set',
+  credit: 'Holloknightmon 3-Sheet 8-Directional Character Set',
   overworldTargetHeight: 39,
 } as const;
 

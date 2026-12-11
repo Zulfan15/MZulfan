@@ -1,6 +1,6 @@
 # Jesmon (X Antibody) Character Module
 
-Modular, engine-agnostic 8-directional character built from all 5 source assets (`idle.jpg`, `walk-cycle.jpg`, `battle.jpg`, `jesmon-x.jpg`, `jesmon-x-ds.jpg`).
+Modular, engine-agnostic 8-directional character built from all 3 source assets (`idle.webp`, `walk-cycle.webp`, `battle.webp`).
 
 ## Portability
 

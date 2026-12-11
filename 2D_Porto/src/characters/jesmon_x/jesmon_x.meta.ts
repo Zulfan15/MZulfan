@@ -14,7 +14,7 @@ export const JESMON_X_META = {
   signatureMove: 'Tekken Seibai',
   lore:
     'An unbreakable Royal Knight awakened by the X-Antibody, sheathing itself in crimson and chrome blades that strike before malice can act.',
-  credit: 'Jesmon (X Antibody) 5-Sheet 8-Directional Character Set',
+  credit: 'Jesmon (X Antibody) 3-Sheet 8-Directional Character Set',
   overworldTargetHeight: 40,
 } as const;
 

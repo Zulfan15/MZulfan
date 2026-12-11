@@ -14,6 +14,246 @@ import { ROUTE_PLACE_NAMES } from '../src/lib/placesRegistry';
 import { PMD_POKEMON_CONFIGS } from '../src/engine/pokemonPMDAnimator';
 import { COMPANIONS } from '../src/engine/pokemonCompanions';
 import { DIGIMON_CATALOG } from '../src/engine/digimonCatalog';
+import {
+  GASPIRITAMON_ASSET_FILES,
+  GASPIRITAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/gaspiritamon/gaspiritamon.assets';
+import {
+  GASPIRITAMON_BATTLE_RECTS,
+  GASPIRITAMON_ICON_RECT,
+  GASPIRITAMON_IDLE_RECTS_BY_DIR,
+  walkCell as gaspiritaWalkCell,
+} from '../src/characters/gaspiritamon/gaspiritamon.frames';
+import {
+  SAKUYAMON_X_ASSET_FILES,
+  SAKUYAMON_X_DEFAULT_ASSET_BASE,
+} from '../src/characters/sakuyamon_x/sakuyamon_x.assets';
+import {
+  SAKUYAMON_X_BATTLE_RECTS,
+  SAKUYAMON_X_ICON_RECT,
+  SAKUYAMON_X_IDLE_RECTS_BY_DIR,
+  walkCell as sakuyamonXWalkCell,
+} from '../src/characters/sakuyamon_x/sakuyamon_x.frames';
+import {
+  HOLLOKNIGHTMON_ASSET_FILES,
+  HOLLOKNIGHTMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/holloknightmon/holloknightmon.assets';
+import {
+  HOLLOKNIGHTMON_BATTLE_RECTS,
+  HOLLOKNIGHTMON_ICON_RECT,
+  HOLLOKNIGHTMON_IDLE_RECTS_BY_DIR,
+  walkCell as holloknightmonWalkCell,
+} from '../src/characters/holloknightmon/holloknightmon.frames';
+import {
+  JESMON_X_ASSET_FILES,
+  JESMON_X_DEFAULT_ASSET_BASE,
+} from '../src/characters/jesmon_x/jesmon_x.assets';
+import {
+  JESMON_X_BATTLE_RECTS,
+  JESMON_X_ICON_RECT,
+  JESMON_X_IDLE_RECTS_BY_DIR,
+  walkCell as jesmonXWalkCell,
+} from '../src/characters/jesmon_x/jesmon_x.frames';
+import {
+  MASTENAMON_ASSET_FILES,
+  MASTENAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/mastenamon/mastenamon.assets';
+import {
+  MASTENAMON_BATTLE_RECTS,
+  MASTENAMON_ICON_RECT,
+  MASTENAMON_IDLE_RECTS_BY_DIR,
+  walkCell as mastenamonWalkCell,
+} from '../src/characters/mastenamon/mastenamon.frames';
+import {
+  MAZAGAMON_ASSET_FILES,
+  MAZAGAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/mazagamon/mazagamon.assets';
+import {
+  MAZAGAMON_BATTLE_RECTS,
+  MAZAGAMON_ICON_RECT,
+  MAZAGAMON_IDLE_RECTS_BY_DIR,
+  walkCell as mazagamonWalkCell,
+} from '../src/characters/mazagamon/mazagamon.frames';
+import {
+  RAGNALOARDMON_ASSET_FILES,
+  RAGNALOARDMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/ragnaloardmon/ragnaloardmon.assets';
+import {
+  RAGNALOARDMON_BATTLE_RECTS,
+  RAGNALOARDMON_ICON_RECT,
+  RAGNALOARDMON_IDLE_RECTS_BY_DIR,
+  walkCell as ragnaloardmonWalkCell,
+} from '../src/characters/ragnaloardmon/ragnaloardmon.frames';
+import {
+  FIVEDRAMON_ASSET_FILES,
+  FIVEDRAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/fivedramon/fivedramon.assets';
+import {
+  FIVEDRAMON_BATTLE_RECTS,
+  FIVEDRAMON_ICON_RECT,
+  FIVEDRAMON_IDLE_RECTS_BY_DIR,
+  walkCell as fivedramonWalkCell,
+} from '../src/characters/fivedramon/fivedramon.frames';
+import {
+  VAMDRAMON_ASSET_FILES,
+  VAMDRAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/vamdramon/vamdramon.assets';
+import {
+  VAMDRAMON_BATTLE_RECTS,
+  VAMDRAMON_ICON_RECT,
+  VAMDRAMON_IDLE_RECTS_BY_DIR,
+  walkCell as vamdramonWalkCell,
+} from '../src/characters/vamdramon/vamdramon.frames';
+import {
+  POWERNAMON_ASSET_FILES,
+  POWERNAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/powernamon/powernamon.assets';
+import {
+  POWERNAMON_BATTLE_RECTS,
+  POWERNAMON_ICON_RECT,
+  POWERNAMON_IDLE_RECTS_BY_DIR,
+  walkCell as powernamonWalkCell,
+} from '../src/characters/powernamon/powernamon.frames';
+import {
+  AMATERASUMON_ASSET_FILES,
+  AMATERASUMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/amaterasumon/amaterasumon.assets';
+import {
+  AMATERASUMON_BATTLE_RECTS,
+  AMATERASUMON_ICON_RECT,
+  AMATERASUMON_IDLE_RECTS_BY_DIR,
+  walkCell as amaterasumonWalkCell,
+} from '../src/characters/amaterasumon/amaterasumon.frames';
+import {
+  BRYWELUDRAMON_ASSET_FILES,
+  BRYWELUDRAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/bryweludramon/bryweludramon.assets';
+import {
+  BRYWELUDRAMON_BATTLE_RECTS,
+  BRYWELUDRAMON_ICON_RECT,
+  BRYWELUDRAMON_IDLE_RECTS_BY_DIR,
+  walkCell as bryweludramonWalkCell,
+} from '../src/characters/bryweludramon/bryweludramon.frames';
+import {
+  CRANIAMON_X_ASSET_FILES,
+  CRANIAMON_X_DEFAULT_ASSET_BASE,
+} from '../src/characters/craniamon_x/craniamon_x.assets';
+import {
+  CRANIAMON_X_BATTLE_RECTS,
+  CRANIAMON_X_ICON_RECT,
+  CRANIAMON_X_IDLE_RECTS_BY_DIR,
+  walkCell as craniamonXWalkCell,
+} from '../src/characters/craniamon_x/craniamon_x.frames';
+import {
+  EXAMON_X_ASSET_FILES,
+  EXAMON_X_DEFAULT_ASSET_BASE,
+} from '../src/characters/examon_x/examon_x.assets';
+import {
+  EXAMON_X_BATTLE_RECTS,
+  EXAMON_X_ICON_RECT,
+  EXAMON_X_IDLE_RECTS_BY_DIR,
+  walkCell as examonXWalkCell,
+} from '../src/characters/examon_x/examon_x.frames';
+import {
+  FANGLONGMON_RM_ASSET_FILES,
+  FANGLONGMON_RM_DEFAULT_ASSET_BASE,
+} from '../src/characters/fanglongmon_rm/fanglongmon_rm.assets';
+import {
+  FANGLONGMON_RM_BATTLE_RECTS,
+  FANGLONGMON_RM_ICON_RECT,
+  FANGLONGMON_RM_IDLE_RECTS_BY_DIR,
+  walkCell as fanglongmonRmWalkCell,
+} from '../src/characters/fanglongmon_rm/fanglongmon_rm.frames';
+import {
+  GRACENOVAMON_ASSET_FILES,
+  GRACENOVAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/gracenovamon/gracenovamon.assets';
+import {
+  GRACENOVAMON_BATTLE_RECTS,
+  GRACENOVAMON_ICON_RECT,
+  GRACENOVAMON_IDLE_RECTS_BY_DIR,
+  walkCell as graceNovamonWalkCell,
+} from '../src/characters/gracenovamon/gracenovamon.frames';
+import {
+  KENTAUROSMON_X_ASSET_FILES,
+  KENTAUROSMON_X_DEFAULT_ASSET_BASE,
+} from '../src/characters/kentaurosmon_x/kentaurosmon_x.assets';
+import {
+  KENTAUROSMON_X_BATTLE_RECTS,
+  KENTAUROSMON_X_ICON_RECT,
+  KENTAUROSMON_X_IDLE_RECTS_BY_DIR,
+  walkCell as kentaurosmonXWalkCell,
+} from '../src/characters/kentaurosmon_x/kentaurosmon_x.frames';
+import {
+  VORTEXDRAMON_ASSET_FILES,
+  VORTEXDRAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/vortexdramon/vortexdramon.assets';
+import {
+  VORTEXDRAMON_BATTLE_RECTS,
+  VORTEXDRAMON_ICON_RECT,
+  VORTEXDRAMON_IDLE_RECTS_BY_DIR,
+  walkCell as vortexdramonWalkCell,
+} from '../src/characters/vortexdramon/vortexdramon.frames';
+import {
+  TITAMON_SKULL_ASSET_FILES,
+  TITAMON_SKULL_DEFAULT_ASSET_BASE,
+} from '../src/characters/titamon_skull/titamon_skull.assets';
+import {
+  TITAMON_SKULL_BATTLE_RECTS,
+  TITAMON_SKULL_ICON_RECT,
+  TITAMON_SKULL_IDLE_RECTS_BY_DIR,
+  walkCell as titamonSkullWalkCell,
+} from '../src/characters/titamon_skull/titamon_skull.frames';
+import {
+  GAMMAMON_ASSET_FILES,
+  GAMMAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/gammamon/gammamon.assets';
+import {
+  GAMMAMON_BATTLE_RECTS,
+  GAMMAMON_ICON_RECT,
+  GAMMAMON_IDLE_RECTS_BY_DIR,
+  walkCell as gammamonWalkCell,
+} from '../src/characters/gammamon/gammamon.frames';
+import {
+  SHOGUN_ALPHAMON_ASSET_FILES,
+  SHOGUN_ALPHAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/shogun_alphamon/shogun_alphamon.assets';
+import {
+  SHOGUN_ALPHAMON_BATTLE_RECTS,
+  SHOGUN_ALPHAMON_ICON_RECT,
+  SHOGUN_ALPHAMON_IDLE_RECTS_BY_DIR,
+  walkCell as shogunAlphamonWalkCell,
+} from '../src/characters/shogun_alphamon/shogun_alphamon.frames';
+import {
+  PLUSIAMON_ASSET_FILES,
+  PLUSIAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/plusiamon/plusiamon.assets';
+import {
+  PLUSIAMON_BATTLE_RECTS,
+  PLUSIAMON_ICON_RECT,
+  PLUSIAMON_IDLE_RECTS_BY_DIR,
+  walkCell as plusiamonWalkCell,
+} from '../src/characters/plusiamon/plusiamon.frames';
+import {
+  JUPITERMON_WM_ASSET_FILES,
+  JUPITERMON_WM_DEFAULT_ASSET_BASE,
+} from '../src/characters/jupitermon_wm/jupitermon_wm.assets';
+import {
+  JUPITERMON_WM_BATTLE_RECTS,
+  JUPITERMON_WM_ICON_RECT,
+  JUPITERMON_WM_IDLE_RECTS_BY_DIR,
+  walkCell as jupitermonWmWalkCell,
+} from '../src/characters/jupitermon_wm/jupitermon_wm.frames';
+import {
+  KARATIAMON_ASSET_FILES,
+  KARATIAMON_DEFAULT_ASSET_BASE,
+} from '../src/characters/karatiamon/karatiamon.assets';
+import {
+  KARATIAMON_BATTLE_RECTS,
+  KARATIAMON_ICON_RECT,
+  KARATIAMON_IDLE_RECTS_BY_DIR,
+  walkCell as karatiamonWalkCell,
+} from '../src/characters/karatiamon/karatiamon.frames';
 import { HERO_SPRITE_URL } from '../src/engine/heroSprite';
 import { CHARACTER_NPC_CATALOG } from '../src/engine/npcCharacterSprites';
 import {
@@ -372,6 +612,659 @@ for (const entry of DIGIMON_CATALOG) {
   }
 }
 console.log(`✅ Digimon catalog verified (${digiCount} sprite sheets)`);
+
+// Verify all 3 Gaspiritamon 2720x1530 source sheets and frame bounds
+const gaspiritaRelBase = GASPIRITAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(GASPIRITAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', gaspiritaRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Gaspiritamon ${kind} sheet: ${full}`);
+  }
+}
+const assertGaspRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Gaspiritamon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(GASPIRITAMON_IDLE_RECTS_BY_DIR)) {
+  assertGaspRect(`idle.${dir}`, rect);
+}
+assertGaspRect('icon', GASPIRITAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertGaspRect(`walk[${r},${c}]`, gaspiritaWalkCell(r, c));
+  }
+}
+GASPIRITAMON_BATTLE_RECTS.forEach((rect, idx) => assertGaspRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Gaspiritamon 3-sheet assets verified (${Object.values(GASPIRITAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Sakuyamon (X Antibody) 2720x1530 source sheets and frame bounds
+const sakuyaRelBase = SAKUYAMON_X_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(SAKUYAMON_X_ASSET_FILES)) {
+  const full = resolve(root, 'public', sakuyaRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Sakuyamon (X Antibody) ${kind} sheet: ${full}`);
+  }
+}
+const assertSakuyaRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Sakuyamon (X Antibody) rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(SAKUYAMON_X_IDLE_RECTS_BY_DIR)) {
+  assertSakuyaRect(`idle.${dir}`, rect);
+}
+assertSakuyaRect('icon', SAKUYAMON_X_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertSakuyaRect(`walk[${r},${c}]`, sakuyamonXWalkCell(r, c));
+  }
+}
+SAKUYAMON_X_BATTLE_RECTS.forEach((rect, idx) => assertSakuyaRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Sakuyamon (X Antibody) 3-sheet assets verified (${Object.values(SAKUYAMON_X_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Holloknightmon 2720x1530 source sheets and frame bounds
+const holloRelBase = HOLLOKNIGHTMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(HOLLOKNIGHTMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', holloRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Holloknightmon ${kind} sheet: ${full}`);
+  }
+}
+const assertHolloRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Holloknightmon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(HOLLOKNIGHTMON_IDLE_RECTS_BY_DIR)) {
+  assertHolloRect(`idle.${dir}`, rect);
+}
+assertHolloRect('icon', HOLLOKNIGHTMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertHolloRect(`walk[${r},${c}]`, holloknightmonWalkCell(r, c));
+  }
+}
+HOLLOKNIGHTMON_BATTLE_RECTS.forEach((rect, idx) => assertHolloRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Holloknightmon 3-sheet assets verified (${Object.values(HOLLOKNIGHTMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Jesmon (X Antibody) 2720x1530 source sheets and frame bounds
+const jesmonRelBase = JESMON_X_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(JESMON_X_ASSET_FILES)) {
+  const full = resolve(root, 'public', jesmonRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Jesmon (X Antibody) ${kind} sheet: ${full}`);
+  }
+}
+const assertJesmonRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Jesmon (X Antibody) rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(JESMON_X_IDLE_RECTS_BY_DIR)) {
+  assertJesmonRect(`idle.${dir}`, rect);
+}
+assertJesmonRect('icon', JESMON_X_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertJesmonRect(`walk[${r},${c}]`, jesmonXWalkCell(r, c));
+  }
+}
+JESMON_X_BATTLE_RECTS.forEach((rect, idx) => assertJesmonRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Jesmon (X Antibody) 3-sheet assets verified (${Object.values(JESMON_X_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Mastenamon 2720x1530 source sheets and frame bounds
+const mastenamonRelBase = MASTENAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(MASTENAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', mastenamonRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Mastenamon ${kind} sheet: ${full}`);
+  }
+}
+const assertMastenamonRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Mastenamon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(MASTENAMON_IDLE_RECTS_BY_DIR)) {
+  assertMastenamonRect(`idle.${dir}`, rect);
+}
+assertMastenamonRect('icon', MASTENAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertMastenamonRect(`walk[${r},${c}]`, mastenamonWalkCell(r, c));
+  }
+}
+MASTENAMON_BATTLE_RECTS.forEach((rect, idx) => assertMastenamonRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Mastenamon 3-sheet assets verified (${Object.values(MASTENAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Mazagamon 2720x1530 source sheets and frame bounds
+const mazagamonRelBase = MAZAGAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(MAZAGAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', mazagamonRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Mazagamon ${kind} sheet: ${full}`);
+  }
+}
+const assertMazagamonRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Mazagamon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(MAZAGAMON_IDLE_RECTS_BY_DIR)) {
+  assertMazagamonRect(`idle.${dir}`, rect);
+}
+assertMazagamonRect('icon', MAZAGAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertMazagamonRect(`walk[${r},${c}]`, mazagamonWalkCell(r, c));
+  }
+}
+MAZAGAMON_BATTLE_RECTS.forEach((rect, idx) => assertMazagamonRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Mazagamon 3-sheet assets verified (${Object.values(MAZAGAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Ragnaloardmon 2720x1530 source sheets and frame bounds
+const ragnaRelBase = RAGNALOARDMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(RAGNALOARDMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', ragnaRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Ragnaloardmon ${kind} sheet: ${full}`);
+  }
+}
+const assertRagnaRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Ragnaloardmon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(RAGNALOARDMON_IDLE_RECTS_BY_DIR)) {
+  assertRagnaRect(`idle.${dir}`, rect);
+}
+assertRagnaRect('icon', RAGNALOARDMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertRagnaRect(`walk[${r},${c}]`, ragnaloardmonWalkCell(r, c));
+  }
+}
+RAGNALOARDMON_BATTLE_RECTS.forEach((rect, idx) => assertRagnaRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Ragnaloardmon 3-sheet assets verified (${Object.values(RAGNALOARDMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Fivedramon 2720x1530 source sheets and frame bounds
+const fiveRelBase = FIVEDRAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(FIVEDRAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', fiveRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Fivedramon ${kind} sheet: ${full}`);
+  }
+}
+const assertFiveRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Fivedramon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(FIVEDRAMON_IDLE_RECTS_BY_DIR)) {
+  assertFiveRect(`idle.${dir}`, rect);
+}
+assertFiveRect('icon', FIVEDRAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertFiveRect(`walk[${r},${c}]`, fivedramonWalkCell(r, c));
+  }
+}
+FIVEDRAMON_BATTLE_RECTS.forEach((rect, idx) => assertFiveRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Fivedramon 3-sheet assets verified (${Object.values(FIVEDRAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Vamdramon 2720x1530 source sheets and frame bounds
+const vamdraRelBase = VAMDRAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(VAMDRAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', vamdraRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Vamdramon ${kind} sheet: ${full}`);
+  }
+}
+const assertVamdraRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Vamdramon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(VAMDRAMON_IDLE_RECTS_BY_DIR)) {
+  assertVamdraRect(`idle.${dir}`, rect);
+}
+assertVamdraRect('icon', VAMDRAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertVamdraRect(`walk[${r},${c}]`, vamdramonWalkCell(r, c));
+  }
+}
+VAMDRAMON_BATTLE_RECTS.forEach((rect, idx) => assertVamdraRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Vamdramon 3-sheet assets verified (${Object.values(VAMDRAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Powernamon 2720x1530 source sheets and frame bounds
+const powernaRelBase = POWERNAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(POWERNAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', powernaRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Powernamon ${kind} sheet: ${full}`);
+  }
+}
+const assertPowernaRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Powernamon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(POWERNAMON_IDLE_RECTS_BY_DIR)) {
+  assertPowernaRect(`idle.${dir}`, rect);
+}
+assertPowernaRect('icon', POWERNAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertPowernaRect(`walk[${r},${c}]`, powernamonWalkCell(r, c));
+  }
+}
+POWERNAMON_BATTLE_RECTS.forEach((rect, idx) => assertPowernaRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Powernamon 3-sheet assets verified (${Object.values(POWERNAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Amaterasumon 2720x1530 source sheets and frame bounds
+const amaterasuRelBase = AMATERASUMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(AMATERASUMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', amaterasuRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Amaterasumon ${kind} sheet: ${full}`);
+  }
+}
+const assertAmaterasuRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Amaterasumon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(AMATERASUMON_IDLE_RECTS_BY_DIR)) {
+  assertAmaterasuRect(`idle.${dir}`, rect);
+}
+assertAmaterasuRect('icon', AMATERASUMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertAmaterasuRect(`walk[${r},${c}]`, amaterasumonWalkCell(r, c));
+  }
+}
+AMATERASUMON_BATTLE_RECTS.forEach((rect, idx) => assertAmaterasuRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Amaterasumon 3-sheet assets verified (${Object.values(AMATERASUMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Bryweludramon 2720x1530 source sheets and frame bounds
+const bryweRelBase = BRYWELUDRAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(BRYWELUDRAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', bryweRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Bryweludramon ${kind} sheet: ${full}`);
+  }
+}
+const assertBryweRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Bryweludramon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(BRYWELUDRAMON_IDLE_RECTS_BY_DIR)) {
+  assertBryweRect(`idle.${dir}`, rect);
+}
+assertBryweRect('icon', BRYWELUDRAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertBryweRect(`walk[${r},${c}]`, bryweludramonWalkCell(r, c));
+  }
+}
+BRYWELUDRAMON_BATTLE_RECTS.forEach((rect, idx) => assertBryweRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Bryweludramon 3-sheet assets verified (${Object.values(BRYWELUDRAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Craniamon (X-Antibody) 2720x1530 source sheets and frame bounds
+const craniaRelBase = CRANIAMON_X_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(CRANIAMON_X_ASSET_FILES)) {
+  const full = resolve(root, 'public', craniaRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Craniamon (X-Antibody) ${kind} sheet: ${full}`);
+  }
+}
+const assertCraniaRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Craniamon (X-Antibody) rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(CRANIAMON_X_IDLE_RECTS_BY_DIR)) {
+  assertCraniaRect(`idle.${dir}`, rect);
+}
+assertCraniaRect('icon', CRANIAMON_X_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertCraniaRect(`walk[${r},${c}]`, craniamonXWalkCell(r, c));
+  }
+}
+CRANIAMON_X_BATTLE_RECTS.forEach((rect, idx) => assertCraniaRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Craniamon (X-Antibody) 3-sheet assets verified (${Object.values(CRANIAMON_X_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Examon (X-Antibody) 2720x1530 source sheets and frame bounds
+const examonRelBase = EXAMON_X_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(EXAMON_X_ASSET_FILES)) {
+  const full = resolve(root, 'public', examonRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Examon (X-Antibody) ${kind} sheet: ${full}`);
+  }
+}
+const assertExamonRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Examon (X-Antibody) rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(EXAMON_X_IDLE_RECTS_BY_DIR)) {
+  assertExamonRect(`idle.${dir}`, rect);
+}
+assertExamonRect('icon', EXAMON_X_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertExamonRect(`walk[${r},${c}]`, examonXWalkCell(r, c));
+  }
+}
+EXAMON_X_BATTLE_RECTS.forEach((rect, idx) => assertExamonRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Examon (X-Antibody) 3-sheet assets verified (${Object.values(EXAMON_X_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Fanglongmon (Ruin Mode) 2720x1530 source sheets and frame bounds
+const fanglongRelBase = FANGLONGMON_RM_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(FANGLONGMON_RM_ASSET_FILES)) {
+  const full = resolve(root, 'public', fanglongRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Fanglongmon (Ruin Mode) ${kind} sheet: ${full}`);
+  }
+}
+const assertFanglongRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Fanglongmon (Ruin Mode) rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(FANGLONGMON_RM_IDLE_RECTS_BY_DIR)) {
+  assertFanglongRect(`idle.${dir}`, rect);
+}
+assertFanglongRect('icon', FANGLONGMON_RM_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertFanglongRect(`walk[${r},${c}]`, fanglongmonRmWalkCell(r, c));
+  }
+}
+FANGLONGMON_RM_BATTLE_RECTS.forEach((rect, idx) => assertFanglongRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Fanglongmon (Ruin Mode) 3-sheet assets verified (${Object.values(FANGLONGMON_RM_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 GraceNovamon 2720x1530 source sheets and frame bounds
+const graceNovaRelBase = GRACENOVAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(GRACENOVAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', graceNovaRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing GraceNovamon ${kind} sheet: ${full}`);
+  }
+}
+const assertGraceNovaRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`GraceNovamon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(GRACENOVAMON_IDLE_RECTS_BY_DIR)) {
+  assertGraceNovaRect(`idle.${dir}`, rect);
+}
+assertGraceNovaRect('icon', GRACENOVAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertGraceNovaRect(`walk[${r},${c}]`, graceNovamonWalkCell(r, c));
+  }
+}
+GRACENOVAMON_BATTLE_RECTS.forEach((rect, idx) => assertGraceNovaRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ GraceNovamon 3-sheet assets verified (${Object.values(GRACENOVAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Kentaurosmon (X-Antibody) 2720x1530 source sheets and frame bounds
+const kentaurosRelBase = KENTAUROSMON_X_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(KENTAUROSMON_X_ASSET_FILES)) {
+  const full = resolve(root, 'public', kentaurosRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Kentaurosmon (X-Antibody) ${kind} sheet: ${full}`);
+  }
+}
+const assertKentaurosRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Kentaurosmon (X-Antibody) rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(KENTAUROSMON_X_IDLE_RECTS_BY_DIR)) {
+  assertKentaurosRect(`idle.${dir}`, rect);
+}
+assertKentaurosRect('icon', KENTAUROSMON_X_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertKentaurosRect(`walk[${r},${c}]`, kentaurosmonXWalkCell(r, c));
+  }
+}
+KENTAUROSMON_X_BATTLE_RECTS.forEach((rect, idx) => assertKentaurosRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Kentaurosmon (X-Antibody) 3-sheet assets verified (${Object.values(KENTAUROSMON_X_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Vortexdramon 2720x1530 source sheets and frame bounds
+const vortexRelBase = VORTEXDRAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(VORTEXDRAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', vortexRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Vortexdramon ${kind} sheet: ${full}`);
+  }
+}
+const assertVortexRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Vortexdramon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(VORTEXDRAMON_IDLE_RECTS_BY_DIR)) {
+  assertVortexRect(`idle.${dir}`, rect);
+}
+assertVortexRect('icon', VORTEXDRAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertVortexRect(`walk[${r},${c}]`, vortexdramonWalkCell(r, c));
+  }
+}
+VORTEXDRAMON_BATTLE_RECTS.forEach((rect, idx) => assertVortexRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Vortexdramon 3-sheet assets verified (${Object.values(VORTEXDRAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Titamon + SkullBaluchimon 2720x1530 source sheets and frame bounds
+const titamonSkullRelBase = TITAMON_SKULL_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(TITAMON_SKULL_ASSET_FILES)) {
+  const full = resolve(root, 'public', titamonSkullRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Titamon + SkullBaluchimon ${kind} sheet: ${full}`);
+  }
+}
+const assertTitamonSkullRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Titamon + SkullBaluchimon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(TITAMON_SKULL_IDLE_RECTS_BY_DIR)) {
+  assertTitamonSkullRect(`idle.${dir}`, rect);
+}
+assertTitamonSkullRect('icon', TITAMON_SKULL_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertTitamonSkullRect(`walk[${r},${c}]`, titamonSkullWalkCell(r, c));
+  }
+}
+TITAMON_SKULL_BATTLE_RECTS.forEach((rect, idx) => assertTitamonSkullRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Titamon + SkullBaluchimon 3-sheet assets verified (${Object.values(TITAMON_SKULL_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Gammamon 2720x1530 source sheets and frame bounds
+const gammamonRelBase = GAMMAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(GAMMAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', gammamonRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Gammamon ${kind} sheet: ${full}`);
+  }
+}
+const assertGammamonRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Gammamon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(GAMMAMON_IDLE_RECTS_BY_DIR)) {
+  assertGammamonRect(`idle.${dir}`, rect);
+}
+assertGammamonRect('icon', GAMMAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertGammamonRect(`walk[${r},${c}]`, gammamonWalkCell(r, c));
+  }
+}
+GAMMAMON_BATTLE_RECTS.forEach((rect, idx) => assertGammamonRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Gammamon 3-sheet assets verified (${Object.values(GAMMAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Shogun Alphamon 2720x1530 source sheets and frame bounds
+const shogunAlphamonRelBase = SHOGUN_ALPHAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(SHOGUN_ALPHAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', shogunAlphamonRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Shogun Alphamon ${kind} sheet: ${full}`);
+  }
+}
+const assertShogunAlphamonRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Shogun Alphamon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(SHOGUN_ALPHAMON_IDLE_RECTS_BY_DIR)) {
+  assertShogunAlphamonRect(`idle.${dir}`, rect);
+}
+assertShogunAlphamonRect('icon', SHOGUN_ALPHAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertShogunAlphamonRect(`walk[${r},${c}]`, shogunAlphamonWalkCell(r, c));
+  }
+}
+SHOGUN_ALPHAMON_BATTLE_RECTS.forEach((rect, idx) =>
+  assertShogunAlphamonRect(`battle[${idx}]`, rect)
+);
+console.log(
+  `✅ Shogun Alphamon 3-sheet assets verified (${Object.values(SHOGUN_ALPHAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Plusiamon 2720x1530 source sheets and frame bounds
+const plusiamonRelBase = PLUSIAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(PLUSIAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', plusiamonRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Plusiamon ${kind} sheet: ${full}`);
+  }
+}
+const assertPlusiamonRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Plusiamon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(PLUSIAMON_IDLE_RECTS_BY_DIR)) {
+  assertPlusiamonRect(`idle.${dir}`, rect);
+}
+assertPlusiamonRect('icon', PLUSIAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertPlusiamonRect(`walk[${r},${c}]`, plusiamonWalkCell(r, c));
+  }
+}
+PLUSIAMON_BATTLE_RECTS.forEach((rect, idx) => assertPlusiamonRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Plusiamon 3-sheet assets verified (${Object.values(PLUSIAMON_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Jupitermon (Wrath Mode) 2720x1530 source sheets and frame bounds
+const jupitermonWmRelBase = JUPITERMON_WM_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(JUPITERMON_WM_ASSET_FILES)) {
+  const full = resolve(root, 'public', jupitermonWmRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Jupitermon (Wrath Mode) ${kind} sheet: ${full}`);
+  }
+}
+const assertJupitermonWmRect = (
+  label: string,
+  r: { x: number; y: number; w: number; h: number }
+) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Jupitermon (Wrath Mode) rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(JUPITERMON_WM_IDLE_RECTS_BY_DIR)) {
+  assertJupitermonWmRect(`idle.${dir}`, rect);
+}
+assertJupitermonWmRect('icon', JUPITERMON_WM_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertJupitermonWmRect(`walk[${r},${c}]`, jupitermonWmWalkCell(r, c));
+  }
+}
+JUPITERMON_WM_BATTLE_RECTS.forEach((rect, idx) => assertJupitermonWmRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Jupitermon (Wrath Mode) 3-sheet assets verified (${Object.values(JUPITERMON_WM_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Karatiamon 2720x1530 source sheets and frame bounds
+const karatiamonRelBase = KARATIAMON_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(KARATIAMON_ASSET_FILES)) {
+  const full = resolve(root, 'public', karatiamonRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Karatiamon ${kind} sheet: ${full}`);
+  }
+}
+const assertKaratiamonRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(`Karatiamon rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`);
+  }
+};
+for (const [dir, rect] of Object.entries(KARATIAMON_IDLE_RECTS_BY_DIR)) {
+  assertKaratiamonRect(`idle.${dir}`, rect);
+}
+assertKaratiamonRect('icon', KARATIAMON_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertKaratiamonRect(`walk[${r},${c}]`, karatiamonWalkCell(r, c));
+  }
+}
+KARATIAMON_BATTLE_RECTS.forEach((rect, idx) => assertKaratiamonRect(`battle[${idx}]`, rect));
+console.log(
+  `✅ Karatiamon 3-sheet assets verified (${Object.values(KARATIAMON_ASSET_FILES).join(', ')})`
+);
 
 // 4. Validate public image/sprite asset sizes (guard against >1.5 MB unoptimized assets, warn >1 MB)
 function checkPublicAssetSizes(dir: string): { checked: number; warnings: number } {
@@ -2689,6 +3582,13 @@ for (const spId of [
 }
 if (!CORAL_SURF_SPECIES.some((s) => s.id === 'wailmer')) {
   fail('CORAL_SURF_SPECIES should include wailmer');
+}
+const encounterModalSrc = readFileSync(resolve(root, 'src/components/EncounterModal.astro'), 'utf8');
+if (!encounterModalSrc.includes("case 'epic':")) {
+  fail("EncounterModal.astro rarityMeta() must handle case 'epic': so epic wild encounters render cleanly");
+}
+if (!encounterModalSrc.includes('if (!root.isConnected || modal.isOpen || isWildStarting) return;')) {
+  fail('EncounterModal.astro handleWildEncounter must guard !root.isConnected after ViewTransitions');
 }
 console.log(
   `✅ Coral Coast Upgrade & Alola Surf Shack (/surf-shack, ${CORAL_COAST_TRAINER_IDS.length} beach trainers, ${BEACHCOMBING_CANDIDATES.length} beachcombing spots, 11 coastal species) verified`

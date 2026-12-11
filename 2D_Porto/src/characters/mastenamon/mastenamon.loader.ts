@@ -26,43 +26,25 @@ import {
   resolveMastenamonAssets,
 } from './mastenamon.assets';
 import {
-  MASTENAMON_BATTLE_RECTS,
-  MASTENAMON_IDLE_STEPS_BY_DIR,
-  MASTENAMON_JPG_HD_RECTS,
-  MASTENAMON_JPG_ICON_RECT,
-  MASTENAMON_JPG_MINI_RECTS,
-  MASTENAMON_WALK_STEPS_BY_DIR,
-  idleCell,
   walkCell,
+  MASTENAMON_BATTLE_RECTS,
+  MASTENAMON_ICON_RECT,
+  MASTENAMON_IDLE_RECTS_BY_DIR,
+  MASTENAMON_WALK_STEPS_BY_DIR,
 } from './mastenamon.frames';
 import { MASTENAMON_META } from './mastenamon.meta';
 
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const inflightByBase = new Map<string, Promise<CharacterSpriteSet>>();
 
-function downscaleHdFrame(frame: CharacterFrame, maxH = 220): CharacterFrame {
-  if (frame.height <= maxH) return frame;
-  const scale = maxH / frame.height;
-  const w = Math.max(1, Math.round(frame.width * scale));
-  const h = Math.max(1, Math.round(frame.height * scale));
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(frame.canvas, 0, 0, w, h);
-  }
-  return { canvas, width: w, height: h };
-}
-
-/** Pads all frames in a sequence to a shared bottom-centered canvas so scale stays uniform across steps. */
+/** Pads non-empty frames to a shared bottom-centered canvas so scale stays uniform across poses. */
 function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
-  if (frames.length <= 1) return frames;
-  const maxW = Math.max(1, ...frames.map((f) => f.width));
-  const maxH = Math.max(1, ...frames.map((f) => f.height));
+  const nonEmpty = frames.filter((f) => f.width > 1 || f.height > 1);
+  if (nonEmpty.length <= 1) return frames;
+  const maxW = Math.max(1, ...nonEmpty.map((f) => f.width));
+  const maxH = Math.max(1, ...nonEmpty.map((f) => f.height));
   return frames.map((f) => {
+    if (f.width <= 1 && f.height <= 1) return f;
     if (f.width === maxW && f.height === maxH) return f;
     const canvas = document.createElement('canvas');
     canvas.width = maxW;
@@ -77,8 +59,11 @@ function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
 }
 
 /**
- * Loads and cleanly slices all 4 Mastenamon sprite sheets into a cached `CharacterSpriteSet`.
- * Deduplicates concurrent requests and caches per `baseUrl`.
+ * Loads and cleanly slices all 3 Mastenamon sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
+ * into a cached `CharacterSpriteSet`.
+ * Deliberately omits `isolateMainBody` so detached magenta/cyan sparks, crescent slash arcs, and
+ * dimensional beam trails stay intact. Uses `border-green` on `battle.webp` so bright turquoise-cyan
+ * aura & slash highlights are preserved cleanly without `border-green-despill` nibbling into them.
  */
 export async function loadMastenamon(
   baseUrl = MASTENAMON_DEFAULT_ASSET_BASE,
@@ -97,31 +82,29 @@ export async function loadMastenamon(
 
   const task = (async () => {
     const urls = resolveMastenamonAssets(baseUrl);
-    const [idleImg, walkImg] = await Promise.all([
-      loadImage(urls.idle),
-      loadImage(urls.walk),
-    ]);
-    const extraPromises =
-      mode === 'full' ? Promise.all([loadImage(urls.battle), loadImage(urls.sheet)]) : null;
+    const [idleImg, walkImg] = await Promise.all([loadImage(urls.idle), loadImage(urls.walk)]);
+    const battlePromise = mode === 'full' ? loadImage(urls.battle) : null;
 
-    const idle: CharacterFrame[] = [];
+    // 1. Slice 8-dir (or 4 cardinal in overworld mode) idle poses from `idle.webp`
+    const rawIdleDirs: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
-      const steps = MASTENAMON_IDLE_STEPS_BY_DIR[dir];
       if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
-        for (let i = 0; i < steps.length; i++) idle.push(createEmptyFrame());
+        rawIdleDirs.push(createEmptyFrame());
         continue;
       }
-      const rects = steps.map((s) => idleCell(s.row, s.col));
-      const frames = sliceFrames(idleImg, rects, {
-        chroma: 'lossy-green-warm',
-        trim: 'uniform',
-      })
-        .map((f) => downscaleFrame(f, 96, true))
-        .map((frame, i) => (steps[i].flipX ? flipFrame(frame) : frame));
-      idle.push(...frames);
+      const [sliced] = sliceFrames(idleImg, [MASTENAMON_IDLE_RECTS_BY_DIR[dir]], {
+        chroma: 'border-green-despill',
+        trim: 'tight',
+      });
+      rawIdleDirs.push(sliced ?? createEmptyFrame());
       await yieldToFrame();
     }
+    const rawIdle = padToUniformBottomCenter(rawIdleDirs);
+    const idle = rawIdle.map((f) =>
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+    );
 
+    // 2. Slice 4-step directional walk cycles from `walk-cycle.webp`
     const walk: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
       const steps = MASTENAMON_WALK_STEPS_BY_DIR[dir];
@@ -131,7 +114,7 @@ export async function loadMastenamon(
       }
       const rects = steps.map((s) => walkCell(s.row, s.col));
       const frames = sliceFrames(walkImg, rects, {
-        chroma: 'lossy-green-warm',
+        chroma: 'border-green-despill',
         trim: 'uniform',
       })
         .map((f) => downscaleFrame(f, 96, true))
@@ -144,7 +127,7 @@ export async function loadMastenamon(
       const set: CharacterSpriteSet = {
         id: MASTENAMON_META.id,
         directionOrder: DIRECTIONS_8,
-        groups: { idle, walk, battle: [], hd: [], mini: [], idleLarge: [] },
+        groups: { idle, idleLarge: [], walk, battle: [], battleLarge: [], hd: [], mini: [] },
         icon: null,
         iconDataUrl: null,
         loadedAt: performance.now(),
@@ -153,48 +136,39 @@ export async function loadMastenamon(
       return set;
     }
 
-    const [battleImg, jpgImg] = await extraPromises!;
-    const battle = padToUniformBottomCenter(
+    // 3. Full mode: HD idle portraits, 8 combat battle frames, and South bust icon
+    const battleImg = await battlePromise!;
+    const idleLarge = rawIdle.map((f) => downscaleFrame(f, 220, true));
+
+    const rawBattle = padToUniformBottomCenter(
       sliceFrames(battleImg, MASTENAMON_BATTLE_RECTS, {
-        chroma: 'flat-green',
+        chroma: 'border-green',
         trim: 'tight',
       })
     );
+    const battle = rawBattle.map((f) => downscaleFrame(f, 112, true));
+    const battleLarge = rawBattle.map((f) => downscaleFrame(f, 220, true));
     await yieldToFrame();
 
-    const idleLarge = padToUniformBottomCenter(
-      sliceFrames(
-        idleImg,
-        MASTENAMON_IDLE_STEPS_BY_DIR.S.map((s) => idleCell(s.row, s.col)),
-        {
-          chroma: 'lossy-green-warm',
-          trim: 'uniform',
-        }
-      ).map((f) => downscaleHdFrame(f, 220))
-    );
-
-    const [icon = null] = sliceFrames(jpgImg, [MASTENAMON_JPG_ICON_RECT], {
-      chroma: 'lossy-green-warm',
+    const [rawIcon = null] = sliceFrames(idleImg, [MASTENAMON_ICON_RECT], {
+      chroma: 'border-green-despill',
       trim: 'tight',
-      isolateMainBody: true,
     });
-
-    const hd = sliceFrames(jpgImg, MASTENAMON_JPG_HD_RECTS, {
-      chroma: 'lossy-green-warm',
-      trim: 'tight',
-      isolateMainBody: true,
-    }).map((f) => downscaleHdFrame(f, 220));
-
-    const mini = sliceFrames(jpgImg, MASTENAMON_JPG_MINI_RECTS, {
-      chroma: 'lossy-green-warm',
-      trim: 'tight',
-      isolateMainBody: true,
-    });
+    const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+    const mini = idle.slice();
 
     const set: CharacterSpriteSet = {
       id: MASTENAMON_META.id,
       directionOrder: DIRECTIONS_8,
-      groups: { idle, walk, battle, hd, mini, idleLarge },
+      groups: {
+        idle,
+        idleLarge,
+        walk,
+        battle,
+        battleLarge,
+        hd: idleLarge,
+        mini,
+      },
       icon,
       iconDataUrl: frameToDataUrl(icon),
       loadedAt: performance.now(),

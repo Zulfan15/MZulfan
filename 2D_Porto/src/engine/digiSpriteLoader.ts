@@ -1,17 +1,33 @@
+import { adaptAmaterasumonForPortfolio } from '../characters/amaterasumon/adapters/portfolioDigimon';
+import { AMATERASUMON_META } from '../characters/amaterasumon/amaterasumon.meta';
 import { adaptBelphemonXForPortfolio } from '../characters/belphemon_x/adapters/portfolioDigimon';
 import { BELPHEMON_X_META } from '../characters/belphemon_x/belphemon_x.meta';
+import { adaptBryweludramonForPortfolio } from '../characters/bryweludramon/adapters/portfolioDigimon';
+import { BRYWELUDRAMON_META } from '../characters/bryweludramon/bryweludramon.meta';
+import { adaptCraniamonXForPortfolio } from '../characters/craniamon_x/adapters/portfolioDigimon';
+import { CRANIAMON_X_META } from '../characters/craniamon_x/craniamon_x.meta';
+import { adaptExamonXForPortfolio } from '../characters/examon_x/adapters/portfolioDigimon';
+import { EXAMON_X_META } from '../characters/examon_x/examon_x.meta';
+import { adaptFanglongmonRmForPortfolio } from '../characters/fanglongmon_rm/adapters/portfolioDigimon';
+import { FANGLONGMON_RM_META } from '../characters/fanglongmon_rm/fanglongmon_rm.meta';
 import { adaptFivedramonForPortfolio } from '../characters/fivedramon/adapters/portfolioDigimon';
 import { FIVEDRAMON_META } from '../characters/fivedramon/fivedramon.meta';
 import { adaptGammamonForPortfolio } from '../characters/gammamon/adapters/portfolioDigimon';
 import { GAMMAMON_META } from '../characters/gammamon/gammamon.meta';
 import { adaptGaspiritamonForPortfolio } from '../characters/gaspiritamon/adapters/portfolioDigimon';
 import { GASPIRITAMON_META } from '../characters/gaspiritamon/gaspiritamon.meta';
+import { adaptGraceNovamonForPortfolio } from '../characters/gracenovamon/adapters/portfolioDigimon';
+import { GRACENOVAMON_META } from '../characters/gracenovamon/gracenovamon.meta';
 import { adaptHolloknightmonForPortfolio } from '../characters/holloknightmon/adapters/portfolioDigimon';
 import { HOLLOKNIGHTMON_META } from '../characters/holloknightmon/holloknightmon.meta';
 import { adaptJesmonXForPortfolio } from '../characters/jesmon_x/adapters/portfolioDigimon';
 import { JESMON_X_META } from '../characters/jesmon_x/jesmon_x.meta';
+import { adaptJupitermonWmForPortfolio } from '../characters/jupitermon_wm/adapters/portfolioDigimon';
+import { JUPITERMON_WM_META } from '../characters/jupitermon_wm/jupitermon_wm.meta';
 import { adaptKaratiamonForPortfolio } from '../characters/karatiamon/adapters/portfolioDigimon';
 import { KARATIAMON_META } from '../characters/karatiamon/karatiamon.meta';
+import { adaptKentaurosmonXForPortfolio } from '../characters/kentaurosmon_x/adapters/portfolioDigimon';
+import { KENTAUROSMON_X_META } from '../characters/kentaurosmon_x/kentaurosmon_x.meta';
 import { adaptMalgadramonForPortfolio } from '../characters/malgadramon/adapters/portfolioDigimon';
 import { MALGADRAMON_META } from '../characters/malgadramon/malgadramon.meta';
 import { adaptMastenamonForPortfolio } from '../characters/mastenamon/adapters/portfolioDigimon';
@@ -22,18 +38,24 @@ import { adaptMegidramonXForPortfolio } from '../characters/megidramon_x/adapter
 import { MEGIDRAMON_X_META } from '../characters/megidramon_x/megidramon_x.meta';
 import { adaptPlusiamonForPortfolio } from '../characters/plusiamon/adapters/portfolioDigimon';
 import { PLUSIAMON_META } from '../characters/plusiamon/plusiamon.meta';
+import { adaptPowernamonForPortfolio } from '../characters/powernamon/adapters/portfolioDigimon';
+import { POWERNAMON_META } from '../characters/powernamon/powernamon.meta';
 import { adaptRagnaloardmonForPortfolio } from '../characters/ragnaloardmon/adapters/portfolioDigimon';
 import { RAGNALOARDMON_META } from '../characters/ragnaloardmon/ragnaloardmon.meta';
 import { adaptSakuyamonXForPortfolio } from '../characters/sakuyamon_x/adapters/portfolioDigimon';
 import { SAKUYAMON_X_META } from '../characters/sakuyamon_x/sakuyamon_x.meta';
 import { adaptShogunAlphamonForPortfolio } from '../characters/shogun_alphamon/adapters/portfolioDigimon';
 import { SHOGUN_ALPHAMON_META } from '../characters/shogun_alphamon/shogun_alphamon.meta';
+import { adaptTitamonSkullForPortfolio } from '../characters/titamon_skull/adapters/portfolioDigimon';
+import { TITAMON_SKULL_META } from '../characters/titamon_skull/titamon_skull.meta';
 import { adaptVamdramonForPortfolio } from '../characters/vamdramon/adapters/portfolioDigimon';
 import { VAMDRAMON_META } from '../characters/vamdramon/vamdramon.meta';
 import { adaptVexatiamonBerserkerForPortfolio } from '../characters/vexatiamon_berserker/adapters/portfolioDigimon';
 import { VEXATIAMON_BERSERKER_META } from '../characters/vexatiamon_berserker/vexatiamon_berserker.meta';
 import { adaptVictoryGrowlmonForPortfolio } from '../characters/victorygrowlmon/adapters/portfolioDigimon';
 import { VICTORYGROWLMON_META } from '../characters/victorygrowlmon/victorygrowlmon.meta';
+import { adaptVortexdramonForPortfolio } from '../characters/vortexdramon/adapters/portfolioDigimon';
+import { VORTEXDRAMON_META } from '../characters/vortexdramon/vortexdramon.meta';
 import {
   getDigimonById,
   type DigimonCatalogEntry,
@@ -108,24 +130,35 @@ export function registerCustomDigimonSource(id: string, loader: CustomDigimonSpr
   customLoaders.set(id, loader);
 }
 
+registerCustomDigimonSource(AMATERASUMON_META.id, adaptAmaterasumonForPortfolio);
 registerCustomDigimonSource(BELPHEMON_X_META.id, adaptBelphemonXForPortfolio);
+registerCustomDigimonSource(BRYWELUDRAMON_META.id, adaptBryweludramonForPortfolio);
+registerCustomDigimonSource(CRANIAMON_X_META.id, adaptCraniamonXForPortfolio);
+registerCustomDigimonSource(EXAMON_X_META.id, adaptExamonXForPortfolio);
+registerCustomDigimonSource(FANGLONGMON_RM_META.id, adaptFanglongmonRmForPortfolio);
 registerCustomDigimonSource(FIVEDRAMON_META.id, adaptFivedramonForPortfolio);
 registerCustomDigimonSource(GAMMAMON_META.id, adaptGammamonForPortfolio);
 registerCustomDigimonSource(GASPIRITAMON_META.id, adaptGaspiritamonForPortfolio);
+registerCustomDigimonSource(GRACENOVAMON_META.id, adaptGraceNovamonForPortfolio);
 registerCustomDigimonSource(HOLLOKNIGHTMON_META.id, adaptHolloknightmonForPortfolio);
 registerCustomDigimonSource(JESMON_X_META.id, adaptJesmonXForPortfolio);
+registerCustomDigimonSource(JUPITERMON_WM_META.id, adaptJupitermonWmForPortfolio);
 registerCustomDigimonSource(KARATIAMON_META.id, adaptKaratiamonForPortfolio);
+registerCustomDigimonSource(KENTAUROSMON_X_META.id, adaptKentaurosmonXForPortfolio);
 registerCustomDigimonSource(MALGADRAMON_META.id, adaptMalgadramonForPortfolio);
 registerCustomDigimonSource(MASTENAMON_META.id, adaptMastenamonForPortfolio);
 registerCustomDigimonSource(MAZAGAMON_META.id, adaptMazagamonForPortfolio);
 registerCustomDigimonSource(MEGIDRAMON_X_META.id, adaptMegidramonXForPortfolio);
 registerCustomDigimonSource(PLUSIAMON_META.id, adaptPlusiamonForPortfolio);
+registerCustomDigimonSource(POWERNAMON_META.id, adaptPowernamonForPortfolio);
 registerCustomDigimonSource(RAGNALOARDMON_META.id, adaptRagnaloardmonForPortfolio);
 registerCustomDigimonSource(SAKUYAMON_X_META.id, adaptSakuyamonXForPortfolio);
 registerCustomDigimonSource(SHOGUN_ALPHAMON_META.id, adaptShogunAlphamonForPortfolio);
+registerCustomDigimonSource(TITAMON_SKULL_META.id, adaptTitamonSkullForPortfolio);
 registerCustomDigimonSource(VAMDRAMON_META.id, adaptVamdramonForPortfolio);
 registerCustomDigimonSource(VEXATIAMON_BERSERKER_META.id, adaptVexatiamonBerserkerForPortfolio);
 registerCustomDigimonSource(VICTORYGROWLMON_META.id, adaptVictoryGrowlmonForPortfolio);
+registerCustomDigimonSource(VORTEXDRAMON_META.id, adaptVortexdramonForPortfolio);
 const listeners = new Map<string, Set<() => void>>();
 
 function notifyLoaded(id: string) {

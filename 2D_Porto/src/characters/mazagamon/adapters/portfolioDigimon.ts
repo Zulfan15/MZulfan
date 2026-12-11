@@ -5,9 +5,9 @@ import { MAZAGAMON_META } from '../mazagamon.meta';
 
 /**
  * Layout inside `adaptMazagamonForPortfolio().overworld`:
- * - [0..7]   : idle (`S, SW, W, NW, N, NE, E, SE`) from `idle.png`
- * - [8..39]  : 4-step walk (`S(8..11), SW(12..15), W(16..19), NW(20..23), N(24..27), NE(28..31), E(32..35), SE(36..39)`) from `walk-cycle.jpg`
- * - [40..47] : battle slashes (`0..7`) from `battle.jpg`
+ * - [0..7]   : idle (`S(0), SW(1), W(2), NW(3), N(4), NE(5), E(6), SE(7)`) from `idle.webp`
+ * - [8..39]  : walk (`S(8..11), SW(12..15), W(16..19), NW(20..23), N(24..27), NE(28..31), E(32..35), SE(36..39)`) from `walk-cycle.webp`
+ * - [40..47] : Abyssal Volt & scimitar/spear combat frames (`0..7`) from `battle.webp`
  */
 export const MAZAGAMON_PORTFOLIO_POSE_MAP: OverworldPoseMap = {
   front: [8, 9, 10, 11],
@@ -21,13 +21,13 @@ export const MAZAGAMON_PORTFOLIO_POSE_MAP: OverworldPoseMap = {
     back: [4],
     east: [6],
   },
-  action: [41, 42, 45, 46],
-  nativeFacing: 'left',
+  action: [44, 45, 42, 43],
+  nativeFacing: 'right',
 };
 
 export const MAZAGAMON_PORTFOLIO_ENTRY: DigimonCatalogEntry = {
   ...MAZAGAMON_META,
-  spriteSheetUrl: '/assets/characters/mazagamon/mazagamon.webp',
+  spriteSheetUrl: '/assets/characters/mazagamon/idle.webp',
   overworldPoseMap: MAZAGAMON_PORTFOLIO_POSE_MAP,
 };
 
@@ -38,19 +38,19 @@ export async function adaptMazagamonForPortfolio(
   try {
     const set = await loadMazagamon(undefined, tier);
     const idle = set.groups.idle ?? [];
+    const idleLarge = set.groups.idleLarge ?? [];
     const walk = set.groups.walk ?? [];
-    const walkLarge = set.groups.walkLarge ?? [];
     const battle = set.groups.battle ?? [];
     const battleLarge = set.groups.battleLarge ?? battle;
     const hd = set.groups.hd ?? [];
 
-    // DigiDex Battle Idle loops the South walk stride from `walk-cycle.jpg`,
-    // while Signature Attack unleashes the crimson-cyan energy scythe slash from `battle.jpg`.
-    const largeIdle =
-      walkLarge.length >= 4 ? walkLarge.slice(0, 4) : [hd[0], hd[1]].filter(Boolean);
-    const largeAttack = [battleLarge[1], battleLarge[2], battleLarge[5], battleLarge[6]].filter(
-      Boolean
-    );
+    // DigiDex Battle Idle showcases the South HD idle from `idle.webp`,
+    // while Signature Attack plays Flame-Cyan Aura Charge [4] -> Abyssal Volt Overload Beam [5] from `battle.webp`.
+    const largeIdle = idleLarge[0] ? [idleLarge[0]] : hd.slice(0, 1);
+    const largeAttack =
+      battleLarge.length >= 6
+        ? [battleLarge[4], battleLarge[5], battleLarge[2], battleLarge[3]]
+        : battleLarge.slice(0, 4);
     const overworld = [...idle, ...walk, ...battle];
 
     return {

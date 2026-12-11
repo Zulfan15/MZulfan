@@ -5,9 +5,9 @@ import { FIVEDRAMON_META } from '../fivedramon.meta';
 
 /**
  * Layout inside `adaptFivedramonForPortfolio().overworld`:
- * - [0..7]   : idle (`S, SW, W, NW, N, NE, E, SE`) from `idle.png`
- * - [8..39]  : walk (`S(8..11), SW(12..15), W(16..19), NW(20..23), N(24..27), NE(28..31), E(32..35), SE(36..39)`) from `walk-cycle.png`
- * - [40..47] : elemental breath & Grand Cross Breaker battle frames (`0..7`) from `battle.png`
+ * - [0..7]   : idle (`S(0), SW(1), W(2), NW(3), N(4), NE(5), E(6), SE(7)`) from `idle.webp`
+ * - [8..39]  : walk (`S(8..11), SW(12..15), W(16..19), NW(20..23), N(24..27), NE(28..31), E(32..35), SE(36..39)`) from `walk-cycle.webp`
+ * - [40..47] : elemental breath & Grand Cross Breaker battle frames (`0..7`) from `battle.webp`
  */
 export const FIVEDRAMON_PORTFOLIO_POSE_MAP: OverworldPoseMap = {
   back: [24, 25, 26, 27],
@@ -21,13 +21,13 @@ export const FIVEDRAMON_PORTFOLIO_POSE_MAP: OverworldPoseMap = {
     back: [4],
     east: [6],
   },
-  action: [46, 42, 47, 45],
-  nativeFacing: 'left',
+  action: [44, 45, 42, 43],
+  nativeFacing: 'right',
 };
 
 export const FIVEDRAMON_PORTFOLIO_ENTRY: DigimonCatalogEntry = {
   ...FIVEDRAMON_META,
-  spriteSheetUrl: '/assets/characters/fivedramon/fivedramon.webp',
+  spriteSheetUrl: '/assets/characters/fivedramon/idle.webp',
   overworldPoseMap: FIVEDRAMON_PORTFOLIO_POSE_MAP,
 };
 
@@ -38,14 +38,19 @@ export async function adaptFivedramonForPortfolio(
   try {
     const set = await loadFivedramon(undefined, tier);
     const idle = set.groups.idle ?? [];
+    const idleLarge = set.groups.idleLarge ?? [];
     const walk = set.groups.walk ?? [];
     const battle = set.groups.battle ?? [];
+    const battleLarge = set.groups.battleLarge ?? battle;
     const hd = set.groups.hd ?? [];
 
-    // DigiDex Battle Idle showcases the crisp South HD portrait with smooth floating bob,
-    // while Signature Attack unleashes Five-Element Aura Charge (B6) into Twin Elemental Breath (B2).
-    const largeIdle = [hd[0]].filter(Boolean);
-    const largeAttack = [battle[6], battle[2], battle[7], battle[5]].filter(Boolean);
+    // DigiDex Battle Idle showcases the South HD idle from `idle.webp`,
+    // while Signature Attack unleashes Five-Element Ring Aura [4] -> Grand Cross Breaker Prismatic Breath [5] from `battle.webp`.
+    const largeIdle = idleLarge[0] ? [idleLarge[0]] : hd.slice(0, 1);
+    const largeAttack =
+      battleLarge.length >= 6
+        ? [battleLarge[4], battleLarge[5], battleLarge[2], battleLarge[3]]
+        : battleLarge.slice(0, 4);
     const overworld = [...idle, ...walk, ...battle];
 
     return {

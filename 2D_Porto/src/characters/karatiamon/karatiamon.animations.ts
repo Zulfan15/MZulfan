@@ -10,7 +10,7 @@ import {
 export const KARATIAMON_IDLE_CLIP: DirectionalClip = {
   group: 'idle',
   framesPerDirection: KARATIAMON_IDLE_STEPS_PER_DIR,
-  fps: 5,
+  fps: 4,
 };
 
 export const KARATIAMON_WALK_CLIP: DirectionalClip = {
@@ -25,7 +25,7 @@ export type KaratiamonActionId =
   | 'nocturneSlashRight';
 
 export const KARATIAMON_ACTIONS: Record<KaratiamonActionId, ActionClip> = {
-  violetHexBlade: { group: 'battle', frames: [0, 1, 2, 3], fps: 8, loop: false },
-  nocturneSlashLeft: { group: 'battle', frames: [4, 5, 6, 7], fps: 8, loop: false },
-  nocturneSlashRight: { group: 'battle', frames: [8, 9, 10, 11], fps: 8, loop: false },
+  violetHexBlade: { group: 'battle', frames: [4, 5, 7], fps: 7, loop: false },
+  nocturneSlashLeft: { group: 'battle', frames: [0, 1, 2, 3], fps: 8, loop: false },
+  nocturneSlashRight: { group: 'battle', frames: [0, 2, 3, 7], fps: 8, loop: false },
 };

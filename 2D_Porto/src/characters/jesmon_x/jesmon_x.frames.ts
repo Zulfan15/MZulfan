@@ -1,37 +1,72 @@
 import type { Direction8, FrameRect } from '../_shared/types';
 
 /**
- * Pure pixel-coordinate tables for all 5 Jesmon (X Antibody) source sheets.
- * Data only — zero Canvas or engine imports. Edit only these numbers if assets change.
+ * Pure pixel-coordinate tables for all 3 updated Jesmon (X Antibody) 2720x1530 source sheets:
+ *  - `idle.webp`       : 4x2 clockwise 8-direction turnaround
+ *  - `walk-cycle.webp` : 4x4 native S / W / N / E 4-step walk cycles
+ *  - `battle.webp`     : 4x2 Tekken Seibai & OS Generics combat poses
+ *
+ * Data only — zero Canvas or engine imports.
  */
 
-// ── 1. idle.webp, walk-cycle.webp & battle.webp shared 8x4 grid (2752x1536) ─
-const GRID_8X4_COLS: readonly [number, number][] = [
-  [10, 333],
-  [354, 331],
-  [697, 331],
-  [1039, 331],
-  [1382, 331],
-  [1724, 331],
-  [2067, 331],
-  [2409, 333],
+// ── 1. idle.webp (2720x1530: 4x2 clockwise turnaround) ───────────────────────
+// Row 0 = N (Back), NE (Back-Right), E (Right), SE (Front-Right)
+// Row 1 = S (Front), SW (Front-Left), W (Left), NW (Back-Left)
+export const JESMON_X_IDLE_RECTS_BY_DIR: Record<Direction8, FrameRect> = {
+  S: { x: 0, y: 794, w: 682, h: 724 },
+  SW: { x: 682, y: 794, w: 684, h: 724 },
+  W: { x: 1438, y: 794, w: 596, h: 724 },
+  NW: { x: 2035, y: 794, w: 682, h: 724 },
+  N: { x: 0, y: 28, w: 682, h: 730 },
+  NE: { x: 683, y: 28, w: 682, h: 730 },
+  E: { x: 1374, y: 28, w: 590, h: 730 },
+  SE: { x: 2032, y: 28, w: 684, h: 730 },
+};
+
+/** Crisp South dragon-knight helmet, crimson scarf & DigiCore chest bust crop from `idle.webp`. */
+export const JESMON_X_ICON_RECT: FrameRect = {
+  x: 155,
+  y: 840,
+  w: 370,
+  h: 370,
+};
+
+// ── 2. walk-cycle.webp (2720x1530: 4x4 grid, spine/head-aligned) ─────────────
+const WALK_CELLS: readonly (readonly FrameRect[])[] = [
+  // Row 0: S (Front)
+  [
+    { x: 82, y: 5, w: 516, h: 385 },
+    { x: 762, y: 5, w: 516, h: 385 },
+    { x: 1442, y: 5, w: 516, h: 385 },
+    { x: 2122, y: 5, w: 516, h: 385 },
+  ],
+  // Row 1: W (Left — native left-facing gait, no horizontal flip needed)
+  [
+    { x: 182, y: 392, w: 370, h: 375 },
+    { x: 860, y: 392, w: 370, h: 375 },
+    { x: 1542, y: 392, w: 370, h: 375 },
+    { x: 2220, y: 392, w: 370, h: 375 },
+  ],
+  // Row 2: N (Back)
+  [
+    { x: 82, y: 770, w: 516, h: 384 },
+    { x: 762, y: 770, w: 516, h: 384 },
+    { x: 1442, y: 770, w: 516, h: 384 },
+    { x: 2122, y: 770, w: 516, h: 384 },
+  ],
+  // Row 3: E (Right — native right-facing gait)
+  [
+    { x: 132, y: 1156, w: 370, h: 374 },
+    { x: 818, y: 1156, w: 370, h: 374 },
+    { x: 1493, y: 1156, w: 370, h: 374 },
+    { x: 2175, y: 1156, w: 370, h: 374 },
+  ],
 ];
 
-const GRID_8X4_ROWS: readonly [number, number][] = [
-  [3, 374],
-  [388, 374],
-  [774, 374],
-  [1160, 374],
-];
+export const walkCell = (row: number, col: number): FrameRect => WALK_CELLS[row][col];
 
-export const gridCell8x4 = (row: number, col: number): FrameRect => ({
-  x: GRID_8X4_COLS[col][0],
-  y: GRID_8X4_ROWS[row][0],
-  w: GRID_8X4_COLS[col][1],
-  h: GRID_8X4_ROWS[row][1],
-});
-
-export const JESMON_X_STEPS_PER_DIR = 4;
+export const JESMON_X_IDLE_STEPS_PER_DIR = 1;
+export const JESMON_X_WALK_STEPS_PER_DIR = 4;
 
 export interface CellStep {
   row: number;
@@ -40,113 +75,71 @@ export interface CellStep {
 }
 
 /**
- * Verified (row, col) sequences per direction in `idle.jpg` & `walk-cycle.jpg`
- * so animations keep consistent facing cleanly across all 4 frames.
+ * 4-step marching gait sequences from `walk-cycle.webp` (4x4):
+ * - `S`: Row 0
+ * - `SW`/`W`/`NW`: Row 1 (native left-facing)
+ * - `N`: Row 2
+ * - `NE`/`E`/`SE`: Row 3 (native right-facing)
  */
-export const JESMON_X_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> = {
+export const JESMON_X_WALK_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> = {
   S: [
     { row: 0, col: 0 },
-    { row: 1, col: 0 },
-    { row: 3, col: 0 },
-    { row: 1, col: 0 },
+    { row: 0, col: 1 },
+    { row: 0, col: 2 },
+    { row: 0, col: 3 },
   ],
   SW: [
-    { row: 0, col: 1 },
+    { row: 1, col: 0 },
     { row: 1, col: 1 },
-    { row: 0, col: 2 },
     { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   W: [
-    { row: 0, col: 3, flipX: true },
-    { row: 1, col: 3, flipX: true },
-    { row: 2, col: 3, flipX: true },
-    { row: 3, col: 3, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   NW: [
-    { row: 0, col: 5 },
-    { row: 1, col: 5 },
-    { row: 3, col: 5 },
-    { row: 1, col: 5 },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   N: [
-    { row: 0, col: 4 },
-    { row: 1, col: 4 },
-    { row: 2, col: 4 },
-    { row: 3, col: 4 },
+    { row: 2, col: 0 },
+    { row: 2, col: 1 },
+    { row: 2, col: 2 },
+    { row: 2, col: 3 },
   ],
   NE: [
-    { row: 0, col: 5, flipX: true },
-    { row: 1, col: 5, flipX: true },
-    { row: 3, col: 5, flipX: true },
-    { row: 1, col: 5, flipX: true },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
   ],
   E: [
-    { row: 0, col: 3 },
-    { row: 1, col: 3 },
-    { row: 2, col: 3 },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
     { row: 3, col: 3 },
   ],
   SE: [
-    { row: 0, col: 1, flipX: true },
-    { row: 1, col: 1, flipX: true },
-    { row: 0, col: 2, flipX: true },
-    { row: 1, col: 2, flipX: true },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
   ],
 };
 
-// ── 2. battle.jpg blazing Tekken Seibai slash arcs ─────────────────────────
+// ── 3. battle.webp (2720x1530: 4x2 Tekken Seibai combat poses) ────────────────
 export const JESMON_X_BATTLE_RECTS: readonly FrameRect[] = [
-  gridCell8x4(1, 1), // 0: cyan blade draw arc
-  gridCell8x4(1, 2), // 1: sweeping cyan ground crescent
-  gridCell8x4(2, 2), // 2: twin crimson-gold judgment slash burst
-  gridCell8x4(2, 3), // 3: crimson blade wave sweep
-  gridCell8x4(1, 5), // 4: left-angled cyan crescent slash
-  gridCell8x4(1, 6), // 5: reverse cyan cross slash
-  gridCell8x4(2, 5), // 6: reverse golden-white burst slash
-  gridCell8x4(2, 6), // 7: reverse crimson-white twin cleave
+  { x: 0, y: 40, w: 688, h: 708 },    // 0: Battle Ready Stance
+  { x: 692, y: 40, w: 590, h: 708 },  // 1: Blitz Dash / High-Speed Lunge
+  { x: 1352, y: 40, w: 692, h: 708 }, // 2: Twin-Blade Windup (ends cleanly at green x = 2043)
+  { x: 2043, y: 40, w: 675, h: 708 }, // 3: Crescent Blade Arc (starts cleanly at green x = 2043)
+  { x: 5, y: 762, w: 669, h: 768 },   // 4: OS Generics Awakening Golden-Cyan Aura
+  { x: 675, y: 762, w: 700, h: 768 }, // 5: Tekken Seibai Judgment Beam
+  { x: 1434, y: 762, w: 540, h: 768 }, // 6: Cross-Blade Aegis Guard
+  { x: 2038, y: 762, w: 674, h: 768 }, // 7: Royal Knight Victory Blade Raise
 ];
-
-// ── 3. jesmon-x-ds.jpg (2752x1536, 3 large DS Battle Idle frames) ──────────
-export const JESMON_X_DS_IDLE_RECTS: readonly FrameRect[] = [
-  { x: 6, y: 126, w: 767, h: 668 },
-  { x: 778, y: 116, w: 768, h: 672 },
-  { x: 1552, y: 116, w: 768, h: 672 },
-];
-
-// ── 4. jesmon-x.webp (2400x1792: icon + 8 HD portraits + 8 mini thumbs) ────
-export const JESMON_X_JPG_ICON_RECT: FrameRect = {
-  x: 20,
-  y: 12,
-  w: 204,
-  h: 212,
-};
-
-/** 8 HD portraits ordered canonically as `DIRECTIONS_8` (`S, SW, W, NW, N, NE, E, SE`). */
-export const JESMON_X_JPG_HD_RECTS: readonly FrameRect[] = [
-  { x: 15, y: 938, w: 765, h: 694 },   // S
-  { x: 785, y: 938, w: 565, h: 694 },  // SW
-  { x: 1350, y: 938, w: 470, h: 694 }, // W
-  { x: 1830, y: 938, w: 535, h: 694 }, // NW
-  { x: 8, y: 212, w: 715, h: 670 },    // N
-  { x: 740, y: 212, w: 630, h: 670 },  // NE (skips blurred gap between N and NE)
-  { x: 1370, y: 212, w: 405, h: 670 }, // E
-  { x: 1765, y: 212, w: 615, h: 670 }, // SE
-];
-
-const MINI_SPANS: readonly [number, number][] = [
-  [18, 160],
-  [186, 134],
-  [326, 120],
-  [452, 126],
-  [586, 128],
-  [724, 126],
-  [860, 140],
-  [1012, 160],
-];
-
-export const JESMON_X_JPG_MINI_RECTS: readonly FrameRect[] = MINI_SPANS.map(([x, w]) => ({
-  x,
-  y: 1635,
-  w,
-  h: 155,
-}));

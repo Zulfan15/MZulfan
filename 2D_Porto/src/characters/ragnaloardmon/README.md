@@ -1,6 +1,6 @@
 # Ragnaloardmon Character Module
 
-Modular, engine-agnostic 8-directional character built from all 5 source assets (`idle.png`, `walk-cycle.jpg`, `battle.jpg`, `ragnaloardmon.jpg`, `ragnaloardmon-ds.jpg`).
+Modular, engine-agnostic 8-directional character built from all 3 source assets (`idle.webp`, `walk-cycle.webp`, `battle.webp`).
 
 ## Portability
 

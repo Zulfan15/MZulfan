@@ -14,8 +14,8 @@ export const PLUSIAMON_META = {
   signatureMove: 'Plasma Cannon & Thruster Flare',
   lore:
     'A heavily armed cyborg dragon knight soaring on twin gold-rimmed wing binders, pairing a glowing cyan plasma cannon and energy blade with an inferno shoulder launcher.',
-  credit: 'Plusiamon 5-Sheet 8-Directional Character Set',
-  overworldTargetHeight: 35,
+  credit: 'Plusiamon 3-Sheet 8-Directional Character Set',
+  overworldTargetHeight: 36,
 } as const;
 
 export type PlusiamonMeta = typeof PLUSIAMON_META;

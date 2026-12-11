@@ -1,213 +1,145 @@
 import type { Direction8, FrameRect } from '../_shared/types';
 
 /**
- * Pure pixel-coordinate tables for all 4 Gammamon source sheets.
- * Data only — zero Canvas or engine imports. Edit only these numbers if assets change.
+ * Pure pixel-coordinate tables for all 3 updated Gammamon 2720x1530 source sheets:
+ *  - `idle.webp`       : 4x2 clockwise 8-direction turnaround
+ *  - `walk-cycle.webp` : 4x4 native S / W / N / E 4-step walk cycles
+ *  - `battle.webp`     : 4x2 Steam-Stack Cannon & Axe-Tail combat poses
+ *
+ * Data only — zero Canvas or engine imports.
  */
 
-// ── 1. idle.webp, walk-cycle.webp & battle.webp shared 8x4 grid (2752x1536) ──
-const GRID_8X4_COLS: readonly [number, number][] = [
-  [5, 337],
-  [348, 337],
-  [692, 337],
-  [1035, 338],
-  [1379, 338],
-  [1723, 338],
-  [2067, 337],
-  [2411, 336],
+// ── 1. idle.webp (2720x1530: 4x2 clockwise turnaround) ───────────────────────
+// Row 0 = N (Back), NE (Back-Right), E (Right), SE (Front-Right)
+// Row 1 = S (Front), SW (Front-Left), W (Left), NW (Back-Left)
+export const GAMMAMON_IDLE_RECTS_BY_DIR: Record<Direction8, FrameRect> = {
+  S: { x: 0, y: 774, w: 710, h: 750 },
+  SW: { x: 710, y: 774, w: 636, h: 750 },
+  W: { x: 1346, y: 774, w: 702, h: 750 },
+  NW: { x: 2048, y: 774, w: 672, h: 750 },
+  N: { x: 0, y: 16, w: 710, h: 750 },
+  NE: { x: 710, y: 16, w: 636, h: 750 },
+  E: { x: 1346, y: 16, w: 702, h: 750 },
+  SE: { x: 2048, y: 16, w: 672, h: 750 },
+};
+
+/** South horned dragon head & upper spiked neck bust centered on x = 340. */
+export const GAMMAMON_ICON_RECT: FrameRect = {
+  x: 205,
+  y: 788,
+  w: 270,
+  h: 270,
+};
+
+// ── 2. walk-cycle.webp (2720x1530: 4x4 grid, 680px column pitch) ─────────────
+const WALK_CELLS: readonly (readonly FrameRect[])[] = [
+  // Row 0: S (Front)
+  [
+    { x: 120, y: 0, w: 440, h: 388 },
+    { x: 800, y: 0, w: 440, h: 388 },
+    { x: 1480, y: 0, w: 440, h: 388 },
+    { x: 2160, y: 0, w: 440, h: 388 },
+  ],
+  // Row 1: W (Left — native left-facing gait, no horizontal flip needed)
+  [
+    { x: 40, y: 389, w: 636, h: 376 },
+    { x: 720, y: 389, w: 636, h: 376 },
+    { x: 1400, y: 389, w: 636, h: 376 },
+    { x: 2080, y: 389, w: 636, h: 376 },
+  ],
+  // Row 2: N (Back)
+  [
+    { x: 120, y: 765, w: 440, h: 384 },
+    { x: 800, y: 765, w: 440, h: 384 },
+    { x: 1480, y: 765, w: 440, h: 384 },
+    { x: 2160, y: 765, w: 440, h: 384 },
+  ],
+  // Row 3: E (Right — native right-facing gait)
+  [
+    { x: 10, y: 1150, w: 636, h: 380 },
+    { x: 690, y: 1150, w: 636, h: 380 },
+    { x: 1370, y: 1150, w: 636, h: 380 },
+    { x: 2050, y: 1150, w: 636, h: 380 },
+  ],
 ];
 
-const GRID_8X4_ROWS: readonly [number, number][] = [
-  [1, 378],
-  [385, 380],
-  [771, 380],
-  [1159, 376],
-];
+export const walkCell = (row: number, col: number): FrameRect => WALK_CELLS[row][col];
 
-export const gridCell8x4 = (row: number, col: number): FrameRect => ({
-  x: GRID_8X4_COLS[col][0],
-  y: GRID_8X4_ROWS[row][0],
-  w: GRID_8X4_COLS[col][1],
-  h: GRID_8X4_ROWS[row][1],
-});
-
-export const GAMMAMON_STEPS_PER_DIR = 4;
+export const GAMMAMON_IDLE_STEPS_PER_DIR = 1;
+export const GAMMAMON_WALK_STEPS_PER_DIR = 4;
 
 export interface CellStep {
   row: number;
   col: number;
   flipX?: boolean;
-  source?: 'idle' | 'walk';
 }
 
 /**
- * Verified (row, col) sequences per direction in `idle.jpg`.
- */
-export const GAMMAMON_IDLE_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> = {
-  S: [
-    { row: 0, col: 4 },
-    { row: 1, col: 4 },
-    { row: 2, col: 4 },
-    { row: 3, col: 4 },
-  ],
-  SW: [
-    { row: 0, col: 5 },
-    { row: 1, col: 5 },
-    { row: 2, col: 5 },
-    { row: 3, col: 5 },
-  ],
-  W: [
-    { row: 0, col: 6 },
-    { row: 1, col: 6 },
-    { row: 2, col: 6 },
-    { row: 3, col: 6 },
-  ],
-  NW: [
-    { row: 0, col: 7 },
-    { row: 1, col: 7 },
-    { row: 2, col: 7 },
-    { row: 3, col: 7 },
-  ],
-  N: [
-    { row: 0, col: 0 },
-    { row: 1, col: 0 },
-    { row: 2, col: 0 },
-    { row: 1, col: 0 },
-  ],
-  NE: [
-    { row: 0, col: 1 },
-    { row: 1, col: 1 },
-    { row: 2, col: 1 },
-    { row: 3, col: 1 },
-  ],
-  E: [
-    { row: 0, col: 6, flipX: true },
-    { row: 1, col: 6, flipX: true },
-    { row: 2, col: 6, flipX: true },
-    { row: 3, col: 6, flipX: true },
-  ],
-  SE: [
-    { row: 0, col: 3 },
-    { row: 1, col: 3 },
-    { row: 2, col: 3 },
-    { row: 3, col: 3 },
-  ],
-};
-
-/** 4 South idle frames from `idle.webp` col 4 for DigiDex Battle Idle showcase. */
-export const GAMMAMON_LARGE_IDLE_RECTS: readonly FrameRect[] = [
-  gridCell8x4(0, 4),
-  gridCell8x4(1, 4),
-  gridCell8x4(2, 4),
-  gridCell8x4(3, 4),
-];
-
-/**
- * Verified (row, col) sequences per direction in `walk-cycle.webp` selecting the true
- * 4-step stepping legs with consistent raised axe-tail:
- * - S: ping-pong `[0, 1, 2, 1]` col 4 keeping golden axe-tail visible across every step
- * - E: (2,1) wide stride -> (2,2) passing -> (3,3) lifted knee -> (2,3) opposite contact
- * - W: horizontal mirror of E so both legs step cleanly without tail teleportation
- * - SW/SE, NE/NW: active raised-tail diagonal strides (symmetrical mirror pairs)
- * - N: reuses `idle.webp` col 0 (`source: 'idle'`) for steady straight-back stride & steam exhaust.
+ * 4-step marching gait sequences from `walk-cycle.webp` (4x4):
+ * - `S`: Row 0
+ * - `SW`/`W`/`NW`: Row 1 (native left-facing)
+ * - `N`: Row 2
+ * - `NE`/`E`/`SE`: Row 3 (native right-facing)
  */
 export const GAMMAMON_WALK_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> = {
   S: [
-    { row: 0, col: 4 },
-    { row: 1, col: 4 },
-    { row: 2, col: 4 },
-    { row: 1, col: 4 },
+    { row: 0, col: 0 },
+    { row: 0, col: 1 },
+    { row: 0, col: 2 },
+    { row: 0, col: 3 },
   ],
   SW: [
     { row: 1, col: 0 },
-    { row: 2, col: 6 },
-    { row: 2, col: 5 },
-    { row: 2, col: 6 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   W: [
-    { row: 2, col: 1, flipX: true },
-    { row: 2, col: 2, flipX: true },
-    { row: 3, col: 3, flipX: true },
-    { row: 2, col: 3, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   NW: [
-    { row: 1, col: 1, flipX: true },
-    { row: 2, col: 0, flipX: true },
-    { row: 3, col: 0, flipX: true },
-    { row: 3, col: 1, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   N: [
-    { row: 0, col: 0, source: 'idle' },
-    { row: 1, col: 0, source: 'idle' },
-    { row: 2, col: 0, source: 'idle' },
-    { row: 1, col: 0, source: 'idle' },
-  ],
-  NE: [
-    { row: 1, col: 1 },
     { row: 2, col: 0 },
-    { row: 3, col: 0 },
-    { row: 3, col: 1 },
-  ],
-  E: [
     { row: 2, col: 1 },
     { row: 2, col: 2 },
-    { row: 3, col: 3 },
     { row: 2, col: 3 },
   ],
+  NE: [
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
+  ],
+  E: [
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
+  ],
   SE: [
-    { row: 1, col: 0, flipX: true },
-    { row: 2, col: 6, flipX: true },
-    { row: 2, col: 5, flipX: true },
-    { row: 2, col: 6, flipX: true },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
   ],
 };
 
-// ── 2. battle.jpg Steam-Stack Cannon & Fiery Axe-Tail Sweeps ───────────────
+// ── 3. battle.webp (2720x1530: 4x2 Steam-Stack Cannon & Axe-Tail poses) ───────
 export const GAMMAMON_BATTLE_RECTS: readonly FrameRect[] = [
-  gridCell8x4(1, 2), // 0: thruster ignite crouch
-  gridCell8x4(2, 0), // 1: winding armored tail swing
-  gridCell8x4(2, 1), // 2: blazing axe-tail crescent sweep
-  gridCell8x4(2, 3), // 3: full turbine flame axe arc
-  gridCell8x4(3, 4), // 4: front steam-stack cannon stance
-  gridCell8x4(1, 5), // 5: thruster flare kickback
-  gridCell8x4(1, 0), // 6: dual exhaust ignition
-  gridCell8x4(2, 2), // 7: boosted side panzer charge
+  { x: 0, y: 18, w: 672, h: 750 },     // 0: Ready Stance
+  { x: 672, y: 18, w: 702, h: 750 },   // 1: Thruster Charge
+  { x: 1374, y: 18, w: 670, h: 750 },  // 2: Thunder Axe-Tail Windup
+  { x: 2044, y: 18, w: 676, h: 750 },  // 3: Axe-Tail Crescent Cleave
+  { x: 0, y: 774, w: 672, h: 750 },    // 4: Overdrive Aura Roar
+  { x: 672, y: 774, w: 702, h: 750 },  // 5: Cryo-Plasma Breath Blast
+  { x: 1374, y: 774, w: 670, h: 750 }, // 6: Brace / Hurt Recoil
+  { x: 2044, y: 774, w: 676, h: 750 }, // 7: Victory Triumph Roar
 ];
-
-// ── 3. gammamon.jpg (2400x1792: icon + 8 HD portraits + 8 mini thumbs) ─────
-export const GAMMAMON_JPG_ICON_RECT: FrameRect = {
-  x: 24,
-  y: 20,
-  w: 156,
-  h: 132,
-};
-
-/** 8 HD portraits ordered canonically as `DIRECTIONS_8` (`S, SW, W, NW, N, NE, E, SE`). */
-export const GAMMAMON_JPG_HD_RECTS: readonly FrameRect[] = [
-  { x: 176, y: 973, w: 430, h: 660 },   // S
-  { x: 642, y: 973, w: 615, h: 660 },   // SW
-  { x: 1258, y: 973, w: 572, h: 660 },  // W
-  { x: 1838, y: 973, w: 486, h: 660 },  // NW
-  { x: 48, y: 211, w: 512, h: 674 },    // N
-  { x: 640, y: 211, w: 525, h: 674 },   // NE
-  { x: 1176, y: 211, w: 589, h: 674 },  // E
-  { x: 1766, y: 211, w: 604, h: 674 },  // SE
-];
-
-const MINI_SPANS: readonly [number, number][] = [
-  [816, 84],
-  [906, 92],
-  [1001, 91],
-  [1097, 90],
-  [1195, 94],
-  [1295, 91],
-  [1391, 91],
-  [1494, 83],
-];
-
-export const GAMMAMON_JPG_MINI_RECTS: readonly FrameRect[] = MINI_SPANS.map(([x, w]) => ({
-  x,
-  y: 1690,
-  w,
-  h: 100,
-}));

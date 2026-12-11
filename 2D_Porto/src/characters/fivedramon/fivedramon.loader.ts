@@ -26,25 +26,25 @@ import {
   resolveFivedramonAssets,
 } from './fivedramon.assets';
 import {
+  walkCell,
   FIVEDRAMON_BATTLE_RECTS,
-  FIVEDRAMON_IDLE_RECTS,
-  FIVEDRAMON_JPG_HD_RECTS,
-  FIVEDRAMON_JPG_ICON_RECT,
-  FIVEDRAMON_JPG_MINI_RECTS,
+  FIVEDRAMON_ICON_RECT,
+  FIVEDRAMON_IDLE_RECTS_BY_DIR,
   FIVEDRAMON_WALK_STEPS_BY_DIR,
-  fivedramonWalkRect,
 } from './fivedramon.frames';
 import { FIVEDRAMON_META } from './fivedramon.meta';
 
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const inflightByBase = new Map<string, Promise<CharacterSpriteSet>>();
 
-/** Pads all frames in a sequence to a shared bottom-centered canvas so scale stays uniform across steps. */
+/** Pads non-empty frames to a shared bottom-centered canvas so scale stays uniform across poses. */
 function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
-  if (frames.length <= 1) return frames;
-  const maxW = Math.max(1, ...frames.map((f) => f.width));
-  const maxH = Math.max(1, ...frames.map((f) => f.height));
+  const nonEmpty = frames.filter((f) => f.width > 1 || f.height > 1);
+  if (nonEmpty.length <= 1) return frames;
+  const maxW = Math.max(1, ...nonEmpty.map((f) => f.width));
+  const maxH = Math.max(1, ...nonEmpty.map((f) => f.height));
   return frames.map((f) => {
+    if (f.width <= 1 && f.height <= 1) return f;
     if (f.width === maxW && f.height === maxH) return f;
     const canvas = document.createElement('canvas');
     canvas.width = maxW;
@@ -59,8 +59,12 @@ function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
 }
 
 /**
- * Loads and cleanly slices all 4 Fivedramon sprite sheets into a cached `CharacterSpriteSet`.
- * Uses `border-green` chroma keyer + `isolateMainBody` so the emerald-green dragon head stays intact while corner dividers drop cleanly.
+ * Loads and cleanly slices all 3 Fivedramon sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
+ * into a cached `CharacterSpriteSet`.
+ * Uses `border-green` chroma keyer across ALL 3 sheets and icon (never `border-green-despill`) so
+ * Fivedramon's emerald-green dragon head, lime head aura, cyan frost aura, and neon-green wind energy
+ * wisps remain 100% intact. Deliberately omits `isolateMainBody` so detached 5-element energy rings
+ * and particles are preserved.
  */
 export async function loadFivedramon(
   baseUrl = FIVEDRAMON_DEFAULT_ASSET_BASE,
@@ -79,31 +83,29 @@ export async function loadFivedramon(
 
   const task = (async () => {
     const urls = resolveFivedramonAssets(baseUrl);
-    const [idleImg, walkImg] = await Promise.all([
-      loadImage(urls.idle),
-      loadImage(urls.walk),
-    ]);
-    const extraPromises =
-      mode === 'full' ? Promise.all([loadImage(urls.battle), loadImage(urls.sheet)]) : null;
+    const [idleImg, walkImg] = await Promise.all([loadImage(urls.idle), loadImage(urls.walk)]);
+    const battlePromise = mode === 'full' ? loadImage(urls.battle) : null;
 
-    let idle: CharacterFrame[];
-    if (mode === 'overworld') {
-      const cardinalIdle = sliceFrames(
-        idleImg,
-        [FIVEDRAMON_IDLE_RECTS[0], FIVEDRAMON_IDLE_RECTS[2], FIVEDRAMON_IDLE_RECTS[4], FIVEDRAMON_IDLE_RECTS[6]],
-        { chroma: 'border-green', trim: 'tight', isolateMainBody: true }
-      );
-      const empty = createEmptyFrame();
-      idle = [cardinalIdle[0], empty, cardinalIdle[1], empty, cardinalIdle[2], empty, cardinalIdle[3], empty];
-    } else {
-      idle = sliceFrames(idleImg, FIVEDRAMON_IDLE_RECTS, {
+    // 1. Slice 8-dir (or 4 cardinal in overworld mode) idle poses from `idle.webp`
+    const rawIdleDirs: CharacterFrame[] = [];
+    for (const dir of DIRECTIONS_8) {
+      if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
+        rawIdleDirs.push(createEmptyFrame());
+        continue;
+      }
+      const [sliced] = sliceFrames(idleImg, [FIVEDRAMON_IDLE_RECTS_BY_DIR[dir]], {
         chroma: 'border-green',
         trim: 'tight',
-        isolateMainBody: true,
       });
+      rawIdleDirs.push(sliced ?? createEmptyFrame());
+      await yieldToFrame();
     }
-    await yieldToFrame();
+    const rawIdle = padToUniformBottomCenter(rawIdleDirs);
+    const idle = rawIdle.map((f) =>
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+    );
 
+    // 2. Slice 4-step directional walk cycles from `walk-cycle.webp`
     const walk: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
       const steps = FIVEDRAMON_WALK_STEPS_BY_DIR[dir];
@@ -111,11 +113,10 @@ export async function loadFivedramon(
         for (let i = 0; i < steps.length; i++) walk.push(createEmptyFrame());
         continue;
       }
-      const rects = steps.map((s) => fivedramonWalkRect(s.row, s.col));
+      const rects = steps.map((s) => walkCell(s.row, s.col));
       const frames = sliceFrames(walkImg, rects, {
         chroma: 'border-green',
         trim: 'uniform',
-        isolateMainBody: true,
       })
         .map((f) => downscaleFrame(f, 96, true))
         .map((frame, i) => (steps[i].flipX ? flipFrame(frame) : frame));
@@ -127,7 +128,7 @@ export async function loadFivedramon(
       const set: CharacterSpriteSet = {
         id: FIVEDRAMON_META.id,
         directionOrder: DIRECTIONS_8,
-        groups: { idle, walk, battle: [], hd: [], mini: [] },
+        groups: { idle, idleLarge: [], walk, battle: [], battleLarge: [], hd: [], mini: [] },
         icon: null,
         iconDataUrl: null,
         loadedAt: performance.now(),
@@ -136,38 +137,39 @@ export async function loadFivedramon(
       return set;
     }
 
-    const [battleImg, jpgImg] = await extraPromises!;
-    const battle = padToUniformBottomCenter(
+    // 3. Full mode: HD idle portraits, 8 combat battle frames, and South bust icon
+    const battleImg = await battlePromise!;
+    const idleLarge = rawIdle.map((f) => downscaleFrame(f, 220, true));
+
+    const rawBattle = padToUniformBottomCenter(
       sliceFrames(battleImg, FIVEDRAMON_BATTLE_RECTS, {
         chroma: 'border-green',
         trim: 'tight',
-        isolateMainBody: true,
       })
     );
+    const battle = rawBattle.map((f) => downscaleFrame(f, 112, true));
+    const battleLarge = rawBattle.map((f) => downscaleFrame(f, 220, true));
     await yieldToFrame();
 
-    const [icon = null] = sliceFrames(jpgImg, [FIVEDRAMON_JPG_ICON_RECT], {
+    const [rawIcon = null] = sliceFrames(idleImg, [FIVEDRAMON_ICON_RECT], {
       chroma: 'border-green',
       trim: 'tight',
-      isolateMainBody: true,
     });
-
-    const hd = sliceFrames(jpgImg, FIVEDRAMON_JPG_HD_RECTS, {
-      chroma: 'border-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    }).map((f) => downscaleFrame(f, 220, true));
-
-    const mini = sliceFrames(jpgImg, FIVEDRAMON_JPG_MINI_RECTS, {
-      chroma: 'border-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    });
+    const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+    const mini = idle.slice();
 
     const set: CharacterSpriteSet = {
       id: FIVEDRAMON_META.id,
       directionOrder: DIRECTIONS_8,
-      groups: { idle, walk, battle, hd, mini },
+      groups: {
+        idle,
+        idleLarge,
+        walk,
+        battle,
+        battleLarge,
+        hd: idleLarge,
+        mini,
+      },
       icon,
       iconDataUrl: frameToDataUrl(icon),
       loadedAt: performance.now(),

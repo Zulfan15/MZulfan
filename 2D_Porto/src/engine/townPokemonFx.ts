@@ -1,6 +1,10 @@
 import { DIRS, Tile, type CharacterPalette, type Dir, type TownMap, type Vec } from './types';
 import { DIGIMON_ZONE_COLORS, getDigimonById, type DigimonCatalogEntry } from './digimonCatalog';
-import { resolveMountRig } from './mountRigConfig';
+import {
+  DIGIMON_MOUNT_SCALE,
+  DIGIMON_OVERWORLD_SCALE,
+  resolveMountRig,
+} from './mountRigConfig';
 import { TILE_SIZE, drawCharacter, drawLucario, drawPikachu, drawRiderCharacter } from './sprites';
 import { townConfig } from './townConfig';
 import { sfx } from '../game/sfx';
@@ -821,16 +825,16 @@ export function drawFollower(host: TownPokemonFxHost, ctx: CanvasRenderingContex
     const aura = DIGIMON_ZONE_COLORS[digiCompanion.elementZone] || DIGIMON_ZONE_COLORS.plaza;
     ctx.fillStyle = aura.inner;
     ctx.beginPath();
-    ctx.ellipse(drawX + 8, drawY + 15, 16.5, 5.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(drawX + 8, drawY + 15, 19.5, 6.8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = aura.rim;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.ellipse(drawX + 8, drawY + 15, 15.2, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(drawX + 8, drawY + 15, 18, 5.8, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
     ctx.beginPath();
-    ctx.ellipse(drawX + 8, drawY + 15, 12, 3.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(drawX + 8, drawY + 15, 14.5, 4.6, 0, 0, Math.PI * 2);
     ctx.fill();
   } else if (s) {
     ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
@@ -868,8 +872,8 @@ export function drawFollower(host: TownPokemonFxHost, ctx: CanvasRenderingContex
       isFollowerWalking,
       drawX + 8,
       drawY + 15 + bobOffset,
-      // Match Throne Hall Omnimon:Hero proportion (0.82 / 0.68 ≈ 1.22) across all overworld maps
-      1.22,
+      // Scale Digimon companions above the hero sprite using shared overworld scale
+      DIGIMON_OVERWORLD_SCALE,
       true
     );
   } else if (fid === 'pikachu') {
@@ -2086,8 +2090,9 @@ export function drawFollower(host: TownPokemonFxHost, ctx: CanvasRenderingContex
   // Cute thought emote bubble (heart or music note)
   if (host.followerEmoteTime > 0) {
     const pmdCfg = host.pmdAnimator.getConfig(fid);
-    const topOffset = getDigimonById(fid)
-      ? 26
+    const digiForEmote = getDigimonById(fid);
+    const topOffset = digiForEmote
+      ? Math.max(30, Math.round((digiForEmote.overworldTargetHeight || 34) * DIGIMON_OVERWORLD_SCALE) + 6)
       : pmdCfg
         ? Math.round(pmdCfg.idle.anchorY * pmdCfg.scale + 8)
         : 18;
@@ -2699,7 +2704,8 @@ export function drawPokeRide(
     latios: { rx: 13, ry: 4.5, yOff: 16 },
     latias: { rx: 13, ry: 4.5, yOff: 16 },
   };
-  const s = shadowMap[fid] ?? { rx: 14, ry: 5, yOff: 16 };
+  const digiMount = getDigimonById(fid);
+  const s = shadowMap[fid] ?? (digiMount ? { rx: 18, ry: 6.2, yOff: 16 } : { rx: 14, ry: 5, yOff: 16 });
   ctx.fillStyle = rideClass === 'sky' ? 'rgba(15, 23, 42, 0.28)' : 'rgba(15, 23, 42, 0.42)';
   ctx.beginPath();
   ctx.ellipse(
@@ -2998,7 +3004,6 @@ export function drawPokeRide(
     drawSalamenceSkyAura(ctx, host.tick, coreX, coreY - 10, false);
   }
 
-  const digiMount = getDigimonById(fid);
   const rig = resolveMountRig(fid, digiMount);
 
   const offset =
@@ -3077,7 +3082,7 @@ export function drawPokeRide(
       isMoving,
       coreX,
       coreY + 3 + rideBob,
-      1.24,
+      DIGIMON_MOUNT_SCALE,
       false
     );
   } else if (!pmdDrawn) {

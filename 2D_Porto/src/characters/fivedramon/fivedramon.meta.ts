@@ -14,7 +14,7 @@ export const FIVEDRAMON_META = {
   signatureMove: 'Grand Cross Breaker',
   lore:
     'A colossal armored dragon bearing five prismatic heads and elemental breath, unleashing devastation across sky and earth.',
-  credit: 'Fivedramon Custom 8-Directional Character Set',
+  credit: 'Fivedramon 3-Sheet 8-Directional Character Set',
   overworldTargetHeight: 37,
 } as const;
 

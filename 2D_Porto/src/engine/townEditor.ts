@@ -17,6 +17,8 @@ import {
 } from './townConfig';
 import { getCliffStairsDirection } from './world/townCliffRenderer';
 import { requestDigimonSprites } from './digiSpriteLoader';
+import { getDigimonById } from './digimonCatalog';
+import { DIGIMON_OVERWORLD_SCALE } from './mountRigConfig';
 import { drawNpcCharacterOverworld, isCharacterNpcId } from './npcCharacterSprites';
 import {
   EDITOR_CLIPBOARD_STORAGE_KEY,
@@ -4047,7 +4049,8 @@ export class TownEditor {
           const sprites = requestDigimonSprites(tpl.subType, () => this.engine.wake(), 'overworld');
           const frame = sprites?.overworld?.[0];
           if (frame) {
-            const targetH = Math.round(35 * 1.22);
+            const entry = getDigimonById(tpl.subType);
+            const targetH = Math.round((entry?.overworldTargetHeight || 35) * DIGIMON_OVERWORLD_SCALE);
             const scale = targetH / frame.height;
             const dw = Math.round(frame.width * scale);
             const dh = Math.round(frame.height * scale);

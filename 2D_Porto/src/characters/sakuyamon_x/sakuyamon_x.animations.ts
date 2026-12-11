@@ -10,7 +10,7 @@ import {
 export const SAKUYAMON_X_IDLE_CLIP: DirectionalClip = {
   group: 'idle',
   framesPerDirection: SAKUYAMON_X_IDLE_STEPS_PER_DIR,
-  fps: 5,
+  fps: 4,
 };
 
 export const SAKUYAMON_X_WALK_CLIP: DirectionalClip = {
@@ -25,7 +25,7 @@ export type SakuyamonXActionId =
   | 'kitsuneFlameRight';
 
 export const SAKUYAMON_X_ACTIONS: Record<SakuyamonXActionId, ActionClip> = {
-  izunaAmaterasu: { group: 'battle', frames: [0, 1, 2, 3], fps: 8, loop: false },
-  kitsuneFlameLeft: { group: 'battle', frames: [4, 5, 6, 7], fps: 8, loop: false },
-  kitsuneFlameRight: { group: 'battle', frames: [8, 9, 10, 11], fps: 8, loop: false },
+  izunaAmaterasu: { group: 'battle', frames: [4, 5, 2, 3], fps: 7, loop: false },
+  kitsuneFlameLeft: { group: 'battle', frames: [0, 1, 2, 3], fps: 8, loop: false },
+  kitsuneFlameRight: { group: 'battle', frames: [0, 4, 5, 6, 7], fps: 8, loop: false },
 };

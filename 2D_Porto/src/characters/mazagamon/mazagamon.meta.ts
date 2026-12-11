@@ -14,7 +14,7 @@ export const MAZAGAMON_META = {
   signatureMove: 'Abyssal Volt Overload',
   lore:
     'A horned abyssal titan whose chrome gauntlets crackle with dark violet lightning while crimson armor fins erupt down its spine.',
-  credit: 'Mazagamon Custom 8-Directional Character Set',
+  credit: 'Mazagamon 3-Sheet 8-Directional Character Set',
   overworldTargetHeight: 36,
 } as const;
 

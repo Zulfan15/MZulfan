@@ -1,71 +1,71 @@
 import type { Direction8, FrameRect } from '../_shared/types';
 
 /**
- * Pure pixel-coordinate tables for all 4 Karatiamon source sheets.
- * Data only — zero Canvas or engine imports. Edit only these numbers if assets change.
+ * Pure pixel-coordinate tables for all 3 updated Karatiamon 2720x1530 source sheets:
+ *  - `idle.webp`       : 4x2 clockwise 8-direction turnaround
+ *  - `walk-cycle.webp` : 4x4 native S / W / N / E 4-step walk cycles
+ *  - `battle.webp`     : 4x2 Violet Hex Blade combat poses
+ *
+ * Data only — zero Canvas or engine imports.
  */
 
-// ── 1. idle.png & battle.png shared 4x8 grid (2730x1536) ───────────────────
-const GRID_COLS: readonly [number, number][] = [
-  [5, 675],
-  [686, 675],
-  [1368, 676],
-  [2050, 675],
-];
+// ── 1. idle.webp (2720x1530: 4x2 clockwise turnaround) ───────────────────────
+// Row 0 = N (Back), NE (Back-Right), E (Right), SE (Front-Right)
+// Row 1 = S (Front), SW (Front-Left), W (Left), NW (Back-Left)
+export const KARATIAMON_IDLE_RECTS_BY_DIR: Record<Direction8, FrameRect> = {
+  S: { x: 0, y: 770, w: 688, h: 758 },
+  SW: { x: 688, y: 770, w: 684, h: 758 },
+  W: { x: 1372, y: 770, w: 650, h: 758 },
+  NW: { x: 2022, y: 770, w: 698, h: 758 },
+  N: { x: 0, y: 12, w: 688, h: 758 },
+  NE: { x: 688, y: 12, w: 684, h: 758 },
+  E: { x: 1372, y: 12, w: 650, h: 758 },
+  SE: { x: 2022, y: 12, w: 698, h: 758 },
+};
 
-const GRID_ROWS: readonly [number, number][] = [
-  [4, 187],    // 0: S
-  [195, 187],  // 1: SW
-  [387, 187],  // 2: W
-  [579, 186],  // 3: NW
-  [770, 187],  // 4: N
-  [962, 187],  // 5: NE
-  [1153, 188], // 6: E
-  [1345, 187], // 7: SE
-];
+/** South horned wolf head, glowing green eyes, spiked pauldrons & crimson-gold chestplate centered on x = 337. */
+export const KARATIAMON_ICON_RECT: FrameRect = {
+  x: 157,
+  y: 805,
+  w: 360,
+  h: 360,
+};
 
-export const gridCell = (row: number, col: number): FrameRect => ({
-  x: GRID_COLS[col][0],
-  y: GRID_ROWS[row][0],
-  w: GRID_COLS[col][1],
-  h: GRID_ROWS[row][1],
-});
-
-// ── 1b. walk-cycle.webp 4x4 generated bipedal stride sheet (1024x1024) ───
+// ── 2. walk-cycle.webp (2720x1530: 4x4 grid, 680px column pitch) ─────────────
 const WALK_CELLS: readonly (readonly FrameRect[])[] = [
-  // Row 0: S (front) — torsos aligned within 0.8px (~121px from cell left)
+  // Row 0: S (Front)
   [
-    { x: 4, y: 18, w: 254, h: 242 },
-    { x: 260, y: 18, w: 254, h: 242 },
-    { x: 515, y: 18, w: 254, h: 242 },
-    { x: 770, y: 18, w: 254, h: 242 },
+    { x: 110, y: 0, w: 460, h: 390 },
+    { x: 790, y: 0, w: 460, h: 390 },
+    { x: 1470, y: 0, w: 460, h: 390 },
+    { x: 2150, y: 0, w: 460, h: 390 },
   ],
-  // Row 1: mixed side frames (unused; E/W use cohesive Row 3 C1..C3)
+  // Row 1: W (Left — native left-facing march, no horizontal flip needed)
   [
-    { x: 2, y: 270, w: 248, h: 246 },
-    { x: 254, y: 270, w: 250, h: 246 },
-    { x: 522, y: 270, w: 247, h: 246 },
-    { x: 769, y: 270, w: 250, h: 246 },
+    { x: 160, y: 392, w: 400, h: 384 },
+    { x: 840, y: 392, w: 400, h: 384 },
+    { x: 1520, y: 392, w: 400, h: 384 },
+    { x: 2200, y: 392, w: 400, h: 384 },
   ],
-  // Row 2: N (straight back on C0, C2, C3; C1 3/4 back-right)
+  // Row 2: N (Back)
   [
-    { x: 7, y: 523, w: 254, h: 244 },
-    { x: 266, y: 523, w: 250, h: 244 },
-    { x: 516, y: 523, w: 252, h: 244 },
-    { x: 770, y: 523, w: 252, h: 244 },
+    { x: 110, y: 776, w: 460, h: 380 },
+    { x: 790, y: 776, w: 460, h: 380 },
+    { x: 1470, y: 776, w: 460, h: 380 },
+    { x: 2150, y: 776, w: 460, h: 380 },
   ],
-  // Row 3: E (C1 wide stride -> C2 passing -> C3 opposite stride; torsos aligned within 1px)
+  // Row 3: E (Right — native right-facing march)
   [
-    { x: 6, y: 776, w: 254, h: 248 },
-    { x: 262, y: 776, w: 250, h: 248 },
-    { x: 518, y: 776, w: 257, h: 248 },
-    { x: 775, y: 776, w: 249, h: 248 },
+    { x: 120, y: 1158, w: 400, h: 372 },
+    { x: 800, y: 1158, w: 400, h: 372 },
+    { x: 1480, y: 1158, w: 400, h: 372 },
+    { x: 2160, y: 1158, w: 400, h: 372 },
   ],
 ];
 
 export const walkCell = (row: number, col: number): FrameRect => WALK_CELLS[row][col];
 
-export const KARATIAMON_IDLE_STEPS_PER_DIR = 4;
+export const KARATIAMON_IDLE_STEPS_PER_DIR = 1;
 export const KARATIAMON_WALK_STEPS_PER_DIR = 4;
 
 export interface CellStep {
@@ -74,163 +74,72 @@ export interface CellStep {
   flipX?: boolean;
 }
 
-const DIRECTION_STEPS: Record<Direction8, readonly CellStep[]> = {
-  S: [
-    { row: 0, col: 0 },
-    { row: 0, col: 1 },
-    { row: 0, col: 2, flipX: true },
-    { row: 0, col: 3 },
-  ],
-  SW: [
-    { row: 1, col: 1 },
-    { row: 1, col: 3 },
-    { row: 1, col: 1 },
-    { row: 1, col: 3 },
-  ],
-  W: [
-    { row: 2, col: 0 },
-    { row: 2, col: 1 },
-    { row: 2, col: 2 },
-    { row: 2, col: 3 },
-  ],
-  NW: [
-    { row: 3, col: 0 },
-    { row: 3, col: 1 },
-    { row: 3, col: 2 },
-    { row: 3, col: 3 },
-  ],
-  N: [
-    { row: 4, col: 1 },
-    { row: 4, col: 2 },
-    { row: 4, col: 3 },
-    { row: 4, col: 2 },
-  ],
-  NE: [
-    { row: 5, col: 1 },
-    { row: 5, col: 3 },
-    { row: 5, col: 1 },
-    { row: 5, col: 3 },
-  ],
-  E: [
-    { row: 6, col: 0 },
-    { row: 6, col: 1 },
-    { row: 6, col: 2 },
-    { row: 6, col: 3 },
-  ],
-  SE: [
-    { row: 7, col: 0 },
-    { row: 7, col: 1 },
-    { row: 7, col: 2 },
-    { row: 7, col: 3 },
-  ],
-};
-
-/** Verified weapon-side consistent sequences for `idle.png`. */
-export const KARATIAMON_IDLE_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> =
-  DIRECTION_STEPS;
-
 /**
- * Verified 4-step bipedal walking strides in generated `walk-cycle.jpg` (4x4):
- * - `S`         : Row 0 `[c0, c1, c0, c3]` neutral -> left step -> neutral -> right step (skips right-turned `c2`).
- * - `E/NE/SE`   : Row 3 `[c1, c2, c3, c2]` right-facing 4-step stride (wide A -> pass -> wide B -> pass).
- * - `W/SW/NW`   : horizontally mirrors Row 3 `[c1, c2, c3, c2]` (`flipX: true`).
- * - `N`         : Row 2 `[c0, c2, c3, c2]` straight-North alternating rear boots (skips `c1`).
+ * 4-step nocturnal swordsman stride sequences from `walk-cycle.webp` (4x4):
+ * - `S`: Row 0
+ * - `SW`/`W`/`NW`: Row 1 (native left-facing)
+ * - `N`: Row 2
+ * - `NE`/`E`/`SE`: Row 3 (native right-facing)
  */
 export const KARATIAMON_WALK_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> = {
   S: [
     { row: 0, col: 0 },
     { row: 0, col: 1 },
-    { row: 0, col: 0 },
+    { row: 0, col: 2 },
     { row: 0, col: 3 },
   ],
   SW: [
-    { row: 3, col: 1, flipX: true },
-    { row: 3, col: 2, flipX: true },
-    { row: 3, col: 3, flipX: true },
-    { row: 3, col: 2, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   W: [
-    { row: 3, col: 1, flipX: true },
-    { row: 3, col: 2, flipX: true },
-    { row: 3, col: 3, flipX: true },
-    { row: 3, col: 2, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   NW: [
-    { row: 3, col: 1, flipX: true },
-    { row: 3, col: 2, flipX: true },
-    { row: 3, col: 3, flipX: true },
-    { row: 3, col: 2, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   N: [
     { row: 2, col: 0 },
+    { row: 2, col: 1 },
     { row: 2, col: 2 },
     { row: 2, col: 3 },
-    { row: 2, col: 2 },
   ],
   NE: [
+    { row: 3, col: 0 },
     { row: 3, col: 1 },
     { row: 3, col: 2 },
     { row: 3, col: 3 },
-    { row: 3, col: 2 },
   ],
   E: [
+    { row: 3, col: 0 },
     { row: 3, col: 1 },
     { row: 3, col: 2 },
     { row: 3, col: 3 },
-    { row: 3, col: 2 },
   ],
   SE: [
+    { row: 3, col: 0 },
     { row: 3, col: 1 },
     { row: 3, col: 2 },
     { row: 3, col: 3 },
-    { row: 3, col: 2 },
   ],
 };
 
-// ── 2. battle.png sequential 4-frame Violet Hex Blade combos ───────────────
-export const KARATIAMON_BATTLE_COMBOS: readonly (readonly FrameRect[])[] = [
-  // [0..3] South / Front: ready -> blazing violet ignition -> lunging crescent slash -> recover
-  [gridCell(0, 0), gridCell(7, 1), gridCell(0, 2), gridCell(0, 3)],
-  // [4..7] West (Row 2): left-facing phantom paw flame & crescent slash
-  [gridCell(2, 0), gridCell(2, 1), gridCell(2, 2), gridCell(2, 3)],
-  // [8..11] East (Row 6): right-facing violet broadsword cleave
-  [gridCell(6, 0), gridCell(6, 1), gridCell(6, 2), gridCell(6, 3)],
+// ── 3. battle.webp (2720x1530: 4x2 Violet Hex Blade combat poses) ──────────────
+export const KARATIAMON_BATTLE_RECTS: readonly FrameRect[] = [
+  { x: 0, y: 16, w: 688, h: 746 },     // 0: Nocturne Ready Stance
+  { x: 688, y: 120, w: 748, h: 636 },  // 1: Lunging Broadsword Dash (isolateMainBody trims [0,2] blade tip)
+  { x: 1365, y: 16, w: 672, h: 746 },  // 2: Overhead Rune-Sword Windup (isolateMainBody trims [0,1] blade tip)
+  { x: 2036, y: 16, w: 684, h: 746 },  // 3: Violet Hex Crescent Slash
+  { x: 0, y: 768, w: 690, h: 760 },    // 4: Phantom Violet Flame Overdrive Aura
+  { x: 690, y: 768, w: 696, h: 760 },  // 5: Violet Hex Beam Blast
+  { x: 1386, y: 768, w: 634, h: 760 }, // 6: Broadsword Guard Stance
+  { x: 2020, y: 768, w: 700, h: 760 }, // 7: Rune Fang Victory Roar
 ];
-
-// ── 3. karatiamon.webp (2388x1792: icon + 8 HD portraits + 8 mini thumbs) ─
-export const KARATIAMON_ICON_RECT: FrameRect = {
-  x: 28,
-  y: 14,
-  w: 186,
-  h: 196,
-};
-
-/** 8 HD portraits ordered canonically as `DIRECTIONS_8` (`S, SW, W, NW, N, NE, E, SE`). */
-export const KARATIAMON_HD_RECTS: readonly FrameRect[] = [
-  { x: 20, y: 1028, w: 580, h: 558 },   // S
-  { x: 695, y: 1028, w: 485, h: 558 },  // SW
-  { x: 1205, y: 1028, w: 570, h: 558 }, // W
-  { x: 1790, y: 1028, w: 560, h: 558 }, // NW
-  { x: 20, y: 336, w: 570, h: 550 },    // N
-  { x: 635, y: 336, w: 560, h: 550 },   // NE
-  { x: 1210, y: 336, w: 565, h: 550 },  // E
-  { x: 1810, y: 336, w: 568, h: 550 },  // SE
-];
-
-const MINI_SPANS: readonly [number, number][] = [
-  [369, 173],
-  [587, 166],
-  [792, 190],
-  [1008, 174],
-  [1206, 174],
-  [1412, 173],
-  [1633, 176],
-  [1848, 171],
-];
-
-export const KARATIAMON_MINI_RECTS: readonly FrameRect[] = MINI_SPANS.map(([x, w]) => ({
-  x,
-  y: 1608,
-  w,
-  h: 182,
-}));

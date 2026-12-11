@@ -26,22 +26,44 @@ import {
   resolveMazagamonAssets,
 } from './mazagamon.assets';
 import {
-  MAZAGAMON_BATTLE_RECTS,
-  MAZAGAMON_IDLE_RECTS,
-  MAZAGAMON_JPG_HD_RECTS,
-  MAZAGAMON_JPG_ICON_RECT,
-  MAZAGAMON_JPG_MINI_RECTS,
-  MAZAGAMON_WALK_STEPS_BY_DIR,
   walkCell,
+  MAZAGAMON_BATTLE_RECTS,
+  MAZAGAMON_ICON_RECT,
+  MAZAGAMON_IDLE_RECTS_BY_DIR,
+  MAZAGAMON_WALK_STEPS_BY_DIR,
 } from './mazagamon.frames';
 import { MAZAGAMON_META } from './mazagamon.meta';
 
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const inflightByBase = new Map<string, Promise<CharacterSpriteSet>>();
 
+/** Pads non-empty frames to a shared bottom-centered canvas so scale stays uniform across poses. */
+function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
+  const nonEmpty = frames.filter((f) => f.width > 1 || f.height > 1);
+  if (nonEmpty.length <= 1) return frames;
+  const maxW = Math.max(1, ...nonEmpty.map((f) => f.width));
+  const maxH = Math.max(1, ...nonEmpty.map((f) => f.height));
+  return frames.map((f) => {
+    if (f.width <= 1 && f.height <= 1) return f;
+    if (f.width === maxW && f.height === maxH) return f;
+    const canvas = document.createElement('canvas');
+    canvas.width = maxW;
+    canvas.height = maxH;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(f.canvas, Math.floor((maxW - f.width) / 2), maxH - f.height);
+    }
+    return { canvas, width: maxW, height: maxH };
+  });
+}
+
 /**
- * Loads and cleanly slices all 4 Mazagamon sheets into a cached `CharacterSpriteSet`.
- * Deduplicates concurrent requests and caches per `baseUrl`.
+ * Loads and cleanly slices all 3 Mazagamon sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
+ * into a cached `CharacterSpriteSet`.
+ * Deliberately omits `isolateMainBody` so detached cyan lightning sparks, flame bursts, and crimson
+ * slash trails stay intact. Uses `border-green` on `battle.webp` so bright cyan lightning & plasma
+ * highlights are preserved cleanly without `border-green-despill` nibbling into them.
  */
 export async function loadMazagamon(
   baseUrl = MAZAGAMON_DEFAULT_ASSET_BASE,
@@ -60,32 +82,30 @@ export async function loadMazagamon(
 
   const task = (async () => {
     const urls = resolveMazagamonAssets(baseUrl);
-    const [idleImg, walkImg] = await Promise.all([
-      loadImage(urls.idle),
-      loadImage(urls.walk),
-    ]);
-    const extraPromises =
-      mode === 'full' ? Promise.all([loadImage(urls.battle), loadImage(urls.sheet)]) : null;
+    const [idleImg, walkImg] = await Promise.all([loadImage(urls.idle), loadImage(urls.walk)]);
+    const battlePromise = mode === 'full' ? loadImage(urls.battle) : null;
 
-    let idle: CharacterFrame[];
-    if (mode === 'overworld') {
-      const cardinalIdle = sliceFrames(
-        idleImg,
-        [MAZAGAMON_IDLE_RECTS[0], MAZAGAMON_IDLE_RECTS[2], MAZAGAMON_IDLE_RECTS[4], MAZAGAMON_IDLE_RECTS[6]],
-        { chroma: 'lossy-teal', trim: 'tight' }
-      );
-      const empty = createEmptyFrame();
-      idle = [cardinalIdle[0], empty, cardinalIdle[1], empty, cardinalIdle[2], empty, cardinalIdle[3], empty];
-    } else {
-      idle = sliceFrames(idleImg, MAZAGAMON_IDLE_RECTS, {
-        chroma: 'lossy-teal',
+    // 1. Slice 8-dir (or 4 cardinal in overworld mode) idle poses from `idle.webp`
+    const rawIdleDirs: CharacterFrame[] = [];
+    for (const dir of DIRECTIONS_8) {
+      if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
+        rawIdleDirs.push(createEmptyFrame());
+        continue;
+      }
+      const [sliced] = sliceFrames(idleImg, [MAZAGAMON_IDLE_RECTS_BY_DIR[dir]], {
+        chroma: 'border-green-despill',
         trim: 'tight',
       });
+      rawIdleDirs.push(sliced ?? createEmptyFrame());
+      await yieldToFrame();
     }
-    await yieldToFrame();
+    const rawIdle = padToUniformBottomCenter(rawIdleDirs);
+    const idle = rawIdle.map((f) =>
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+    );
 
+    // 2. Slice 4-step directional walk cycles from `walk-cycle.webp`
     const walk: CharacterFrame[] = [];
-    let southRawWalk: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
       const steps = MAZAGAMON_WALK_STEPS_BY_DIR[dir];
       if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
@@ -93,14 +113,13 @@ export async function loadMazagamon(
         continue;
       }
       const rects = steps.map((s) => walkCell(s.row, s.col));
-      const rawDirFrames = sliceFrames(walkImg, rects, {
-        chroma: 'lossy-green',
+      const frames = sliceFrames(walkImg, rects, {
+        chroma: 'border-green-despill',
         trim: 'uniform',
-      }).map((frame, i) => (steps[i].flipX ? flipFrame(frame) : frame));
-      if (dir === 'S' && mode === 'full') {
-        southRawWalk = rawDirFrames;
-      }
-      walk.push(...rawDirFrames.map((f) => downscaleFrame(f, 96, true)));
+      })
+        .map((f) => downscaleFrame(f, 96, true))
+        .map((frame, i) => (steps[i].flipX ? flipFrame(frame) : frame));
+      walk.push(...frames);
       await yieldToFrame();
     }
 
@@ -108,7 +127,7 @@ export async function loadMazagamon(
       const set: CharacterSpriteSet = {
         id: MAZAGAMON_META.id,
         directionOrder: DIRECTIONS_8,
-        groups: { idle, walk, walkLarge: [], battle: [], battleLarge: [], hd: [], mini: [] },
+        groups: { idle, idleLarge: [], walk, battle: [], battleLarge: [], hd: [], mini: [] },
         icon: null,
         iconDataUrl: null,
         loadedAt: performance.now(),
@@ -117,39 +136,39 @@ export async function loadMazagamon(
       return set;
     }
 
-    const [battleImg, jpgImg] = await extraPromises!;
-    const walkLarge = southRawWalk.slice(0, 4).map((f) => downscaleFrame(f, 220, true));
+    // 3. Full mode: HD idle portraits, 8 combat battle frames, and South bust icon
+    const battleImg = await battlePromise!;
+    const idleLarge = rawIdle.map((f) => downscaleFrame(f, 220, true));
 
-    const rawBattle = sliceFrames(battleImg, MAZAGAMON_BATTLE_RECTS, {
-      chroma: 'lossy-teal',
-      trim: 'tight',
-    });
+    const rawBattle = padToUniformBottomCenter(
+      sliceFrames(battleImg, MAZAGAMON_BATTLE_RECTS, {
+        chroma: 'border-green',
+        trim: 'tight',
+      })
+    );
     const battle = rawBattle.map((f) => downscaleFrame(f, 112, true));
     const battleLarge = rawBattle.map((f) => downscaleFrame(f, 220, true));
     await yieldToFrame();
 
-    const [icon = null] = sliceFrames(jpgImg, [MAZAGAMON_JPG_ICON_RECT], {
-      chroma: 'lossy-green',
+    const [rawIcon = null] = sliceFrames(idleImg, [MAZAGAMON_ICON_RECT], {
+      chroma: 'border-green-despill',
       trim: 'tight',
-      isolateMainBody: true,
     });
-
-    const hd = sliceFrames(jpgImg, MAZAGAMON_JPG_HD_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    }).map((f) => downscaleFrame(f, 220, true));
-
-    const mini = sliceFrames(jpgImg, MAZAGAMON_JPG_MINI_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    });
+    const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+    const mini = idle.slice();
 
     const set: CharacterSpriteSet = {
       id: MAZAGAMON_META.id,
       directionOrder: DIRECTIONS_8,
-      groups: { idle, walk, walkLarge, battle, battleLarge, hd, mini },
+      groups: {
+        idle,
+        idleLarge,
+        walk,
+        battle,
+        battleLarge,
+        hd: idleLarge,
+        mini,
+      },
       icon,
       iconDataUrl: frameToDataUrl(icon),
       loadedAt: performance.now(),

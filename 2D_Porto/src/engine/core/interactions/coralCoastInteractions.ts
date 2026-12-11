@@ -92,6 +92,7 @@ function openBellchimeShrineBubble(engine: TownEngine, statusBanner?: string): v
       label: isNight ? '✨ Encounter Moonlit Chimecho!' : '🎐 Summon Shrine Chimecho!',
       onClick: () => {
         sfx.catchSuccess();
+        engine.spawnFlyBurst(25, 8);
         const leadLv = gameStore.getState().party[0]?.level || 20;
         const detail = buildChimechoEncounterDetail(leadLv, isNight);
         window.dispatchEvent(new CustomEvent('town:wild-encounter', { detail }));

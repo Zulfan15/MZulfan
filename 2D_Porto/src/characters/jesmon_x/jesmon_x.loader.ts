@@ -26,25 +26,25 @@ import {
   resolveJesmonXAssets,
 } from './jesmon_x.assets';
 import {
-  gridCell8x4,
+  walkCell,
   JESMON_X_BATTLE_RECTS,
-  JESMON_X_DS_IDLE_RECTS,
-  JESMON_X_JPG_HD_RECTS,
-  JESMON_X_JPG_ICON_RECT,
-  JESMON_X_JPG_MINI_RECTS,
-  JESMON_X_STEPS_BY_DIR,
+  JESMON_X_ICON_RECT,
+  JESMON_X_IDLE_RECTS_BY_DIR,
+  JESMON_X_WALK_STEPS_BY_DIR,
 } from './jesmon_x.frames';
 import { JESMON_X_META } from './jesmon_x.meta';
 
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const inflightByBase = new Map<string, Promise<CharacterSpriteSet>>();
 
-/** Pads all frames in a sequence to a shared bottom-centered canvas so scale stays uniform across steps. */
+/** Pads non-empty frames to a shared bottom-centered canvas so scale stays uniform across poses. */
 function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
-  if (frames.length <= 1) return frames;
-  const maxW = Math.max(1, ...frames.map((f) => f.width));
-  const maxH = Math.max(1, ...frames.map((f) => f.height));
+  const nonEmpty = frames.filter((f) => f.width > 1 || f.height > 1);
+  if (nonEmpty.length <= 1) return frames;
+  const maxW = Math.max(1, ...nonEmpty.map((f) => f.width));
+  const maxH = Math.max(1, ...nonEmpty.map((f) => f.height));
   return frames.map((f) => {
+    if (f.width <= 1 && f.height <= 1) return f;
     if (f.width === maxW && f.height === maxH) return f;
     const canvas = document.createElement('canvas');
     canvas.width = maxW;
@@ -59,8 +59,11 @@ function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
 }
 
 /**
- * Loads and cleanly slices all 5 Jesmon (X Antibody) sprite sheets into a cached `CharacterSpriteSet`.
- * Deduplicates concurrent requests and caches per `baseUrl`.
+ * Loads and cleanly slices all 3 Jesmon (X Antibody) sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
+ * into a cached `CharacterSpriteSet`.
+ * Deliberately omits `isolateMainBody` so detached cyan lightning bolts, crescent slash arcs, and crystal
+ * beam rings remain intact. Uses `border-green` on `battle.webp` so bright turquoise-cyan VFX are preserved
+ * cleanly without `border-green-despill` nibbling into high-green aqua highlights.
  */
 export async function loadJesmonX(
   baseUrl = JESMON_X_DEFAULT_ASSET_BASE,
@@ -79,46 +82,40 @@ export async function loadJesmonX(
 
   const task = (async () => {
     const urls = resolveJesmonXAssets(baseUrl);
-    const [idleImg, walkImg] = await Promise.all([
-      loadImage(urls.idle),
-      loadImage(urls.walk),
-    ]);
-    const extraPromises =
-      mode === 'full'
-        ? Promise.all([loadImage(urls.battle), loadImage(urls.sheet), loadImage(urls.ds)])
-        : null;
+    const [idleImg, walkImg] = await Promise.all([loadImage(urls.idle), loadImage(urls.walk)]);
+    const battlePromise = mode === 'full' ? loadImage(urls.battle) : null;
 
-    const idle: CharacterFrame[] = [];
+    // 1. Slice 8-dir (or 4 cardinal in overworld mode) idle poses from `idle.webp`
+    const rawIdleDirs: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
-      const steps = JESMON_X_STEPS_BY_DIR[dir];
       if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
-        for (let i = 0; i < steps.length; i++) idle.push(createEmptyFrame());
+        rawIdleDirs.push(createEmptyFrame());
         continue;
       }
-      const rects = steps.map((s) => gridCell8x4(s.row, s.col));
-      const frames = sliceFrames(idleImg, rects, {
-        chroma: 'lossy-green',
-        trim: 'uniform',
-        isolateMainBody: true,
-      })
-        .map((f) => downscaleFrame(f, 96, true))
-        .map((frame, i) => (steps[i].flipX ? flipFrame(frame) : frame));
-      idle.push(...frames);
+      const [sliced] = sliceFrames(idleImg, [JESMON_X_IDLE_RECTS_BY_DIR[dir]], {
+        chroma: 'border-green-despill',
+        trim: 'tight',
+      });
+      rawIdleDirs.push(sliced ?? createEmptyFrame());
       await yieldToFrame();
     }
+    const rawIdle = padToUniformBottomCenter(rawIdleDirs);
+    const idle = rawIdle.map((f) =>
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+    );
 
+    // 2. Slice 4-step directional walk cycles from `walk-cycle.webp`
     const walk: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
-      const steps = JESMON_X_STEPS_BY_DIR[dir];
+      const steps = JESMON_X_WALK_STEPS_BY_DIR[dir];
       if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
         for (let i = 0; i < steps.length; i++) walk.push(createEmptyFrame());
         continue;
       }
-      const rects = steps.map((s) => gridCell8x4(s.row, s.col));
+      const rects = steps.map((s) => walkCell(s.row, s.col));
       const frames = sliceFrames(walkImg, rects, {
-        chroma: 'lossy-green',
+        chroma: 'border-green-despill',
         trim: 'uniform',
-        isolateMainBody: true,
       })
         .map((f) => downscaleFrame(f, 96, true))
         .map((frame, i) => (steps[i].flipX ? flipFrame(frame) : frame));
@@ -130,7 +127,7 @@ export async function loadJesmonX(
       const set: CharacterSpriteSet = {
         id: JESMON_X_META.id,
         directionOrder: DIRECTIONS_8,
-        groups: { idle, walk, battle: [], battleLarge: [], dsIdle: [], hd: [], mini: [] },
+        groups: { idle, idleLarge: [], walk, battle: [], battleLarge: [], hd: [], mini: [] },
         icon: null,
         iconDataUrl: null,
         loadedAt: performance.now(),
@@ -139,49 +136,39 @@ export async function loadJesmonX(
       return set;
     }
 
-    const [battleImg, jpgImg, dsImg] = await extraPromises!;
+    // 3. Full mode: HD idle portraits, 8 combat battle frames, and South bust icon
+    const battleImg = await battlePromise!;
+    const idleLarge = rawIdle.map((f) => downscaleFrame(f, 220, true));
+
     const rawBattle = padToUniformBottomCenter(
       sliceFrames(battleImg, JESMON_X_BATTLE_RECTS, {
-        chroma: 'lossy-green',
+        chroma: 'border-green',
         trim: 'tight',
-        isolateMainBody: true,
       })
     );
     const battle = rawBattle.map((f) => downscaleFrame(f, 112, true));
     const battleLarge = rawBattle.map((f) => downscaleFrame(f, 220, true));
     await yieldToFrame();
 
-    const dsIdle = padToUniformBottomCenter(
-      sliceFrames(dsImg, JESMON_X_DS_IDLE_RECTS, {
-        chroma: 'ds-teal-mint',
-        trim: 'tight',
-        isolateMainBody: true,
-      })
-    ).map((f) => downscaleFrame(f, 220, true));
-    await yieldToFrame();
-
-    const [icon = null] = sliceFrames(jpgImg, [JESMON_X_JPG_ICON_RECT], {
-      chroma: 'lossy-green',
+    const [rawIcon = null] = sliceFrames(idleImg, [JESMON_X_ICON_RECT], {
+      chroma: 'border-green-despill',
       trim: 'tight',
-      isolateMainBody: true,
     });
-
-    const hd = sliceFrames(jpgImg, JESMON_X_JPG_HD_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    }).map((f) => downscaleFrame(f, 220, true));
-
-    const mini = sliceFrames(jpgImg, JESMON_X_JPG_MINI_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    });
+    const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+    const mini = idle.slice();
 
     const set: CharacterSpriteSet = {
       id: JESMON_X_META.id,
       directionOrder: DIRECTIONS_8,
-      groups: { idle, walk, battle, battleLarge, dsIdle, hd, mini },
+      groups: {
+        idle,
+        idleLarge,
+        walk,
+        battle,
+        battleLarge,
+        hd: idleLarge,
+        mini,
+      },
       icon,
       iconDataUrl: frameToDataUrl(icon),
       loadedAt: performance.now(),

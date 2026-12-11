@@ -1,55 +1,87 @@
 import type { Direction8, FrameRect } from '../_shared/types';
 
 /**
- * Pure pixel-coordinate tables for all 4 Fivedramon source sheets.
- * Data only — zero Canvas or engine imports. Edit only these numbers if assets change.
+ * Pure pixel-coordinate tables for all 3 updated Fivedramon 2720x1530 source sheets:
+ *  - `idle.webp`       : 4x2 clockwise 8-direction turnaround
+ *  - `walk-cycle.webp` : 4x4 native S / W / N / E 4-step walk cycles
+ *  - `battle.webp`     : 4x2 Grand Cross Breaker & elemental breath combat poses
+ *
+ * Data only — zero Canvas or engine imports.
  */
 
-// ── 1. idle.png (344x192, 4x2 grid inside 1px dark borders) ──────────────
-const IDLE_COLS: readonly number[] = [1, 87, 173, 259];
-const IDLE_ROWS: readonly number[] = [1, 97];
+// ── 1. idle.webp (2720x1530: 4x2 clockwise turnaround) ───────────────────────
+// Row 0 = N (Back), NE (Back-Right), E (Right), SE (Front-Right)
+// Row 1 = S (Front), SW (Front-Left), W (Left), NW (Back-Left)
+export const FIVEDRAMON_IDLE_RECTS_BY_DIR: Record<Direction8, FrameRect> = {
+  S: { x: 0, y: 762, w: 682, h: 760 },
+  SW: { x: 694, y: 762, w: 664, h: 760 },
+  W: { x: 1375, y: 762, w: 668, h: 760 },
+  NW: { x: 2056, y: 762, w: 648, h: 760 },
+  N: { x: 30, y: 2, w: 620, h: 758 },
+  NE: { x: 702, y: 2, w: 658, h: 758 },
+  E: { x: 1362, y: 2, w: 676, h: 758 },
+  SE: { x: 2044, y: 2, w: 668, h: 758 },
+};
 
-const RAW_IDLE_RECTS: readonly FrameRect[] = IDLE_ROWS.flatMap((y) =>
-  IDLE_COLS.map((x) => ({ x, y, w: 84, h: 94 }))
-);
+/** Crisp South five-headed dragon crest & silver chest plate bust crop centered on x = 340. */
+export const FIVEDRAMON_ICON_RECT: FrameRect = {
+  x: 60,
+  y: 768,
+  w: 560,
+  h: 460,
+};
 
-/** Ordered canonically as `DIRECTIONS_8` (`S, SW, W, NW, N, NE, E, SE`). */
-export const FIVEDRAMON_IDLE_RECTS: readonly FrameRect[] = [
-  RAW_IDLE_RECTS[0], // S
-  RAW_IDLE_RECTS[7], // SW
-  RAW_IDLE_RECTS[6], // W
-  RAW_IDLE_RECTS[5], // NW
-  RAW_IDLE_RECTS[4], // N
-  RAW_IDLE_RECTS[3], // NE
-  RAW_IDLE_RECTS[2], // E
-  RAW_IDLE_RECTS[1], // SE
+// ── 2. walk-cycle.webp (2720x1530: 4x4 grid, 680px column centers) ───────────
+const WALK_CELLS: readonly (readonly FrameRect[])[] = [
+  // Row 0: S (Front)
+  [
+    { x: 116, y: 6, w: 448, h: 380 },
+    { x: 796, y: 6, w: 448, h: 380 },
+    { x: 1476, y: 6, w: 448, h: 380 },
+    { x: 2156, y: 6, w: 448, h: 380 },
+  ],
+  // Row 1: W (Left — native left-facing gait, no horizontal flip needed)
+  [
+    { x: 134, y: 386, w: 444, h: 378 },
+    { x: 814, y: 386, w: 444, h: 378 },
+    { x: 1494, y: 386, w: 444, h: 378 },
+    { x: 2174, y: 386, w: 444, h: 378 },
+  ],
+  // Row 2: N (Back)
+  [
+    { x: 150, y: 764, w: 380, h: 386 },
+    { x: 830, y: 764, w: 380, h: 386 },
+    { x: 1510, y: 764, w: 380, h: 386 },
+    { x: 2190, y: 764, w: 380, h: 386 },
+  ],
+  // Row 3: E (Right — native right-facing gait)
+  [
+    { x: 114, y: 1152, w: 442, h: 378 },
+    { x: 794, y: 1152, w: 442, h: 378 },
+    { x: 1474, y: 1152, w: 442, h: 378 },
+    { x: 2154, y: 1152, w: 442, h: 378 },
+  ],
 ];
 
-// ── 2. walk-cycle.png (344x192, 8x4 cells inside dark dividers) ────────────
-const walkCell = (row: number, col: number): FrameRect => ({
-  x: 1 + col * 43,
-  y: 1 + row * 48,
-  w: 41,
-  h: 46,
-});
+export const walkCell = (row: number, col: number): FrameRect => WALK_CELLS[row][col];
 
+export const FIVEDRAMON_IDLE_STEPS_PER_DIR = 1;
 export const FIVEDRAMON_WALK_STEPS_PER_DIR = 4;
 
-export interface WalkCellStep {
+export interface CellStep {
   row: number;
   col: number;
   flipX?: boolean;
 }
 
 /**
- * Layout inside `walk-cycle.png`:
- * - r0 c0..3: South walk (4 frames)
- * - r0 c4..7: North walk (4 frames)
- * - r1 c1..3: South-East walk
- * - r3 c0..2: East walk (clean 5-headed profile ping-pong)
- * - r3 c4..7: West walk (clean 5-headed profile 4 frames)
+ * 4-step marching gait sequences from `walk-cycle.webp` (4x4):
+ * - `S`: Row 0
+ * - `SW`/`W`/`NW`: Row 1 (native left-facing)
+ * - `N`: Row 2
+ * - `NE`/`E`/`SE`: Row 3 (native right-facing)
  */
-export const FIVEDRAMON_WALK_STEPS_BY_DIR: Record<Direction8, readonly WalkCellStep[]> = {
+export const FIVEDRAMON_WALK_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> = {
   S: [
     { row: 0, col: 0 },
     { row: 0, col: 1 },
@@ -57,83 +89,57 @@ export const FIVEDRAMON_WALK_STEPS_BY_DIR: Record<Direction8, readonly WalkCellS
     { row: 0, col: 3 },
   ],
   SW: [
-    { row: 1, col: 1, flipX: true },
-    { row: 1, col: 2, flipX: true },
-    { row: 1, col: 3, flipX: true },
-    { row: 1, col: 2, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   W: [
-    { row: 3, col: 4 },
-    { row: 3, col: 5 },
-    { row: 3, col: 6 },
-    { row: 3, col: 7 },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   NW: [
-    { row: 0, col: 6, flipX: true },
-    { row: 1, col: 7, flipX: true },
-    { row: 0, col: 7, flipX: true },
-    { row: 1, col: 7, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   N: [
-    { row: 0, col: 4 },
-    { row: 0, col: 5 },
-    { row: 0, col: 6 },
-    { row: 0, col: 7 },
+    { row: 2, col: 0 },
+    { row: 2, col: 1 },
+    { row: 2, col: 2 },
+    { row: 2, col: 3 },
   ],
   NE: [
-    { row: 0, col: 6 },
-    { row: 1, col: 7 },
-    { row: 0, col: 7 },
-    { row: 1, col: 7 },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
   ],
   E: [
     { row: 3, col: 0 },
     { row: 3, col: 1 },
     { row: 3, col: 2 },
-    { row: 3, col: 1 },
+    { row: 3, col: 3 },
   ],
   SE: [
-    { row: 1, col: 1 },
-    { row: 1, col: 2 },
-    { row: 1, col: 3 },
-    { row: 1, col: 2 },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
   ],
 };
 
-export const fivedramonWalkRect = walkCell;
-
-// ── 3. battle.png (344x192, 4x2 grid) ──────────────────────────────────────
-const BATTLE_COLS: readonly number[] = [2, 88, 173, 259];
-const BATTLE_ROWS: readonly number[] = [1, 97];
-
-export const FIVEDRAMON_BATTLE_RECTS: readonly FrameRect[] = BATTLE_ROWS.flatMap((y) =>
-  BATTLE_COLS.map((x) => ({ x, y, w: 83, h: 93 }))
-);
-
-// ── 4. fivedramon.jpg (2400x1792: icon + 8 HD portraits + 6 bottom thumbs) ─
-export const FIVEDRAMON_JPG_ICON_RECT: FrameRect = {
-  x: 24,
-  y: 6,
-  w: 150,
-  h: 150,
-};
-
-/** 8 HD portraits ordered canonically as `DIRECTIONS_8` (`S, SW, W, NW, N, NE, E, SE`). */
-export const FIVEDRAMON_JPG_HD_RECTS: readonly FrameRect[] = [
-  { x: 18, y: 899, w: 782, h: 668 },   // S  (clear green gaps x=[0..23]..[796..805])
-  { x: 800, y: 899, w: 558, h: 668 },  // SW (clear green gaps x=[796..805]..[1344..1371])
-  { x: 1358, y: 899, w: 457, h: 668 }, // W  (clear green gaps x=[1344..1371]..[1800..1830])
-  { x: 1815, y: 899, w: 545, h: 668 }, // NW (clear green gaps x=[1800..1830]..[2342..2399])
-  { x: 10, y: 205, w: 760, h: 639 },   // N  (valley split at x=769)
-  { x: 768, y: 205, w: 568, h: 639 },  // NE (valley x=768 to gap x=[1322..1348])
-  { x: 1335, y: 205, w: 441, h: 639 }, // E  (clear green gaps x=[1322..1348]..[1774..1778])
-  { x: 1776, y: 205, w: 609, h: 639 }, // SE (clear green gaps x=[1774..1778]..[2376..2399])
+// ── 3. battle.webp (2720x1530: 4x2 Grand Cross Breaker combat poses) ─────────
+export const FIVEDRAMON_BATTLE_RECTS: readonly FrameRect[] = [
+  { x: 4, y: 32, w: 668, h: 730 },    // 0: Battle Ready Stance
+  { x: 678, y: 32, w: 684, h: 730 },  // 1: Five-Headed Blitz Charge
+  { x: 1380, y: 32, w: 642, h: 730 }, // 2: Five-Headed Roar Windup
+  { x: 2034, y: 32, w: 682, h: 730 }, // 3: Crimson Claw Ripper Slash
+  { x: 2, y: 798, w: 672, h: 724 },   // 4: Five-Element Ring Aura Awakening
+  { x: 674, y: 798, w: 700, h: 724 }, // 5: Grand Cross Breaker Prismatic Breath
+  { x: 1424, y: 798, w: 568, h: 724 }, // 6: Wing & Crossed-Arm Guard
+  { x: 2036, y: 798, w: 672, h: 724 }, // 7: Sovereign Victory Roar
 ];
-
-const MINI_XS: readonly number[] = [598, 810, 1034, 1226, 1422, 1638];
-export const FIVEDRAMON_JPG_MINI_RECTS: readonly FrameRect[] = MINI_XS.map((x) => ({
-  x,
-  y: 1640,
-  w: 165,
-  h: 150,
-}));

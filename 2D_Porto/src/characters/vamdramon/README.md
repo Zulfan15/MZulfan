@@ -1,9 +1,8 @@
 # Vamdramon Character Module
 
-Standalone sprite & animation module for **Vamdramon**.
+Modular, engine-agnostic 8-directional character built from all 3 source assets (`idle.webp`, `walk-cycle.webp`, `battle.webp`).
 
 ## Assets (`public/assets/characters/vamdramon/`)
-- `vamdramon.webp` — Active reference sheet (icon, 8 HD poses, 8 mini sprites).
-- `idle-cycle.webp` — *(Pending Nano Banana quota reset)* Enable in `vamdramon.assets.ts`.
-- `walk-cycle.webp` — *(Pending Nano Banana quota reset)* Enable in `vamdramon.assets.ts`.
-- `battle.webp` — *(Pending Nano Banana quota reset)* Enable in `vamdramon.assets.ts`.
+- `idle.webp` — 4x2 clockwise 8-direction turnaround (idle + DigiDex HD portrait & South bust icon).
+- `walk-cycle.webp` — 4x4 native S / W / N / E 4-step walk cycles.
+- `battle.webp` — 4x2 Crimson Nocturne & obsidian claw combat poses.

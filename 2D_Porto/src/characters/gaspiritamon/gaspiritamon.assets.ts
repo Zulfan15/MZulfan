@@ -5,16 +5,16 @@
 export const GASPIRITAMON_DEFAULT_ASSET_BASE = '/assets/characters/gaspiritamon';
 
 export const GASPIRITAMON_ASSET_FILES = {
-  walk: 'walk-cycle-v2.webp',
+  idle: 'idle.webp',
+  walk: 'walk-cycle.webp',
   battle: 'battle.webp',
-  sheet: 'gaspiritamon.webp',
 } as const;
 
 export function resolveGaspiritamonAssets(baseUrl = GASPIRITAMON_DEFAULT_ASSET_BASE) {
   const clean = baseUrl.replace(/\/+$/, '');
   return {
+    idle: `${clean}/${GASPIRITAMON_ASSET_FILES.idle}`,
     walk: `${clean}/${GASPIRITAMON_ASSET_FILES.walk}`,
     battle: `${clean}/${GASPIRITAMON_ASSET_FILES.battle}`,
-    sheet: `${clean}/${GASPIRITAMON_ASSET_FILES.sheet}`,
   };
 }

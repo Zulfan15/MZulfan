@@ -20,7 +20,7 @@ export type VamdramonActionId = 'attack' | 'crimsonNocturne' | 'wingSlash' | 'gu
 
 export const VAMDRAMON_ACTIONS: Record<VamdramonActionId, ActionClip> = {
   attack: { group: 'battle', frames: [0, 1, 2, 3], fps: 8, loop: false },
-  crimsonNocturne: { group: 'battle', frames: [4, 5, 6], fps: 6, loop: false },
-  wingSlash: { group: 'battle', frames: [1, 3, 5], fps: 8, loop: false },
-  guard: { group: 'battle', frames: [7], fps: 4, loop: true },
+  crimsonNocturne: { group: 'battle', frames: [4, 5, 7], fps: 7, loop: false },
+  wingSlash: { group: 'battle', frames: [0, 2, 3, 7], fps: 8, loop: false },
+  guard: { group: 'battle', frames: [6], fps: 4, loop: true },
 };

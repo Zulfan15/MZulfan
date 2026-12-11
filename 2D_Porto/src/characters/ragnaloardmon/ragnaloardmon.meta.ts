@@ -14,7 +14,7 @@ export const RAGNALOARDMON_META = {
   signatureMove: 'Direct Smasher',
   lore:
     'The Legend-Arms fusion knight cloaked in living inferno flames, wielding both the golden sword Durandamon and red dragon shield Bryweludramon.',
-  credit: 'Ragnaloardmon 5-Sheet 8-Directional Character Set',
+  credit: 'Ragnaloardmon 3-Sheet 8-Directional Character Set',
   overworldTargetHeight: 36,
 } as const;
 

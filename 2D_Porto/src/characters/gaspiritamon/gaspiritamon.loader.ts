@@ -28,23 +28,23 @@ import {
 import {
   walkCell,
   GASPIRITAMON_BATTLE_RECTS,
-  GASPIRITAMON_JPG_HD_RECTS,
-  GASPIRITAMON_JPG_ICON_RECT,
-  GASPIRITAMON_JPG_MINI_RECTS,
+  GASPIRITAMON_ICON_RECT,
+  GASPIRITAMON_IDLE_RECTS_BY_DIR,
   GASPIRITAMON_WALK_STEPS_BY_DIR,
-  GASPIRITAMON_WALK_STEPS_PER_DIR,
 } from './gaspiritamon.frames';
 import { GASPIRITAMON_META } from './gaspiritamon.meta';
 
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const inflightByBase = new Map<string, Promise<CharacterSpriteSet>>();
 
-/** Pads all frames in a sequence to a shared bottom-centered canvas so scale stays uniform across steps. */
+/** Pads non-empty frames to a shared bottom-centered canvas so scale stays uniform across poses. */
 function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
-  if (frames.length <= 1) return frames;
-  const maxW = Math.max(1, ...frames.map((f) => f.width));
-  const maxH = Math.max(1, ...frames.map((f) => f.height));
+  const nonEmpty = frames.filter((f) => f.width > 1 || f.height > 1);
+  if (nonEmpty.length <= 1) return frames;
+  const maxW = Math.max(1, ...nonEmpty.map((f) => f.width));
+  const maxH = Math.max(1, ...nonEmpty.map((f) => f.height));
   return frames.map((f) => {
+    if (f.width <= 1 && f.height <= 1) return f;
     if (f.width === maxW && f.height === maxH) return f;
     const canvas = document.createElement('canvas');
     canvas.width = maxW;
@@ -59,9 +59,9 @@ function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
 }
 
 /**
- * Loads and cleanly slices all 3 Gaspiritamon sprite sheets into a cached `CharacterSpriteSet`.
- * Uses `border-green-despill` so glowing emerald-cyan runes on Gaspiritamon's hammer and shield stay intact
- * while stripping perimeter halos and backdrop pockets.
+ * Loads and cleanly slices all 3 Gaspiritamon sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
+ * into a cached `CharacterSpriteSet`. Uses `border-green-despill` + `isolateMainBody` so glowing frost runes
+ * and Fenrir flame stay intact while stripping perimeter green halo and overlapping neighbors.
  */
 export async function loadGaspiritamon(
   baseUrl = GASPIRITAMON_DEFAULT_ASSET_BASE,
@@ -80,10 +80,30 @@ export async function loadGaspiritamon(
 
   const task = (async () => {
     const urls = resolveGaspiritamonAssets(baseUrl);
-    const walkImg = await loadImage(urls.walk);
-    const extraPromises =
-      mode === 'full' ? Promise.all([loadImage(urls.battle), loadImage(urls.sheet)]) : null;
+    const [idleImg, walkImg] = await Promise.all([loadImage(urls.idle), loadImage(urls.walk)]);
+    const battlePromise = mode === 'full' ? loadImage(urls.battle) : null;
 
+    // 1. Slice 8-dir (or 4 cardinal in overworld mode) idle poses from `idle.webp`
+    const rawIdleDirs: CharacterFrame[] = [];
+    for (const dir of DIRECTIONS_8) {
+      if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
+        rawIdleDirs.push(createEmptyFrame());
+        continue;
+      }
+      const [sliced] = sliceFrames(idleImg, [GASPIRITAMON_IDLE_RECTS_BY_DIR[dir]], {
+        chroma: 'border-green-despill',
+        trim: 'tight',
+        isolateMainBody: true,
+      });
+      rawIdleDirs.push(sliced ?? createEmptyFrame());
+      await yieldToFrame();
+    }
+    const rawIdle = padToUniformBottomCenter(rawIdleDirs);
+    const idle = rawIdle.map((f) =>
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+    );
+
+    // 2. Slice 4-step directional walk cycles from `walk-cycle.webp`
     const walk: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
       const steps = GASPIRITAMON_WALK_STEPS_BY_DIR[dir];
@@ -103,14 +123,11 @@ export async function loadGaspiritamon(
       await yieldToFrame();
     }
 
-    // Reuse the standing pose (frame 0 of each direction) for idle
-    const idle = DIRECTIONS_8.map((_, dirIdx) => walk[dirIdx * GASPIRITAMON_WALK_STEPS_PER_DIR]);
-
     if (mode === 'overworld') {
       const set: CharacterSpriteSet = {
         id: GASPIRITAMON_META.id,
         directionOrder: DIRECTIONS_8,
-        groups: { idle, walk, battle: [], battleLarge: [], hd: [], mini: [] },
+        groups: { idle, idleLarge: [], walk, battle: [], battleLarge: [], hd: [], mini: [] },
         icon: null,
         iconDataUrl: null,
         loadedAt: performance.now(),
@@ -119,7 +136,10 @@ export async function loadGaspiritamon(
       return set;
     }
 
-    const [battleImg, jpgImg] = await extraPromises!;
+    // 3. Full mode: HD idle portraits, 8 combat battle frames, and South bust icon
+    const battleImg = await battlePromise!;
+    const idleLarge = rawIdle.map((f) => downscaleFrame(f, 220, true));
+
     const rawBattle = padToUniformBottomCenter(
       sliceFrames(battleImg, GASPIRITAMON_BATTLE_RECTS, {
         chroma: 'border-green-despill',
@@ -131,28 +151,18 @@ export async function loadGaspiritamon(
     const battleLarge = rawBattle.map((f) => downscaleFrame(f, 220, true));
     await yieldToFrame();
 
-    const [icon = null] = sliceFrames(jpgImg, [GASPIRITAMON_JPG_ICON_RECT], {
+    const [rawIcon = null] = sliceFrames(idleImg, [GASPIRITAMON_ICON_RECT], {
       chroma: 'border-green-despill',
       trim: 'tight',
       isolateMainBody: true,
     });
-
-    const hd = sliceFrames(jpgImg, GASPIRITAMON_JPG_HD_RECTS, {
-      chroma: 'border-green-despill',
-      trim: 'tight',
-      isolateMainBody: true,
-    }).map((f) => downscaleFrame(f, 220, true));
-
-    const mini = sliceFrames(jpgImg, GASPIRITAMON_JPG_MINI_RECTS, {
-      chroma: 'border-green-despill',
-      trim: 'tight',
-      isolateMainBody: true,
-    });
+    const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+    const mini = idle.slice();
 
     const set: CharacterSpriteSet = {
       id: GASPIRITAMON_META.id,
       directionOrder: DIRECTIONS_8,
-      groups: { idle, walk, battle, battleLarge, hd, mini },
+      groups: { idle, idleLarge, walk, battle, battleLarge, hd: idleLarge, mini },
       icon,
       iconDataUrl: frameToDataUrl(icon),
       loadedAt: performance.now(),

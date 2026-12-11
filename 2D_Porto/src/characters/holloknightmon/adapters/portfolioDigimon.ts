@@ -5,29 +5,29 @@ import { HOLLOKNIGHTMON_META } from '../holloknightmon.meta';
 
 /**
  * Layout inside `adaptHolloknightmonForPortfolio().overworld`:
- * - [0..31]  : idle (`S(0..3), SW(4..7), W(8..11), NW(12..15), N(16..19), NE(20..23), E(24..27), SE(28..31)`) from `idle.jpg`
- * - [32..63] : walk (`S(32..35) .. SE(60..63)`) from `walk-cycle-v2.jpg`
- * - [64..71] : Radiance Decree blazing solar greatsword slashes (`0..7`) from `battle.jpg`
+ * - [0..7]   : idle (`S(0), SW(1), W(2), NW(3), N(4), NE(5), E(6), SE(7)`) from `idle.webp`
+ * - [8..39]  : walk (`S(8..11), SW(12..15), W(16..19), NW(20..23), N(24..27), NE(28..31), E(32..35), SE(36..39)`) from `walk-cycle.webp`
+ * - [40..47] : Radiance Decree & greatsword combat frames (`0..7`) from `battle.webp`
  */
 export const HOLLOKNIGHTMON_PORTFOLIO_POSE_MAP: OverworldPoseMap = {
-  back: [48, 49, 50, 51],
-  front: [32, 33, 34, 35],
-  side: [40, 41, 42, 43],
-  west: [40, 41, 42, 43],
-  east: [56, 57, 58, 59],
+  back: [24, 25, 26, 27],
+  front: [8, 9, 10, 11],
+  side: [16, 17, 18, 19],
+  west: [16, 17, 18, 19],
+  east: [32, 33, 34, 35],
   idle: {
-    front: [0, 1, 2, 3],
-    west: [8, 9, 10, 11],
-    back: [16, 17, 18, 19],
-    east: [24, 25, 26, 27],
+    front: [0],
+    west: [2],
+    back: [4],
+    east: [6],
   },
-  action: [65, 66, 67, 64],
-  nativeFacing: 'left',
+  action: [44, 45, 42, 43],
+  nativeFacing: 'right',
 };
 
 export const HOLLOKNIGHTMON_PORTFOLIO_ENTRY: DigimonCatalogEntry = {
   ...HOLLOKNIGHTMON_META,
-  spriteSheetUrl: '/assets/characters/holloknightmon/holloknightmon.webp',
+  spriteSheetUrl: '/assets/characters/holloknightmon/idle.webp',
   overworldPoseMap: HOLLOKNIGHTMON_PORTFOLIO_POSE_MAP,
 };
 
@@ -44,12 +44,12 @@ export async function adaptHolloknightmonForPortfolio(
     const battleLarge = set.groups.battleLarge ?? battle;
     const hd = set.groups.hd ?? [];
 
-    // DigiDex Battle Idle plays the 4-frame hovering South animation from `idle.webp`,
-    // while Signature Attack ignites Solar Flame (B1) into Radiance Decree Solar Crescent Slash (B2/B3).
-    const largeIdle = idleLarge.length > 0 ? idleLarge : hd.slice(0, 1);
+    // DigiDex Battle Idle showcases the South HD idle from `idle.webp`,
+    // while Signature Attack ignites Golden Aura Charge [4] -> Radiance Decree Solar Chain Beam [5] from `battle.webp`.
+    const largeIdle = idleLarge[0] ? [idleLarge[0]] : hd.slice(0, 1);
     const largeAttack =
-      battleLarge.length >= 4
-        ? [battleLarge[1], battleLarge[2], battleLarge[3], battleLarge[0]]
+      battleLarge.length >= 6
+        ? [battleLarge[4], battleLarge[5], battleLarge[2], battleLarge[3]]
         : battleLarge.slice(0, 4);
     const overworld = [...idle, ...walk, ...battle];
 

@@ -1,6 +1,6 @@
 # Holloknightmon Character Module
 
-Modular, engine-agnostic 8-directional character built from all 4 source assets (`idle.jpg`, `walk-cycle.jpg`, `battle.jpg`, `holloknightmon.jpg`).
+Modular, engine-agnostic 8-directional character built from all 3 source assets (`idle.webp`, `walk-cycle.webp`, `battle.webp`).
 
 ## Portability
 

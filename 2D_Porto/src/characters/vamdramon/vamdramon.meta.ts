@@ -14,7 +14,7 @@ export const VAMDRAMON_META = {
   signatureMove: 'Crimson Nocturne',
   lore:
     'A nocturnal dragon-lord draped in a torn scarlet mantle, spreading violet wing-fins and obsidian claws through twilight ruins.',
-  credit: 'Vamdramon Modular 8-Directional Character Set',
+  credit: 'Vamdramon 3-Sheet 8-Directional Character Set',
   overworldTargetHeight: 35,
 } as const;
 

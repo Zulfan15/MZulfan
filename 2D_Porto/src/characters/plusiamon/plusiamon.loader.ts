@@ -26,23 +26,43 @@ import {
   resolvePlusiamonAssets,
 } from './plusiamon.assets';
 import {
-  PLUSIAMON_BATTLE_RECTS,
-  PLUSIAMON_DS_IDLE_RECTS,
-  PLUSIAMON_IDLE_RECTS,
-  PLUSIAMON_JPG_HD_RECTS,
-  PLUSIAMON_JPG_ICON_RECT,
-  PLUSIAMON_JPG_MINI_RECTS,
-  PLUSIAMON_WALK_STEPS_BY_DIR,
   walkCell,
+  PLUSIAMON_BATTLE_RECTS,
+  PLUSIAMON_ICON_RECT,
+  PLUSIAMON_IDLE_RECTS_BY_DIR,
+  PLUSIAMON_WALK_STEPS_BY_DIR,
 } from './plusiamon.frames';
 import { PLUSIAMON_META } from './plusiamon.meta';
 
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const inflightByBase = new Map<string, Promise<CharacterSpriteSet>>();
 
+/** Pads non-empty frames to a shared bottom-centered canvas so scale stays uniform across poses. */
+function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
+  const nonEmpty = frames.filter((f) => f.width > 1 || f.height > 1);
+  if (nonEmpty.length <= 1) return frames;
+  const maxW = Math.max(1, ...nonEmpty.map((f) => f.width));
+  const maxH = Math.max(1, ...nonEmpty.map((f) => f.height));
+  return frames.map((f) => {
+    if (f.width <= 1 && f.height <= 1) return f;
+    if (f.width === maxW && f.height === maxH) return f;
+    const canvas = document.createElement('canvas');
+    canvas.width = maxW;
+    canvas.height = maxH;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(f.canvas, Math.floor((maxW - f.width) / 2), maxH - f.height);
+    }
+    return { canvas, width: maxW, height: maxH };
+  });
+}
+
 /**
- * Loads and cleanly slices all 5 Plusiamon sprite sheets into a cached `CharacterSpriteSet`.
- * Deduplicates concurrent requests and caches per `baseUrl`.
+ * Loads and cleanly slices all 3 Plusiamon sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
+ * into a cached `CharacterSpriteSet`.
+ * Uses `border-green-despill` across all 3 sheets + icon so bright cyan plasma cannon cores, energy blades,
+ * and crimson-cyan overdrive flames stay 100% intact while enclosed green pockets & JPEG halos are stripped.
  */
 export async function loadPlusiamon(
   baseUrl = PLUSIAMON_DEFAULT_ASSET_BASE,
@@ -61,32 +81,29 @@ export async function loadPlusiamon(
 
   const task = (async () => {
     const urls = resolvePlusiamonAssets(baseUrl);
-    const [idleImg, walkImg] = await Promise.all([
-      loadImage(urls.idle),
-      loadImage(urls.walk),
-    ]);
-    const extraPromises =
-      mode === 'full'
-        ? Promise.all([loadImage(urls.battle), loadImage(urls.sheet), loadImage(urls.ds)])
-        : null;
+    const [idleImg, walkImg] = await Promise.all([loadImage(urls.idle), loadImage(urls.walk)]);
+    const battlePromise = mode === 'full' ? loadImage(urls.battle) : null;
 
-    let idle: CharacterFrame[];
-    if (mode === 'overworld') {
-      const cardinalIdle = sliceFrames(
-        idleImg,
-        [PLUSIAMON_IDLE_RECTS[0], PLUSIAMON_IDLE_RECTS[2], PLUSIAMON_IDLE_RECTS[4], PLUSIAMON_IDLE_RECTS[6]],
-        { chroma: 'flat-green', trim: 'tight' }
-      );
-      const empty = createEmptyFrame();
-      idle = [cardinalIdle[0], empty, cardinalIdle[1], empty, cardinalIdle[2], empty, cardinalIdle[3], empty];
-    } else {
-      idle = sliceFrames(idleImg, PLUSIAMON_IDLE_RECTS, {
-        chroma: 'flat-green',
+    // 1. Slice 8-dir (or 4 cardinal in overworld mode) idle poses from `idle.webp`
+    const rawIdleDirs: CharacterFrame[] = [];
+    for (const dir of DIRECTIONS_8) {
+      if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
+        rawIdleDirs.push(createEmptyFrame());
+        continue;
+      }
+      const [sliced] = sliceFrames(idleImg, [PLUSIAMON_IDLE_RECTS_BY_DIR[dir]], {
+        chroma: 'border-green-despill',
         trim: 'tight',
       });
+      rawIdleDirs.push(sliced ?? createEmptyFrame());
+      await yieldToFrame();
     }
-    await yieldToFrame();
+    const rawIdle = padToUniformBottomCenter(rawIdleDirs);
+    const idle = rawIdle.map((f) =>
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+    );
 
+    // 2. Slice 4-step directional stride cycles from `walk-cycle.webp`
     const walk: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
       const steps = PLUSIAMON_WALK_STEPS_BY_DIR[dir];
@@ -96,7 +113,7 @@ export async function loadPlusiamon(
       }
       const rects = steps.map((s) => walkCell(s.row, s.col));
       const frames = sliceFrames(walkImg, rects, {
-        chroma: 'lossy-green',
+        chroma: 'border-green-despill',
         trim: 'uniform',
       })
         .map((f) => downscaleFrame(f, 96, true))
@@ -109,7 +126,7 @@ export async function loadPlusiamon(
       const set: CharacterSpriteSet = {
         id: PLUSIAMON_META.id,
         directionOrder: DIRECTIONS_8,
-        groups: { idle, walk, battle: [], battleLarge: [], dsIdle: [], hd: [], mini: [] },
+        groups: { idle, idleLarge: [], walk, battle: [], battleLarge: [], hd: [], mini: [] },
         icon: null,
         iconDataUrl: null,
         loadedAt: performance.now(),
@@ -118,42 +135,39 @@ export async function loadPlusiamon(
       return set;
     }
 
-    const [battleImg, jpgImg, dsImg] = await extraPromises!;
-    const rawBattle = sliceFrames(battleImg, PLUSIAMON_BATTLE_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-    });
-    const battle = rawBattle.map((f) => downscaleFrame(f, 112, false));
+    // 3. Full mode: HD idle portraits, 8 combat battle frames (no isolateMainBody so sparks/aura stay intact), and South bust icon
+    const battleImg = await battlePromise!;
+    const idleLarge = rawIdle.map((f) => downscaleFrame(f, 220, true));
+
+    const rawBattle = padToUniformBottomCenter(
+      sliceFrames(battleImg, PLUSIAMON_BATTLE_RECTS, {
+        chroma: 'border-green-despill',
+        trim: 'tight',
+      })
+    );
+    const battle = rawBattle.map((f) => downscaleFrame(f, 112, true));
+    const battleLarge = rawBattle.map((f) => downscaleFrame(f, 220, true));
     await yieldToFrame();
 
-    const dsIdle = sliceFrames(dsImg, PLUSIAMON_DS_IDLE_RECTS, {
-      chroma: 'ds-teal-mint',
+    const [rawIcon = null] = sliceFrames(idleImg, [PLUSIAMON_ICON_RECT], {
+      chroma: 'border-green-despill',
       trim: 'tight',
-    }).map((f) => downscaleFrame(f, 220, true));
-    await yieldToFrame();
-
-    const [icon = null] = sliceFrames(jpgImg, [PLUSIAMON_JPG_ICON_RECT], {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
     });
-
-    const hd = sliceFrames(jpgImg, PLUSIAMON_JPG_HD_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    }).map((f) => downscaleFrame(f, 220, true));
-
-    const mini = sliceFrames(jpgImg, PLUSIAMON_JPG_MINI_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    });
+    const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+    const mini = idle.slice();
 
     const set: CharacterSpriteSet = {
       id: PLUSIAMON_META.id,
       directionOrder: DIRECTIONS_8,
-      groups: { idle, walk, battle, battleLarge: rawBattle, dsIdle, hd, mini },
+      groups: {
+        idle,
+        idleLarge,
+        walk,
+        battle,
+        battleLarge,
+        hd: idleLarge,
+        mini,
+      },
       icon,
       iconDataUrl: frameToDataUrl(icon),
       loadedAt: performance.now(),

@@ -14,7 +14,7 @@ export const SHOGUN_ALPHAMON_META = {
   signatureMove: 'Crimson Naginata Charge',
   lore:
     'A samurai warlord riding an armored ebony warhorse with blazing hooves, bearing dual battle standards and a golden naginata.',
-  credit: 'Shogun Alphamon Custom 8-Directional Character Set',
+  credit: 'Shogun Alphamon 3-Sheet 8-Directional Character Set',
   overworldTargetHeight: 38,
 } as const;
 

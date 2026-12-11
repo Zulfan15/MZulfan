@@ -14,8 +14,8 @@ export const GAMMAMON_META = {
   signatureMove: 'Steam-Stack Cannon',
   lore:
     'A riveted steel sauropod venting turbine exhaust from six dorsal pipes and sweeping rivals with an axe-tipped armored tail.',
-  credit: 'Gammamon 4-Sheet 8-Directional Character Set',
-  overworldTargetHeight: 54,
+  credit: 'Gammamon 3-Sheet 8-Directional Character Set',
+  overworldTargetHeight: 42,
 } as const;
 
 export type GammamonMeta = typeof GAMMAMON_META;

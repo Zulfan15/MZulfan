@@ -27,11 +27,9 @@ import {
 } from './sakuyamon_x.assets';
 import {
   walkCell,
-  SAKUYAMON_X_BATTLE_COMBOS,
-  SAKUYAMON_X_HD_RECTS,
+  SAKUYAMON_X_BATTLE_RECTS,
   SAKUYAMON_X_ICON_RECT,
-  SAKUYAMON_X_IDLE_STEPS_BY_DIR,
-  SAKUYAMON_X_MINI_RECTS,
+  SAKUYAMON_X_IDLE_RECTS_BY_DIR,
   SAKUYAMON_X_WALK_STEPS_BY_DIR,
 } from './sakuyamon_x.frames';
 import { SAKUYAMON_X_META } from './sakuyamon_x.meta';
@@ -39,10 +37,32 @@ import { SAKUYAMON_X_META } from './sakuyamon_x.meta';
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const inflightByBase = new Map<string, Promise<CharacterSpriteSet>>();
 
+/** Pads non-empty frames to a shared bottom-centered canvas so scale stays uniform across poses. */
+function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
+  const nonEmpty = frames.filter((f) => f.width > 1 || f.height > 1);
+  if (nonEmpty.length <= 1) return frames;
+  const maxW = Math.max(1, ...nonEmpty.map((f) => f.width));
+  const maxH = Math.max(1, ...nonEmpty.map((f) => f.height));
+  return frames.map((f) => {
+    if (f.width <= 1 && f.height <= 1) return f;
+    if (f.width === maxW && f.height === maxH) return f;
+    const canvas = document.createElement('canvas');
+    canvas.width = maxW;
+    canvas.height = maxH;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(f.canvas, Math.floor((maxW - f.width) / 2), maxH - f.height);
+    }
+    return { canvas, width: maxW, height: maxH };
+  });
+}
+
 /**
- * Loads and cleanly slices all 4 Sakuyamon (X Antibody) sprite sheets into a cached `CharacterSpriteSet`.
- * Deliberately omits `isolateMainBody` on sprites/HD/battle so detached kuda-gitsune spirit foxes
- * and floating red ofuda talismans stay intact; uses `border-green` on battle to protect cyan fox-fire.
+ * Loads and cleanly slices all 3 Sakuyamon (X Antibody) sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
+ * into a cached `CharacterSpriteSet`.
+ * Deliberately omits `isolateMainBody` so detached floating black kuda-gitsune spirit wisps and red ofuda
+ * talismans remain intact; uses `border-green-despill` to preserve warm gold, cyan fox-fire, and emerald glow effects.
  */
 export async function loadSakuyamonX(
   baseUrl = SAKUYAMON_X_DEFAULT_ASSET_BASE,
@@ -61,29 +81,29 @@ export async function loadSakuyamonX(
 
   const task = (async () => {
     const urls = resolveSakuyamonXAssets(baseUrl);
-    const [idleImg, walkImg] = await Promise.all([
-      loadImage(urls.idle),
-      loadImage(urls.walk),
-    ]);
-    const extraPromises =
-      mode === 'full' ? Promise.all([loadImage(urls.battle), loadImage(urls.sheet)]) : null;
+    const [idleImg, walkImg] = await Promise.all([loadImage(urls.idle), loadImage(urls.walk)]);
+    const battlePromise = mode === 'full' ? loadImage(urls.battle) : null;
 
-    const rawIdle: CharacterFrame[] = [];
+    // 1. Slice 8-dir (or 4 cardinal in overworld mode) mounted idle poses from `idle.webp`
+    const rawIdleDirs: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
-      const rects = SAKUYAMON_X_IDLE_STEPS_BY_DIR[dir];
       if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
-        for (let i = 0; i < rects.length; i++) rawIdle.push(createEmptyFrame());
+        rawIdleDirs.push(createEmptyFrame());
         continue;
       }
-      const frames = sliceFrames(idleImg, rects, {
-        chroma: 'lossy-green',
-        trim: 'uniform',
+      const [sliced] = sliceFrames(idleImg, [SAKUYAMON_X_IDLE_RECTS_BY_DIR[dir]], {
+        chroma: 'border-green-despill',
+        trim: 'tight',
       });
-      rawIdle.push(...frames);
+      rawIdleDirs.push(sliced ?? createEmptyFrame());
       await yieldToFrame();
     }
-    const idle = rawIdle.map((f) => downscaleFrame(f, 96, true));
+    const rawIdle = padToUniformBottomCenter(rawIdleDirs);
+    const idle = rawIdle.map((f) =>
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+    );
 
+    // 2. Slice 4-step directional walk cycles from `walk-cycle.webp`
     const walk: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
       const steps = SAKUYAMON_X_WALK_STEPS_BY_DIR[dir];
@@ -93,7 +113,7 @@ export async function loadSakuyamonX(
       }
       const rects = steps.map((s) => walkCell(s.row, s.col));
       const frames = sliceFrames(walkImg, rects, {
-        chroma: 'lossy-green',
+        chroma: 'border-green-despill',
         trim: 'uniform',
       })
         .map((f) => downscaleFrame(f, 96, true))
@@ -115,34 +135,26 @@ export async function loadSakuyamonX(
       return set;
     }
 
-    const [battleImg, hdImg] = await extraPromises!;
-    const idleLarge = rawIdle.slice(0, 4).map((f) => downscaleFrame(f, 220, true));
+    // 3. Full mode: HD idle portraits, 8 combat battle frames, and South bust icon
+    const battleImg = await battlePromise!;
+    const idleLarge = rawIdle.map((f) => downscaleFrame(f, 220, true));
 
-    const rawBattle = SAKUYAMON_X_BATTLE_COMBOS.flatMap((combo) =>
-      sliceFrames(battleImg, combo, {
-        chroma: 'border-green',
-        trim: 'uniform',
+    const rawBattle = padToUniformBottomCenter(
+      sliceFrames(battleImg, SAKUYAMON_X_BATTLE_RECTS, {
+        chroma: 'border-green-despill',
+        trim: 'tight',
       })
     );
     const battle = rawBattle.map((f) => downscaleFrame(f, 112, true));
     const battleLarge = rawBattle.map((f) => downscaleFrame(f, 220, true));
     await yieldToFrame();
 
-    const [icon = null] = sliceFrames(hdImg, [SAKUYAMON_X_ICON_RECT], {
-      chroma: 'lossy-green',
-      trim: 'tight',
-      isolateMainBody: true,
-    });
-
-    const hd = sliceFrames(hdImg, SAKUYAMON_X_HD_RECTS, {
-      chroma: 'lossy-green',
-      trim: 'tight',
-    }).map((f) => downscaleFrame(f, 220, true));
-
-    const mini = sliceFrames(hdImg, SAKUYAMON_X_MINI_RECTS, {
-      chroma: 'lossy-green',
+    const [rawIcon = null] = sliceFrames(idleImg, [SAKUYAMON_X_ICON_RECT], {
+      chroma: 'border-green-despill',
       trim: 'tight',
     });
+    const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+    const mini = idle.slice();
 
     const set: CharacterSpriteSet = {
       id: SAKUYAMON_X_META.id,
@@ -153,7 +165,7 @@ export async function loadSakuyamonX(
         walk,
         battle,
         battleLarge,
-        hd,
+        hd: idleLarge,
         mini,
       },
       icon,

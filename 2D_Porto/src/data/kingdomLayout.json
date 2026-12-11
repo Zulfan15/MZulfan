@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-24T06:20:04.072Z",
+  "updatedAt": "2026-12-11T06:36:39.409Z",
   "buildings": [
     {
       "id": "gaspiritamon_mwnaz8zc",
@@ -513,6 +513,18 @@
       "subType": "regulusmon",
       "orientation": "S",
       "dialogue": "REGULUSMON (Mega · Virus): \"A ruthless dragon warrior cloaked in pitch-black wings and a spiked shield arm radiating corrupted magenta aura.\" Jurus Khas: Caldead & Grantres."
+    },
+    {
+      "id": "powernamon_mxim4r2r_1",
+      "name": "Powernamon, Polar Volt Behemoth #1",
+      "x": 10,
+      "y": 52,
+      "w": 2,
+      "h": 2,
+      "kind": "digimon",
+      "subType": "powernamon",
+      "orientation": "S",
+      "dialogue": "POWERNAMON (Mega · Data): \"A three-headed electromagnetic dragon armored in dual-polarity battery gauntlets and horseshoe magnet pauldrons, surging with positive and negative high-voltage plasma.\" Signature Move: Polar Volt Cannon."
     }
   ],
   "tiles": []

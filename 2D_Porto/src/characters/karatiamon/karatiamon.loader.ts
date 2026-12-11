@@ -26,25 +26,44 @@ import {
   resolveKaratiamonAssets,
 } from './karatiamon.assets';
 import {
-  KARATIAMON_BATTLE_COMBOS,
-  KARATIAMON_HD_RECTS,
-  KARATIAMON_ICON_RECT,
-  KARATIAMON_IDLE_STEPS_BY_DIR,
-  KARATIAMON_MINI_RECTS,
-  KARATIAMON_WALK_STEPS_BY_DIR,
-  gridCell,
   walkCell,
+  KARATIAMON_BATTLE_RECTS,
+  KARATIAMON_ICON_RECT,
+  KARATIAMON_IDLE_RECTS_BY_DIR,
+  KARATIAMON_WALK_STEPS_BY_DIR,
 } from './karatiamon.frames';
 import { KARATIAMON_META } from './karatiamon.meta';
 
 const spriteCache = new Map<string, CharacterSpriteSet>();
 const inflightByBase = new Map<string, Promise<CharacterSpriteSet>>();
 
+/** Pads non-empty frames to a shared bottom-centered canvas so scale stays uniform across poses. */
+function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
+  const nonEmpty = frames.filter((f) => f.width > 1 || f.height > 1);
+  if (nonEmpty.length <= 1) return frames;
+  const maxW = Math.max(1, ...nonEmpty.map((f) => f.width));
+  const maxH = Math.max(1, ...nonEmpty.map((f) => f.height));
+  return frames.map((f) => {
+    if (f.width <= 1 && f.height <= 1) return f;
+    if (f.width === maxW && f.height === maxH) return f;
+    const canvas = document.createElement('canvas');
+    canvas.width = maxW;
+    canvas.height = maxH;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(f.canvas, Math.floor((maxW - f.width) / 2), maxH - f.height);
+    }
+    return { canvas, width: maxW, height: maxH };
+  });
+}
+
 /**
- * Loads and cleanly slices all 4 Karatiamon sprite sheets into a cached `CharacterSpriteSet`.
- * Uses `chroma: 'border-green-despill'` so green halos around glowing violet flames and
- * between legs vanish cleanly while preserving dark-outlined lime-green body accents,
- * and uses the single-tail `walk-cycle.jpg` North pose for `N` idle (source `idle.png` Row 4 has 2 tails).
+ * Loads and cleanly slices all 3 Karatiamon sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
+ * into a cached `CharacterSpriteSet`.
+ * Uses `border-green-despill` so dark-outlined bright lime-green fur/claws/gem accents remain 100% intact
+ * while enclosed wing holes and violet aura JPEG halos are stripped.
+ * Applies `isolateMainBody: true` only on battle frames [1] and [2] to clean overlapping X blade tips.
  */
 export async function loadKaratiamon(
   baseUrl = KARATIAMON_DEFAULT_ASSET_BASE,
@@ -63,42 +82,29 @@ export async function loadKaratiamon(
 
   const task = (async () => {
     const urls = resolveKaratiamonAssets(baseUrl);
-    const [idleImg, walkImg] = await Promise.all([
-      loadImage(urls.idle),
-      loadImage(urls.walk),
-    ]);
-    const extraPromises =
-      mode === 'full' ? Promise.all([loadImage(urls.battle), loadImage(urls.sheet)]) : null;
+    const [idleImg, walkImg] = await Promise.all([loadImage(urls.idle), loadImage(urls.walk)]);
+    const battlePromise = mode === 'full' ? loadImage(urls.battle) : null;
 
-    const northIdleFrame = sliceFrames(
-      walkImg,
-      [walkCell(2, 2), walkCell(2, 2), walkCell(2, 2), walkCell(2, 2)],
-      { chroma: 'border-green-despill', trim: 'uniform', isolateMainBody: true }
-    );
-    await yieldToFrame();
-
-    const rawIdle: CharacterFrame[] = [];
+    // 1. Slice 8-dir (or 4 cardinal in overworld mode) idle poses from `idle.webp`
+    const rawIdleDirs: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
-      const steps = KARATIAMON_IDLE_STEPS_BY_DIR[dir];
       if (mode === 'overworld' && !CARDINAL_DIRECTIONS.has(dir)) {
-        for (let i = 0; i < steps.length; i++) rawIdle.push(createEmptyFrame());
+        rawIdleDirs.push(createEmptyFrame());
         continue;
       }
-      if (dir === 'N') {
-        rawIdle.push(...northIdleFrame);
-        continue;
-      }
-      const rects = steps.map((s) => gridCell(s.row, s.col));
-      const frames = sliceFrames(idleImg, rects, {
+      const [sliced] = sliceFrames(idleImg, [KARATIAMON_IDLE_RECTS_BY_DIR[dir]], {
         chroma: 'border-green-despill',
-        trim: 'uniform',
-        isolateMainBody: true,
-      }).map((frame, i) => (steps[i].flipX ? flipFrame(frame) : frame));
-      rawIdle.push(...frames);
+        trim: 'tight',
+      });
+      rawIdleDirs.push(sliced ?? createEmptyFrame());
       await yieldToFrame();
     }
-    const idle = rawIdle.map((f) => downscaleFrame(f, 96, true));
+    const rawIdle = padToUniformBottomCenter(rawIdleDirs);
+    const idle = rawIdle.map((f) =>
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+    );
 
+    // 2. Slice 4-step directional stride cycles from `walk-cycle.webp`
     const walk: CharacterFrame[] = [];
     for (const dir of DIRECTIONS_8) {
       const steps = KARATIAMON_WALK_STEPS_BY_DIR[dir];
@@ -110,7 +116,6 @@ export async function loadKaratiamon(
       const frames = sliceFrames(walkImg, rects, {
         chroma: 'border-green-despill',
         trim: 'uniform',
-        isolateMainBody: true,
       })
         .map((f) => downscaleFrame(f, 96, true))
         .map((frame, i) => (steps[i].flipX ? flipFrame(frame) : frame));
@@ -131,37 +136,29 @@ export async function loadKaratiamon(
       return set;
     }
 
-    const [battleImg, hdImg] = await extraPromises!;
-    const idleLarge = rawIdle.slice(0, 4).map((f) => downscaleFrame(f, 220, true));
+    // 3. Full mode: HD idle portraits, 8 combat battle frames (isolate X blade overlap on [1] & [2]), and South bust icon
+    const battleImg = await battlePromise!;
+    const idleLarge = rawIdle.map((f) => downscaleFrame(f, 220, true));
 
-    const rawBattle = KARATIAMON_BATTLE_COMBOS.flatMap((combo) =>
-      sliceFrames(battleImg, combo, {
+    const slicedBattle = KARATIAMON_BATTLE_RECTS.map((rect, idx) => {
+      const [frame] = sliceFrames(battleImg, [rect], {
         chroma: 'border-green-despill',
-        trim: 'uniform',
-        isolateMainBody: true,
-      })
-    );
+        trim: 'tight',
+        isolateMainBody: idx === 1 || idx === 2,
+      });
+      return frame ?? createEmptyFrame();
+    });
+    const rawBattle = padToUniformBottomCenter(slicedBattle);
     const battle = rawBattle.map((f) => downscaleFrame(f, 112, true));
     const battleLarge = rawBattle.map((f) => downscaleFrame(f, 220, true));
     await yieldToFrame();
 
-    const [icon = null] = sliceFrames(hdImg, [KARATIAMON_ICON_RECT], {
+    const [rawIcon = null] = sliceFrames(idleImg, [KARATIAMON_ICON_RECT], {
       chroma: 'border-green-despill',
       trim: 'tight',
-      isolateMainBody: true,
     });
-
-    const hd = sliceFrames(hdImg, KARATIAMON_HD_RECTS, {
-      chroma: 'border-green-despill',
-      trim: 'tight',
-      isolateMainBody: true,
-    }).map((f) => downscaleFrame(f, 220, true));
-
-    const mini = sliceFrames(hdImg, KARATIAMON_MINI_RECTS, {
-      chroma: 'border-green-despill',
-      trim: 'tight',
-      isolateMainBody: true,
-    });
+    const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+    const mini = idle.slice();
 
     const set: CharacterSpriteSet = {
       id: KARATIAMON_META.id,
@@ -172,7 +169,7 @@ export async function loadKaratiamon(
         walk,
         battle,
         battleLarge,
-        hd,
+        hd: idleLarge,
         mini,
       },
       icon,

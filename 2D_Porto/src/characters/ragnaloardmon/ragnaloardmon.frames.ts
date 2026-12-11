@@ -1,62 +1,71 @@
 import type { Direction8, FrameRect } from '../_shared/types';
 
 /**
- * Pure pixel-coordinate tables for all 5 Ragnaloardmon source sheets.
- * Data only — zero Canvas or engine imports. Edit only these numbers if assets change.
+ * Pure pixel-coordinate tables for all 3 updated Ragnaloardmon 2720x1530 source sheets:
+ *  - `idle.webp`       : 4x2 clockwise 8-direction turnaround
+ *  - `walk-cycle.webp` : 4x4 native S / W / N / E 4-step walk cycles
+ *  - `battle.webp`     : 4x2 Direct Smasher & Durandamon/Bryweludramon combat poses
+ *
+ * Data only — zero Canvas or engine imports.
  */
 
-// ── 1. idle.png (344x192, 4x2 grid inside 1..2px dark slate dividers) ─────
-const IDLE_COLS: readonly number[] = [1, 87, 173, 259];
-const IDLE_ROWS: readonly number[] = [1, 97];
-
-export const RAGNALOARDMON_IDLE_RECTS: readonly FrameRect[] = IDLE_ROWS.flatMap((y) =>
-  IDLE_COLS.map((x) => ({ x, y, w: 84, h: 94 }))
-);
-
-/**
- * Maps canonical `DIRECTIONS_8` (`S, SW, W, NW, N, NE, E, SE`) onto raw `idle.png` cells.
- * Cell [2] faces purely East (`E`); mirroring it produces a symmetric West (`W`) profile.
- */
-export const RAGNALOARDMON_IDLE_DIRECTION_MAP: Record<
-  Direction8,
-  { rawIndex: number; flipX: boolean }
-> = {
-  S: { rawIndex: 0, flipX: false },
-  SW: { rawIndex: 1, flipX: false },
-  W: { rawIndex: 2, flipX: true },
-  NW: { rawIndex: 5, flipX: false },
-  N: { rawIndex: 4, flipX: false },
-  NE: { rawIndex: 3, flipX: false },
-  E: { rawIndex: 2, flipX: false },
-  SE: { rawIndex: 7, flipX: false },
+// ── 1. idle.webp (2720x1530: 4x2 clockwise turnaround) ───────────────────────
+// Row 0 = N (Back), NE (Back-Right), E (Right), SE (Front-Right)
+// Row 1 = S (Front), SW (Front-Left), W (Left), NW (Back-Left)
+export const RAGNALOARDMON_IDLE_RECTS_BY_DIR: Record<Direction8, FrameRect> = {
+  S: { x: 0, y: 806, w: 680, h: 720 },
+  SW: { x: 681, y: 806, w: 684, h: 720 },
+  W: { x: 1374, y: 806, w: 660, h: 720 },
+  NW: { x: 2048, y: 806, w: 668, h: 720 },
+  N: { x: 0, y: 42, w: 690, h: 724 },
+  NE: { x: 704, y: 42, w: 666, h: 724 },
+  E: { x: 1378, y: 42, w: 656, h: 724 },
+  SE: { x: 2046, y: 42, w: 670, h: 724 },
 };
 
-// ── 2. walk-cycle.jpg & battle.jpg shared 8x4 grid (2752x1536) ─────────────
-const GRID_8X4_COLS: readonly { x: number; w: number }[] = [
-  { x: 10, w: 329 },
-  { x: 352, w: 329 },
-  { x: 693, w: 331 },
-  { x: 1036, w: 333 },
-  { x: 1382, w: 333 },
-  { x: 1727, w: 331 },
-  { x: 2070, w: 330 },
-  { x: 2412, w: 330 },
+/** Crisp South horned knight helmet & crimson Bryweludramon dragon-shield eyes bust crop. */
+export const RAGNALOARDMON_ICON_RECT: FrameRect = {
+  x: 185,
+  y: 825,
+  w: 380,
+  h: 380,
+};
+
+// ── 2. walk-cycle.webp (2720x1530: 4x4 grid, armor torso COM aligned) ───────
+const WALK_CELLS: readonly (readonly FrameRect[])[] = [
+  // Row 0: S (Front)
+  [
+    { x: 68, y: 4, w: 496, h: 382 },
+    { x: 747, y: 4, w: 496, h: 382 },
+    { x: 1429, y: 4, w: 496, h: 382 },
+    { x: 2103, y: 4, w: 496, h: 382 },
+  ],
+  // Row 1: W (Left — native left-facing gait, no horizontal flip needed)
+  [
+    { x: 69, y: 392, w: 536, h: 376 },
+    { x: 728, y: 392, w: 536, h: 376 },
+    { x: 1420, y: 392, w: 536, h: 376 },
+    { x: 2089, y: 392, w: 536, h: 376 },
+  ],
+  // Row 2: N (Back)
+  [
+    { x: 131, y: 774, w: 490, h: 376 },
+    { x: 806, y: 774, w: 490, h: 376 },
+    { x: 1494, y: 774, w: 490, h: 376 },
+    { x: 2166, y: 774, w: 490, h: 376 },
+  ],
+  // Row 3: E (Right — native right-facing gait)
+  [
+    { x: 79, y: 1154, w: 532, h: 376 },
+    { x: 762, y: 1154, w: 532, h: 376 },
+    { x: 1453, y: 1154, w: 532, h: 376 },
+    { x: 2122, y: 1154, w: 532, h: 376 },
+  ],
 ];
 
-const GRID_8X4_ROWS: readonly { y: number; h: number }[] = [
-  { y: 4, h: 371 },
-  { y: 388, h: 373 },
-  { y: 774, h: 373 },
-  { y: 1160, h: 372 },
-];
+export const walkCell = (row: number, col: number): FrameRect => WALK_CELLS[row][col];
 
-const gridCell = (row: number, col: number): FrameRect => ({
-  x: GRID_8X4_COLS[col].x,
-  y: GRID_8X4_ROWS[row].y,
-  w: GRID_8X4_COLS[col].w,
-  h: GRID_8X4_ROWS[row].h,
-});
-
+export const RAGNALOARDMON_IDLE_STEPS_PER_DIR = 1;
 export const RAGNALOARDMON_WALK_STEPS_PER_DIR = 4;
 
 export interface CellStep {
@@ -66,115 +75,71 @@ export interface CellStep {
 }
 
 /**
- * Hand-verified (row, col) sequences per direction in `walk-cycle.jpg` so every
- * frame in a direction faces consistently without sudden turning mid-stride.
+ * 4-step marching gait sequences from `walk-cycle.webp` (4x4):
+ * - `S`: Row 0
+ * - `SW`/`W`/`NW`: Row 1 (native left-facing)
+ * - `N`: Row 2
+ * - `NE`/`E`/`SE`: Row 3 (native right-facing)
  */
 export const RAGNALOARDMON_WALK_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> = {
   S: [
     { row: 0, col: 0 },
-    { row: 1, col: 0 },
-    { row: 2, col: 0 },
-    { row: 3, col: 0 },
+    { row: 0, col: 1 },
+    { row: 0, col: 2 },
+    { row: 0, col: 3 },
   ],
   SW: [
-    { row: 0, col: 1 },
+    { row: 1, col: 0 },
     { row: 1, col: 1 },
-    { row: 2, col: 1 },
-    { row: 3, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   W: [
-    { row: 0, col: 4, flipX: true },
-    { row: 1, col: 4, flipX: true },
-    { row: 3, col: 4, flipX: true },
-    { row: 1, col: 4, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   NW: [
-    { row: 0, col: 5 },
-    { row: 1, col: 5 },
-    { row: 2, col: 5 },
-    { row: 3, col: 5 },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   N: [
-    { row: 2, col: 4 },
-    { row: 2, col: 5 },
-    { row: 3, col: 5 },
-    { row: 3, col: 7 },
+    { row: 2, col: 0 },
+    { row: 2, col: 1 },
+    { row: 2, col: 2 },
+    { row: 2, col: 3 },
   ],
   NE: [
-    { row: 0, col: 5, flipX: true },
-    { row: 1, col: 5, flipX: true },
-    { row: 2, col: 5, flipX: true },
-    { row: 3, col: 5, flipX: true },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
   ],
   E: [
-    { row: 0, col: 4 },
-    { row: 1, col: 4 },
-    { row: 3, col: 4 },
-    { row: 1, col: 4 },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
   ],
   SE: [
-    { row: 0, col: 6 },
-    { row: 1, col: 6 },
-    { row: 2, col: 6 },
-    { row: 3, col: 6 },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
   ],
 };
 
-export const RAGNALOARDMON_WALK_CELL_RECT = gridCell;
-
-// ── 3. battle.jpg signature slash frames (from 8x4 grid rows 1–2) ──────────
+// ── 3. battle.webp (2720x1530: 4x2 Direct Smasher combat poses) ───────────────
 export const RAGNALOARDMON_BATTLE_RECTS: readonly FrameRect[] = [
-  gridCell(2, 1), // 0: dramatic blazing Durandamon upward crescent sweep
-  gridCell(2, 2), // 1: forward golden flame beam thrust (Direct Smasher)
-  gridCell(2, 3), // 2: piercing golden diagonal strike
-  gridCell(1, 1), // 3: wide blazing arc windup
-  gridCell(1, 6), // 4: right-facing flame sword sweep
-  gridCell(1, 7), // 5: right-facing high overhead slash
-  gridCell(2, 5), // 6: heavy fiery burst cleave
-  gridCell(2, 6), // 7: wide horizontal flame slash
+  { x: 16, y: 20, w: 668, h: 730 },    // 0: Battle Ready Stance
+  { x: 684, y: 20, w: 682, h: 730 },   // 1: Blitz Rush / Thrust Advance
+  { x: 1368, y: 20, w: 676, h: 730 },  // 2: Durandamon Overhead Windup
+  { x: 2046, y: 20, w: 670, h: 730 },  // 3: Direct Smasher Golden Crescent Slash
+  { x: 12, y: 770, w: 670, h: 760 },   // 4: Ignition Inferno Aura Charge
+  { x: 683, y: 770, w: 690, h: 760 },  // 5: Bryweludramon Inferno Flamethrower Burst
+  { x: 1375, y: 770, w: 660, h: 760 }, // 6: Durandamon & Bryweludramon Fortress Guard
+  { x: 2048, y: 770, w: 668, h: 760 }, // 7: Sovereign Victory Sword Raise
 ];
-
-// ── 4. ragnaloardmon-ds.jpg (2254x1410, 3 large Battle Idle frames) ───────
-export const RAGNALOARDMON_DS_IDLE_RECTS: readonly FrameRect[] = [
-  { x: 10, y: 10, w: 730, h: 660 },
-  { x: 736, y: 10, w: 750, h: 660 },
-  { x: 1520, y: 10, w: 726, h: 660 },
-];
-
-// ── 5. ragnaloardmon.jpg (2400x1792: icon + 8 HD portraits + 8 bottom thumbs)
-export const RAGNALOARDMON_JPG_ICON_RECT: FrameRect = {
-  x: 16,
-  y: 12,
-  w: 196,
-  h: 154,
-};
-
-/** 8 HD portraits ordered canonically as `DIRECTIONS_8` (`S, SW, W, NW, N, NE, E, SE`). */
-export const RAGNALOARDMON_JPG_HD_RECTS: readonly FrameRect[] = [
-  { x: 60, y: 920, w: 545, h: 632 }, // S
-  { x: 605, y: 920, w: 625, h: 632 }, // SW
-  { x: 1230, y: 920, w: 530, h: 632 }, // W
-  { x: 1790, y: 920, w: 608, h: 632 }, // NW
-  { x: 10, y: 195, w: 605, h: 594 }, // N
-  { x: 645, y: 195, w: 640, h: 594 }, // NE
-  { x: 1290, y: 195, w: 510, h: 594 }, // E
-  { x: 1835, y: 195, w: 560, h: 594 }, // SE
-];
-
-const MINI_SPANS: readonly [number, number][] = [
-  [0, 295],
-  [302, 293],
-  [603, 385],
-  [996, 200],
-  [1203, 202],
-  [1412, 384],
-  [1804, 293],
-  [2105, 294],
-];
-
-export const RAGNALOARDMON_JPG_MINI_RECTS: readonly FrameRect[] = MINI_SPANS.map(([x, w]) => ({
-  x,
-  y: 1612,
-  w,
-  h: 178,
-}));

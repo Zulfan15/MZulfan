@@ -3,6 +3,7 @@ import { DIALGA_IMAGE_SRC } from './dialgaSprite';
 import { drawPixelText } from './devScene';
 import type { PokemonPMDAnimator } from './pokemonPMDAnimator';
 import { getDigimonById } from './digimonCatalog';
+import { DIGIMON_INTERIOR_SCALE } from './mountRigConfig';
 import { requestDigimonSprites, selectDigimonOverworldFrame } from './digiSpriteLoader';
 import {
   DARK_INTERIOR_COLS,
@@ -1052,7 +1053,7 @@ export function renderVaultScene(
   const chY = 6 * TILE_SIZE + 14;
   ctx.fillStyle = 'rgba(0,0,0,0.48)';
   ctx.beginPath();
-  ctx.ellipse(chX, chY, 8, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(chX, chY, 11, 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const chEntry = getDigimonById('chronomon_dm');
@@ -1061,7 +1062,7 @@ export function renderVaultScene(
   if (chEntry && chSprites) {
     const { frame, flipX } = selectDigimonOverworldFrame(chEntry, chSprites, 'S', tick, false, false);
     if (frame) {
-      const targetH = Math.round((chEntry.overworldTargetHeight || 36) * 0.78);
+      const targetH = Math.round((chEntry.overworldTargetHeight || 36) * DIGIMON_INTERIOR_SCALE);
       const scale = targetH / frame.height;
       const drawW = Math.max(14, Math.round(frame.width * scale));
       const drawH = Math.max(14, Math.round(frame.height * scale));

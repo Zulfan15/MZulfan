@@ -1,59 +1,72 @@
 import type { Direction8, FrameRect } from '../_shared/types';
 
 /**
- * Pure pixel-coordinate tables for all 4 Holloknightmon source sheets.
- * Data only — zero Canvas or engine imports. Edit only these numbers if assets change.
+ * Pure pixel-coordinate tables for all 3 updated Holloknightmon 2720x1530 source sheets:
+ *  - `idle.webp`       : 4x2 clockwise 8-direction turnaround
+ *  - `walk-cycle.webp` : 4x4 native S / W / N / E 4-step walk cycles
+ *  - `battle.webp`     : 4x2 Radiance Decree & greatsword combat poses
+ *
+ * Data only — zero Canvas or engine imports.
  */
 
-// ── 1. idle.webp & battle.webp shared 8x4 grid (2752x1536) ──────────────────
-const GRID_8X4_COLS: readonly [number, number][] = [
-  [6, 336],
-  [350, 335],
-  [692, 337],
-  [1036, 337],
-  [1379, 337],
-  [1723, 337],
-  [2067, 335],
-  [2411, 335],
+// ── 1. idle.webp (2720x1530: 4x2 clockwise turnaround) ───────────────────────
+// Row 0 = N (Back), NE (Back-Right), E (Right), SE (Front-Right)
+// Row 1 = S (Front), SW (Front-Left), W (Left), NW (Back-Left)
+export const HOLLOKNIGHTMON_IDLE_RECTS_BY_DIR: Record<Direction8, FrameRect> = {
+  S: { x: 0, y: 770, w: 690, h: 760 },
+  SW: { x: 748, y: 770, w: 612, h: 760 },
+  W: { x: 1522, y: 770, w: 364, h: 760 },
+  NW: { x: 2112, y: 770, w: 532, h: 760 },
+  N: { x: 1, y: 10, w: 682, h: 760 },
+  NE: { x: 752, y: 10, w: 530, h: 760 },
+  E: { x: 1514, y: 10, w: 360, h: 760 },
+  SE: { x: 2040, y: 10, w: 606, h: 760 },
+};
+
+/** Crisp South solar-halo & helmet bust crop from `idle.webp` centered on x = 340. */
+export const HOLLOKNIGHTMON_ICON_RECT: FrameRect = {
+  x: 145,
+  y: 772,
+  w: 390,
+  h: 400,
+};
+
+// ── 2. walk-cycle.webp (2720x1530: 4x4 grid, spine-centered on 340/1020/1700/2380) ──
+const WALK_CELLS: readonly (readonly FrameRect[])[] = [
+  // Row 0: S (Front)
+  [
+    { x: 112, y: 5, w: 456, h: 384 },
+    { x: 792, y: 5, w: 456, h: 384 },
+    { x: 1472, y: 5, w: 456, h: 384 },
+    { x: 2152, y: 5, w: 456, h: 384 },
+  ],
+  // Row 1: W (Left — native left-facing gait, no horizontal flip needed)
+  [
+    { x: 166, y: 388, w: 320, h: 380 },
+    { x: 846, y: 388, w: 320, h: 380 },
+    { x: 1526, y: 388, w: 320, h: 380 },
+    { x: 2206, y: 388, w: 320, h: 380 },
+  ],
+  // Row 2: N (Back)
+  [
+    { x: 120, y: 769, w: 424, h: 383 },
+    { x: 800, y: 769, w: 424, h: 383 },
+    { x: 1480, y: 769, w: 424, h: 383 },
+    { x: 2160, y: 769, w: 424, h: 383 },
+  ],
+  // Row 3: E (Right — native right-facing gait)
+  [
+    { x: 194, y: 1152, w: 336, h: 378 },
+    { x: 874, y: 1152, w: 336, h: 378 },
+    { x: 1554, y: 1152, w: 336, h: 378 },
+    { x: 2234, y: 1152, w: 336, h: 378 },
+  ],
 ];
 
-const GRID_8X4_ROWS: readonly [number, number][] = [
-  [2, 376],
-  [386, 379],
-  [771, 383],
-  [1162, 372],
-];
+export const walkCell = (row: number, col: number): FrameRect => WALK_CELLS[row][col];
 
-export const gridCell8x4 = (row: number, col: number): FrameRect => ({
-  x: GRID_8X4_COLS[col][0],
-  y: GRID_8X4_ROWS[row][0],
-  w: GRID_8X4_COLS[col][1],
-  h: GRID_8X4_ROWS[row][1],
-});
-
-// ── 1b. walk-cycle-v2.jpg 4x4 generated bipedal stride sheet (1024x1024) ──
-const WALK_GRID_COLS: readonly [number, number][] = [
-  [2, 252],
-  [258, 252],
-  [514, 251],
-  [770, 252],
-];
-
-const WALK_GRID_ROWS: readonly [number, number][] = [
-  [2, 251],   // 0: S (front bipedal march on cols 1..3; col 0 hovering idle skipped)
-  [259, 250], // 1: mixed W/E (unused; W mirrors Row 3)
-  [514, 251], // 2: N (cols 0,2 straight back) & NE/NW (cols 1,3 3/4 back)
-  [771, 251], // 3: E (full 4-frame right-facing bipedal stride with greatsword)
-];
-
-export const walkCell = (row: number, col: number): FrameRect => ({
-  x: WALK_GRID_COLS[col][0],
-  y: WALK_GRID_ROWS[row][0],
-  w: WALK_GRID_COLS[col][1],
-  h: WALK_GRID_ROWS[row][1],
-});
-
-export const HOLLOKNIGHTMON_STEPS_PER_DIR = 4;
+export const HOLLOKNIGHTMON_IDLE_STEPS_PER_DIR = 1;
+export const HOLLOKNIGHTMON_WALK_STEPS_PER_DIR = 4;
 
 export interface CellStep {
   row: number;
@@ -62,121 +75,48 @@ export interface CellStep {
 }
 
 /**
- * Verified (row, col) sequences per direction in `idle.webp`:
- * - S : (2,0), (1,4), (2,4), (3,0) — cohesive 4-frame hovering South arbiter pose with greatsword intact
- * - SW: (0,5)..(3,5) — 3/4 front-left
- * - W : horizontally mirrors Col 2 (0,2), (1,2) so every West idle frame stays aligned without cape snap
- * - NW: (0,7)..(3,7) — back-left / back with shifting stance
- * - N : (0,0), (1,0) — symmetrical full-cape straight back
- * - NE: (0,1), (1,1) — 3/4 back-right
- * - E : (0,2), (1,2), (0,2), (1,2) — pure right profile with consistent wings & cape
- * - SE: (1,3), (2,3), (3,3) — 3/4 front-right (excludes (0,3) which is pure profile)
- */
-export const HOLLOKNIGHTMON_IDLE_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> = {
-  S: [
-    { row: 2, col: 0 },
-    { row: 1, col: 4 },
-    { row: 2, col: 4 },
-    { row: 3, col: 0 },
-  ],
-  SW: [
-    { row: 0, col: 5 },
-    { row: 1, col: 5 },
-    { row: 2, col: 5 },
-    { row: 3, col: 5 },
-  ],
-  W: [
-    { row: 0, col: 2, flipX: true },
-    { row: 1, col: 2, flipX: true },
-    { row: 0, col: 2, flipX: true },
-    { row: 1, col: 2, flipX: true },
-  ],
-  NW: [
-    { row: 0, col: 7 },
-    { row: 1, col: 7 },
-    { row: 2, col: 7 },
-    { row: 3, col: 7 },
-  ],
-  N: [
-    { row: 0, col: 0 },
-    { row: 1, col: 0 },
-    { row: 0, col: 0 },
-    { row: 1, col: 0 },
-  ],
-  NE: [
-    { row: 0, col: 1 },
-    { row: 1, col: 1 },
-    { row: 0, col: 1 },
-    { row: 1, col: 1 },
-  ],
-  E: [
-    { row: 0, col: 2 },
-    { row: 1, col: 2 },
-    { row: 0, col: 2 },
-    { row: 1, col: 2 },
-  ],
-  SE: [
-    { row: 1, col: 3 },
-    { row: 2, col: 3 },
-    { row: 3, col: 3 },
-    { row: 2, col: 3 },
-  ],
-};
-
-/**
- * 4 high-res hovering South frames in `idle.webp` for DigiDex Battle Idle showcase.
- */
-export const HOLLOKNIGHTMON_LARGE_IDLE_RECTS: readonly FrameRect[] = [
-  gridCell8x4(2, 0),
-  gridCell8x4(1, 4),
-  gridCell8x4(2, 4),
-  gridCell8x4(3, 0),
-];
-
-/**
- * Verified (row, col) bipedal walk sequences in generated `walk-cycle-v2.jpg` (4x4):
- * - `S`    : Row 0 `[c1, c2, c3, c2]` alternating front knee/boot march (excludes hovering `c0`).
- * - `E/SE` : Row 3 `[c0, c1, c2, c3]` right-facing 4-step bipedal stride with silver greatsword.
- * - `W/SW` : horizontally mirrors Row 3 (`flipX: true`) since Row 1 mixes left/right.
- * - `N`    : Row 2 `[c0, c2, c0, c2]` straight-back boots & flowing cloak.
- * - `NE`   : Row 2 `[c1, c3, c1, c3]` 3/4 back-right stride; `NW` mirrors `NE` horizontally.
+ * 4-step marching gait sequences from `walk-cycle.webp` (4x4):
+ * - `S`: Row 0
+ * - `SW`/`W`/`NW`: Row 1 (native left-facing)
+ * - `N`: Row 2
+ * - `NE`/`E`/`SE`: Row 3 (native right-facing)
  */
 export const HOLLOKNIGHTMON_WALK_STEPS_BY_DIR: Record<Direction8, readonly CellStep[]> = {
   S: [
+    { row: 0, col: 0 },
     { row: 0, col: 1 },
     { row: 0, col: 2 },
     { row: 0, col: 3 },
-    { row: 0, col: 2 },
   ],
   SW: [
-    { row: 3, col: 0, flipX: true },
-    { row: 3, col: 1, flipX: true },
-    { row: 3, col: 2, flipX: true },
-    { row: 3, col: 3, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   W: [
-    { row: 3, col: 0, flipX: true },
-    { row: 3, col: 1, flipX: true },
-    { row: 3, col: 2, flipX: true },
-    { row: 3, col: 3, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   NW: [
-    { row: 2, col: 1, flipX: true },
-    { row: 2, col: 3, flipX: true },
-    { row: 2, col: 1, flipX: true },
-    { row: 2, col: 3, flipX: true },
+    { row: 1, col: 0 },
+    { row: 1, col: 1 },
+    { row: 1, col: 2 },
+    { row: 1, col: 3 },
   ],
   N: [
     { row: 2, col: 0 },
+    { row: 2, col: 1 },
     { row: 2, col: 2 },
-    { row: 2, col: 0 },
-    { row: 2, col: 2 },
+    { row: 2, col: 3 },
   ],
   NE: [
-    { row: 2, col: 1 },
-    { row: 2, col: 3 },
-    { row: 2, col: 1 },
-    { row: 2, col: 3 },
+    { row: 3, col: 0 },
+    { row: 3, col: 1 },
+    { row: 3, col: 2 },
+    { row: 3, col: 3 },
   ],
   E: [
     { row: 3, col: 0 },
@@ -192,52 +132,14 @@ export const HOLLOKNIGHTMON_WALK_STEPS_BY_DIR: Record<Direction8, readonly CellS
   ],
 };
 
-// ── 2. battle.jpg sequential Radiance Decree greatsword & solar slashes ─────
+// ── 3. battle.webp (2720x1530: 4x2 Radiance Decree combat poses) ─────────────
 export const HOLLOKNIGHTMON_BATTLE_RECTS: readonly FrameRect[] = [
-  gridCell8x4(2, 0), // 0: Row 2 wind-up lunge stance with silver greatsword
-  gridCell8x4(2, 1), // 1: Row 2 greatsword ignites in golden solar flames
-  gridCell8x4(2, 3), // 2: Row 2 sweeping golden solar crescent slash arc
-  gridCell8x4(2, 4), // 3: Row 2 full Radiance Decree solar burst wave
-  gridCell8x4(3, 0), // 4: Row 3 high greatsword guard wind-up
-  gridCell8x4(3, 1), // 5: Row 3 mid diagonal greatsword thrust
-  gridCell8x4(3, 2), // 6: Row 3 low diagonal greatsword cleave
-  gridCell8x4(3, 5), // 7: Row 3 deep finishing cleave
+  { x: 4, y: 20, w: 684, h: 746 },    // 0: Combat Ready Stance
+  { x: 720, y: 20, w: 600, h: 746 },  // 1: Solar Lunge / Dash
+  { x: 1364, y: 20, w: 622, h: 746 }, // 2: Chain-Sword Windup
+  { x: 2040, y: 20, w: 680, h: 746 }, // 3: Greatsword Cleave Slash
+  { x: 6, y: 766, w: 674, h: 764 },   // 4: Radiance Awakening Golden Aura Charge
+  { x: 680, y: 766, w: 696, h: 764 }, // 5: Radiance Decree Solar Chain Beam
+  { x: 1428, y: 766, w: 524, h: 764 }, // 6: Wing-Chain Aegis Guard
+  { x: 2040, y: 766, w: 610, h: 764 }, // 7: Arbiter Victory Stance
 ];
-
-// ── 3. holloknightmon.webp (2400x1792: icon + 8 HD portraits + 8 mini thumbs) ─
-export const HOLLOKNIGHTMON_JPG_ICON_RECT: FrameRect = {
-  x: 16,
-  y: 12,
-  w: 234,
-  h: 234,
-};
-
-/** 8 HD portraits ordered canonically as `DIRECTIONS_8` (`S, SW, W, NW, N, NE, E, SE`). */
-export const HOLLOKNIGHTMON_JPG_HD_RECTS: readonly FrameRect[] = [
-  { x: 25, y: 902, w: 660, h: 644 },   // S
-  { x: 686, y: 902, w: 587, h: 644 },  // SW
-  { x: 1274, y: 902, w: 480, h: 644 }, // W
-  { x: 1795, y: 902, w: 575, h: 644 }, // NW
-  { x: 38, y: 208, w: 636, h: 640 },   // N
-  { x: 712, y: 208, w: 522, h: 640 },  // NE
-  { x: 1320, y: 208, w: 310, h: 640 }, // E
-  { x: 1850, y: 208, w: 530, h: 640 }, // SE
-];
-
-const MINI_SPANS: readonly [number, number][] = [
-  [272, 176],
-  [516, 184],
-  [770, 185],
-  [1006, 150],
-  [1264, 150],
-  [1474, 182],
-  [1728, 182],
-  [1984, 178],
-];
-
-export const HOLLOKNIGHTMON_JPG_MINI_RECTS: readonly FrameRect[] = MINI_SPANS.map(([x, w]) => ({
-  x,
-  y: 1630,
-  w,
-  h: 156,
-}));
