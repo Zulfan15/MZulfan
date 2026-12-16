@@ -35,6 +35,8 @@ const CLEAN_PLACE_NAMES: Record<string, string> = {
   'whirl-isles': 'WHIRL ISLANDS CAVERN',
   'surf-shack': 'ALOLA SURF SHACK',
   digimon: 'DIGI-SANCTUARY',
+  'digi-celestia': 'CELESTIA CITADEL',
+  'digi-frostspire': 'FROSTSPIRE CITADEL',
   kingdom: 'ROYAL KINGDOM',
   harbour: 'HARBOUR TOWN',
   'sky-castle': 'SKY CASTLE',

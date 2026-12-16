@@ -45,6 +45,7 @@ import { renderVaultScene } from '../vaultScene';
 import { getKingdomInteriorConfig, isKingdomInteriorScene } from '../kingdom/kingdomInteriorsRegistry';
 import { getHarbourInteriorConfig, isHarbourInteriorScene } from '../harbour/harbourInteriorsRegistry';
 import { getSkyInteriorConfig, isSkyInteriorScene } from '../sky/skyInteriorsRegistry';
+import { getDigiInteriorConfig, isDigiInteriorScene } from '../digi/digiInteriorsRegistry';
 
 const ROOM_DIMENSIONS: Record<string, { cols: number; rows: number }> = {
   home: { cols: HOME_COLS, rows: HOME_ROWS },
@@ -76,7 +77,8 @@ function isCastleStyleInterior(scene: string): boolean {
     scene === 'dark-vault' ||
     isKingdomInteriorScene(scene) ||
     isHarbourInteriorScene(scene) ||
-    isSkyInteriorScene(scene)
+    isSkyInteriorScene(scene) ||
+    isDigiInteriorScene(scene)
   );
 }
 
@@ -101,6 +103,32 @@ export function applyInteriorResizeZoom(engine: TownEngine, dpr: number): boolea
     return true;
   }
 
+  const digiCfg = isDigiInteriorScene(scene) ? getDigiInteriorConfig(scene) : undefined;
+  if (digiCfg) {
+    if (digiCfg.scrolling) {
+      const targetW = 17 * TILE_SIZE;
+      const zoomW = engine.canvas.width / targetW;
+      engine.defaultZoom = Math.max(zoomW, 2.1 * dpr);
+      const viewW = engine.canvas.width / engine.defaultZoom;
+      const viewH = engine.canvas.height / engine.defaultZoom;
+      const mapW = digiCfg.cols * TILE_SIZE;
+      const mapH = digiCfg.rows * TILE_SIZE;
+      const px = (engine.playerPos.x + 0.5) * TILE_SIZE;
+      const py = (engine.playerPos.y + 0.5) * TILE_SIZE;
+      engine.cameraX = mapW <= viewW ? mapW / 2 : Math.max(viewW / 2, Math.min(mapW - viewW / 2, px));
+      engine.cameraY = mapH <= viewH ? mapH / 2 : Math.max(viewH / 2, Math.min(mapH - viewH / 2, py));
+      return true;
+    }
+    const targetW = digiCfg.cols * TILE_SIZE * 1.07;
+    const targetH = digiCfg.rows * TILE_SIZE * 1.07;
+    const zoomW = engine.canvas.width / targetW;
+    const zoomH = engine.canvas.height / targetH;
+    engine.defaultZoom = Math.max(Math.min(zoomW, zoomH), 1.8 * dpr);
+    engine.cameraX = (digiCfg.cols * TILE_SIZE) / 2;
+    engine.cameraY = (digiCfg.rows * TILE_SIZE) / 2;
+    return true;
+  }
+
   if (isCastleStyleInterior(scene)) {
     const targetW = 17.5 * TILE_SIZE;
     const targetH = 14 * TILE_SIZE;
@@ -122,10 +150,28 @@ function renderFramedInterior(
   rows: number,
   backdropFill: string,
   drawRoom: () => void,
-  compactPlayerScale = false
+  compactPlayerScale = false,
+  scrollWithPlayer = false,
+  drawOverhead?: () => void
 ): void {
-  engine.cameraX = (cols * TILE_SIZE) / 2;
-  engine.cameraY = (rows * TILE_SIZE) / 2;
+  const drawX =
+    (engine.playerPos.x + (engine.playerTarget.x - engine.playerPos.x) * engine.moveProgress) * TILE_SIZE;
+  const drawY =
+    (engine.playerPos.y + (engine.playerTarget.y - engine.playerPos.y) * engine.moveProgress) * TILE_SIZE;
+
+  if (scrollWithPlayer) {
+    const viewW = engine.canvas.width / engine.zoom;
+    const viewH = engine.canvas.height / engine.zoom;
+    const mapW = cols * TILE_SIZE;
+    const mapH = rows * TILE_SIZE;
+    const targetX = drawX + 8;
+    const targetY = drawY + 8;
+    engine.cameraX = mapW <= viewW ? mapW / 2 : Math.max(viewW / 2, Math.min(mapW - viewW / 2, targetX));
+    engine.cameraY = mapH <= viewH ? mapH / 2 : Math.max(viewH / 2, Math.min(mapH - viewH / 2, targetY));
+  } else {
+    engine.cameraX = (cols * TILE_SIZE) / 2;
+    engine.cameraY = (rows * TILE_SIZE) / 2;
+  }
 
   ctx.save();
   ctx.clearRect(0, 0, engine.canvas.width, engine.canvas.height);
@@ -146,10 +192,6 @@ function renderFramedInterior(
 
   engine.renderPathAndMarker(ctx);
 
-  const drawX =
-    (engine.playerPos.x + (engine.playerTarget.x - engine.playerPos.x) * engine.moveProgress) * TILE_SIZE;
-  const drawY =
-    (engine.playerPos.y + (engine.playerTarget.y - engine.playerPos.y) * engine.moveProgress) * TILE_SIZE;
   const stepFrame = engine.isMoving ? Math.floor(engine.moveProgress * 4) : 0;
 
   if (compactPlayerScale) {
@@ -161,6 +203,8 @@ function renderFramedInterior(
   } else {
     drawCharacter(ctx, engine.playerPalette, engine.playerDir, stepFrame, drawX, drawY, 1);
   }
+
+  drawOverhead?.();
 
   ctx.restore();
   engine.updateDomLabels();
@@ -280,6 +324,22 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
     return true;
   }
 
+  const digiCfg = isDigiInteriorScene(scene) ? getDigiInteriorConfig(scene) : undefined;
+  if (digiCfg) {
+    renderFramedInterior(
+      engine,
+      ctx,
+      digiCfg.cols,
+      digiCfg.rows,
+      digiCfg.frameBg ?? '#0b1d1a',
+      () => digiCfg.render(ctx, engine.tick),
+      false,
+      Boolean(digiCfg.scrolling),
+      digiCfg.renderOverhead ? () => digiCfg.renderOverhead!(ctx, engine.tick) : undefined
+    );
+    return true;
+  }
+
   if (isCastleStyleInterior(scene)) {
     renderFramedInterior(
       engine,
@@ -300,7 +360,7 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
           getKingdomInteriorConfig(scene)?.render(ctx, engine.tick, engine.pmdAnimator);
         } else if (isHarbourInteriorScene(scene)) {
           getHarbourInteriorConfig(scene)?.render(ctx, engine.tick, engine.pmdAnimator);
-        } else {
+        } else if (isSkyInteriorScene(scene)) {
           getSkyInteriorConfig(scene)?.render(ctx, engine.tick, engine.pmdAnimator);
         }
       },

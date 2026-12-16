@@ -1,5 +1,20 @@
 import type { BuildingLayout } from './townConfig';
+import {
+  DIGI_DARK_CASTLE_GATE,
+  DIGI_KINGDOM_GATE,
+  DIGI_RETURN_GATE,
+  DIGI_SKY_CASTLE_GATE,
+} from './digiMap';
 import type { Dir } from './types';
+
+function isNearDigiPortalGate(tx: number, ty: number): boolean {
+  return (
+    (tx >= DIGI_RETURN_GATE.xMin && tx <= DIGI_RETURN_GATE.xMax && ty >= DIGI_RETURN_GATE.yMin && ty <= DIGI_RETURN_GATE.yMax + 1) ||
+    (tx >= DIGI_KINGDOM_GATE.xMin && tx <= DIGI_KINGDOM_GATE.xMax && ty >= DIGI_KINGDOM_GATE.yMin - 1 && ty <= DIGI_KINGDOM_GATE.yMax) ||
+    (tx >= DIGI_DARK_CASTLE_GATE.xMin && tx <= DIGI_DARK_CASTLE_GATE.xMax + 1 && ty >= DIGI_DARK_CASTLE_GATE.yMin && ty <= DIGI_DARK_CASTLE_GATE.yMax) ||
+    (tx >= DIGI_SKY_CASTLE_GATE.xMin - 1 && tx <= DIGI_SKY_CASTLE_GATE.xMax && ty >= DIGI_SKY_CASTLE_GATE.yMin && ty <= DIGI_SKY_CASTLE_GATE.yMax)
+  );
+}
 
 export interface PatrolState {
   id: string;
@@ -36,9 +51,17 @@ const DIR_CANDIDATES: { dir: Dir; orient: 'N' | 'S' | 'E' | 'W'; dx: number; dy:
  * Stays within a 2-tile habitat radius, avoids portals/players, and snaps cleanly back
  * to canonical Town Editor coordinates whenever Town Editor is active.
  */
+export interface PatrolViewBounds {
+  minTileX: number;
+  maxTileX: number;
+  minTileY: number;
+  maxTileY: number;
+}
+
 export class DigimonPatrolController {
   private states = new Map<string, PatrolState>();
   private enabled: boolean = true;
+  private shuffledDirs = [...DIR_CANDIDATES];
 
   constructor() {
     if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
@@ -77,15 +100,16 @@ export class DigimonPatrolController {
     playerY: number,
     editorActive: boolean,
     isBaseTerrainWalkable: (tx: number, ty: number) => boolean,
-    scene: string = 'digimon'
+    scene: string = 'digimon',
+    viewBounds?: PatrolViewBounds
   ): boolean {
-    const activeIds = new Set<string>();
+    let digiCount = 0;
     let anyMoving = false;
 
     for (let idx = 0; idx < entities.length; idx++) {
       const b = entities[idx];
       if (b.kind !== 'digimon' || b.hidden) continue;
-      activeIds.add(b.id);
+      digiCount++;
 
       let st = this.states.get(b.id);
       if (!st || st.anchorX !== b.x || st.anchorY !== b.y) {
@@ -129,14 +153,31 @@ export class DigimonPatrolController {
         continue;
       }
 
+      // Skip patrol AI decision checks for idle Digimon far outside the camera viewport
+      if (
+        viewBounds &&
+        (st.x < viewBounds.minTileX ||
+          st.x > viewBounds.maxTileX ||
+          st.y < viewBounds.minTileY ||
+          st.y > viewBounds.maxTileY)
+      ) {
+        continue;
+      }
+
       st.pauseTimer -= dt;
       if (st.pauseTimer > 0) continue;
 
       const bw = Math.max(1, b.w || 2);
       const bh = Math.max(1, b.h || 2);
 
-      // Shuffle candidate directions
-      const shuffled = [...DIR_CANDIDATES].sort(() => Math.random() - 0.5);
+      // In-place Fisher-Yates shuffle avoids per-step array allocation
+      const shuffled = this.shuffledDirs;
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = shuffled[i];
+        shuffled[i] = shuffled[j];
+        shuffled[j] = tmp;
+      }
       let moved = false;
 
       for (const cand of shuffled) {
@@ -149,8 +190,8 @@ export class DigimonPatrolController {
           for (let ox = 0; ox < bw && footprintClear; ox++) {
             const tx = nx + ox;
             const ty = ny + oy;
-            // Avoid North Return Gate pad (19..21, 3..5) on /digimon
-            if (scene === 'digimon' && tx >= 19 && tx <= 21 && ty >= 3 && ty <= 5) {
+            // Avoid blocking any portal entry/exit pad on /digimon
+            if (scene === 'digimon' && isNearDigiPortalGate(tx, ty)) {
               footprintClear = false;
               break;
             }
@@ -197,9 +238,16 @@ export class DigimonPatrolController {
       }
     }
 
-    for (const id of Array.from(this.states.keys())) {
-      if (!activeIds.has(id)) {
-        this.states.delete(id);
+    if (this.states.size > digiCount) {
+      const activeIds = new Set<string>();
+      for (let idx = 0; idx < entities.length; idx++) {
+        const b = entities[idx];
+        if (b.kind === 'digimon' && !b.hidden) activeIds.add(b.id);
+      }
+      for (const id of this.states.keys()) {
+        if (!activeIds.has(id)) {
+          this.states.delete(id);
+        }
       }
     }
 

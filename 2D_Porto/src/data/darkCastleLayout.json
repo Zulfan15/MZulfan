@@ -1,7 +1,44 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-18T03:48:38.018Z",
-  "buildings": [],
+  "updatedAt": "2026-12-14T04:08:16.801Z",
+  "buildings": [
+    {
+      "id": "janusmon_mxmqkao2_1",
+      "name": "Janusmon, Dewa berwajah dua penjaga gerbang #1",
+      "x": 24,
+      "y": 33,
+      "w": 2,
+      "h": 2,
+      "kind": "digimon",
+      "subType": "janusmon",
+      "orientation": "S",
+      "dialogue": "JANUSMON (Ultra · Vaccine): \"Janusmon (Mitologi & Dewa Kuno) — Dewa berwajah dua penjaga gerbang masa lalu dan masa depan.\" Signature Move: Janus Sovereign Strike."
+    },
+    {
+      "id": "ganeshamon_mxmqngdf_1",
+      "name": "Ganeshamon, Dewa berkepala gajah penghancur rintangan #1",
+      "x": 19,
+      "y": 33,
+      "w": 2,
+      "h": 2,
+      "kind": "digimon",
+      "subType": "ganeshamon",
+      "orientation": "S",
+      "dialogue": "GANESHAMON (Ultra · Vaccine): \"Ganeshamon (Mitologi & Dewa Kuno) — Dewa berkepala gajah penghancur rintangan dengan kapak emas.\" Signature Move: Ganesha Sovereign Strike."
+    },
+    {
+      "id": "aresmon_mxmr5f4n_1",
+      "name": "Aresmon, Dewa perang berzirah perunggu merah #1",
+      "x": 24,
+      "y": 48,
+      "w": 2,
+      "h": 2,
+      "kind": "digimon",
+      "subType": "aresmon",
+      "orientation": "S",
+      "dialogue": "ARESMON (Ultra · Vaccine): \"Aresmon (Mitologi & Dewa Kuno) — Dewa perang berzirah perunggu merah dengan tombak berapi.\" Signature Move: Ares Tidal Tempest."
+    }
+  ],
   "tiles": [
     [
       "34,29",

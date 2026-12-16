@@ -1,0 +1,1419 @@
+---
+import TownLayout from '../../layouts/TownLayout.astro';
+import { getDigimonById } from '../../engine/digimonCatalog';
+import { FROSTSPIRE_DIVINATION_POOL } from '../../engine/digi/frostspireState';
+
+const guardianIds = ['fenriloogamon_tm', 'gaspiritamon', 'gracenovamon'] as const;
+const guardianMeta = guardianIds
+  .map((id) => getDigimonById(id))
+  .filter((d): d is NonNullable<typeof d> => Boolean(d));
+
+const fighterChoices = [
+  { id: 'omnimon', name: 'OMNIMON', tag: 'ROYAL', hp: 230, atk: 44, elem: 'royal' },
+  { id: 'wargreymon', name: 'WARGREYMON', tag: 'FLAME', hp: 215, atk: 46, elem: 'flame' },
+  { id: 'gallantmon', name: 'GALLANTMON', tag: 'LANCE', hp: 225, atk: 43, elem: 'lance' },
+  { id: 'jesmon_x', name: 'JESMON X', tag: 'KNIGHT', hp: 210, atk: 48, elem: 'knight' },
+  { id: 'amaterasumon', name: 'AMATERASUMON', tag: 'SOLAR', hp: 235, atk: 45, elem: 'solar' },
+  { id: 'vortexdramon_x', name: 'VORTEXDRAMON X', tag: 'WIND', hp: 220, atk: 46, elem: 'wind' },
+];
+
+const auroraPipes = [
+  { id: 0, keycap: '1·A', name: 'FROST', note: 'D4 · BASS', key: 'frost' },
+  { id: 1, keycap: '2·S', name: 'GLACIER', note: 'F4 · REED', key: 'glacier' },
+  { id: 2, keycap: '3·D', name: 'GALE', note: 'A4 · CHORUS', key: 'gale' },
+  { id: 3, keycap: '4·F', name: 'AURORA', note: 'C5 · PRISM', key: 'aurora' },
+  { id: 4, keycap: '5·G', name: 'NOVA', note: 'D5 · SPIRE', key: 'nova' },
+];
+---
+
+<TownLayout
+  place="digi-frostspire"
+  title="Frostspire Aurora Citadel · Boss Trial & Glacier Cathedral — Zulfan's Town"
+  description="Authentic Freezeland Gothic Glacier Cathedral inside Frostspire Aurora Citadel: harmonize the 5-Crystal Aurora Organ on a live 2D pixel stage, consult Star-Compass Divination, forge Frost Relic Charms, and challenge Fenriloogamon TM, Gaspiritamon & GraceNovamon!"
+>
+  <div class="pkm-ds pkm-ds--blue pb-6" id="frostspire-root">
+    <!-- ═══════════════ 1. POLAR POKÉGEAR CATHEDRAL HEADER ═══════════════ -->
+    <header class="pkm-header frz-ds-header">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box frz-emblem-box" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="blue_shard" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Frostspire Aurora Citadel</h1>
+          <span class="pkm-header__sub">FREEZELAND CATHEDRAL · AURORA ORGAN · DIVINATION · BOSS TRIAL</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <span class="frz-seal-cluster" id="frz-header-seals" title="File Island 4-Citadel Seals">
+          <span class="frz-seal-pip" data-frz-pip="inferno-citadel">OBS</span>
+          <span class="frz-seal-pip" data-frz-pip="zephyr-citadel">SKY</span>
+          <span class="frz-seal-pip" data-frz-pip="frost-citadel">FRZ</span>
+          <span class="frz-seal-pip" data-frz-pip="celestia-citadel">CEL</span>
+        </span>
+        <span class="pkm-stat-chip pkm-chip--gold">
+          <span class="pkm-stat-chip__label">SEAL</span>
+          <span id="frz-chip-seal-val">SEALED</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="frz-chip-rank-val">PILGRIM</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">SHARDS</span>
+          <span id="frz-chip-shards-val">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="frz-chip-bp-val">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="frz-chip-wallet-val">₽0</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS DECK ═══════════════ -->
+    <div class="pkm-ds-deck" id="frostspire-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Frostspire Aurora Citadel Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-frz-tab="sanctuary" aria-selected="true">
+          <canvas width="24" height="24" data-item-icon="blue_shard" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Trial</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-frz-tab="organ" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="shell_bell" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Organ</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-frz-tab="aurora" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="town_map" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Aurora</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-frz-tab="relics" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="ultraball" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Relics</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-frz-tab="license" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="mart_stamp" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Sentinel</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen frz-ds-screen">
+        <!-- ─────────── TAB 1: BOSS TRIAL ARENA & GUARDIAN BOND ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-frz-pane="sanctuary" id="frz-pane-sanctuary">
+          <div class="pkm-gc-lcd">
+            <span>SEAL: <strong id="frz-lcd-seal">DORMANT</strong></span>
+            <span>BOND ♥: <strong id="frz-lcd-bond">0/5</strong></span>
+            <span>COMPASS: <strong id="frz-lcd-div">READY</strong></span>
+            <span>WINS: <strong id="frz-lcd-wins">0/3</strong></span>
+          </div>
+
+          <!-- Pokémon DS VS Guardian Cut-In & Live 2D Glacier Battle Stage (Hero Centerpiece) -->
+          <div class="frz-vs-panel">
+            <div class="frz-vs-banner">
+              <div class="frz-vs-portrait-frame">
+                <canvas id="frz-vs-boss-portrait" width="44" height="44" class="frz-pixel-portrait"></canvas>
+              </div>
+              <div class="frz-vs-meta">
+                <div class="frz-vs-kicker" id="frz-vs-kicker">VS AURORA SOVEREIGN · FINAL TRIAL</div>
+                <div class="frz-vs-name" id="frz-vs-name">GRACENOVAMON</div>
+                <div class="frz-vs-weak" id="frz-vs-weak"></div>
+              </div>
+              <div class="frz-tier-switch" role="group" aria-label="Frostspire Boss Trial Mode">
+                <button type="button" class="frz-tier-btn" data-frz-challenge="fenriloogamon_tm">W1 FENRIR</button>
+                <button type="button" class="frz-tier-btn" data-frz-challenge="gaspiritamon">W2 GASPIRIT</button>
+                <button type="button" class="frz-tier-btn is-active" data-frz-challenge="gracenovamon">GRACENOVA</button>
+                <button type="button" class="frz-tier-btn" data-frz-challenge="gauntlet">3-WAVE ★</button>
+              </div>
+            </div>
+
+            <!-- Unified Live 2D Pixel Battle Viewport (360x166) + Stepped DS Nameplates -->
+            <div class="frz-battle-stage">
+              <div class="frz-battle-huds">
+                <div class="frz-hud-plate">
+                  <div class="frz-hud-row">
+                    <span id="frz-p-name" class="frz-hud-name">OMNIMON</span>
+                    <span id="frz-p-hp-text" class="frz-hud-hpnum">230/230</span>
+                  </div>
+                  <div class="frz-hp-track"><div id="frz-p-hp-bar" class="frz-hp-fill" style="width:100%"></div></div>
+                  <div class="frz-hud-sub">
+                    <span>BURST</span>
+                    <span id="frz-p-burst-text">0%</span>
+                  </div>
+                  <div class="frz-burst-track"><div id="frz-p-burst-bar" class="frz-burst-fill" style="width:0%"></div></div>
+                </div>
+
+                <div class="frz-hud-plate is-boss">
+                  <div class="frz-hud-row">
+                    <span id="frz-b-name" class="frz-hud-name">GRACENOVAMON</span>
+                    <span id="frz-b-hp-text" class="frz-hud-hpnum">270/270</span>
+                  </div>
+                  <div class="frz-hp-track"><div id="frz-b-hp-bar" class="frz-hp-fill is-boss" style="width:100%"></div></div>
+                  <div class="frz-hud-sub">
+                    <span id="frz-b-status-text">READY</span>
+                    <span id="frz-turn-pill">READY</span>
+                  </div>
+                  <div class="frz-burst-track"><div id="frz-b-charge-bar" class="frz-charge-fill" style="width:20%"></div></div>
+                </div>
+              </div>
+
+              <div class="frz-battle-viewport">
+                <canvas id="frz-battle-canvas" width="360" height="166" class="frz-battle-canvas"></canvas>
+              </div>
+
+              <div class="frz-command-grid">
+                <button type="button" id="frz-act-strike" class="pkm-btn pkm-btn--sm pkm-btn--blue frz-move-card" disabled>
+                  <span class="frz-move-name" id="frz-move-sig-name">TRANSCENDENT SWORD</span>
+                  <span class="frz-move-tag">[1] SIGNATURE · ATK</span>
+                </button>
+                <button type="button" id="frz-act-break" class="pkm-btn pkm-btn--sm pkm-btn--red frz-move-card" disabled>
+                  <span class="frz-move-name">CRYO BREAK</span>
+                  <span class="frz-move-tag">[2] SHATTER CHARGE</span>
+                </button>
+                <button type="button" id="frz-act-guard" class="pkm-btn pkm-btn--sm pkm-btn--teal frz-move-card" disabled>
+                  <span class="frz-move-name">GLACIER GUARD</span>
+                  <span class="frz-move-tag">[3] -55% DMG · +BURST</span>
+                </button>
+                <button type="button" id="frz-act-burst" class="pkm-btn pkm-btn--sm pkm-btn--gold frz-move-card" disabled>
+                  <span class="frz-move-name">AURORA BURST</span>
+                  <span class="frz-move-tag">[4] ULTIMATE · 100%</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="frz-quest-bar">
+              <div id="frz-battle-buff-note" class="frz-mono-note" style="font-weight:700;color:#0369a1;">
+                Harmonize Aurora Organ (+20% ATK), draw Star-Compass Divination, or forge Frost Relic Charms!
+              </div>
+              <div class="frz-btn-row">
+                <button type="button" id="frz-battle-start-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                  CHALLENGE CATHEDRAL TRIAL
+                </button>
+                <button type="button" id="frz-act-elixir" class="pkm-btn pkm-btn--sm pkm-btn--teal" disabled>
+                  GLACIER ELIXIR (<span id="frz-elixir-count">2</span>)
+                </button>
+              </div>
+              <div id="frz-battle-log" class="frz-combat-log">
+                GraceNovamon, Fenriloogamon TM &amp; Gaspiritamon stand guard inside Frostspire Cathedral.
+              </div>
+            </div>
+          </div>
+
+          <!-- Champion Fighter Selector with Live Pixel Sprites & Glacier Thermal Spring Heal -->
+          <div class="pkm-win space-y-2" style="background:#f0f9ff;border-color:#0369a1;">
+            <div class="frz-win-head">
+              <span class="frz-win-title">CHAMPION LEAD · TAP TO SET CATHEDRAL FIGHTER</span>
+              <button type="button" id="frz-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--teal">
+                GLACIER SPRING HEAL 100%
+              </button>
+            </div>
+            <div class="frz-fighter-grid">
+              {fighterChoices.map((f, idx) => (
+                <button
+                  type="button"
+                  data-frz-fighter={f.id}
+                  class={`frz-fighter-capsule ${idx === 0 ? 'is-lead' : ''}`}
+                >
+                  <span class="frz-fighter-sprite-wrap">
+                    <canvas width="36" height="36" class="frz-fighter-sprite" data-frz-fighter-portrait={f.id}></canvas>
+                  </span>
+                  <span class="frz-fighter-meta">
+                    <span class="frz-fighter-name">{f.name}</span>
+                    <span class="frz-fighter-subrow">
+                      <span class={`frz-fighter-type is-${f.elem}`}>{f.tag}</span>
+                      <span class="frz-fighter-stats">HP {f.hp} · ATK {f.atk}</span>
+                    </span>
+                  </span>
+                  <span class="frz-lead-badge">LEAD</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Sovereign Bond Card (Daily Crystal Offering + Solstice Gift) -->
+          <div class="frz-bond-card">
+            <div class="frz-bond-portrait-wrap">
+              <canvas id="frz-bond-portrait" width="44" height="44" class="frz-pixel-portrait"></canvas>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="frz-win-title">GRACENOVAMON · AURORA SOVEREIGN</span>
+                <span id="frz-bond-hearts" class="frz-hearts">○○○○○</span>
+                <span class="pkm-stock-pill">LV.3: FROST SHARD GIFT</span>
+              </div>
+              <div class="frz-mono-note">
+                Offer an Aurora Crystal daily for +₽150, +3 BP, Bond +1, &amp; unlock GraceNovamon’s daily Solstice Gift!
+              </div>
+              <div class="frz-btn-row" style="margin-top:5px;">
+                <button type="button" id="frz-offer-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                  OFFER AURORA CRYSTAL (+₽150, +3 BP)
+                </button>
+                <button type="button" id="frz-gift-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  SOLSTICE GIFT
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: GOTHIC CATHEDRAL CRYSTAL PIPE ORGAN RHYTHM STAGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-frz-pane="organ" id="frz-pane-organ" hidden>
+          <div class="pkm-gc-lcd">
+            <span>BOUNTIES: <strong id="frz-chime-today">0/4</strong></span>
+            <span>SCORE: <strong id="frz-chime-score">0</strong></span>
+            <span>COMBO: <strong id="frz-chime-streak">0x</strong></span>
+            <span>ACC: <strong id="frz-chime-acc">--%</strong></span>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#f0f9ff;border-color:#0284c7;">
+            <div class="frz-win-head">
+              <span class="frz-win-title">SELECT CATHEDRAL ORGAN HYMN</span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <button type="button" class="pkm-filter-btn is-active" data-frz-tier="3">PRELUDE (12)</button>
+                <button type="button" class="pkm-filter-btn" data-frz-tier="4">BOREALIS (18 · +SHARD)</button>
+                <button type="button" class="pkm-filter-btn" data-frz-tier="5">SOLSTICE (24 · +SHARD)</button>
+              </div>
+            </div>
+            <div class="frz-mono-note" style="color:#334155;">
+              Strike the Crystal Pipe Organ keys as falling aurora notes cross the golden resonance bar! Clear with <strong>65%+ accuracy</strong> to unlock +20% Aurora Organ ATK, earn +₽100, +2 BP &amp; Frost Shards.
+            </div>
+          </div>
+
+          <div class="frz-chime-stage">
+            <div class="frz-chime-viewport">
+              <canvas id="frz-chime-canvas" width="360" height="148" class="frz-chime-canvas"></canvas>
+            </div>
+            <div class="frz-organ-manual" role="group" aria-label="Gothic Cathedral Crystal Pipe Organ Manual">
+              {auroraPipes.map((p) => (
+                <button type="button" class="frz-organ-key" data-frz-crystal={p.id} data-pipe-kind={p.key}>
+                  <span class="frz-organ-led" aria-hidden="true"></span>
+                  <span class="frz-organ-keycap">[{p.keycap}]</span>
+                  <span class="frz-organ-name">{p.name}</span>
+                  <span class="frz-organ-stop">{p.note}</span>
+                </button>
+              ))}
+            </div>
+            <p id="frz-chime-prompt" class="frz-chime-prompt">
+              Free Play active — tap any organ key or press PLAY CATHEDRAL HYMN [SPACE] to perform!
+            </p>
+            <div style="display:flex;justify-content:center;gap:8px;">
+              <button type="button" id="frz-listen-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                PLAY CATHEDRAL HYMN [SPACE]
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: STAR-COMPASS DIVINATION, 4-CITADEL WARP & RUNE WALL ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-frz-pane="aurora" id="frz-pane-aurora" hidden>
+          <div class="pkm-win space-y-2" style="background:#eff6ff;border-color:#1d4ed8;">
+            <div class="frz-win-head">
+              <span class="frz-win-title" style="color:#1e3a8a;">DAILY POLAR STAR-COMPASS DIVINATION</span>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span id="frz-divination-stamp" class="frz-div-stamp">STAR-COMPASS · READY</span>
+                <span id="frz-divination-badge" class="pkm-stock-pill">READY TO DRAW</span>
+              </div>
+            </div>
+            <div id="frz-divination-slip" class="frz-div-slip">
+              <div style="font-family:var(--font-mono,monospace);font-size:0.71rem;font-weight:900;color:#1e3a8a;">
+                ALIGN THE AURORA STAR-COMPASS
+              </div>
+              <p class="frz-mono-note" style="margin:4px 0 0;color:#475569;">
+                Consult once per day for an active Boss Arena buff (+₽80, +2 BP &amp; +1 Heart Scale)!
+              </p>
+            </div>
+            <div class="frz-btn-row">
+              <button type="button" id="frz-draw-div-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                CONSULT STAR-COMPASS (+₽80)
+              </button>
+            </div>
+            <div class="frz-div-pool">
+              {FROSTSPIRE_DIVINATION_POOL.map((d) => (
+                <div class="frz-div-pool-row">
+                  <span>{d.title}</span>
+                  <strong>{d.buffLabel}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="frz-win-head">
+              <span class="frz-win-title">FILE ISLAND 4-CITADEL PILGRIMAGE WARPS</span>
+              <span id="frz-pilgrim-badge" class="pkm-stock-pill">0/4 SEALS AWAKENED</span>
+            </div>
+            <div id="frz-pilgrimage-grid" class="frz-pilgrimage-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#f0f9ff;border-color:#0284c7;">
+            <div class="frz-win-title" style="color:#0c4a6e;">FROSTSPIRE GLOWING ICE-RUNE WALL</div>
+            <form id="frz-rune-form" class="frz-rune-form">
+              <input
+                type="text"
+                id="frz-rune-input"
+                maxlength={80}
+                placeholder="Carve a Cathedral vow onto the Ice-Rune Wall (max 80 chars)..."
+                class="frz-rune-input"
+              />
+              <button type="submit" class="pkm-btn pkm-btn--sm pkm-btn--blue">CARVE RUNE</button>
+            </form>
+            <div id="frz-rune-list" class="frz-rune-grid"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: GLACIER PROVISIONS SHOP & FROST RELIC FORGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-frz-pane="relics" id="frz-pane-relics" hidden>
+          <div class="pkm-win space-y-1.5">
+            <div class="frz-win-head">
+              <span class="frz-win-title">GLACIER PROVISIONS, BALLS &amp; WATER STONES</span>
+              <span id="frz-discount-pill" class="pkm-stock-pill">0% SENTINEL DISCOUNT</span>
+            </div>
+            <div id="frz-shop-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#f0f9ff;border-color:#0369a1;">
+            <div class="frz-win-head">
+              <span class="frz-win-title">CATHEDRAL FROST SHARD RELIC FORGE</span>
+              <span id="frz-shards-pill" class="pkm-stock-pill">0 FROST SHARDS</span>
+            </div>
+            <div id="frz-forge-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: FROSTSPIRE SENTINEL LICENSE & GUARDIAN CHRONICLE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-frz-pane="license" id="frz-pane-license" hidden>
+          <div class="frz-license-card">
+            <div class="frz-license-top">
+              <div style="min-width:0;flex:1;">
+                <div class="frz-license-kicker">FILE ISLAND REGISTRY · FROSTSPIRE CATHEDRAL</div>
+                <div class="frz-license-rank-row">
+                  <span id="frz-rank-title" class="frz-rank-badge">POLAR PILGRIM</span>
+                  <span id="frz-rank-discount-note" class="frz-mono-note" style="color:#bae6fd;font-weight:800;">0% PROVISIONER DISCOUNT</span>
+                </div>
+              </div>
+              <div class="frz-license-seal">
+                <canvas id="frz-license-portrait" width="44" height="44" class="frz-pixel-portrait"></canvas>
+                <span id="frz-rank-pts" class="frz-mono-note" style="font-weight:900;color:#e0f2fe;">0 / 3 PTS</span>
+              </div>
+            </div>
+            <div class="frz-progress-track">
+              <div id="frz-rank-fill" class="frz-progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="frz-stat-grid">
+              <div class="frz-stat-cell"><span>ORGAN CLEARS</span><strong id="frz-stat-organs">0</strong></div>
+              <div class="frz-stat-cell"><span>BEST STREAK</span><strong id="frz-stat-streak">0x</strong></div>
+              <div class="frz-stat-cell"><span>BOSS WINS</span><strong id="frz-stat-wins">0</strong></div>
+              <div class="frz-stat-cell"><span>BOND HEARTS</span><strong id="frz-stat-bond">0/5</strong></div>
+              <div class="frz-stat-cell"><span>FROST SHARDS</span><strong id="frz-stat-shards">0</strong></div>
+              <div class="frz-stat-cell"><span>CHARMS FORGED</span><strong id="frz-stat-charms">0/3</strong></div>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="frz-win-head">
+              <span class="frz-win-title">DAILY CATHEDRAL 3/3 STAMP CARD</span>
+              <button type="button" id="frz-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                CLAIM 0/3 STAMP (+₽300, +8 BP)
+              </button>
+            </div>
+            <div id="frz-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div class="frz-win-title">FROSTSPIRE CHRONICLE MILESTONES</div>
+            <div id="frz-milestones-grid" class="frz-milestones-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#f0f9ff;border-color:#0369a1;">
+            <div class="frz-win-title" style="color:#0c4a6e;">GUARDIAN DIGIMON DOSSIER</div>
+            <div class="frz-dossier-grid">
+              {guardianMeta.map((g) => (
+                <div class="frz-dossier-card">
+                  <div class="frz-dossier-top">
+                    <span class="frz-dossier-portrait-box">
+                      <canvas width="40" height="40" class="frz-pixel-portrait frz-dossier-portrait" data-frz-dossier-portrait={g.id}></canvas>
+                    </span>
+                    <div style="min-width:0;flex:1;">
+                      <div class="frz-dossier-name">{g.name.toUpperCase()}</div>
+                      <div class="frz-dossier-meta">{g.stage} · {g.attribute} · {g.signatureMove}</div>
+                    </div>
+                  </div>
+                  <div class="frz-mono-note" style="margin-top:5px;color:#475569;">{g.lore}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. GEN 4/5 DS DIALOGUE BOX WITH LIVE PORTRAIT ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--blue" aria-live="polite">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span class="frz-dlg-portrait-box" aria-hidden="true">
+          <canvas id="frz-speaker-portrait" width="44" height="44" class="frz-pixel-portrait"></canvas>
+        </span>
+        <div class="frz-dlg-copy">
+          <strong id="frz-dialogue-speaker" class="frz-dlg-speaker">GRACENOVAMON: </strong>
+          <span id="frz-dialogue-text">Welcome inside Frostspire Aurora Cathedral!</span>
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. POKÉGEAR QUICK-WALK & ROUTE BAR ═══════════════ -->
+    <div class="pkm-footer-nav" aria-label="Frostspire Cathedral Quick Navigation">
+      <button type="button" class="pkm-btn pkm-btn--sm" data-frz-walk="gracenovamon">GraceNovamon</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-frz-walk="rose-window-altar">Rose Altar</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-frz-walk="fenriloogamon_tm">Fenriloogamon</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-frz-walk="gaspiritamon">Gaspiritamon</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-frz-walk="aurora-compass-altar">Star-Compass</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-frz-walk="aurora-organ-rack">Aurora Organ</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-frz-walk="aurora-rune-wall">Aurora Runes</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-frz-walk="glacier-spring">Glacier Spring</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-frz-walk="frostspire-chronicle">Chronicle</button>
+      <a id="frz-exit-btn" href="/digimon?from=frostspire" class="pkm-btn pkm-btn--sm pkm-btn--blue">← File Island</a>
+      <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+      <a href="/spear-pillar" class="pkm-btn pkm-btn--sm pkm-btn--gold">Spear Pillar</a>
+    </div>
+  </div>
+</TownLayout>
+
+<style is:global>
+  #frostspire-root .frz-ds-header {
+    background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 68%, #0284c7 68%, #38bdf8 100%);
+    border-bottom: 3px solid #222633;
+  }
+  #frostspire-root .frz-emblem-box {
+    width: 32px;
+    height: 32px;
+    background: #e0f2fe;
+    border: 2px solid #222633;
+  }
+  #frostspire-root .frz-ds-screen {
+    background-color: #f4f9ff;
+    background-image: radial-gradient(rgba(2, 132, 199, 0.1) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  #frostspire-root .frz-win-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #frostspire-root .frz-win-title {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #0c4a6e;
+  }
+  #frostspire-root .frz-mono-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    line-height: 1.4;
+    color: #1e293b;
+  }
+  #frostspire-root .frz-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #frostspire-root .frz-pixel-portrait {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #frostspire-root .frz-dlg-portrait-box {
+    width: 48px;
+    height: 48px;
+    background: #0f172a;
+    border: 2.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px #38bdf8;
+  }
+  #frostspire-root .frz-dlg-copy {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #181425;
+    padding-right: 16px;
+  }
+  #frostspire-root .frz-dlg-speaker {
+    color: #1d4ed8;
+    font-weight: 900;
+  }
+
+  /* 4-Citadel Seal Mini-Pips */
+  #frostspire-root .frz-seal-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 5px;
+    background: #090d1a;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #frostspire-root .frz-seal-pip {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 2px;
+    background: #1e293b;
+    color: #64748b;
+    border: 1px solid #334155;
+  }
+  #frostspire-root .frz-seal-pip[data-frz-pip='inferno-citadel'].is-lit {
+    background: #9a3412;
+    color: #fed7aa;
+    border-color: #f97316;
+  }
+  #frostspire-root .frz-seal-pip[data-frz-pip='zephyr-citadel'].is-lit {
+    background: #0f766e;
+    color: #ccfbf1;
+    border-color: #2dd4bf;
+  }
+  #frostspire-root .frz-seal-pip[data-frz-pip='frost-citadel'].is-lit {
+    background: #0369a1;
+    color: #e0f2fe;
+    border-color: #38bdf8;
+  }
+  #frostspire-root .frz-seal-pip[data-frz-pip='celestia-citadel'].is-lit {
+    background: #b45309;
+    color: #fef08a;
+    border-color: #fde047;
+  }
+
+  /* Champion Party Selector Capsules */
+  #frostspire-root .frz-fighter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    #frostspire-root .frz-fighter-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  #frostspire-root .frz-fighter-capsule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 #cbd5e1;
+    transition: transform 0.08s ease;
+  }
+  #frostspire-root .frz-fighter-capsule:hover {
+    transform: translateY(-1px);
+  }
+  #frostspire-root .frz-fighter-capsule.is-lead {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    box-shadow: inset 0 -2px 0 #38bdf8;
+  }
+  #frostspire-root .frz-fighter-sprite-wrap {
+    width: 38px;
+    height: 38px;
+    background: #090d1a;
+    border: 1.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #frostspire-root .frz-fighter-sprite {
+    width: 36px;
+    height: 36px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #frostspire-root .frz-fighter-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #frostspire-root .frz-fighter-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #frostspire-root .frz-fighter-subrow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #frostspire-root .frz-fighter-type {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: #ffffff;
+    background: #475569;
+  }
+  #frostspire-root .frz-fighter-type.is-royal { background: #1d4ed8; }
+  #frostspire-root .frz-fighter-type.is-flame { background: #dc2626; }
+  #frostspire-root .frz-fighter-type.is-lance { background: #b91c1c; }
+  #frostspire-root .frz-fighter-type.is-knight { background: #d97706; }
+  #frostspire-root .frz-fighter-type.is-solar { background: #b45309; }
+  #frostspire-root .frz-fighter-type.is-wind { background: #0f766e; }
+  #frostspire-root .frz-fighter-stats {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 800;
+    color: #334155;
+  }
+  #frostspire-root .frz-lead-badge {
+    display: none;
+    position: absolute;
+    top: -6px;
+    right: 4px;
+    padding: 1px 4px;
+    background: #0284c7;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.48rem;
+    font-weight: 900;
+    color: #e0f2fe;
+  }
+  #frostspire-root .frz-fighter-capsule.is-lead .frz-lead-badge {
+    display: inline-block;
+  }
+
+  #frostspire-root .frz-move-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    text-align: left;
+    padding: 5px 7px;
+  }
+  #frostspire-root .frz-move-name {
+    font-size: 0.62rem;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  #frostspire-root .frz-move-tag {
+    font-size: 0.49rem;
+    font-weight: 800;
+    opacity: 0.88;
+    line-height: 1.1;
+  }
+
+  /* Pokémon DS VS Panel & Battle Viewport */
+  #frostspire-root .frz-vs-panel {
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #frostspire-root .frz-vs-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 56%, #0369a1 56%, #0284c7 100%);
+    color: #ffffff;
+    border-bottom: 2.5px solid #222633;
+  }
+  #frostspire-root .frz-vs-portrait-frame {
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid #7dd3fc;
+    border-radius: 4px;
+    background: #090d1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #frostspire-root .frz-vs-meta {
+    flex: 1;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #frostspire-root .frz-vs-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 900;
+    color: #bae6fd;
+    letter-spacing: 0.06em;
+  }
+  #frostspire-root .frz-vs-name {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.82rem;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 #090d1a;
+  }
+  #frostspire-root .frz-vs-weak {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 800;
+    color: #e0f2fe;
+  }
+  #frostspire-root .frz-vs-weak .pkm-type {
+    min-width: 42px;
+    padding: 1px 4px;
+    font-size: 0.5rem;
+  }
+  #frostspire-root .frz-tier-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #frostspire-root .frz-tier-btn {
+    padding: 4px 6px;
+    border: 2px solid #090d1a;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.82);
+    color: #bae6fd;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #frostspire-root .frz-tier-btn.is-active {
+    background: #fde047;
+    color: #090d1a;
+  }
+  #frostspire-root .frz-battle-stage {
+    padding: 8px;
+    background: #081426;
+    border-bottom: 2.5px solid #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #frostspire-root .frz-battle-huds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #frostspire-root .frz-hud-plate {
+    background: #f0f9ff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    padding: 4px 6px;
+    box-shadow: inset 0 -2px 0 #cbd5e1;
+  }
+  #frostspire-root .frz-hud-plate.is-boss {
+    background: #eef2ff;
+  }
+  #frostspire-root .frz-hud-row,
+  #frostspire-root .frz-hud-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono, monospace);
+  }
+  #frostspire-root .frz-hud-name {
+    font-size: 0.64rem;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #frostspire-root .frz-hud-hpnum {
+    font-size: 0.6rem;
+    font-weight: 900;
+    color: #334155;
+  }
+  #frostspire-root .frz-hud-sub {
+    margin-top: 2px;
+    font-size: 0.52rem;
+    font-weight: 800;
+    color: #64748b;
+  }
+  #frostspire-root .frz-hp-track,
+  #frostspire-root .frz-burst-track {
+    height: 6px;
+    background: #1e293b;
+    border: 1.5px solid #09090b;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  #frostspire-root .frz-burst-track {
+    height: 4px;
+  }
+  #frostspire-root .frz-hp-fill {
+    height: 100%;
+    background: #22c55e;
+    transition: width 0.25s ease;
+  }
+  #frostspire-root .frz-hp-fill.is-boss {
+    background: #38bdf8;
+  }
+  #frostspire-root .frz-burst-fill {
+    height: 100%;
+    background: #fbbf24;
+    transition: width 0.25s ease;
+  }
+  #frostspire-root .frz-charge-fill {
+    height: 100%;
+    background: #a78bfa;
+    transition: width 0.25s ease;
+  }
+  #frostspire-root .frz-battle-viewport {
+    border: 2px solid #38bdf8;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #040b1d;
+  }
+  #frostspire-root .frz-battle-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #frostspire-root .frz-command-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    #frostspire-root .frz-command-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  #frostspire-root .frz-quest-bar {
+    padding: 8px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #frostspire-root .frz-combat-log {
+    max-height: 74px;
+    overflow-y: auto;
+    padding: 5px 7px;
+    background: #0f172a;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    line-height: 1.45;
+    color: #e2e8f0;
+  }
+
+  /* Sovereign Bond Card */
+  #frostspire-root .frz-bond-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px;
+    background: #eff6ff;
+    border: 2.5px solid #222633;
+    border-left: 5px solid #0284c7;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #frostspire-root .frz-bond-portrait-wrap {
+    width: 48px;
+    height: 48px;
+    background: #0f172a;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #frostspire-root .frz-hearts {
+    font-family: var(--font-mono, monospace);
+    font-weight: 900;
+    color: #0284c7;
+    letter-spacing: 0.08em;
+  }
+
+  /* 5-Pipe Gothic Cathedral Crystal Organ Manual */
+  #frostspire-root .frz-chime-stage {
+    padding: 8px;
+    background: linear-gradient(180deg, #061020 0%, #0b1c36 100%);
+    border: 3px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #d97706, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #frostspire-root .frz-chime-viewport {
+    border: 2px solid #38bdf8;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #040b1d;
+  }
+  #frostspire-root .frz-chime-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #frostspire-root .frz-chime-prompt {
+    margin: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    color: #bae6fd;
+    text-align: center;
+  }
+  #frostspire-root .frz-organ-manual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px;
+    background: #1a120b;
+    border: 2px solid #92400e;
+    border-radius: 5px;
+    box-shadow: inset 0 2px 0 #451a03;
+  }
+  @media (min-width: 640px) {
+    #frostspire-root .frz-organ-manual {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  #frostspire-root .frz-organ-key {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    padding: 10px 5px 7px;
+    border: 2px solid #090d1a;
+    border-radius: 4px 4px 6px 6px;
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 74%, #cbd5e1 100%);
+    box-shadow: inset 0 -5px 0 #94a3b8, inset 2px 0 0 rgba(255, 255, 255, 0.8), 0 2px 0 #090d1a;
+    cursor: pointer;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
+  }
+  #frostspire-root .frz-organ-led {
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    right: 6px;
+    height: 4px;
+    border-radius: 2px;
+    background: #38bdf8;
+    border: 1px solid #090d1a;
+  }
+  #frostspire-root .frz-organ-key[data-pipe-kind='frost'] .frz-organ-led { background: #38bdf8; }
+  #frostspire-root .frz-organ-key[data-pipe-kind='glacier'] .frz-organ-led { background: #60a5fa; }
+  #frostspire-root .frz-organ-key[data-pipe-kind='gale'] .frz-organ-led { background: #2dd4bf; }
+  #frostspire-root .frz-organ-key[data-pipe-kind='aurora'] .frz-organ-led { background: #a78bfa; }
+  #frostspire-root .frz-organ-key[data-pipe-kind='nova'] .frz-organ-led { background: #fde047; }
+  #frostspire-root .frz-organ-key.is-lit {
+    transform: translateY(2px);
+    background: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 100%);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.85), inset 0 -2px 0 #0284c7;
+  }
+  #frostspire-root .frz-organ-keycap {
+    margin-top: 2px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #0f172a;
+    color: #fde047;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+  }
+  #frostspire-root .frz-organ-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  #frostspire-root .frz-organ-stop {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 800;
+    color: #475569;
+  }
+
+  /* Divination, Pilgrimage, Rune Wall & Shop */
+  #frostspire-root .frz-div-stamp {
+    display: inline-block;
+    padding: 2px 6px;
+    background: #1e3a8a;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    color: #bae6fd;
+  }
+  #frostspire-root .frz-div-slip {
+    padding: 9px 11px;
+    background: linear-gradient(180deg, #f8fafc 0%, #dbeafe 100%);
+    border: 2.5px solid #1d4ed8;
+    box-shadow: inset 0 0 0 2px #93c5fd, 0 2px 0 #222633;
+    border-radius: 5px;
+  }
+  #frostspire-root .frz-div-pool {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 3px;
+  }
+  #frostspire-root .frz-div-pool-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    color: #64748b;
+    border-bottom: 1px dashed #cbd5e1;
+    padding: 2px 0;
+  }
+  #frostspire-root .frz-div-pool-row strong {
+    color: #0369a1;
+  }
+  #frostspire-root .frz-pilgrimage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 6px;
+  }
+  #frostspire-root .frz-pilgrim-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 7px;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 5px;
+  }
+  #frostspire-root .frz-pilgrim-card.is-unlocked {
+    background: #eff6ff;
+    border-color: #0284c7;
+  }
+  #frostspire-root .frz-rune-form {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #frostspire-root .frz-rune-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 5px 8px;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    background: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    color: #0f172a;
+  }
+  #frostspire-root .frz-rune-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 6px;
+  }
+  #frostspire-root .frz-rune-plaque {
+    padding: 6px 8px;
+    background: #e0f2fe;
+    border: 2px solid #0369a1;
+    border-top: 4px solid #1e3a8a;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+  }
+  #frostspire-root .frz-rune-text {
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  #frostspire-root .frz-rune-date {
+    margin-top: 2px;
+    font-size: 0.54rem;
+    color: #0369a1;
+  }
+
+  /* Shop & Forge Rows */
+  #frostspire-root .frz-shop-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 7px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #e2e8f0;
+  }
+  #frostspire-root .frz-shop-row.is-owned {
+    background: #eff6ff;
+    border-color: #0284c7;
+  }
+  #frostspire-root .frz-shop-info {
+    flex: 1;
+    min-width: 0;
+  }
+  #frostspire-root .frz-shop-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  #frostspire-root .frz-shop-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  #frostspire-root .frz-bag-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    padding: 2px 5px;
+    background: #e0f2fe;
+    border: 1.5px solid #0369a1;
+    border-radius: 3px;
+    color: #0c4a6e;
+  }
+  #frostspire-root .frz-price-del {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    color: #64748b;
+    text-decoration: line-through;
+  }
+  #frostspire-root .frz-forged-badge {
+    padding: 3px 7px;
+    background: #bae6fd;
+    border: 2px solid #0284c7;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    color: #0c4a6e;
+  }
+
+  /* Sentinel License Card & Milestones */
+  #frostspire-root .frz-license-card {
+    background: linear-gradient(155deg, #081426 0%, #1e3a8a 58%, #0284c7 100%);
+    border: 3px solid #222633;
+    border-radius: 6px;
+    padding: 9px 10px;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 2px #7dd3fc, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #frostspire-root .frz-license-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #frostspire-root .frz-license-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    color: #bae6fd;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  #frostspire-root .frz-license-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #frostspire-root .frz-rank-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    color: #ffffff;
+    border: 2px solid #09090b;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    font-weight: 900;
+  }
+  #frostspire-root .frz-license-seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 6px;
+    border: 2px solid #7dd3fc;
+    border-radius: 4px;
+    background: rgba(8, 20, 38, 0.62);
+  }
+  #frostspire-root .frz-progress-track {
+    height: 10px;
+    background: #090d1a;
+    border: 2px solid #7dd3fc;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #frostspire-root .frz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #a78bfa);
+    transition: width 0.25s ease;
+  }
+  #frostspire-root .frz-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 5px;
+  }
+  #frostspire-root .frz-stat-cell {
+    background: rgba(8, 20, 38, 0.64);
+    border: 1.5px solid #7dd3fc;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  #frostspire-root .frz-stat-cell span {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.53rem;
+    color: #e0f2fe;
+  }
+  #frostspire-root .frz-stat-cell strong {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.72rem;
+    color: #bae6fd;
+  }
+  #frostspire-root .frz-stamp-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    background: #f8fafc;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  #frostspire-root .frz-stamp-pill.is-done {
+    border-color: #0284c7;
+    background: #e0f2fe;
+    color: #0c4a6e;
+  }
+  #frostspire-root .frz-milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 5px;
+  }
+  #frostspire-root .frz-milestone {
+    padding: 4px 6px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    color: #64748b;
+  }
+  #frostspire-root .frz-milestone.is-done {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    color: #0c4a6e;
+    font-weight: 800;
+  }
+  #frostspire-root .frz-dossier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 6px;
+  }
+  #frostspire-root .frz-dossier-card {
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #bae6fd;
+  }
+  #frostspire-root .frz-dossier-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #frostspire-root .frz-dossier-portrait-box {
+    width: 44px;
+    height: 44px;
+    background: #090d1a;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #frostspire-root .frz-dossier-portrait {
+    width: 40px;
+    height: 40px;
+  }
+  #frostspire-root .frz-dossier-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #1e3a8a;
+  }
+  #frostspire-root .frz-dossier-meta {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: #0369a1;
+  }
+</style>
+
+<script>
+  import { initFrostspirePage } from '../../game/frostspire/frostspireController';
+
+  let frzCleanup: (() => void) | null = null;
+  let globalFrzBound = false;
+
+  function mountFrostspire() {
+    frzCleanup?.();
+    frzCleanup = initFrostspirePage();
+  }
+
+  if (!globalFrzBound) {
+    globalFrzBound = true;
+    document.addEventListener('astro:page-load', mountFrostspire);
+    document.addEventListener('DOMContentLoaded', mountFrostspire);
+    document.addEventListener('astro:before-swap', () => {
+      frzCleanup?.();
+      frzCleanup = null;
+    });
+  }
+  mountFrostspire();
+</script>

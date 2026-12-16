@@ -464,7 +464,7 @@ function drawMachinedramonGuardian(ctx: CanvasRenderingContext2D, tick: number):
   // Shadow under Machinedramon
   ctx.fillStyle = 'rgba(0,0,0,0.52)';
   ctx.beginPath();
-  ctx.ellipse(centerX, footY, 12, 4.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(centerX, footY, 10, 3.8, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Official Digimon World DS Machinedramon Spritesheet

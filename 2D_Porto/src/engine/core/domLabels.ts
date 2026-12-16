@@ -1,8 +1,9 @@
 import type { TownEngine } from '../TownEngine';
 import { DIGI_GATE_PORTAL, TOWN_OFFSET_X } from '../map';
-import { DIGI_DARK_CASTLE_GATE, DIGI_KINGDOM_GATE, DIGI_PLAZA_CONSOLE, DIGI_RETURN_GATE, DIGI_SKY_CASTLE_GATE } from '../digiMap';
+import { DIGI_CELESTIA_CITADEL, DIGI_DARK_CASTLE_GATE, DIGI_FROST_PALACE, DIGI_INFERNO_CITADEL, DIGI_KINGDOM_GATE, DIGI_PLAZA_CONSOLE, DIGI_RETURN_GATE, DIGI_SKY_CASTLE_GATE, DIGI_YGGDRASIL, DIGI_ZEPHYR_CITADEL } from '../digiMap';
 import { SKY_CASTLE_LANDMARKS, SKY_CASTLE_RETURN_GATE } from '../skyCastleMap';
 import { getSkyInteriorConfig, isSkyInteriorScene } from '../sky/skyInteriorsRegistry';
+import { getDigiInteriorConfig, isDigiInteriorScene } from '../digi/digiInteriorsRegistry';
 import { KINGDOM_HARBOUR_GATE, KINGDOM_LANDMARKS, KINGDOM_RETURN_GATE } from '../kingdomMap';
 import { getKingdomInteriorConfig, isKingdomInteriorScene } from '../kingdom/kingdomInteriorsRegistry';
 import { HARBOUR_LANDMARKS, HARBOUR_RETURN_GATE } from '../harbourMap';
@@ -144,6 +145,8 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       engine.currentScene === 'home' ? engine.homeFloor : engine.currentScene === 'tower' ? engine.towerRoom : '',
       Math.round(engine.cameraX * 2),
       Math.round(engine.cameraY * 2),
+      Math.round(engine.playerPos.x * 2),
+      Math.round(engine.playerPos.y * 2),
       Math.round(engine.zoom * 100),
       engine.canvas.width,
       engine.canvas.height,
@@ -494,7 +497,8 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       engine.currentScene === 'dark-vault' ||
       isKingdomInteriorScene(engine.currentScene) ||
       isHarbourInteriorScene(engine.currentScene) ||
-      isSkyInteriorScene(engine.currentScene)
+      isSkyInteriorScene(engine.currentScene) ||
+      isDigiInteriorScene(engine.currentScene)
     ) {
       const cathedralLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         'pipe-organ': { x: 6, y: 1, w: 3, h: 1, lift: 0.95 },
@@ -547,13 +551,16 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
       const kingdomLabelsCfg = getKingdomInteriorConfig(engine.currentScene);
       const harbourLabelsCfg = getHarbourInteriorConfig(engine.currentScene);
       const skyLabelsCfg = getSkyInteriorConfig(engine.currentScene);
+      const digiLabelsCfg = getDigiInteriorConfig(engine.currentScene);
       const currentDarkLabels = kingdomLabelsCfg
         ? kingdomLabelsCfg.labels
         : harbourLabelsCfg
           ? harbourLabelsCfg.labels
           : skyLabelsCfg
             ? skyLabelsCfg.labels
-            : engine.currentScene === 'dark-cathedral'
+            : digiLabelsCfg
+              ? digiLabelsCfg.labels
+              : engine.currentScene === 'dark-cathedral'
             ? cathedralLabels
             : engine.currentScene === 'dark-forge'
               ? forgeLabels
@@ -561,16 +568,25 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
                 ? manorLabels
                 : vaultLabels;
 
+      const rectW = engine.canvas.width / dpr;
+      const rectH = engine.canvas.height / dpr;
+      const isScrollingDigi = Boolean(digiLabelsCfg?.scrolling);
+      const useProximity = Boolean(digiLabelsCfg?.proximityLabels);
+      const proxRadius = digiLabelsCfg?.labelRadiusTiles ?? 4.5;
+      const pxTile = engine.playerPos.x + 0.5;
+      const pyTile = engine.playerPos.y + 0.5;
+
       const buttons = container.querySelectorAll<HTMLButtonElement>('.town-label');
       buttons.forEach((btn) => {
         const id = btn.getAttribute('data-id');
         if (!id || !currentDarkLabels[id]) {
           btn.style.visibility = 'hidden';
           btn.style.display = 'none';
+          btn.style.opacity = '';
+          btn.style.pointerEvents = '';
           return;
         }
 
-        btn.style.display = '';
         const obj = currentDarkLabels[id];
         const worldX = (obj.x + obj.w / 2) * TILE_SIZE;
         const worldY = (obj.y - (obj.lift ?? 0)) * TILE_SIZE;
@@ -581,6 +597,23 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
         const cssX = canvasX / dpr;
         const cssY = canvasY / dpr;
 
+        const inViewport = !(isScrollingDigi && (cssX < 18 || cssX > rectW - 18 || cssY < 14 || cssY > rectH - 14));
+        const nearX = Math.max(obj.x, Math.min(obj.x + obj.w, pxTile));
+        const nearY = Math.max(obj.y, Math.min(obj.y + obj.h, pyTile));
+        const dist = Math.hypot(pxTile - nearX, pyTile - nearY);
+        const withinProx = !useProximity || dist <= proxRadius || engine.pendingTarget === id;
+
+        if (!inViewport || !withinProx) {
+          btn.style.display = '';
+          btn.style.opacity = '0';
+          btn.style.pointerEvents = 'none';
+          btn.style.visibility = 'hidden';
+          return;
+        }
+
+        btn.style.display = '';
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = 'auto';
         btn.style.left = String(Math.round(cssX)) + 'px';
         btn.style.top = String(Math.round(cssY)) + 'px';
         btn.style.transform = '';
@@ -1138,9 +1171,34 @@ export function updateDomLabelsHelper(engine: TownEngine, force = false): void {
     };
 
     if (engine.currentScene === 'digimon') {
+      const yggLabelY =
+        zoomTier === 'overview'
+          ? DIGI_YGGDRASIL.y - 32.2
+          : DIGI_YGGDRASIL.y - 8.6;
+      const citadelLabelY =
+        zoomTier === 'overview'
+          ? DIGI_CELESTIA_CITADEL.y + 19.5
+          : DIGI_CELESTIA_CITADEL.y - 4.2;
+      const frostLabelY =
+        zoomTier === 'overview'
+          ? DIGI_FROST_PALACE.y + 18.5
+          : DIGI_FROST_PALACE.y - 4.2;
+      const infernoLabelY =
+        zoomTier === 'overview'
+          ? DIGI_INFERNO_CITADEL.y - 21.5
+          : DIGI_INFERNO_CITADEL.y - 4.2;
+      const zephyrLabelY =
+        zoomTier === 'overview'
+          ? DIGI_ZEPHYR_CITADEL.y - 20.5
+          : DIGI_ZEPHYR_CITADEL.y - 4.2;
       const digiLabels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }> = {
         'digi-return': { x: DIGI_RETURN_GATE.xMin, y: DIGI_RETURN_GATE.yMin, w: 3, h: 2, lift: 0.35 },
-        'digidex-console': { x: DIGI_PLAZA_CONSOLE.x, y: DIGI_PLAZA_CONSOLE.y, w: DIGI_PLAZA_CONSOLE.w, h: DIGI_PLAZA_CONSOLE.h, lift: 0.4 },
+        'yggdrasil-world-tree': { x: DIGI_YGGDRASIL.x, y: yggLabelY, w: DIGI_YGGDRASIL.w, h: DIGI_YGGDRASIL.h, lift: 0.45 },
+        'celestia-citadel': { x: DIGI_CELESTIA_CITADEL.x, y: citadelLabelY, w: DIGI_CELESTIA_CITADEL.w, h: DIGI_CELESTIA_CITADEL.h, lift: 0.45 },
+        'frost-citadel': { x: DIGI_FROST_PALACE.x, y: frostLabelY, w: DIGI_FROST_PALACE.w, h: DIGI_FROST_PALACE.h, lift: 0.45 },
+        'inferno-citadel': { x: DIGI_INFERNO_CITADEL.x, y: infernoLabelY, w: DIGI_INFERNO_CITADEL.w, h: DIGI_INFERNO_CITADEL.h, lift: 0.45 },
+        'zephyr-citadel': { x: DIGI_ZEPHYR_CITADEL.x, y: zephyrLabelY, w: DIGI_ZEPHYR_CITADEL.w, h: DIGI_ZEPHYR_CITADEL.h, lift: 0.45 },
+        'digidex-console': { x: DIGI_PLAZA_CONSOLE.x, y: DIGI_PLAZA_CONSOLE.y + 0.35, w: DIGI_PLAZA_CONSOLE.w, h: DIGI_PLAZA_CONSOLE.h, lift: 0 },
         'kingdom-gate': { x: DIGI_KINGDOM_GATE.xMin, y: DIGI_KINGDOM_GATE.yMin, w: 3, h: 2, lift: 0.45 },
         'dark-castle-gate': { x: DIGI_DARK_CASTLE_GATE.xMin, y: DIGI_DARK_CASTLE_GATE.yMin, w: 3, h: 3, lift: 0.35 },
         'sky-castle-gate': { x: DIGI_SKY_CASTLE_GATE.xMin, y: DIGI_SKY_CASTLE_GATE.yMin, w: 3, h: 3, lift: 0.35 },

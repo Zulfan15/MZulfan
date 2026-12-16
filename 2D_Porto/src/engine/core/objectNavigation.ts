@@ -1,7 +1,20 @@
 import type { TownEngine } from '../TownEngine';
 import { DIGI_GATE_PORTAL, TOWN_OFFSET_X } from '../map';
+import {
+  DIGI_DARK_CASTLE_GATE,
+  DIGI_KINGDOM_GATE,
+  DIGI_PLAZA_CONSOLE,
+  DIGI_RETURN_GATE,
+  DIGI_SKY_CASTLE_GATE,
+  DIGI_CELESTIA_CITADEL,
+  DIGI_FROST_PALACE,
+  DIGI_INFERNO_CITADEL,
+  DIGI_YGGDRASIL,
+  DIGI_ZEPHYR_CITADEL,
+} from '../digiMap';
 import { SKY_CASTLE_LANDMARKS } from '../skyCastleMap';
 import { getSkyInteriorConfig, isSkyInteriorScene } from '../sky/skyInteriorsRegistry';
+import { getDigiInteriorConfig, isDigiInteriorScene } from '../digi/digiInteriorsRegistry';
 import { KINGDOM_LANDMARKS } from '../kingdomMap';
 import { getKingdomInteriorConfig, isKingdomInteriorScene } from '../kingdom/kingdomInteriorsRegistry';
 import { HARBOUR_LANDMARKS } from '../harbourMap';
@@ -40,19 +53,23 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
       engine.currentScene === 'dark-vault' ||
       isKingdomInteriorScene(engine.currentScene) ||
       isHarbourInteriorScene(engine.currentScene) ||
-      isSkyInteriorScene(engine.currentScene)
+      isSkyInteriorScene(engine.currentScene) ||
+      isDigiInteriorScene(engine.currentScene)
     ) {
       engine.pendingTarget = id;
       const kingdomCfg = getKingdomInteriorConfig(engine.currentScene);
       const harbourCfg = getHarbourInteriorConfig(engine.currentScene);
       const skyCfg = getSkyInteriorConfig(engine.currentScene);
+      const digiCfg = getDigiInteriorConfig(engine.currentScene);
       const propsList = kingdomCfg
         ? kingdomCfg.props
         : harbourCfg
           ? harbourCfg.props
           : skyCfg
             ? skyCfg.props
-            : engine.currentScene === 'dark-cathedral'
+            : digiCfg
+              ? digiCfg.props
+              : engine.currentScene === 'dark-cathedral'
             ? CATHEDRAL_PROPS
             : engine.currentScene === 'dark-forge'
               ? FORGE_PROPS
@@ -61,13 +78,18 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
                 : VAULT_PROPS;
       const prop = propsList.find((p) => p.id === id);
       if (prop) {
-        const candidates = [
-          { x: prop.x + Math.floor(prop.w / 2), y: prop.y + prop.h },
-          { x: prop.x + Math.floor(prop.w / 2), y: prop.y - 1 },
-          { x: prop.x - 1, y: prop.y + Math.floor(prop.h / 2) },
-          { x: prop.x + prop.w, y: prop.y + Math.floor(prop.h / 2) },
-        ];
-        const valid = candidates.find((c) => engine.canWalk(c.x, c.y)) || { x: 7, y: 6 };
+        const candidates: Array<{ x: number; y: number }> = [];
+        for (let dx = 0; dx < prop.w; dx++) {
+          candidates.push({ x: prop.x + dx, y: prop.y + prop.h });
+        }
+        for (let dx = 0; dx < prop.w; dx++) {
+          candidates.push({ x: prop.x + dx, y: prop.y - 1 });
+        }
+        for (let dy = 0; dy < prop.h; dy++) {
+          candidates.push({ x: prop.x - 1, y: prop.y + dy });
+          candidates.push({ x: prop.x + prop.w, y: prop.y + dy });
+        }
+        const valid = candidates.find((c) => engine.canWalk(c.x, c.y)) || (digiCfg ? { x: digiCfg.spawn.x, y: digiCfg.spawn.y } : { x: 7, y: 6 });
         engine.walkTo(valid.x, valid.y);
       }
       return;
@@ -1257,15 +1279,35 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         break;
       case 'digi-return':
         engine.pendingTarget = null;
-        engine.walkTo(20, 4);
+        engine.walkTo(DIGI_RETURN_GATE.centerX, DIGI_RETURN_GATE.centerY);
         break;
       case 'digidex-console':
         engine.pendingTarget = 'digidex-console';
-        engine.walkTo(20, 24);
+        engine.walkTo(DIGI_PLAZA_CONSOLE.interactX, DIGI_PLAZA_CONSOLE.interactY);
+        break;
+      case 'yggdrasil-world-tree':
+        engine.pendingTarget = 'yggdrasil-world-tree';
+        engine.walkTo(DIGI_YGGDRASIL.interactX, DIGI_YGGDRASIL.interactY);
+        break;
+      case 'celestia-citadel':
+        engine.pendingTarget = 'celestia-citadel';
+        engine.walkTo(DIGI_CELESTIA_CITADEL.interactX, DIGI_CELESTIA_CITADEL.interactY);
+        break;
+      case 'frost-citadel':
+        engine.pendingTarget = 'frost-citadel';
+        engine.walkTo(DIGI_FROST_PALACE.interactX, DIGI_FROST_PALACE.interactY);
+        break;
+      case 'inferno-citadel':
+        engine.pendingTarget = 'inferno-citadel';
+        engine.walkTo(DIGI_INFERNO_CITADEL.interactX, DIGI_INFERNO_CITADEL.interactY);
+        break;
+      case 'zephyr-citadel':
+        engine.pendingTarget = 'zephyr-citadel';
+        engine.walkTo(DIGI_ZEPHYR_CITADEL.interactX, DIGI_ZEPHYR_CITADEL.interactY);
         break;
       case 'kingdom-gate':
         engine.pendingTarget = null;
-        engine.walkTo(20, 40);
+        engine.walkTo(DIGI_KINGDOM_GATE.centerX, DIGI_KINGDOM_GATE.centerY);
         break;
       case 'kingdom-return':
         engine.pendingTarget = null;
@@ -1281,7 +1323,7 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         break;
       case 'dark-castle-gate':
         engine.pendingTarget = null;
-        engine.walkTo(5, 22);
+        engine.walkTo(DIGI_DARK_CASTLE_GATE.centerX, DIGI_DARK_CASTLE_GATE.centerY);
         break;
       case 'dark-castle-return':
         engine.pendingTarget = null;
@@ -1289,7 +1331,7 @@ export function walkToObjectHelper(engine: TownEngine, id: string): void {
         break;
       case 'sky-castle-gate':
         engine.pendingTarget = null;
-        engine.walkTo(36, 22);
+        engine.walkTo(DIGI_SKY_CASTLE_GATE.centerX, DIGI_SKY_CASTLE_GATE.centerY);
         break;
       case 'sky-castle-return':
         engine.pendingTarget = null;

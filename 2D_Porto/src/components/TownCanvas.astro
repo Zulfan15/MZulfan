@@ -70,6 +70,8 @@ const dataPlaces = {
   'sky-inn': { name: 'Cloudhaven Timber Inn', href: '/sky-castle/inn' },
   'sky-observatory': { name: 'Golden Astral Observatory', href: '/sky-castle/observatory' },
   'sky-chapel': { name: 'Radiant Sky Chapel', href: '/sky-castle/chapel' },
+  'digi-celestia': { name: 'Celestia Imperial Citadel', href: '/digimon/celestia' },
+  'digi-frostspire': { name: 'Frostspire Aurora Citadel', href: '/digimon/frostspire' },
 };
 
 const kingdomInteriorLabels: Record<
@@ -368,6 +370,38 @@ const kingdomInteriorLabels: Record<
       { id: 'plume-sanctuary', kind: 'building', icon: '🪶', text: 'Six Plumes' },
     ],
   },
+  'digi-celestia': {
+    hudTitle: '🏯 Celestia Imperial Citadel',
+    guideTitle: 'CELESTIA IMPERIAL CITADEL · NATIVE FOREST SANCTUARY',
+    guideText: 'Walk up the vermilion runner to harmonize the 5-Tier Suzu Bells, draw daily Sakura Omikuji, and battle Sakuyamon X, Shogun Alphamon & Amaterasumon!',
+    items: [
+      { id: 'amaterasumon', kind: 'npc', icon: '☀️', text: 'Amaterasumon' },
+      { id: 'yata-mirror-altar', kind: 'building', icon: '🪞', text: 'Yata Mirror' },
+      { id: 'ema-wish-wall', kind: 'building', icon: '🎋', text: 'Omikuji & Ema' },
+      { id: 'celestia-chronicle', kind: 'building', icon: '📜', text: '4-Seal Ledger' },
+      { id: 'sakuyamon_x', kind: 'npc', icon: '🌸', text: 'Sakuyamon X' },
+      { id: 'shogun_alphamon', kind: 'npc', icon: '⚔️', text: 'Shogun Alphamon' },
+      { id: 'magatama-pedestal', kind: 'building', icon: '💎', text: 'Magatama' },
+      { id: 'lotus-spring', kind: 'building', icon: '🪷', text: 'Koi Spring' },
+      { id: 'suzu-bell-rack', kind: 'building', icon: '🔔', text: 'Suzu Bells' },
+    ],
+  },
+  'digi-frostspire': {
+    hudTitle: '❄️ Frostspire Aurora Citadel',
+    guideTitle: 'FROSTSPIRE AURORA CITADEL · FREEZELAND CATHEDRAL',
+    guideText: 'Ascend the sapphire runner to chime the 5-Crystal Aurora Organ, consult daily Polar Divination, and battle Fenriloogamon TM, Gaspiritamon & GraceNovamon!',
+    items: [
+      { id: 'gracenovamon', kind: 'npc', icon: '🌌', text: 'GraceNovamon' },
+      { id: 'rose-window-altar', kind: 'building', icon: '💠', text: 'Rose Altar' },
+      { id: 'aurora-rune-wall', kind: 'building', icon: '🔮', text: 'Aurora Runes' },
+      { id: 'frostspire-chronicle', kind: 'building', icon: '📜', text: '4-Seal Ledger' },
+      { id: 'fenriloogamon_tm', kind: 'npc', icon: '🐺', text: 'Fenriloogamon' },
+      { id: 'gaspiritamon', kind: 'npc', icon: '🛡️', text: 'Gaspiritamon' },
+      { id: 'aurora-compass-altar', kind: 'building', icon: '🧭', text: 'Star-Compass' },
+      { id: 'glacier-spring', kind: 'building', icon: '♨️', text: 'Glacier Spring' },
+      { id: 'aurora-organ-rack', kind: 'building', icon: '❄️', text: 'Aurora Organ' },
+    ],
+  },
 };
 const activeKingdomInteriorMeta = kingdomInteriorLabels[currentPlace];
 
@@ -396,7 +430,7 @@ const dataPlaceRooms = {
   data-places={JSON.stringify(dataPlaces)}
   data-links={JSON.stringify(dataLinks)}
   data-place-rooms={JSON.stringify(dataPlaceRooms)}
-  data-scene={currentPlace === 'about' ? 'home' : currentPlace === 'dev' ? 'dev' : currentPlace === 'lab' ? 'lab' : currentPlace === 'arcade' ? 'arcade' : currentPlace === 'reception' ? 'reception' : currentPlace === 'mart' ? 'mart' : currentPlace === 'tower' ? 'tower' : currentPlace === 'cafe' ? 'cafe' : currentPlace === 'arena' ? 'arena' : currentPlace === 'garden' ? 'garden' : currentPlace === 'contest' ? 'contest' : currentPlace === 'neighbour' ? 'neighbour' : currentPlace === 'lighthouse' ? 'lighthouse' : currentPlace === 'boathouse' ? 'boathouse' : currentPlace === 'forge' ? 'forge' : currentPlace === 'shrine' ? 'shrine' : currentPlace === 'spear-pillar' ? 'spear-pillar' : currentPlace === 'whirl-isles' ? 'whirl-isles' : currentPlace === 'surf-shack' ? 'surf-shack' : currentPlace === 'digimon' ? 'digimon' : currentPlace === 'kingdom' ? 'kingdom' : currentPlace === 'harbour' ? 'harbour' : currentPlace === 'sky-castle' ? 'sky-castle' : currentPlace === 'dark-castle' ? 'dark-castle' : currentPlace === 'dark-cathedral' ? 'dark-cathedral' : currentPlace === 'dark-forge' ? 'dark-forge' : currentPlace === 'dark-manor' ? 'dark-manor' : currentPlace === 'dark-vault' ? 'dark-vault' : currentPlace.startsWith('kingdom-') || currentPlace.startsWith('harbour-') || (currentPlace.startsWith('sky-') && currentPlace !== 'sky-castle') ? currentPlace : 'town'}
+  data-scene={currentPlace === 'about' ? 'home' : currentPlace === 'dev' ? 'dev' : currentPlace === 'lab' ? 'lab' : currentPlace === 'arcade' ? 'arcade' : currentPlace === 'reception' ? 'reception' : currentPlace === 'mart' ? 'mart' : currentPlace === 'tower' ? 'tower' : currentPlace === 'cafe' ? 'cafe' : currentPlace === 'arena' ? 'arena' : currentPlace === 'garden' ? 'garden' : currentPlace === 'contest' ? 'contest' : currentPlace === 'neighbour' ? 'neighbour' : currentPlace === 'lighthouse' ? 'lighthouse' : currentPlace === 'boathouse' ? 'boathouse' : currentPlace === 'forge' ? 'forge' : currentPlace === 'shrine' ? 'shrine' : currentPlace === 'spear-pillar' ? 'spear-pillar' : currentPlace === 'whirl-isles' ? 'whirl-isles' : currentPlace === 'surf-shack' ? 'surf-shack' : currentPlace === 'digimon' ? 'digimon' : currentPlace === 'kingdom' ? 'kingdom' : currentPlace === 'harbour' ? 'harbour' : currentPlace === 'sky-castle' ? 'sky-castle' : currentPlace === 'dark-castle' ? 'dark-castle' : currentPlace === 'dark-cathedral' ? 'dark-cathedral' : currentPlace === 'dark-forge' ? 'dark-forge' : currentPlace === 'dark-manor' ? 'dark-manor' : currentPlace === 'dark-vault' ? 'dark-vault' : currentPlace.startsWith('kingdom-') || currentPlace.startsWith('harbour-') || (currentPlace.startsWith('sky-') && currentPlace !== 'sky-castle') || (currentPlace.startsWith('digi-') && currentPlace !== 'digimon') ? currentPlace : 'town'}
   data-retro={currentPlace === 'about' || currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'arcade' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' || currentPlace === 'lighthouse' || currentPlace === 'boathouse' || currentPlace === 'forge' || currentPlace === 'shrine' || currentPlace === 'spear-pillar' || currentPlace === 'whirl-isles' || currentPlace === 'surf-shack' ? '' : undefined}
 >
   <h2 id="town-title" class="visually-hidden">Interactive Town Map</h2>
@@ -1565,26 +1599,46 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🔙</span>
           <span class="town-label__text">Back to Town</span>
         </button>
+        <button type="button" class="town-label town-label--portal" data-id="yggdrasil-world-tree" aria-label="Inspect World Tree Yggdrasil">
+          <span class="town-label__icon" aria-hidden="true">🌳</span>
+          <span class="town-label__text">Yggdrasil</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="celestia-citadel" aria-label="Inspect Celestia Imperial Citadel">
+          <span class="town-label__icon" aria-hidden="true">🏯</span>
+          <span class="town-label__text">Celestia Citadel</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="frost-citadel" aria-label="Inspect Frostspire Aurora Citadel">
+          <span class="town-label__icon" aria-hidden="true">❄️</span>
+          <span class="town-label__text">Frostspire Citadel</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="inferno-citadel" aria-label="Inspect Obsidian Dragon Citadel">
+          <span class="town-label__icon" aria-hidden="true">🌋</span>
+          <span class="town-label__text">Obsidian Citadel</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="zephyr-citadel" aria-label="Inspect Skywind Aether Citadel">
+          <span class="town-label__icon" aria-hidden="true">🍃</span>
+          <span class="town-label__text">Skywind Citadel</span>
+        </button>
         <button type="button" class="town-label town-label--portal" data-id="digidex-console" aria-label="Inspect DigiDex Master Console">
           <span class="town-label__icon" aria-hidden="true">📟</span>
           <span class="town-label__text">DigiDex Console</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="kingdom-gate" aria-label="Enter Royal Kingdom Portal at (20, 40)">
+        <button type="button" class="town-label town-label--portal" data-id="kingdom-gate" aria-label="Enter Royal Kingdom Portal at (50, 94)">
           <span class="town-label__icon" aria-hidden="true">🏰</span>
-          <span class="town-label__text">Royal Kingdom (20,40)</span>
+          <span class="town-label__text">Royal Kingdom</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="dark-castle-gate" aria-label="Enter Dark Castle Portal at (5, 22)">
+        <button type="button" class="town-label town-label--portal" data-id="dark-castle-gate" aria-label="Enter Dark Castle Portal at (5, 50)">
           <span class="town-label__icon" aria-hidden="true">🌑</span>
-          <span class="town-label__text">Dark Castle (5,22)</span>
+          <span class="town-label__text">Dark Castle</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="sky-castle-gate" aria-label="Enter Sky Castle Portal at (36, 22)">
+        <button type="button" class="town-label town-label--portal" data-id="sky-castle-gate" aria-label="Enter Sky Castle Portal at (94, 50)">
           <span class="town-label__icon" aria-hidden="true">☁️</span>
-          <span class="town-label__text">Sky Castle (36,22)</span>
+          <span class="town-label__text">Sky Castle</span>
         </button>
       </>
     ) : currentPlace === 'sky-castle' ? (
       <>
-        <button type="button" class="town-label town-label--portal" data-id="sky-castle-return" aria-label="Return South to Digi-Sanctuary at (36, 22)">
+        <button type="button" class="town-label town-label--portal" data-id="sky-castle-return" aria-label="Return South to Digi-Sanctuary at (94, 50)">
           <span class="town-label__icon" aria-hidden="true">🌀</span>
           <span class="town-label__text">Back to Digi-World</span>
         </button>
@@ -1619,7 +1673,7 @@ const dataPlaceRooms = {
       </>
     ) : currentPlace === 'dark-castle' ? (
       <>
-        <button type="button" class="town-label town-label--portal" data-id="dark-castle-return" aria-label="Return to Digi-Sanctuary at (5, 22)">
+        <button type="button" class="town-label town-label--portal" data-id="dark-castle-return" aria-label="Return to Digi-Sanctuary at (5, 50)">
           <span class="town-label__icon" aria-hidden="true">🌀</span>
           <span class="town-label__text">Back to Digi-World</span>
         </button>
@@ -2148,15 +2202,15 @@ const dataPlaceRooms = {
             : currentPlace === 'surf-shack'
             ? "Welcome inside Alola Surf Shack! Shred 3 courses in Mantine Surf, play Beach Volleyball rallies, craft Shell Bells on the Shoal Workbench, rinse your party 100%, or battle Surf Kahuna Kai 3v3!"
             : currentPlace === 'digimon'
-            ? "Welcome to Digi-Sanctuary Island (40×45)! Explore Central Digi-Plaza, inspect the DigiDex Master Console, or visit the 4 Elemental Habitat Zones. Head West to (5, 22) for the Dark Castle Void Gate, South to (20, 40) for the Royal Kingdom, or North Return Gate to Town."
+            ? "Welcome to File Island · Digi-Sanctuary (100×100)! Explore File City Sanctuary & Mirror Lake, Mt. Infinity Volcano, Zephyr Highlands Wind Sanctuary, Freezeland Fjord, Native Forest & Yggdrasil Highland, and Royal Stone Causeway. Portals: Dark Castle West (5, 50), Sky Castle East (94, 50), Royal Kingdom South (50, 94), Town North (50, 4)."
             : currentPlace === 'kingdom'
             ? "Welcome to the Royal Kingdom of Avalon (45×60)! Walk past the Grand Royal Castle via the twin flanking courtyards, explore all 7 landmarks, march south to (22, 59) to visit Harbour Town, or step onto the North Drawbridge to return to Digi-Sanctuary."
             : currentPlace === 'harbour'
             ? "Welcome to Harbour Town (45×60)! Climb the bluff stairs to the Old Port Lighthouse, explore the Customs Warehouse, rest at Harbourmaster Inn, stroll across the twin wooden piers beside the Royal Brigantine, or walk north to return to Royal Kingdom (22, 59)."
             : currentPlace === 'sky-castle'
-            ? "Welcome to Sky Castle (45×60)! Cross floating bridges between the White Marble Citadel, Crystal Plaza, Twin Cloud Windmills, Golden Astral Observatory, and Radiant Sky Chapel. Walk south down the Grand Sky-Bridge to return to Digi-Sanctuary (36, 22)."
+            ? "Welcome to Sky Castle (45×60)! Cross floating bridges between the White Marble Citadel, Crystal Plaza, Twin Cloud Windmills, Golden Astral Observatory, and Radiant Sky Chapel. Walk south down the Grand Sky-Bridge to return to Digi-Sanctuary (94, 50)."
             : currentPlace === 'dark-castle'
-            ? "Welcome to Dark Castle (45×64)! Cross the crystal light bridges above the molten chasm to explore the Shadow Cathedral, Crimson Reactor Forge, Obsidian Obelisk, Blood Manor, and Chained Chrono Vault. Step into the North Abyssal Vortex to return to Digi-Sanctuary at (5, 22)."
+            ? "Welcome to Dark Castle (45×64)! Cross the crystal light bridges above the molten chasm to explore the Shadow Cathedral, Crimson Reactor Forge, Obsidian Obelisk, Blood Manor, and Chained Chrono Vault. Step into the North Abyssal Vortex to return to Digi-Sanctuary at (5, 50)."
             : currentPlace === 'dark-cathedral'
             ? "Welcome to the Shadow Cathedral (15×12)! Step forward along the amethyst carpet to play the Echo Organ Simon-Says Memory Puzzle, talk to Prism Necrozma & Gardevoir, or read The Obsidian Grimoire of engineering war stories."
             : currentPlace === 'dark-forge'

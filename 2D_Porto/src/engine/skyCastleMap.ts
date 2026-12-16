@@ -158,7 +158,7 @@ export const SKY_CASTLE_LANDMARKS: SkyCastleLandmark[] = [
 
 /**
  * Generates pixel-aligned 45x60 collision, south bridge return warp back to
- * Digi-Sanctuary (36, 22), walkable floating islands/bridges/sky-docks, and lamps.
+ * Digi-Sanctuary (94, 50), walkable floating islands/bridges/sky-docks, and lamps.
  */
 export function createSkyCastleMap(_data: TownData): TownMap {
   const w = SKY_CASTLE_COLS;
@@ -180,7 +180,7 @@ export function createSkyCastleMap(_data: TownData): TownMap {
     }
   };
 
-  // 1. South Grand Sky-Bridge & Return Gate back to Digi-Sanctuary (36, 22)
+  // 1. South Grand Sky-Bridge & Return Gate back to Digi-Sanctuary (94, 50)
   fillRect(21, 35, 23, 59, Tile.PATH, 0);
   // Horizontal Cross Causeway bridging SW Inn Island <-> Spine <-> SE Sky Chapel Island
   fillRect(19, 45, 31, 47, Tile.PATH, 0);

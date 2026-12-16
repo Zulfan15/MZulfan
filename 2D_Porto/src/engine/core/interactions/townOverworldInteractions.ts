@@ -1,6 +1,21 @@
 import { type BubbleAction, type TownEngine } from '../../TownEngine';
 import { DIRS } from '../../types';
-import { DIGI_PLAZA_CONSOLE } from '../../digiMap';
+import {
+  DIGI_CELESTIA_CITADEL,
+  DIGI_FROST_PALACE,
+  DIGI_INFERNO_CITADEL,
+  DIGI_MONUMENTS,
+  DIGI_PLAZA_CONSOLE,
+  DIGI_SECRET_WARP_CIRCLES,
+  DIGI_YGGDRASIL,
+  DIGI_ZEPHYR_CITADEL,
+} from '../../digiMap';
+import {
+  getUnlockedCitadelSeals,
+  isCitadelSealUnlocked,
+  unlockCitadelSeal,
+  type DigiCitadelSealId,
+} from '../../digi/digiCitadelSeals';
 import { SKY_CASTLE_LANDMARKS } from '../../skyCastleMap';
 import { awakenSkyCrystal, countSkyPlumes } from '../../skyInteriorShared';
 import { KINGDOM_LANDMARKS } from '../../kingdomMap';
@@ -59,6 +74,191 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
         const catchAct = buildOverworldCatchAction(engine, speciesId, npcX, npcY);
         return catchAct ? [catchAct, ...rest] : rest;
       };
+
+      if (engine.currentScene === 'digimon' && npc.id.startsWith('digi_npc_')) {
+        const sealedCount = getUnlockedCitadelSeals().size;
+        let title = `${npc.badge ? `${npc.badge} ` : ''}${npc.name}`;
+        let body = npc.lines.join(' ');
+        let actions: BubbleAction[] | undefined;
+
+        if (npc.id === 'digi_npc_archivist') {
+          body = `${body} Awakened Elemental Seals: ${sealedCount}/4.`;
+          actions = [
+            {
+              label: '🌋 Obsidian Citadel',
+              onClick: () => engine.warpWithinScene(22, 37, 'Obsidian Dragon Citadel'),
+            },
+            {
+              label: '🍃 Skywind Citadel',
+              onClick: () => engine.warpWithinScene(78, 36, 'Skywind Aether Citadel'),
+            },
+            {
+              label: '❄️ Frostspire Citadel',
+              onClick: () => engine.warpWithinScene(23, 84, 'Frostspire Aurora Citadel'),
+            },
+            {
+              label: '🏯 Celestia Citadel',
+              onClick: () => engine.warpWithinScene(76, 83, 'Celestia Imperial Citadel'),
+            },
+            {
+              label: '📖 Open DigiDex Showcase',
+              onClick: () => {
+                window.dispatchEvent(
+                  new CustomEvent('digimon:open-modal', { detail: { mode: 'roster' } })
+                );
+              },
+            },
+          ];
+        } else if (npc.id === 'digi_npc_vulcan') {
+          actions = [
+            {
+              label: '🔥 Forge Ember Relic Charm (+30s Speed)',
+              onClick: () => {
+                sfx.heal();
+                engine.callbacks.onRefill();
+                engine.activateCoffeeBoost(30);
+                engine.spawnFlyBurst(13, 37);
+                window.dispatchEvent(
+                  new CustomEvent('town:editor-toast', {
+                    detail: '🔥 Tempered Ember Relic Charm! +30s Speed & 100% Stamina.',
+                  })
+                );
+              },
+            },
+            {
+              label: '🌳 Warp to File City Hub',
+              onClick: () => engine.warpWithinScene(50, 53, 'File City Plaza'),
+            },
+          ];
+        } else if (npc.id === 'digi_npc_zephyra') {
+          actions = [
+            {
+              label: '🎈 Airship → Celestia Coral Pier',
+              onClick: () => engine.warpWithinScene(85, 84, 'Celestia Coral Bay Pier'),
+            },
+            {
+              label: '🌳 Shuttle → File City Hub',
+              onClick: () => engine.warpWithinScene(50, 53, 'File City Plaza'),
+            },
+          ];
+        } else if (npc.id === 'digi_npc_boreas') {
+          actions = [
+            {
+              label: '☕ Drink Hot Polar Cocoa (+100% Stamina)',
+              onClick: () => {
+                sfx.heal();
+                engine.callbacks.onRefill();
+                engine.activateCoffeeBoost(20);
+                engine.spawnFlyBurst(30, 83);
+                window.dispatchEvent(
+                  new CustomEvent('town:editor-toast', {
+                    detail: '☕ Steaming Arctic Cocoa restored Stamina 100% (+20s Speed)!',
+                  })
+                );
+              },
+            },
+            {
+              label: '🌳 Warp → File City Hub',
+              onClick: () => engine.warpWithinScene(50, 53, 'File City Plaza'),
+            },
+          ];
+        } else if (npc.id === 'digi_npc_sakura') {
+          actions = [
+            {
+              label: '🌸 Receive Sakura Blessing',
+              onClick: () => {
+                sfx.heal();
+                engine.callbacks.onRefill();
+                engine.spawnFlyBurst(65, 67);
+                window.dispatchEvent(
+                  new CustomEvent('town:editor-toast', {
+                    detail: '🌸 Sakura petals refresh your spirit — Stamina 100%!',
+                  })
+                );
+              },
+            },
+            {
+              label: '⛵ Ferry → Skywind Sky Dock',
+              onClick: () => engine.warpWithinScene(89, 27, 'Skywind Sky Dock'),
+            },
+          ];
+        } else if (npc.id === 'digi_npc_angler') {
+          actions = [
+            {
+              label: '🎣 Cast Line at Coral Bay Pier',
+              onClick: () => {
+                const catches = [
+                  'Golden Data-Koi',
+                  'Coral Digi-Pearl',
+                  'Rainbow Sea-Shell',
+                  'Seadramon Scale',
+                  'Sunken Bit-Coin',
+                ];
+                const haul = catches[Math.floor(Math.random() * catches.length)];
+                sfx.confirm();
+                engine.spawnFlyBurst(88, 84);
+                gameStore.addMoney(60);
+                const msg = `🎣 You reeled in a sparkling ${haul} from Coral Bay! (+₽60)`;
+                window.dispatchEvent(new CustomEvent('town:editor-toast', { detail: msg }));
+                engine.callbacks.onBubble?.('🎣 Coral Bay Catch!', msg);
+              },
+            },
+            {
+              label: '⛵ Ferry → Skywind Sky Dock',
+              onClick: () => engine.warpWithinScene(89, 27, 'Skywind Sky Dock'),
+            },
+          ];
+        } else if (npc.id === 'digi_npc_sentinel') {
+          actions = [
+            {
+              label: '🌳 Escort → File City Hub',
+              onClick: () => engine.warpWithinScene(50, 53, 'File City Plaza'),
+            },
+            {
+              label: '🏰 Escort → Royal Kingdom Gate',
+              onClick: () => engine.warpWithinScene(50, 91, 'Royal Kingdom Gate'),
+            },
+          ];
+        } else if (npc.id === 'digi_npc_dark_guard') {
+          actions = [
+            {
+              label: '🌳 Escort → File City Hub',
+              onClick: () => engine.warpWithinScene(50, 53, 'File City Plaza'),
+            },
+            {
+              label: '🌋 Escort → Obsidian Citadel',
+              onClick: () => engine.warpWithinScene(22, 36, 'Obsidian Dragon Citadel'),
+            },
+            {
+              label: '❄️ Escort → Frostspire Citadel',
+              onClick: () => engine.warpWithinScene(23, 83, 'Frostspire Aurora Citadel'),
+            },
+          ];
+        } else if (npc.id === 'digi_npc_sky_herald') {
+          actions = [
+            {
+              label: '🌳 Escort → File City Hub',
+              onClick: () => engine.warpWithinScene(50, 53, 'File City Plaza'),
+            },
+            {
+              label: '🍃 Escort → Skywind Citadel',
+              onClick: () => engine.warpWithinScene(78, 35, 'Skywind Aether Citadel'),
+            },
+            {
+              label: '🌸 Escort → Celestia Sanctuary',
+              onClick: () => engine.warpWithinScene(76, 82, 'Celestia Imperial Sanctuary'),
+            },
+          ];
+        }
+
+        if (engine.callbacks.onBubble) {
+          engine.callbacks.onBubble(title, body, actions);
+        } else {
+          engine.callbacks.onDialogue(title, [body]);
+        }
+        engine.wake();
+        return;
+      }
 
       if (npc.id === 'rayquaza' || (npc as any).subType === 'rayquaza') {
         sfx.select();
@@ -2240,6 +2440,570 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
       }
     }
 
+    if (engine.currentScene === 'digimon') {
+      const hitMon = DIGI_MONUMENTS.find(
+        (m) => fx >= m.x && fx < m.x + m.w && fy >= m.y && fy < m.y + m.h
+      );
+      if (hitMon) {
+        if (hitMon.id === 'holy_onsen') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          engine.activateCoffeeBoost(25);
+          engine.spawnFlyBurst(83, 62);
+          const title = '🌸 Sakura Cedar Hot-Spring Onsen ♨️';
+          const text =
+            'Steaming mineral spring water scented with falling cherry blossoms restores all fatigue! Stamina refilled 100% with tranquil Onsen warmth (+25s Speed).';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'holy_spirit_bell') {
+          sfx.select();
+          engine.spawnFlyBurst(62, 79);
+          const title = '🔔 Sacred Celestia Spirit Bell';
+          const text =
+            'GONG—! A clear, soothing bronze resonance echoes across Native Forest, blessing nearby Digimon companions with calm harmony.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'holy_chozuya') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          const title = '💧 Chozuya Purification Pavilion';
+          const text =
+            'You ladle crystal-clear highland spring water over your hands in peaceful Shinto tradition before ascending to Celestia Citadel! Energy refreshed.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'holy_ema_board') {
+          sfx.select();
+          const wishes = [
+            '“May my Digimon partner grow strong & loyal beneath Yggdrasil’s canopy!”',
+            '“Peaceful tides around Coral Bay and endless inspiration for new adventures.”',
+            '“Seeking the legendary hidden Warp Seal behind Celestia Imperial Citadel...”',
+            '“Wishing safe skies for Wind Sanctuary tamers and cozy Onsen evenings!”',
+            '“Zero bugs in production, smooth 60 FPS exploration across every File Island biome!”',
+          ];
+          const chosen = wishes[Math.floor(Date.now() / 1000) % wishes.length];
+          const title = '🪵 Celestia Ema Wish Board';
+          const text = `Colorful wooden wish plaques sway softly in the forest breeze. You read one ribboned plaque: ${chosen}`;
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'holy_egg_nursery') {
+          sfx.select();
+          const title = '🥚 Native Forest Digi-Egg Nursery';
+          const text = `Colorful Digi-Eggs rest inside warm cushioned cradles beneath woven bunting flags. (${DIGIMON_CATALOG.length} registered Digimon species Tier 1–4 are cataloged in DigiDex!)`;
+          const actions: BubbleAction[] = [
+            {
+              label: '📖 Open DigiDex Showcase',
+              onClick: () => {
+                window.dispatchEvent(
+                  new CustomEvent('digimon:open-modal', { detail: { mode: 'roster' } })
+                );
+              },
+            },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'holy_zen_garden') {
+          sfx.select();
+          const title = '🪨 Karesansui Zen Rock Garden';
+          const text =
+            'Crisply raked pale gravel ripples around three mossy granite stones at the foot of the Grand Staircase, inviting quiet reflection.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'holy_conch_shrine') {
+          sfx.select();
+          const title = '🐚 Tidal Conch Pearl Shrine';
+          const text =
+            'Twin tiki flames flicker beside a luminous marine pearl listening to the gentle waves rolling along Coral Bay Pier.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'cryo_hotspring') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          engine.activateCoffeeBoost(25);
+          engine.spawnFlyBurst(17, 59);
+          const title = '♨️ Arctic Geothermal Hot Spring';
+          const text =
+            'Steaming crystal-blue mineral water melts away polar frostbite beneath snow-dusted boulders! Stamina restored 100% with arctic geothermal warmth (+25s Speed).';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'cryo_frost_cabin') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          const title = '🪵 Cozy Nordic Timber Lodge';
+          const text =
+            'Crackling pinewood in the hearth & a steaming mug of spiced cocoa warm you to the core! Stamina refilled.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'cryo_lighthouse') {
+          sfx.select();
+          const title = '🗼 Aurora Polar Lighthouse';
+          const text =
+            'Its golden-cyan Fresnel beam sweeps safely across ice-floe shipping lanes. Keeper’s Log: “Seek the glowing Warp Seal behind Frostspire Cathedral to reach the SW Offshore Islet.”';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'cryo_crystal_grotto') {
+          sfx.select();
+          const title = '💎 Singing Ice Crystal Grotto';
+          const text =
+            'Amethyst & sapphire mineral spires resonate like cathedral chimes whenever polar winds brush the cavern arch.';
+          const actions: BubbleAction[] = [
+            {
+              label: '📖 Open DigiDex Showcase',
+              onClick: () => {
+                window.dispatchEvent(
+                  new CustomEvent('digimon:open-modal', { detail: { mode: 'roster' } })
+                );
+              },
+            },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'cryo_aurora_sundial') {
+          sfx.select();
+          const hr = new Date().getHours();
+          const aurText =
+            hr >= 18 || hr < 6
+              ? 'Violet-emerald Aurora ribbons dance overhead while the crystal gnomon hums with starlight!'
+              : 'Sunbeams refract crisp polar rainbows off all eight golden cardinal inlays.';
+          const title = '🧭 Aurora Star-Compass Sundial';
+          const text = `Carved at the foot of Frostspire’s Grand Staircase. ${aurText}`;
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'cryo_igloo') {
+          sfx.select();
+          const title = '🧊 Polar Explorer Igloo';
+          const text =
+            'Inside the glowing snow-dome sit wool blankets, aurora star charts, and sketches of Freezeland Ice Digimon.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'cryo_snowman_1' || hitMon.id === 'cryo_snowman_2') {
+          sfx.select();
+          const title = '⛄ Cheerful Freezeland Snowman';
+          const text =
+            'A freshly rolled snowman in a crimson knit scarf watches tamers skate beside the frozen pond and aurora plaza!';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'city_healing_fountain') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          engine.activateCoffeeBoost(20);
+          engine.spawnFlyBurst(46, 53);
+          const title = '⛲ File City Sanctuary Spring Fountain';
+          const text =
+            'Luminous turquoise waters fed by World Tree Yggdrasil restore your party fatigue! Stamina refilled 100% with sanctuary vigor (+20s Speed).';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'city_quest_board') {
+          sfx.select();
+          const unlocked = getUnlockedCitadelSeals();
+          const marks = (id: DigiCitadelSealId, label: string) =>
+            `${unlocked.has(id) ? '✅' : '⬜'} ${label}`;
+          const title = '🧭 File Island Waystone & Quest Board';
+          const text = `Awakened Elemental Seals (${unlocked.size}/4): ${marks('inferno-citadel', 'Obsidian')} · ${marks('zephyr-citadel', 'Skywind')} · ${marks('frost-citadel', 'Frostspire')} · ${marks('celestia-citadel', 'Celestia')}. Select a destination below for instant Fast Travel!`;
+          const actions: BubbleAction[] = [
+            {
+              label: '🌋 Warp: Obsidian',
+              onClick: () => engine.warpWithinScene(22, 37, 'Obsidian Dragon Citadel'),
+            },
+            {
+              label: '🍃 Warp: Skywind',
+              onClick: () => engine.warpWithinScene(78, 36, 'Skywind Aether Citadel'),
+            },
+            {
+              label: '❄️ Warp: Frostspire',
+              onClick: () => engine.warpWithinScene(23, 84, 'Frostspire Aurora Citadel'),
+            },
+            {
+              label: '🏯 Warp: Celestia',
+              onClick: () => engine.warpWithinScene(76, 83, 'Celestia Imperial Citadel'),
+            },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'city_farm_plot') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          engine.activateCoffeeBoost(25);
+          engine.spawnFlyBurst(42, 44);
+          const title = '🍖 File City Digi-Meat & Berry Farm';
+          const text =
+            'You harvested a fresh sun-ripened Digi-Meat crop from the root beds! Stamina restored 100% with hearty farm energy (+25s Speed).';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'city_training_ring') {
+          sfx.confirm();
+          engine.spawnFlyBurst(58, 44);
+          engine.activateCoffeeBoost(20);
+          const title = '🥋 File City Arena Training Ring';
+          const text =
+            'You complete a crisp footwork & agility sparring drill inside the sunlit sand ring beneath Yggdrasil’s eastern boughs! (+20s Speed).';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'causeway_bench_w' || hitMon.id === 'causeway_bench_e') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          const title = '🪑 Royal Causeway Rest Bench';
+          const text =
+            'You take a peaceful breather beside the sunlit flower beds along the South Drawbridge overlooking Mirror Bay! Stamina refilled 100%.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'flame_obsidian_forge') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          engine.activateCoffeeBoost(25);
+          engine.spawnFlyBurst(13, 37);
+          const title = '⚒️ Mount Infinity Volcanic Blacksmith Foundry';
+          const text =
+            'White-hot magma bellows roar inside the basalt smelter while tempered blades gleam beside the anvil! Stamina restored 100% with forged vigor (+25s Speed).';
+          const actions: BubbleAction[] = [
+            {
+              label: '🔥 Temper Ember Charm (+25s Speed)',
+              onClick: () => {
+                sfx.heal();
+                engine.activateCoffeeBoost(25);
+                engine.spawnFlyBurst(13, 37);
+                window.dispatchEvent(
+                  new CustomEvent('town:editor-toast', {
+                    detail: '🔥 Ember Charm tempered at the Foundry! (+25s Speed)',
+                  })
+                );
+              },
+            },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'flame_caldera_pool') {
+          sfx.select();
+          engine.spawnFlyBurst(32, 14);
+          const title = '🌋 Bubbling Magma Caldera Crater';
+          const text =
+            'Golden magma churns deep inside charred basalt ledges, feeding volcanic heat up into the Dragon Crown Spire.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'flame_dragon_skull') {
+          sfx.select();
+          const title = '🐉 Ancient Dragon-Skull Relic Altar';
+          const text =
+            'Blazing amber sockets gaze across the north volcanic plateau—an ancestral shrine honoring Fire & Dragon Digimon champions.';
+          const actions: BubbleAction[] = [
+            {
+              label: '📖 Open DigiDex Showcase',
+              onClick: () => {
+                window.dispatchEvent(
+                  new CustomEvent('digimon:open-modal', { detail: { mode: 'roster' } })
+                );
+              },
+            },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'flame_trial_crucible') {
+          sfx.select();
+          engine.spawnFlyBurst(17, 42);
+          const title = '🔥 Obsidian Flame Trial Crucible';
+          const text =
+            'An ancient basalt sparring ring inlaid with blazing rune embers—test your courage before challenging Obsidian Dragon Citadel!';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'flame_fang_w' || hitMon.id === 'flame_fang_e') {
+          sfx.select();
+          const title = '🦴 Colossal Dragon-Fang Archway';
+          const text =
+            'Giant fossilized dragon tusks frame the caldera flank. Traveler’s Note: “Check behind Obsidian Dragon Citadel to awaken the hidden NW Offshore Islet Warp Seal.”';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'zephyr_wind_fountain') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          engine.activateCoffeeBoost(25);
+          engine.spawnFlyBurst(86, 38);
+          const title = '⛲ Crystal Wind Fountain Plaza';
+          const text =
+            'Sparkling aquamarine jets mist the alabaster terrace with brisk mountain Tailwind! Stamina restored 100% with Tailwind agility (+25s Speed).';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'zephyr_observatory') {
+          sfx.select();
+          const title = '🔭 Alabaster Sky-Observatory';
+          const text =
+            'Brass spyglasses chart high-altitude jetstreams toward Sky Castle & the NE Offshore Islet. Skykeeper’s Note: “Awaken the hidden Warp Seal behind Skywind Citadel!”';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'zephyr_harp_arch') {
+          sfx.select();
+          engine.spawnFlyBurst(66, 21);
+          const title = '🎵 Aeolian Wind-Harp Archway';
+          const text =
+            'Golden strings vibrate in shimmering chords as mountain breezes drift through the ivory arch, calming nearby Wind & Angel Digimon.';
+          const actions: BubbleAction[] = [
+            {
+              label: '📖 Open DigiDex Showcase',
+              onClick: () => {
+                window.dispatchEvent(
+                  new CustomEvent('digimon:open-modal', { detail: { mode: 'roster' } })
+                );
+              },
+            },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'zephyr_pavilion_ne') {
+          sfx.select();
+          engine.spawnFlyBurst(89, 20);
+          const title = '🎐 Wind Chime Gazebo';
+          const text =
+            'Delicate golden crystal tubes chime softly under the turquoise cupola overlooking the observatory terrace.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'zephyr_wind_compass') {
+          sfx.select();
+          const title = '🧭 Zephyr Wind-Rose Compass';
+          const text =
+            'Eight turquoise & gold directional points align with the moored Sky-Airship at the eastern marble dock—clear skies for departure!';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'zephyr_picnic_terrace') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          const title = '⛱️ Sunlit Wind-Terrace Patio';
+          const text =
+            'A breezy spot beneath the striped turquoise parasol with chilled mint-herbal tea! Stamina refilled.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'zephyr_windmill_nw' || hitMon.id === 'zephyr_windmill_e') {
+          sfx.select();
+          const title = '🌬️ Zephyr Alpine Windmill';
+          const text =
+            'Broad timber-and-linen sails spin tirelessly at high altitude, powering Skywind Sanctuary with crisp renewable air currents.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+      }
+
+      const nearbySeal = DIGI_SECRET_WARP_CIRCLES.find(
+        (s) =>
+          Math.hypot(engine.playerPos.x - s.x, engine.playerPos.y - s.y) <= 1.5 ||
+          Math.hypot(fx - s.x, fy - s.y) <= 1.5
+      );
+      if (nearbySeal) {
+        const sealUnlocked = isCitadelSealUnlocked(nearbySeal.citadelId);
+        const title = `🌀 ${nearbySeal.name}`;
+        if (!sealUnlocked) {
+          sfx.select();
+          const text =
+            'This dormant runic warp circle links to the offshore Corner Islet! Inspect the front threshold of this Citadel and click "Awaken Elemental Seal" to ignite its beacon.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+        } else {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          engine.activateCoffeeBoost(30);
+          engine.spawnFlyBurst(nearbySeal.x, nearbySeal.y);
+          const text = `Awakened elemental energy surges from the offshore Corner Islet (${nearbySeal.isletX}, ${nearbySeal.isletY}) across the stepping stones! Granted Corner Islet Relic Blessing (+30s Speed & 100% Stamina).`;
+          const actions: BubbleAction[] = [
+            {
+              label: '🌳 Warp Back to File City Plaza',
+              onClick: () => engine.warpWithinScene(50, 53, 'File City Plaza'),
+            },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+        }
+        engine.wake();
+        return;
+      }
+    }
+
     // 2. Check Sign
     const sign =
       (activeTarget ? engine.map.signs.find((s) => s.id === activeTarget) : undefined) ||
@@ -2252,13 +3016,103 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
             fy < DIGI_PLAZA_CONSOLE.y + DIGI_PLAZA_CONSOLE.h
           );
         }
+        if (s.id === 'yggdrasil-world-tree' && engine.currentScene === 'digimon') {
+          return (
+            fx >= DIGI_YGGDRASIL.x &&
+            fx < DIGI_YGGDRASIL.x + DIGI_YGGDRASIL.w &&
+            fy >= DIGI_YGGDRASIL.y &&
+            fy < DIGI_YGGDRASIL.y + DIGI_YGGDRASIL.h
+          );
+        }
+        if (engine.currentScene === 'digimon') {
+          const citadelBoxes: ReadonlyArray<{ id: string; x: number; y: number; w: number; h: number }> = [
+            DIGI_INFERNO_CITADEL,
+            DIGI_ZEPHYR_CITADEL,
+            DIGI_FROST_PALACE,
+            DIGI_CELESTIA_CITADEL,
+          ];
+          const matchedCitadel = citadelBoxes.find(
+            (c) => s.id === c.id && fx >= c.x && fx < c.x + c.w && fy >= c.y && fy < c.y + c.h
+          );
+          if (matchedCitadel) return true;
+        }
         return s.x === fx && s.y === fy;
       });
     if (sign) {
       sfx.select();
-      if (sign.id === 'digidex-console') {
+      if (
+        sign.id === 'inferno-citadel' ||
+        sign.id === 'zephyr-citadel' ||
+        sign.id === 'frost-citadel' ||
+        sign.id === 'celestia-citadel'
+      ) {
+        const sealId = sign.id as DigiCitadelSealId;
+        const unlocked = isCitadelSealUnlocked(sealId);
+        const body = `${sign.lines.join(' ')} ${
+          unlocked
+            ? 'Hidden Rear Teleportation Circle is AWAKENED — glowing stepping-stones link this peninsula to the offshore Corner Islet!'
+            : 'Awaken this Citadel’s Elemental Seal to ignite the hidden warp circle behind the Keep & reveal the beacon toward the Corner Islet.'
+        }`;
+        const actions: BubbleAction[] = [];
+        if (sign.id === 'celestia-citadel') {
+          actions.push({
+            label: '🏯 Enter Celestia Imperial Citadel',
+            onClick: () => {
+              sfx.door();
+              if (typeof sessionStorage !== 'undefined') {
+                sessionStorage.setItem(
+                  'digimon:respawn',
+                  `${DIGI_CELESTIA_CITADEL.interactX},${DIGI_CELESTIA_CITADEL.interactY},down`
+                );
+              }
+              engine.callbacks.onNavigate('/digimon/celestia');
+            },
+          });
+        }
+        if (sign.id === 'frost-citadel') {
+          actions.push({
+            label: '❄️ Enter Frostspire Aurora Citadel',
+            onClick: () => {
+              sfx.door();
+              if (typeof sessionStorage !== 'undefined') {
+                sessionStorage.setItem(
+                  'digimon:respawn',
+                  `${DIGI_FROST_PALACE.interactX},${DIGI_FROST_PALACE.interactY},down`
+                );
+              }
+              engine.callbacks.onNavigate('/digimon/frostspire');
+            },
+          });
+        }
+        if (!unlocked) {
+          actions.push({
+            label: '✨ Awaken Elemental Seal',
+            onClick: () => {
+              unlockCitadelSeal(sealId);
+              sfx.select();
+              engine.wake();
+              engine.callbacks.onBubble?.(
+                sign.name,
+                'Elemental Seal awakened! Check behind the Citadel — the ancient warp circle and corner-islet beacon are now glowing!',
+                undefined
+              );
+            },
+          });
+        }
+        if (engine.callbacks.onBubble) {
+          engine.callbacks.onBubble(sign.name, body, actions.length ? actions : undefined);
+        } else {
+          engine.callbacks.onDialogue(sign.name, [body]);
+        }
+        engine.wake();
+        return;
+      }
+      if (sign.id === 'digidex-console' || sign.id === 'yggdrasil-world-tree') {
         const placedDigi = townConfig.getBuildings().filter((b) => b.kind === 'digimon' && !b.hidden);
-        const liveText = `DIGIDEX MASTER CONSOLE — Digi-Sanctuary Island (40×45). Detected ${placedDigi.length} Digimon entities placed on the island & ${DIGIMON_CATALOG.length} active Digimon in Catalog (Tier 1–4).`;
+        const liveText =
+          sign.id === 'yggdrasil-world-tree'
+            ? `WORLD TREE YGGDRASIL — Sovereign Great Tree towering over File City Plaza (50, 50). Channeling Digital World lifeforce to ${placedDigi.length} placed Digimon & all ${DIGIMON_CATALOG.length} registered species (Tier 1–4).`
+            : `DIGIDEX MASTER CONSOLE — Docked at the Southern Roots of Yggdrasil (100×100). Detected ${placedDigi.length} Digimon entities across 6 habitats & ${DIGIMON_CATALOG.length} active Digimon in Catalog (Tier 1–4).`;
         const consoleActions = [
           {
             label: '📖 Open DigiDex Showcase & Roster',

@@ -208,7 +208,7 @@ export function createDarkCastleMap(_data: TownData): TownMap {
   fillRect(29, 51, 39, 54, Tile.PLAZA, 0);
   fillRect(33, 48, 35, 53, Tile.PATH, 0); // Chrono Vault Grand Steps up to door (34, 48)
 
-  // 9. Return Portal Doors (North Abyssal Swirling Vortex -> /digimon?from=dark-castle at 8, 22)
+  // 9. Return Portal Doors (North Abyssal Swirling Vortex -> /digimon?from=dark-castle at 9, 50)
   const doors = new Map<number, string>();
   for (let y = DARK_CASTLE_RETURN_GATE.yMin; y <= DARK_CASTLE_RETURN_GATE.yMax; y++) {
     for (let x = DARK_CASTLE_RETURN_GATE.xMin; x <= DARK_CASTLE_RETURN_GATE.xMax; x++) {

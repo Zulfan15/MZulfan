@@ -1463,7 +1463,7 @@ function drawHedgeTerminalFinial(ctx: CanvasRenderingContext2D, fx: number, fy: 
  * sturdy oak trunk, organic berry shrubs on edge trees, and soft ground contact shadow.
  * Size: 32px wide x 36px tall (occupies 2x2 tiles).
  */
-function drawPokemonForestCanopyTree(
+export function drawPokemonForestCanopyTree(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -1566,7 +1566,7 @@ function drawPokemonTownTree(ctx: CanvasRenderingContext2D, x: number, y: number
   drawPokemonForestCanopyTree(ctx, x - 4, y - 4, true, (x + y) % 3);
 }
 
-function drawFlowerBed(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+export function drawFlowerBed(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   ctx.save();
 
   // 1. Ground contact drop shadow under the raised stone planter
@@ -3316,7 +3316,7 @@ function drawBerryPot(
   ctx.fillRect(px + 4, py - 1, 1, 1);
 }
 
-function drawSakuraCherryTree(ctx: CanvasRenderingContext2D, x: number, y: number) {
+export function drawSakuraCherryTree(ctx: CanvasRenderingContext2D, x: number, y: number) {
   // Ground Shadow (oval on ground)
   ctx.fillStyle = 'rgba(20, 50, 15, 0.28)';
   ctx.beginPath();

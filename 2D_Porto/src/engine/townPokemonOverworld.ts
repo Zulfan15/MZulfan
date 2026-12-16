@@ -1320,7 +1320,7 @@ export function renderOverworldPokemonNPCs(
       'garchomp',
       'urshifu',
       'samurott',
-    ].includes(npc.id) || (npc as any).subType;
+    ].includes(npc.id) || (npc as any).subType || npc.id.startsWith('digi_npc_');
 
     if (isTalkable) {
       const isBig = [

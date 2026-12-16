@@ -1,6 +1,8 @@
 import { type TownEngine } from '../../TownEngine';
 import { getSkyInteriorConfig } from '../../sky/skyInteriorsRegistry';
 import { triggerSkyWave } from '../../sky/skySceneBase';
+import { getDigiInteriorConfig } from '../../digi/digiInteriorsRegistry';
+import { triggerDigiWave } from '../../digi/digiSceneBase';
 import { getKingdomInteriorConfig, isKingdomInteriorScene } from '../../kingdom/kingdomInteriorsRegistry';
 import { triggerKingdomWave } from '../../kingdom/kingdomSceneBase';
 import { getHarbourInteriorConfig } from '../../harbour/harbourInteriorsRegistry';
@@ -98,6 +100,49 @@ function runMultiWorld(engine: TownEngine, activeTarget: string | null): void {
               label: `${activeSkyInterior.icon} Open Sanctum Section`,
               onClick: () => {
                 const target = document.getElementById(prop.scrollTarget || 'content');
+                target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              },
+            },
+          ]);
+        } else {
+          engine.callbacks.onDialogue(prop.label, [desc]);
+        }
+        engine.pendingTarget = null;
+        engine.wake();
+      }
+      return;
+    }
+
+    const activeDigiInterior = getDigiInteriorConfig(engine.currentScene);
+    if (activeDigiInterior) {
+      const fx = engine.playerPos.x + (engine.playerDir === 'right' ? 1 : engine.playerDir === 'left' ? -1 : 0);
+      const fy = engine.playerPos.y + (engine.playerDir === 'down' ? 1 : engine.playerDir === 'up' ? -1 : 0);
+      const prop =
+        activeDigiInterior.props.find((p) => p.id === activeTarget) ||
+        activeDigiInterior.props.find((p) => fx >= p.x && fx < p.x + p.w && fy >= p.y && fy < p.y + p.h);
+
+      if (prop) {
+        sfx.select();
+        triggerDigiWave(activeDigiInterior.id, prop.label.toUpperCase(), activeDigiInterior.waveColor);
+        window.dispatchEvent(
+          new CustomEvent('town:digi-prop-interact', {
+            detail: { id: prop.id, tabTarget: prop.tabTarget },
+          })
+        );
+        const desc =
+          prop.hint ||
+          (prop.target.type === 'note' ? prop.target.text : `Interacted with ${prop.label}.`);
+        if (engine.callbacks.onBubble) {
+          engine.callbacks.onBubble(prop.label, desc, [
+            {
+              label: `${activeDigiInterior.icon} Open Sanctuary Panel`,
+              onClick: () => {
+                if (prop.tabTarget) {
+                  window.dispatchEvent(
+                    new CustomEvent('town:digi-select-tab', { detail: { tab: prop.tabTarget } })
+                  );
+                }
+                const target = document.getElementById(prop.scrollTarget || 'celestia-deck');
                 target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               },
             },

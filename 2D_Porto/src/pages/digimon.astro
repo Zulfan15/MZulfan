@@ -6,82 +6,104 @@ import digimonLayout from '../data/digimonLayout.json';
 
 const habitatZones = [
   {
+    id: 'digi-plaza',
+    icon: '🌳',
+    badge: 'REGION I · CENTRAL HUB',
+    title: 'File City & World Tree Yggdrasil',
+    coords: 'X: 35–65, Y: 37–63',
+    floor: 'Giant Yggdrasil + DigiDex Root Console + Mirror Lake',
+    accent: 'border-[#0284c7] bg-[#09182e] text-[#bae6fd]',
+    badgeClass: 'border-[#38bdf8] bg-[#082f49] text-[#7dd3fc]',
+    desc: 'Colossal World Tree Yggdrasil towering above the island hub with the DigiDex Master Console docked into its roots, plus Training Ring, Digi-Meat Farm, Koi Pond & 4 bridges across Mirror Lake.',
+  },
+  {
     id: 'flame-dragon',
-    icon: '🔥',
-    badge: 'ZONE I · NORTHWEST',
-    title: 'Flame & Dragon Canyon',
-    coords: 'X: 4–16, Y: 7–17',
-    floor: 'lava_rock (Volcanic Stone)',
+    icon: '🌋',
+    badge: 'REGION II · NORTHWEST',
+    title: 'Mount Infinity · Obsidian Dragon Citadel',
+    coords: 'X: 7–43, Y: 10–47',
+    floor: 'Obsidian Keep + Caldera Crater + Dragon-Skull Altar',
     accent: 'border-[#ea580c] bg-[#24120c] text-[#fed7aa]',
     badgeClass: 'border-[#fb923c] bg-[#431407] text-[#fdba74]',
-    desc: 'Cracked basalt canyon glowing with warm volcanic embers — ideal habitat for the Greymon line, Agumon, Guilmon, and Gallantmon.',
+    desc: 'Volcanic obsidian plateau crowned by the Dragon-Scale Keep, Bubbling Magma Caldera Crater, Ancient Dragon-Skull Altar, Volcanic Blacksmith Foundry, Trial Crucible, and West Gorge to Dark Castle (5, 50).',
   },
   {
     id: 'cyber-steel',
-    icon: '⚙️',
-    badge: 'ZONE II · NORTHEAST',
-    title: 'Cyber & Steel Dome',
-    coords: 'X: 24–36, Y: 7–17',
-    floor: 'cyber_grid (Cyber Grid)',
-    accent: 'border-[#0284c7] bg-[#09182e] text-[#bae6fd]',
-    badgeClass: 'border-[#38bdf8] bg-[#082f49] text-[#7dd3fc]',
-    desc: 'Neon circuit deck & digital steel pads built for Omegamon, Machinedramon, MetalGarurumon, and cybernetic partners.',
+    icon: '🍃',
+    badge: 'REGION III · NORTHEAST',
+    title: 'Zephyr Highlands · Skywind Aether Citadel',
+    coords: 'X: 57–93, Y: 10–47',
+    floor: 'Winged Wind Sanctuary + Sky-Observatory + Dock',
+    accent: 'border-[#14b8a6] bg-[#062422] text-[#ccfbf1]',
+    badgeClass: 'border-[#2dd4bf] bg-[#115e59] text-[#99f6e4]',
+    desc: 'Breezy alpine meadow crowned by the Winged Skywind Aether Citadel, Alabaster Sky-Observatory, Aeolian Wind-Harp, Wind-Rose Compass, Crystal Wind Fountain, Picnic Terrace & Sky Dock to Sky Castle (94, 50).',
   },
   {
     id: 'aqua-cryo',
     icon: '❄️',
-    badge: 'ZONE III · SOUTHWEST',
-    title: 'Aqua & Cryo Bay',
-    coords: 'X: 4–16, Y: 27–38',
-    floor: 'cryo_ice (Cryo Ice Floor)',
+    badge: 'REGION IV · SOUTHWEST',
+    title: 'Freezeland · Frostspire Aurora Citadel',
+    coords: 'X: 7–43, Y: 54–91',
+    floor: 'Gothic Ice Cathedral + Geothermal Hot Spring + Igloo',
     accent: 'border-[#06b6d4] bg-[#071f2c] text-[#cffafe]',
     badgeClass: 'border-[#22d3ee] bg-[#083344] text-[#67e8f9]',
-    desc: 'Glimmering ice-crystal bay along the Digital Ocean shoreline — crafted for Gomamon, Seadramon, and Vikemon.',
+    desc: 'Expansive polar snowfield crowned by the Gothic Frostspire Aurora Citadel, steaming Glacial Geothermal Hot Spring, Explorer Igloo, Singing Crystal Grotto, Aurora Star-Compass Sundial, Timber Lodge & Frozen Pond.',
   },
   {
     id: 'verdant-holy',
     icon: '🌿',
-    badge: 'ZONE IV · SOUTHEAST',
-    title: 'Verdant & Holy Sanctuary',
-    coords: 'X: 24–36, Y: 27–38',
-    floor: 'holy_marble + Sacred Meadow',
-    accent: 'border-[#ca8a04] bg-[#132215] text-[#fef3c7]',
-    badgeClass: 'border-[#fbbf24] bg-[#422006] text-[#fde047]',
-    desc: 'Sacred meadow crowned by golden marble altars — home to Patamon, Seraphimon, Angewomon, and the Palmon line.',
+    badge: 'REGION V · SOUTHEAST',
+    title: 'Native Forest · Colossal Celestia Citadel',
+    coords: 'X: 57–93, Y: 54–91',
+    floor: '5-Story Imperial Citadel + Sakura Onsen + Cove Pier',
+    accent: 'border-[#16a34a] bg-[#0d2316] text-[#dcfce7]',
+    badgeClass: 'border-[#4ade80] bg-[#052e16] text-[#86efac]',
+    desc: 'Warm Kyoto-inspired sanctuary crowned by the 5-Story Celestia Imperial Citadel, Twin Torii & Chozuya Purification Basin, Ema Wish Board, Sakura Cedar Onsen, Karesansui Zen Garden, Koi Pond, and Coral Bay Pier.',
+  },
+  {
+    id: 'pier-causeway',
+    icon: '🌊',
+    badge: 'REGION VI · MARITIME LINKS',
+    title: 'Data Pier, Royal Causeway & Ocean',
+    coords: 'N Pier & S Gate (50, 94)',
+    floor: 'Sunlit Bathymetric Ocean + Stone Archways',
+    accent: 'border-[#38bdf8] bg-[#071c36] text-[#e0f2fe]',
+    badgeClass: 'border-[#67e8f9] bg-[#0c4a6e] text-[#bae6fd]',
+    desc: 'Vibrant sunlit sea ringed with crystal reefs, Arctic pack ice, and four offshore islets — linked by the North Town Warp Pier (50, 4) and bannered South Royal Causeway.',
   },
 ];
 ---
 
 <TownLayout
-  title="Digi-Sanctuary Island — Digital World | Muhammad Zulfan"
-  description="Explore Digi-Sanctuary Island (40×45): a dedicated outdoor Digital World connected via Zulfan's Town Portal (22, 60), featuring 4 Elemental Habitat Zones, Central Digi-Plaza, and independent Town Editor 6.0 storage."
+  title="Digi-Sanctuary Island — Sunlit File Island Continent | Muhammad Zulfan"
+  description="Explore File Island Digital Continent (100×100): an organic 6-region Digital World sanctuary connected via Zulfan's Town Portal (48, 96), featuring File City, Mount Infinity, Zephyr Highlands, Freezeland, Native Forest, and Town Editor 6.0."
   place="digimon"
 >
   <div class="space-y-6 pb-10">
     <!-- Hero Banner -->
     <section
-      class="relative overflow-hidden rounded-2xl border-[3px] border-[#0284c7] bg-gradient-to-br from-[#040d1d] via-[#091b34] to-[#0f172a] p-5 text-[#e2e8f0] shadow-[0_8px_0_#082f49,0_16px_32px_rgba(2,132,199,0.28)]"
+      class="relative overflow-hidden rounded-2xl border-[3px] border-[#0284c7] bg-gradient-to-br from-[#07213f] via-[#0c3158] to-[#0f172a] p-5 text-[#e2e8f0] shadow-[0_8px_0_#082f49,0_16px_32px_rgba(2,132,199,0.28)]"
     >
-      <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#00f0ff] via-[#38bdf8] to-[#fbbf24]"></div>
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#38bdf8] via-[#4ade80] to-[#fbbf24]"></div>
 
       <div class="relative z-10 space-y-3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#00f0ff] bg-[#082f49]/90 px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#67e8f9]">
-            <span>👾</span> DIGITAL WORLD · MAP 40×45
+          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#38bdf8] bg-[#082f49]/90 px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#bae6fd]">
+            <span>👾</span> FILE ISLAND · CONTINENT 100×100
           </span>
           <span class="inline-flex items-center gap-1 rounded-full border-2 border-[#fbbf24] bg-[#422006]/85 px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fde047]">
-            PHASE 4 · 40 DIGIMON, PATROL &amp; COMPANION
+            6 REGIONS · {DIGIMON_CATALOG.length} DIGIMON, PATROL &amp; COMPANION
           </span>
         </div>
 
         <h1 class="font-['Press_Start_2P',monospace] text-base leading-snug text-[#f8fafc] drop-shadow-[0_2px_0_#0c4a6e] sm:text-lg">
-          🌐 DIGI-SANCTUARY ISLAND
+          🌐 FILE ISLAND · DIGI-SANCTUARY
         </h1>
 
         <p class="max-w-xl text-xs leading-relaxed text-[#cbd5e1] sm:text-sm">
-          Welcome to the <strong class="text-[#67e8f9]">40 × 45 tile</strong> Digital World island!
-          Directly connected via the South Boulevard Portal <code class="rounded bg-[#0f172a] px-1.5 py-0.5 text-[#fde047]">(22, 60)</code> in Zulfan&apos;s Town.
-          The entire island is freely customizable with <strong class="text-[#fde047]">Town Editor 6.0</strong> — featuring 40 Tier 1–4 Digimon, 4-Direction Patrol AI, and Walk-Together Companions.
+          Welcome to the <strong class="text-[#7dd3fc]">100 × 100 tile</strong> sunlit Digital Continent!
+          Connected via the South Boulevard Portal <code class="rounded bg-[#0f172a] px-1.5 py-0.5 text-[#fde047]">(48, 96)</code> in Zulfan&apos;s Town.
+          Explore 6 coastal &amp; highland habitats around File City Sanctuary and place any of the {DIGIMON_CATALOG.length} Digimon freely using <strong class="text-[#fde047]">Town Editor 6.0</strong>.
         </p>
 
         <div class="flex flex-wrap gap-2 pt-1">
@@ -118,23 +140,23 @@ const habitatZones = [
             href="/kingdom"
             class="btn btn-sm border-2 border-[#dc2626] bg-[#450a0a] font-pixel text-[10px] text-[#fef2f2] hover:bg-[#7f1d1d]"
           >
-            🏰 Royal Kingdom Portal (20, 40)
+            🏰 Royal Kingdom Portal (50, 94)
           </a>
           <a
             href="/dark-castle"
             class="btn btn-sm border-2 border-[#9333ea] bg-[#2e1065] font-pixel text-[10px] text-[#f3e8ff] hover:bg-[#581c87]"
           >
-            🌑 Dark Castle Portal (5, 22)
+            🌑 Dark Castle Portal (5, 50)
           </a>
           <a
             href="/sky-castle"
             class="btn btn-sm border-2 border-[#38bdf8] bg-[#0c4a6e] font-pixel text-[10px] text-[#f0f9ff] hover:bg-[#0284c7]"
           >
-            ☁️ Sky Castle Portal (36, 22)
+            ☁️ Sky Castle Portal (94, 50)
           </a>
           <a
             href="/?from=digimon"
-            onclick="sessionStorage.setItem('town:respawn', '22,58,up')"
+            onclick="sessionStorage.setItem('town:respawn', '48,94,up')"
             class="btn btn-sm border-2 border-[#475569] bg-[#1e293b] font-pixel text-[10px] text-[#f1f5f9] hover:bg-[#334155]"
           >
             🔙 Back to Zulfan&apos;s Town
@@ -157,11 +179,11 @@ const habitatZones = [
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div class="rounded-lg border border-[#1e293b] bg-[#0f172a] p-2.5">
           <div class="font-mono text-[10px] text-[#94a3b8]">MAP DIMENSIONS</div>
-          <div class="font-pixel text-xs text-[#67e8f9]">40 × 45 Tiles</div>
+          <div class="font-pixel text-xs text-[#67e8f9]">100 × 100 Tiles</div>
         </div>
         <div class="rounded-lg border border-[#1e293b] bg-[#0f172a] p-2.5">
           <div class="font-mono text-[10px] text-[#94a3b8]">RETURN GATE</div>
-          <div class="font-pixel text-xs text-[#fde047]">(19..21, 3..4)</div>
+          <div class="font-pixel text-xs text-[#fde047]">(49..51, 3..4)</div>
         </div>
         <div class="rounded-lg border border-[#1e293b] bg-[#0f172a] p-2.5">
           <div class="font-mono text-[10px] text-[#94a3b8]">DIGIMON CATALOG</div>
@@ -232,16 +254,16 @@ const habitatZones = [
       </div>
     </section>
 
-    <!-- 4 Elemental Habitat Zones -->
+    <!-- 6 Interconnected File Island Regions -->
     <section class="space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="font-pixel text-xs uppercase tracking-wider text-ink">
-          🏝️ Four Elemental Habitat Zones
+          🏝️ Six Interconnected File Island Regions
         </h2>
-        <span class="font-mono text-[11px] text-ink-soft">Connected by Cyber Bridges</span>
+        <span class="font-mono text-[11px] text-ink-soft">Linked by Mirror Lake &amp; Coastal Bridges</span>
       </div>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {habitatZones.map((zone) => (
           <article class={`rounded-xl border-2 p-3.5 shadow-sm transition-transform hover:-translate-y-0.5 ${zone.accent}`}>
             <div class="mb-2 flex items-center justify-between gap-2">

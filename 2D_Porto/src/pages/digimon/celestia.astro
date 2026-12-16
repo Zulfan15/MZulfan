@@ -1,0 +1,1390 @@
+---
+import TownLayout from '../../layouts/TownLayout.astro';
+import { getDigimonById } from '../../engine/digimonCatalog';
+import { CELESTIA_OMIKUJI_POOL } from '../../engine/digi/digiInteriorShared';
+
+const guardianIds = ['sakuyamon_x', 'shogun_alphamon', 'amaterasumon'] as const;
+const guardianMeta = guardianIds
+  .map((id) => getDigimonById(id))
+  .filter((d): d is NonNullable<typeof d> => Boolean(d));
+
+const fighterChoices = [
+  { id: 'omnimon', name: 'OMNIMON', tag: 'ROYAL', hp: 230, atk: 44, elem: 'royal' },
+  { id: 'wargreymon', name: 'WARGREYMON', tag: 'FLAME', hp: 215, atk: 46, elem: 'flame' },
+  { id: 'gallantmon', name: 'GALLANTMON', tag: 'LANCE', hp: 225, atk: 43, elem: 'lance' },
+  { id: 'jesmon_x', name: 'JESMON X', tag: 'KNIGHT', hp: 210, atk: 48, elem: 'knight' },
+  { id: 'fenriloogamon_tm', name: 'FENRILOOGAMON', tag: 'BEAST', hp: 235, atk: 45, elem: 'beast' },
+  { id: 'vortexdramon_x', name: 'VORTEXDRAMON X', tag: 'WIND', hp: 220, atk: 46, elem: 'wind' },
+];
+
+const suzuBells = [
+  { id: 0, name: '[1] EARTH', note: 'C4 · CEDAR', key: 'earth' },
+  { id: 1, name: '[2] WATER', note: 'D4 · SPRING', key: 'water' },
+  { id: 2, name: '[3] WIND', note: 'E4 · BREEZE', key: 'wind' },
+  { id: 3, name: '[4] BLOSSOM', note: 'G4 · SAKURA', key: 'blossom' },
+  { id: 4, name: '[5] SUN', note: 'C5 · YATA', key: 'sun' },
+];
+---
+
+<TownLayout
+  place="digi-celestia"
+  title="Celestia Imperial Citadel · Boss Trial & Sacred Pagoda — Zulfan's Town"
+  description="Authentic File Island sanctuary interior inside Celestia Imperial Citadel: harmonize 5-Tier Suzu Bells on a live 2D pixel stage, draw daily Omikuji buffs, forge Solar Shard Relic Charms, and challenge Sakuyamon X, Shogun Alphamon & Amaterasumon!"
+>
+  <div class="pkm-ds pkm-ds--green pb-6" id="celestia-root">
+    <!-- ═══════════════ 1. IMPERIAL POKÉGEAR SANCTUARY HEADER ═══════════════ -->
+    <header class="pkm-header cel-ds-header">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box cel-emblem-box" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="star_piece" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Celestia Imperial Citadel</h1>
+          <span class="pkm-header__sub">FILE ISLAND SANCTUARY · SUZU BELLS · OMIKUJI · BOSS TRIAL</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <span class="cel-seal-cluster" id="cel-header-seals" title="File Island 4-Citadel Seals">
+          <span class="cel-seal-pip" data-cel-pip="inferno-citadel">OBS</span>
+          <span class="cel-seal-pip" data-cel-pip="zephyr-citadel">SKY</span>
+          <span class="cel-seal-pip" data-cel-pip="frost-citadel">FRZ</span>
+          <span class="cel-seal-pip" data-cel-pip="celestia-citadel">CEL</span>
+        </span>
+        <span class="pkm-stat-chip pkm-chip--gold">
+          <span class="pkm-stat-chip__label">SEAL</span>
+          <span id="cel-chip-seal-val">SEALED</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="cel-chip-rank-val">PILGRIM</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">SHARDS</span>
+          <span id="cel-chip-shards-val">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="cel-chip-bp-val">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span id="cel-chip-wallet-val">₽0</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS DECK ═══════════════ -->
+    <div class="pkm-ds-deck" id="celestia-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Celestia Imperial Citadel Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-cel-tab="sanctuary" aria-selected="true">
+          <canvas width="24" height="24" data-item-icon="star_piece" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Trial</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-cel-tab="bells" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="soothe_bell" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Bells</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-cel-tab="omikuji" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="town_map" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Omikuji</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-cel-tab="relics" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="luxuryball" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Relics</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-cel-tab="license" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="mart_stamp" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Oracle</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen cel-ds-screen">
+        <!-- ─────────── TAB 1: BOSS TRIAL ARENA & GUARDIAN BOND ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-cel-pane="sanctuary" id="cel-pane-sanctuary">
+          <div class="pkm-gc-lcd">
+            <span>SEAL: <strong id="cel-lcd-seal">DORMANT</strong></span>
+            <span>BOND ♥: <strong id="cel-lcd-bond">0/5</strong></span>
+            <span>OMIKUJI: <strong id="cel-lcd-omikuji">READY</strong></span>
+            <span>WINS: <strong id="cel-lcd-wins">0/3</strong></span>
+          </div>
+
+          <!-- Pokémon DS VS Trainer / Guardian Cut-In & Live 2D Pixel Battle Stage (Hero Centerpiece) -->
+          <div class="cel-vs-panel">
+            <div class="cel-vs-banner">
+              <div class="cel-vs-portrait-frame">
+                <canvas id="cel-vs-boss-portrait" width="44" height="44" class="cel-pixel-portrait"></canvas>
+              </div>
+              <div class="cel-vs-meta">
+                <div class="cel-vs-kicker" id="cel-vs-kicker">VS SOLAR SOVEREIGN · FINAL TRIAL</div>
+                <div class="cel-vs-name" id="cel-vs-name">AMATERASUMON</div>
+                <div class="cel-vs-weak" id="cel-vs-weak"></div>
+              </div>
+              <div class="cel-tier-switch" role="group" aria-label="Celestia Boss Trial Mode">
+                <button type="button" class="cel-tier-btn" data-cel-challenge="sakuyamon_x">W1 SAKUYA</button>
+                <button type="button" class="cel-tier-btn" data-cel-challenge="shogun_alphamon">W2 SHOGUN</button>
+                <button type="button" class="cel-tier-btn is-active" data-cel-challenge="amaterasumon">AMATERASU</button>
+                <button type="button" class="cel-tier-btn" data-cel-challenge="gauntlet">3-WAVE ★</button>
+              </div>
+            </div>
+
+            <!-- Unified Live 2D Pixel Battle Viewport (360x166) + Stepped DS Nameplates -->
+            <div class="cel-battle-stage">
+              <div class="cel-battle-huds">
+                <div class="cel-hud-plate">
+                  <div class="cel-hud-row">
+                    <span id="cel-p-name" class="cel-hud-name">OMNIMON</span>
+                    <span id="cel-p-hp-text" class="cel-hud-hpnum">230/230</span>
+                  </div>
+                  <div class="cel-hp-track"><div id="cel-p-hp-bar" class="cel-hp-fill" style="width:100%"></div></div>
+                  <div class="cel-hud-sub">
+                    <span>BURST</span>
+                    <span id="cel-p-burst-text">0%</span>
+                  </div>
+                  <div class="cel-burst-track"><div id="cel-p-burst-bar" class="cel-burst-fill" style="width:0%"></div></div>
+                </div>
+
+                <div class="cel-hud-plate is-boss">
+                  <div class="cel-hud-row">
+                    <span id="cel-b-name" class="cel-hud-name">AMATERASUMON</span>
+                    <span id="cel-b-hp-text" class="cel-hud-hpnum">265/265</span>
+                  </div>
+                  <div class="cel-hp-track"><div id="cel-b-hp-bar" class="cel-hp-fill is-boss" style="width:100%"></div></div>
+                  <div class="cel-hud-sub">
+                    <span id="cel-b-status-text">READY</span>
+                    <span id="cel-turn-pill">READY</span>
+                  </div>
+                  <div class="cel-burst-track"><div id="cel-b-charge-bar" class="cel-charge-fill" style="width:20%"></div></div>
+                </div>
+              </div>
+
+              <div class="cel-battle-viewport">
+                <canvas id="cel-battle-canvas" width="360" height="166" class="cel-battle-canvas"></canvas>
+              </div>
+
+              <div class="cel-command-grid">
+                <button type="button" id="cel-act-strike" class="pkm-btn pkm-btn--sm pkm-btn--blue cel-move-card" disabled>
+                  <span class="cel-move-name" id="cel-move-sig-name">TRANSCENDENT SWORD</span>
+                  <span class="cel-move-tag">[1] SIGNATURE · ATK</span>
+                </button>
+                <button type="button" id="cel-act-break" class="pkm-btn pkm-btn--sm pkm-btn--red cel-move-card" disabled>
+                  <span class="cel-move-name">SPIRIT BREAK</span>
+                  <span class="cel-move-tag">[2] SHATTER CHARGE</span>
+                </button>
+                <button type="button" id="cel-act-guard" class="pkm-btn pkm-btn--sm pkm-btn--teal cel-move-card" disabled>
+                  <span class="cel-move-name">SACRED GUARD</span>
+                  <span class="cel-move-tag">[3] -55% DMG · +BURST</span>
+                </button>
+                <button type="button" id="cel-act-burst" class="pkm-btn pkm-btn--sm pkm-btn--gold cel-move-card" disabled>
+                  <span class="cel-move-name">DIGI-BURST</span>
+                  <span class="cel-move-tag">[4] ULTIMATE · 100%</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="cel-quest-bar">
+              <div id="cel-battle-buff-note" class="cel-mono-note" style="font-weight:700;color:#0f766e;">
+                Chime Suzu Bells (+20% ATK), draw Omikuji, or forge Relic Charms with Solar Shards!
+              </div>
+              <div class="cel-btn-row">
+                <button type="button" id="cel-battle-start-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+                  CHALLENGE GUARDIAN TRIAL
+                </button>
+                <button type="button" id="cel-act-elixir" class="pkm-btn pkm-btn--sm pkm-btn--green" disabled>
+                  SAKURA ELIXIR (<span id="cel-elixir-count">2</span>)
+                </button>
+              </div>
+              <div id="cel-battle-log" class="cel-combat-log">
+                Amaterasumon, Sakuyamon X &amp; Shogun Alphamon stand guard inside the Sanctuary.
+              </div>
+            </div>
+          </div>
+
+          <!-- Champion Fighter Selector with Live Pixel Sprites & Koi Spring Heal -->
+          <div class="pkm-win space-y-2" style="background:#f0fdf4;border-color:#0f766e;">
+            <div class="cel-win-head">
+              <span class="cel-win-title">CHAMPION LEAD · TAP TO SET SANCTUARY FIGHTER</span>
+              <button type="button" id="cel-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                KOI SPRING HEAL 100%
+              </button>
+            </div>
+            <div class="cel-fighter-grid">
+              {fighterChoices.map((f, idx) => (
+                <button
+                  type="button"
+                  data-cel-fighter={f.id}
+                  class={`cel-fighter-capsule ${idx === 0 ? 'is-lead' : ''}`}
+                >
+                  <span class="cel-fighter-sprite-wrap">
+                    <canvas width="36" height="36" class="cel-fighter-sprite" data-cel-fighter-portrait={f.id}></canvas>
+                  </span>
+                  <span class="cel-fighter-meta">
+                    <span class="cel-fighter-name">{f.name}</span>
+                    <span class="cel-fighter-subrow">
+                      <span class={`cel-fighter-type is-${f.elem}`}>{f.tag}</span>
+                      <span class="cel-fighter-stats">HP {f.hp} · ATK {f.atk}</span>
+                    </span>
+                  </span>
+                  <span class="cel-lead-badge">LEAD</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Guardian Sanctuary Bond Card (Daily Incense + Dawn Shard Gift) -->
+          <div class="cel-bond-card">
+            <div class="cel-bond-portrait-wrap">
+              <canvas id="cel-bond-portrait" width="44" height="44" class="cel-pixel-portrait"></canvas>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="cel-win-title">AMATERASUMON · SOLAR SOVEREIGN</span>
+                <span id="cel-bond-hearts" class="cel-hearts">○○○○○</span>
+                <span class="pkm-stock-pill">LV.3: SOLAR SHARD GIFT</span>
+              </div>
+              <div class="cel-mono-note">
+                Offer Solar Incense daily for +₽150, +3 BP, Bond +1, &amp; unlock Amaterasumon’s daily Dawn Shard Gift!
+              </div>
+              <div class="cel-btn-row" style="margin-top:5px;">
+                <button type="button" id="cel-incense-btn" class="pkm-btn pkm-btn--sm pkm-btn--green">
+                  OFFER SOLAR INCENSE (+₽150, +3 BP)
+                </button>
+                <button type="button" id="cel-gift-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  DAWN GIFT
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: LIVE 2D 5-TIER SUZU BELLS STAGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-cel-pane="bells" id="cel-pane-bells" hidden>
+          <div class="pkm-gc-lcd">
+            <span>BOUNTIES: <strong id="cel-chime-today">0/4</strong></span>
+            <span>TOTAL: <strong id="cel-chime-total">0</strong></span>
+            <span>STREAK: <strong id="cel-chime-streak">0x</strong></span>
+            <span>STEP: <strong id="cel-chime-step">READY</strong></span>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="cel-win-head">
+              <span class="cel-win-title">PICK 5-TIER PAGODA CHIME LENGTH</span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <button type="button" class="pkm-filter-btn is-active" data-cel-tier="3">3 CHIMES</button>
+                <button type="button" class="pkm-filter-btn" data-cel-tier="4">4 CHIMES (+SHARD)</button>
+                <button type="button" class="pkm-filter-btn" data-cel-tier="5">5 CHIMES (+SHARD)</button>
+              </div>
+            </div>
+            <div class="cel-mono-note" style="color:#475569;">
+              Clear any chime sequence to permanently unlock +20% Suzu Bell ATK in Boss Battles, earn +₽100, +2 BP &amp; forge Solar Shards!
+            </div>
+          </div>
+
+          <div class="cel-chime-stage">
+            <div class="cel-chime-viewport">
+              <canvas id="cel-chime-canvas" width="360" height="116" class="cel-chime-canvas"></canvas>
+            </div>
+            <div class="cel-bell-grid">
+              {suzuBells.map((b) => (
+                <button type="button" class="cel-bell-pad" data-cel-bell={b.id} data-bell-kind={b.key}>
+                  <span class="cel-bell-name">{b.name}</span>
+                  <span class="cel-bell-note">{b.note}</span>
+                </button>
+              ))}
+            </div>
+            <p id="cel-chime-prompt" class="cel-chime-prompt">
+              Press LISTEN TO CHIMES [SPACE], then ring Bells [1]-[5] in exact order!
+            </p>
+            <div style="display:flex;justify-content:center;gap:8px;">
+              <button type="button" id="cel-listen-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                LISTEN TO CHIMES [SPACE]
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: DAILY OMIKUJI, 4-CITADEL WARP & EMA WALL ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-cel-pane="omikuji" id="cel-pane-omikuji" hidden>
+          <div class="pkm-win space-y-2" style="background:#fffbeb;border-color:#b45309;">
+            <div class="cel-win-head">
+              <span class="cel-win-title" style="color:#92400e;">DAILY CELESTIA OMIKUJI FORTUNE BOX</span>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span id="cel-omikuji-stamp" class="cel-omikuji-stamp">御神籤 · READY</span>
+                <span id="cel-omikuji-badge" class="pkm-stock-pill">READY TO DRAW</span>
+              </div>
+            </div>
+            <div id="cel-omikuji-slip" class="cel-omikuji-slip">
+              <div style="font-family:var(--font-mono,monospace);font-size:0.71rem;font-weight:900;color:#7c2d12;">
+                SHAKE THE CEDAR FORTUNE BOX
+              </div>
+              <p class="cel-mono-note" style="margin:4px 0 0;color:#475569;">
+                Draw once per day for an active Boss Arena buff (+₽80, +2 BP &amp; +1 Heart Scale)!
+              </p>
+            </div>
+            <div class="cel-btn-row">
+              <button type="button" id="cel-draw-omikuji-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                DRAW DAILY OMIKUJI (+₽80)
+              </button>
+            </div>
+            <div class="cel-omi-pool">
+              {CELESTIA_OMIKUJI_POOL.map((o) => (
+                <div class="cel-omi-pool-row">
+                  <span>{o.title}</span>
+                  <strong>{o.buffLabel}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="cel-win-head">
+              <span class="cel-win-title">FILE ISLAND 4-CITADEL PILGRIMAGE WARPS</span>
+              <span id="cel-pilgrim-badge" class="pkm-stock-pill">0/4 SEALS AWAKENED</span>
+            </div>
+            <div id="cel-pilgrimage-grid" class="cel-pilgrimage-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#fffbeb;border-color:#92400e;">
+            <div class="cel-win-title" style="color:#78350f;">IMPERIAL CEDAR EMA WISH WALL</div>
+            <form id="cel-ema-form" class="cel-ema-form">
+              <input
+                type="text"
+                id="cel-ema-input"
+                maxlength={80}
+                placeholder="Write a Sanctuary wish (max 80 chars)..."
+                class="cel-ema-input"
+              />
+              <button type="submit" class="pkm-btn pkm-btn--sm pkm-btn--gold">HANG EMA</button>
+            </form>
+            <div id="cel-ema-list" class="cel-ema-grid"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: JUYOSHO SUPPLY SHOP & RELIC CHARM FORGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-cel-pane="relics" id="cel-pane-relics" hidden>
+          <div class="pkm-win space-y-1.5">
+            <div class="cel-win-head">
+              <span class="cel-win-title">JUYOSHO SUPPLIES, BALLS &amp; EVOLUTION STONES</span>
+              <span id="cel-discount-pill" class="pkm-stock-pill">0% ORACLE DISCOUNT</span>
+            </div>
+            <div id="cel-shop-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#f0fdf4;border-color:#0f766e;">
+            <div class="cel-win-head">
+              <span class="cel-win-title">SANCTUARY SOLAR SHARD RELIC FORGE</span>
+              <span id="cel-shards-pill" class="pkm-stock-pill">0 SOLAR SHARDS</span>
+            </div>
+            <div id="cel-forge-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: CELESTIA ORACLE LICENSE & GUARDIAN CHRONICLE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-cel-pane="license" id="cel-pane-license" hidden>
+          <div class="cel-license-card">
+            <div class="cel-license-top">
+              <div style="min-width:0;flex:1;">
+                <div class="cel-license-kicker">FILE ISLAND REGISTRY · CELESTIA SANCTUARY</div>
+                <div class="cel-license-rank-row">
+                  <span id="cel-rank-title" class="cel-rank-badge">FOREST PILGRIM</span>
+                  <span id="cel-rank-discount-note" class="cel-mono-note" style="color:#fde047;font-weight:800;">0% JUYOSHO DISCOUNT</span>
+                </div>
+              </div>
+              <div class="cel-license-seal">
+                <canvas id="cel-license-portrait" width="44" height="44" class="cel-pixel-portrait"></canvas>
+                <span id="cel-rank-pts" class="cel-mono-note" style="font-weight:900;color:#fef08a;">0 / 3 PTS</span>
+              </div>
+            </div>
+            <div class="cel-progress-track">
+              <div id="cel-rank-fill" class="cel-progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="cel-stat-grid">
+              <div class="cel-stat-cell"><span>BELLS CLEARED</span><strong id="cel-stat-chimes">0</strong></div>
+              <div class="cel-stat-cell"><span>BEST STREAK</span><strong id="cel-stat-streak">0x</strong></div>
+              <div class="cel-stat-cell"><span>BOSS WINS</span><strong id="cel-stat-wins">0</strong></div>
+              <div class="cel-stat-cell"><span>BOND HEARTS</span><strong id="cel-stat-bond">0/5</strong></div>
+              <div class="cel-stat-cell"><span>SOLAR SHARDS</span><strong id="cel-stat-shards">0</strong></div>
+              <div class="cel-stat-cell"><span>CHARMS FORGED</span><strong id="cel-stat-charms">0/3</strong></div>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="cel-win-head">
+              <span class="cel-win-title">DAILY SANCTUARY 3/3 STAMP CARD</span>
+              <button type="button" id="cel-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                CLAIM 0/3 STAMP (+₽300, +8 BP)
+              </button>
+            </div>
+            <div id="cel-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div class="cel-win-title">CELESTIA CHRONICLE MILESTONES</div>
+            <div id="cel-milestones-grid" class="cel-milestones-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#fffbeb;border-color:#b45309;">
+            <div class="cel-win-title" style="color:#92400e;">GUARDIAN DIGIMON DOSSIER</div>
+            <div class="cel-dossier-grid">
+              {guardianMeta.map((g) => (
+                <div class="cel-dossier-card">
+                  <div class="cel-dossier-top">
+                    <span class="cel-dossier-portrait-box">
+                      <canvas width="40" height="40" class="cel-pixel-portrait cel-dossier-portrait" data-cel-dossier-portrait={g.id}></canvas>
+                    </span>
+                    <div style="min-width:0;flex:1;">
+                      <div class="cel-dossier-name">{g.name.toUpperCase()}</div>
+                      <div class="cel-dossier-meta">{g.stage} · {g.attribute} · {g.signatureMove}</div>
+                    </div>
+                  </div>
+                  <div class="cel-mono-note" style="margin-top:5px;color:#475569;">{g.lore}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. GEN 4/5 DS DIALOGUE BOX WITH LIVE PORTRAIT ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--green" aria-live="polite">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span class="cel-dlg-portrait-box" aria-hidden="true">
+          <canvas id="cel-speaker-portrait" width="44" height="44" class="cel-pixel-portrait"></canvas>
+        </span>
+        <div class="cel-dlg-copy">
+          <strong id="cel-dialogue-speaker" class="cel-dlg-speaker">AMATERASUMON: </strong>
+          <span id="cel-dialogue-text">Welcome inside Celestia Imperial Sanctuary!</span>
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. POKÉGEAR QUICK-WALK & ROUTE BAR ═══════════════ -->
+    <div class="pkm-footer-nav" aria-label="Celestia Sanctuary Quick Navigation">
+      <button type="button" class="pkm-btn pkm-btn--sm" data-cel-walk="amaterasumon">Amaterasumon</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-cel-walk="yata-mirror-altar">Yata Mirror</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-cel-walk="sakuyamon_x">Sakuyamon X</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-cel-walk="shogun_alphamon">Shogun Alphamon</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-cel-walk="magatama-pedestal">Magatama</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-cel-walk="suzu-bell-rack">Suzu Bells</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-cel-walk="ema-wish-wall">Omikuji &amp; Ema</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-cel-walk="lotus-spring">Koi Spring</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-cel-walk="celestia-chronicle">Chronicle</button>
+      <a id="cel-exit-btn" href="/digimon?from=celestia" class="pkm-btn pkm-btn--sm pkm-btn--green">← File Island</a>
+      <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--red">Poké Center</a>
+      <a href="/shrine" class="pkm-btn pkm-btn--sm pkm-btn--gold">Sacred Ilex Shrine</a>
+    </div>
+  </div>
+</TownLayout>
+
+<style is:global>
+  #celestia-root .cel-ds-header {
+    background: linear-gradient(120deg, #064e3b 0%, #0f766e 68%, #991b1b 68%, #b91c1c 100%);
+    border-bottom: 3px solid #222633;
+  }
+  #celestia-root .cel-emblem-box {
+    width: 32px;
+    height: 32px;
+    background: #fef3c7;
+    border: 2px solid #222633;
+  }
+  #celestia-root .cel-ds-screen {
+    background-color: #fdfaf1;
+    background-image: radial-gradient(rgba(15, 118, 110, 0.1) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  #celestia-root .cel-win-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #celestia-root .cel-win-title {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #064e3b;
+  }
+  #celestia-root .cel-mono-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    line-height: 1.4;
+    color: #1e293b;
+  }
+  #celestia-root .cel-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #celestia-root .cel-pixel-portrait {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #celestia-root .cel-dlg-portrait-box {
+    width: 48px;
+    height: 48px;
+    background: #064e3b;
+    border: 2.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px #fde047;
+  }
+  #celestia-root .cel-dlg-copy {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #181425;
+    padding-right: 16px;
+  }
+  #celestia-root .cel-dlg-speaker {
+    color: #991b1b;
+    font-weight: 900;
+  }
+
+  /* Champion Party Selector Capsules with Live Pixel Sprites */
+  #celestia-root .cel-seal-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 5px;
+    background: #022c22;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #celestia-root .cel-seal-pip {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 2px;
+    background: #1e293b;
+    color: #64748b;
+    border: 1px solid #334155;
+  }
+  #celestia-root .cel-seal-pip[data-cel-pip='inferno-citadel'].is-lit {
+    background: #9a3412;
+    color: #fed7aa;
+    border-color: #f97316;
+  }
+  #celestia-root .cel-seal-pip[data-cel-pip='zephyr-citadel'].is-lit {
+    background: #0f766e;
+    color: #ccfbf1;
+    border-color: #2dd4bf;
+  }
+  #celestia-root .cel-seal-pip[data-cel-pip='frost-citadel'].is-lit {
+    background: #0369a1;
+    color: #e0f2fe;
+    border-color: #38bdf8;
+  }
+  #celestia-root .cel-seal-pip[data-cel-pip='celestia-citadel'].is-lit {
+    background: #b45309;
+    color: #fef08a;
+    border-color: #fde047;
+  }
+
+  #celestia-root .cel-fighter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    #celestia-root .cel-fighter-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  #celestia-root .cel-fighter-capsule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 #cbd5e1;
+    transition: transform 0.08s ease;
+  }
+  #celestia-root .cel-fighter-capsule:hover {
+    transform: translateY(-1px);
+  }
+  #celestia-root .cel-fighter-capsule.is-lead {
+    background: #fef9c3;
+    border-color: #b45309;
+    box-shadow: inset 0 -2px 0 #eab308;
+  }
+  #celestia-root .cel-fighter-sprite-wrap {
+    width: 38px;
+    height: 38px;
+    background: #042f2e;
+    border: 1.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #celestia-root .cel-fighter-sprite {
+    width: 36px;
+    height: 36px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #celestia-root .cel-fighter-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #celestia-root .cel-fighter-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #celestia-root .cel-fighter-subrow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #celestia-root .cel-fighter-type {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: #ffffff;
+    background: #475569;
+  }
+  #celestia-root .cel-fighter-type.is-royal { background: #1d4ed8; }
+  #celestia-root .cel-fighter-type.is-flame { background: #dc2626; }
+  #celestia-root .cel-fighter-type.is-lance { background: #b91c1c; }
+  #celestia-root .cel-fighter-type.is-knight { background: #d97706; }
+  #celestia-root .cel-fighter-type.is-beast { background: #6d28d9; }
+  #celestia-root .cel-fighter-type.is-wind { background: #0f766e; }
+  #celestia-root .cel-fighter-stats {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 800;
+    color: #334155;
+  }
+  #celestia-root .cel-lead-badge {
+    display: none;
+    position: absolute;
+    top: -6px;
+    right: 4px;
+    padding: 1px 4px;
+    background: #b45309;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.48rem;
+    font-weight: 900;
+    color: #fef08a;
+  }
+  #celestia-root .cel-fighter-capsule.is-lead .cel-lead-badge {
+    display: inline-block;
+  }
+
+  #celestia-root .cel-move-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    text-align: left;
+    padding: 5px 7px;
+  }
+  #celestia-root .cel-move-name {
+    font-size: 0.62rem;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  #celestia-root .cel-move-tag {
+    font-size: 0.49rem;
+    font-weight: 800;
+    opacity: 0.88;
+    line-height: 1.1;
+  }
+
+  /* Pokémon DS VS Panel & Battle Viewport */
+  #celestia-root .cel-vs-panel {
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #celestia-root .cel-vs-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    background: linear-gradient(125deg, #064e3b 0%, #0f766e 56%, #991b1b 56%, #dc2626 100%);
+    color: #ffffff;
+    border-bottom: 2.5px solid #222633;
+  }
+  #celestia-root .cel-vs-portrait-frame {
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid #fde047;
+    border-radius: 4px;
+    background: #042f2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #celestia-root .cel-vs-meta {
+    flex: 1;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #celestia-root .cel-vs-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.06em;
+  }
+  #celestia-root .cel-vs-name {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.82rem;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 #052e16;
+  }
+  #celestia-root .cel-vs-weak {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 800;
+    color: #fef3c7;
+  }
+  #celestia-root .cel-vs-weak .pkm-type {
+    min-width: 42px;
+    padding: 1px 4px;
+    font-size: 0.5rem;
+  }
+  #celestia-root .cel-tier-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #celestia-root .cel-tier-btn {
+    padding: 4px 6px;
+    border: 2px solid #042f2e;
+    border-radius: 4px;
+    background: rgba(6, 78, 59, 0.78);
+    color: #ccfbf1;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #celestia-root .cel-tier-btn.is-active {
+    background: #fde047;
+    color: #052e16;
+  }
+  #celestia-root .cel-battle-stage {
+    padding: 8px;
+    background: #042f2e;
+    border-bottom: 2.5px solid #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #celestia-root .cel-battle-huds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #celestia-root .cel-hud-plate {
+    background: #fefce8;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    padding: 4px 6px;
+    box-shadow: inset 0 -2px 0 #d6d3d1;
+  }
+  #celestia-root .cel-hud-plate.is-boss {
+    background: #fff1f2;
+  }
+  #celestia-root .cel-hud-row,
+  #celestia-root .cel-hud-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono, monospace);
+  }
+  #celestia-root .cel-hud-name {
+    font-size: 0.64rem;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #celestia-root .cel-hud-hpnum {
+    font-size: 0.6rem;
+    font-weight: 900;
+    color: #334155;
+  }
+  #celestia-root .cel-hud-sub {
+    margin-top: 2px;
+    font-size: 0.52rem;
+    font-weight: 800;
+    color: #64748b;
+  }
+  #celestia-root .cel-hp-track,
+  #celestia-root .cel-burst-track {
+    height: 6px;
+    background: #1e293b;
+    border: 1.5px solid #09090b;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  #celestia-root .cel-burst-track {
+    height: 4px;
+  }
+  #celestia-root .cel-hp-fill {
+    height: 100%;
+    background: #22c55e;
+    transition: width 0.25s ease;
+  }
+  #celestia-root .cel-hp-fill.is-boss {
+    background: #ef4444;
+  }
+  #celestia-root .cel-burst-fill {
+    height: 100%;
+    background: #fbbf24;
+    transition: width 0.25s ease;
+  }
+  #celestia-root .cel-charge-fill {
+    height: 100%;
+    background: #f43f5e;
+    transition: width 0.25s ease;
+  }
+  #celestia-root .cel-battle-viewport {
+    border: 2px solid #14b8a6;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #022c22;
+  }
+  #celestia-root .cel-battle-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #celestia-root .cel-command-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    #celestia-root .cel-command-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  #celestia-root .cel-quest-bar {
+    padding: 8px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #celestia-root .cel-combat-log {
+    max-height: 74px;
+    overflow-y: auto;
+    padding: 5px 7px;
+    background: #0f172a;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    line-height: 1.45;
+    color: #e2e8f0;
+  }
+
+  /* Guardian Bond Card */
+  #celestia-root .cel-bond-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px;
+    background: #fffbeb;
+    border: 2.5px solid #222633;
+    border-left: 5px solid #d97706;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #celestia-root .cel-bond-portrait-wrap {
+    width: 48px;
+    height: 48px;
+    background: #78350f;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #celestia-root .cel-hearts {
+    font-family: var(--font-mono, monospace);
+    font-weight: 900;
+    color: #dc2626;
+    letter-spacing: 0.08em;
+  }
+
+  /* 5-Tier Suzu Chimes Stage */
+  #celestia-root .cel-chime-stage {
+    padding: 8px;
+    background: #042f2e;
+    border: 3px solid #222633;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #14b8a6, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #celestia-root .cel-chime-viewport {
+    border: 2px solid #0f766e;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #022c22;
+  }
+  #celestia-root .cel-chime-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #celestia-root .cel-chime-prompt {
+    margin: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    color: #ccfbf1;
+    text-align: center;
+  }
+  #celestia-root .cel-bell-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    #celestia-root .cel-bell-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  #celestia-root .cel-bell-pad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 7px 5px;
+    border: 2.5px solid #222633;
+    border-radius: 5px;
+    background: #f8fafc;
+    box-shadow: inset 0 -3px 0 #cbd5e1;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.12s ease;
+  }
+  #celestia-root .cel-bell-pad[data-bell-kind='earth'] { background: #fef3c7; border-color: #d97706; }
+  #celestia-root .cel-bell-pad[data-bell-kind='water'] { background: #e0f2fe; border-color: #0284c7; }
+  #celestia-root .cel-bell-pad[data-bell-kind='wind'] { background: #ccfbf1; border-color: #0f766e; }
+  #celestia-root .cel-bell-pad[data-bell-kind='blossom'] { background: #fce7f3; border-color: #db2777; }
+  #celestia-root .cel-bell-pad[data-bell-kind='sun'] { background: #fef9c3; border-color: #ca8a04; }
+  #celestia-root .cel-bell-pad.is-lit {
+    transform: scale(1.04);
+    background: #fde047 !important;
+    box-shadow: 0 0 10px rgba(253, 224, 71, 0.85), inset 0 -2px 0 #ca8a04;
+  }
+  #celestia-root .cel-bell-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  #celestia-root .cel-bell-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  /* Omikuji, Pilgrimage, Ema & Shop */
+  #celestia-root .cel-omikuji-stamp {
+    display: inline-block;
+    padding: 2px 6px;
+    background: #991b1b;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    color: #fef08a;
+  }
+  #celestia-root .cel-omikuji-slip {
+    padding: 9px 11px;
+    background: linear-gradient(180deg, #fffdf7 0%, #fef3c7 100%);
+    border: 2.5px solid #991b1b;
+    box-shadow: inset 0 0 0 2px #fde68a, 0 2px 0 #222633;
+    border-radius: 5px;
+  }
+  #celestia-root .cel-omi-pool {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 3px;
+  }
+  #celestia-root .cel-omi-pool-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    color: #64748b;
+    border-bottom: 1px dashed #e2e8f0;
+    padding: 2px 0;
+  }
+  #celestia-root .cel-omi-pool-row strong {
+    color: #9d174d;
+  }
+  #celestia-root .cel-pilgrimage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 6px;
+  }
+  #celestia-root .cel-pilgrim-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 7px;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 5px;
+  }
+  #celestia-root .cel-pilgrim-card.is-unlocked {
+    background: #f0fdf4;
+    border-color: #16a34a;
+  }
+  #celestia-root .cel-ema-form {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #celestia-root .cel-ema-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 5px 8px;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    background: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    color: #0f172a;
+  }
+  #celestia-root .cel-ema-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 6px;
+  }
+  #celestia-root .cel-ema-plaque {
+    padding: 6px 8px;
+    background: #fef3c7;
+    border: 2px solid #92400e;
+    border-top: 4px solid #b91c1c;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+  }
+  #celestia-root .cel-ema-text {
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: #451a03;
+  }
+  #celestia-root .cel-ema-date {
+    margin-top: 2px;
+    font-size: 0.54rem;
+    color: #92400e;
+  }
+
+  /* Shop & Forge Rows */
+  #celestia-root .cel-shop-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 7px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #e2e8f0;
+  }
+  #celestia-root .cel-shop-row.is-owned {
+    background: #fefce8;
+    border-color: #ca8a04;
+  }
+  #celestia-root .cel-shop-info {
+    flex: 1;
+    min-width: 0;
+  }
+  #celestia-root .cel-shop-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  #celestia-root .cel-shop-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  #celestia-root .cel-bag-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    padding: 2px 5px;
+    background: #ecfdf5;
+    border: 1.5px solid #0f766e;
+    border-radius: 3px;
+    color: #064e3b;
+  }
+  #celestia-root .cel-price-del {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    color: #64748b;
+    text-decoration: line-through;
+  }
+  #celestia-root .cel-forged-badge {
+    padding: 3px 7px;
+    background: #fef08a;
+    border: 2px solid #b45309;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    color: #78350f;
+  }
+
+  /* Oracle License Card & Milestones */
+  #celestia-root .cel-license-card {
+    background: linear-gradient(155deg, #042f2e 0%, #0f766e 58%, #991b1b 100%);
+    border: 3px solid #222633;
+    border-radius: 6px;
+    padding: 9px 10px;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 2px #fde047, 0 3px 0 #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #celestia-root .cel-license-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #celestia-root .cel-license-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  #celestia-root .cel-license-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #celestia-root .cel-rank-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    color: #ffffff;
+    border: 2px solid #09090b;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    font-weight: 900;
+  }
+  #celestia-root .cel-license-seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 6px;
+    border: 2px solid #fde047;
+    border-radius: 4px;
+    background: rgba(4, 47, 46, 0.58);
+  }
+  #celestia-root .cel-progress-track {
+    height: 10px;
+    background: #022c22;
+    border: 2px solid #fde047;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #celestia-root .cel-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #5eead4, #fde047);
+    transition: width 0.25s ease;
+  }
+  #celestia-root .cel-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 5px;
+  }
+  #celestia-root .cel-stat-cell {
+    background: rgba(4, 47, 46, 0.6);
+    border: 1.5px solid #5eead4;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  #celestia-root .cel-stat-cell span {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.53rem;
+    color: #ccfbf1;
+  }
+  #celestia-root .cel-stat-cell strong {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.72rem;
+    color: #fef08a;
+  }
+  #celestia-root .cel-stamp-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    background: #f8fafc;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  #celestia-root .cel-stamp-pill.is-done {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #14532d;
+  }
+  #celestia-root .cel-milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 5px;
+  }
+  #celestia-root .cel-milestone {
+    padding: 4px 6px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    color: #64748b;
+  }
+  #celestia-root .cel-milestone.is-done {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+    font-weight: 800;
+  }
+  #celestia-root .cel-dossier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 6px;
+  }
+  #celestia-root .cel-dossier-card {
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #fde68a;
+  }
+  #celestia-root .cel-dossier-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #celestia-root .cel-dossier-portrait-box {
+    width: 44px;
+    height: 44px;
+    background: #042f2e;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #celestia-root .cel-dossier-portrait {
+    width: 40px;
+    height: 40px;
+  }
+  #celestia-root .cel-dossier-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #991b1b;
+  }
+  #celestia-root .cel-dossier-meta {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: #0f766e;
+  }
+</style>
+
+<script>
+  import { initCelestiaPage } from '../../game/celestia/celestiaController';
+
+  let celCleanup: (() => void) | null = null;
+  let globalCelBound = false;
+
+  function mountCelestia() {
+    celCleanup?.();
+    celCleanup = initCelestiaPage();
+  }
+
+  if (!globalCelBound) {
+    globalCelBound = true;
+    document.addEventListener('astro:page-load', mountCelestia);
+    document.addEventListener('DOMContentLoaded', mountCelestia);
+    document.addEventListener('astro:before-swap', () => {
+      celCleanup?.();
+      celCleanup = null;
+    });
+  }
+  mountCelestia();
+</script>

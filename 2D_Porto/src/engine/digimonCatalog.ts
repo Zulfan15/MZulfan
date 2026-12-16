@@ -1,32 +1,37 @@
-import { AMATERASUMON_PORTFOLIO_ENTRY } from '../characters/amaterasumon/adapters/portfolioDigimon';
-import { BELPHEMON_X_PORTFOLIO_ENTRY } from '../characters/belphemon_x/adapters/portfolioDigimon';
-import { BRYWELUDRAMON_PORTFOLIO_ENTRY } from '../characters/bryweludramon/adapters/portfolioDigimon';
-import { CRANIAMON_X_PORTFOLIO_ENTRY } from '../characters/craniamon_x/adapters/portfolioDigimon';
-import { EXAMON_X_PORTFOLIO_ENTRY } from '../characters/examon_x/adapters/portfolioDigimon';
-import { FANGLONGMON_RM_PORTFOLIO_ENTRY } from '../characters/fanglongmon_rm/adapters/portfolioDigimon';
-import { FIVEDRAMON_PORTFOLIO_ENTRY } from '../characters/fivedramon/adapters/portfolioDigimon';
-import { GAMMAMON_PORTFOLIO_ENTRY } from '../characters/gammamon/adapters/portfolioDigimon';
-import { GASPIRITAMON_PORTFOLIO_ENTRY } from '../characters/gaspiritamon/adapters/portfolioDigimon';
-import { GRACENOVAMON_PORTFOLIO_ENTRY } from '../characters/gracenovamon/adapters/portfolioDigimon';
-import { HOLLOKNIGHTMON_PORTFOLIO_ENTRY } from '../characters/holloknightmon/adapters/portfolioDigimon';
-import { JESMON_X_PORTFOLIO_ENTRY } from '../characters/jesmon_x/adapters/portfolioDigimon';
-import { JUPITERMON_WM_PORTFOLIO_ENTRY } from '../characters/jupitermon_wm/adapters/portfolioDigimon';
-import { KARATIAMON_PORTFOLIO_ENTRY } from '../characters/karatiamon/adapters/portfolioDigimon';
-import { KENTAUROSMON_X_PORTFOLIO_ENTRY } from '../characters/kentaurosmon_x/adapters/portfolioDigimon';
-import { MALGADRAMON_PORTFOLIO_ENTRY } from '../characters/malgadramon/adapters/portfolioDigimon';
-import { MASTENAMON_PORTFOLIO_ENTRY } from '../characters/mastenamon/adapters/portfolioDigimon';
-import { MAZAGAMON_PORTFOLIO_ENTRY } from '../characters/mazagamon/adapters/portfolioDigimon';
-import { MEGIDRAMON_X_PORTFOLIO_ENTRY } from '../characters/megidramon_x/adapters/portfolioDigimon';
-import { PLUSIAMON_PORTFOLIO_ENTRY } from '../characters/plusiamon/adapters/portfolioDigimon';
-import { POWERNAMON_PORTFOLIO_ENTRY } from '../characters/powernamon/adapters/portfolioDigimon';
-import { RAGNALOARDMON_PORTFOLIO_ENTRY } from '../characters/ragnaloardmon/adapters/portfolioDigimon';
-import { SAKUYAMON_X_PORTFOLIO_ENTRY } from '../characters/sakuyamon_x/adapters/portfolioDigimon';
-import { SHOGUN_ALPHAMON_PORTFOLIO_ENTRY } from '../characters/shogun_alphamon/adapters/portfolioDigimon';
-import { TITAMON_SKULL_PORTFOLIO_ENTRY } from '../characters/titamon_skull/adapters/portfolioDigimon';
-import { VAMDRAMON_PORTFOLIO_ENTRY } from '../characters/vamdramon/adapters/portfolioDigimon';
-import { VEXATIAMON_BERSERKER_PORTFOLIO_ENTRY } from '../characters/vexatiamon_berserker/adapters/portfolioDigimon';
-import { VICTORYGROWLMON_PORTFOLIO_ENTRY } from '../characters/victorygrowlmon/adapters/portfolioDigimon';
-import { VORTEXDRAMON_PORTFOLIO_ENTRY } from '../characters/vortexdramon/adapters/portfolioDigimon';
+import {
+  AMATERASUMON_PORTFOLIO_ENTRY,
+  BRYWELUDRAMON_PORTFOLIO_ENTRY,
+  CRANIAMON_X_PORTFOLIO_ENTRY,
+  EXAMON_X_PORTFOLIO_ENTRY,
+  FANGLONGMON_RM_PORTFOLIO_ENTRY,
+  FENRILOOGAMON_TM_PORTFOLIO_ENTRY,
+  FIVEDRAMON_PORTFOLIO_ENTRY,
+  GAMMAMON_PORTFOLIO_ENTRY,
+  GASPIRITAMON_PORTFOLIO_ENTRY,
+  GRACENOVAMON_PORTFOLIO_ENTRY,
+  HOLLOKNIGHTMON_PORTFOLIO_ENTRY,
+  JESMON_X_PORTFOLIO_ENTRY,
+  JUPITERMON_WM_PORTFOLIO_ENTRY,
+  KARATIAMON_PORTFOLIO_ENTRY,
+  KENTAUROSMON_X_PORTFOLIO_ENTRY,
+  MALGADRAMON_PORTFOLIO_ENTRY,
+  MASTENAMON_PORTFOLIO_ENTRY,
+  MAZAGAMON_PORTFOLIO_ENTRY,
+  MEGIDRAMON_X_PORTFOLIO_ENTRY,
+  PLUSIAMON_PORTFOLIO_ENTRY,
+  POWERNAMON_PORTFOLIO_ENTRY,
+  RAGNALOARDMON_PORTFOLIO_ENTRY,
+  SAKUYAMON_X_PORTFOLIO_ENTRY,
+  SHOGUN_ALPHAMON_PORTFOLIO_ENTRY,
+  TITAMON_SKULL_PORTFOLIO_ENTRY,
+  VAMDRAMON_PORTFOLIO_ENTRY,
+  VEXATIAMON_BERSERKER_PORTFOLIO_ENTRY,
+  VICTORYGROWLMON_PORTFOLIO_ENTRY,
+  VORTEXDRAMON_PORTFOLIO_ENTRY,
+  VORTEXDRAMON_X_PORTFOLIO_ENTRY,
+} from '../characters/roster/registry';
+import { GENERATED_DIGIMON_ENTRIES } from './generatedDigimonBridge';
+import { resolveDigimonOverworldHeight } from './digimonBodyScale';
 
 export interface SpriteBox {
   x: number;
@@ -1008,24 +1013,7 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
     overworldTargetHeight: 36,
     overworldPoseMap: HD_8DIR_POSE_MAP,
   },
-  {
-    id: 'fenriloogamon_tm',
-    name: 'Fenriloogamon T.',
-    title: 'Fenriloogamon: Takemikazuchi',
-    tier: 4,
-    iconEmoji: '🐺',
-    stage: 'Ultra',
-    attribute: 'Virus',
-    elementZone: 'aqua',
-    signatureMove: 'Ragnarok & Lightning Blade Takemikazuchi',
-    lore:
-      'A mythical azure flame wolf-knight gripping the sacred thunder sword Takemikazuchi in its jaws.',
-    credit: 'Digimon 2 HD 8-Directional Sprite Collection',
-    spriteSheetUrl: digiSheet2('Fenriloogamon Takemikazuchi.jpg'),
-    sheetFormat: 'hd_8dir',
-    overworldTargetHeight: 35,
-    overworldPoseMap: HD_8DIR_POSE_MAP,
-  },
+  FENRILOOGAMON_TM_PORTFOLIO_ENTRY,
   JUPITERMON_WM_PORTFOLIO_ENTRY,
   BRYWELUDRAMON_PORTFOLIO_ENTRY,
   GRACENOVAMON_PORTFOLIO_ENTRY,
@@ -1087,6 +1075,7 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
   KENTAUROSMON_X_PORTFOLIO_ENTRY,
   AMATERASUMON_PORTFOLIO_ENTRY,
   VORTEXDRAMON_PORTFOLIO_ENTRY,
+  VORTEXDRAMON_X_PORTFOLIO_ENTRY,
   FANGLONGMON_RM_PORTFOLIO_ENTRY,
   TITAMON_SKULL_PORTFOLIO_ENTRY,
   {
@@ -1204,7 +1193,6 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
     overworldPoseMap: HD_8DIR_POSE_MAP,
   },
   VICTORYGROWLMON_PORTFOLIO_ENTRY,
-  BELPHEMON_X_PORTFOLIO_ENTRY,
   MEGIDRAMON_X_PORTFOLIO_ENTRY,
   GAMMAMON_PORTFOLIO_ENTRY,
   SAKUYAMON_X_PORTFOLIO_ENTRY,
@@ -1219,8 +1207,23 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
   POWERNAMON_PORTFOLIO_ENTRY,
 ];
 
-// Bind pre-baked transparent DS-style grid sheets for all 41 HD 8-dir Digimon (zero runtime slicing drift/text)
+// Merge manifest-converted 3-sheet Digimon (upgrading legacy HD entries in-place or appending new ones)
+for (const genEntry of GENERATED_DIGIMON_ENTRIES) {
+  const existingIdx = DIGIMON_CATALOG.findIndex((d) => d.id === genEntry.id);
+  if (existingIdx >= 0) {
+    DIGIMON_CATALOG[existingIdx] = genEntry;
+  } else {
+    DIGIMON_CATALOG.push(genEntry);
+  }
+}
+
+// Apply calibrated 5-tier body proportions across all 138 catalog, roster, and manifest Digimon,
+// and bind pre-baked transparent DS-style grid sheets for remaining HD 8-dir Digimon.
 for (const entry of DIGIMON_CATALOG) {
+  entry.overworldTargetHeight = resolveDigimonOverworldHeight(
+    entry.id,
+    entry.overworldTargetHeight ?? 34
+  );
   if (entry.sheetFormat === 'hd_8dir' && !entry.overworldBoxes?.length) {
     entry.spriteSheetUrl = digiSheetHdClean(entry.id);
     Object.assign(entry, HD_CLEAN_SPRITE_BOXES);

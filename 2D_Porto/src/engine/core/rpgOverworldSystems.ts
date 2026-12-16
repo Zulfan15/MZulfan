@@ -114,6 +114,32 @@ export class RpgOverworldController {
   }
 
   public checkZoneTransition(engine: TownEngine, silent = false) {
+    if (engine.currentScene === 'digimon') {
+      const px = engine.playerPos.x;
+      const py = engine.playerPos.y;
+      const digiZone =
+        px >= 44 && px <= 56 && py >= 44 && py <= 56
+          ? { id: 'digi:city', name: 'File City & World Tree Yggdrasil', subtitle: 'Digital Continent Sanctuary Hub', icon: '🌳', accent: '#eab308' }
+          : px < 50 && py < 50
+            ? { id: 'digi:flame', name: 'Obsidian Dragon Citadel', subtitle: 'Mount Infinity Volcanic Highlands', icon: '🌋', accent: '#ea580c' }
+            : px >= 50 && py < 50
+              ? { id: 'digi:zephyr', name: 'Skywind Aether Citadel', subtitle: 'Zephyr Highlands Wind Sanctuary', icon: '🍃', accent: '#14b8a6' }
+              : px < 50 && py >= 50
+                ? { id: 'digi:frost', name: 'Frostspire Aurora Citadel', subtitle: 'Freezeland Polar Peninsula', icon: '❄️', accent: '#38bdf8' }
+                : { id: 'digi:celestia', name: 'Celestia Imperial Citadel', subtitle: 'Native Forest Sakura Sanctuary', icon: '🏯', accent: '#f472b6' };
+
+      if (digiZone.id === this.lastZoneId) return;
+      const prev = this.lastZoneId;
+      this.lastZoneId = digiZone.id;
+      if (typeof window !== 'undefined') {
+        if (!silent && prev !== '') {
+          window.dispatchEvent(new CustomEvent('town:zone-changed', { detail: digiZone }));
+        } else if (prev === '') {
+          window.dispatchEvent(new CustomEvent('town:zone-init', { detail: digiZone }));
+        }
+      }
+      return;
+    }
     if (engine.currentScene !== 'town') return;
     const zone = getTownZoneAt(engine.playerPos.x, engine.playerPos.y);
     if (zone.id === this.lastZoneId) return;

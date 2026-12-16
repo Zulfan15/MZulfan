@@ -282,7 +282,7 @@ export function createKingdomMap(_data: TownData): TownMap {
   collision[41 * w + 26] = 1;
   collision[47 * w + 26] = 1;
 
-  // 9. Return Warp Trigger back to Digi-Sanctuary (20, 38, up) + South Harbour Warp at (22, 59)
+  // 9. Return Warp Trigger back to Digi-Sanctuary (50, 92, up) + South Harbour Warp at (22, 59)
   const doors = new Map<number, string>();
   for (let y = KINGDOM_RETURN_GATE.yMin; y <= KINGDOM_RETURN_GATE.yMax; y++) {
     for (let x = KINGDOM_RETURN_GATE.xMin; x <= KINGDOM_RETURN_GATE.xMax; x++) {

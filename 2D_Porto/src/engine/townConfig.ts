@@ -9,6 +9,7 @@ import darkCastleCanonicalLayout from '../data/darkCastleLayout.json';
 import harbourCanonicalLayout from '../data/harbourLayout.json';
 import skyCastleCanonicalLayout from '../data/skyCastleLayout.json';
 import { DIGIMON_CATALOG } from './digimonCatalog';
+import { DIGI_COLS, DIGI_ROWS } from './digiMap';
 import { CHARACTER_NPC_CATALOG, isCharacterNpcId } from './npcCharacterSprites';
 import {
   HistoryManager,
@@ -2042,8 +2043,8 @@ export const TILE_BRUSH_TYPES: { id: TileTypeKey; name: string; icon: string; de
 export const DEFAULT_BUILDINGS: BuildingLayout[] = canonicalLayout.buildings as BuildingLayout[];
 
 const STORAGE_KEY_TOWN = 'zulfan_town_custom_layout_100x100_v6';
-const STORAGE_KEY_DIGIMON = 'zulfan_digimon_custom_layout_v1';
-const STORAGE_KEY_KINGDOM = 'zulfan_kingdom_custom_layout_v1';
+const STORAGE_KEY_DIGIMON = 'zulfan_digimon_custom_layout_100x100_v7';
+const STORAGE_KEY_KINGDOM = 'zulfan_kingdom_custom_layout_v2';
 const STORAGE_KEY_DARK_CASTLE = 'zulfan_dark_castle_custom_layout_v1';
 const STORAGE_KEY_HARBOUR = 'zulfan_harbour_custom_layout_v1';
 const STORAGE_KEY_SKY_CASTLE = 'zulfan_sky_castle_custom_layout_v1';
@@ -2124,6 +2125,8 @@ function areSnapshotsEqual(a: TownStateSnapshot, b: TownStateSnapshot): boolean 
 class TownConfigManager {
   private activeWorld: WorldTarget = 'town';
   private buildings: Map<string, BuildingLayout> = new Map();
+  private cachedAllBuildings: BuildingLayout[] | null = null;
+  private cachedVisibleBuildings: BuildingLayout[] | null = null;
   private tileOverrides: Map<string, TileTypeKey> = new Map();
   private listeners: (() => void)[] = [];
   private history = new HistoryManager<TownStateSnapshot>({
@@ -2164,7 +2167,7 @@ class TownConfigManager {
   }
 
   public getBounds(): { w: number; h: number } {
-    if (this.activeWorld === 'digimon') return { w: 40, h: 45 };
+    if (this.activeWorld === 'digimon') return { w: DIGI_COLS, h: DIGI_ROWS };
     if (this.activeWorld === 'kingdom') return { w: 45, h: 60 };
     if (this.activeWorld === 'harbour') return { w: 45, h: 60 };
     if (this.activeWorld === 'sky-castle') return { w: 45, h: 60 };
@@ -2278,7 +2281,13 @@ class TownConfigManager {
     return candidate;
   }
 
+  private invalidateBuildingsCache() {
+    this.cachedAllBuildings = null;
+    this.cachedVisibleBuildings = null;
+  }
+
   private finishMutate(shouldPersist = true) {
+    this.invalidateBuildingsCache();
     if (this.transactionDepth > 0) return;
     this.markWorldSessionModified();
     if (shouldPersist && !this.pendingTx) {
@@ -2302,6 +2311,7 @@ class TownConfigManager {
         return fn();
       } finally {
         this.transactionDepth--;
+        this.invalidateBuildingsCache();
       }
     }
 
@@ -2316,6 +2326,7 @@ class TownConfigManager {
       throw err;
     } finally {
       this.transactionDepth--;
+      this.invalidateBuildingsCache();
     }
 
     const after = this.captureSnapshot();
@@ -2392,6 +2403,7 @@ class TownConfigManager {
   }
 
   public populateDefaults() {
+    this.invalidateBuildingsCache();
     this.buildings.clear();
     const { buildings: sourceBuildings, tiles: sourceTiles } = this.getCanonicalSource();
     for (const b of sourceBuildings) {
@@ -2413,15 +2425,23 @@ class TownConfigManager {
   }
 
   private notify() {
+    this.invalidateBuildingsCache();
     for (const cb of this.listeners) {
       try { cb(); } catch (e) { console.error(e); }
     }
   }
 
   public getBuildings(includeHidden = false): BuildingLayout[] {
-    const list = Array.from(this.buildings.values());
-    if (includeHidden) return list;
-    return list.filter((b) => !b.hidden);
+    if (includeHidden) {
+      if (!this.cachedAllBuildings) {
+        this.cachedAllBuildings = Array.from(this.buildings.values());
+      }
+      return this.cachedAllBuildings;
+    }
+    if (!this.cachedVisibleBuildings) {
+      this.cachedVisibleBuildings = Array.from(this.buildings.values()).filter((b) => !b.hidden);
+    }
+    return this.cachedVisibleBuildings;
   }
 
   public getBuilding(id: string): BuildingLayout | undefined {
@@ -3251,6 +3271,7 @@ class TownConfigManager {
   }
 
   public restoreSnapshot(snap: TownStateSnapshot, persistAndNotify = true) {
+    this.invalidateBuildingsCache();
     this.buildings.clear();
     for (const b of snap.buildings) {
       this.buildings.set(b.id, { ...b });
@@ -3507,6 +3528,7 @@ class TownConfigManager {
 
   public loadFromStorage() {
     if (typeof window === 'undefined') return;
+    this.invalidateBuildingsCache();
     try {
       const raw = localStorage.getItem(this.getStorageKey());
       if (!raw) return;
@@ -4165,10 +4187,10 @@ class TownConfigManager {
     const clean = (place || '').replace(/^\/+|\/+$/g, '').toLowerCase();
     if (!clean || clean === 'town') return '48,28,down';
     if (clean === 'digimon') return '48,94,up';
-    if (clean === 'kingdom') return '20,38,up';
+    if (clean === 'kingdom') return '50,92,up';
     if (clean === 'harbour') return '22,57,up';
-    if (clean === 'sky-castle') return '33,22,left';
-    if (clean === 'dark-castle') return '8,22,right';
+    if (clean === 'sky-castle') return '90,50,left';
+    if (clean === 'dark-castle') return '9,50,right';
     if (clean === 'dark-cathedral' || clean === 'dark-castle/cathedral' || clean === 'cathedral') return '9,21,down';
     if (clean === 'dark-forge' || clean === 'dark-castle/forge') return '33,25,down';
     if (clean === 'dark-manor' || clean === 'dark-castle/manor' || clean === 'manor') return '11,52,down';

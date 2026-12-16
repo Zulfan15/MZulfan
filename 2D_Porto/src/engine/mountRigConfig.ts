@@ -1,8 +1,21 @@
 import type { DigimonCatalogEntry } from './digimonCatalog';
+import { GENERATED_PILLION_IDS, GENERATED_SADDLE_IDS } from './generatedDigimonBridge';
 
-export const DIGIMON_OVERWORLD_SCALE = 1.52;
-export const DIGIMON_MOUNT_SCALE = 1.72;
-export const DIGIMON_INTERIOR_SCALE = 1.12;
+export const DIGIMON_OVERWORLD_SCALE = 1.08;
+export const DIGIMON_MOUNT_SCALE = 1.27;
+export const DIGIMON_INTERIOR_SCALE = 0.92;
+
+/**
+ * Computes a balanced mounted height multiplier: compact/tall mounts scale up prominently
+ * to carry the rider, while heavy/giant/colossus Digimon taper so huge dragons & mechs
+ * stay commanding without overflowing tight doorways or screen bounds.
+ */
+export function getDigimonMountScale(entry: DigimonCatalogEntry): number {
+  const h = entry.overworldTargetHeight || 34;
+  const mult = h >= 54 ? 1.12 : h >= 47 ? 1.17 : 1.24;
+  const target = Math.min(68, Math.round(h * mult));
+  return target / h;
+}
 
 export type MountPosture = 'saddle' | 'shoulder' | 'pillion' | 'aura-platform';
 
@@ -107,6 +120,7 @@ const SADDLE_DIGIMON_IDS = new Set([
   'crossmon',
   'chronomon_dm',
   'vortexdramon',
+  'vortexdramon_x',
   'bryweludramon',
   'vamdramon',
   'kentaurosmon',
@@ -116,6 +130,10 @@ const SADDLE_DIGIMON_IDS = new Set([
   'cannondramon',
   'hazardgrowlmon',
   'herculeskabuterimon',
+  'ignisdramon',
+  'regulusmon',
+  'plusiamon',
+  'vexatiamon_berserker',
 ]);
 
 const AURA_DIGIMON_IDS = new Set<string>([]);
@@ -138,37 +156,40 @@ export function resolveMountRig(
   const fid = mountId.toLowerCase();
 
   if (digiMount) {
-    // Mirrors TownEngine.drawDigimonOverworldSprite height calculation at DIGIMON_MOUNT_SCALE (footY = coreY + 3)
-    const targetH = Math.max(18, Math.round((digiMount.overworldTargetHeight || 34) * DIGIMON_MOUNT_SCALE));
+    // Mirrors TownEngine.drawDigimonOverworldSprite height calculation at tapered mount scale (footY = coreY + 3)
+    const targetH = Math.max(
+      18,
+      Math.round((digiMount.overworldTargetHeight || 34) * getDigimonMountScale(digiMount))
+    );
 
     if (fid === 'gammamon') {
       return {
         posture: 'saddle',
-        down: { dx: 0, dy: Math.round(3 - targetH * 0.56) },
-        up: { dx: 0, dy: Math.round(3 - targetH * 0.56) },
-        right: { dx: -7, dy: Math.round(3 - targetH * 0.54) },
-        seatShadowRx: 6,
+        down: { dx: 0, dy: Math.round(3 - targetH * 0.55) },
+        up: { dx: 0, dy: Math.round(3 - targetH * 0.55) },
+        right: { dx: -6, dy: Math.round(3 - targetH * 0.52) },
+        seatShadowRx: 5.5,
       };
     }
 
-    if (PILLION_DIGIMON_IDS.has(fid)) {
+    if (PILLION_DIGIMON_IDS.has(fid) || GENERATED_PILLION_IDS.has(fid)) {
       return {
         posture: 'pillion',
-        down: { dx: 0, dy: Math.round(3 - targetH * 0.72) },
-        up: { dx: 0, dy: Math.round(3 - targetH * 0.56) },
-        right: { dx: -9, dy: Math.round(3 - targetH * 0.60) },
-        seatShadowRx: 5,
+        down: { dx: 0, dy: Math.round(3 - targetH * 0.66) },
+        up: { dx: 0, dy: Math.round(3 - targetH * 0.54) },
+        right: { dx: -7, dy: Math.round(3 - targetH * 0.58) },
+        seatShadowRx: 4.5,
       };
     }
 
-    if (SADDLE_DIGIMON_IDS.has(fid)) {
+    if (SADDLE_DIGIMON_IDS.has(fid) || GENERATED_SADDLE_IDS.has(fid)) {
       const saddleY = Math.round(3 - targetH * 0.58);
       return {
         posture: 'saddle',
         down: { dx: 0, dy: saddleY },
         up: { dx: 0, dy: saddleY - 1 },
-        right: { dx: -5, dy: saddleY },
-        seatShadowRx: 5.5,
+        right: { dx: -4, dy: saddleY },
+        seatShadowRx: 5,
       };
     }
 
@@ -184,12 +205,12 @@ export function resolveMountRig(
 
     // Default for all humanoid/knight Digimon (Holloknightmon, Jesmon X, Gaspiritamon, WarGreymon, etc.):
     // perch neatly on the upper shoulder just beside the helm.
-    const shoulderY = Math.round(3 - targetH * 0.68);
+    const shoulderY = Math.round(3 - targetH * 0.67);
     return {
       posture: 'shoulder',
-      down: { dx: 9, dy: shoulderY },
-      up: { dx: -9, dy: shoulderY },
-      right: { dx: -4, dy: shoulderY - 1 },
+      down: { dx: 7, dy: shoulderY },
+      up: { dx: -7, dy: shoulderY },
+      right: { dx: -3, dy: shoulderY - 1 },
       seatShadowRx: 4.5,
     };
   }

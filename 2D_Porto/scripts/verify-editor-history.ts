@@ -204,7 +204,7 @@ function runTownConfigTransactionTests() {
 }
 
 function runDataSafetyTests() {
-  townConfig.setActiveWorld('kingdom');
+  townConfig.setActiveWorld('dark-castle');
   assert.equal(townConfig.getSaveStatus().state, 'synced_file');
   assert.equal(townConfig.getSaveStatus().warnBeforeUnload, false);
 
@@ -212,7 +212,7 @@ function runDataSafetyTests() {
   const sampleTpl = SPAWNABLE_TEMPLATES[0];
   const added = townConfig.spawnObject(sampleTpl.id, 12, 14);
   assert.ok(added);
-  const movedTarget = townConfig.getBuildings()[0];
+  const movedTarget = townConfig.getBuildings().find((b) => b.id !== added.id);
   assert.ok(movedTarget);
   const origX = movedTarget.x;
   const origY = movedTarget.y;
@@ -307,20 +307,20 @@ function runFase4UxAndClipboardTests() {
   assert.equal(parseEditorClipboard('{"kind":"wrong","items":[]}'), null);
   assert.equal(parseEditorClipboard(JSON.stringify({ kind: EDITOR_CLIPBOARD_KIND, items: [] })), null);
 
-  // 3. Cross-world paste (town -> digimon) clamps to 40x45 bounds, mints fresh ID & is undoable
+  // 3. Cross-world paste (town -> digimon) clamps to 100x100 bounds, mints fresh ID & is undoable
   townConfig.setActiveWorld('digimon');
   const digiUndoBefore = townConfig.getHistoryTimeline().undoCount;
   const pasted = townConfig.insertExternalBuildingsBatch(
     parsed.items.map((clip) => ({
       item: clip.item,
-      x: 39 + clip.relX,
-      y: 44 + clip.relY,
+      x: 99 + clip.relX,
+      y: 99 + clip.relY,
     }))
   );
   assert.equal(pasted.length, 1);
   assert.notEqual(pasted[0].id, srcObj.id, 'Cross-world paste must allocate fresh destination ID');
-  assert.ok(pasted[0].x + pasted[0].w <= 40, 'Cross-world paste must clamp X to digimon bounds');
-  assert.ok(pasted[0].y + pasted[0].h <= 45, 'Cross-world paste must clamp Y to digimon bounds');
+  assert.ok(pasted[0].x + pasted[0].w <= 100, 'Cross-world paste must clamp X to digimon bounds');
+  assert.ok(pasted[0].y + pasted[0].h <= 100, 'Cross-world paste must clamp Y to digimon bounds');
   assert.equal(townConfig.getHistoryTimeline().undoCount, digiUndoBefore + 1);
   assert.ok(townConfig.undoStep());
   assert.equal(townConfig.getBuilding(pasted[0].id), undefined, 'Undo in target world removes pasted object');

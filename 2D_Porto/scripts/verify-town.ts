@@ -12,248 +12,315 @@ import { parse } from 'yaml';
 import { ProfileSchema, type Critter } from '../src/lib/schema';
 import { ROUTE_PLACE_NAMES } from '../src/lib/placesRegistry';
 import { PMD_POKEMON_CONFIGS } from '../src/engine/pokemonPMDAnimator';
+import {
+  createDigiMap,
+  DIGI_CLIFF_STAIRS,
+  DIGI_CLIFF_TILES,
+  DIGI_COLS,
+  DIGI_DARK_CASTLE_GATE,
+  DIGI_HYDROLOGY,
+  DIGI_KINGDOM_GATE,
+  DIGI_MONUMENTS,
+  DIGI_PLAZA_CONSOLE,
+  DIGI_RETURN_GATE,
+  DIGI_ROWS,
+  DIGI_SKY_CASTLE_GATE,
+  DIGI_SPAWN,
+  DIGI_YGGDRASIL,
+} from '../src/engine/digiMap';
+import { Tile } from '../src/engine/types';
+import {
+  CELESTIA_COLLISION,
+  CELESTIA_COLS,
+  CELESTIA_PROPS,
+  CELESTIA_ROWS,
+  CELESTIA_SPAWN,
+} from '../src/engine/digi/celestiaScene';
+import {
+  FROSTSPIRE_COLLISION,
+  FROSTSPIRE_COLS,
+  FROSTSPIRE_PROPS,
+  FROSTSPIRE_ROWS,
+  FROSTSPIRE_SPAWN,
+} from '../src/engine/digi/frostspireScene';
+import { getDigiInteriorConfig, isDigiInteriorScene } from '../src/engine/digi/digiInteriorsRegistry';
+import {
+  CELESTIA_PILGRIMAGE_CITADELS,
+  CELESTIA_RELIC_CHARMS,
+  CELESTIA_SHOP_ITEMS,
+  getCelestiaOracleRank,
+  loadCelestiaState,
+} from '../src/engine/digi/digiInteriorShared';
+import {
+  FROSTSPIRE_PILGRIMAGE_CITADELS,
+  FROSTSPIRE_RELIC_CHARMS,
+  FROSTSPIRE_SHOP_ITEMS,
+  getFrostspireSentinelRank,
+  loadFrostspireState,
+} from '../src/engine/digi/frostspireState';
 import { COMPANIONS } from '../src/engine/pokemonCompanions';
 import { DIGIMON_CATALOG } from '../src/engine/digimonCatalog';
+import { GENERATED_DIGIMON_SPECS } from '../src/engine/generatedDigimonBridge';
 import {
   GASPIRITAMON_ASSET_FILES,
   GASPIRITAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/gaspiritamon/gaspiritamon.assets';
+} from '../src/characters/roster/gaspiritamon/gaspiritamon.assets';
 import {
   GASPIRITAMON_BATTLE_RECTS,
   GASPIRITAMON_ICON_RECT,
   GASPIRITAMON_IDLE_RECTS_BY_DIR,
   walkCell as gaspiritaWalkCell,
-} from '../src/characters/gaspiritamon/gaspiritamon.frames';
+} from '../src/characters/roster/gaspiritamon/gaspiritamon.frames';
 import {
   SAKUYAMON_X_ASSET_FILES,
   SAKUYAMON_X_DEFAULT_ASSET_BASE,
-} from '../src/characters/sakuyamon_x/sakuyamon_x.assets';
+} from '../src/characters/roster/sakuyamon_x/sakuyamon_x.assets';
 import {
   SAKUYAMON_X_BATTLE_RECTS,
   SAKUYAMON_X_ICON_RECT,
   SAKUYAMON_X_IDLE_RECTS_BY_DIR,
   walkCell as sakuyamonXWalkCell,
-} from '../src/characters/sakuyamon_x/sakuyamon_x.frames';
+} from '../src/characters/roster/sakuyamon_x/sakuyamon_x.frames';
 import {
   HOLLOKNIGHTMON_ASSET_FILES,
   HOLLOKNIGHTMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/holloknightmon/holloknightmon.assets';
+} from '../src/characters/roster/holloknightmon/holloknightmon.assets';
 import {
   HOLLOKNIGHTMON_BATTLE_RECTS,
   HOLLOKNIGHTMON_ICON_RECT,
   HOLLOKNIGHTMON_IDLE_RECTS_BY_DIR,
   walkCell as holloknightmonWalkCell,
-} from '../src/characters/holloknightmon/holloknightmon.frames';
+} from '../src/characters/roster/holloknightmon/holloknightmon.frames';
 import {
   JESMON_X_ASSET_FILES,
   JESMON_X_DEFAULT_ASSET_BASE,
-} from '../src/characters/jesmon_x/jesmon_x.assets';
+} from '../src/characters/roster/jesmon_x/jesmon_x.assets';
 import {
   JESMON_X_BATTLE_RECTS,
   JESMON_X_ICON_RECT,
   JESMON_X_IDLE_RECTS_BY_DIR,
   walkCell as jesmonXWalkCell,
-} from '../src/characters/jesmon_x/jesmon_x.frames';
+} from '../src/characters/roster/jesmon_x/jesmon_x.frames';
 import {
   MASTENAMON_ASSET_FILES,
   MASTENAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/mastenamon/mastenamon.assets';
+} from '../src/characters/roster/mastenamon/mastenamon.assets';
 import {
   MASTENAMON_BATTLE_RECTS,
   MASTENAMON_ICON_RECT,
   MASTENAMON_IDLE_RECTS_BY_DIR,
   walkCell as mastenamonWalkCell,
-} from '../src/characters/mastenamon/mastenamon.frames';
+} from '../src/characters/roster/mastenamon/mastenamon.frames';
 import {
   MAZAGAMON_ASSET_FILES,
   MAZAGAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/mazagamon/mazagamon.assets';
+} from '../src/characters/roster/mazagamon/mazagamon.assets';
 import {
   MAZAGAMON_BATTLE_RECTS,
   MAZAGAMON_ICON_RECT,
   MAZAGAMON_IDLE_RECTS_BY_DIR,
   walkCell as mazagamonWalkCell,
-} from '../src/characters/mazagamon/mazagamon.frames';
+} from '../src/characters/roster/mazagamon/mazagamon.frames';
 import {
   RAGNALOARDMON_ASSET_FILES,
   RAGNALOARDMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/ragnaloardmon/ragnaloardmon.assets';
+} from '../src/characters/roster/ragnaloardmon/ragnaloardmon.assets';
 import {
   RAGNALOARDMON_BATTLE_RECTS,
   RAGNALOARDMON_ICON_RECT,
   RAGNALOARDMON_IDLE_RECTS_BY_DIR,
   walkCell as ragnaloardmonWalkCell,
-} from '../src/characters/ragnaloardmon/ragnaloardmon.frames';
+} from '../src/characters/roster/ragnaloardmon/ragnaloardmon.frames';
 import {
   FIVEDRAMON_ASSET_FILES,
   FIVEDRAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/fivedramon/fivedramon.assets';
+} from '../src/characters/roster/fivedramon/fivedramon.assets';
 import {
   FIVEDRAMON_BATTLE_RECTS,
   FIVEDRAMON_ICON_RECT,
   FIVEDRAMON_IDLE_RECTS_BY_DIR,
   walkCell as fivedramonWalkCell,
-} from '../src/characters/fivedramon/fivedramon.frames';
+} from '../src/characters/roster/fivedramon/fivedramon.frames';
 import {
   VAMDRAMON_ASSET_FILES,
   VAMDRAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/vamdramon/vamdramon.assets';
+} from '../src/characters/roster/vamdramon/vamdramon.assets';
 import {
   VAMDRAMON_BATTLE_RECTS,
   VAMDRAMON_ICON_RECT,
   VAMDRAMON_IDLE_RECTS_BY_DIR,
   walkCell as vamdramonWalkCell,
-} from '../src/characters/vamdramon/vamdramon.frames';
+} from '../src/characters/roster/vamdramon/vamdramon.frames';
 import {
   POWERNAMON_ASSET_FILES,
   POWERNAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/powernamon/powernamon.assets';
+} from '../src/characters/roster/powernamon/powernamon.assets';
 import {
   POWERNAMON_BATTLE_RECTS,
   POWERNAMON_ICON_RECT,
   POWERNAMON_IDLE_RECTS_BY_DIR,
   walkCell as powernamonWalkCell,
-} from '../src/characters/powernamon/powernamon.frames';
+} from '../src/characters/roster/powernamon/powernamon.frames';
 import {
   AMATERASUMON_ASSET_FILES,
   AMATERASUMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/amaterasumon/amaterasumon.assets';
+} from '../src/characters/roster/amaterasumon/amaterasumon.assets';
 import {
   AMATERASUMON_BATTLE_RECTS,
   AMATERASUMON_ICON_RECT,
   AMATERASUMON_IDLE_RECTS_BY_DIR,
   walkCell as amaterasumonWalkCell,
-} from '../src/characters/amaterasumon/amaterasumon.frames';
+} from '../src/characters/roster/amaterasumon/amaterasumon.frames';
 import {
   BRYWELUDRAMON_ASSET_FILES,
   BRYWELUDRAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/bryweludramon/bryweludramon.assets';
+} from '../src/characters/roster/bryweludramon/bryweludramon.assets';
 import {
   BRYWELUDRAMON_BATTLE_RECTS,
   BRYWELUDRAMON_ICON_RECT,
   BRYWELUDRAMON_IDLE_RECTS_BY_DIR,
   walkCell as bryweludramonWalkCell,
-} from '../src/characters/bryweludramon/bryweludramon.frames';
+} from '../src/characters/roster/bryweludramon/bryweludramon.frames';
 import {
   CRANIAMON_X_ASSET_FILES,
   CRANIAMON_X_DEFAULT_ASSET_BASE,
-} from '../src/characters/craniamon_x/craniamon_x.assets';
+} from '../src/characters/roster/craniamon_x/craniamon_x.assets';
 import {
   CRANIAMON_X_BATTLE_RECTS,
   CRANIAMON_X_ICON_RECT,
   CRANIAMON_X_IDLE_RECTS_BY_DIR,
   walkCell as craniamonXWalkCell,
-} from '../src/characters/craniamon_x/craniamon_x.frames';
+} from '../src/characters/roster/craniamon_x/craniamon_x.frames';
 import {
   EXAMON_X_ASSET_FILES,
   EXAMON_X_DEFAULT_ASSET_BASE,
-} from '../src/characters/examon_x/examon_x.assets';
+} from '../src/characters/roster/examon_x/examon_x.assets';
 import {
   EXAMON_X_BATTLE_RECTS,
   EXAMON_X_ICON_RECT,
   EXAMON_X_IDLE_RECTS_BY_DIR,
   walkCell as examonXWalkCell,
-} from '../src/characters/examon_x/examon_x.frames';
+} from '../src/characters/roster/examon_x/examon_x.frames';
 import {
   FANGLONGMON_RM_ASSET_FILES,
   FANGLONGMON_RM_DEFAULT_ASSET_BASE,
-} from '../src/characters/fanglongmon_rm/fanglongmon_rm.assets';
+} from '../src/characters/roster/fanglongmon_rm/fanglongmon_rm.assets';
 import {
   FANGLONGMON_RM_BATTLE_RECTS,
   FANGLONGMON_RM_ICON_RECT,
   FANGLONGMON_RM_IDLE_RECTS_BY_DIR,
   walkCell as fanglongmonRmWalkCell,
-} from '../src/characters/fanglongmon_rm/fanglongmon_rm.frames';
+} from '../src/characters/roster/fanglongmon_rm/fanglongmon_rm.frames';
 import {
   GRACENOVAMON_ASSET_FILES,
   GRACENOVAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/gracenovamon/gracenovamon.assets';
+} from '../src/characters/roster/gracenovamon/gracenovamon.assets';
 import {
   GRACENOVAMON_BATTLE_RECTS,
   GRACENOVAMON_ICON_RECT,
   GRACENOVAMON_IDLE_RECTS_BY_DIR,
   walkCell as graceNovamonWalkCell,
-} from '../src/characters/gracenovamon/gracenovamon.frames';
+} from '../src/characters/roster/gracenovamon/gracenovamon.frames';
 import {
   KENTAUROSMON_X_ASSET_FILES,
   KENTAUROSMON_X_DEFAULT_ASSET_BASE,
-} from '../src/characters/kentaurosmon_x/kentaurosmon_x.assets';
+} from '../src/characters/roster/kentaurosmon_x/kentaurosmon_x.assets';
 import {
   KENTAUROSMON_X_BATTLE_RECTS,
   KENTAUROSMON_X_ICON_RECT,
   KENTAUROSMON_X_IDLE_RECTS_BY_DIR,
   walkCell as kentaurosmonXWalkCell,
-} from '../src/characters/kentaurosmon_x/kentaurosmon_x.frames';
+} from '../src/characters/roster/kentaurosmon_x/kentaurosmon_x.frames';
 import {
   VORTEXDRAMON_ASSET_FILES,
   VORTEXDRAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/vortexdramon/vortexdramon.assets';
+} from '../src/characters/roster/vortexdramon/vortexdramon.assets';
 import {
   VORTEXDRAMON_BATTLE_RECTS,
   VORTEXDRAMON_ICON_RECT,
   VORTEXDRAMON_IDLE_RECTS_BY_DIR,
   walkCell as vortexdramonWalkCell,
-} from '../src/characters/vortexdramon/vortexdramon.frames';
+} from '../src/characters/roster/vortexdramon/vortexdramon.frames';
 import {
   TITAMON_SKULL_ASSET_FILES,
   TITAMON_SKULL_DEFAULT_ASSET_BASE,
-} from '../src/characters/titamon_skull/titamon_skull.assets';
+} from '../src/characters/roster/titamon_skull/titamon_skull.assets';
 import {
   TITAMON_SKULL_BATTLE_RECTS,
   TITAMON_SKULL_ICON_RECT,
   TITAMON_SKULL_IDLE_RECTS_BY_DIR,
   walkCell as titamonSkullWalkCell,
-} from '../src/characters/titamon_skull/titamon_skull.frames';
+} from '../src/characters/roster/titamon_skull/titamon_skull.frames';
 import {
   GAMMAMON_ASSET_FILES,
   GAMMAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/gammamon/gammamon.assets';
+} from '../src/characters/roster/gammamon/gammamon.assets';
 import {
   GAMMAMON_BATTLE_RECTS,
   GAMMAMON_ICON_RECT,
   GAMMAMON_IDLE_RECTS_BY_DIR,
   walkCell as gammamonWalkCell,
-} from '../src/characters/gammamon/gammamon.frames';
+} from '../src/characters/roster/gammamon/gammamon.frames';
 import {
   SHOGUN_ALPHAMON_ASSET_FILES,
   SHOGUN_ALPHAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/shogun_alphamon/shogun_alphamon.assets';
+} from '../src/characters/roster/shogun_alphamon/shogun_alphamon.assets';
 import {
   SHOGUN_ALPHAMON_BATTLE_RECTS,
   SHOGUN_ALPHAMON_ICON_RECT,
   SHOGUN_ALPHAMON_IDLE_RECTS_BY_DIR,
   walkCell as shogunAlphamonWalkCell,
-} from '../src/characters/shogun_alphamon/shogun_alphamon.frames';
+} from '../src/characters/roster/shogun_alphamon/shogun_alphamon.frames';
 import {
   PLUSIAMON_ASSET_FILES,
   PLUSIAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/plusiamon/plusiamon.assets';
+} from '../src/characters/roster/plusiamon/plusiamon.assets';
 import {
   PLUSIAMON_BATTLE_RECTS,
   PLUSIAMON_ICON_RECT,
   PLUSIAMON_IDLE_RECTS_BY_DIR,
   walkCell as plusiamonWalkCell,
-} from '../src/characters/plusiamon/plusiamon.frames';
+} from '../src/characters/roster/plusiamon/plusiamon.frames';
 import {
   JUPITERMON_WM_ASSET_FILES,
   JUPITERMON_WM_DEFAULT_ASSET_BASE,
-} from '../src/characters/jupitermon_wm/jupitermon_wm.assets';
+} from '../src/characters/roster/jupitermon_wm/jupitermon_wm.assets';
 import {
   JUPITERMON_WM_BATTLE_RECTS,
   JUPITERMON_WM_ICON_RECT,
   JUPITERMON_WM_IDLE_RECTS_BY_DIR,
   walkCell as jupitermonWmWalkCell,
-} from '../src/characters/jupitermon_wm/jupitermon_wm.frames';
+} from '../src/characters/roster/jupitermon_wm/jupitermon_wm.frames';
 import {
   KARATIAMON_ASSET_FILES,
   KARATIAMON_DEFAULT_ASSET_BASE,
-} from '../src/characters/karatiamon/karatiamon.assets';
+} from '../src/characters/roster/karatiamon/karatiamon.assets';
 import {
   KARATIAMON_BATTLE_RECTS,
   KARATIAMON_ICON_RECT,
   KARATIAMON_IDLE_RECTS_BY_DIR,
   walkCell as karatiamonWalkCell,
-} from '../src/characters/karatiamon/karatiamon.frames';
+} from '../src/characters/roster/karatiamon/karatiamon.frames';
+import {
+  VORTEXDRAMON_X_ASSET_FILES,
+  VORTEXDRAMON_X_DEFAULT_ASSET_BASE,
+} from '../src/characters/roster/vortexdramon_x/vortexdramon_x.assets';
+import {
+  VORTEXDRAMON_X_BATTLE_RECTS,
+  VORTEXDRAMON_X_ICON_RECT,
+  VORTEXDRAMON_X_IDLE_RECTS_BY_DIR,
+  walkCell as vortexdramonXWalkCell,
+} from '../src/characters/roster/vortexdramon_x/vortexdramon_x.frames';
+import {
+  FENRILOOGAMON_TM_ASSET_FILES,
+  FENRILOOGAMON_TM_DEFAULT_ASSET_BASE,
+} from '../src/characters/roster/fenriloogamon_tm/fenriloogamon_tm.assets';
+import {
+  FENRILOOGAMON_TM_BATTLE_RECTS,
+  FENRILOOGAMON_TM_ICON_RECT,
+  FENRILOOGAMON_TM_IDLE_RECTS_BY_DIR,
+  walkCell as fenriloogamonTmWalkCell,
+} from '../src/characters/roster/fenriloogamon_tm/fenriloogamon_tm.frames';
 import { HERO_SPRITE_URL } from '../src/engine/heroSprite';
 import { CHARACTER_NPC_CATALOG } from '../src/engine/npcCharacterSprites';
 import {
@@ -534,7 +601,7 @@ try {
 // 2. Validate all 6 world layout JSON files
 const layoutSpecs = [
   { file: 'townLayout.json', checkBounds: true, maxW: 100, maxH: 100 },
-  { file: 'digimonLayout.json', checkBounds: false, maxW: 0, maxH: 0 },
+  { file: 'digimonLayout.json', checkBounds: true, maxW: 100, maxH: 100 },
   { file: 'kingdomLayout.json', checkBounds: false, maxW: 0, maxH: 0 },
   { file: 'harbourLayout.json', checkBounds: false, maxW: 0, maxH: 0 },
   { file: 'skyCastleLayout.json', checkBounds: false, maxW: 0, maxH: 0 },
@@ -1265,6 +1332,111 @@ KARATIAMON_BATTLE_RECTS.forEach((rect, idx) => assertKaratiamonRect(`battle[${id
 console.log(
   `✅ Karatiamon 3-sheet assets verified (${Object.values(KARATIAMON_ASSET_FILES).join(', ')})`
 );
+
+// Verify all 3 Vortexdramon (X-Antibody) 2720x1530 source sheets and frame bounds
+const vortexdramonXRelBase = VORTEXDRAMON_X_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(VORTEXDRAMON_X_ASSET_FILES)) {
+  const full = resolve(root, 'public', vortexdramonXRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Vortexdramon (X-Antibody) ${kind} sheet: ${full}`);
+  }
+}
+const assertVortexdramonXRect = (
+  label: string,
+  r: { x: number; y: number; w: number; h: number }
+) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(
+      `Vortexdramon (X-Antibody) rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`
+    );
+  }
+};
+for (const [dir, rect] of Object.entries(VORTEXDRAMON_X_IDLE_RECTS_BY_DIR)) {
+  assertVortexdramonXRect(`idle.${dir}`, rect);
+}
+assertVortexdramonXRect('icon', VORTEXDRAMON_X_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertVortexdramonXRect(`walk[${r},${c}]`, vortexdramonXWalkCell(r, c));
+  }
+}
+VORTEXDRAMON_X_BATTLE_RECTS.forEach((rect, idx) =>
+  assertVortexdramonXRect(`battle[${idx}]`, rect)
+);
+console.log(
+  `✅ Vortexdramon (X-Antibody) 3-sheet assets verified (${Object.values(VORTEXDRAMON_X_ASSET_FILES).join(', ')})`
+);
+
+// Verify all 3 Fenriloogamon: Takemikazuchi 2720x1530 source sheets and frame bounds
+const fenriloogamonTmRelBase = FENRILOOGAMON_TM_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(FENRILOOGAMON_TM_ASSET_FILES)) {
+  const full = resolve(root, 'public', fenriloogamonTmRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Fenriloogamon: Takemikazuchi ${kind} sheet: ${full}`);
+  }
+}
+const assertFenriloogamonTmRect = (
+  label: string,
+  r: { x: number; y: number; w: number; h: number }
+) => {
+  if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > 2720 || r.y + r.h > 1530) {
+    fail(
+      `Fenriloogamon: Takemikazuchi rect ${label} out of 2720x1530 bounds: ${JSON.stringify(r)}`
+    );
+  }
+};
+for (const [dir, rect] of Object.entries(FENRILOOGAMON_TM_IDLE_RECTS_BY_DIR)) {
+  assertFenriloogamonTmRect(`idle.${dir}`, rect);
+}
+assertFenriloogamonTmRect('icon', FENRILOOGAMON_TM_ICON_RECT);
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    assertFenriloogamonTmRect(`walk[${r},${c}]`, fenriloogamonTmWalkCell(r, c));
+  }
+}
+FENRILOOGAMON_TM_BATTLE_RECTS.forEach((rect, idx) =>
+  assertFenriloogamonTmRect(`battle[${idx}]`, rect)
+);
+console.log(
+  `✅ Fenriloogamon: Takemikazuchi 3-sheet assets verified (${Object.values(FENRILOOGAMON_TM_ASSET_FILES).join(', ')})`
+);
+
+// Verify all manifest-generated 3-sheet Digimon specs and sheet bounds
+for (const spec of GENERATED_DIGIMON_SPECS) {
+  const relBase = spec.assetBase.replace(/^\//, '');
+  for (const [kind, file] of Object.entries(spec.files)) {
+    const full = resolve(root, 'public', relBase, file);
+    if (!existsSync(full)) {
+      fail(`Missing generated Digimon ${spec.meta.id} ${kind} sheet: ${full}`);
+    }
+  }
+  const assertSpecRect = (
+    label: string,
+    r: { x: number; y: number; w: number; h: number },
+    bounds: { w: number; h: number }
+  ) => {
+    if (r.x < 0 || r.y < 0 || r.w <= 0 || r.h <= 0 || r.x + r.w > bounds.w || r.y + r.h > bounds.h) {
+      fail(
+        `Generated Digimon ${spec.meta.id} rect ${label} out of ${bounds.w}x${bounds.h} bounds: ${JSON.stringify(r)}`
+      );
+    }
+  };
+  for (const [dir, rect] of Object.entries(spec.idleRects)) {
+    assertSpecRect(`idle.${dir}`, rect, spec.dimensions.idle);
+  }
+  assertSpecRect('icon', spec.iconRect, spec.dimensions.idle);
+  spec.walkCells.forEach((row, r) =>
+    row.forEach((rect, c) => assertSpecRect(`walk[${r},${c}]`, rect, spec.dimensions.walk))
+  );
+  spec.battleRects.forEach((rect, idx) =>
+    assertSpecRect(`battle[${idx}]`, rect, spec.dimensions.battle)
+  );
+}
+if (GENERATED_DIGIMON_SPECS.length > 0) {
+  console.log(
+    `✅ Generated manifest 3-sheet assets verified (${GENERATED_DIGIMON_SPECS.length} characters)`
+  );
+}
 
 // 4. Validate public image/sprite asset sizes (guard against >1.5 MB unoptimized assets, warn >1 MB)
 function checkPublicAssetSizes(dir: string): { checked: number; warnings: number } {
@@ -3593,6 +3765,325 @@ if (!encounterModalSrc.includes('if (!root.isConnected || modal.isOpen || isWild
 console.log(
   `✅ Coral Coast Upgrade & Alola Surf Shack (/surf-shack, ${CORAL_COAST_TRAINER_IDS.length} beach trainers, ${BEACHCOMBING_CANDIDATES.length} beachcombing spots, 11 coastal species) verified`
 );
+
+// ── Digi-Sanctuary 100x100 Map & Layout Verification ──────────────────────────
+{
+  const digiMap = createDigiMap({
+    name: 'Zulfan',
+    shortName: 'Zulfan',
+    tagline: '',
+    now: '',
+    openTo: '',
+    email: '',
+    featured: [],
+    toolbelt: [],
+    places: [],
+  });
+  if (digiMap.w !== 100 || digiMap.h !== 100 || DIGI_COLS !== 100 || DIGI_ROWS !== 100) {
+    fail(`Digi-Sanctuary map must be 100x100 (got ${digiMap.w}x${digiMap.h})`);
+  }
+  const digiSpawns = [
+    { label: 'DIGI_SPAWN', pt: DIGI_SPAWN },
+    { label: 'kingdomReturn', pt: DIGI_KINGDOM_GATE.returnSpawn },
+    { label: 'darkCastleReturn', pt: DIGI_DARK_CASTLE_GATE.returnSpawn },
+    { label: 'skyCastleReturn', pt: DIGI_SKY_CASTLE_GATE.returnSpawn },
+  ];
+  for (const s of digiSpawns) {
+    const idx = s.pt.y * digiMap.w + s.pt.x;
+    if (digiMap.collision[idx] !== 0 || digiMap.doors.has(idx)) {
+      fail(`Digi-Sanctuary spawn ${s.label} (${s.pt.x},${s.pt.y}) blocked or on door tile`);
+    }
+  }
+  const expectedDoors: Array<[number, number, string]> = [
+    [DIGI_RETURN_GATE.centerX, DIGI_RETURN_GATE.centerY, '/?from=digimon'],
+    [DIGI_KINGDOM_GATE.centerX, DIGI_KINGDOM_GATE.centerY, '/kingdom'],
+    [DIGI_DARK_CASTLE_GATE.centerX, DIGI_DARK_CASTLE_GATE.centerY, '/dark-castle'],
+    [DIGI_SKY_CASTLE_GATE.centerX, DIGI_SKY_CASTLE_GATE.centerY, '/sky-castle'],
+  ];
+  for (const [dx, dy, expectedRoute] of expectedDoors) {
+    const actualRoute = digiMap.doors.get(dy * digiMap.w + dx);
+    if (actualRoute !== expectedRoute) {
+      fail(`Digi-Sanctuary door (${dx},${dy}) expected '${expectedRoute}', got '${actualRoute}'`);
+    }
+  }
+  const digiLayoutJson = JSON.parse(readFileSync(resolve(root, 'src/data/digimonLayout.json'), 'utf8'));
+  const digiBuildings = Array.isArray(digiLayoutJson.buildings) ? digiLayoutJson.buildings : [];
+  for (const b of digiBuildings) {
+    if (b.hidden) continue;
+    const bw = b.w || 2;
+    const bh = b.h || 2;
+    for (let oy = 0; oy < bh; oy++) {
+      for (let ox = 0; ox < bw; ox++) {
+        const tx = b.x + ox;
+        const ty = b.y + oy;
+        const idx = ty * digiMap.w + tx;
+        if (digiMap.ground[idx] === Tile.WATER || digiMap.collision[idx] !== 0) {
+          fail(`digimonLayout "${b.id}" footprint (${tx},${ty}) sits on water or blocked tile`);
+        }
+      }
+    }
+  }
+  for (const cliffKey of DIGI_CLIFF_TILES.keys()) {
+    const [xs, ys] = cliffKey.split(',');
+    const idx = Number(ys) * digiMap.w + Number(xs);
+    if (digiMap.ground[idx] !== Tile.CLIFF || digiMap.collision[idx] !== 1) {
+      fail(`Digi cliff tile (${cliffKey}) must be solid Tile.CLIFF`);
+    }
+  }
+  for (const st of DIGI_CLIFF_STAIRS) {
+    for (let y = st.y0; y <= st.y1; y++) {
+      for (let x = st.x0; x <= st.x1; x++) {
+        const idx = y * digiMap.w + x;
+        if (digiMap.ground[idx] !== Tile.CLIFF_STAIRS || digiMap.collision[idx] !== 0) {
+          fail(`Digi cliff stair (${x},${y}) must be walkable Tile.CLIFF_STAIRS`);
+        }
+      }
+    }
+  }
+
+  // BFS reachability from DIGI_SPAWN to console, all 4 portals, stairs & all 6 regional hubs
+  const bfsVisited = new Uint8Array(digiMap.w * digiMap.h);
+  const bfsQueue: number[] = [];
+  const startIdx = DIGI_SPAWN.y * digiMap.w + DIGI_SPAWN.x;
+  bfsVisited[startIdx] = 1;
+  bfsQueue.push(startIdx);
+  for (let head = 0; head < bfsQueue.length; head++) {
+    const cur = bfsQueue[head];
+    const cx = cur % digiMap.w;
+    const cy = (cur - cx) / digiMap.w;
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= digiMap.w || ny >= digiMap.h) continue;
+      const nIdx = ny * digiMap.w + nx;
+      if (bfsVisited[nIdx] || digiMap.collision[nIdx] !== 0) continue;
+      bfsVisited[nIdx] = 1;
+      bfsQueue.push(nIdx);
+    }
+  }
+  const reachTargets: Array<[string, number, number]> = [
+    ['World Tree Yggdrasil South', DIGI_YGGDRASIL.interactX, DIGI_YGGDRASIL.interactY],
+    ['Yggdrasil North Walk', 50, 46],
+    ['Yggdrasil West Walk', 47, 50],
+    ['Yggdrasil East Walk', 53, 50],
+    ['DigiDex Console', DIGI_PLAZA_CONSOLE.interactX, DIGI_PLAZA_CONSOLE.interactY],
+    ['Return Gate', DIGI_RETURN_GATE.centerX, DIGI_RETURN_GATE.centerY],
+    ['Kingdom Gate', DIGI_KINGDOM_GATE.centerX, DIGI_KINGDOM_GATE.centerY],
+    ['Dark Castle Gate', DIGI_DARK_CASTLE_GATE.centerX, DIGI_DARK_CASTLE_GATE.centerY],
+    ['Sky Castle Gate', DIGI_SKY_CASTLE_GATE.centerX, DIGI_SKY_CASTLE_GATE.centerY],
+    ['North Data Pier Arch', 50, 22],
+    ['Mirror Lake Island South', 50, 54],
+    ['File City Training Ring', 55, 43],
+    ['File City Digi-Farm Approach', 42, 46],
+    ['South Royal Drawbridge', 50, 74],
+    ['Mount Infinity East Terrace', 34, 23],
+    ['Mount Infinity West Ridge', 12, 21],
+    ['Mount Infinity Caldera Plateau', 22, 23],
+    ['Obsidian Gorge Bridge', 14, 30],
+    ['Factorial Town Inner Deck', 75, 26],
+    ['Factorial Brass Gearworks', 75, 33],
+    ['Freezeland NE Harbor', 24, 71],
+    ['Freezeland Frost Ridge Top', 17, 65],
+    ['Freezeland Frozen Lake Jetty', 20, 74],
+    ['Freezeland SW Coast', 14, 83],
+    ['Freezeland SE Grotto', 29, 84],
+    ['Native Forest Sylvan Terrace', 78, 73],
+    ['Native Forest North Grove', 74, 65],
+    ['Native Forest Palm Cove', 83, 86],
+  ];
+  for (const [label, tx, ty] of reachTargets) {
+    if (!bfsVisited[ty * digiMap.w + tx]) {
+      fail(`Digi-Sanctuary BFS failed to reach ${label} at (${tx},${ty}) from DIGI_SPAWN`);
+    }
+  }
+  if (!digiMap.signs.some((s) => s.id === 'yggdrasil-world-tree')) {
+    fail('Digi-Sanctuary must include central yggdrasil-world-tree sign');
+  }
+
+  const interactionsSrc = readFileSync(
+    resolve(root, 'src/engine/core/interactions/townOverworldInteractions.ts'),
+    'utf8'
+  );
+  if (interactionsSrc.includes('(40×45)')) {
+    fail('townOverworldInteractions.ts must not contain stale (40×45) DigiDex Console copy');
+  }
+
+  console.log(
+    `✅ File Island · Digi-Sanctuary 100x100 (${DIGI_MONUMENTS.length} monuments, ${DIGI_HYDROLOGY.mirrorLakeTiles.size} mirror / ${DIGI_HYDROLOGY.lavaTiles.size} lava / ${DIGI_HYDROLOGY.frozenLakeTiles.size} ice / ${DIGI_HYDROLOGY.lotusRiverTiles.size} river tiles, ${reachTargets.length} BFS landmarks) & ${digiBuildings.length} curated Digimon verified`
+  );
+
+  // Validate Celestia Imperial Citadel Interior (/digimon/celestia)
+  const celCfg = getDigiInteriorConfig('digi-celestia');
+  if (
+    !isDigiInteriorScene('digi-celestia') ||
+    !celCfg ||
+    CELESTIA_COLS !== 31 ||
+    CELESTIA_ROWS !== 28 ||
+    CELESTIA_PROPS.length !== 10 ||
+    celCfg.exitRoute !== '/digimon?from=celestia'
+  ) {
+    fail('Celestia Imperial Citadel interior config (31x28, 10 props, /digimon?from=celestia) invalid');
+  } else {
+    const celVisited = new Uint8Array(CELESTIA_COLS * CELESTIA_ROWS);
+    const celQueue: number[] = [];
+    const cStart = CELESTIA_SPAWN.y * CELESTIA_COLS + CELESTIA_SPAWN.x;
+    if (CELESTIA_COLLISION[cStart] !== 0) {
+      fail('Celestia interior spawn tile (15,25) must be walkable');
+    } else {
+      celVisited[cStart] = 1;
+      celQueue.push(cStart);
+      for (let h = 0; h < celQueue.length; h++) {
+        const cur = celQueue[h];
+        const cx = cur % CELESTIA_COLS;
+        const cy = (cur - cx) / CELESTIA_COLS;
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= CELESTIA_COLS || ny >= CELESTIA_ROWS) continue;
+          const nIdx = ny * CELESTIA_COLS + nx;
+          if (celVisited[nIdx] || CELESTIA_COLLISION[nIdx] !== 0) continue;
+          celVisited[nIdx] = 1;
+          celQueue.push(nIdx);
+        }
+      }
+      for (const prop of CELESTIA_PROPS) {
+        if (prop.kind === 'exit') {
+          if (!celVisited[prop.y * CELESTIA_COLS + prop.x]) {
+            fail(`Celestia interior EXIT (${prop.x},${prop.y}) unreachable from spawn`);
+          }
+          continue;
+        }
+        let adjWalkable = false;
+        for (let dx = 0; dx < prop.w && !adjWalkable; dx++) {
+          if (prop.y + prop.h < CELESTIA_ROWS && celVisited[(prop.y + prop.h) * CELESTIA_COLS + (prop.x + dx)]) adjWalkable = true;
+          if (prop.y - 1 >= 0 && celVisited[(prop.y - 1) * CELESTIA_COLS + (prop.x + dx)]) adjWalkable = true;
+        }
+        for (let dy = 0; dy < prop.h && !adjWalkable; dy++) {
+          if (prop.x - 1 >= 0 && celVisited[(prop.y + dy) * CELESTIA_COLS + (prop.x - 1)]) adjWalkable = true;
+          if (prop.x + prop.w < CELESTIA_COLS && celVisited[(prop.y + dy) * CELESTIA_COLS + (prop.x + prop.w)]) adjWalkable = true;
+        }
+        if (!adjWalkable) {
+          fail(`Celestia interior station "${prop.id}" has no BFS-reachable adjacent tile`);
+        }
+      }
+      for (const gid of ['amaterasumon', 'sakuyamon_x', 'shogun_alphamon']) {
+        if (!DIGIMON_CATALOG.some((d) => d.id === gid)) {
+          fail(`Celestia interior guardian "${gid}" missing from DIGIMON_CATALOG`);
+        }
+      }
+      if (CELESTIA_SHOP_ITEMS.length !== 6) {
+        fail(`CELESTIA_SHOP_ITEMS expected 6 items, got ${CELESTIA_SHOP_ITEMS.length}`);
+      }
+      for (const item of CELESTIA_SHOP_ITEMS) {
+        if (!hasPokemonItemIcon(item.iconKey)) {
+          fail(`Celestia shop item "${item.id}" references unknown Pokemon item icon "${item.iconKey}"`);
+        }
+      }
+      if (CELESTIA_RELIC_CHARMS.length !== 3) {
+        fail(`CELESTIA_RELIC_CHARMS expected 3 charms, got ${CELESTIA_RELIC_CHARMS.length}`);
+      }
+      for (const ch of CELESTIA_RELIC_CHARMS) {
+        if (!hasPokemonItemIcon(ch.iconKey)) {
+          fail(`Celestia charm "${ch.id}" references unknown Pokemon item icon "${ch.iconKey}"`);
+        }
+      }
+      if (CELESTIA_PILGRIMAGE_CITADELS.length !== 4) {
+        fail(`CELESTIA_PILGRIMAGE_CITADELS expected 4 citadels, got ${CELESTIA_PILGRIMAGE_CITADELS.length}`);
+      }
+      const initialRank = getCelestiaOracleRank(loadCelestiaState());
+      if (initialRank.tier !== 1 || initialRank.discountPct !== 0) {
+        fail(`Expected initial Celestia Oracle rank tier 1 (0% discount), got tier ${initialRank.tier} (${initialRank.discountPct}%)`);
+      }
+      console.log('✅ Celestia Imperial Citadel Interior (/digimon/celestia, 31x28 scrolling Grand Hall, 9 stations + exit, 3 Guardians) verified');
+    }
+  }
+
+  // Validate Frostspire Aurora Citadel Interior (/digimon/frostspire)
+  const frzCfg = getDigiInteriorConfig('digi-frostspire');
+  if (
+    !isDigiInteriorScene('digi-frostspire') ||
+    !frzCfg ||
+    FROSTSPIRE_COLS !== 31 ||
+    FROSTSPIRE_ROWS !== 28 ||
+    FROSTSPIRE_PROPS.length !== 10 ||
+    frzCfg.exitRoute !== '/digimon?from=frostspire'
+  ) {
+    fail('Frostspire Aurora Citadel interior config (31x28, 10 props, /digimon?from=frostspire) invalid');
+  } else {
+    const frzVisited = new Uint8Array(FROSTSPIRE_COLS * FROSTSPIRE_ROWS);
+    const frzQueue: number[] = [];
+    const fStart = FROSTSPIRE_SPAWN.y * FROSTSPIRE_COLS + FROSTSPIRE_SPAWN.x;
+    if (FROSTSPIRE_COLLISION[fStart] !== 0) {
+      fail('Frostspire interior spawn tile (15,25) must be walkable');
+    } else {
+      frzVisited[fStart] = 1;
+      frzQueue.push(fStart);
+      for (let h = 0; h < frzQueue.length; h++) {
+        const cur = frzQueue[h];
+        const cx = cur % FROSTSPIRE_COLS;
+        const cy = (cur - cx) / FROSTSPIRE_COLS;
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= FROSTSPIRE_COLS || ny >= FROSTSPIRE_ROWS) continue;
+          const nIdx = ny * FROSTSPIRE_COLS + nx;
+          if (frzVisited[nIdx] || FROSTSPIRE_COLLISION[nIdx] !== 0) continue;
+          frzVisited[nIdx] = 1;
+          frzQueue.push(nIdx);
+        }
+      }
+      for (const prop of FROSTSPIRE_PROPS) {
+        if (prop.kind === 'exit') {
+          if (!frzVisited[prop.y * FROSTSPIRE_COLS + prop.x]) {
+            fail(`Frostspire interior EXIT (${prop.x},${prop.y}) unreachable from spawn`);
+          }
+          continue;
+        }
+        let adjWalkable = false;
+        for (let dx = 0; dx < prop.w && !adjWalkable; dx++) {
+          if (prop.y + prop.h < FROSTSPIRE_ROWS && frzVisited[(prop.y + prop.h) * FROSTSPIRE_COLS + (prop.x + dx)]) adjWalkable = true;
+          if (prop.y - 1 >= 0 && frzVisited[(prop.y - 1) * FROSTSPIRE_COLS + (prop.x + dx)]) adjWalkable = true;
+        }
+        for (let dy = 0; dy < prop.h && !adjWalkable; dy++) {
+          if (prop.x - 1 >= 0 && frzVisited[(prop.y + dy) * FROSTSPIRE_COLS + (prop.x - 1)]) adjWalkable = true;
+          if (prop.x + prop.w < FROSTSPIRE_COLS && frzVisited[(prop.y + dy) * FROSTSPIRE_COLS + (prop.x + prop.w)]) adjWalkable = true;
+        }
+        if (!adjWalkable) {
+          fail(`Frostspire interior station "${prop.id}" has no BFS-reachable adjacent tile`);
+        }
+      }
+      for (const gid of ['gracenovamon', 'fenriloogamon_tm', 'gaspiritamon']) {
+        if (!DIGIMON_CATALOG.some((d) => d.id === gid)) {
+          fail(`Frostspire interior guardian "${gid}" missing from DIGIMON_CATALOG`);
+        }
+      }
+      if (FROSTSPIRE_SHOP_ITEMS.length !== 6) {
+        fail(`FROSTSPIRE_SHOP_ITEMS expected 6 items, got ${FROSTSPIRE_SHOP_ITEMS.length}`);
+      }
+      for (const item of FROSTSPIRE_SHOP_ITEMS) {
+        if (!hasPokemonItemIcon(item.iconKey)) {
+          fail(`Frostspire shop item "${item.id}" references unknown Pokemon item icon "${item.iconKey}"`);
+        }
+      }
+      if (FROSTSPIRE_RELIC_CHARMS.length !== 3) {
+        fail(`FROSTSPIRE_RELIC_CHARMS expected 3 charms, got ${FROSTSPIRE_RELIC_CHARMS.length}`);
+      }
+      for (const ch of FROSTSPIRE_RELIC_CHARMS) {
+        if (!hasPokemonItemIcon(ch.iconKey)) {
+          fail(`Frostspire charm "${ch.id}" references unknown Pokemon item icon "${ch.iconKey}"`);
+        }
+      }
+      if (FROSTSPIRE_PILGRIMAGE_CITADELS.length !== 4) {
+        fail(`FROSTSPIRE_PILGRIMAGE_CITADELS expected 4 citadels, got ${FROSTSPIRE_PILGRIMAGE_CITADELS.length}`);
+      }
+      const initialRank = getFrostspireSentinelRank(loadFrostspireState());
+      if (initialRank.tier !== 1 || initialRank.discountPct !== 0) {
+        fail(`Expected initial Frostspire Sentinel rank tier 1 (0% discount), got tier ${initialRank.tier} (${initialRank.discountPct}%)`);
+      }
+      console.log('✅ Frostspire Aurora Citadel Interior (/digimon/frostspire, 31x28 scrolling Cathedral, 9 stations + exit, 3 Guardians) verified');
+    }
+  }
+}
 
 if (errors > 0) {
   console.error(`\n✖ Verification failed with ${errors} error(s).`);

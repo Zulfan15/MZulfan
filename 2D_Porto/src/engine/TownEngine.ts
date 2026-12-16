@@ -1,6 +1,7 @@
 import { DIRS, Tile, type CharacterPalette, type Dir, type Lamp, type TownData, type TownMap, type Vec } from './types';
 import { createTownMap, DIGI_GATE_PORTAL } from './map';
-import { createDigiMap, DIGI_COLS, DIGI_DARK_CASTLE_GATE, DIGI_KINGDOM_GATE, DIGI_PLAZA_CONSOLE, DIGI_RETURN_GATE, DIGI_ROWS, DIGI_SKY_CASTLE_GATE, DIGI_SPAWN } from './digiMap';
+import { createDigiMap, DIGI_CELESTIA_CITADEL, DIGI_COLS, DIGI_DARK_CASTLE_GATE, DIGI_FROST_PALACE, DIGI_INFERNO_CITADEL, DIGI_KINGDOM_GATE, DIGI_PLAZA_CONSOLE, DIGI_RETURN_GATE, DIGI_ROWS, DIGI_SKY_CASTLE_GATE, DIGI_SPAWN, DIGI_YGGDRASIL, DIGI_ZEPHYR_CITADEL } from './digiMap';
+import { getDigiInteriorConfig, isDigiInteriorScene, type DigiInteriorSceneId } from './digi/digiInteriorsRegistry';
 import { createSkyCastleMap, SKY_CASTLE_BUILDING_DOORS, SKY_CASTLE_COLS, SKY_CASTLE_LANDMARKS, SKY_CASTLE_RETURN_GATE, SKY_CASTLE_ROWS, SKY_CASTLE_SPAWN } from './skyCastleMap';
 import { getSkyInteriorConfig, isSkyInteriorScene, type SkyInteriorSceneId } from './sky/skyInteriorsRegistry';
 import { triggerSkyWave } from './sky/skySceneBase';
@@ -19,8 +20,9 @@ import { VAULT_COLS, VAULT_ROWS, VAULT_SPAWN, VAULT_COLLISION, VAULT_PROPS, trig
 import { isAllSealsUnlocked } from './darkInteriorShared';
 import { DigimonPatrolController } from './digimonAnimator';
 import { getDigimonById, type DigimonCatalogEntry } from './digimonCatalog';
+import { GENERATED_SKY_RIDE_IDS, GENERATED_SURF_RIDE_IDS } from './generatedDigimonBridge';
 import { DIGIMON_OVERWORLD_SCALE } from './mountRigConfig';
-import { requestDigimonSprites, selectDigimonOverworldFrame } from './digiSpriteLoader';
+import { getDigimonSpritesSync, getPendingDigimonLoadCount, requestDigimonSprites, selectDigimonOverworldFrame } from './digiSpriteLoader';
 import { TILE_SIZE, drawCharacter } from './sprites';
 import { renderLighting } from './tiles';
 import { findPath } from './pathfinding';
@@ -235,7 +237,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   private ctx: CanvasRenderingContext2D;
   map: TownMap;
   callbacks: EngineCallbacks;
-  currentScene: 'town' | 'home' | 'dev' | 'lab' | 'arcade' | 'reception' | 'mart' | 'tower' | 'cafe' | 'arena' | 'garden' | 'contest' | 'neighbour' | 'lighthouse' | 'boathouse' | 'forge' | 'shrine' | 'spear-pillar' | 'whirl-isles' | 'surf-shack' | 'digimon' | 'kingdom' | 'harbour' | 'sky-castle' | 'dark-castle' | 'dark-cathedral' | 'dark-forge' | 'dark-manor' | 'dark-vault' | KingdomInteriorSceneId | HarbourInteriorSceneId | SkyInteriorSceneId = 'town';
+  currentScene: 'town' | 'home' | 'dev' | 'lab' | 'arcade' | 'reception' | 'mart' | 'tower' | 'cafe' | 'arena' | 'garden' | 'contest' | 'neighbour' | 'lighthouse' | 'boathouse' | 'forge' | 'shrine' | 'spear-pillar' | 'whirl-isles' | 'surf-shack' | 'digimon' | 'kingdom' | 'harbour' | 'sky-castle' | 'dark-castle' | 'dark-cathedral' | 'dark-forge' | 'dark-manor' | 'dark-vault' | KingdomInteriorSceneId | HarbourInteriorSceneId | SkyInteriorSceneId | DigiInteriorSceneId = 'town';
   homeFloor: '1F' | '2F' = '1F';
   towerRoom: 'lobby' | 'lounge' = 'lobby';
   public activeTowerFloor: TowerFloorCode = '1F';
@@ -294,6 +296,22 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
   surfShackBackgroundCanvas: HTMLCanvasElement | null = null;
   townBackgroundCanvas: HTMLCanvasElement | null = null;
   private digiBackgroundCanvas: HTMLCanvasElement | null = null;
+  private digiLiveFxRenderer:
+    | ((
+        ctx: CanvasRenderingContext2D,
+        tick: number,
+        view: { x0: number; y0: number; x1: number; y1: number },
+        playerTile?: { x: number; y: number }
+      ) => void)
+    | null = null;
+  private digiOverheadsRenderer:
+    | ((
+        ctx: CanvasRenderingContext2D,
+        tick: number,
+        view: { x0: number; y0: number; x1: number; y1: number },
+        focus?: { px: number; py: number; boxHalfW?: number; boxH?: number; fx?: number; fy?: number }
+      ) => void)
+    | null = null;
   private kingdomBackgroundCanvas: HTMLCanvasElement | null = null;
   private harbourBackgroundCanvas: HTMLCanvasElement | null = null;
   private skyCastleBackgroundCanvas: HTMLCanvasElement | null = null;
@@ -645,19 +663,29 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         }
       } else if (typeof window !== 'undefined' && window.location.search.includes('from=kingdom')) {
         hasExplicitWorldSpawn = true;
-        sx = 20;
-        sy = 38;
-        sdir = 'up';
+        sx = DIGI_KINGDOM_GATE.returnSpawn.x;
+        sy = DIGI_KINGDOM_GATE.returnSpawn.y;
+        sdir = DIGI_KINGDOM_GATE.returnSpawn.dir;
       } else if (typeof window !== 'undefined' && window.location.search.includes('from=dark-castle')) {
         hasExplicitWorldSpawn = true;
-        sx = 8;
-        sy = 22;
-        sdir = 'right';
+        sx = DIGI_DARK_CASTLE_GATE.returnSpawn.x;
+        sy = DIGI_DARK_CASTLE_GATE.returnSpawn.y;
+        sdir = DIGI_DARK_CASTLE_GATE.returnSpawn.dir;
       } else if (typeof window !== 'undefined' && window.location.search.includes('from=sky-castle')) {
         hasExplicitWorldSpawn = true;
-        sx = 33;
-        sy = 22;
-        sdir = 'left';
+        sx = DIGI_SKY_CASTLE_GATE.returnSpawn.x;
+        sy = DIGI_SKY_CASTLE_GATE.returnSpawn.y;
+        sdir = DIGI_SKY_CASTLE_GATE.returnSpawn.dir;
+      } else if (typeof window !== 'undefined' && window.location.search.includes('from=celestia')) {
+        hasExplicitWorldSpawn = true;
+        sx = DIGI_CELESTIA_CITADEL.interactX;
+        sy = DIGI_CELESTIA_CITADEL.interactY;
+        sdir = 'down';
+      } else if (typeof window !== 'undefined' && window.location.search.includes('from=frostspire')) {
+        hasExplicitWorldSpawn = true;
+        sx = DIGI_FROST_PALACE.interactX;
+        sy = DIGI_FROST_PALACE.interactY;
+        sdir = 'down';
       }
       if (!hasExplicitWorldSpawn) {
         const savedDigi = loadSavedPlayerPosition('digimon', DIGI_COLS, DIGI_ROWS);
@@ -732,7 +760,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.pmdAnimator.preloadPokemon(pkmId);
       }
       for (const digiId of cfg.digimonPreloads) {
-        requestDigimonSprites(digiId, () => this.wake(), 'overworld');
+        requestDigimonSprites(digiId, () => this.wake(), 'full');
       }
     } else if (initialSpawn === 'harbour') {
       this.currentScene = 'harbour';
@@ -786,7 +814,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.pmdAnimator.preloadPokemon(pkmId);
       }
       for (const digiId of cfg.digimonPreloads) {
-        requestDigimonSprites(digiId, () => this.wake(), 'overworld');
+        requestDigimonSprites(digiId, () => this.wake(), 'full');
       }
     } else if (initialSpawn === 'sky-castle') {
       this.currentScene = 'sky-castle';
@@ -839,7 +867,18 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.pmdAnimator.preloadPokemon(pkmId);
       }
       for (const digiId of cfg.digimonPreloads) {
-        requestDigimonSprites(digiId, () => this.wake(), 'overworld');
+        requestDigimonSprites(digiId, () => this.wake(), 'full');
+      }
+    } else if (isDigiInteriorScene(initialSpawn)) {
+      const cfg = getDigiInteriorConfig(initialSpawn)!;
+      this.currentScene = cfg.id;
+      this.playerPos = { x: cfg.spawn.x, y: cfg.spawn.y };
+      this.playerTarget = { x: cfg.spawn.x, y: cfg.spawn.y };
+      this.playerDir = cfg.spawn.dir;
+      this.cameraX = cfg.scrolling ? (cfg.spawn.x + 0.5) * TILE_SIZE : (cfg.cols * TILE_SIZE) / 2;
+      this.cameraY = cfg.scrolling ? (cfg.spawn.y + 0.5) * TILE_SIZE : (cfg.rows * TILE_SIZE) / 2;
+      for (const digiId of cfg.digimonPreloads) {
+        requestDigimonSprites(digiId, () => this.wake(), 'full');
       }
     } else if (initialSpawn === 'dark-castle') {
       this.currentScene = 'dark-castle';
@@ -1044,8 +1083,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           }
         });
       }
+    } else if (this.currentScene === 'digimon') {
+      this.rpgOverworld.checkZoneTransition(this, true);
     }
-    if (typeof Image !== 'undefined') {
+    if (typeof Image !== 'undefined' && this.currentScene === 'town') {
       this.tyranitarImg = new Image();
       this.tyranitarImg.src = TYRANITAR_IMAGE_SRC;
       this.blastoiseImg = this.tyranitarImg;
@@ -1205,6 +1246,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     if (s === 'spear-pillar') return { cols: SPEAR_PILLAR_COLS, rows: SPEAR_PILLAR_ROWS };
     if (s === 'whirl-isles') return { cols: WHIRL_ISLES_COLS, rows: WHIRL_ISLES_ROWS };
     if (s === 'surf-shack') return { cols: SURF_SHACK_COLS, rows: SURF_SHACK_ROWS };
+    const digiBoundsCfg = getDigiInteriorConfig(s);
+    if (digiBoundsCfg) {
+      return { cols: digiBoundsCfg.cols, rows: digiBoundsCfg.rows };
+    }
     if (
       s === 'dark-cathedral' ||
       s === 'dark-forge' ||
@@ -1462,6 +1507,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
   public getRideClass(pokemonId?: string): 'sky' | 'surf' | 'charge' {
     const fid = (pokemonId ?? this.activeFollower?.id ?? '').toLowerCase();
+    if (GENERATED_SKY_RIDE_IDS.has(fid)) {
+      return 'sky';
+    }
+    if (GENERATED_SURF_RIDE_IDS.has(fid)) {
+      return 'surf';
+    }
     if (
       [
         'rayquaza',
@@ -1504,6 +1555,8 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         'mastenamon',
         'fivedramon',
         'plusiamon',
+        'vortexdramon',
+        'vortexdramon_x',
       ].includes(fid)
     ) {
       return 'sky';
@@ -1810,6 +1863,55 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     );
   }
 
+  public warpWithinScene(tileX: number, tileY: number, locationName?: string) {
+    sfx.fly();
+    this.heldDirs = [];
+    this.bufferedDir = null;
+    this.path = [];
+    this.marker = null;
+    this.autoWalkArrival = null;
+    this.isMoving = false;
+    this.isJumpingLedge = false;
+    this.moveProgress = 0;
+
+    const clampedX = Math.max(0, Math.min(this.map.w - 1, Math.round(tileX)));
+    const clampedY = Math.max(0, Math.min(this.map.h - 1, Math.round(tileY)));
+    this.playerPos = { x: clampedX, y: clampedY };
+    this.playerTarget = { x: clampedX, y: clampedY };
+    if (this.activeFollower) {
+      if (this.isRidingPokemon) {
+        this.followerPos = { x: clampedX, y: clampedY };
+        this.followerTarget = { x: clampedX, y: clampedY };
+        this.followerTrail = [];
+      } else {
+        const init = this.getFollowerInitialPos(clampedX, clampedY, this.playerDir);
+        this.followerPos = { ...init.pos };
+        this.followerTarget = { ...init.pos };
+        this.followerTrail = [...init.trail];
+      }
+      this.followerDir = this.playerDir;
+      this.followerFacing = this.playerDir === 'left' ? 'left' : 'right';
+    }
+    this.cameraX = (clampedX + 0.5) * TILE_SIZE;
+    this.cameraY = (clampedY + 0.5) * TILE_SIZE;
+
+    this.spawnFlyBurst(clampedX, clampedY);
+    this.rpgOverworld.checkZoneTransition(this);
+    this.updateDomLabels();
+    this.persistPlayerPosition();
+    this.wake();
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('town:editor-toast', {
+          detail: locationName
+            ? `✨ Warped to ${locationName}!`
+            : `✨ Warped to (${clampedX}, ${clampedY})!`,
+        })
+      );
+    }
+  }
+
   public renderVisitorMinimap(canvas: HTMLCanvasElement): void {
     if (this.editor) {
       this.editor.renderMinimap(canvas);
@@ -1832,15 +1934,6 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     const container = this.canvas.parentElement || this.canvas;
     const rect = container.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-
-    if (this.isWorldScene()) {
-      this.townBackgroundCanvas = null;
-      this.digiBackgroundCanvas = null;
-      this.kingdomBackgroundCanvas = null;
-      this.harbourBackgroundCanvas = null;
-      this.skyCastleBackgroundCanvas = null;
-      this.darkCastleBackgroundCanvas = null;
-    }
 
     this.canvas.width = Math.round(rect.width * dpr);
     this.canvas.height = Math.round(rect.height * dpr);
@@ -1954,6 +2047,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       !isKingdomInteriorScene(this.currentScene) &&
       !isHarbourInteriorScene(this.currentScene) &&
       !isSkyInteriorScene(this.currentScene) &&
+      !isDigiInteriorScene(this.currentScene) &&
       !this.isMoving &&
       this.path.length === 0 &&
       !this.marker &&
@@ -2159,18 +2253,22 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.currentScene === 'dark-vault' ||
         isKingdomInteriorScene(this.currentScene) ||
         isHarbourInteriorScene(this.currentScene) ||
-        isSkyInteriorScene(this.currentScene)
+        isSkyInteriorScene(this.currentScene) ||
+        isDigiInteriorScene(this.currentScene)
       ) {
         const kingdomCfg = getKingdomInteriorConfig(this.currentScene);
         const harbourCfg = getHarbourInteriorConfig(this.currentScene);
         const skyCfg = getSkyInteriorConfig(this.currentScene);
+        const digiCfg = getDigiInteriorConfig(this.currentScene);
         const propsList = kingdomCfg
           ? kingdomCfg.props
           : harbourCfg
             ? harbourCfg.props
             : skyCfg
               ? skyCfg.props
-              : this.currentScene === 'dark-cathedral'
+              : digiCfg
+                ? digiCfg.props
+                : this.currentScene === 'dark-cathedral'
                 ? CATHEDRAL_PROPS
                 : this.currentScene === 'dark-forge'
                   ? FORGE_PROPS
@@ -3694,6 +3792,56 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.walkToObject('digidex-console');
         return;
       }
+      if (
+        this.currentScene === 'digimon' &&
+        targetTileX >= DIGI_YGGDRASIL.x &&
+        targetTileX < DIGI_YGGDRASIL.x + DIGI_YGGDRASIL.w &&
+        targetTileY >= DIGI_YGGDRASIL.y &&
+        targetTileY < DIGI_YGGDRASIL.y + DIGI_YGGDRASIL.h
+      ) {
+        this.walkToObject('yggdrasil-world-tree');
+        return;
+      }
+      if (
+        this.currentScene === 'digimon' &&
+        targetTileX >= DIGI_CELESTIA_CITADEL.x &&
+        targetTileX < DIGI_CELESTIA_CITADEL.x + DIGI_CELESTIA_CITADEL.w &&
+        targetTileY >= DIGI_CELESTIA_CITADEL.y &&
+        targetTileY < DIGI_CELESTIA_CITADEL.y + DIGI_CELESTIA_CITADEL.h
+      ) {
+        this.walkToObject('celestia-citadel');
+        return;
+      }
+      if (
+        this.currentScene === 'digimon' &&
+        targetTileX >= DIGI_FROST_PALACE.x &&
+        targetTileX < DIGI_FROST_PALACE.x + DIGI_FROST_PALACE.w &&
+        targetTileY >= DIGI_FROST_PALACE.y &&
+        targetTileY < DIGI_FROST_PALACE.y + DIGI_FROST_PALACE.h
+      ) {
+        this.walkToObject('frost-citadel');
+        return;
+      }
+      if (
+        this.currentScene === 'digimon' &&
+        targetTileX >= DIGI_INFERNO_CITADEL.x &&
+        targetTileX < DIGI_INFERNO_CITADEL.x + DIGI_INFERNO_CITADEL.w &&
+        targetTileY >= DIGI_INFERNO_CITADEL.y &&
+        targetTileY < DIGI_INFERNO_CITADEL.y + DIGI_INFERNO_CITADEL.h
+      ) {
+        this.walkToObject('inferno-citadel');
+        return;
+      }
+      if (
+        this.currentScene === 'digimon' &&
+        targetTileX >= DIGI_ZEPHYR_CITADEL.x &&
+        targetTileX < DIGI_ZEPHYR_CITADEL.x + DIGI_ZEPHYR_CITADEL.w &&
+        targetTileY >= DIGI_ZEPHYR_CITADEL.y &&
+        targetTileY < DIGI_ZEPHYR_CITADEL.y + DIGI_ZEPHYR_CITADEL.h
+      ) {
+        this.walkToObject('zephyr-citadel');
+        return;
+      }
 
       this.pendingTarget = null;
       this.walkTo(targetTileX, targetTileY);
@@ -5043,8 +5191,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.bufferedDir = null;
     this.autoWalkArrival = null;
     const is2F = this.currentScene === 'home' && this.homeFloor === '2F';
+    const kingdomCfgWalk = getKingdomInteriorConfig(this.currentScene);
+    const harbourCfgWalk = getHarbourInteriorConfig(this.currentScene);
+    const skyCfgWalk = getSkyInteriorConfig(this.currentScene);
+    const digiCfgWalk = getDigiInteriorConfig(this.currentScene);
     const cols =
-      this.currentScene === 'home'
+      digiCfgWalk
+        ? digiCfgWalk.cols
+        : this.currentScene === 'home'
         ? (is2F ? HOME2F_COLS : HOME_COLS)
         : this.currentScene === 'dev'
           ? DEV_COLS
@@ -5086,7 +5240,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                                 ? 15
                                 : this.map.w;
     const rows =
-      this.currentScene === 'home'
+      digiCfgWalk
+        ? digiCfgWalk.rows
+        : this.currentScene === 'home'
         ? (is2F ? HOME2F_ROWS : HOME_ROWS)
         : this.currentScene === 'dev'
           ? DEV_ROWS
@@ -5129,9 +5285,6 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
                                 : this.map.h;
     if (targetX < 0 || targetX >= cols || targetY < 0 || targetY >= rows) return;
     const start = this.isMoving ? this.playerTarget : this.playerPos;
-    const kingdomCfgWalk = getKingdomInteriorConfig(this.currentScene);
-    const harbourCfgWalk = getHarbourInteriorConfig(this.currentScene);
-    const skyCfgWalk = getSkyInteriorConfig(this.currentScene);
     const collisionMap =
       kingdomCfgWalk
         ? kingdomCfgWalk.collision
@@ -5139,7 +5292,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           ? harbourCfgWalk.collision
           : skyCfgWalk
             ? skyCfgWalk.collision
-            : this.currentScene === 'home'
+            : digiCfgWalk
+              ? digiCfgWalk.collision
+              : this.currentScene === 'home'
               ? is2F
                 ? HOME2F_COLLISION
                 : HOME_COLLISION
@@ -5905,6 +6060,11 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       if (x < 0 || x >= skyCfg.cols || y < 0 || y >= skyCfg.rows) return false;
       return skyCfg.collision[y * skyCfg.cols + x] === 0;
     }
+    const digiCfg = getDigiInteriorConfig(this.currentScene);
+    if (digiCfg) {
+      if (x < 0 || x >= digiCfg.cols || y < 0 || y >= digiCfg.rows) return false;
+      return digiCfg.collision[y * digiCfg.cols + x] === 0;
+    }
     return this.isTileWalkable(x, y);
   }
 
@@ -6025,6 +6185,10 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
     const buildings = townConfig.getBuildings();
     if (this.currentScene === 'digimon' || buildings.some((b) => b.kind === 'digimon' && !b.hidden)) {
+      const halfViewTilesX = Math.ceil((this.canvas.width / Math.max(0.1, this.zoom)) / (2 * TILE_SIZE)) + 10;
+      const halfViewTilesY = Math.ceil((this.canvas.height / Math.max(0.1, this.zoom)) / (2 * TILE_SIZE)) + 10;
+      const camTileX = this.cameraX / TILE_SIZE;
+      const camTileY = this.cameraY / TILE_SIZE;
       const patrolMoving = this.digimonPatrol.update(
         dt,
         buildings,
@@ -6032,7 +6196,13 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         this.playerPos.y,
         Boolean(this.editor?.isEnabled()),
         (tx, ty) => this.checkTileWalkableOnFoot(tx, ty, true),
-        this.currentScene
+        this.currentScene,
+        {
+          minTileX: camTileX - halfViewTilesX,
+          maxTileX: camTileX + halfViewTilesX,
+          minTileY: camTileY - halfViewTilesY,
+          maxTileY: camTileY + halfViewTilesY,
+        }
       );
       if (patrolMoving) {
         this.wake();
@@ -6799,6 +6969,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.callbacks.onNavigate(skyExitCfg.exitRoute);
       return;
     }
+    const digiExitCfg = getDigiInteriorConfig(this.currentScene);
+    if (digiExitCfg) {
+      if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('digimon:respawn', digiExitCfg.exitRespawn);
+      this.callbacks.onNavigate(digiExitCfg.exitRoute);
+      return;
+    }
     if (typeof sessionStorage !== 'undefined') {
       sessionStorage.setItem('town:respawn', townConfig.getExitRespawnForPlace(this.currentScene));
     }
@@ -6823,6 +6999,14 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           this.switchTowerRoom('lobby');
           return;
         }
+      }
+      return;
+    }
+
+    const digiExitStepCfg = getDigiInteriorConfig(this.currentScene);
+    if (digiExitStepCfg) {
+      if (this.playerPos.x === digiExitStepCfg.exitTile.x && this.playerPos.y === digiExitStepCfg.exitTile.y) {
+        this.exitCurrentSceneToTown();
       }
       return;
     }
@@ -6982,13 +7166,22 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           );
         }
         if (this.currentScene === 'kingdom' && route.startsWith('/digimon?from=kingdom') && typeof sessionStorage !== 'undefined') {
-          sessionStorage.setItem('digimon:respawn', '20,38,up');
+          sessionStorage.setItem(
+            'digimon:respawn',
+            `${DIGI_KINGDOM_GATE.returnSpawn.x},${DIGI_KINGDOM_GATE.returnSpawn.y},${DIGI_KINGDOM_GATE.returnSpawn.dir}`
+          );
         }
         if (this.currentScene === 'dark-castle' && route.startsWith('/digimon?from=dark-castle') && typeof sessionStorage !== 'undefined') {
-          sessionStorage.setItem('digimon:respawn', '8,22,right');
+          sessionStorage.setItem(
+            'digimon:respawn',
+            `${DIGI_DARK_CASTLE_GATE.returnSpawn.x},${DIGI_DARK_CASTLE_GATE.returnSpawn.y},${DIGI_DARK_CASTLE_GATE.returnSpawn.dir}`
+          );
         }
         if (this.currentScene === 'sky-castle' && route.startsWith('/digimon?from=sky-castle') && typeof sessionStorage !== 'undefined') {
-          sessionStorage.setItem('digimon:respawn', '33,22,left');
+          sessionStorage.setItem(
+            'digimon:respawn',
+            `${DIGI_SKY_CASTLE_GATE.returnSpawn.x},${DIGI_SKY_CASTLE_GATE.returnSpawn.y},${DIGI_SKY_CASTLE_GATE.returnSpawn.dir}`
+          );
         }
         if (this.currentScene === 'harbour' && route.startsWith('/kingdom?from=harbour') && typeof sessionStorage !== 'undefined') {
           sessionStorage.setItem('kingdom:respawn', '22,57,up');
@@ -6999,6 +7192,9 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     }
 
     // 2. RPG Overworld Zone Transitions, Repel, Route Trainers & Tall Grass Encounters
+    if (this.currentScene === 'digimon') {
+      this.rpgOverworld.checkZoneTransition(this);
+    }
     if (this.currentScene === 'town') {
       this.rpgOverworld.checkZoneTransition(this);
       if (gameStore.tickRepelStep()) {
@@ -7314,7 +7510,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     // Dark surround backdrop (Deep data sea on /digimon, pure black framing for Kingdom/Harbour/Sky/Dark maps, dark forest on Town)
     ctx.fillStyle =
       this.currentScene === 'digimon'
-        ? '#040a18'
+        ? '#0e3d6b'
         : this.currentScene === 'kingdom' ||
           this.currentScene === 'harbour' ||
           this.currentScene === 'sky-castle' ||
@@ -7338,18 +7534,39 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
 
     if (this.currentScene === 'digimon') {
       // 1. Procedural Digi-Sanctuary Island Background Canvas (lazy-loaded)
-      if (!this.digiBackgroundCanvas && !this.loadingWorldBg.has('digimon')) {
+      if ((!this.digiBackgroundCanvas || !this.digiOverheadsRenderer) && !this.loadingWorldBg.has('digimon')) {
         this.loadingWorldBg.add('digimon');
         import('./digiBackground')
           .then((m) => {
-            this.digiBackgroundCanvas = m.createDigiBackgroundCanvas(this.map);
+            if (!this.digiBackgroundCanvas) {
+              this.digiBackgroundCanvas = m.createDigiBackgroundCanvas(this.map);
+            }
+            this.digiLiveFxRenderer = m.renderDigiWorldLiveFx;
+            this.digiOverheadsRenderer = m.renderDigiWorldOverheads;
             this.loadingWorldBg.delete('digimon');
             this.wake();
           })
           .catch(() => this.loadingWorldBg.delete('digimon'));
       }
       if (this.digiBackgroundCanvas) {
-        ctx.drawImage(this.digiBackgroundCanvas, 0, 0);
+        this.drawClippedWorldBg(ctx, this.digiBackgroundCanvas);
+      }
+      if (this.digiLiveFxRenderer) {
+        const halfW = this.canvas.width / (2 * this.zoom);
+        const halfH = this.canvas.height / (2 * this.zoom);
+        const interpTileX = this.playerPos.x + (this.playerTarget.x - this.playerPos.x) * this.moveProgress;
+        const interpTileY = this.playerPos.y + (this.playerTarget.y - this.playerPos.y) * this.moveProgress;
+        this.digiLiveFxRenderer(
+          ctx,
+          this.tick,
+          {
+            x0: this.cameraX - halfW,
+            y0: this.cameraY - halfH,
+            x1: this.cameraX + halfW,
+            y1: this.cameraY + halfH,
+          },
+          { x: interpTileX, y: interpTileY }
+        );
       }
 
       // Animated Digital Return Gate, Kingdom Portal Gate, Dark Castle Void Gate, Sky Castle Cloud Gate & DigiDex Console holographic pulses
@@ -7515,7 +7732,7 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
           .catch(() => this.loadingWorldBg.delete('town'));
       }
       if (this.townBackgroundCanvas) {
-        ctx.drawImage(this.townBackgroundCanvas, 0, 0);
+        this.drawClippedWorldBg(ctx, this.townBackgroundCanvas);
       }
 
       // 2. Sparkling animated water reflection on the fountain pool & courtyard basin
@@ -7653,6 +7870,28 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       this.rpgOverworld.renderPlayerOverlays(this, ctx, drawX, drawY);
       // 9b. Classical White Marble Portico Overhead Pediments & Triumphal Arches (2.5D walk-under depth!)
       renderTownPorticoOverheads(ctx, this.map);
+    } else if (this.currentScene === 'digimon' && this.digiOverheadsRenderer) {
+      // 9c. Colossal 2.5D Central Yggdrasil Canopy (fades opacity cleanly whenever character/follower walks behind!)
+      const halfW = this.canvas.width / (2 * this.zoom);
+      const halfH = this.canvas.height / (2 * this.zoom);
+      this.digiOverheadsRenderer(
+        ctx,
+        this.tick,
+        {
+          x0: this.cameraX - halfW,
+          y0: this.cameraY - halfH,
+          x1: this.cameraX + halfW,
+          y1: this.cameraY + halfH,
+        },
+        {
+          px: drawX + 8,
+          py: drawY + 16,
+          boxHalfW: this.isRidingPokemon ? 20 : 12,
+          boxH: this.isRidingPokemon ? 52 : 34,
+          fx: followerPx && !this.isRidingPokemon ? followerPx.x + 8 : undefined,
+          fy: followerPx && !this.isRidingPokemon ? followerPx.y + 16 : undefined,
+        }
+      );
     }
 
     // Fly burst particles
@@ -7743,35 +7982,68 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     this.updateDomLabels();
   }
 
+  private static readonly DIGIMON_ZONE_AURAS: Record<string, { inner: string; rim: string }> = {
+    flame: { inner: 'rgba(249, 115, 22, 0.30)', rim: 'rgba(251, 146, 60, 0.65)' },
+    cyber: { inner: 'rgba(14, 165, 233, 0.30)', rim: 'rgba(56, 189, 248, 0.65)' },
+    aqua: { inner: 'rgba(6, 182, 212, 0.30)', rim: 'rgba(103, 232, 249, 0.65)' },
+    holy: { inner: 'rgba(251, 191, 36, 0.28)', rim: 'rgba(253, 224, 71, 0.65)' },
+    plaza: { inner: 'rgba(0, 240, 255, 0.28)', rim: 'rgba(251, 191, 36, 0.65)' },
+  };
+
+  private drawClippedWorldBg(ctx: CanvasRenderingContext2D, bg: HTMLCanvasElement) {
+    const halfW = this.canvas.width / (2 * this.zoom);
+    const halfH = this.canvas.height / (2 * this.zoom);
+    const pad = TILE_SIZE;
+    const sx = Math.max(0, Math.floor(this.cameraX - halfW - pad));
+    const sy = Math.max(0, Math.floor(this.cameraY - halfH - pad));
+    const ex = Math.min(bg.width, Math.ceil(this.cameraX + halfW + pad));
+    const ey = Math.min(bg.height, Math.ceil(this.cameraY + halfH + pad));
+    const sw = ex - sx;
+    const sh = ey - sy;
+    if (sw > 0 && sh > 0) {
+      ctx.drawImage(bg, sx, sy, sw, sh, sx, sy, sw, sh);
+    }
+  }
+
   private renderPortalPulseOverlay(ctx: CanvasRenderingContext2D, startTileX: number, startTileY: number) {
     renderPortalPulseOverlayHelper(this, ctx, startTileX, startTileY);
   }
 
   /**
    * Renders all placed `kind === 'digimon'` entities with lazy DS sprite slicing,
-   * elemental ground aura, N/S/W/E orientation mirroring, and digital speech indicator.
+   * elemental ground aura, N/S/W/E orientation mirroring, and distance-prioritized streaming.
    */
   private renderCustomDigimonEntities(ctx: CanvasRenderingContext2D) {
-    const digiEntities = townConfig.getBuildings().filter((b) => b.kind === 'digimon' && !b.hidden);
-    if (digiEntities.length === 0) return;
-
-    const zoneAuraColors: Record<string, { inner: string; rim: string }> = {
-      flame: { inner: 'rgba(249, 115, 22, 0.30)', rim: 'rgba(251, 146, 60, 0.65)' },
-      cyber: { inner: 'rgba(14, 165, 233, 0.30)', rim: 'rgba(56, 189, 248, 0.65)' },
-      aqua: { inner: 'rgba(6, 182, 212, 0.30)', rim: 'rgba(103, 232, 249, 0.65)' },
-      holy: { inner: 'rgba(251, 191, 36, 0.28)', rim: 'rgba(253, 224, 71, 0.65)' },
-      plaza: { inner: 'rgba(0, 240, 255, 0.28)', rim: 'rgba(251, 191, 36, 0.65)' },
-    };
+    const buildings = townConfig.getBuildings();
+    if (buildings.length === 0) return;
 
     const halfViewW = (this.canvas.width / this.zoom) / 2;
     const halfViewH = (this.canvas.height / this.zoom) / 2;
-    const cullMargin = TILE_SIZE * 5;
-    const minViewX = this.cameraX - halfViewW - cullMargin;
-    const maxViewX = this.cameraX + halfViewW + cullMargin;
-    const minViewY = this.cameraY - halfViewH - cullMargin;
-    const maxViewY = this.cameraY + halfViewH + cullMargin;
+    const cullMarginX = TILE_SIZE * 3;
+    const cullMarginTop = TILE_SIZE * 2;
+    const cullMarginBottom = TILE_SIZE * 5;
+    const minViewX = this.cameraX - halfViewW - cullMarginX;
+    const maxViewX = this.cameraX + halfViewW + cullMarginX;
+    const minViewY = this.cameraY - halfViewH - cullMarginTop;
+    const maxViewY = this.cameraY + halfViewH + cullMarginBottom;
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const showSpeechBubbles = this.zoom >= 1.0 * dpr;
 
-    for (const b of digiEntities) {
+    let missingQueue: Array<{ id: string; dist2: number }> | null = null;
+    const seenMissing = new Set<string>();
+    const visibleDrawList: Array<{
+      b: (typeof buildings)[number];
+      entry: DigimonCatalogEntry;
+      pose: ReturnType<DigimonPatrolController['getRenderPose']>;
+      bwPx: number;
+      centerX: number;
+      footY: number;
+    }> = [];
+
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      if (b.kind !== 'digimon' || b.hidden) continue;
+
       const digiId = b.subType || b.id;
       const entry = getDigimonById(digiId);
       if (!entry) continue;
@@ -7784,28 +8056,49 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
       if (centerX < minViewX || centerX > maxViewX || footY < minViewY || footY > maxViewY) {
         continue;
       }
+
+      const cached = getDigimonSpritesSync(entry.id);
+      if (!cached && !seenMissing.has(entry.id)) {
+        seenMissing.add(entry.id);
+        const dx = centerX - this.cameraX;
+        const dy = footY - this.cameraY;
+        if (!missingQueue) missingQueue = [];
+        missingQueue.push({ id: entry.id, dist2: dx * dx + dy * dy });
+      }
+
+      visibleDrawList.push({ b, entry, pose, bwPx, centerX, footY });
+    }
+
+    // Back-to-front Y-depth sort so tall colossi cleanly overlap northern neighbors
+    visibleDrawList.sort((a, b) => a.footY - b.footY || a.centerX - b.centerX);
+
+    ctx.save();
+    for (let i = 0; i < visibleDrawList.length; i++) {
+      const { b, entry, pose, bwPx, centerX, footY } = visibleDrawList[i];
       const bob = pose.isWalking
         ? Math.abs(Math.sin(this.tick * 0.28 + b.x)) * 1.4
         : Math.sin(this.tick * 0.055 + b.x * 0.7) * 0.8;
 
       const entityScale = b.scaleMultiplier || 1;
       const digiHeightScale = DIGIMON_OVERWORLD_SCALE * entityScale;
-      const aura = zoneAuraColors[entry.elementZone] || zoneAuraColors.plaza;
-      ctx.save();
+      const renderedH = Math.max(18, Math.round((entry.overworldTargetHeight || 34) * digiHeightScale));
+      const shadowScale = Math.max(0.92, Math.min(1.55, renderedH / 42)) * entityScale;
+      const aura = TownEngine.DIGIMON_ZONE_AURAS[entry.elementZone] || TownEngine.DIGIMON_ZONE_AURAS.plaza;
+
       ctx.fillStyle = aura.inner;
       ctx.beginPath();
-      ctx.ellipse(centerX, footY, 20 * entityScale, 7 * entityScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(centerX, footY, 16.5 * shadowScale, 5.6 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = aura.rim;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(centerX, footY, 18.6 * entityScale, 6.1 * entityScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(centerX, footY, 15.2 * shadowScale, 4.9 * shadowScale, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.fillStyle = 'rgba(4, 10, 24, 0.48)';
       ctx.beginPath();
-      ctx.ellipse(centerX, footY, 15 * entityScale, 4.8 * entityScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(centerX, footY, 13 * shadowScale, 4.4 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       this.drawDigimonOverworldSprite(
@@ -7817,27 +8110,38 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
         centerX,
         footY + bob,
         digiHeightScale,
+        true,
         true
       );
-      ctx.restore();
 
-      const renderedH = Math.max(18, Math.round((entry.overworldTargetHeight || 34) * digiHeightScale));
-      const bx = pose.tileX * TILE_SIZE + bwPx - 6;
-      const by = footY - renderedH - 6 + Math.sin(this.tick * 0.08 + b.x * 0.5) * 1.4;
-      ctx.save();
-      ctx.fillStyle = '#091526';
-      ctx.beginPath();
-      ctx.roundRect(bx, by, 13, 9, 3);
-      ctx.fill();
-      ctx.strokeStyle = '#00f0ff';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
+      if (showSpeechBubbles) {
+        const bx = pose.tileX * TILE_SIZE + bwPx - 6;
+        const by = footY - renderedH - 6 + Math.sin(this.tick * 0.08 + b.x * 0.5) * 1.4;
+        ctx.fillStyle = '#091526';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, 13, 9, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
 
-      ctx.fillStyle = '#67e8f9';
-      ctx.fillRect(bx + 2.5, by + 3.5, 1.5, 1.5);
-      ctx.fillRect(bx + 5.5, by + 3.5, 1.5, 1.5);
-      ctx.fillRect(bx + 8.5, by + 3.5, 1.5, 1.5);
-      ctx.restore();
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillRect(bx + 2.5, by + 3.5, 1.5, 1.5);
+        ctx.fillRect(bx + 5.5, by + 3.5, 1.5, 1.5);
+        ctx.fillRect(bx + 8.5, by + 3.5, 1.5, 1.5);
+      }
+    }
+    ctx.restore();
+
+    // Stream missing visible Digimon sprites closest-to-camera first without flooding the queue
+    if (missingQueue && missingQueue.length > 0 && getPendingDigimonLoadCount() < 4) {
+      missingQueue.sort((a, b) => a.dist2 - b.dist2);
+      let enqueued = 0;
+      for (const item of missingQueue) {
+        if (getPendingDigimonLoadCount() >= 4 || enqueued >= 3) break;
+        requestDigimonSprites(item.id, () => this.wake(), 'overworld');
+        enqueued++;
+      }
     }
   }
 
@@ -7850,9 +8154,12 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     centerX: number,
     footY: number,
     heightScale = 1,
-    drawLoadingFallback = true
+    drawLoadingFallback = true,
+    skipRequest = false
   ): boolean {
-    const sprites = requestDigimonSprites(entry.id, () => this.wake(), 'overworld');
+    const sprites = skipRequest
+      ? getDigimonSpritesSync(entry.id)
+      : requestDigimonSprites(entry.id, () => this.wake(), 'overworld');
     if (!sprites) {
       if (drawLoadingFallback) {
         const pulse = 0.4 + 0.3 * Math.sin(this.tick * 0.12);
@@ -7879,15 +8186,19 @@ export class TownEngine implements TownPokemonFxHost, TownPokemonOverworldHost {
     const scale = targetH / frame.height;
     const drawW = Math.max(12, Math.round(frame.width * scale));
     const drawH = Math.max(12, Math.round(frame.height * scale));
+    const rx = Math.round(centerX);
+    const ry = Math.round(footY);
 
-    ctx.save();
-    ctx.translate(Math.round(centerX), Math.round(footY));
-    if (flipX) {
-      ctx.scale(-1, 1);
-    }
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(frame.canvas, -Math.round(drawW / 2), -drawH, drawW, drawH);
-    ctx.restore();
+    if (flipX) {
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.scale(-1, 1);
+      ctx.drawImage(frame.canvas, -Math.round(drawW / 2), -drawH, drawW, drawH);
+      ctx.restore();
+    } else {
+      ctx.drawImage(frame.canvas, rx - Math.round(drawW / 2), ry - drawH, drawW, drawH);
+    }
     return true;
   }
 

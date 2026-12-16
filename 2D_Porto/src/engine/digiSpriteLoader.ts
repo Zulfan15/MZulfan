@@ -1,67 +1,12 @@
-import { adaptAmaterasumonForPortfolio } from '../characters/amaterasumon/adapters/portfolioDigimon';
-import { AMATERASUMON_META } from '../characters/amaterasumon/amaterasumon.meta';
-import { adaptBelphemonXForPortfolio } from '../characters/belphemon_x/adapters/portfolioDigimon';
-import { BELPHEMON_X_META } from '../characters/belphemon_x/belphemon_x.meta';
-import { adaptBryweludramonForPortfolio } from '../characters/bryweludramon/adapters/portfolioDigimon';
-import { BRYWELUDRAMON_META } from '../characters/bryweludramon/bryweludramon.meta';
-import { adaptCraniamonXForPortfolio } from '../characters/craniamon_x/adapters/portfolioDigimon';
-import { CRANIAMON_X_META } from '../characters/craniamon_x/craniamon_x.meta';
-import { adaptExamonXForPortfolio } from '../characters/examon_x/adapters/portfolioDigimon';
-import { EXAMON_X_META } from '../characters/examon_x/examon_x.meta';
-import { adaptFanglongmonRmForPortfolio } from '../characters/fanglongmon_rm/adapters/portfolioDigimon';
-import { FANGLONGMON_RM_META } from '../characters/fanglongmon_rm/fanglongmon_rm.meta';
-import { adaptFivedramonForPortfolio } from '../characters/fivedramon/adapters/portfolioDigimon';
-import { FIVEDRAMON_META } from '../characters/fivedramon/fivedramon.meta';
-import { adaptGammamonForPortfolio } from '../characters/gammamon/adapters/portfolioDigimon';
-import { GAMMAMON_META } from '../characters/gammamon/gammamon.meta';
-import { adaptGaspiritamonForPortfolio } from '../characters/gaspiritamon/adapters/portfolioDigimon';
-import { GASPIRITAMON_META } from '../characters/gaspiritamon/gaspiritamon.meta';
-import { adaptGraceNovamonForPortfolio } from '../characters/gracenovamon/adapters/portfolioDigimon';
-import { GRACENOVAMON_META } from '../characters/gracenovamon/gracenovamon.meta';
-import { adaptHolloknightmonForPortfolio } from '../characters/holloknightmon/adapters/portfolioDigimon';
-import { HOLLOKNIGHTMON_META } from '../characters/holloknightmon/holloknightmon.meta';
-import { adaptJesmonXForPortfolio } from '../characters/jesmon_x/adapters/portfolioDigimon';
-import { JESMON_X_META } from '../characters/jesmon_x/jesmon_x.meta';
-import { adaptJupitermonWmForPortfolio } from '../characters/jupitermon_wm/adapters/portfolioDigimon';
-import { JUPITERMON_WM_META } from '../characters/jupitermon_wm/jupitermon_wm.meta';
-import { adaptKaratiamonForPortfolio } from '../characters/karatiamon/adapters/portfolioDigimon';
-import { KARATIAMON_META } from '../characters/karatiamon/karatiamon.meta';
-import { adaptKentaurosmonXForPortfolio } from '../characters/kentaurosmon_x/adapters/portfolioDigimon';
-import { KENTAUROSMON_X_META } from '../characters/kentaurosmon_x/kentaurosmon_x.meta';
-import { adaptMalgadramonForPortfolio } from '../characters/malgadramon/adapters/portfolioDigimon';
-import { MALGADRAMON_META } from '../characters/malgadramon/malgadramon.meta';
-import { adaptMastenamonForPortfolio } from '../characters/mastenamon/adapters/portfolioDigimon';
-import { MASTENAMON_META } from '../characters/mastenamon/mastenamon.meta';
-import { adaptMazagamonForPortfolio } from '../characters/mazagamon/adapters/portfolioDigimon';
-import { MAZAGAMON_META } from '../characters/mazagamon/mazagamon.meta';
-import { adaptMegidramonXForPortfolio } from '../characters/megidramon_x/adapters/portfolioDigimon';
-import { MEGIDRAMON_X_META } from '../characters/megidramon_x/megidramon_x.meta';
-import { adaptPlusiamonForPortfolio } from '../characters/plusiamon/adapters/portfolioDigimon';
-import { PLUSIAMON_META } from '../characters/plusiamon/plusiamon.meta';
-import { adaptPowernamonForPortfolio } from '../characters/powernamon/adapters/portfolioDigimon';
-import { POWERNAMON_META } from '../characters/powernamon/powernamon.meta';
-import { adaptRagnaloardmonForPortfolio } from '../characters/ragnaloardmon/adapters/portfolioDigimon';
-import { RAGNALOARDMON_META } from '../characters/ragnaloardmon/ragnaloardmon.meta';
-import { adaptSakuyamonXForPortfolio } from '../characters/sakuyamon_x/adapters/portfolioDigimon';
-import { SAKUYAMON_X_META } from '../characters/sakuyamon_x/sakuyamon_x.meta';
-import { adaptShogunAlphamonForPortfolio } from '../characters/shogun_alphamon/adapters/portfolioDigimon';
-import { SHOGUN_ALPHAMON_META } from '../characters/shogun_alphamon/shogun_alphamon.meta';
-import { adaptTitamonSkullForPortfolio } from '../characters/titamon_skull/adapters/portfolioDigimon';
-import { TITAMON_SKULL_META } from '../characters/titamon_skull/titamon_skull.meta';
-import { adaptVamdramonForPortfolio } from '../characters/vamdramon/adapters/portfolioDigimon';
-import { VAMDRAMON_META } from '../characters/vamdramon/vamdramon.meta';
-import { adaptVexatiamonBerserkerForPortfolio } from '../characters/vexatiamon_berserker/adapters/portfolioDigimon';
-import { VEXATIAMON_BERSERKER_META } from '../characters/vexatiamon_berserker/vexatiamon_berserker.meta';
-import { adaptVictoryGrowlmonForPortfolio } from '../characters/victorygrowlmon/adapters/portfolioDigimon';
-import { VICTORYGROWLMON_META } from '../characters/victorygrowlmon/victorygrowlmon.meta';
-import { adaptVortexdramonForPortfolio } from '../characters/vortexdramon/adapters/portfolioDigimon';
-import { VORTEXDRAMON_META } from '../characters/vortexdramon/vortexdramon.meta';
+import { ROSTER_PORTFOLIO_LOADERS } from '../characters/roster/registry';
+import { setDefaultSliceMaxWorkHeight, yieldToFrame } from '../characters/shared/sheetSlicer';
 import {
   getDigimonById,
   type DigimonCatalogEntry,
   type OverworldPoseMap,
   type SpriteBox,
 } from './digimonCatalog';
+import { GENERATED_DIGIMON_LOADERS } from './generatedDigimonBridge';
 
 export interface ProcessedSpriteFrame {
   canvas: HTMLCanvasElement;
@@ -94,9 +39,14 @@ export type CustomDigimonSpriteLoader = (tier?: DigimonLoadTier) => Promise<Slic
 const spriteCache = new Map<string, SlicedDigimonSprites>();
 const inflightRequests = new Map<string, Promise<SlicedDigimonSprites | null>>();
 const customLoaders = new Map<string, CustomDigimonSpriteLoader>();
-const MAX_CONCURRENT_LOADS = 2;
+const MAX_CONCURRENT_LOADS = 1;
 let activeLoads = 0;
 const loadQueue: Array<{ tier: DigimonLoadTier; run: () => Promise<void> }> = [];
+
+/** Returns the number of currently active + queued Digimon sprite slice jobs. */
+export function getPendingDigimonLoadCount(): number {
+  return activeLoads + loadQueue.length;
+}
 
 function drainLoadQueue() {
   while (activeLoads < MAX_CONCURRENT_LOADS && loadQueue.length > 0) {
@@ -108,7 +58,7 @@ function drainLoadQueue() {
       .finally(() => {
         activeLoads = Math.max(0, activeLoads - 1);
         if (loadQueue.length > 0) {
-          setTimeout(drainLoadQueue, 0);
+          void yieldToFrame().then(drainLoadQueue);
         }
       });
   }
@@ -130,35 +80,12 @@ export function registerCustomDigimonSource(id: string, loader: CustomDigimonSpr
   customLoaders.set(id, loader);
 }
 
-registerCustomDigimonSource(AMATERASUMON_META.id, adaptAmaterasumonForPortfolio);
-registerCustomDigimonSource(BELPHEMON_X_META.id, adaptBelphemonXForPortfolio);
-registerCustomDigimonSource(BRYWELUDRAMON_META.id, adaptBryweludramonForPortfolio);
-registerCustomDigimonSource(CRANIAMON_X_META.id, adaptCraniamonXForPortfolio);
-registerCustomDigimonSource(EXAMON_X_META.id, adaptExamonXForPortfolio);
-registerCustomDigimonSource(FANGLONGMON_RM_META.id, adaptFanglongmonRmForPortfolio);
-registerCustomDigimonSource(FIVEDRAMON_META.id, adaptFivedramonForPortfolio);
-registerCustomDigimonSource(GAMMAMON_META.id, adaptGammamonForPortfolio);
-registerCustomDigimonSource(GASPIRITAMON_META.id, adaptGaspiritamonForPortfolio);
-registerCustomDigimonSource(GRACENOVAMON_META.id, adaptGraceNovamonForPortfolio);
-registerCustomDigimonSource(HOLLOKNIGHTMON_META.id, adaptHolloknightmonForPortfolio);
-registerCustomDigimonSource(JESMON_X_META.id, adaptJesmonXForPortfolio);
-registerCustomDigimonSource(JUPITERMON_WM_META.id, adaptJupitermonWmForPortfolio);
-registerCustomDigimonSource(KARATIAMON_META.id, adaptKaratiamonForPortfolio);
-registerCustomDigimonSource(KENTAUROSMON_X_META.id, adaptKentaurosmonXForPortfolio);
-registerCustomDigimonSource(MALGADRAMON_META.id, adaptMalgadramonForPortfolio);
-registerCustomDigimonSource(MASTENAMON_META.id, adaptMastenamonForPortfolio);
-registerCustomDigimonSource(MAZAGAMON_META.id, adaptMazagamonForPortfolio);
-registerCustomDigimonSource(MEGIDRAMON_X_META.id, adaptMegidramonXForPortfolio);
-registerCustomDigimonSource(PLUSIAMON_META.id, adaptPlusiamonForPortfolio);
-registerCustomDigimonSource(POWERNAMON_META.id, adaptPowernamonForPortfolio);
-registerCustomDigimonSource(RAGNALOARDMON_META.id, adaptRagnaloardmonForPortfolio);
-registerCustomDigimonSource(SAKUYAMON_X_META.id, adaptSakuyamonXForPortfolio);
-registerCustomDigimonSource(SHOGUN_ALPHAMON_META.id, adaptShogunAlphamonForPortfolio);
-registerCustomDigimonSource(TITAMON_SKULL_META.id, adaptTitamonSkullForPortfolio);
-registerCustomDigimonSource(VAMDRAMON_META.id, adaptVamdramonForPortfolio);
-registerCustomDigimonSource(VEXATIAMON_BERSERKER_META.id, adaptVexatiamonBerserkerForPortfolio);
-registerCustomDigimonSource(VICTORYGROWLMON_META.id, adaptVictoryGrowlmonForPortfolio);
-registerCustomDigimonSource(VORTEXDRAMON_META.id, adaptVortexdramonForPortfolio);
+for (const [rosterId, rosterLoader] of ROSTER_PORTFOLIO_LOADERS) {
+  registerCustomDigimonSource(rosterId, rosterLoader);
+}
+for (const [genId, genLoader] of GENERATED_DIGIMON_LOADERS) {
+  registerCustomDigimonSource(genId, genLoader);
+}
 const listeners = new Map<string, Set<() => void>>();
 
 function notifyLoaded(id: string) {
@@ -1436,7 +1363,10 @@ function hasLossyOuterPadding(
   return false;
 }
 
-function loadAndSliceEntry(entry: DigimonCatalogEntry): Promise<SlicedDigimonSprites | null> {
+function loadAndSliceEntry(
+  entry: DigimonCatalogEntry,
+  tier: DigimonLoadTier = 'full'
+): Promise<SlicedDigimonSprites | null> {
   if (typeof window === 'undefined' || typeof Image === 'undefined') {
     return Promise.resolve(null);
   }
@@ -1444,7 +1374,8 @@ function loadAndSliceEntry(entry: DigimonCatalogEntry): Promise<SlicedDigimonSpr
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => {
+    img.decoding = 'async';
+    img.onload = async () => {
       try {
         const fullCanvas = document.createElement('canvas');
         fullCanvas.width = img.width;
@@ -1460,6 +1391,7 @@ function loadAndSliceEntry(entry: DigimonCatalogEntry): Promise<SlicedDigimonSpr
         if (entry.sheetFormat === 'hd_8dir' && !entry.overworldBoxes?.length) {
           const slicedHd = sliceHd8DirSheet(entry.id, ctx, img.width, img.height);
           if (slicedHd) {
+            slicedHd.tier = 'full';
             spriteCache.set(entry.id, slicedHd);
             notifyLoaded(entry.id);
             resolve(slicedHd);
@@ -1480,6 +1412,9 @@ function loadAndSliceEntry(entry: DigimonCatalogEntry): Promise<SlicedDigimonSpr
         const detected = needsAutoDetect
           ? autoDetectBoxes(ctx, img.width, img.height)
           : null;
+        if (needsAutoDetect) {
+          await yieldToFrame();
+        }
 
         const iconBox = entry.iconBox || detected?.iconBox;
         const idleBoxes =
@@ -1498,6 +1433,46 @@ function loadAndSliceEntry(entry: DigimonCatalogEntry): Promise<SlicedDigimonSpr
         const isJpg =
           /\.jpe?g(?:$|\?)/i.test(entry.spriteSheetUrl) ||
           hasLossyOuterPadding(ctx, img.width, img.height, outerBg);
+
+        if (tier === 'overworld') {
+          const overworld: ProcessedSpriteFrame[] = [];
+          for (let i = 0; i < owBoxes.length; i++) {
+            const frame = sliceAndCleanBox(ctx, img.width, img.height, owBoxes[i], outerBg, false, iconBox, isJpg);
+            if (frame) overworld.push(frame);
+            if ((i + 1) % 3 === 0 && i + 1 < owBoxes.length) {
+              await yieldToFrame();
+            }
+          }
+
+          const largeIdle: ProcessedSpriteFrame[] = [];
+          if (overworld.length === 0 && idleBoxes.length > 0) {
+            const fallback = sliceAndCleanBox(ctx, img.width, img.height, idleBoxes[0], outerBg, false, iconBox, isJpg);
+            if (fallback) largeIdle.push(fallback);
+          }
+
+          const existing = spriteCache.get(entry.id);
+          if (existing?.tier === 'full') {
+            resolve(existing);
+            return;
+          }
+
+          const slicedOverworld: SlicedDigimonSprites = {
+            id: entry.id,
+            tier: 'overworld',
+            icon: null,
+            iconDataUrl: null,
+            largeIdle,
+            largeAttack: [],
+            overworld,
+            loadedAt: performance.now(),
+          };
+
+          spriteCache.set(entry.id, slicedOverworld);
+          notifyLoaded(entry.id);
+          resolve(slicedOverworld);
+          return;
+        }
+
         const icon = iconBox
           ? sliceAndCleanBox(ctx, img.width, img.height, iconBox, outerBg, true, undefined, isJpg)
           : null;
@@ -1509,18 +1484,30 @@ function loadAndSliceEntry(entry: DigimonCatalogEntry): Promise<SlicedDigimonSpr
             iconDataUrl = null;
           }
         }
+        await yieldToFrame();
 
-        const largeIdle = idleBoxes
-          .map((b) => sliceAndCleanBox(ctx, img.width, img.height, b, outerBg, false, iconBox, isJpg))
-          .filter((f): f is ProcessedSpriteFrame => f !== null);
+        const largeIdle: ProcessedSpriteFrame[] = [];
+        for (const b of idleBoxes) {
+          const f = sliceAndCleanBox(ctx, img.width, img.height, b, outerBg, false, iconBox, isJpg);
+          if (f) largeIdle.push(f);
+        }
+        await yieldToFrame();
 
-        const largeAttack = atkBoxes
-          .map((b) => sliceAndCleanBox(ctx, img.width, img.height, b, outerBg, false, iconBox, isJpg))
-          .filter((f): f is ProcessedSpriteFrame => f !== null);
+        const largeAttack: ProcessedSpriteFrame[] = [];
+        for (const b of atkBoxes) {
+          const f = sliceAndCleanBox(ctx, img.width, img.height, b, outerBg, false, iconBox, isJpg);
+          if (f) largeAttack.push(f);
+        }
+        await yieldToFrame();
 
-        const overworld = owBoxes
-          .map((b) => sliceAndCleanBox(ctx, img.width, img.height, b, outerBg, false, iconBox, isJpg))
-          .filter((f): f is ProcessedSpriteFrame => f !== null);
+        const overworld: ProcessedSpriteFrame[] = [];
+        for (let i = 0; i < owBoxes.length; i++) {
+          const f = sliceAndCleanBox(ctx, img.width, img.height, owBoxes[i], outerBg, false, iconBox, isJpg);
+          if (f) overworld.push(f);
+          if ((i + 1) % 3 === 0 && i + 1 < owBoxes.length) {
+            await yieldToFrame();
+          }
+        }
 
         const sliced: SlicedDigimonSprites = {
           id: entry.id,
@@ -1598,7 +1585,12 @@ export function requestDigimonSprites(
       let res: SlicedDigimonSprites | null = null;
       try {
         if (customLoader) {
-          res = await customLoader(tier);
+          setDefaultSliceMaxWorkHeight(tier === 'overworld' ? 144 : 240);
+          try {
+            res = await customLoader(tier);
+          } finally {
+            setDefaultSliceMaxWorkHeight(240);
+          }
           if (res) {
             const existing = spriteCache.get(id);
             if (tier === 'full' || !existing || existing.tier === 'overworld') {
@@ -1612,7 +1604,7 @@ export function requestDigimonSprites(
         } else {
           const entry = getDigimonById(id);
           if (entry) {
-            res = await loadAndSliceEntry(entry);
+            res = await loadAndSliceEntry(entry, tier);
           }
         }
       } catch {

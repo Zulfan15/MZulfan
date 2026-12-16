@@ -1053,7 +1053,7 @@ export function renderVaultScene(
   const chY = 6 * TILE_SIZE + 14;
   ctx.fillStyle = 'rgba(0,0,0,0.48)';
   ctx.beginPath();
-  ctx.ellipse(chX, chY, 11, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(chX, chY, 10, 3.8, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const chEntry = getDigimonById('chronomon_dm');
