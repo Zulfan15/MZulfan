@@ -1,189 +1,1186 @@
 ---
-import { profile } from '../lib/profile';
+import { profile, places } from '../lib/profile';
+import { STAMP_MISSIONS } from '../game/store';
+import { DIGIMON_CATALOG } from '../engine/digimonCatalog';
+import { COMPANIONS } from '../engine/pokemonCompanions';
+import { YGGDRASIL_CITADEL_LINKS } from '../engine/digi/yggdrasilState';
+import {
+  HANDBOOK_CONTROL_GROUPS,
+  HANDBOOK_ESSENTIALS,
+  HANDBOOK_REALMS,
+} from '../lib/welcomeHandbookData';
 ---
 
-<dialog id="welcome-modal" class="welcome-sheet m-auto w-[min(92vw,28.5rem)] max-h-[90dvh] overflow-hidden p-0 rounded-2xl border-[3px] border-[#1c1726] bg-white text-[#1c1726] shadow-[0_10px_0_0_#1c1726] backdrop:bg-[#1c1726]/60 backdrop:backdrop-blur-xs select-none">
-  <div class="p-6 sm:p-7 space-y-4">
-    <!-- Header -->
-    <div>
-      <h2 class="font-pixel text-lg sm:text-xl font-bold text-[#1c1726] tracking-wide">
-        Welcome to my little world!
-      </h2>
-      <p class="font-sans text-xs sm:text-[13px] text-[#3a3150] mt-2 leading-relaxed">
-        Hi, I'm {profile.person.short_name} 👋 This town is my portfolio. Each building holds a different part of my story.
-      </p>
-    </div>
+<dialog
+  id="welcome-modal"
+  aria-labelledby="whb-modal-title"
+  class="whb-modal m-auto p-0 select-none backdrop:bg-[#050b18]/75 backdrop:backdrop-blur-xs"
+>
+  <!-- Top Nintendo DS / PokéGear Tri-Stripe -->
+  <div class="whb-top-stripe"></div>
 
-    <!-- Instruction list matching screenshot -->
-    <ul class="space-y-3 font-sans text-xs sm:text-[13px] text-[#2c2638] leading-snug pt-1">
-      <li class="flex items-center gap-3">
-        <span class="text-base shrink-0 select-none">⌨️</span>
-        <div class="flex items-center gap-1 flex-wrap">
-          <span>Move with</span>
-          <kbd class="kbd text-[10px] px-1.5 py-0.5">W</kbd>
-          <kbd class="kbd text-[10px] px-1.5 py-0.5">A</kbd>
-          <kbd class="kbd text-[10px] px-1.5 py-0.5">S</kbd>
-          <kbd class="kbd text-[10px] px-1.5 py-0.5">D</kbd>
-          <span>or the arrow keys</span>
+  <!-- Hardware Header -->
+  <header class="whb-header">
+    <div class="whb-header-left">
+      <div class="whb-leds" aria-hidden="true">
+        <span class="whb-led whb-led--pwr"></span>
+        <span class="whb-led whb-led--link"></span>
+        <span class="whb-led whb-led--vip"></span>
+      </div>
+      <div class="whb-emblem" aria-hidden="true">📖</div>
+      <div class="whb-title-stack">
+        <div class="whb-title-row">
+          <h2 id="whb-modal-title" class="whb-title">ZULFAN&apos;S TOWN · FIELD HANDBOOK</h2>
+          <span class="whb-ver-pill">6 REALMS</span>
         </div>
-      </li>
-
-      <li class="flex items-center gap-3">
-        <span class="text-base shrink-0 select-none">👆</span>
-        <span>Or click / tap anywhere to walk there</span>
-      </li>
-
-      <li class="flex items-center gap-3">
-        <span class="text-base shrink-0 select-none">🚪</span>
-        <span>Walk into buildings to explore, and say hi to my twin by the Research Lab</span>
-      </li>
-
-      <li class="flex items-center gap-3">
-        <span class="text-base shrink-0 select-none">🗺️</span>
-        <span>In a hurry? The <strong class="font-bold text-[#1c1726]">Map</strong> button jumps anywhere</span>
-      </li>
-
-      <li class="flex items-start gap-3">
-        <span class="text-base shrink-0 select-none pt-0.5">🌿</span>
-        <span>Wild critters live in the tall grass south of Garden Lane. Catch them all for your <strong class="font-bold text-[#1c1726]">Dex</strong></span>
-      </li>
-    </ul>
-
-    <!-- Stamp Rally Mission Preview Box -->
-    <div class="p-3 rounded-xl border-2 border-[#1c1726] bg-[#fff8eb] space-y-1.5 shadow-[0_2px_0_0_#1c1726]">
-      <div class="flex items-center justify-between">
-        <span class="font-pixel text-[10px] uppercase font-bold text-[#b45309] flex items-center gap-1.5">
-          <span>🎫</span> Zulfan's Town Stamp Rally
-        </span>
-        <span class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] font-bold border border-[#f59e0b]">
-          5 Tour Missions
-        </span>
-      </div>
-      <p class="font-sans text-[11px] text-[#451a03] leading-snug">
-        Collect town stamps (Dev Center, AI Twin, Arena Quiz, Catch a Pokémon, and Arcade) to unlock the <strong>VIP Recruiter Gold Border</strong> on your Trainer Card!
-      </p>
-      <div class="pt-1 flex flex-wrap items-center gap-2">
-        <button
-          id="welcome-open-passport-btn"
-          type="button"
-          class="px-2.5 py-1 rounded-lg border-2 border-[#1c1726] bg-white hover:bg-[#fef3c7] font-pixel text-[9px] text-[#1c1726] font-bold shadow-[0_1.5px_0_0_#1c1726] hover:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1"
-        >
-          <span>🎫</span> Open Passport
-        </button>
-        <button
-          id="welcome-open-jobfit-btn"
-          type="button"
-          class="px-2.5 py-1 rounded-lg border-2 border-[#1c1726] bg-emerald-100 hover:bg-emerald-200 font-pixel text-[9px] text-[#064e3b] font-bold shadow-[0_1.5px_0_0_#1c1726] hover:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1"
-        >
-          <span>🎯</span> Job-Fit (HR)
-        </button>
-        <button
-          id="welcome-start-tour-btn"
-          type="button"
-          class="px-2.5 py-1 rounded-lg border-2 border-[#1c1726] bg-sky-100 hover:bg-sky-200 font-pixel text-[9px] text-[#0c4a6e] font-bold shadow-[0_1.5px_0_0_#1c1726] hover:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1"
-        >
-          <span>🎬</span> 2D Tour (60s)
-        </button>
+        <p class="whb-subtitle">
+          Interactive Portfolio &amp; Pokémon / Digimon Overworld Guide
+        </p>
       </div>
     </div>
 
-    <!-- CTA Button -->
-    <div class="pt-2">
-      <button
-        id="welcome-explore-btn"
-        type="button"
-        class="w-full py-3 rounded-xl border-[2.5px] border-[#1c1726] bg-[#f25744] hover:bg-[#e04532] text-white font-pixel text-xs sm:text-sm font-bold tracking-wider shadow-[0_3px_0_0_#1c1726] hover:shadow-[0_1px_0_0_#1c1726] hover:translate-y-0.5 active:translate-y-1 transition-all cursor-pointer"
-      >
-        Let's explore
+    <div class="whb-header-right">
+      <span class="whb-chip whb-chip--gold" title="Town Stamps Collected">
+        <span>STAMPS</span>
+        <strong id="whb-chip-stamps">0/{STAMP_MISSIONS.length}</strong>
+      </span>
+      <span class="whb-chip" title="Gym Badges Earned">
+        <span>BADGES</span>
+        <strong id="whb-chip-badges">0/8</strong>
+      </span>
+      <span class="whb-chip" title="File Island Citadel Seals Awakened">
+        <span>SEALS</span>
+        <strong id="whb-chip-seals">0/4</strong>
+      </span>
+      <button type="button" id="whb-close-btn" class="whb-close-btn" aria-label="Close Field Handbook" title="Close (Esc)">
+        ✕
       </button>
     </div>
+  </header>
+
+  <!-- 4 NDS Folder Tabs -->
+  <nav class="whb-tabs" role="tablist" aria-label="Field Handbook Sections">
+    <button type="button" role="tab" class="whb-tab is-active" data-whb-tab="start" aria-selected="true">
+      <span>🧭</span>
+      <span>START</span>
+    </button>
+    <button type="button" role="tab" class="whb-tab" data-whb-tab="worlds" aria-selected="false">
+      <span>🌍</span>
+      <span>WORLDS (6)</span>
+    </button>
+    <button type="button" role="tab" class="whb-tab" data-whb-tab="controls" aria-selected="false">
+      <span>🎮</span>
+      <span>CONTROLS</span>
+    </button>
+    <button type="button" role="tab" class="whb-tab" data-whb-tab="missions" aria-selected="false">
+      <span>🎫</span>
+      <span>MISSIONS</span>
+    </button>
+  </nav>
+
+  <!-- Scrollable Inner Console Screen -->
+  <div class="whb-screen">
+    <!-- ══════════ TAB 1: START & QUICK PATHS ══════════ -->
+    <section class="whb-pane space-y-3" data-whb-pane="start">
+      <div class="whb-intro-card">
+        <div class="whb-intro-text">
+          <p class="whb-greeting">
+            Hi, I&apos;m <strong>{profile.person.short_name}</strong> 👋 This playable town is my interactive engineering portfolio — every building, island, and NPC showcases real projects, live AI demos, and game systems.
+          </p>
+        </div>
+        <div class="whb-scale-pills">
+          <span class="whb-scale-pill"><strong>6</strong> Realms</span>
+          <span class="whb-scale-pill"><strong>{places.length}</strong> Routes</span>
+          <span class="whb-scale-pill"><strong>{COMPANIONS.length}</strong> Pokémon Rides</span>
+          <span class="whb-scale-pill"><strong>{DIGIMON_CATALOG.length}</strong> Digimon + DigiDex v2</span>
+        </div>
+      </div>
+
+      <!-- Dual Audience Fast-Track -->
+      <div class="whb-track-grid">
+        <article class="whb-track-card whb-track-card--hr">
+          <div class="whb-track-head">
+            <span class="whb-track-kicker">RECRUITERS &amp; VISITORS</span>
+            <span class="whb-track-tag">FAST TRACK</span>
+          </div>
+          <p class="whb-track-desc">Skip the walk — jump straight to role-fit analysis, projects, or my RAG AI Twin.</p>
+          <div class="whb-track-btns">
+            <button type="button" id="welcome-open-jobfit-btn" class="whb-btn whb-btn--emerald">
+              🎯 Job-Fit (HR)
+            </button>
+            <button type="button" id="welcome-start-tour-btn" class="whb-btn whb-btn--sky">
+              🎬 60s Tour
+            </button>
+            <button type="button" data-whb-route="/twin" class="whb-btn whb-btn--navy">
+              🤖 AI Twin
+            </button>
+            <button type="button" data-whb-route="/dev" class="whb-btn whb-btn--slate">
+              🏢 Dev Center
+            </button>
+          </div>
+        </article>
+
+        <article class="whb-track-card whb-track-card--rpg">
+          <div class="whb-track-head">
+            <span class="whb-track-kicker">RPG EXPLORERS</span>
+            <span class="whb-track-tag whb-track-tag--amber">WORLD ACCESS</span>
+          </div>
+          <p class="whb-track-desc">Warp across realms, ride companions, collect stamps, and scan 147 Digimon.</p>
+          <div class="whb-track-btns">
+            <button type="button" id="welcome-open-passport-btn" class="whb-btn whb-btn--amber">
+              🎫 Passport
+            </button>
+            <button type="button" data-whb-tool="map" class="whb-btn whb-btn--navy">
+              🗺️ World Map
+            </button>
+            <button type="button" data-whb-route="/digimon" class="whb-btn whb-btn--cyan">
+              👾 File Island
+            </button>
+            <button type="button" data-whb-tool="dex" class="whb-btn whb-btn--slate">
+              📘 Pokédex
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- 5 Core Essentials -->
+      <div class="whb-card">
+        <div class="whb-card-head">
+          <span class="whb-card-title">ESSENTIALS AT A GLANCE</span>
+          <button type="button" data-whb-goto="controls" class="whb-inline-link">ALL HOTKEYS →</button>
+        </div>
+        <div class="whb-ess-list">
+          {HANDBOOK_ESSENTIALS.map((item) => (
+            <div class="whb-ess-row">
+              <span class="whb-ess-icon" aria-hidden="true">{item.icon}</span>
+              <div class="whb-ess-copy">
+                <strong>{item.title}:</strong> <span>{item.desc}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Live Stamp Rally Summary -->
+      <div class="whb-rally-bar">
+        <div class="whb-rally-top">
+          <span class="whb-rally-title">🎫 TOWN STAMP RALLY · <strong id="whb-start-stamp-count">0/5 (0%)</strong></span>
+          <span id="whb-start-vip-tag" class="whb-vip-tag">REWARD: VIP GOLD BORDER</span>
+        </div>
+        <div class="whb-progress-track">
+          <div id="whb-start-stamp-fill" class="whb-progress-fill" style="width: 0%;"></div>
+        </div>
+        <div class="whb-rally-foot">
+          <span>Complete 5 tour stamps (Dev Center, AI Twin, Arena Quiz, Catch Pokémon, Arcade) to unlock VIP Trainer status.</span>
+          <button type="button" data-whb-goto="missions" class="whb-inline-link">VIEW CHECKLIST →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ TAB 2: 6 INTERCONNECTED WORLDS ══════════ -->
+    <section class="whb-pane space-y-2.5" data-whb-pane="worlds" hidden>
+      <div class="whb-lcd-bar">
+        <span>OVERWORLD ATLAS: <strong>6 INTERCONNECTED REALMS</strong></span>
+        <span>ROUTES: <strong>{places.length} LOCATIONS</strong></span>
+        <span>FAST TRAVEL: <strong>MAP BUTTON / CTRL+K</strong></span>
+      </div>
+
+      <div class="whb-worlds-grid">
+        {HANDBOOK_REALMS.map((realm) => (
+          <article class="whb-world-card" style={`--realm-accent: ${realm.accent};`}>
+            <div class="whb-world-stripe"></div>
+            <div class="whb-world-body">
+              <div class="whb-world-head">
+                <span class="whb-world-badge">{realm.icon} {realm.badge}</span>
+                <button type="button" data-whb-route={realm.route} class="whb-go-btn">
+                  GO →
+                </button>
+              </div>
+              <h3 class="whb-world-title">{realm.title}</h3>
+              <p class="whb-world-desc">{realm.desc}</p>
+              <div class="whb-world-highlights">{realm.highlights}</div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="whb-seals-banner">
+        <div>
+          <strong class="whb-seals-title">🌳 FILE ISLAND · 4 ELEMENTAL CITADELS</strong>
+          <p class="whb-seals-sub">Defeat all 4 Citadel Boss Trials on File Island for +25% Convergence Stats.</p>
+        </div>
+        <div class="whb-seals-right">
+          <div class="whb-seal-pips">
+            {YGGDRASIL_CITADEL_LINKS.map((c) => (
+              <span class="whb-seal-pip" data-whb-seal-pip={c.id}>{c.short}</span>
+            ))}
+          </div>
+          <button type="button" data-whb-route="/digimon" class="whb-btn whb-btn--cyan whb-btn--xs">
+            ENTER /digimon
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ TAB 3: VERIFIED CONTROLS & TOOLS ══════════ -->
+    <section class="whb-pane space-y-2.5" data-whb-pane="controls" hidden>
+      <div class="whb-controls-grid">
+        {HANDBOOK_CONTROL_GROUPS.map((grp) => (
+          <section class="whb-card">
+            <div class="whb-card-head">
+              <span class="whb-card-title">{grp.icon} {grp.title.toUpperCase()}</span>
+            </div>
+            <ul class="whb-key-list">
+              {grp.items.map((item) => (
+                <li class="whb-key-row">
+                  <kbd class="whb-kbd">{item.keys}</kbd>
+                  <span class="whb-key-desc">{item.label}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <div class="whb-tools-bar">
+        <span class="whb-tools-label">TRY TOOLS NOW:</span>
+        <div class="whb-tools-btns">
+          <button type="button" data-whb-tool="map" class="whb-btn whb-btn--navy whb-btn--xs">🗺️ World Map</button>
+          <button type="button" data-whb-tool="search" class="whb-btn whb-btn--slate whb-btn--xs">🔍 Search (Ctrl+K)</button>
+          <button type="button" data-whb-tool="book" class="whb-btn whb-btn--emerald whb-btn--xs">⚔️ Battle Book</button>
+          <button type="button" data-whb-tool="ride-studio" class="whb-btn whb-btn--orange whb-btn--xs">🏇 Ride Studio</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ TAB 4: LIVE MISSIONS & PROGRESSION ══════════ -->
+    <section class="whb-pane space-y-2.5" data-whb-pane="missions" hidden>
+      <div class="whb-lcd-bar">
+        <span>STAMPS: <strong id="whb-lcd-stamps">0/{STAMP_MISSIONS.length}</strong></span>
+        <span>BADGES: <strong id="whb-lcd-badges">0/8</strong></span>
+        <span>POKÉDEX: <strong id="whb-lcd-dex">0/12</strong></span>
+        <span>DIGIDEX: <strong id="whb-lcd-digi">0/{DIGIMON_CATALOG.length}</strong></span>
+        <span>TOTAL: <strong id="whb-lcd-overall">0%</strong></span>
+      </div>
+
+      <div class="whb-missions-list">
+        {STAMP_MISSIONS.map((m) => (
+          <div class="whb-mission-row" data-whb-stamp-row={m.id}>
+            <span class="whb-mission-icon" aria-hidden="true">{m.icon}</span>
+            <div class="whb-mission-info">
+              <div class="whb-mission-top">
+                <strong class="whb-mission-name">{m.name}</strong>
+                <span class="whb-mission-badge" data-whb-stamp-badge="">OPEN</span>
+              </div>
+              <p class="whb-mission-hint">{m.hint}</p>
+            </div>
+            <button
+              type="button"
+              data-whb-mission-go={m.id}
+              data-whb-mission-route={m.targetRoute || ''}
+              class="whb-go-btn shrink-0"
+            >
+              {m.targetRoute ? 'GO →' : 'MAP →'}
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <div class="whb-reward-banner">
+        <div>
+          <strong class="whb-reward-title">🏆 COMPLETION REWARD: VIP RECRUITER GOLD BORDER</strong>
+          <p class="whb-reward-sub">
+            Collect all 5 Town Stamps to gild your Trainer Passport, or clear 8 Gym Badges + Hall of Fame!
+          </p>
+        </div>
+        <button type="button" data-whb-tool="passport" class="whb-btn whb-btn--amber whb-btn--xs shrink-0">
+          🎫 OPEN PASSPORT
+        </button>
+      </div>
+    </section>
   </div>
+
+  <!-- Sticky Action Footer -->
+  <footer class="whb-footer">
+    <div class="whb-footer-left">
+      <label class="whb-checkbox-label">
+        <input type="checkbox" id="whb-hide-startup" checked />
+        <span>Don&apos;t auto-open on next visit</span>
+      </label>
+      <span class="whb-tip-text">Press <kbd class="whb-kbd whb-kbd--sm">I</kbd> or HUD <kbd class="whb-kbd whb-kbd--sm">?</kbd> anytime</span>
+    </div>
+
+    <div class="whb-footer-actions">
+      <button type="button" id="whb-footer-tour-btn" class="whb-btn whb-btn--sky">
+        🎬 60s Tour
+      </button>
+      <button type="button" id="welcome-explore-btn" class="whb-btn whb-btn--cta">
+        ▶ LET&apos;S EXPLORE
+      </button>
+    </div>
+  </footer>
 </dialog>
 
 <script>
-  import { sfx } from '../game/sfx';
-  import { navigateWithMapTransition } from '../lib/mapTransition';
+  import { initWelcomeHandbook } from './welcome';
 
-  function initWelcomeModal() {
-    const modal = document.getElementById('welcome-modal') as HTMLDialogElement | null;
-    const exploreBtn = document.getElementById('welcome-explore-btn');
-    const openPassportBtn = document.getElementById('welcome-open-passport-btn');
-    const openJobfitBtn = document.getElementById('welcome-open-jobfit-btn');
-    const startTourBtn = document.getElementById('welcome-start-tour-btn');
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initWelcomeHandbook);
+  } else {
+    initWelcomeHandbook();
+  }
+</script>
 
-    if (!modal) return;
-
-    openPassportBtn?.addEventListener('click', () => {
-      sfx.select();
-      localStorage.setItem(STORAGE_KEY, 'true');
-      modal.close();
-      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'passport' } }));
-    });
-
-    openJobfitBtn?.addEventListener('click', () => {
-      sfx.select();
-      localStorage.setItem(STORAGE_KEY, 'true');
-      modal.close();
-      document.dispatchEvent(new CustomEvent('town:open-modal', { detail: { target: 'jobfit' } }));
-    });
-
-    startTourBtn?.addEventListener('click', () => {
-      sfx.confirm();
-      localStorage.setItem(STORAGE_KEY, 'true');
-      modal.close();
-      const isTown = window.location.pathname === '/' || window.location.pathname === '' || window.location.pathname === '/town/';
-      if (isTown) {
-        window.dispatchEvent(new CustomEvent('town:start-tour'));
-      } else {
-        sessionStorage.setItem('town:start_tour', '1');
-        navigateWithMapTransition('/');
-      }
-    });
-
-    // First time visitor check
-    const STORAGE_KEY = 'zulfan_town_welcomed';
-    const hasSeen = localStorage.getItem(STORAGE_KEY);
-
-    const scheduleWelcome = () => {
-      if (localStorage.getItem(STORAGE_KEY)) return;
-      setTimeout(() => {
-        if (!modal.open && document.documentElement.dataset.title !== 'on') {
-          modal.showModal();
-        }
-      }, 250);
-    };
-
-    if (!hasSeen) {
-      if (document.documentElement.dataset.title === 'on') {
-        window.addEventListener('town:title-closed', scheduleWelcome, { once: true });
-      } else {
-        scheduleWelcome();
-      }
-    }
-
-    // Dismiss on CTA button click
-    exploreBtn?.addEventListener('click', () => {
-      sfx.confirm();
-      localStorage.setItem(STORAGE_KEY, 'true');
-      modal.close();
-    });
-
-    // Dismiss on backdrop click
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        localStorage.setItem(STORAGE_KEY, 'true');
-        modal.close();
-      }
-    });
-
-    // Listen for manual trigger (e.g. from HUD '?' button)
-    document.addEventListener('town:open-modal', (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail?.target === 'welcome' || detail?.target === 'help') {
-        modal.showModal();
-      }
-    });
+<style is:global>
+  @keyframes whbPopIn {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
   }
 
-  document.addEventListener('DOMContentLoaded', initWelcomeModal);
-</script>
+  #welcome-modal.whb-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(740px, 95vw);
+    max-height: 90dvh;
+    display: flex;
+    flex-direction: column;
+    border: 3px solid #142033;
+    border-radius: 8px;
+    background: #dce5ef;
+    color: #142033;
+    box-shadow:
+      0 8px 0 #0a1220,
+      0 20px 44px rgba(4, 12, 26, 0.72),
+      inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    overflow: hidden;
+    animation: whbPopIn 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #welcome-modal.whb-modal:not([open]) {
+    display: none;
+  }
+
+  #welcome-modal .whb-top-stripe {
+    height: 5px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #f25744 0%, #ff6a00 48%, #1b3664 48%, #1b3664 100%);
+    border-bottom: 2px solid #0a1220;
+  }
+
+  #welcome-modal .whb-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    background: #1b3664;
+    border-bottom: 3px solid #0a1220;
+    color: #f8fafc;
+    flex-shrink: 0;
+  }
+
+  #welcome-modal .whb-header-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  #welcome-modal .whb-leds {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  #welcome-modal .whb-led {
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid #0a1220;
+    border-radius: 2px;
+  }
+
+  #welcome-modal .whb-led--pwr { background: #22c55e; box-shadow: 0 0 4px #4ade80; }
+  #welcome-modal .whb-led--link { background: #38bdf8; box-shadow: 0 0 4px #38bdf8; }
+  #welcome-modal .whb-led--vip { background: #fbbf24; box-shadow: 0 0 4px #fde047; }
+
+  #welcome-modal .whb-emblem {
+    width: 34px;
+    height: 34px;
+    border: 2px solid #0a1220;
+    border-radius: 4px;
+    background: #0b1929;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  #welcome-modal .whb-title-stack {
+    min-width: 0;
+  }
+
+  #welcome-modal .whb-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #welcome-modal .whb-title {
+    margin: 0;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    line-height: 1.35;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #0a1220;
+  }
+
+  #welcome-modal .whb-ver-pill {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1.5px solid #0a1220;
+    background: #f25744;
+    color: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+  }
+
+  #welcome-modal .whb-subtitle {
+    margin: 2px 0 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: #cbd5e1;
+  }
+
+  #welcome-modal .whb-header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #welcome-modal .whb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 6px;
+    border: 1.5px solid #0a1220;
+    border-radius: 4px;
+    background: #0b1929;
+    color: #bae6fd;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  #welcome-modal .whb-chip--gold {
+    background: #3b2307;
+    color: #fde047;
+  }
+
+  #welcome-modal .whb-close-btn {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #0a1220;
+    border-radius: 4px;
+    background: #be123c;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #0a1220;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #welcome-modal .whb-close-btn:hover {
+    filter: brightness(1.1);
+  }
+
+  /* ── 4 NDS Tabs ──────────────────────────────────────────────────────── */
+  #welcome-modal .whb-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 10px 0;
+    background: #dce5ef;
+    flex-shrink: 0;
+  }
+
+  #welcome-modal .whb-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 6px;
+    border: 2.5px solid #142033;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    background: #c5d3e4;
+    color: #334155;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    cursor: pointer;
+  }
+
+  #welcome-modal .whb-tab.is-active {
+    background: #f7fafc;
+    color: #142033;
+    box-shadow: inset 0 3px 0 #f25744;
+  }
+
+  /* ── Scrollable Inner Screen ─────────────────────────────────────────── */
+  #welcome-modal .whb-screen {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0 10px;
+    padding: 12px;
+    border: 2.5px solid #142033;
+    border-radius: 0 0 6px 6px;
+    background: #f7fafc;
+  }
+
+  #welcome-modal .whb-intro-card {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #ffffff;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  #welcome-modal .whb-greeting {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #1e293b;
+  }
+
+  #welcome-modal .whb-scale-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  #welcome-modal .whb-scale-pill {
+    padding: 2px 7px;
+    border: 1.5px solid #142033;
+    border-radius: 4px;
+    background: #eef3f8;
+    color: #1b3664;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  /* ── Fast Track Cards ────────────────────────────────────────────────── */
+  #welcome-modal .whb-track-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 600px) {
+    #welcome-modal .whb-track-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  #welcome-modal .whb-track-card {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    padding: 9px;
+    box-shadow: 0 2px 0 #142033;
+  }
+
+  #welcome-modal .whb-track-card--hr { background: #ecfdf5; }
+  #welcome-modal .whb-track-card--rpg { background: #fff8eb; }
+
+  #welcome-modal .whb-track-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  #welcome-modal .whb-track-kicker {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #142033;
+  }
+
+  #welcome-modal .whb-track-tag {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid #065f46;
+    background: #059669;
+    color: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+  }
+
+  #welcome-modal .whb-track-tag--amber {
+    border-color: #92400e;
+    background: #d97706;
+  }
+
+  #welcome-modal .whb-track-desc {
+    margin: 5px 0 8px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #334155;
+  }
+
+  #welcome-modal .whb-track-btns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  /* ── Shared Hardware Buttons & Cards ─────────────────────────────────── */
+  #welcome-modal .whb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border: 2px solid #142033;
+    border-radius: 4px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    line-height: 1.25;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #142033;
+    transition: transform 80ms ease, filter 80ms ease;
+    white-space: nowrap;
+  }
+
+  #welcome-modal .whb-btn:hover { filter: brightness(1.06); }
+  #welcome-modal .whb-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #142033; }
+  #welcome-modal .whb-btn--xs { padding: 5px 7px; font-size: 7.5px; }
+  #welcome-modal .whb-btn--emerald { background: #15803d; color: #ffffff; }
+  #welcome-modal .whb-btn--sky { background: #0284c7; color: #ffffff; }
+  #welcome-modal .whb-btn--cyan { background: #0e7490; color: #ffffff; }
+  #welcome-modal .whb-btn--navy { background: #1b3664; color: #ffffff; }
+  #welcome-modal .whb-btn--amber { background: #d97706; color: #ffffff; }
+  #welcome-modal .whb-btn--orange { background: #ea580c; color: #ffffff; }
+  #welcome-modal .whb-btn--slate { background: #ffffff; color: #142033; }
+  #welcome-modal .whb-btn--cta {
+    background: #f25744;
+    color: #ffffff;
+    padding: 8px 14px;
+    font-size: 9.5px;
+  }
+
+  #welcome-modal .whb-card {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #eef3f8;
+    padding: 9px;
+  }
+
+  #welcome-modal .whb-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    border-bottom: 1.5px solid #cbd5e1;
+  }
+
+  #welcome-modal .whb-card-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    color: #1b3664;
+  }
+
+  #welcome-modal .whb-inline-link {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #0284c7;
+    cursor: pointer;
+  }
+
+  #welcome-modal .whb-inline-link:hover { text-decoration: underline; }
+
+  #welcome-modal .whb-ess-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  #welcome-modal .whb-ess-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: #1e293b;
+  }
+
+  #welcome-modal .whb-ess-icon {
+    font-size: 14px;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  #welcome-modal .whb-rally-bar {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #fff8eb;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #welcome-modal .whb-rally-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  #welcome-modal .whb-rally-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    color: #92400e;
+  }
+
+  #welcome-modal .whb-vip-tag {
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #d97706;
+    background: #fef3c7;
+    color: #92400e;
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    font-weight: 900;
+  }
+
+  #welcome-modal .whb-vip-tag.is-unlocked {
+    border-color: #15803d;
+    background: #dcfce7;
+    color: #14532d;
+  }
+
+  #welcome-modal .whb-progress-track {
+    height: 8px;
+    border: 1.5px solid #142033;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+
+  #welcome-modal .whb-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #22c55e);
+    transition: width 220ms ease;
+  }
+
+  #welcome-modal .whb-rally-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 10.5px;
+    color: #78350f;
+  }
+
+  /* ── Tab 2: Worlds Atlas ─────────────────────────────────────────────── */
+  #welcome-modal .whb-lcd-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding: 7px 9px;
+    border: 2px solid #0a1220;
+    border-radius: 4px;
+    background: #0b1929;
+    color: #94a3b8;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  #welcome-modal .whb-lcd-bar strong { color: #67e8f9; }
+
+  #welcome-modal .whb-worlds-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 580px) {
+    #welcome-modal .whb-worlds-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  #welcome-modal .whb-world-card {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #ffffff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 0 #cbd5e1;
+  }
+
+  #welcome-modal .whb-world-stripe {
+    height: 4px;
+    background: var(--realm-accent, #0284c7);
+    border-bottom: 1.5px solid #142033;
+  }
+
+  #welcome-modal .whb-world-body {
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  #welcome-modal .whb-world-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  #welcome-modal .whb-world-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    font-weight: 900;
+    color: var(--realm-accent, #0284c7);
+  }
+
+  #welcome-modal .whb-go-btn {
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    background: #1b3664;
+    color: #ffffff;
+    padding: 3px 7px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7.5px;
+    cursor: pointer;
+    box-shadow: 0 1.5px 0 #0a1220;
+  }
+
+  #welcome-modal .whb-go-btn:hover { background: #0284c7; }
+
+  #welcome-modal .whb-world-title {
+    margin: 0;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #0f172a;
+  }
+
+  #welcome-modal .whb-world-desc {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #334155;
+    flex: 1;
+  }
+
+  #welcome-modal .whb-world-highlights {
+    padding-top: 4px;
+    border-top: 1px dashed #cbd5e1;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  #welcome-modal .whb-seals-banner {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #0b1929;
+    color: #e2e8f0;
+    padding: 9px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #welcome-modal .whb-seals-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    color: #fde047;
+  }
+
+  #welcome-modal .whb-seals-sub {
+    margin: 3px 0 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    color: #bae6fd;
+  }
+
+  #welcome-modal .whb-seals-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  #welcome-modal .whb-seal-pips {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  #welcome-modal .whb-seal-pip {
+    padding: 2px 5px;
+    border-radius: 3px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #64748b;
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    font-weight: 900;
+  }
+
+  #welcome-modal .whb-seal-pip.is-lit {
+    border-color: #fde047;
+    background: #0284c7;
+    color: #fef08a;
+  }
+
+  /* ── Tab 3: Controls ─────────────────────────────────────────────────── */
+  #welcome-modal .whb-controls-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 600px) {
+    #welcome-modal .whb-controls-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #welcome-modal .whb-controls-grid > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  #welcome-modal .whb-key-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  #welcome-modal .whb-key-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+  }
+
+  #welcome-modal .whb-kbd {
+    padding: 2px 6px;
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    background: #1b3664;
+    color: #fde047;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #welcome-modal .whb-kbd--sm {
+    padding: 1px 4px;
+    font-size: 8.5px;
+  }
+
+  #welcome-modal .whb-key-desc {
+    font-size: 11px;
+    color: #1e293b;
+    text-align: right;
+  }
+
+  #welcome-modal .whb-tools-bar {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #eef3f8;
+    padding: 8px 9px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  #welcome-modal .whb-tools-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #1b3664;
+  }
+
+  #welcome-modal .whb-tools-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  /* ── Tab 4: Missions Checklist ───────────────────────────────────────── */
+  #welcome-modal .whb-missions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #welcome-modal .whb-mission-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #ffffff;
+  }
+
+  #welcome-modal .whb-mission-row.is-done {
+    background: #ecfdf5;
+    border-color: #15803d;
+  }
+
+  #welcome-modal .whb-mission-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  #welcome-modal .whb-mission-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  #welcome-modal .whb-mission-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #welcome-modal .whb-mission-name {
+    font-size: 12px;
+    color: #0f172a;
+  }
+
+  #welcome-modal .whb-mission-badge {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid #94a3b8;
+    background: #f1f5f9;
+    color: #475569;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+  }
+
+  #welcome-modal .whb-mission-row.is-done .whb-mission-badge {
+    border-color: #15803d;
+    background: #dcfce7;
+    color: #14532d;
+  }
+
+  #welcome-modal .whb-mission-hint {
+    margin: 2px 0 0;
+    font-size: 10.5px;
+    color: #475569;
+  }
+
+  #welcome-modal .whb-reward-banner {
+    border: 2px solid #d97706;
+    border-radius: 5px;
+    background: #fffbeb;
+    padding: 9px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #welcome-modal .whb-reward-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #92400e;
+  }
+
+  #welcome-modal .whb-reward-sub {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: #78350f;
+  }
+
+  /* ── Sticky Footer ───────────────────────────────────────────────────── */
+  #welcome-modal .whb-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    background: #dce5ef;
+    border-top: 2.5px solid #142033;
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+
+  #welcome-modal .whb-footer-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  #welcome-modal .whb-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 800;
+    color: #1e293b;
+    cursor: pointer;
+  }
+
+  #welcome-modal .whb-tip-text {
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    color: #475569;
+  }
+
+  #welcome-modal .whb-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+</style>

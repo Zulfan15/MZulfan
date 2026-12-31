@@ -1,0 +1,1503 @@
+---
+import TownLayout from '../../layouts/TownLayout.astro';
+import { getDigimonById } from '../../engine/digimonCatalog';
+import { OBSIDIAN_OMEN_POOL } from '../../engine/digi/obsidianState';
+
+const guardianIds = ['bryweludramon', 'fanglongmon_rm', 'ragnaloardmon'] as const;
+const guardianMeta = guardianIds
+  .map((id) => getDigimonById(id))
+  .filter((d): d is NonNullable<typeof d> => Boolean(d));
+
+const fighterChoices = [
+  { id: 'omnimon', name: 'OMNIMON', tag: 'ICE/DRG', hp: 230, atk: 44, elem: 'royal', passive: 'ROYAL BLADE' },
+  { id: 'gracenovamon', name: 'GRACENOVAMON', tag: 'ICE/WTR', hp: 240, atk: 46, elem: 'aurora', passive: 'AURORA RAY' },
+  { id: 'amaterasumon', name: 'AMATERASUMON', tag: 'WTR/SUN', hp: 235, atk: 45, elem: 'solar', passive: 'DAWN FLARE' },
+  { id: 'gallantmon', name: 'GALLANTMON', tag: 'DRG/RCK', hp: 225, atk: 43, elem: 'lance', passive: 'ROYAL JOUST' },
+  { id: 'jesmon_x', name: 'JESMON X', tag: 'RCK/GRD', hp: 210, atk: 48, elem: 'knight', passive: 'OS STRIKE' },
+  { id: 'vortexdramon_x', name: 'VORTEXDRAMON X', tag: 'DRG/ICE', hp: 220, atk: 46, elem: 'wind', passive: 'GALE FANG' },
+  { id: 'bryweludramon', name: 'BRYWELUDRAMON', tag: 'RCK/GRD', hp: 245, atk: 47, elem: 'brywelud', passive: 'FLAME SHIELD' },
+  { id: 'ragnaloardmon', name: 'RAGNALOARDMON', tag: 'DRG/FIRE', hp: 255, atk: 51, elem: 'ragna', passive: 'MOLTEN +15%' },
+];
+---
+
+<TownLayout
+  place="digi-obsidian"
+  title="Obsidian Dragon Citadel · Boss Trial & Masterwork Forge — Zulfan's Town"
+  description="Volcanic Basalt Dragon-Scale Keep inside Mount Infinity's Obsidian Dragon Citadel: temper blades on the Live 2D Crucible Anvil Forge, kindle Volcanic Dragon Omens, forge Ember Relic Charms, and challenge BryweLudramon, Fanglongmon RM & RagnaLoardmon!"
+>
+  <div class="pkm-ds pkm-ds--crimson pb-6" id="obsidian-root">
+    <!-- ═══════════════ 1. VOLCANIC POKÉGEAR KEEP HEADER ═══════════════ -->
+    <header class="pkm-header obs-ds-header">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box obs-emblem-box" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="fire_stone" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Obsidian Dragon Citadel</h1>
+          <span class="pkm-header__sub">MOUNT INFINITY KEEP · ANVIL FORGE · VOLCANIC OMEN · BOSS TRIAL</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <span class="obs-seal-cluster" id="obs-header-seals" title="File Island 4-Citadel Seals">
+          <span class="obs-seal-pip" data-obs-pip="inferno-citadel">OBS</span>
+          <span class="obs-seal-pip" data-obs-pip="zephyr-citadel">SKY</span>
+          <span class="obs-seal-pip" data-obs-pip="frost-citadel">FRZ</span>
+          <span class="obs-seal-pip" data-obs-pip="celestia-citadel">CEL</span>
+        </span>
+        <span class="pkm-stat-chip pkm-chip--gold">
+          <span class="pkm-stat-chip__label">SEAL</span>
+          <span id="obs-chip-seal-val">SEALED</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="obs-chip-rank-val">ASH PILGRIM</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">SHARDS</span>
+          <span id="obs-chip-shards-val">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="obs-chip-bp-val">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">₽</span>
+          <span id="obs-chip-wallet-val">₽0</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS DECK ═══════════════ -->
+    <div class="pkm-ds-deck" id="obsidian-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Obsidian Dragon Citadel Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-obs-tab="sanctuary" aria-selected="true">
+          <canvas width="24" height="24" data-item-icon="fire_stone" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Trial</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-obs-tab="forge" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="red_shard" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Forge</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-obs-tab="crucible" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="town_map" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Crucible</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-obs-tab="relics" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="duskball" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Relics</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-obs-tab="license" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="mart_stamp" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Warden</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen obs-ds-screen">
+        <!-- ─────────── TAB 1: BOSS TRIAL ARENA & SOVEREIGN BOND ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-obs-pane="sanctuary" id="obs-pane-sanctuary">
+          <div class="pkm-gc-lcd">
+            <span>SEAL: <strong id="obs-lcd-seal">DORMANT</strong></span>
+            <span>BOND ♥: <strong id="obs-lcd-bond">0/5</strong></span>
+            <span>OMEN: <strong id="obs-lcd-omen">READY</strong></span>
+            <span>WINS: <strong id="obs-lcd-wins">0/3</strong></span>
+          </div>
+
+          <!-- Pokémon DS VS Guardian Cut-In & Live 2D Volcanic Keep Battle Stage -->
+          <div class="obs-vs-panel">
+            <div class="obs-vs-banner">
+              <div class="obs-vs-portrait-frame">
+                <canvas id="obs-vs-boss-portrait" width="44" height="44" class="obs-pixel-portrait"></canvas>
+              </div>
+              <div class="obs-vs-meta">
+                <div class="obs-vs-kicker" id="obs-vs-kicker">VS LEGEND-ARMS SOVEREIGN · FINAL TRIAL</div>
+                <div class="obs-vs-name" id="obs-vs-name">RAGNALOARDMON</div>
+                <div class="obs-vs-weak" id="obs-vs-weak"></div>
+              </div>
+              <div class="obs-tier-switch" role="group" aria-label="Obsidian Keep Boss Trial Mode">
+                <button type="button" class="obs-tier-btn" data-obs-challenge="bryweludramon">W1 BRYWELUD</button>
+                <button type="button" class="obs-tier-btn" data-obs-challenge="fanglongmon_rm">W2 FANGLONG</button>
+                <button type="button" class="obs-tier-btn is-active" data-obs-challenge="ragnaloardmon">RAGNALOARD</button>
+                <button type="button" class="obs-tier-btn" data-obs-challenge="gauntlet">3-WAVE ★</button>
+              </div>
+            </div>
+
+            <!-- Live Crucible Heat Tactical Strip & 2D Volcanic Keep Battle Viewport (360x166) -->
+            <div class="obs-battle-stage">
+              <div class="obs-heat-banner" id="obs-heat-banner">
+                <span class="obs-heat-pill" id="obs-heat-pill">HEAT · STOKED HEARTH</span>
+                <span class="obs-heat-desc" id="obs-heat-desc">+10% ATK/DEF · +10% extra Burst per strike</span>
+                <div class="obs-heat-tools">
+                  <span class="obs-heat-turn" id="obs-heat-shift-countdown">SHIFT: 2T</span>
+                  <button type="button" id="obs-shift-heat-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                    VENT HEAT [H]
+                  </button>
+                  <button type="button" id="obs-speed-toggle-btn" class="pkm-btn pkm-btn--sm" style="background:#7f1d1d;color:#fef3c7;border-color:#fb923c;">
+                    1× SPD
+                  </button>
+                </div>
+              </div>
+
+              <div class="obs-battle-huds">
+                <div class="obs-hud-plate">
+                  <div class="obs-hud-row">
+                    <span id="obs-p-name" class="obs-hud-name">OMNIMON</span>
+                    <span id="obs-p-hp-text" class="obs-hud-hpnum">230/230</span>
+                  </div>
+                  <div class="obs-hp-track"><div id="obs-p-hp-bar" class="obs-hp-fill" style="width:100%"></div></div>
+                  <div class="obs-hud-sub">
+                    <span>BURST</span>
+                    <span id="obs-p-burst-text">0%</span>
+                  </div>
+                  <div class="obs-burst-track"><div id="obs-p-burst-bar" class="obs-burst-fill" style="width:0%"></div></div>
+                </div>
+
+                <div class="obs-hud-plate is-boss">
+                  <div class="obs-hud-row">
+                    <span id="obs-b-name" class="obs-hud-name">RAGNALOARDMON</span>
+                    <span id="obs-b-hp-text" class="obs-hud-hpnum">280/280</span>
+                  </div>
+                  <div class="obs-hp-track"><div id="obs-b-hp-bar" class="obs-hp-fill is-boss" style="width:100%"></div></div>
+                  <div class="obs-hud-sub">
+                    <span id="obs-b-status-text">READY</span>
+                    <span id="obs-turn-pill">READY</span>
+                  </div>
+                  <div class="obs-burst-track"><div id="obs-b-charge-bar" class="obs-charge-fill" style="width:20%"></div></div>
+                </div>
+              </div>
+
+              <div class="obs-battle-viewport" id="obs-battle-viewport" title="Click Arena to start Boss Trial">
+                <canvas id="obs-battle-canvas" width="360" height="166" class="obs-battle-canvas"></canvas>
+              </div>
+
+              <div class="obs-command-grid">
+                <button type="button" id="obs-act-strike" class="pkm-btn pkm-btn--sm pkm-btn--red obs-move-card" disabled>
+                  <span class="obs-move-name" id="obs-move-sig-name">TRANSCENDENT SWORD</span>
+                  <span class="obs-move-tag">[1] SIGNATURE · ATK</span>
+                </button>
+                <button type="button" id="obs-act-break" class="pkm-btn pkm-btn--sm pkm-btn--gold obs-move-card" disabled>
+                  <span class="obs-move-name">EMBER BREAK</span>
+                  <span class="obs-move-tag">[2] SHATTER CHARGE</span>
+                </button>
+                <button type="button" id="obs-act-guard" class="pkm-btn pkm-btn--sm pkm-btn--blue obs-move-card" disabled>
+                  <span class="obs-move-name">OBSIDIAN GUARD</span>
+                  <span class="obs-move-tag">[3] -60% DMG · +BURST</span>
+                </button>
+                <button type="button" id="obs-act-burst" class="pkm-btn pkm-btn--sm pkm-btn--teal obs-move-card" disabled>
+                  <span class="obs-move-name">DRAGON BURST</span>
+                  <span class="obs-move-tag">[4] ULTIMATE · 100%</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="obs-quest-bar">
+              <div id="obs-battle-buff-note" class="obs-mono-note" style="font-weight:700;color:#991b1b;">
+                Temper a Dragon-Blade (+20% ATK), draw a Volcanic Omen, or forge Ember Relic Charms!
+              </div>
+              <div class="obs-btn-row">
+                <button type="button" id="obs-battle-start-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+                  CHALLENGE KEEP TRIAL
+                </button>
+                <button type="button" id="obs-act-elixir" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  MAGMA ELIXIR (<span id="obs-elixir-count">2</span>) [E]
+                </button>
+              </div>
+              <div id="obs-battle-log" class="obs-combat-log">
+                RagnaLoardmon, BryweLudramon &amp; Fanglongmon RM stand guard atop Mount Infinity.
+              </div>
+            </div>
+          </div>
+
+          <!-- Champion Fighter Selector & Magma Caldera Heal -->
+          <div class="pkm-win space-y-2" style="background:#fff7ed;border-color:#c2410c;">
+            <div class="obs-win-head">
+              <span class="obs-win-title" id="obs-fighter-help">CHAMPION LEAD · TAP TO SET (SWITCH FREE ONCE/WAVE!)</span>
+              <button type="button" id="obs-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                MAGMA CALDERA HEAL 100%
+              </button>
+            </div>
+            <div class="obs-fighter-grid">
+              {fighterChoices.map((f, idx) => (
+                <button
+                  type="button"
+                  data-obs-fighter={f.id}
+                  class={`obs-fighter-capsule ${idx === 0 ? 'is-lead' : ''}`}
+                >
+                  <span class="obs-fighter-sprite-wrap">
+                    <canvas width="36" height="36" class="obs-fighter-sprite" data-obs-fighter-portrait={f.id}></canvas>
+                  </span>
+                  <span class="obs-fighter-meta">
+                    <span class="obs-fighter-name">{f.name}</span>
+                    <span class="obs-fighter-subrow">
+                      <span class={`obs-fighter-type is-${f.elem}`}>{f.tag}</span>
+                      <span class="obs-fighter-stats">HP {f.hp} · ATK {f.atk}</span>
+                    </span>
+                    <span class="obs-fighter-passive">{f.passive}</span>
+                  </span>
+                  <span class="obs-super-badge" hidden>2× WEAK</span>
+                  <span class="obs-lock-badge" hidden>LOCKED</span>
+                  <span class="obs-lead-badge">LEAD</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Sovereign Bond Card -->
+          <div class="obs-bond-card">
+            <div class="obs-bond-portrait-wrap">
+              <canvas id="obs-bond-portrait" width="44" height="44" class="obs-pixel-portrait"></canvas>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="obs-win-title">RAGNALOARDMON · LEGEND-ARMS SOVEREIGN</span>
+                <span id="obs-bond-hearts" class="obs-hearts">○○○○○</span>
+                <span class="pkm-stock-pill">LV.3: EMBER SHARD GIFT</span>
+              </div>
+              <div class="obs-mono-note">
+                Offer a Volcanic Ember daily for +₽150, +3 BP, Bond +1, &amp; unlock RagnaLoardmon’s daily Legend-Arms Gift!
+              </div>
+              <div class="obs-btn-row" style="margin-top:5px;">
+                <button type="button" id="obs-offer-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+                  OFFER VOLCANIC EMBER (+₽150, +3 BP)
+                </button>
+                <button type="button" id="obs-gift-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  LEGEND-ARMS GIFT
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: VOLCANIC CRUCIBLE ANVIL & DRAGON-BLADE FORGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-obs-pane="forge" id="obs-pane-forge" hidden>
+          <div class="pkm-gc-lcd">
+            <span>BOUNTIES: <strong id="obs-forge-today">0/4</strong></span>
+            <span>QUALITY: <strong id="obs-forge-quality">0%</strong></span>
+            <span>STREAK: <strong id="obs-forge-streak">0x</strong></span>
+            <span>HEAT: <strong id="obs-forge-heat">58%</strong></span>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#fff7ed;border-color:#b45309;">
+            <div class="obs-win-head">
+              <span class="obs-win-title">SELECT DRAGON-BLADE FORGE CONTRACT</span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <button type="button" class="pkm-filter-btn is-active" data-obs-contract="1">BASALT EDGE (5)</button>
+                <button type="button" class="pkm-filter-btn" data-obs-contract="2">MAGMA FANG (7 · +SHARD)</button>
+                <button type="button" class="pkm-filter-btn" data-obs-contract="3">DRAGONBLADE (9 · +SHARD)</button>
+                <button type="button" class="pkm-filter-btn" data-obs-contract="4">DURANDAMON RELIC (11 · +2 SHARDS)</button>
+              </div>
+            </div>
+            <div class="obs-mono-note" style="color:#44403c;">
+              Stoke Heat into the <strong>40%..80% gold band</strong> via <strong>[B] / [Q]</strong>, then Strike <strong>[SPACE]</strong> (or click anvil canvas) on the gold bar! Hit <strong>3x+ Streak</strong> for <strong>FEVER ×1.2</strong>!
+            </div>
+          </div>
+
+          <div class="obs-forge-stage">
+            <div class="obs-forge-viewport" id="obs-forge-viewport" title="Click anvil canvas to Strike!">
+              <canvas id="obs-forge-canvas" width="360" height="148" class="obs-forge-canvas"></canvas>
+            </div>
+            <div class="obs-foundry-console" role="group" aria-label="Volcanic Foundry Anvil Controls">
+              <button type="button" id="obs-bellows-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold obs-foundry-btn">
+                <span>[B] STOKE BELLOWS</span>
+                <small>+22% HEAT · FLARE</small>
+              </button>
+              <button type="button" id="obs-strike-btn" class="pkm-btn pkm-btn--sm pkm-btn--red obs-foundry-btn is-main">
+                <span>[SPACE] STRIKE ANVIL!</span>
+                <small>HAMMER BLADE ON GOLD</small>
+              </button>
+              <button type="button" id="obs-quench-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue obs-foundry-btn">
+                <span>[Q] QUENCH TROUGH</span>
+                <small>-20% HEAT · STEAM</small>
+              </button>
+            </div>
+            <p id="obs-forge-prompt" class="obs-forge-prompt">
+              Free Forge active — test Strike [SPACE], Bellows [B], Quench [Q] or press START CONTRACT!
+            </p>
+            <div style="display:flex;justify-content:center;gap:8px;">
+              <button type="button" id="obs-forge-start-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                START BASALT EDGE CONTRACT [ENTER]
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: VOLCANIC OMEN, 4-CITADEL WARPS & OATH STELE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-obs-pane="crucible" id="obs-pane-crucible" hidden>
+          <div class="pkm-win space-y-2" style="background:#fef2f2;border-color:#b91c1c;">
+            <div class="obs-win-head">
+              <span class="obs-win-title" style="color:#7f1d1d;">DAILY VOLCANIC DRAGON OMEN</span>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span id="obs-omen-stamp" class="obs-omen-stamp">CRUCIBLE · READY</span>
+                <span id="obs-omen-badge" class="pkm-stock-pill">READY TO DRAW</span>
+              </div>
+            </div>
+            <div id="obs-omen-slip" class="obs-omen-slip">
+              <div style="font-family:var(--font-mono,monospace);font-size:0.71rem;font-weight:900;color:#7f1d1d;">
+                KINDLE THE OBSIDIAN CRUCIBLE OMEN
+              </div>
+              <p class="obs-mono-note" style="margin:4px 0 0;color:#57534e;">
+                Draw once per day for an active Boss Arena buff (+₽80, +2 BP &amp; +1 Heart Scale)!
+              </p>
+            </div>
+            <div class="obs-btn-row">
+              <button type="button" id="obs-draw-omen-btn" class="pkm-btn pkm-btn--sm pkm-btn--red">
+                DRAW VOLCANIC OMEN (+₽80)
+              </button>
+            </div>
+            <div class="obs-omen-pool">
+              {OBSIDIAN_OMEN_POOL.map((d) => (
+                <div class="obs-omen-pool-row">
+                  <span>{d.title}</span>
+                  <strong>{d.buffLabel}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#fff7ed;border-color:#c2410c;">
+            <div class="obs-win-head">
+              <span class="obs-win-title" style="color:#7c2d12;">MT. INFINITY · DEEP-CORE ORE EXPEDITIONS</span>
+              <span id="obs-mining-count-pill" class="pkm-stock-pill">0/3 DAILY EXCAVATIONS</span>
+            </div>
+            <div class="obs-mono-note" style="color:#57534e;">
+              Send Legend-Arms mining crews beneath Mount Infinity to harvest volcanic ₽, BP, rare supplies, and Ember Shards!
+            </div>
+            <div id="obs-mining-grid" class="obs-mining-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="obs-win-head">
+              <span class="obs-win-title">FILE ISLAND 4-CITADEL PILGRIMAGE WARPS</span>
+              <span id="obs-pilgrim-badge" class="pkm-stock-pill">0/4 SEALS AWAKENED</span>
+            </div>
+            <div id="obs-convergence-banner" class="obs-convergence-banner">
+              <strong>4-CITADEL CONVERGENCE:</strong> Awaken all 4 Island Seals (OBS · SKY · FRZ · CEL) for <strong>+25% ALL TRIAL STATS</strong>!
+            </div>
+            <div id="obs-pilgrimage-grid" class="obs-pilgrimage-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#fff7ed;border-color:#c2410c;">
+            <div class="obs-win-title" style="color:#7c2d12;">OBSIDIAN DRAGON-RUNE OATH STELE</div>
+            <form id="obs-oath-form" class="obs-oath-form">
+              <input
+                type="text"
+                id="obs-oath-input"
+                maxlength={80}
+                placeholder="Engrave a Legend-Arms oath onto the Basalt Stele (max 80 chars)..."
+                class="obs-oath-input"
+              />
+              <button type="submit" class="pkm-btn pkm-btn--sm pkm-btn--red">CARVE OATH</button>
+            </form>
+            <div id="obs-oath-list" class="obs-oath-grid"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: FOUNDRY PROVISIONS SHOP & EMBER RELIC FORGE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-obs-pane="relics" id="obs-pane-relics" hidden>
+          <div class="pkm-win space-y-1.5">
+            <div class="obs-win-head">
+              <span class="obs-win-title">VOLCANIC FOUNDRY PROVISIONS &amp; FIRE STONES</span>
+              <span id="obs-discount-pill" class="pkm-stock-pill">0% WARDEN DISCOUNT</span>
+            </div>
+            <div id="obs-shop-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#fff7ed;border-color:#b45309;">
+            <div class="obs-win-head">
+              <span class="obs-win-title">OBSIDIAN EMBER SHARD RELIC FORGE</span>
+              <span id="obs-shards-pill" class="pkm-stock-pill">0 EMBER SHARDS</span>
+            </div>
+            <div id="obs-charm-forge-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: OBSIDIAN WARDEN LICENSE & GUARDIAN CHRONICLE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-obs-pane="license" id="obs-pane-license" hidden>
+          <div class="obs-license-card">
+            <div class="obs-license-top">
+              <div style="min-width:0;flex:1;">
+                <div class="obs-license-kicker">FILE ISLAND REGISTRY · OBSIDIAN KEEP</div>
+                <div class="obs-license-rank-row">
+                  <span id="obs-rank-title" class="obs-rank-badge">ASH PILGRIM</span>
+                  <span id="obs-rank-discount-note" class="obs-mono-note" style="color:#fed7aa;font-weight:800;">0% FOUNDRY DISCOUNT</span>
+                </div>
+              </div>
+              <div class="obs-license-seal">
+                <canvas id="obs-license-portrait" width="44" height="44" class="obs-pixel-portrait"></canvas>
+                <span id="obs-rank-pts" class="obs-mono-note" style="font-weight:900;color:#fef3c7;">0 / 3 PTS</span>
+              </div>
+            </div>
+            <div class="obs-progress-track">
+              <div id="obs-rank-fill" class="obs-progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="obs-stat-grid">
+              <div class="obs-stat-cell"><span>BLADES FORGED</span><strong id="obs-stat-forges">0</strong></div>
+              <div class="obs-stat-cell"><span>BEST STREAK</span><strong id="obs-stat-streak">0x</strong></div>
+              <div class="obs-stat-cell"><span>BOSS WINS</span><strong id="obs-stat-wins">0</strong></div>
+              <div class="obs-stat-cell"><span>BOND HEARTS</span><strong id="obs-stat-bond">0/5</strong></div>
+              <div class="obs-stat-cell"><span>EMBER SHARDS</span><strong id="obs-stat-shards">0</strong></div>
+              <div class="obs-stat-cell"><span>CHARMS FORGED</span><strong id="obs-stat-charms">0/3</strong></div>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="obs-win-head">
+              <span class="obs-win-title">DAILY OBSIDIAN 3/3 STAMP CARD</span>
+              <button type="button" id="obs-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                CLAIM 0/3 STAMP (+₽300, +8 BP)
+              </button>
+            </div>
+            <div id="obs-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div class="obs-win-title">OBSIDIAN CHRONICLE MILESTONES</div>
+            <div id="obs-milestones-grid" class="obs-milestones-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#fff7ed;border-color:#c2410c;">
+            <div class="obs-win-title" style="color:#7c2d12;">GUARDIAN DIGIMON DOSSIER</div>
+            <div class="obs-dossier-grid">
+              {guardianMeta.map((g) => (
+                <div class="obs-dossier-card">
+                  <div class="obs-dossier-top">
+                    <span class="obs-dossier-portrait-box">
+                      <canvas width="40" height="40" class="obs-pixel-portrait obs-dossier-portrait" data-obs-dossier-portrait={g.id}></canvas>
+                    </span>
+                    <div style="min-width:0;flex:1;">
+                      <div class="obs-dossier-name">{g.name.toUpperCase()}</div>
+                      <div class="obs-dossier-meta">{g.stage} · {g.attribute} · {g.signatureMove}</div>
+                    </div>
+                  </div>
+                  <div class="obs-dossier-status-row">
+                    <span class="obs-dossier-status-pill" data-obs-dossier-status={g.id}>UNDEFEATED</span>
+                    <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--red" data-obs-dossier-challenge={g.id}>CHALLENGE</button>
+                    <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-obs-dossier-tip={g.id}>TACTICAL TIP</button>
+                  </div>
+                  <div class="obs-mono-note" style="margin-top:5px;color:#57534e;">{g.lore}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. GEN 4/5 DS DIALOGUE BOX WITH LIVE PORTRAIT ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--crimson" aria-live="polite">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span class="obs-dlg-portrait-box" aria-hidden="true">
+          <canvas id="obs-speaker-portrait" width="44" height="44" class="obs-pixel-portrait"></canvas>
+        </span>
+        <div class="obs-dlg-copy">
+          <strong id="obs-dialogue-speaker" class="obs-dlg-speaker">RAGNALOARDMON: </strong>
+          <span id="obs-dialogue-text">Welcome inside Obsidian Dragon Citadel!</span>
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. POKÉGEAR QUICK-WALK & ROUTE BAR ═══════════════ -->
+    <div class="pkm-footer-nav" aria-label="Obsidian Dragon Citadel Quick Navigation">
+      <button type="button" class="pkm-btn pkm-btn--sm" data-obs-walk="ragnaloardmon">RagnaLoardmon</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-obs-walk="furnace-core-altar">Furnace Altar</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-obs-walk="bryweludramon">BryweLudramon</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-obs-walk="fanglongmon_rm">Fanglongmon RM</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-obs-walk="dragon-crucible-altar">Dragon Crucible</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-obs-walk="dragon-anvil-forge">Dragon Anvil</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-obs-walk="ember-oath-stele">Oath Stele</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-obs-walk="magma-caldera-spring">Magma Caldera</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-obs-walk="obsidian-chronicle">Chronicle</button>
+      <a id="obs-exit-btn" href="/digimon?from=obsidian" class="pkm-btn pkm-btn--sm pkm-btn--red">← File Island</a>
+      <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--blue">Poké Center</a>
+      <a href="/spear-pillar" class="pkm-btn pkm-btn--sm pkm-btn--gold">Spear Pillar</a>
+    </div>
+  </div>
+</TownLayout>
+
+<style is:global>
+  #obsidian-root .obs-ds-header {
+    background: linear-gradient(120deg, #181115 0%, #7f1d1d 68%, #b91c1c 68%, #f97316 100%);
+    border-bottom: 3px solid #222633;
+  }
+  #obsidian-root .obs-emblem-box {
+    width: 32px;
+    height: 32px;
+    background: #fef3c7;
+    border: 2px solid #222633;
+  }
+  #obsidian-root .obs-ds-screen {
+    background-color: #fffaf5;
+    background-image: radial-gradient(rgba(234, 88, 12, 0.09) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  #obsidian-root .obs-win-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #obsidian-root .obs-win-title {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #7c2d12;
+  }
+  #obsidian-root .obs-mono-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    line-height: 1.4;
+    color: #1c1917;
+  }
+  #obsidian-root .obs-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #obsidian-root .obs-pixel-portrait {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #obsidian-root .obs-dlg-portrait-box {
+    width: 48px;
+    height: 48px;
+    background: #140b0e;
+    border: 2.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px #f97316;
+  }
+  #obsidian-root .obs-dlg-copy {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #181425;
+    padding-right: 16px;
+  }
+  #obsidian-root .obs-dlg-speaker {
+    color: #b91c1c;
+    font-weight: 900;
+  }
+
+  /* 4-Citadel Seal Mini-Pips */
+  #obsidian-root .obs-seal-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 5px;
+    background: #0d0709;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #obsidian-root .obs-seal-pip {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 2px;
+    background: #292023;
+    color: #78716c;
+    border: 1px solid #44403c;
+  }
+  #obsidian-root .obs-seal-pip[data-obs-pip='inferno-citadel'].is-lit {
+    background: #9a3412;
+    color: #fed7aa;
+    border-color: #f97316;
+  }
+  #obsidian-root .obs-seal-pip[data-obs-pip='zephyr-citadel'].is-lit {
+    background: #0f766e;
+    color: #ccfbf1;
+    border-color: #2dd4bf;
+  }
+  #obsidian-root .obs-seal-pip[data-obs-pip='frost-citadel'].is-lit {
+    background: #0369a1;
+    color: #e0f2fe;
+    border-color: #38bdf8;
+  }
+  #obsidian-root .obs-seal-pip[data-obs-pip='celestia-citadel'].is-lit {
+    background: #b45309;
+    color: #fef08a;
+    border-color: #fde047;
+  }
+
+  /* Champion Party Selector Capsules */
+  #obsidian-root .obs-fighter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    #obsidian-root .obs-fighter-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  #obsidian-root .obs-fighter-capsule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 #fed7aa;
+    transition: transform 0.08s ease;
+  }
+  #obsidian-root .obs-fighter-capsule:hover {
+    transform: translateY(-1px);
+  }
+  #obsidian-root .obs-fighter-capsule.is-lead {
+    background: #ffedd5;
+    border-color: #ea580c;
+    box-shadow: inset 0 -2px 0 #f97316;
+  }
+  #obsidian-root .obs-fighter-sprite-wrap {
+    width: 38px;
+    height: 38px;
+    background: #140b0e;
+    border: 1.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #obsidian-root .obs-fighter-sprite {
+    width: 36px;
+    height: 36px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #obsidian-root .obs-fighter-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #obsidian-root .obs-fighter-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 900;
+    color: #1c1917;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #obsidian-root .obs-fighter-subrow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #obsidian-root .obs-fighter-type {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: #ffffff;
+    background: #57534e;
+  }
+  #obsidian-root .obs-fighter-type.is-royal { background: #1d4ed8; }
+  #obsidian-root .obs-fighter-type.is-aurora { background: #0284c7; }
+  #obsidian-root .obs-fighter-type.is-solar { background: #b45309; }
+  #obsidian-root .obs-fighter-type.is-lance { background: #b91c1c; }
+  #obsidian-root .obs-fighter-type.is-knight { background: #d97706; }
+  #obsidian-root .obs-fighter-type.is-wind { background: #0f766e; }
+  #obsidian-root .obs-fighter-type.is-brywelud { background: #9a3412; }
+  #obsidian-root .obs-fighter-type.is-ragna { background: #991b1b; }
+  #obsidian-root .obs-fighter-passive {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.48rem;
+    font-weight: 800;
+    color: #c2410c;
+    letter-spacing: 0.02em;
+  }
+  #obsidian-root .obs-fighter-capsule.is-locked {
+    opacity: 0.65;
+    background: #f5f5f4;
+    cursor: not-allowed;
+  }
+  #obsidian-root .obs-super-badge,
+  #obsidian-root .obs-lock-badge {
+    position: absolute;
+    bottom: -6px;
+    right: 4px;
+    padding: 1px 4px;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.46rem;
+    font-weight: 900;
+  }
+  #obsidian-root .obs-super-badge {
+    background: #fef08a;
+    color: #92400e;
+  }
+  #obsidian-root .obs-lock-badge {
+    background: #1c1917;
+    color: #fed7aa;
+  }
+  #obsidian-root .obs-fighter-stats {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 800;
+    color: #44403c;
+  }
+  #obsidian-root .obs-lead-badge {
+    display: none;
+    position: absolute;
+    top: -6px;
+    right: 4px;
+    padding: 1px 4px;
+    background: #dc2626;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.48rem;
+    font-weight: 900;
+    color: #fef08a;
+  }
+  #obsidian-root .obs-fighter-capsule.is-lead .obs-lead-badge {
+    display: inline-block;
+  }
+
+  #obsidian-root .obs-move-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    text-align: left;
+    padding: 5px 7px;
+  }
+  #obsidian-root .obs-move-name {
+    font-size: 0.62rem;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  #obsidian-root .obs-move-tag {
+    font-size: 0.49rem;
+    font-weight: 800;
+    opacity: 0.88;
+    line-height: 1.1;
+  }
+
+  /* Pokémon DS VS Panel & Battle Viewport */
+  #obsidian-root .obs-vs-panel {
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #obsidian-root .obs-vs-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    background: linear-gradient(125deg, #181115 0%, #7f1d1d 56%, #b91c1c 56%, #ea580c 100%);
+    color: #ffffff;
+    border-bottom: 2.5px solid #222633;
+  }
+  #obsidian-root .obs-vs-portrait-frame {
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid #fb923c;
+    border-radius: 4px;
+    background: #140b0e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #obsidian-root .obs-vs-meta {
+    flex: 1;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #obsidian-root .obs-vs-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 900;
+    color: #fed7aa;
+    letter-spacing: 0.06em;
+  }
+  #obsidian-root .obs-vs-name {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.82rem;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 #0d0709;
+  }
+  #obsidian-root .obs-vs-weak {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 800;
+    color: #fef3c7;
+  }
+  #obsidian-root .obs-vs-weak .pkm-type {
+    min-width: 42px;
+    padding: 1px 4px;
+    font-size: 0.5rem;
+  }
+  #obsidian-root .obs-tier-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #obsidian-root .obs-tier-btn {
+    padding: 3px 6px;
+    background: rgba(13, 7, 9, 0.72);
+    border: 1.5px solid #fdba74;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    color: #fef3c7;
+    cursor: pointer;
+  }
+  #obsidian-root .obs-tier-btn.is-active {
+    background: #fde047;
+    border-color: #222633;
+    color: #181425;
+  }
+
+  #obsidian-root .obs-battle-stage {
+    background: #140b0e;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #obsidian-root .obs-heat-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 5px 7px;
+    background: #241418;
+    border: 1.5px solid #f97316;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+  }
+  #obsidian-root .obs-heat-pill {
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #c2410c;
+    color: #ffffff;
+    font-size: 0.54rem;
+    font-weight: 900;
+    border: 1px solid #fed7aa;
+  }
+  #obsidian-root .obs-heat-desc {
+    flex: 1;
+    min-width: 140px;
+    font-size: 0.54rem;
+    font-weight: 700;
+    color: #fed7aa;
+  }
+  #obsidian-root .obs-heat-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #obsidian-root .obs-heat-turn {
+    font-size: 0.52rem;
+    font-weight: 900;
+    color: #fde047;
+    padding: 0 3px;
+  }
+  #obsidian-root .obs-battle-huds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #obsidian-root .obs-hud-plate {
+    background: #fffbeb;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    padding: 4px 7px;
+  }
+  #obsidian-root .obs-hud-plate.is-boss {
+    background: #fef2f2;
+  }
+  #obsidian-root .obs-hud-row,
+  #obsidian-root .obs-hud-sub {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 900;
+    color: #1c1917;
+  }
+  #obsidian-root .obs-hud-sub {
+    font-size: 0.52rem;
+    color: #57534e;
+    margin-top: 2px;
+  }
+  #obsidian-root .obs-hp-track,
+  #obsidian-root .obs-burst-track {
+    height: 6px;
+    background: #292023;
+    border: 1px solid #181115;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  #obsidian-root .obs-burst-track {
+    height: 4px;
+  }
+  #obsidian-root .obs-hp-fill {
+    height: 100%;
+    background: #22c55e;
+    transition: width 0.2s ease;
+  }
+  #obsidian-root .obs-hp-fill.is-boss {
+    background: #dc2626;
+  }
+  #obsidian-root .obs-burst-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f97316, #fde047);
+    transition: width 0.2s ease;
+  }
+  #obsidian-root .obs-charge-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #dc2626, #fbbf24);
+    transition: width 0.2s ease;
+  }
+  #obsidian-root .obs-battle-viewport {
+    border: 2px solid #222633;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #0d0608;
+  }
+  #obsidian-root .obs-battle-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #obsidian-root .obs-command-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  @media (min-width: 640px) {
+    #obsidian-root .obs-command-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  #obsidian-root .obs-quest-bar {
+    padding: 7px 9px;
+    background: #fff7ed;
+    border-top: 2px solid #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  #obsidian-root .obs-combat-log {
+    max-height: 54px;
+    overflow-y: auto;
+    background: #140b0e;
+    border: 1.5px solid #222633;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    line-height: 1.38;
+    color: #fed7aa;
+  }
+
+  /* Bond Card */
+  #obsidian-root .obs-bond-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: #fffbeb;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+  }
+  #obsidian-root .obs-bond-portrait-wrap {
+    width: 48px;
+    height: 48px;
+    background: #140b0e;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #obsidian-root .obs-hearts {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #dc2626;
+    letter-spacing: 2px;
+  }
+
+  /* Tab 2: Volcanic Forge Anvil Stage */
+  #obsidian-root .obs-forge-stage {
+    background: #140b0e;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #obsidian-root .obs-forge-viewport {
+    border: 2px solid #3b2b2e;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #0d0608;
+  }
+  #obsidian-root .obs-forge-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #obsidian-root .obs-foundry-console {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #obsidian-root .obs-foundry-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 5px;
+    text-align: center;
+  }
+  #obsidian-root .obs-foundry-btn small {
+    font-size: 0.5rem;
+    opacity: 0.9;
+  }
+  #obsidian-root .obs-forge-prompt {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #fed7aa;
+  }
+
+  /* Tab 3: Crucible Omen, Oath Stele & Pilgrimage */
+  #obsidian-root .obs-omen-stamp {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #991b1b;
+    color: #fde047;
+    border: 1.5px solid #222633;
+  }
+  #obsidian-root .obs-omen-slip {
+    padding: 8px 10px;
+    background: #ffffff;
+    border: 2px dashed #b91c1c;
+    border-radius: 4px;
+  }
+  #obsidian-root .obs-omen-pool {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 4px;
+  }
+  #obsidian-root .obs-omen-pool-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 6px;
+    background: #ffffff;
+    border: 1.5px solid #fed7aa;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    color: #44403c;
+  }
+  #obsidian-root .obs-omen-pool-row strong {
+    color: #b91c1c;
+  }
+  #obsidian-root .obs-mining-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 6px;
+  }
+  #obsidian-root .obs-mining-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #fed7aa;
+  }
+  #obsidian-root .obs-convergence-banner {
+    padding: 6px 8px;
+    background: #fff7ed;
+    border: 2px dashed #c2410c;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    color: #7c2d12;
+  }
+  #obsidian-root .obs-convergence-banner.is-full {
+    background: linear-gradient(90deg, #fef3c7, #ffedd5);
+    border: 2px solid #d97706;
+    color: #1c1917;
+  }
+  #obsidian-root .obs-dossier-status-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  #obsidian-root .obs-dossier-status-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 900;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: #e7e5e4;
+    color: #57534e;
+    border: 1px solid #a8a29e;
+    margin-right: auto;
+  }
+  #obsidian-root .obs-dossier-status-pill.is-done {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #d97706;
+  }
+  #obsidian-root .obs-pilgrimage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 6px;
+  }
+  #obsidian-root .obs-pilgrim-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    background: #fff7ed;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #obsidian-root .obs-pilgrim-card.is-unlocked {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  #obsidian-root .obs-oath-form {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #obsidian-root .obs-oath-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 5px 8px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #obsidian-root .obs-oath-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 6px;
+  }
+  #obsidian-root .obs-oath-plaque {
+    padding: 6px 8px;
+    background: #292023;
+    border: 2px solid #d97706;
+    border-radius: 4px;
+    color: #fef3c7;
+  }
+  #obsidian-root .obs-oath-text {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    line-height: 1.35;
+  }
+  #obsidian-root .obs-oath-date {
+    margin-top: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    color: #fb923c;
+    font-weight: 800;
+  }
+
+  /* Tab 4: Shop & Forge */
+  #obsidian-root .obs-shop-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #obsidian-root .obs-shop-row.is-owned {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  #obsidian-root .obs-shop-info {
+    flex: 1;
+    min-width: 0;
+  }
+  #obsidian-root .obs-shop-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #1c1917;
+  }
+  #obsidian-root .obs-shop-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  #obsidian-root .obs-bag-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 800;
+    padding: 2px 5px;
+    background: #ffedd5;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    color: #7c2d12;
+  }
+  #obsidian-root .obs-price-del {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    text-decoration: line-through;
+    color: #78716c;
+  }
+  #obsidian-root .obs-forged-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    padding: 3px 6px;
+    background: #16a34a;
+    color: #ffffff;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+  }
+
+  /* Tab 5: Warden License, Stamps, Milestones & Dossier */
+  #obsidian-root .obs-license-card {
+    background: linear-gradient(135deg, #181115 0%, #450a0a 60%, #7c2d12 100%);
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: #fef3c7;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #obsidian-root .obs-license-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #obsidian-root .obs-license-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 800;
+    color: #fdba74;
+    letter-spacing: 0.06em;
+  }
+  #obsidian-root .obs-license-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+  }
+  #obsidian-root .obs-rank-badge {
+    padding: 3px 7px;
+    border: 2px solid #fde047;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #ffffff;
+    background: #57534e;
+  }
+  #obsidian-root .obs-license-seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  #obsidian-root .obs-progress-track {
+    height: 8px;
+    background: #140b0e;
+    border: 1.5px solid #fbbf24;
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  #obsidian-root .obs-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #dc2626, #fde047);
+    transition: width 0.2s ease;
+  }
+  #obsidian-root .obs-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #obsidian-root .obs-stat-cell {
+    background: rgba(13, 7, 9, 0.52);
+    border: 1.5px solid #7c2d12;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono, monospace);
+  }
+  #obsidian-root .obs-stat-cell span {
+    font-size: 0.5rem;
+    color: #fdba74;
+    font-weight: 800;
+  }
+  #obsidian-root .obs-stat-cell strong {
+    font-size: 0.72rem;
+    color: #fef08a;
+  }
+  #obsidian-root .obs-stamp-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 2px solid #222633;
+    background: #f5f5f4;
+    color: #57534e;
+  }
+  #obsidian-root .obs-stamp-pill.is-done {
+    background: #ffedd5;
+    border-color: #ea580c;
+    color: #9a3412;
+  }
+  #obsidian-root .obs-milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 5px;
+  }
+  #obsidian-root .obs-milestone {
+    padding: 5px 7px;
+    background: #fafaf9;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #57534e;
+  }
+  #obsidian-root .obs-milestone.is-done {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #92400e;
+  }
+  #obsidian-root .obs-dossier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 6px;
+  }
+  #obsidian-root .obs-dossier-card {
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #fed7aa;
+  }
+  #obsidian-root .obs-dossier-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #obsidian-root .obs-dossier-portrait-box {
+    width: 44px;
+    height: 44px;
+    background: #140b0e;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #obsidian-root .obs-dossier-portrait {
+    width: 40px;
+    height: 40px;
+  }
+  #obsidian-root .obs-dossier-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #7f1d1d;
+  }
+  #obsidian-root .obs-dossier-meta {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: #c2410c;
+  }
+</style>
+
+<script>
+  import { initObsidianPage } from '../../game/obsidian/obsidianController';
+
+  let obsCleanup: (() => void) | null = null;
+  let globalObsBound = false;
+
+  function mountObsidian() {
+    obsCleanup?.();
+    obsCleanup = initObsidianPage();
+  }
+
+  if (!globalObsBound) {
+    globalObsBound = true;
+    document.addEventListener('astro:page-load', mountObsidian);
+    document.addEventListener('DOMContentLoaded', mountObsidian);
+    document.addEventListener('astro:before-swap', () => {
+      obsCleanup?.();
+      obsCleanup = null;
+    });
+  }
+  mountObsidian();
+</script>

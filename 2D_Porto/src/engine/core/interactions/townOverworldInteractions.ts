@@ -16,13 +16,71 @@ import {
   unlockCitadelSeal,
   type DigiCitadelSealId,
 } from '../../digi/digiCitadelSeals';
-import { SKY_CASTLE_LANDMARKS } from '../../skyCastleMap';
-import { awakenSkyCrystal, countSkyPlumes } from '../../skyInteriorShared';
-import { KINGDOM_LANDMARKS } from '../../kingdomMap';
+import {
+  claimWellspringFlask,
+  claimYggdrasilBlessing,
+  completeYggdrasilSparDrill,
+  getYggdrasilConvergenceSummary,
+  harvestYggdrasilOrchard,
+  loadYggdrasilState,
+  recordYggdrasilPulse,
+  YGGDRASIL_CITADEL_LINKS,
+  YGGDRASIL_DAILY_HARVEST_LIMIT,
+  YGGDRASIL_DAILY_SPAR_LIMIT,
+} from '../../digi/yggdrasilState';
+import { triggerYggdrasilRootPulse } from '../../digiLiveFx';
+import {
+  SKY_CASTLE_JUMP_PADS,
+  SKY_CASTLE_LANDMARKS,
+  SKY_CASTLE_MICRO_SPOTS,
+  SKY_CASTLE_SATELLITE_CHESTS,
+  SKY_CASTLE_SATELLITE_SPOTS,
+} from '../../skyCastleMap';
+import {
+  advanceResonanceNode,
+  awardRallyStamp,
+  claimSatelliteChest,
+  claimSkyScoutStamp,
+  collectStarlightShardState,
+  getSkyWorldState,
+  harvestSkyBerries,
+  nextSkyRumor,
+  openFountainVault,
+  recordSatelliteDiscovery,
+  recordSkyVista,
+  SKY_CASTLE_RUMORS,
+  SKY_RALLY_STAMPS,
+  spendStarlightShards,
+  syncRallyStampsFromPlumes,
+  toggleSkyWalkerAura,
+  tradeSkyBerryForTea,
+  unlockSkyWalkerAura,
+} from '../../skyCastle/skyCastleWorldState';
+import { skyEvents } from '../../skyCastle/skyCastleEvents';
+import { awakenSkyCrystal, countSkyPlumes, getSkyPlumes } from '../../skyInteriorShared';
+import { KINGDOM_LANDMARKS, KINGDOM_MICRO_SPOTS } from '../../kingdomMap';
+import {
+  KINGDOM_NOTICES,
+  claimKingdomChest,
+  completeKingdomNotice,
+  getKingdomWorldState,
+  recordKingdomSignpost,
+  recordKingdomVista,
+  spendRoyalMedals,
+  toggleSovereignAura,
+  unlockSovereignAura,
+} from '../../kingdom/kingdomWorldState';
+import { kingdomEvents } from '../../kingdom/kingdomEvents';
 import { HARBOUR_LANDMARKS } from '../../harbourMap';
-import { DARK_CASTLE_LANDMARKS } from '../../darkCastleMap';
-import { isAllSealsUnlocked } from '../../darkInteriorShared';
-import { awakenExcalibur, countRoyalCrests } from '../../kingdomInteriorShared';
+import { DARK_CASTLE_LANDMARKS, DARK_CASTLE_MICRO_SPOTS } from '../../darkCastleMap';
+import {
+  ABYSSAL_SEALS_META,
+  countAbyssalSeals,
+  getAbyssalSeals,
+  isAllSealsUnlocked,
+  type AbyssalSealKey,
+} from '../../darkInteriorShared';
+import { awakenExcalibur, countRoyalCrests, getKingdomTimeMode, setKingdomTimeMode, type KingdomTimeMode } from '../../kingdomInteriorShared';
 import { awakenVoyage, countMaritimeSeals } from '../../harbourInteriorShared';
 import { DIGIMON_CATALOG, getDigimonById } from '../../digimonCatalog';
 import { requestDigimonSprites } from '../../digiSpriteLoader';
@@ -38,6 +96,10 @@ import { handleLandmarkQuestsAndWestSea } from './townLandmarkQuests';
 import { handleCoralCoastBoatsAndWhirlpool, handleCoralCoastLandmarks } from './coralCoastInteractions';
 
 export function handleTownOverworldInteraction(engine: TownEngine, activeTarget: string | null): void {
+    if (activeTarget && engine.promptWorldPortalById(activeTarget)) {
+      return;
+    }
+
     const fx = engine.playerPos.x + DIRS[engine.playerDir].x;
     const fy = engine.playerPos.y + DIRS[engine.playerDir].y;
 
@@ -82,7 +144,8 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
         let actions: BubbleAction[] | undefined;
 
         if (npc.id === 'digi_npc_archivist') {
-          body = `${body} Awakened Elemental Seals: ${sealedCount}/4.`;
+          const summary = getYggdrasilConvergenceSummary();
+          body = `${body} Awakened Seals: ${sealedCount}/4 · Citadel Boss Wins: ${summary.totalBossWins} · Charms Forged: ${summary.totalCharmsForged}/12.`;
           actions = [
             {
               label: '🌋 Obsidian Citadel',
@@ -169,7 +232,7 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
               onClick: () => {
                 sfx.heal();
                 engine.callbacks.onRefill();
-                engine.spawnFlyBurst(65, 67);
+                engine.spawnFlyBurst(65, 64);
                 window.dispatchEvent(
                   new CustomEvent('town:editor-toast', {
                     detail: '🌸 Sakura petals refresh your spirit — Stamina 100%!',
@@ -183,6 +246,7 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
             },
           ];
         } else if (npc.id === 'digi_npc_angler') {
+          const celSealOpen = isCitadelSealUnlocked('celestia-citadel');
           actions = [
             {
               label: '🎣 Cast Line at Coral Bay Pier',
@@ -201,6 +265,25 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
                 const msg = `🎣 You reeled in a sparkling ${haul} from Coral Bay! (+₽60)`;
                 window.dispatchEvent(new CustomEvent('town:editor-toast', { detail: msg }));
                 engine.callbacks.onBubble?.('🎣 Coral Bay Catch!', msg);
+              },
+            },
+            {
+              label: celSealOpen
+                ? '⛩️ Rowboat → Receive Sakura Islet Blessing'
+                : '🧭 Visit Northern Sakura Warp Seal',
+              onClick: () => {
+                if (celSealOpen) {
+                  sfx.heal();
+                  engine.callbacks.onRefill();
+                  engine.activateCoffeeBoost(30);
+                  engine.spawnFlyBurst(91, 86);
+                  const msg =
+                    '⛩️ You row the timber wasen along the floating sea-lanterns to Sakura Islet Shrine and return with a 30s Ocean Tailwind Blessing (+100% Stamina)!';
+                  window.dispatchEvent(new CustomEvent('town:editor-toast', { detail: msg }));
+                  engine.callbacks.onBubble?.('⛵ Sakura-Atoll Voyage!', msg);
+                } else {
+                  engine.warpWithinScene(72, 62, 'Celestia Northern Warp Seal');
+                }
               },
             },
             {
@@ -2463,7 +2546,7 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
         }
         if (hitMon.id === 'holy_spirit_bell') {
           sfx.select();
-          engine.spawnFlyBurst(62, 79);
+          engine.spawnFlyBurst(60, 78);
           const title = '🔔 Sacred Celestia Spirit Bell';
           const text =
             'GONG—! A clear, soothing bronze resonance echoes across Native Forest, blessing nearby Digimon companions with calm harmony.';
@@ -2525,6 +2608,54 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
           ];
           if (engine.callbacks.onBubble) {
             engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'holy_koi_pond') {
+          sfx.select();
+          const title = '🐟 Golden Koi Sanctuary Pond';
+          const text =
+            'Vibrant crimson-and-gold koi glide beneath blooming sakura lotuses fed by a bamboo shishi-odoshi spring.';
+          const actions: BubbleAction[] = [
+            {
+              label: '✨ Feed Golden Koi (Heal + ₽30)',
+              onClick: () => {
+                sfx.heal();
+                engine.callbacks.onRefill();
+                engine.spawnFlyBurst(64, 85);
+                gameStore.addMoney(30);
+                window.dispatchEvent(
+                  new CustomEvent('town:editor-toast', {
+                    detail: '🐟 The Golden Koi leap happily in crystal ripples! Stamina 100% & +₽30!',
+                  })
+                );
+              },
+            },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'holy_bench_s' || hitMon.id === 'holy_bench_e') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          const title =
+            hitMon.id === 'holy_bench_e'
+              ? '🪑 East Bamboo Cliff Rest Bench'
+              : '🪑 Celestia Courtyard Rest Bench';
+          const text =
+            hitMon.id === 'holy_bench_e'
+              ? 'You pause beside the bamboo grove listening to coastal waterfalls & cherry blossoms! Party stamina restored 100%.'
+              : 'You rest peacefully among drifting sakura petals beside Celestia’s Zen Garden & Koi Pond! Party stamina restored 100%.';
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
           } else {
             engine.callbacks.onDialogue(title, [text]);
           }
@@ -2668,12 +2799,19 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
         }
         if (hitMon.id === 'city_healing_fountain') {
           sfx.heal();
+          gameStore.healAllParty();
           engine.callbacks.onRefill();
-          engine.activateCoffeeBoost(20);
+          engine.activateCoffeeBoost(25);
+          const flask = claimWellspringFlask();
+          if (flask.claimed) {
+            gameStore.addBagItem('fresh_water', 1);
+          }
+          triggerYggdrasilRootPulse('#38bdf8');
           engine.spawnFlyBurst(46, 53);
-          const title = '⛲ File City Sanctuary Spring Fountain';
-          const text =
-            'Luminous turquoise waters fed by World Tree Yggdrasil restore your party fatigue! Stamina refilled 100% with sanctuary vigor (+20s Speed).';
+          const title = '⛲ Yggdrasil Living-Sap Wellspring';
+          const text = flask.claimed
+            ? 'Golden-turquoise sanctuary waters fed by Yggdrasil restored 100% Party HP & Stamina (+25s Speed) and filled +1 Fresh Water in your Bag!'
+            : 'Golden-turquoise sanctuary waters fed by World Tree Yggdrasil restored 100% Party HP & Stamina (+25s Speed)!';
           if (engine.callbacks.onBubble) {
             engine.callbacks.onBubble(title, text);
           } else {
@@ -2684,27 +2822,103 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
         }
         if (hitMon.id === 'city_quest_board') {
           sfx.select();
-          const unlocked = getUnlockedCitadelSeals();
+          const summary = getYggdrasilConvergenceSummary();
           const marks = (id: DigiCitadelSealId, label: string) =>
-            `${unlocked.has(id) ? '✅' : '⬜'} ${label}`;
-          const title = '🧭 File Island Waystone & Quest Board';
-          const text = `Awakened Elemental Seals (${unlocked.size}/4): ${marks('inferno-citadel', 'Obsidian')} · ${marks('zephyr-citadel', 'Skywind')} · ${marks('frost-citadel', 'Frostspire')} · ${marks('celestia-citadel', 'Celestia')}. Select a destination below for instant Fast Travel!`;
+            `${isCitadelSealUnlocked(id) ? '✅' : '⬜'} ${label}`;
+          const title = '🧭 Yggdrasil 4-Citadel Waystone Shrine';
+          const text = `Awakened Seals (${summary.sealsUnlocked}/4): ${marks('inferno-citadel', 'Obsidian')} · ${marks('zephyr-citadel', 'Skywind')} · ${marks('frost-citadel', 'Frostspire')} · ${marks('celestia-citadel', 'Celestia')}. Trial Wins: ${summary.totalBossWins} · Charms: ${summary.totalCharmsForged}/12. Choose a Citadel warp below:`;
+          const actions: BubbleAction[] = YGGDRASIL_CITADEL_LINKS.map((link) => ({
+            label: `${link.emoji} Warp: ${link.name.split(' ')[0]}`,
+            onClick: () => engine.warpWithinScene(link.warpX, link.warpY, link.name),
+          }));
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'city_farm_plot') {
+          const harvest = harvestYggdrasilOrchard();
+          engine.callbacks.onRefill();
+          engine.activateCoffeeBoost(25);
+          engine.spawnFlyBurst(43, 44);
+          const title = '🍎 Yggdrasil Sacred Digi-Orchard';
+          let text: string;
+          if (harvest.ok) {
+            sfx.catchSuccess();
+            gameStore.addBagItem(harvest.crop.bagKey, 1);
+            gameStore.addMoney(60);
+            gameStore.addBp(1);
+            text = `Harvested ${harvest.crop.emoji} +1 ${harvest.crop.name}, +₽60 & +1 BP! Stamina restored 100% (+25s Speed). (${harvest.state.dailyHarvestCount}/${YGGDRASIL_DAILY_HARVEST_LIMIT} daily harvests used)`;
+          } else {
+            sfx.heal();
+            text = `Today's ${YGGDRASIL_DAILY_HARVEST_LIMIT}/${YGGDRASIL_DAILY_HARVEST_LIMIT} Digi-Orchard harvests are complete — resting beneath the root conservatory still restores 100% Stamina (+25s Speed)!`;
+          }
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'city_training_ring') {
+          sfx.select();
+          const title = '⚔️ Yggdrasil Aether Holo-Sparring Dais';
+          const text =
+            'Run a live Companion Sparring Drill (+₽80, +3 BP, 3×/day) or leap directly into one of File Island’s 4 Citadel Boss Trials:';
           const actions: BubbleAction[] = [
             {
-              label: '🌋 Warp: Obsidian',
-              onClick: () => engine.warpWithinScene(22, 37, 'Obsidian Dragon Citadel'),
+              label: '⚔️ Companion Sparring Drill (+₽80, +3 BP)',
+              onClick: () => {
+                const res = completeYggdrasilSparDrill();
+                engine.spawnFlyBurst(57, 44);
+                engine.activateCoffeeBoost(30);
+                if (res.ok) {
+                  sfx.catchSuccess();
+                  gameStore.addMoney(80);
+                  gameStore.addBp(3);
+                  window.dispatchEvent(
+                    new CustomEvent('town:editor-toast', {
+                      detail: `⚔️ Sparring Drill clear! +₽80, +3 BP & +30s Speed (${res.state.dailySparCount}/${YGGDRASIL_DAILY_SPAR_LIMIT} today)`,
+                    })
+                  );
+                } else {
+                  sfx.confirm();
+                  window.dispatchEvent(
+                    new CustomEvent('town:editor-toast', {
+                      detail: '⚔️ Practice sparring complete! (+30s Speed — 3/3 daily bounty reached)',
+                    })
+                  );
+                }
+              },
             },
+            { label: '🌋 Enter Obsidian Trial', href: '/digimon/obsidian' },
+            { label: '🍃 Enter Skywind Trial', href: '/digimon/skywind' },
+            { label: '❄️ Enter Frostspire Trial', href: '/digimon/frostspire' },
+            { label: '🏯 Enter Celestia Trial', href: '/digimon/celestia' },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        const matchedPylon = YGGDRASIL_CITADEL_LINKS.find((l) => l.pylonId === hitMon.id);
+        if (matchedPylon) {
+          sfx.select();
+          const sealOpen = isCitadelSealUnlocked(matchedPylon.id);
+          const title = `${matchedPylon.emoji} ${matchedPylon.name} Obelisk`;
+          const text = `Resonance Pillar linked to ${matchedPylon.name} (${sealOpen ? '✅ SEAL AWAKENED' : '🔒 SEAL DORMANT'}). Guardians: ${matchedPylon.guardians}.`;
+          const actions: BubbleAction[] = [
+            { label: `🚪 Enter ${matchedPylon.short} Citadel`, href: matchedPylon.route },
             {
-              label: '🍃 Warp: Skywind',
-              onClick: () => engine.warpWithinScene(78, 36, 'Skywind Aether Citadel'),
-            },
-            {
-              label: '❄️ Warp: Frostspire',
-              onClick: () => engine.warpWithinScene(23, 84, 'Frostspire Aurora Citadel'),
-            },
-            {
-              label: '🏯 Warp: Celestia',
-              onClick: () => engine.warpWithinScene(76, 83, 'Celestia Imperial Citadel'),
+              label: `🧭 Warp to ${matchedPylon.short} Overworld`,
+              onClick: () => engine.warpWithinScene(matchedPylon.warpX, matchedPylon.warpY, matchedPylon.name),
             },
           ];
           if (engine.callbacks.onBubble) {
@@ -2715,14 +2929,47 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
           engine.wake();
           return;
         }
-        if (hitMon.id === 'city_farm_plot') {
-          sfx.heal();
-          engine.callbacks.onRefill();
-          engine.activateCoffeeBoost(25);
-          engine.spawnFlyBurst(42, 44);
-          const title = '🍖 File City Digi-Meat & Berry Farm';
+        if (hitMon.id === 'city_sapling_sw' || hitMon.id === 'city_sapling_se') {
+          sfx.select();
+          const summary = getYggdrasilConvergenceSummary();
+          const title = '🌱 Sacred Yggdrasil Root Sapling';
           const text =
-            'You harvested a fresh sun-ripened Digi-Meat crop from the root beds! Stamina restored 100% with hearty farm energy (+25s Speed).';
+            `A golden-barked offshoot of World Tree Yggdrasil (${summary.sealsUnlocked}/4 Citadel Seals resonating) spilling healing spirit-dew over Mirror Lake’s edge.`;
+          const actions: BubbleAction[] = [
+            {
+              label: '✨ Receive Root-Dew Blessing (Heal + 20s Speed)',
+              onClick: () => {
+                sfx.heal();
+                engine.callbacks.onRefill();
+                engine.activateCoffeeBoost(20);
+                triggerYggdrasilRootPulse('#4ade80');
+                recordYggdrasilPulse();
+                engine.spawnFlyBurst(hitMon.x + 1, hitMon.y + 1);
+                window.dispatchEvent(
+                  new CustomEvent('town:editor-toast', {
+                    detail: '🌱 Yggdrasil Root-Dew Blessing restored 100% Stamina (+20s Speed)!',
+                  })
+                );
+              },
+            },
+            {
+              label: '🌳 Warp to Yggdrasil Root Shrine',
+              onClick: () => engine.warpWithinScene(50, 52, 'Yggdrasil Root Shrine'),
+            },
+          ];
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+          return;
+        }
+        if (hitMon.id === 'city_lily_sw' || hitMon.id === 'city_lily_se') {
+          sfx.select();
+          const title = '🪷 Sanctuary Crystal Lotus Pool';
+          const text =
+            'Clear Mirror Lake spring water nourishes blooming crystal lotuses beside Yggdrasil’s southern courtyard.';
           if (engine.callbacks.onBubble) {
             engine.callbacks.onBubble(title, text);
           } else {
@@ -2731,13 +2978,12 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
           engine.wake();
           return;
         }
-        if (hitMon.id === 'city_training_ring') {
-          sfx.confirm();
-          engine.spawnFlyBurst(58, 44);
-          engine.activateCoffeeBoost(20);
-          const title = '🥋 File City Arena Training Ring';
+        if (hitMon.id === 'city_bench_s' || hitMon.id === 'city_bench_se') {
+          sfx.heal();
+          engine.callbacks.onRefill();
+          const title = '🪑 File City Sanctuary Bench';
           const text =
-            'You complete a crisp footwork & agility sparring drill inside the sunlit sand ring beneath Yggdrasil’s eastern boughs! (+20s Speed).';
+            'You rest peacefully beneath Yggdrasil’s glowing canopy above Mirror Lake! Party stamina restored 100%.';
           if (engine.callbacks.onBubble) {
             engine.callbacks.onBubble(title, text);
           } else {
@@ -3002,6 +3248,137 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
         engine.wake();
         return;
       }
+
+      const isAtNeSkyAirship =
+        (fx === 95 && fy >= 26 && fy <= 28) ||
+        (engine.playerPos.x === 94 &&
+          engine.playerPos.y >= 26 &&
+          engine.playerPos.y <= 28 &&
+          fx >= 94);
+      if (isAtNeSkyAirship) {
+        const sealOpen = isCitadelSealUnlocked('zephyr-citadel');
+        sfx.select();
+        engine.spawnFlyBurst(95, 27);
+        const title = '🎈 Skywind Aether Airship Dock';
+        const body = `The Skywind Observatory Dirigible bobs beside East Sky Dock (94, 27), moored with a brass gangplank and emerald wind pennant. ${
+          sealOpen
+            ? 'Skywind’s Aether Seal is AWAKENED — high-altitude jetstreams hum along the rigging!'
+            : 'Skykeeper’s Note: “Awaken Skywind Citadel’s Elemental Seal to boost upper-air routes!”'
+        }`;
+        const actions: BubbleAction[] = [
+          {
+            label: '⛩️ Voyage → Celestia Coral Bay Pier',
+            onClick: () => engine.warpWithinScene(85, 84, 'Celestia Coral Bay Pier'),
+          },
+          {
+            label: '🌬️ Aether Tailwind Blessing (+30s Speed)',
+            onClick: () => {
+              sfx.heal();
+              engine.callbacks.onRefill();
+              engine.activateCoffeeBoost(30);
+              engine.spawnFlyBurst(94, 27);
+              window.dispatchEvent(
+                new CustomEvent('town:editor-toast', {
+                  detail: '🌬️ Aether Tailwind fills your sails! +30s Speed & 100% Stamina.',
+                })
+              );
+            },
+          },
+          {
+            label: '🍃 Shuttle → Skywind Citadel Plaza',
+            onClick: () => engine.warpWithinScene(78, 36, 'Skywind Aether Citadel'),
+          },
+          {
+            label: '🌳 Express → File City Hub',
+            onClick: () => engine.warpWithinScene(50, 53, 'File City Plaza'),
+          },
+        ];
+        if (engine.callbacks.onBubble) {
+          engine.callbacks.onBubble(title, body, actions);
+        } else {
+          engine.callbacks.onDialogue(title, [body]);
+        }
+        engine.wake();
+        return;
+      }
+
+      const isAtSeWasenFerry =
+        (fx === 91 && fy >= 83 && fy <= 84) ||
+        (engine.playerPos.x === 90 &&
+          engine.playerPos.y >= 83 &&
+          engine.playerPos.y <= 84 &&
+          fx >= 90);
+      if (isAtSeWasenFerry) {
+        const celSealOpen = isCitadelSealUnlocked('celestia-citadel');
+        sfx.select();
+        engine.spawnFlyBurst(91, 84);
+        const title = '⛵ Celestia Coral Bay Wasen Ferry';
+        const body = `A crimson-and-cedar festival wasen ferry sways calmly beside Coral Bay Pier (90, 84), bound along the floating sea-lanterns toward Sakura-Atoll Islet. ${
+          celSealOpen
+            ? 'Celestia’s Imperial Seal is AWAKENED — warm shrine lantern light guides every voyage!'
+            : 'Sakura Shrine Note: “Awaken Celestia Citadel’s Elemental Seal to unlock the Sakura-Atoll Blessing voyage!”'
+        }`;
+        const actions: BubbleAction[] = [
+          {
+            label: celSealOpen
+              ? '⛩️ Row Wasen → Sakura-Atoll Blessing (+30s Speed)'
+              : '🧭 Visit Celestia Northern Warp Seal',
+            onClick: () => {
+              if (celSealOpen) {
+                sfx.heal();
+                engine.callbacks.onRefill();
+                engine.activateCoffeeBoost(30);
+                engine.spawnFlyBurst(92, 85);
+                const msg =
+                  '⛩️ You glide along the floating sea-lanterns to Sakura-Atoll Shrine and return refreshed (+30s Speed & 100% Stamina)!';
+                window.dispatchEvent(new CustomEvent('town:editor-toast', { detail: msg }));
+                engine.callbacks.onBubble?.('⛵ Sakura-Atoll Voyage!', msg);
+              } else {
+                engine.warpWithinScene(72, 62, 'Celestia Northern Warp Seal');
+              }
+            },
+          },
+          {
+            label: '🎈 Sail → Skywind Aether Sky Dock',
+            onClick: () => engine.warpWithinScene(91, 27, 'Skywind Sky Dock'),
+          },
+          {
+            label: '🎣 Cast Line from Pier Tip (+₽60)',
+            onClick: () => {
+              const catches = [
+                'Golden Data-Koi',
+                'Coral Digi-Pearl',
+                'Rainbow Sea-Shell',
+                'Seadramon Scale',
+                'Sunken Bit-Coin',
+              ];
+              const haul = catches[Math.floor(Math.random() * catches.length)];
+              sfx.confirm();
+              engine.spawnFlyBurst(91, 84);
+              gameStore.addMoney(60);
+              const msg = `🎣 You reeled in a sparkling ${haul} off Coral Bay Pier! (+₽60)`;
+              window.dispatchEvent(new CustomEvent('town:editor-toast', { detail: msg }));
+              engine.callbacks.onBubble?.('🎣 Coral Bay Catch!', msg);
+            },
+          },
+          {
+            label: '🏯 Return → Celestia Citadel Steps',
+            onClick: () => engine.warpWithinScene(76, 83, 'Celestia Imperial Citadel'),
+          },
+        ];
+        if (engine.callbacks.onBubble) {
+          engine.callbacks.onBubble(title, body, actions);
+        } else {
+          engine.callbacks.onDialogue(title, [body]);
+        }
+        engine.wake();
+        return;
+      }
+    }
+
+    // 1b. Check World Map Portals (standing on or facing a portal gate)
+    if (engine.tryInteractWorldPortal(fx, fy)) {
+      return;
     }
 
     // 2. Check Sign
@@ -3084,6 +3461,36 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
             },
           });
         }
+        if (sign.id === 'inferno-citadel') {
+          actions.push({
+            label: '🔥 Enter Obsidian Dragon Citadel',
+            onClick: () => {
+              sfx.door();
+              if (typeof sessionStorage !== 'undefined') {
+                sessionStorage.setItem(
+                  'digimon:respawn',
+                  `${DIGI_INFERNO_CITADEL.interactX},${DIGI_INFERNO_CITADEL.interactY},down`
+                );
+              }
+              engine.callbacks.onNavigate('/digimon/obsidian');
+            },
+          });
+        }
+        if (sign.id === 'zephyr-citadel') {
+          actions.push({
+            label: '🍃 Enter Skywind Aether Citadel',
+            onClick: () => {
+              sfx.door();
+              if (typeof sessionStorage !== 'undefined') {
+                sessionStorage.setItem(
+                  'digimon:respawn',
+                  `${DIGI_ZEPHYR_CITADEL.interactX},${DIGI_ZEPHYR_CITADEL.interactY},down`
+                );
+              }
+              engine.callbacks.onNavigate('/digimon/skywind');
+            },
+          });
+        }
         if (!unlocked) {
           actions.push({
             label: '✨ Awaken Elemental Seal',
@@ -3107,12 +3514,80 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
         engine.wake();
         return;
       }
-      if (sign.id === 'digidex-console' || sign.id === 'yggdrasil-world-tree') {
+      if (sign.id === 'yggdrasil-world-tree') {
         const placedDigi = townConfig.getBuildings().filter((b) => b.kind === 'digimon' && !b.hidden);
-        const liveText =
-          sign.id === 'yggdrasil-world-tree'
-            ? `WORLD TREE YGGDRASIL — Sovereign Great Tree towering over File City Plaza (50, 50). Channeling Digital World lifeforce to ${placedDigi.length} placed Digimon & all ${DIGIMON_CATALOG.length} registered species (Tier 1–4).`
-            : `DIGIDEX MASTER CONSOLE — Docked at the Southern Roots of Yggdrasil (100×100). Detected ${placedDigi.length} Digimon entities across 6 habitats & ${DIGIMON_CATALOG.length} active Digimon in Catalog (Tier 1–4).`;
+        const summary = getYggdrasilConvergenceSummary();
+        const blessCheck = new Date().toISOString().slice(0, 10);
+        const hubLive = loadYggdrasilState();
+        const blessedToday = hubLive.lastBlessingDate === blessCheck;
+        const liveText = `WORLD TREE YGGDRASIL — Sovereign Great Tree at File City (50, 50). Seals: ${summary.sealsUnlocked}/4${summary.convergenceActive ? ' (★ GRAND CONVERGENCE ACTIVE)' : ''} · Trial Wins: ${summary.totalBossWins} · Charms: ${summary.totalCharmsForged}/12 · ${placedDigi.length} placed / ${DIGIMON_CATALOG.length} catalog Digimon.`;
+        const yggActions: BubbleAction[] = [
+          {
+            label: blessedToday ? '✨ Emit Golden Root Pulse' : '✨ Commune: Daily Blessing (+₽200, +5 BP)',
+            onClick: () => {
+              const res = claimYggdrasilBlessing();
+              triggerYggdrasilRootPulse('#fde047');
+              engine.spawnFlyBurst(50, 51);
+              if (res.claimed) {
+                sfx.catchSuccess();
+                gameStore.healAllParty();
+                gameStore.addMoney(200);
+                gameStore.addBp(5);
+                gameStore.addBagItem('heart_scale', 1);
+                if (res.convergenceBonus) {
+                  gameStore.addBagItem('star_piece', 1);
+                }
+                engine.callbacks.onRefill();
+                engine.activateCoffeeBoost(45);
+                window.dispatchEvent(
+                  new CustomEvent('town:editor-toast', {
+                    detail: res.convergenceBonus
+                      ? '✨ Yggdrasil Grand Blessing! +₽200, +5 BP, +1 Heart Scale, +1 Star Piece & 100% Heal!'
+                      : '✨ Yggdrasil Daily Blessing! +₽200, +5 BP, +1 Heart Scale, 100% Heal & +45s Speed!',
+                  })
+                );
+              } else {
+                sfx.confirm();
+                recordYggdrasilPulse();
+                window.dispatchEvent(
+                  new CustomEvent('town:editor-toast', {
+                    detail: '🌳 Yggdrasil sent a Golden Cyber-Root Pulse across File City Sanctuary!',
+                  })
+                );
+              }
+            },
+          },
+          {
+            label: '🌊 Trigger Teal Resonance Wave',
+            onClick: () => {
+              sfx.confirm();
+              recordYggdrasilPulse();
+              triggerYggdrasilRootPulse('#67e8f9');
+              engine.spawnFlyBurst(50, 51);
+            },
+          },
+          {
+            label: '📖 Open DigiDex Showcase',
+            onClick: () => {
+              window.dispatchEvent(new CustomEvent('digimon:open-modal', { detail: { mode: 'roster' } }));
+            },
+          },
+          {
+            label: '🛠️ Open Town Editor (E)',
+            onClick: () => window.dispatchEvent(new CustomEvent('town:toggle-editor')),
+          },
+        ];
+        if (engine.callbacks.onBubble) {
+          engine.callbacks.onBubble(sign.name, liveText, yggActions);
+        } else {
+          engine.callbacks.onDialogue(sign.name, [liveText]);
+        }
+        engine.wake();
+        return;
+      }
+      if (sign.id === 'digidex-console') {
+        const placedDigi = townConfig.getBuildings().filter((b) => b.kind === 'digimon' && !b.hidden);
+        const liveText = `DIGIDEX MASTER CONSOLE — Docked at the Southern Roots of Yggdrasil (100×100). Detected ${placedDigi.length} Digimon entities across 6 habitats & ${DIGIMON_CATALOG.length} active Digimon in Catalog (Tier 1–4).`;
         const consoleActions = [
           {
             label: '📖 Open DigiDex Showcase & Roster',
@@ -3361,23 +3836,40 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
           href: '/dark-castle/vault',
         });
       } else if (matchedDarkLandmark.id === 'obsidian-obelisk') {
-        if (isAllSealsUnlocked()) {
-          title = '🔮 Obsidian Obelisk Ring — AWAKENED';
-          text = 'SOVEREIGN OF THE ABYSS: All 4 Abyssal Seals are united! The Rift is stabilized and the central monolith radiates supreme cosmic power!';
+        const seals = getAbyssalSeals();
+        const count = countAbyssalSeals(seals);
+        if (isAllSealsUnlocked(seals)) {
+          title = '🔮 Obsidian Obelisk Ring — AWAKENED (4 / 4)';
+          text = 'SOVEREIGN OF THE ABYSS: All 4 Abyssal Seals are united! The Rift is stabilized and the central monolith blazes with radiant golden-amethyst power.';
           gameStore.addStamp('battle');
-          actions.push({
-            label: '✨ Sovereign of the Abyss (Cosmic Aura)',
-            onClick: () => {
-              sfx.fly();
-              engine.spawnFlyBurst(22, 29);
-              engine.wake();
+          actions.push(
+            {
+              label: '✨ Awaken Sovereign of the Abyss',
+              onClick: () => {
+                sfx.fly();
+                engine.cameraShakeTime = 16;
+                engine.cameraShakeIntensity = 2.5;
+                engine.spawnFlyBurst(24, 22);
+                window.dispatchEvent(new CustomEvent('dark-castle:obelisk-awakened'));
+                engine.wake();
+              },
             },
-          });
+            { label: '⛪ Cathedral', href: '/dark-castle/cathedral' },
+            { label: '🔥 Forge', href: '/dark-castle/forge' },
+            { label: '🏰 Manor', href: '/dark-castle/manor' },
+            { label: '⏳ Vault', href: '/dark-castle/vault' }
+          );
         } else {
+          const missing = (['echoes', 'ember', 'valor', 'eternity'] as AbyssalSealKey[])
+            .filter((k) => !seals[k])
+            .map((k) => `${ABYSSAL_SEALS_META[k].icon} ${ABYSSAL_SEALS_META[k].name} (${ABYSSAL_SEALS_META[k].ward})`);
+          title = `🔮 Obsidian Obelisk Ring (${count} / 4 Seals)`;
+          text = `The rift monolith hums faintly. Remaining seals to awaken: ${missing.join(' · ')}.`;
           actions.push({
-            label: '🔮 Touch Arcane Obsidian Runes',
+            label: '🔮 Resonate Obsidian Runes',
             onClick: () => {
               sfx.confirm();
+              engine.spawnFlyBurst(24, 22);
               engine.wake();
             },
           });
@@ -3391,6 +3883,849 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
       }
       engine.wake();
       return;
+    }
+
+    // Sky Castle proximity micro-interactables, Active Plaza Booths, Scenic Vistas & Satellite Jump Pads
+    if (engine.currentScene === 'sky-castle') {
+      const allSkySpots = [...SKY_CASTLE_MICRO_SPOTS, ...SKY_CASTLE_SATELLITE_SPOTS];
+      const rfx = Math.round(fx);
+      const rfy = Math.round(fy);
+      const px = engine.playerPos.x;
+      const py = engine.playerPos.y;
+      const skySpot =
+        (activeTarget ? allSkySpots.find((sp) => sp.id === activeTarget) : undefined) ||
+        allSkySpots.find(
+          (sp) => rfx >= sp.x && rfx < sp.x + (sp.w ?? 1) && rfy >= sp.y && rfy < sp.y + (sp.h ?? 1)
+        ) ||
+        allSkySpots.find((sp) => sp.x === px && sp.y === py && sp.interactX === px && sp.interactY === py);
+
+      if (skySpot) {
+        sfx.select();
+        const showSkyBubble = (title: string, text: string, actions: BubbleAction[] = []) => {
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+        };
+
+        // 1. Bidirectional Aether Jump Pads
+        const jumpSpec = SKY_CASTLE_JUMP_PADS.find((jp) => jp.id === skySpot.id);
+        if (jumpSpec) {
+          showSkyBubble(jumpSpec.title, jumpSpec.description, [
+            {
+              label: jumpSpec.isSatellite ? '🌪️ Return to Main Sky Island' : '🌪️ Ride Aether Wind Current',
+              onClick: () => {
+                const { firstTime } = recordSatelliteDiscovery(jumpSpec.isletId);
+                engine.launchSkyJumpPad(jumpSpec.destX, jumpSpec.destY, jumpSpec.destDir);
+                engine.callbacks.onCloseBubble?.();
+                if (firstTime && !jumpSpec.isSatellite) {
+                  showSkyBubble(
+                    '✨ Floating Satellite Islet Reached!',
+                    'The updraft carried you across the open cloud sea! Explore around the island to uncover its hidden treasure chest.',
+                    []
+                  );
+                }
+              },
+            },
+          ]);
+          return;
+        }
+
+        // 2. Satellite Secret Treasure Chests
+        const chestSpec = SKY_CASTLE_SATELLITE_CHESTS.find((c) => c.id === skySpot.id);
+        if (chestSpec) {
+          const curState = getSkyWorldState();
+          const opened = curState.openedChests.includes(chestSpec.id);
+          const isSummitGrand = chestSpec.id === 'summit-grand-chest';
+          showSkyBubble(
+            chestSpec.title,
+            opened ? `${chestSpec.lore} (Already claimed!)` : chestSpec.lore,
+            opened
+              ? []
+              : [
+                  {
+                    label: isSummitGrand
+                      ? '🌸 Claim Summit Grand Coffer (+10 Balls, +3 Shards & Stamp 7/7)'
+                      : '🔓 Open Chest (+5 Poké Balls & +30s Wind Stride)',
+                    onClick: () => {
+                      const res = claimSatelliteChest(chestSpec.id);
+                      if (!res.alreadyOpened) {
+                        if (isSummitGrand) {
+                          gameStore.addBagItem('pokeball', 10);
+                          gameStore.extendBuff('speedBoostUntil', 45 * 1000);
+                          collectStarlightShardState();
+                          collectStarlightShardState();
+                          collectStarlightShardState();
+                          syncRallyStampsFromPlumes(getSkyPlumes());
+                          const rally = awardRallyStamp('secret_isle');
+                          engine.spawnFlyBurst(chestSpec.x, chestSpec.y);
+                          sfx.catchSuccess();
+                          showSkyBubble(
+                            chestSpec.title,
+                            `Grand Summit Coffer unlocked! +10 Poké Balls, +3 Starlight Shards, Summit Rally Stamp (${rally.state.rallyStamps.length}/7)${rally.justCompletedRally ? ' — ✨ SOVEREIGN SKY-WALKER AURA UNLOCKED!' : ''}!`,
+                            []
+                          );
+                          return;
+                        }
+                        gameStore.addBagItem('pokeball', 5);
+                        gameStore.extendBuff('speedBoostUntil', 30 * 1000);
+                        engine.spawnFlyBurst(chestSpec.x, chestSpec.y);
+                        sfx.heal();
+                      }
+                      showSkyBubble(
+                        chestSpec.title,
+                        'Reward claimed: +5× Poké Balls added to your bag & 30s Aether Wind Stride active!',
+                        []
+                      );
+                    },
+                  },
+                ]
+          );
+          return;
+        }
+
+        // 2B. 3-District Harmonic Resonance Chain (1 Windmill -> 2 Workshop -> 3 Chapel)
+        if (
+          skySpot.id === 'resonance-windmill-dial' ||
+          skySpot.id === 'resonance-workshop-core' ||
+          skySpot.id === 'resonance-chapel-bell'
+        ) {
+          const step: 1 | 2 | 3 =
+            skySpot.id === 'resonance-windmill-dial'
+              ? 1
+              : skySpot.id === 'resonance-workshop-core'
+                ? 2
+                : 3;
+          const nodeNames: Record<1 | 2 | 3, string> = {
+            1: 'Windmill Pitch Dial (1/3)',
+            2: 'Workshop Relay Core (2/3)',
+            3: 'Sanctuary Chime Bell (3/3)',
+          };
+          const res = advanceResonanceNode(step);
+          if (res.status === 'already_done') {
+            showSkyBubble(
+              skySpot.title,
+              `${nodeNames[step]} is already humming in tune! (${res.stage}/3 Resonance active — inspect Crystal Fountain once all 3 shine!)`,
+              []
+            );
+          } else if (res.status === 'wrong_order') {
+            sfx.blip();
+            const expected = (res.stage + 1) as 1 | 2 | 3;
+            showSkyBubble(
+              skySpot.title,
+              `The harmonics fall out of sync! Tune in ascending order (1 → 2 → 3). Next required node: ${nodeNames[expected]} (currently ${res.stage}/3).`,
+              []
+            );
+          } else if (res.status === 'completed') {
+            sfx.catchSuccess();
+            engine.spawnFlyBurst(skySpot.x, skySpot.y);
+            engine.spawnFlyBurst(40, 40);
+            showSkyBubble(
+              '🌈 3-District Harmonic Resonance — COMPLETE (3/3)!',
+              'The Sanctuary Chime locks cleanly into harmony! An Aether Rainbow Pillar erupts over Celestial Crystal Plaza, unlocking the Sunken Resonance Vault beneath Crystal Fountain!',
+              []
+            );
+          } else {
+            sfx.heal();
+            engine.spawnFlyBurst(skySpot.x, skySpot.y);
+            showSkyBubble(
+              skySpot.title,
+              `${nodeNames[step]} resonated clearly! (${res.stage}/3 active). Proceed next to ${nodeNames[(step + 1) as 2 | 3]}.`,
+              []
+            );
+          }
+          return;
+        }
+
+        // 2C. High-Altitude Cloud Fishing (Overlook Pier & Chapel Reflection Basin)
+        if (skySpot.id === 'cloud-fishing-overlook' || skySpot.id === 'cloud-fishing-chapel') {
+          const spotType = skySpot.id === 'cloud-fishing-chapel' ? 'chapel-pool' : 'overlook';
+          showSkyBubble(skySpot.title, skySpot.lines.join(' '), [
+            {
+              label: '🎣 Cast Silk Cloud-Line',
+              onClick: () => {
+                const { fish, firstDiscovery, totalCaught } = skyEvents.rollCloudFish(spotType);
+                sfx.catchSuccess();
+                engine.spawnFlyBurst(skySpot.x, skySpot.y);
+                showSkyBubble(
+                  `${fish.icon} Caught ${fish.name}! (${fish.rarity})`,
+                  `${fish.lore} Worth ₽${fish.value} at the Crystal Plaza Sky Curio Stall.${firstDiscovery ? ' ✨ NEW SKY-SPECIES LOGGED!' : ''} (Total caught: ${totalCaught})`,
+                  []
+                );
+              },
+            },
+          ]);
+          return;
+        }
+
+        // 2D. 80x80 Cinematic Panorama Flight Spots
+        if (skySpot.id === 'observatory-panorama' || skySpot.id === 'citadel-panorama') {
+          const actions: BubbleAction[] = [
+            {
+              label: '📸 Launch 80×80 Panorama Tour',
+              onClick: () => {
+                engine.startSkyPanorama();
+              },
+            },
+          ];
+          if (skySpot.id === 'observatory-panorama') {
+            actions.push({
+              label: '🌠 Trigger Observatory Starfall',
+              onClick: () => {
+                skyEvents.triggerStarfall();
+                sfx.heal();
+                engine.wake();
+                showSkyBubble(
+                  '🌠 Starfall Meteor Shower Active!',
+                  'Meteors streak above Avalon and 5 Starlight Shards have scattered across the islands — collect them by walking nearby!',
+                  []
+                );
+              },
+            });
+          }
+          showSkyBubble(skySpot.title, skySpot.lines.join(' '), actions);
+          return;
+        }
+
+        // 2E. Visiting Emerald-Gold Sky-Merchant Dock
+        if (skySpot.id === 'visiting-sky-merchant') {
+          const st = getSkyWorldState();
+          if (!skyEvents.isMerchantActive()) {
+            showSkyBubble(
+              skySpot.title,
+              'The Emerald-Gold Sky-Merchant airship is currently cruising the outer cloud lanes. Signal a flare from Upper Pier to call it in right away!',
+              [
+                {
+                  label: '⛵ Hail Emerald Sky-Merchant Now',
+                  onClick: () => {
+                    skyEvents.triggerSkyMerchant();
+                    sfx.fly();
+                    engine.spawnFlyBurst(2, 38);
+                    engine.wake();
+                    showSkyBubble(
+                      '⛵ Emerald Sky-Merchant Approaching!',
+                      'The trading airship glides gently up to the berth south of Upper Sky-Pier! Step forward again to inspect rare Starlight trades.',
+                      []
+                    );
+                  },
+                },
+              ]
+            );
+            return;
+          }
+          const actions: BubbleAction[] = [];
+          if (st.starlightShards >= 2) {
+            actions.push({
+              label: '⭐ Trade 2 Starlight Shards → +120₽ & +30s Wind Stride',
+              onClick: () => {
+                const spent = spendStarlightShards(2);
+                if (spent.ok) {
+                  gameStore.addMoney(120);
+                  gameStore.extendBuff('speedBoostUntil', 30 * 1000);
+                  sfx.heal();
+                  engine.spawnFlyBurst(2, 38);
+                  showSkyBubble(
+                    '⭐ Fair Exchange!',
+                    `Traded 2 Starlight Shards for +120₽ and +30s Wind Stride! Shards left: ${spent.state.starlightShards}.`,
+                    []
+                  );
+                }
+              },
+            });
+          }
+          if (!st.skyWalkerAuraOwned && st.starlightShards >= 3) {
+            actions.push({
+              label: '✨ Trade 3 Starlight Shards → Sovereign Sky-Walker Aura',
+              onClick: () => {
+                const spent = spendStarlightShards(3);
+                if (spent.ok) {
+                  unlockSkyWalkerAura(true);
+                  sfx.catchSuccess();
+                  engine.spawnFlyBurst(engine.playerPos.x, engine.playerPos.y);
+                  showSkyBubble(
+                    '✨ Sovereign Sky-Walker Aura Unlocked!',
+                    'Radiant cyan-and-gold rings swirl around your footsteps! Toggle it anytime on the Sky-Scout Board or /sky-castle HUD.',
+                    []
+                  );
+                }
+              },
+            });
+          }
+          actions.push({
+            label: '🌬️ Fair-Wind Charter (Trigger Golden Gust)',
+            onClick: () => {
+              skyEvents.triggerGoldenGust();
+              sfx.fly();
+              engine.wake();
+              showSkyBubble(
+                '🌬️ Golden Gust Blowing!',
+                'Upper Windmill accelerates (2.4×) and shimmering wind trails boost your walking speed across Avalon!',
+                []
+              );
+            },
+          });
+          showSkyBubble(
+            '⛵ Captain Aurelio · Emerald Sky-Merchant',
+            `“Welcome aboard, sky traveler! You carry ${st.starlightShards} Starlight Shard(s).”`,
+            actions
+          );
+          return;
+        }
+
+        // 3. Scenic Panorama "Enjoy the View" Spots
+        if (skySpot.id === 'west-overlook-bench' || skySpot.id === 'chapel-south-balcony') {
+          const isWest = skySpot.id === 'west-overlook-bench';
+          engine.enterScenicVista(isWest ? -84 : 28, isWest ? 36 : 92, 0.72);
+          const { firstTime } = recordSkyVista(skySpot.id);
+          sfx.heal();
+          const nextMode =
+            engine.townAtmosphere === 'day' ? 'Golden Hour' : engine.townAtmosphere === 'sunset' ? 'Starlight' : 'Day';
+          showSkyBubble(
+            skySpot.title,
+            skySpot.lines.join(' ') + (firstTime ? ' ✨ Vista Recorded!' : ''),
+            [
+              {
+                label: `🌅 Switch Sky to ${nextMode}`,
+                onClick: () => {
+                  engine.cycleAtmosphere();
+                  engine.wake();
+                },
+              },
+              {
+                label: '↩️ Stand Up',
+                onClick: () => {
+                  engine.exitScenicVista();
+                  engine.callbacks.onCloseBubble?.();
+                },
+              },
+            ]
+          );
+          return;
+        }
+
+        // 4. Sky-Berry Garden Harvest
+        if (skySpot.id === 'sky-berry-garden') {
+          const cur = getSkyWorldState();
+          showSkyBubble(
+            skySpot.title,
+            `${skySpot.lines.join(' ')} (Carrying: ${cur.berries}/5 Sky-Berries)`,
+            [
+              {
+                label: '🌿 Harvest Fresh Sky-Berries',
+                onClick: () => {
+                  const res = harvestSkyBerries();
+                  if (res.gained > 0) {
+                    sfx.heal();
+                    engine.spawnFlyBurst(skySpot.x, skySpot.y);
+                    showSkyBubble(
+                      '🍇 Harvested Sky-Berries!',
+                      `Picked +${res.gained} dew-fresh Sky-Berries (${res.state.berries}/5 in satchel). Bring them to Crystal Plaza NE Tea Stall!`,
+                      []
+                    );
+                  } else {
+                    showSkyBubble(
+                      '🧺 Berry Satchel Full',
+                      'Your Sky-Berry satchel is full (5/5)! Trade some for Cloud-Berry Tea at the NE Crystal Plaza Tea Stall.',
+                      []
+                    );
+                  }
+                },
+              },
+            ]
+          );
+          return;
+        }
+
+        // 5. Crystal Plaza Active Market Booths
+        if (skySpot.id === 'plaza-booth-curio') {
+          const cur = getSkyWorldState();
+          const curioActions: BubbleAction[] = [
+            {
+              label: '🪽 Wind-Feather Charm (+25s Speed)',
+              onClick: () => {
+                gameStore.extendBuff('speedBoostUntil', 25 * 1000);
+                engine.spawnFlyBurst(skySpot.x, skySpot.y);
+                sfx.heal();
+                showSkyBubble('🪽 Wind-Feather Charm Bestowed!', 'Breezy tail-winds lift your boots (+25s movement speed)!', []);
+              },
+            },
+          ];
+          if (cur.cloudFishCount > 0) {
+            curioActions.push({
+              label: `🐠 Appraise Cloud-Fish Archive (+150₽ · ${cur.cloudFishCaught.length}/6 Species)`,
+              onClick: () => {
+                gameStore.addMoney(150);
+                engine.spawnFlyBurst(skySpot.x, skySpot.y);
+                sfx.heal();
+                showSkyBubble(
+                  '🐠 Curio Appraisal Complete!',
+                  `The Sky Curio Guild awarded +150₽ for your ${cur.cloudFishCaught.length}/6 logged cloud-sea species!`,
+                  []
+                );
+              },
+            });
+          }
+          showSkyBubble(skySpot.title, skySpot.lines.join(' '), curioActions);
+          return;
+        }
+
+        if (skySpot.id === 'plaza-booth-berry') {
+          const cur = getSkyWorldState();
+          showSkyBubble(
+            skySpot.title,
+            `${skySpot.lines.join(' ')} You currently carry ${cur.berries} Sky-Berry(s).`,
+            cur.berries > 0
+              ? [
+                  {
+                    label: '🫖 Trade 1 Sky-Berry → Tea (+2 Poké Balls)',
+                    onClick: () => {
+                      const res = tradeSkyBerryForTea();
+                      if (res.ok) {
+                        gameStore.addBagItem('pokeball', 2);
+                        sfx.heal();
+                        engine.spawnFlyBurst(skySpot.x, skySpot.y);
+                        showSkyBubble(
+                          '🫖 Refreshing Cloud-Berry Tea!',
+                          `Traded 1 Sky-Berry for warm tea & +2× Poké Balls! Remaining berries: ${res.state.berries}/5 (Total traded: ${res.state.berriesTraded}).`,
+                          []
+                        );
+                      }
+                    },
+                  },
+                ]
+              : []
+          );
+          return;
+        }
+
+        if (skySpot.id === 'plaza-booth-rumor') {
+          const cur = getSkyWorldState();
+          const currentRumor = SKY_CASTLE_RUMORS[cur.rumorIndex % SKY_CASTLE_RUMORS.length];
+          showSkyBubble(skySpot.title, currentRumor, [
+            {
+              label: '📜 Read Next Rumor',
+              onClick: () => {
+                const nxt = nextSkyRumor();
+                sfx.blip();
+                showSkyBubble(skySpot.title, nxt.rumor, []);
+              },
+            },
+          ]);
+          return;
+        }
+
+        if (skySpot.id === 'plaza-booth-quest') {
+          const synced = syncRallyStampsFromPlumes(getSkyPlumes());
+          const st = synced.state;
+          const totalDiscoveries =
+            st.discoveredIslets.length + st.vistasEnjoyed.length + (st.berriesTraded > 0 ? 1 : 0);
+          const rallyProgress = `${st.rallyStamps.length}/${SKY_RALLY_STAMPS.length}`;
+          const summary = `7-Stamp Rally: ${rallyProgress} · Isles ${st.discoveredIslets.length}/5 · Chests ${st.openedChests.length}/3 · Resonance ${st.resonanceStage}/3 · Cloud Fish ${st.cloudFishCaught.length}/6 · Shards ${st.starlightShards}.`;
+          const actions: BubbleAction[] = [];
+          if (st.skyWalkerAuraOwned) {
+            actions.push({
+              label: st.skyWalkerAuraActive
+                ? '✨ Sovereign Sky-Walker Aura: ON (Click to Mute)'
+                : '✨ Sovereign Sky-Walker Aura: OFF (Click to Equip)',
+              onClick: () => {
+                const toggled = toggleSkyWalkerAura();
+                sfx.select();
+                engine.wake();
+                showSkyBubble(
+                  skySpot.title,
+                  `Sovereign Sky-Walker Hero Aura is now ${toggled.active ? 'ACTIVE ✨' : 'OFF'}.`,
+                  []
+                );
+              },
+            });
+          }
+          if (!st.scoutStampClaimed && totalDiscoveries >= 2) {
+            actions.push({
+              label: '⭐ Claim Avalon Sky-Scout Gift (+150₽)',
+              onClick: () => {
+                const claimed = claimSkyScoutStamp();
+                if (claimed.claimedNow) {
+                  gameStore.addMoney(150);
+                  sfx.heal();
+                  engine.spawnFlyBurst(skySpot.x, skySpot.y);
+                }
+                showSkyBubble('⭐ Avalon Sky-Scout Honored!', 'Your archipelago field log earned ₽150 from the Sky-Scout Guild!', []);
+              },
+            });
+          }
+          showSkyBubble(skySpot.title, `${skySpot.lines[0]} ${summary}`, actions);
+          return;
+        }
+
+        // Default info bubble (Spyglass, Wishing Bench, Cascade Overlook, West Fork Signpost)
+        showSkyBubble(skySpot.title, skySpot.lines.join(' '), []);
+        return;
+      }
+    }
+
+    // Royal Kingdom outdoor exploration micro-spots (Notice Board, Fishing Piers, Secret Chests, Vistas, Caravan)
+    if (engine.currentScene === 'kingdom') {
+      const rfx = Math.round(fx);
+      const rfy = Math.round(fy);
+      const px = engine.playerPos.x;
+      const py = engine.playerPos.y;
+      const kSpot =
+        (activeTarget ? KINGDOM_MICRO_SPOTS.find((sp) => sp.id === activeTarget) : undefined) ||
+        KINGDOM_MICRO_SPOTS.find(
+          (sp) => rfx >= sp.x && rfx < sp.x + (sp.w ?? 1) && rfy >= sp.y && rfy < sp.y + (sp.h ?? 1)
+        ) ||
+        KINGDOM_MICRO_SPOTS.find((sp) => sp.x === px && sp.y === py && sp.interactX === px && sp.interactY === py);
+
+      if (kSpot) {
+        sfx.select();
+        const showKingdomBubble = (title: string, text: string, actions: BubbleAction[] = []) => {
+          if (engine.callbacks.onBubble) {
+            engine.callbacks.onBubble(title, text, actions);
+          } else {
+            engine.callbacks.onDialogue(title, [text]);
+          }
+          engine.wake();
+        };
+
+        // 1. Four Secret Royal Chests
+        if (kSpot.id.endsWith('-chest')) {
+          const chestLore: Record<string, { title: string; lore: string }> = {
+            'west-glade-chest': {
+              title: '🗝️ Whispering Pine Glade Coffer',
+              lore: 'An ancient paladin coffer hidden beyond the West Curtain Wall postern archway.',
+            },
+            'east-glade-chest': {
+              title: '🗝️ Sunlit Oak Glade Coffer',
+              lore: 'A forest ranger treasury concealed behind the East Curtain Wall moss bridge.',
+            },
+            'castle-rose-chest': {
+              title: '💎 Sovereign Rose Garden Coffer',
+              lore: 'A gilded royal chest nestled beside the golden cypress overlooking Castle Gardens.',
+            },
+            'chapel-cloister-chest': {
+              title: '⛪ Saint Avalon Cloister Coffer',
+              lore: 'A consecrated bellkeeper coffer tucked beside the Abbey west rose beds.',
+            },
+          };
+          const meta = chestLore[kSpot.id] ?? { title: kSpot.label, lore: 'A royal treasury chest.' };
+          const cur = getKingdomWorldState();
+          const opened = cur.openedChests.includes(kSpot.id);
+          showKingdomBubble(
+            meta.title,
+            opened ? `${meta.lore} (Already opened — +1 Royal Medal recorded!)` : meta.lore,
+            opened
+              ? []
+              : [
+                  {
+                    label: '🔓 Open Royal Chest (+1 Medal, +180₽, +5 Balls)',
+                    onClick: () => {
+                      const res = claimKingdomChest(kSpot.id);
+                      if (!res.alreadyOpened) {
+                        gameStore.addMoney(180);
+                        gameStore.addBagItem('pokeball', 5);
+                        gameStore.extendBuff('speedBoostUntil', 30 * 1000);
+                        sfx.catchSuccess();
+                        engine.spawnFlyBurst(kSpot.x, kSpot.y);
+                      }
+                      showKingdomBubble(
+                        meta.title,
+                        `Treasury unlocked! Claimed +1 Royal Medal (${res.state.royalMedals} total), +180₽, +5 Poké Balls & +30s Overdrive Sprint! (${res.state.openedChests.length}/4 Chests)`,
+                        []
+                      );
+                    },
+                  },
+                ]
+          );
+          return;
+        }
+
+        // 2. Canal Fishing Piers (also usable directly with F key anywhere along the water!)
+        if (kSpot.id === 'west-canal-fishing-pier' || kSpot.id === 'east-canal-fishing-pier') {
+          const pierType = kSpot.id === 'west-canal-fishing-pier' ? 'west-canal' : 'east-canal';
+          const cur = getKingdomWorldState();
+          showKingdomBubble(
+            `🎣 ${kSpot.label}`,
+            `Sunlit royal canal waters drift right past this oak quay. Press [F] facing water for live bobber fishing, or cast immediately! (${cur.canalFishCaught.length}/6 Species logged)`,
+            [
+              {
+                label: '🎣 Cast Silk Canal Line',
+                onClick: () => {
+                  const { fish, firstDiscovery, totalCaught } = kingdomEvents.rollCanalFish(pierType);
+                  gameStore.addMoney(fish.value);
+                  sfx.catchSuccess();
+                  engine.spawnFlyBurst(kSpot.x, kSpot.y);
+                  showKingdomBubble(
+                    `${fish.icon} Caught ${fish.name}! (${fish.rarity})`,
+                    `${fish.lore} Royal Treasury Prize: +₽${fish.value}.${firstDiscovery ? ' ✨ NEW ROYAL CANAL SPECIES!' : ''} (Total caught: ${totalCaught})`,
+                    []
+                  );
+                },
+              },
+            ]
+          );
+          return;
+        }
+
+        // 3. Royal Notice Board (Excalibur NW — Bounties & Festival Dispatch)
+        if (kSpot.id === 'royal-notice-board') {
+          const st = getKingdomWorldState();
+          const ev = kingdomEvents.getSnapshot();
+          const doneCount = st.noticesCompleted.length;
+          const actions: BubbleAction[] = [];
+
+          if (!st.noticesCompleted.includes('notice-canal-angler')) {
+            if (st.canalFishCount >= 1) {
+              actions.push({
+                label: `📜 Claim "${KINGDOM_NOTICES[0].title}" (+2 Medals & +200₽)`,
+                onClick: () => {
+                  const res = completeKingdomNotice('notice-canal-angler');
+                  if (res.completedNow) {
+                    gameStore.addMoney(200);
+                    sfx.catchSuccess();
+                    engine.spawnFlyBurst(kSpot.x, kSpot.y);
+                  }
+                  showKingdomBubble('📜 Royal Bounty Complete!', `Canal Angler's Bounty stamped! Medals: ${res.state.royalMedals} · Notices: ${res.state.noticesCompleted.length}/3.`, []);
+                },
+              });
+            }
+          }
+          if (!st.noticesCompleted.includes('notice-secret-glades')) {
+            if (st.discoveredGlades.length >= 1) {
+              actions.push({
+                label: `📜 Claim "${KINGDOM_NOTICES[1].title}" (+2 Medals & +250₽)`,
+                onClick: () => {
+                  const res = completeKingdomNotice('notice-secret-glades');
+                  if (res.completedNow) {
+                    gameStore.addMoney(250);
+                    sfx.catchSuccess();
+                    engine.spawnFlyBurst(kSpot.x, kSpot.y);
+                  }
+                  showKingdomBubble('📜 Royal Bounty Complete!', `Secret Glades Survey stamped! Medals: ${res.state.royalMedals} · Notices: ${res.state.noticesCompleted.length}/3.`, []);
+                },
+              });
+            }
+          }
+          if (!st.noticesCompleted.includes('notice-capital-festival')) {
+            if (ev.joustingActive || ev.paradeActive || ev.caravanActive) {
+              actions.push({
+                label: `📜 Claim "${KINGDOM_NOTICES[2].title}" (+2 Medals & +200₽)`,
+                onClick: () => {
+                  const res = completeKingdomNotice('notice-capital-festival');
+                  if (res.completedNow) {
+                    gameStore.addMoney(200);
+                    sfx.catchSuccess();
+                    engine.spawnFlyBurst(kSpot.x, kSpot.y);
+                  }
+                  showKingdomBubble('📜 Royal Bounty Complete!', `Festival Commission stamped! Medals: ${res.state.royalMedals} · Notices: ${res.state.noticesCompleted.length}/3.`, []);
+                },
+              });
+            }
+          }
+          actions.push(
+            {
+              label: '🐎 Sound Grand Jousting Horn',
+              onClick: () => {
+                kingdomEvents.triggerJoustingTournament();
+                sfx.fly();
+                engine.spawnFlyBurst(25, 80);
+                showKingdomBubble('🐎 Grand Jousting Tournament!', 'Trumpets sound across Southwest Lists as champions gallop at full tilt!', []);
+              },
+            },
+            {
+              label: '🛡️ Dispatch Royal Guard Parade',
+              onClick: () => {
+                kingdomEvents.triggerRoyalParade();
+                sfx.fly();
+                engine.spawnFlyBurst(50, 70);
+                showKingdomBubble('🛡️ Royal Guard Parade Marching!', 'Halberdiers march triumphantly down King’s Avenue (+18% sprint speed in the capital)!', []);
+              },
+            }
+          );
+
+          const statusLines = KINGDOM_NOTICES.map((n) => {
+            const done = st.noticesCompleted.includes(n.id);
+            return `${done ? '✅' : '☐'} ${n.title}: ${done ? 'CLAIMED' : n.requirement}`;
+          }).join(' | ');
+          showKingdomBubble(
+            `📜 Royal Notice Board (${doneCount}/3 Claimed)`,
+            `${statusLines} · Treasury Medals: ${st.royalMedals}.`,
+            actions
+          );
+          return;
+        }
+
+        // 4. District Junction Signposts
+        if (kSpot.id === 'signpost-plaza-north' || kSpot.id === 'signpost-kings-avenue') {
+          const { firstTime } = recordKingdomSignpost(kSpot.id);
+          if (kSpot.id === 'signpost-plaza-north') {
+            showKingdomBubble(
+              '🪧 Imperial Plaza Junction Signpost',
+              `↑ North: Tier-3 Grand Royal Castle · ← West: Blacksmith & Mage Sanctum · → East: Griffin Tavern & Barracks · ↓ South: Excalibur Crystal Shrine.${firstTime ? ' ✨ Signpost Logged!' : ''}`,
+              [
+                { label: '👑 Walk to Castle', onClick: () => engine.walkToObject('royal_castle') },
+                { label: '⚒️ Walk to Blacksmith', onClick: () => engine.walkToObject('blacksmith_forge') },
+                { label: '🍺 Walk to Tavern', onClick: () => engine.walkToObject('medieval_tavern') },
+              ]
+            );
+          } else {
+            showKingdomBubble(
+              "🧭 King's Avenue Southern Signpost",
+              `↑ North: Excalibur Plaza · ← West: Royal Jousting Lists · → East: Saint Avalon Abbey · ↓ South: Harbour City Gatehouse.${firstTime ? ' ✨ Signpost Logged!' : ''}`,
+              [
+                { label: '🐎 Walk to Jousting', onClick: () => engine.walkToObject('jousting_arena') },
+                { label: '⛪ Walk to Royal Chapel', onClick: () => engine.walkToObject('royal_chapel') },
+                { label: '⚓ Walk to Harbour Gate', onClick: () => engine.walkToObject('harbour-gate') },
+              ]
+            );
+          }
+          return;
+        }
+
+        // 5. Scenic Viewpoint Benches
+        if (kSpot.id === 'castle-rose-vista' || kSpot.id === 'west-canal-vista') {
+          const isCitadel = kSpot.id === 'castle-rose-vista';
+          engine.enterScenicVista(isCitadel ? -12 : -76, isCitadel ? 54 : 8, 0.72);
+          const { firstTime } = recordKingdomVista(kSpot.id);
+          sfx.heal();
+          const curMode = getKingdomTimeMode();
+          const nextMode: KingdomTimeMode = curMode === 'day' ? 'golden' : curMode === 'golden' ? 'night' : 'day';
+          const nextLabel = nextMode === 'day' ? 'Sunlit Day' : nextMode === 'golden' ? 'Golden Hour' : 'Torchlit Night';
+          showKingdomBubble(
+            isCitadel ? '🌅 Citadel Terrace Scenic Overlook' : '🪑 West Canal Promenade Overlook',
+            (isCitadel
+              ? 'From the carved marble terrace rail, you overlook the scarlet carpet of Excalibur Plaza and the distant Harbour Gatehouse.'
+              : 'Rippling emerald water glides down West Canal past the mossy Postern Bridge and glowing Blacksmith hearth.') +
+              (firstTime ? ' ✨ Scenic Vista Recorded!' : ''),
+            [
+              {
+                label: `🌅 Switch Capital Time → ${nextLabel}`,
+                onClick: () => {
+                  setKingdomTimeMode(nextMode);
+                  engine.wake();
+                },
+              },
+              {
+                label: '↩️ Stand Up',
+                onClick: () => {
+                  engine.exitScenicVista();
+                  engine.callbacks.onCloseBubble?.();
+                },
+              },
+            ]
+          );
+          return;
+        }
+
+        // 6. Travelling Caravan Stand (Excalibur SE)
+        if (kSpot.id === 'travelling-caravan-stand') {
+          const st = getKingdomWorldState();
+          if (!kingdomEvents.isCaravanActive()) {
+            showKingdomBubble(
+              '🚐 Royal Travelling Caravan Stand',
+              `The Guild Merchant Caravan is currently restocking along Harbour Road. Blow a Caravan Signal to invite the merchant wagon right into Excalibur Plaza! (Medals: ${st.royalMedals})`,
+              [
+                {
+                  label: '📯 Hail Travelling Caravan Now',
+                  onClick: () => {
+                    kingdomEvents.triggerTravellingCaravan();
+                    sfx.fly();
+                    engine.spawnFlyBurst(kSpot.x, kSpot.y);
+                    showKingdomBubble('🚐 Emerald-Gold Caravan Arriving!', 'Look beside Excalibur Plaza SE — the merchant wagon rolls onto the flagstones! Speak again to trade Royal Medals.', []);
+                  },
+                },
+              ]
+            );
+            return;
+          }
+          const actions: BubbleAction[] = [];
+          if (st.royalMedals >= 2) {
+            actions.push({
+              label: '🪙 Trade 2 Royal Medals → +250₽ & +45s Sprint',
+              onClick: () => {
+                const spent = spendRoyalMedals(2);
+                if (spent.ok) {
+                  gameStore.addMoney(250);
+                  gameStore.extendBuff('speedBoostUntil', 45 * 1000);
+                  sfx.heal();
+                  engine.spawnFlyBurst(kSpot.x, kSpot.y);
+                  showKingdomBubble('🪙 Fair Capital Trade!', `Exchanged 2 Royal Medals for +250₽ and +45s Sprint! Medals remaining: ${spent.state.royalMedals}.`, []);
+                }
+              },
+            });
+          }
+          if (!st.sovereignAuraOwned && st.royalMedals >= 3) {
+            actions.push({
+              label: '👑 Trade 3 Royal Medals → Sovereign Crown Aura',
+              onClick: () => {
+                const spent = spendRoyalMedals(3);
+                if (spent.ok) {
+                  unlockSovereignAura(true);
+                  sfx.catchSuccess();
+                  engine.spawnFlyBurst(engine.playerPos.x, engine.playerPos.y);
+                  showKingdomBubble('👑 Sovereign Crown Aura Unlocked!', 'Golden-and-sapphire rings swirl faithfully at your footsteps! Toggle Aura anytime below or on the Capital Field Guide.', []);
+                }
+              },
+            });
+          } else if (st.sovereignAuraOwned) {
+            actions.push({
+              label: st.sovereignAuraActive ? '👑 Sovereign Aura: ON (Mute)' : '👑 Sovereign Aura: OFF (Equip)',
+              onClick: () => {
+                const t = toggleSovereignAura();
+                sfx.select();
+                engine.wake();
+                showKingdomBubble('👑 Sovereign Crown Aura', `Footstep aura is now ${t.active ? 'ACTIVE ✨' : 'OFF'}.`, []);
+              },
+            });
+          }
+          actions.push({
+            label: '🛡️ Trigger Royal Guard Parade',
+            onClick: () => {
+              kingdomEvents.triggerRoyalParade();
+              sfx.fly();
+              showKingdomBubble('🛡️ Royal Guard Parade!', 'The ceremonial halberdier column begins its march down King’s Avenue!', []);
+            },
+          });
+          showKingdomBubble(
+            '🚐 Guildmaster Rowan · Travelling Caravan',
+            `“Welcome to Excalibur Plaza! Spend Royal Medals earned from Secret Chests & Notice Bounties.” (Treasury Medals: ${st.royalMedals})`,
+            actions
+          );
+          return;
+        }
+      }
+    }
+
+    // Dark Castle micro-interactables (Whispering Graveyard epitaphs & Forge field anvil)
+    if (engine.currentScene === 'dark-castle') {
+      const microSpot = DARK_CASTLE_MICRO_SPOTS.find(
+        (sp) =>
+          sp.id === activeTarget ||
+          (sp.x === Math.round(fx) && sp.y === Math.round(fy))
+      );
+      if (microSpot) {
+        sfx.select();
+        const text = microSpot.lines.join(' ');
+        const actions: Array<{ label: string; onClick?: () => void }> = [];
+        if (microSpot.id === 'forge-yard-anvil') {
+          actions.push({
+            label: microSpot.actionLabel ?? '⚒️ Strike Field Anvil',
+            onClick: () => {
+              sfx.confirm();
+              engine.spawnFlyBurst(microSpot.x, microSpot.y);
+              engine.wake();
+            },
+          });
+        }
+        if (engine.callbacks.onBubble) {
+          engine.callbacks.onBubble(microSpot.title, text, actions);
+        } else {
+          engine.callbacks.onDialogue(microSpot.title, microSpot.lines);
+        }
+        engine.wake();
+        return;
+      }
     }
 
     if (activeTarget === 'kiosk' || activeTarget === 'cafe' || activeTarget === 'bar' || customPlaced?.id === 'kiosk') {
@@ -4376,7 +5711,7 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
               },
             },
             {
-              label: '🏰 Return to Royal Kingdom (22, 59)',
+              label: '🏰 Return to Royal Kingdom',
               href: '/kingdom?from=harbour',
             },
           ];
@@ -4386,20 +5721,50 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
             href: '/sky-castle/inn',
           };
         } else if (customPlaced.subType === 'sky_observatory') {
-          action = {
-            label: '🔭 Enter Golden Astral Observatory',
-            href: '/sky-castle/observatory',
-          };
+          action = [
+            {
+              label: '🔭 Enter Golden Astral Observatory',
+              href: '/sky-castle/observatory',
+            },
+            {
+              label: '🌠 Summon Starfall Meteor Shower',
+              onClick: () => {
+                skyEvents.triggerStarfall();
+                sfx.heal();
+                engine.spawnFlyBurst(65, 36);
+                engine.wake();
+                engine.callbacks.onBubble?.(
+                  '🌠 Observatory Starfall Active!',
+                  'Meteors blaze above the dome and 5 Starlight Shards have scattered across the islands — walk near them to collect!'
+                );
+              },
+            },
+          ];
         } else if (customPlaced.subType === 'sky_chapel') {
           action = {
             label: '⛪ Enter Radiant Sky Chapel',
             href: '/sky-castle/chapel',
           };
         } else if (customPlaced.subType === 'sky_windmills') {
-          action = {
-            label: '🌬️ Enter Upper Cloud Windmill',
-            href: '/sky-castle/windmill',
-          };
+          action = [
+            {
+              label: '🌬️ Enter Upper Cloud Windmill',
+              href: '/sky-castle/windmill',
+            },
+            {
+              label: '🌪️ Summon Golden Gust (+Speed Wind)',
+              onClick: () => {
+                skyEvents.triggerGoldenGust();
+                sfx.fly();
+                engine.spawnFlyBurst(10, 30);
+                engine.wake();
+                engine.callbacks.onBubble?.(
+                  '🌬️ Golden Gust Unleashed!',
+                  'Upper Windmill blades spin at 2.4× speed, sweeping golden petals and tail-winds across all 5 sky islands!'
+                );
+              },
+            },
+          ];
         } else if (customPlaced.subType === 'sky_workshop') {
           action = {
             label: '⚙️ Enter Lower Sky-Dock Workshop',
@@ -4407,30 +5772,56 @@ export function handleTownOverworldInteraction(engine: TownEngine, activeTarget:
           };
         } else if (customPlaced.subType === 'sky_crystal_plaza') {
           const collectedPlumes = countSkyPlumes();
-          action = {
-            label:
-              collectedPlumes >= 6
-                ? '💎 Awaken Azure Sky Crystal (6/6 Plumes!)'
-                : `💎 Touch the Sky Crystal (${collectedPlumes}/6 Plumes · +100 Energy)`,
-            onClick: () => {
-              sfx.heal();
-              engine.callbacks.onRefill();
-              engine.spawnFlyBurst(22, 29);
-              if (collectedPlumes >= 6) {
-                awakenSkyCrystal();
-                engine.callbacks.onBubble?.(
-                  '💎 Azure Sky Crystal — AWAKENED!',
-                  'All 6 Celestial Plumes resonate above the White Marble Plaza! The Azure Sky Crystal erupts with sovereign starlight!'
-                );
-              } else {
-                engine.callbacks.onBubble?.(
-                  customPlaced.name,
-                  `Pure sky mana restores your stamina to full! Collect all 6 Celestial Plumes (${collectedPlumes}/6) across Sky Castle interiors to awaken the Azure Crystal.`
-                );
-              }
-              engine.wake();
+          const st = getSkyWorldState();
+          const plazaActions: BubbleAction[] = [
+            {
+              label:
+                collectedPlumes >= 6
+                  ? '💎 Awaken Azure Sky Crystal (6/6 Plumes!)'
+                  : `💎 Touch the Sky Crystal (${collectedPlumes}/6 Plumes · +100 Energy)`,
+              onClick: () => {
+                sfx.heal();
+                engine.callbacks.onRefill();
+                engine.spawnFlyBurst(40, 40);
+                if (collectedPlumes >= 6) {
+                  awakenSkyCrystal();
+                  engine.callbacks.onBubble?.(
+                    '💎 Azure Sky Crystal — AWAKENED!',
+                    'All 6 Celestial Plumes resonate above the White Marble Plaza! The Azure Sky Crystal erupts with sovereign starlight!'
+                  );
+                } else {
+                  engine.callbacks.onBubble?.(
+                    customPlaced.name,
+                    `Pure sky mana restores your stamina to full! Collect all 6 Celestial Plumes (${collectedPlumes}/6) across Sky Castle interiors to awaken the Azure Crystal.`
+                  );
+                }
+                engine.wake();
+              },
             },
-          };
+          ];
+          if (st.resonanceStage >= 3 && !st.fountainVaultOpened) {
+            plazaActions.push({
+              label: '🌈 Open Sunken Resonance Vault (+500₽ & Luxury Ball)',
+              onClick: () => {
+                const v = openFountainVault();
+                if (v.openedNow) {
+                  gameStore.addMoney(500);
+                  gameStore.addBagItem('luxuryball', 1);
+                  gameStore.addBagItem('full_restore', 1);
+                  collectStarlightShardState();
+                  collectStarlightShardState();
+                  sfx.catchSuccess();
+                  engine.spawnFlyBurst(40, 40);
+                }
+                engine.callbacks.onBubble?.(
+                  '🌈 Sunken Fountain Resonance Vault — OPENED!',
+                  'Beneath the Crystal Fountain lies Avalon’s harmonic treasure: +500₽, +1 Luxury Ball, +1 Full Restore, and +2 Starlight Shards!'
+                );
+                engine.wake();
+              },
+            });
+          }
+          action = plazaActions;
         } else if (customPlaced.subType === 'sky_citadel') {
           action = {
             label: '👑 Enter White Marble Sky Citadel',

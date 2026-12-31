@@ -1,20 +1,46 @@
 ---
 import TownLayout from '../../layouts/TownLayout.astro';
 import { getDigimonById } from '../../engine/digimonCatalog';
-import { FROSTSPIRE_DIVINATION_POOL } from '../../engine/digi/frostspireState';
+import { FROSTSPIRE_DIVINATION_POOL, FROSTSPIRE_EXPEDITIONS } from '../../engine/digi/frostspireState';
 
 const guardianIds = ['fenriloogamon_tm', 'gaspiritamon', 'gracenovamon'] as const;
 const guardianMeta = guardianIds
   .map((id) => getDigimonById(id))
   .filter((d): d is NonNullable<typeof d> => Boolean(d));
 
-const fighterChoices = [
+const fighterChoices: ReadonlyArray<{
+  id: string;
+  name: string;
+  tag: string;
+  hp: number;
+  atk: number;
+  elem: string;
+  unlockReq?: string;
+}> = [
   { id: 'omnimon', name: 'OMNIMON', tag: 'ROYAL', hp: 230, atk: 44, elem: 'royal' },
   { id: 'wargreymon', name: 'WARGREYMON', tag: 'FLAME', hp: 215, atk: 46, elem: 'flame' },
   { id: 'gallantmon', name: 'GALLANTMON', tag: 'LANCE', hp: 225, atk: 43, elem: 'lance' },
   { id: 'jesmon_x', name: 'JESMON X', tag: 'KNIGHT', hp: 210, atk: 48, elem: 'knight' },
   { id: 'amaterasumon', name: 'AMATERASUMON', tag: 'SOLAR', hp: 235, atk: 45, elem: 'solar' },
   { id: 'vortexdramon_x', name: 'VORTEXDRAMON X', tag: 'WIND', hp: 220, atk: 46, elem: 'wind' },
+  {
+    id: 'fenriloogamon_tm',
+    name: 'FENRILOOGAMON TM',
+    tag: 'FANG',
+    hp: 235,
+    atk: 49,
+    elem: 'frost',
+    unlockReq: 'WIN W1 FENRIR',
+  },
+  {
+    id: 'gracenovamon',
+    name: 'GRACENOVAMON',
+    tag: 'NOVA',
+    hp: 255,
+    atk: 51,
+    elem: 'aurora',
+    unlockReq: 'AWAKEN SEAL',
+  },
 ];
 
 const auroraPipes = [
@@ -117,7 +143,10 @@ const auroraPipes = [
               <div class="frz-vs-meta">
                 <div class="frz-vs-kicker" id="frz-vs-kicker">VS AURORA SOVEREIGN · FINAL TRIAL</div>
                 <div class="frz-vs-name" id="frz-vs-name">GRACENOVAMON</div>
-                <div class="frz-vs-weak" id="frz-vs-weak"></div>
+                <div class="frz-vs-weak-row">
+                  <div class="frz-vs-weak" id="frz-vs-weak"></div>
+                  <span id="frz-weak-match-pill" class="frz-weak-match-pill" hidden>2× WEAK MATCHUP</span>
+                </div>
               </div>
               <div class="frz-tier-switch" role="group" aria-label="Frostspire Boss Trial Mode">
                 <button type="button" class="frz-tier-btn" data-frz-challenge="fenriloogamon_tm">W1 FENRIR</button>
@@ -127,8 +156,21 @@ const auroraPipes = [
               </div>
             </div>
 
-            <!-- Unified Live 2D Pixel Battle Viewport (360x166) + Stepped DS Nameplates -->
+            <!-- Unified Live 2D Pixel Battle Viewport (360x166) + Aurora Sky Tactical Strip + Stepped DS Nameplates -->
             <div class="frz-battle-stage">
+              <div class="frz-aurora-strip">
+                <span id="frz-aurora-phase-badge" class="frz-aurora-badge">AURORA BOREALIS</span>
+                <span id="frz-aurora-phase-note" class="frz-aurora-note">+15% Burst Gain · +10% Crit</span>
+                <div class="frz-aurora-controls">
+                  <button type="button" id="frz-shift-phase-btn" class="frz-mini-btn" disabled title="Shift Polar Sky Phase [Q]">
+                    SHIFT [Q]
+                  </button>
+                  <button type="button" id="frz-speed-btn" class="frz-mini-btn" title="Toggle Battle Animation Speed">
+                    1× SPD
+                  </button>
+                </div>
+              </div>
+
               <div class="frz-battle-huds">
                 <div class="frz-hud-plate">
                   <div class="frz-hud-row">
@@ -143,7 +185,7 @@ const auroraPipes = [
                   <div class="frz-burst-track"><div id="frz-p-burst-bar" class="frz-burst-fill" style="width:0%"></div></div>
                 </div>
 
-                <div class="frz-hud-plate is-boss">
+                <div class="frz-hud-plate is-boss" id="frz-boss-plate">
                   <div class="frz-hud-row">
                     <span id="frz-b-name" class="frz-hud-name">GRACENOVAMON</span>
                     <span id="frz-b-hp-text" class="frz-hud-hpnum">270/270</span>
@@ -157,7 +199,7 @@ const auroraPipes = [
                 </div>
               </div>
 
-              <div class="frz-battle-viewport">
+              <div class="frz-battle-viewport is-clickable" id="frz-battle-viewport">
                 <canvas id="frz-battle-canvas" width="360" height="166" class="frz-battle-canvas"></canvas>
               </div>
 
@@ -212,7 +254,8 @@ const auroraPipes = [
                 <button
                   type="button"
                   data-frz-fighter={f.id}
-                  class={`frz-fighter-capsule ${idx === 0 ? 'is-lead' : ''}`}
+                  data-frz-unlock-req={f.unlockReq}
+                  class={`frz-fighter-capsule ${idx === 0 ? 'is-lead' : ''} ${f.unlockReq ? 'is-locked' : ''}`}
                 >
                   <span class="frz-fighter-sprite-wrap">
                     <canvas width="36" height="36" class="frz-fighter-sprite" data-frz-fighter-portrait={f.id}></canvas>
@@ -225,6 +268,7 @@ const auroraPipes = [
                     </span>
                   </span>
                   <span class="frz-lead-badge">LEAD</span>
+                  {f.unlockReq && <span class="frz-lock-badge">{f.unlockReq}</span>}
                 </button>
               ))}
             </div>
@@ -272,10 +316,13 @@ const auroraPipes = [
                 <button type="button" class="pkm-filter-btn is-active" data-frz-tier="3">PRELUDE (12)</button>
                 <button type="button" class="pkm-filter-btn" data-frz-tier="4">BOREALIS (18 · +SHARD)</button>
                 <button type="button" class="pkm-filter-btn" data-frz-tier="5">SOLSTICE (24 · +SHARD)</button>
+                <button type="button" class="pkm-filter-btn" data-frz-tier="6" id="frz-tier6-btn">
+                  GRACENOVA (30 · +2 SHARDS)
+                </button>
               </div>
             </div>
             <div class="frz-mono-note" style="color:#334155;">
-              Strike the Crystal Pipe Organ keys as falling aurora notes cross the golden resonance bar! Clear with <strong>65%+ accuracy</strong> to unlock +20% Aurora Organ ATK, earn +₽100, +2 BP &amp; Frost Shards.
+              Tap the Pipe Organ canvas, keys below, or [1]-[5]/[A]-[G] as notes cross the golden bar! Hit <strong>65%+</strong> to unlock +20% Aurora ATK (+₽100, +2 BP &amp; Frost Shards); reach 6× Combo for <strong>Aurora Fever (×1.25)</strong>!
             </div>
           </div>
 
@@ -337,10 +384,39 @@ const auroraPipes = [
             </div>
           </div>
 
+          <div class="pkm-win space-y-2" style="background:#f0f9ff;border-color:#0284c7;">
+            <div class="frz-win-head">
+              <span class="frz-win-title" style="color:#0c4a6e;">NW ASTRONOMY · FREEZELAND POLAR EXPEDITIONS</span>
+              <span id="frz-expedition-count" class="pkm-stock-pill">0/3 TODAY</span>
+            </div>
+            <div class="frz-mono-note" style="color:#334155;">
+              Dispatch polar scouts from Frostspire’s NW Observatory for ₽, BP, Bag provisions, &amp; Frost Shards (Polar Zenith yields a <strong>guaranteed Frost Shard</strong> once the Seal awakens!).
+            </div>
+            <div id="frz-expedition-list" class="space-y-1.5">
+              {FROSTSPIRE_EXPEDITIONS.map((exp) => (
+                <div class="frz-shop-row">
+                  <span class="pkm-item-icon-box">
+                    <canvas width="24" height="24" data-item-icon={exp.iconKey} style="width:22px;height:22px;image-rendering:pixelated;"></canvas>
+                  </span>
+                  <div class="frz-shop-info">
+                    <div class="frz-shop-name">{exp.name} · {exp.regionTag}</div>
+                    <div class="frz-mono-note" style="color:#475569;">{exp.desc}</div>
+                  </div>
+                  <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-frz-expedition={exp.id}>
+                    DISPATCH
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div class="pkm-win space-y-2">
             <div class="frz-win-head">
               <span class="frz-win-title">FILE ISLAND 4-CITADEL PILGRIMAGE WARPS</span>
               <span id="frz-pilgrim-badge" class="pkm-stock-pill">0/4 SEALS AWAKENED</span>
+            </div>
+            <div id="frz-convergence-note" class="frz-convergence-note">
+              0/4 SEALS · AWAKEN ALL 4 FOR GRAND CONVERGENCE (+25% HP &amp; ATK IN TRIALS)
             </div>
             <div id="frz-pilgrimage-grid" class="frz-pilgrimage-grid"></div>
           </div>
@@ -406,6 +482,8 @@ const auroraPipes = [
               <div class="frz-stat-cell"><span>BOND HEARTS</span><strong id="frz-stat-bond">0/5</strong></div>
               <div class="frz-stat-cell"><span>FROST SHARDS</span><strong id="frz-stat-shards">0</strong></div>
               <div class="frz-stat-cell"><span>CHARMS FORGED</span><strong id="frz-stat-charms">0/3</strong></div>
+              <div class="frz-stat-cell"><span>EXPEDITIONS</span><strong id="frz-stat-expeditions">0</strong></div>
+              <div class="frz-stat-cell"><span>MASTERWORK</span><strong id="frz-stat-masterwork">SEALED</strong></div>
             </div>
           </div>
 
@@ -434,11 +512,22 @@ const auroraPipes = [
                       <canvas width="40" height="40" class="frz-pixel-portrait frz-dossier-portrait" data-frz-dossier-portrait={g.id}></canvas>
                     </span>
                     <div style="min-width:0;flex:1;">
-                      <div class="frz-dossier-name">{g.name.toUpperCase()}</div>
+                      <div class="frz-dossier-headrow">
+                        <div class="frz-dossier-name">{g.name.toUpperCase()}</div>
+                        <span class="frz-dossier-status" data-frz-dossier-status={g.id}>UNDEFEATED</span>
+                      </div>
                       <div class="frz-dossier-meta">{g.stage} · {g.attribute} · {g.signatureMove}</div>
                     </div>
                   </div>
                   <div class="frz-mono-note" style="margin-top:5px;color:#475569;">{g.lore}</div>
+                  <div class="frz-dossier-actions">
+                    <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-frz-dossier-challenge={g.id}>
+                      CHALLENGE
+                    </button>
+                    <button type="button" class="pkm-btn pkm-btn--sm" data-frz-dossier-tip={g.id}>
+                      TACTICAL TIP
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -680,6 +769,28 @@ const auroraPipes = [
   #frostspire-root .frz-fighter-type.is-knight { background: #d97706; }
   #frostspire-root .frz-fighter-type.is-solar { background: #b45309; }
   #frostspire-root .frz-fighter-type.is-wind { background: #0f766e; }
+  #frostspire-root .frz-fighter-type.is-frost { background: #0369a1; }
+  #frostspire-root .frz-fighter-type.is-aurora { background: #6d28d9; }
+  #frostspire-root .frz-fighter-capsule.is-locked {
+    opacity: 0.68;
+    background: #e2e8f0;
+  }
+  #frostspire-root .frz-lock-badge {
+    position: absolute;
+    bottom: -6px;
+    right: 4px;
+    padding: 1px 4px;
+    background: #0f172a;
+    border: 1.5px solid #475569;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.45rem;
+    font-weight: 900;
+    color: #fde047;
+  }
+  #frostspire-root .frz-fighter-capsule:not(.is-locked) .frz-lock-badge {
+    display: none;
+  }
   #frostspire-root .frz-fighter-stats {
     font-family: var(--font-mono, monospace);
     font-size: 0.5rem;
@@ -778,6 +889,22 @@ const auroraPipes = [
     font-weight: 900;
     text-shadow: 2px 2px 0 #090d1a;
   }
+  #frostspire-root .frz-vs-weak-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #frostspire-root .frz-weak-match-pill {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1.5px solid #090d1a;
+    background: #fde047;
+    color: #090d1a;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 900;
+  }
   #frostspire-root .frz-vs-weak {
     display: flex;
     align-items: center;
@@ -792,6 +919,71 @@ const auroraPipes = [
     min-width: 42px;
     padding: 1px 4px;
     font-size: 0.5rem;
+  }
+  #frostspire-root .frz-aurora-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px 7px;
+    background: #0f172a;
+    border: 2px solid #38bdf8;
+    border-radius: 4px;
+  }
+  #frostspire-root .frz-aurora-badge {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #0c4a6e;
+    border: 1px solid #38bdf8;
+    color: #e0f2fe;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+  }
+  #frostspire-root .frz-aurora-note {
+    flex: 1;
+    min-width: 120px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 800;
+    color: #bae6fd;
+  }
+  #frostspire-root .frz-aurora-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #frostspire-root .frz-mini-btn {
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #38bdf8;
+    background: #1e3a8a;
+    color: #e0f2fe;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.53rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #frostspire-root .frz-mini-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  #frostspire-root .frz-mini-btn.is-active {
+    background: #fde047;
+    color: #090d1a;
+    border-color: #fde047;
+  }
+  #frostspire-root .frz-hud-plate.is-boss.is-phase2 {
+    background: #fae8ff;
+    border-color: #7e22ce;
+    box-shadow: inset 0 0 0 1.5px #f472b6;
+  }
+  #frostspire-root .frz-battle-viewport.is-clickable {
+    cursor: pointer;
+  }
+  #frostspire-root .frz-battle-viewport.is-clickable:hover {
+    border-color: #fde047;
   }
   #frostspire-root .frz-tier-switch {
     display: flex;
@@ -986,8 +1178,25 @@ const auroraPipes = [
     width: 100%;
     height: auto;
     display: block;
+    cursor: pointer;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
+  }
+  #frostspire-root .frz-convergence-note {
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #e0f2fe;
+    border: 1.5px solid #0284c7;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 900;
+    color: #0c4a6e;
+    text-align: center;
+  }
+  #frostspire-root .frz-convergence-note.is-active {
+    background: #fef9c3;
+    border-color: #b45309;
+    color: #78350f;
   }
   #frostspire-root .frz-chime-prompt {
     margin: 0;
@@ -1380,6 +1589,34 @@ const auroraPipes = [
   #frostspire-root .frz-dossier-portrait {
     width: 40px;
     height: 40px;
+  }
+  #frostspire-root .frz-dossier-headrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  #frostspire-root .frz-dossier-status {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #e2e8f0;
+    border: 1px solid #64748b;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.48rem;
+    font-weight: 900;
+    color: #334155;
+  }
+  #frostspire-root .frz-dossier-status.is-conquered {
+    background: #dcfce7;
+    border-color: #15803d;
+    color: #14532d;
+  }
+  #frostspire-root .frz-dossier-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
   }
   #frostspire-root .frz-dossier-name {
     font-family: var(--font-mono, monospace);

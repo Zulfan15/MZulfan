@@ -173,17 +173,17 @@ export function createTownMap(_data: TownData): TownMap {
     [
       [48, 33],
       [55, 33],
-      [65, 33.2],
+      [68, 33.2],
     ],
-    1.3
+    1.4
   );
   carveCobbleCurve(
     [
-      [48, 45],
-      [56, 45.2],
-      [64.5, 45],
+      [47.5, 46],
+      [58, 46],
+      [68.5, 46],
     ],
-    1.3
+    1.45
   );
   carveCobbleCurve(
     [
@@ -213,7 +213,8 @@ export function createTownMap(_data: TownData): TownMap {
   carveCobbleCurve([[35.5, 36.5], [26, 36.5]], 1.15); // Link to West Bluff North Stairs
   carveCobbleCurve([[35, 43], [30.5, 43]], 1.25);     // Grand East Promenade to Poseidon Trident Cascade (28, 43)
   carveCobbleCurve([[34.5, 49.5], [26, 49.5]], 1.15); // Link to West Bluff South Stairs
-  carveCobbleCurve([[35, 47], [42, 46.5], [47.5, 46.5]], 1.2); // South Park Crosswalk
+  // Continuous Grand East-West Civic Boulevard (y = 46..47) through Parthenon Nave -> Main Rond-Point -> East Village
+  makeWalkable(34, 46, 14, 2);
   makeWalkable(29, 51, 7, 6); // Wishing-Bell Floral Fountain Rotunda (29..35, 51..56)
   for (const [fx, fy] of [
     [29, 51], [35, 51], [29, 56], [35, 56],
@@ -231,7 +232,7 @@ export function createTownMap(_data: TownData): TownMap {
     for (let xx = 36; xx <= 45; xx++) {
       const dNorth = Math.hypot((xx - 42.0) / 3.3, (yy - 31.3) / 2.7);
       const dWestCove = Math.hypot((xx - 38.6) / 2.2, (yy - 32.8) / 1.9);
-      const dChannel = Math.hypot((xx - 40.7) / 2.0, (yy - 35.2) / 2.3);
+      const dChannel = Math.hypot((xx - 40.7) / 2.55, (yy - 35.2) / 2.55);
       const dSouth = Math.hypot((xx - 39.4) / 3.2, (yy - 39.4) / 2.9);
       const dEastCove = Math.hypot((xx - 42.9) / 2.1, (yy - 38.6) / 1.9);
       const d = Math.min(dNorth, dWestCove, dChannel, dSouth, dEastCove);
@@ -269,7 +270,6 @@ export function createTownMap(_data: TownData): TownMap {
   const townTreeClusters: ReadonlyArray<[number, number]> = [
     [29, 2], [29, 4], [29, 6], [29, 8], [29, 10], [29, 12],
     [34, 1], [34, 3], [48, 1], [48, 2],
-    [60, 1], [60, 3], [68, 8], [68, 10],
     [55, 11], [55, 13], [52, 21], [55, 21],
     [57, 20], [57, 22], [68, 26], [68, 34],
   ];
@@ -318,6 +318,13 @@ export function createTownMap(_data: TownData): TownMap {
   for (let x = 9; x < w; x++) {
     collision[idx(x, 0)] = 1;
     collision[idx(x, 1)] = 1;
+  }
+  // Open sunny breathing lawn around Silph Spire's north-west & north-east shoulders while keeping row y=0 sealed
+  for (const [sx, sy] of [
+    [59, 1], [60, 1], [61, 1], [68, 1], [69, 1],
+  ] as const) {
+    ground[idx(sx, sy)] = sx === 60 || sx === 68 ? Tile.FLOWER : Tile.GRASS;
+    collision[idx(sx, sy)] = 0;
   }
   for (let y = 27; y < h; y++) {
     collision[idx(0, y)] = 1;

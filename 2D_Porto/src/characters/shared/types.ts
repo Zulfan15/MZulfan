@@ -40,6 +40,7 @@ export interface CharacterFrame {
  * - `lossy-green-warm`: JPG/WebP sheet on green-screen that protects warm yellow/cream/gold details (`r > b + 4`) from green bleed while keying cool/neutral green backdrops and pockets.
  * - `lossy-teal`: teal-green grid sheets (`Ragnaloardmon` idle/walk/battle) where blue channel is close to green.
  * - `ds-teal-mint`: dual dark-teal outer + mint-green inner box JPG sheets (classic DS rips).
+ * - `none`: pre-cut alpha-transparent PNG/WebP sprite sheet (skips chroma-keying completely).
  */
 export type ChromaMode =
   | 'flat-green'
@@ -48,7 +49,8 @@ export type ChromaMode =
   | 'lossy-green'
   | 'lossy-green-warm'
   | 'lossy-teal'
-  | 'ds-teal-mint';
+  | 'ds-teal-mint'
+  | 'none';
 
 export interface SliceOptions {
   chroma: ChromaMode;

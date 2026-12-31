@@ -4,800 +4,1066 @@ import { DIGIMON_CATALOG } from '../engine/digimonCatalog';
 
 <dialog
   id="digidex-modal"
-  class="town-modal digidex-modal p-0 rounded-2xl border-[3px] border-[#00f0ff] bg-[#040c1e] text-[#f8fafc] shadow-[0_0_40px_rgba(0,240,255,0.28)] backdrop:bg-slate-950/80 backdrop:backdrop-blur-xs max-w-3xl w-[94vw] max-h-[90vh] overflow-hidden select-none"
+  class="town-modal dterm-modal p-0 overflow-hidden select-none"
   aria-labelledby="digidex-title"
 >
-  <!-- Top Cyber Accent Strip -->
-  <div class="h-1.5 w-full bg-gradient-to-r from-[#00f0ff] via-[#38bdf8] to-[#fbbf24]"></div>
+  <div class="dterm-top-stripe"></div>
 
-  <!-- Modal Header -->
-  <div class="px-4 sm:px-5 py-3.5 border-b border-[#1e293b] bg-gradient-to-r from-[#071630] via-[#0b1f3f] to-[#081529] flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3 min-w-0">
-      <div
-        id="digidex-icon-box"
-        class="w-11 h-11 rounded-xl border-2 border-[#00f0ff]/80 bg-[#091526] flex items-center justify-center overflow-hidden shrink-0 shadow-[0_0_12px_rgba(0,240,255,0.3)] text-xl"
-      >
-        👾
+  <!-- Digimon World DS · Hardware Console Header -->
+  <header class="dterm-header" title="Drag header to move · Double-click to re-center">
+    <div class="dterm-header-left">
+      <div class="dterm-leds" aria-hidden="true">
+        <span class="dterm-led dterm-led--pwr" title="Power ON"></span>
+        <span class="dterm-led dterm-led--data" title="Scan / Strike"></span>
+        <span class="dterm-led dterm-led--link" title="File Island Link"></span>
       </div>
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <h2 id="digidex-title" class="font-['Press_Start_2P',monospace] text-xs sm:text-sm text-[#f8fafc] truncate">
-            DIGIDEX SHOWCASE
-          </h2>
-          <span
-            id="digidex-stage-badge"
-            class="px-2 py-0.5 rounded border border-[#fbbf24]/60 bg-[#422006] font-mono text-[10px] font-bold uppercase text-[#fde047]"
-          >
-            Mega
+
+      <div id="digidex-icon-box" class="dterm-icon-well">DS</div>
+
+      <div class="dterm-title-stack">
+        <div class="dterm-title-row">
+          <span id="digidex-dex-no" class="dterm-chip dterm-chip--dex">#001</span>
+          <h2 id="digidex-title" class="dterm-name">OMNIMON</h2>
+          <span id="digidex-stage-badge" class="dterm-chip dterm-chip--stage">MEGA</span>
+          <span id="digidex-attr-badge" class="dterm-chip dterm-chip--attr" data-attr="Vaccine">
+            <svg class="dterm-attr-svg" viewBox="0 0 12 12" aria-hidden="true"></svg>
+            <span id="digidex-attr-text">VACCINE</span>
           </span>
-          <span
-            id="digidex-attr-badge"
-            class="px-2 py-0.5 rounded border border-[#38bdf8]/60 bg-[#082f49] font-mono text-[10px] font-bold uppercase text-[#67e8f9]"
-          >
-            Vaccine
-          </span>
+          <span id="digidex-family-badge" class="dterm-chip dterm-chip--fam">[VB]</span>
+          <span id="digidex-size-badge" class="dterm-chip dterm-chip--size">HUMANOID</span>
         </div>
-        <p id="digidex-subtitle" class="font-mono text-[11px] text-[#94a3b8] truncate mt-0.5">
-          Digital World Sanctuary · Battle Animator
-        </p>
-      </div>
-    </div>
-
-    <button
-      type="button"
-      id="digidex-close"
-      class="w-8 h-8 rounded-lg border border-[#334155] bg-[#0f172a] hover:bg-rose-950/80 hover:border-rose-400 text-[#cbd5e1] hover:text-white font-bold text-sm cursor-pointer transition-colors flex items-center justify-center shrink-0"
-      aria-label="Close DigiDex Modal"
-    >
-      ✕
-    </button>
-  </div>
-
-  <!-- Body -->
-  <div class="p-4 sm:p-5 overflow-y-auto max-h-[calc(90vh-140px)] space-y-4">
-    <div class="grid grid-cols-1 md:grid-cols-[1.15fr_1fr] gap-4 items-stretch">
-      <!-- Left Column: Animated Battle Showcase Canvas -->
-      <div class="flex flex-col gap-2.5">
-        <div class="relative rounded-xl border-2 border-[#0284c7]/80 bg-[#030916] overflow-hidden shadow-[inset_0_0_24px_rgba(0,240,255,0.12)]">
-          <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
-            <span
-              id="digidex-zone-pill"
-              class="px-2 py-0.5 rounded bg-[#091526]/90 border border-[#38bdf8]/50 font-mono text-[9px] font-bold uppercase text-[#bae6fd]"
-            >
-              🔥 Flame Canyon
-            </span>
-          </div>
-          <div class="absolute top-2.5 right-2.5 z-10">
-            <span
-              id="digidex-anim-pill"
-              class="px-2 py-0.5 rounded bg-[#091526]/90 border border-[#00f0ff]/60 font-mono text-[9px] font-bold uppercase text-[#67e8f9]"
-            >
-              ● IDLE (3F)
-            </span>
-          </div>
-
-          <canvas
-            id="digidex-stage-canvas"
-            width="320"
-            height="236"
-            class="w-full h-auto block"
-            style="image-rendering: pixelated;"
-          ></canvas>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-2">
-          <button
-            type="button"
-            id="btn-digidex-attack"
-            class="flex-1 py-2.5 px-3 rounded-xl border-2 border-[#fbbf24] bg-gradient-to-r from-[#b45309] via-[#d97706] to-[#ea580c] hover:from-[#d97706] hover:to-[#f97316] active:translate-y-0.5 text-[#fefce8] font-['Press_Start_2P',monospace] text-[9px] sm:text-[10px] tracking-wide shadow-[0_4px_0_#78350f,0_0_16px_rgba(251,191,36,0.3)] cursor-pointer transition-all flex items-center justify-center gap-1.5"
-          >
-            <span>⚡ Signature Attack</span>
-          </button>
-          <button
-            type="button"
-            id="btn-digidex-companion"
-            class="sm:w-auto py-2.5 px-3 rounded-xl border-2 border-[#38bdf8]/70 bg-[#082f49] hover:bg-[#0284c7] active:translate-y-0.5 text-[#e0f2fe] font-['Press_Start_2P',monospace] text-[9px] sm:text-[10px] tracking-wide shadow-[0_4px_0_#0c4a6e] cursor-pointer transition-all flex items-center justify-center gap-1.5"
-          >
-            <span>🤝 Walk Together</span>
-          </button>
-        </div>
-        <p id="digidex-stage-hint" class="text-center font-mono text-[10px] text-[#64748b]">
-          Battle Idle Animation (3 Frames · ~6 FPS) &amp; Signature Attack (2 Frames) — Press Space / X to attack
-        </p>
-      </div>
-
-      <!-- Right Column: Metadata, Signature Move & Lore -->
-      <div class="flex flex-col justify-between gap-3">
-        <div class="space-y-3">
-          <div class="rounded-xl border border-[#f59e0b]/40 bg-[#1c1208]/75 p-3">
-            <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#fbbf24] mb-1">
-              ⚡ Signature Move
-            </div>
-            <div id="digidex-move-name" class="font-pixel text-xs sm:text-sm font-bold text-[#fef3c7]">
-              Terra Force &amp; Great Tornado
-            </div>
-          </div>
-
-          <div class="rounded-xl border border-[#1e293b] bg-[#0a162b] p-3 space-y-2">
-            <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
-              📖 DigiDex Archive
-            </div>
-            <p id="digidex-lore" class="text-xs leading-relaxed text-[#e2e8f0]">
-              Loading Digital World archive...
-            </p>
-            <div
-              id="digidex-custom-note"
-              class="hidden rounded-lg border border-[#00f0ff]/35 bg-[#082f49]/60 p-2 font-mono text-[11px] text-[#bae6fd] italic"
-            ></div>
-          </div>
-        </div>
-
-        <div class="rounded-xl border border-[#1e293b] bg-[#071020] p-3 space-y-1">
-          <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
-            <span class="text-[#94a3b8]">MAP STATUS:</span>
-            <span id="digidex-coords-text" class="text-[#86efac] font-bold">Placed on Map</span>
-          </div>
-          <div class="font-mono text-[9px] text-[#64748b] truncate" id="digidex-credit">
-            Credit: Digimon World DS Rip
-          </div>
+        <div class="flex flex-wrap items-center gap-2 mt-0.5">
+          <p id="digidex-subtitle" class="dterm-subtitle">Digital World DS · D-Terminal Analyzer</p>
+          <span id="dterm-scan-summary" class="dterm-scan-pill">SCAN 0/{DIGIMON_CATALOG.length} · MAX 0</span>
         </div>
       </div>
     </div>
 
-    <!-- Roster Quick-Switcher -->
-    <div class="pt-3 border-t border-[#1e293b]">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">
-          👾 DigiDex Roster Tier 1–4 ({DIGIMON_CATALOG.length})
-        </span>
-        <span class="font-mono text-[9px] text-[#64748b]">
-          Green dot = placed · 🤝 = active partner
-        </span>
+    <div class="dterm-header-actions">
+      <button type="button" id="btn-digidex-fav" class="dterm-nav-btn dterm-nav-btn--fav" title="Favorite Digimon (F)" aria-label="Favorite Digimon">★</button>
+      <button type="button" id="btn-digidex-prev" class="dterm-nav-btn" title="Previous Digimon (Left / [)" aria-label="Previous Digimon">◀</button>
+      <button type="button" id="btn-digidex-next" class="dterm-nav-btn" title="Next Digimon (Right / ])" aria-label="Next Digimon">▶</button>
+      <button type="button" id="btn-digidex-rnd" class="dterm-nav-btn" title="Random Digimon (R)">RND</button>
+      <button type="button" id="btn-digidex-vs-quick" class="dterm-nav-btn" title="Toggle VS Duel Compare (C)">VS</button>
+      <button type="button" id="btn-digidex-help" class="dterm-nav-btn" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">?</button>
+      <button type="button" id="digidex-close" class="dterm-close-btn" title="Close D-Terminal (Esc)" aria-label="Close D-Terminal">✕</button>
+    </div>
+  </header>
+
+  <!-- 3-Column D-Terminal Workbench -->
+  <div class="dterm-workbench">
+    <!-- LEFT COLUMN: Collapsible Digi-Gallery Roster Bay -->
+    <aside id="digidex-bay" class="dterm-bay">
+      <div class="dterm-bay-head">
+        <div class="flex items-center gap-1.5">
+          <span class="font-mono text-[10px] font-black text-[#1b3664]">DIGIGALLERY</span>
+          <span id="dterm-match-count" class="dterm-match-pill">{DIGIMON_CATALOG.length}</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" id="digidex-view-style-btn" class="dterm-mini-btn" title="Switch Card / Compact list view">COMPACT</button>
+          <button type="button" id="digidex-roster-collapse-btn" class="dterm-mini-btn" title="Collapse Roster Bay" aria-label="Collapse Roster Bay">«</button>
+        </div>
       </div>
-      <div class="flex flex-wrap gap-1.5 mb-2" id="digidex-tier-filters">
+
+      <input
+        type="search"
+        id="digidex-search"
+        placeholder="Search #ID, Name, Move, Family..."
+        class="dterm-search"
+        aria-label="Search Digimon roster"
+      />
+
+      <!-- Tier & Attribute Quick Chips -->
+      <div class="grid grid-cols-5 gap-1">
         {[
-          { key: 'all', label: `All (${DIGIMON_CATALOG.length})` },
-          { key: '1', label: `Tier 1 (${DIGIMON_CATALOG.filter((d) => d.tier === 1).length})` },
-          { key: '2', label: `Tier 2 (${DIGIMON_CATALOG.filter((d) => d.tier === 2).length})` },
-          { key: '3', label: `Tier 3 (${DIGIMON_CATALOG.filter((d) => d.tier === 3).length})` },
-          { key: '4', label: `Tier 4 (${DIGIMON_CATALOG.filter((d) => d.tier === 4).length})` },
+          { key: 'all', label: 'ALL' },
+          { key: '1', label: 'T1' },
+          { key: '2', label: 'T2' },
+          { key: '3', label: 'T3' },
+          { key: '4', label: 'T4' },
         ].map((f, idx) => (
-          <button
-            type="button"
-            data-tier-filter={f.key}
-            class={`px-2 py-0.5 rounded border font-mono text-[9px] font-bold uppercase cursor-pointer transition-colors ${
-              idx === 0
-                ? 'border-[#00f0ff] bg-[#082f49] text-[#67e8f9]'
-                : 'border-[#1e293b] bg-[#071020] text-[#94a3b8] hover:text-[#e2e8f0]'
-            }`}
-          >
+          <button type="button" data-tier-filter={f.key} class={`dterm-filter-chip ${idx === 0 ? 'is-active' : ''}`}>
             {f.label}
           </button>
         ))}
       </div>
-      <div id="digidex-roster" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
-        {DIGIMON_CATALOG.map((d) => (
-          <button
-            type="button"
-            class="digidex-roster-btn flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[#1e293b] bg-[#0a162b] hover:border-[#00f0ff]/70 text-left cursor-pointer transition-all"
-            data-digi-id={d.id}
-            data-digi-tier={d.tier}
-          >
-            <span
-              class="digidex-roster-icon w-6 h-6 rounded bg-[#040c1e] border border-[#334155] flex items-center justify-center text-xs overflow-hidden shrink-0"
-              data-roster-icon={d.id}
-            >
-              {d.iconEmoji}
-            </span>
-            <span class="font-mono text-[10px] font-bold text-[#e2e8f0]">{d.name}</span>
-            <span
-              class="digidex-placed-dot hidden w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"
-              data-placed-dot={d.id}
-              title="Placed on the /digimon map"
-            ></span>
+
+      <div class="grid grid-cols-5 gap-1">
+        {['all', 'Vaccine', 'Virus', 'Data', 'Free'].map((a, idx) => (
+          <button type="button" data-attr-filter={a} class={`dterm-filter-chip ${idx === 0 ? 'is-active' : ''}`}>
+            {a === 'all' ? 'ALL' : a === 'Vaccine' ? 'VAC' : a === 'Virus' ? 'VIR' : a === 'Data' ? 'DAT' : 'FRE'}
           </button>
+        ))}
+      </div>
+
+      <!-- Zone, Flags & Sort -->
+      <div class="grid grid-cols-3 gap-1">
+        <select id="digidex-zone-filter" class="dterm-select" aria-label="Filter by element zone" title="Element Zone">
+          <option value="all">ALL ZONES</option>
+          <option value="flame">FLAME</option>
+          <option value="cyber">CYBER</option>
+          <option value="aqua">AQUA</option>
+          <option value="holy">HOLY</option>
+          <option value="plaza">PLAZA</option>
+        </select>
+        <select id="digidex-special-filter" class="dterm-select" aria-label="Filter special tags" title="Special Filter">
+          <option value="all">ALL STATUS</option>
+          <option value="onmap">ON MAP</option>
+          <option value="fav">★ FAVORITE</option>
+          <option value="squad">IN SQUAD</option>
+          <option value="seat">RIDE SEAT ✓</option>
+          <option value="custom">CUSTOM SIZE</option>
+          <option value="mastered">200% BOND</option>
+          <option value="unscanned">UNSCANNED</option>
+        </select>
+        <select id="digidex-sort-select" class="dterm-select" aria-label="Sort Digimon roster" title="Sort Roster">
+          <option value="dex">SORT: DEX #</option>
+          <option value="name">SORT: NAME</option>
+          <option value="pwr">SORT: PWR ↓</option>
+          <option value="atk">SORT: ATK ↓</option>
+          <option value="spd">SORT: SPD ↓</option>
+          <option value="scan">SORT: SCAN %</option>
+          <option value="size">SORT: SIZE</option>
+        </select>
+      </div>
+
+      <div id="digidex-roster" class="dterm-roster-list"></div>
+    </aside>
+
+    <!-- CENTER COLUMN: Large Scan-Chamber Stage & Hardware Deck -->
+    <main class="dterm-monitor-col">
+      <div class="dterm-bezel">
+        <div class="dterm-monitor-top">
+          <div class="dterm-monitor-tags">
+            <button type="button" id="digidex-roster-expand-btn" class="dterm-sw-btn hidden" title="Expand Roster Bay">» BAY</button>
+            <span id="digidex-zone-pill" class="dterm-lcd-tag">CENTRAL PLAZA</span>
+            <span id="digidex-anim-pill" class="dterm-lcd-tag dterm-lcd-tag--scan">SCAN 100%</span>
+          </div>
+          <div class="dterm-monitor-switches">
+            <button type="button" data-stage-mode="battle" class="dterm-sw-btn is-active" title="Battle Idle & Signature Strike">BATTLE</button>
+            <button type="button" data-stage-mode="walk" class="dterm-sw-btn" title="4D / 8D Overworld Gait (W)">WALK</button>
+            <button type="button" data-stage-mode="compare" class="dterm-sw-btn" title="1:1 VS Duel Compare (C)">COMPARE</button>
+            <button type="button" id="btn-digidex-hero-cmp" class="dterm-sw-btn" title="1:1 Hero Size Reference (H)">HERO</button>
+            <button type="button" id="btn-digidex-turn" class="dterm-sw-btn" title="Auto-Rotate Walk (T)">TURN</button>
+            <button type="button" id="btn-digidex-crt" class="dterm-sw-btn is-active" title="CRT Raster Scanlines">CRT</button>
+          </div>
+        </div>
+
+        <div class="dterm-crt-frame">
+          <canvas
+            id="digidex-stage-canvas"
+            width="480"
+            height="330"
+            class="w-full h-auto block cursor-pointer"
+            style="image-rendering: pixelated;"
+          ></canvas>
+        </div>
+
+        <!-- 4D / 8D Interactive Compass Strip (in Walk Mode) -->
+        <div id="digidex-walk-dirs" class="dterm-walk-dirs hidden">
+          <button type="button" id="btn-digidex-dirmode" class="dterm-dir-btn" title="Toggle 4D / 8D sprites">4D</button>
+          <button type="button" data-walk-dir="up" class="dterm-dir-btn">N</button>
+          <button type="button" data-walk-dir="ne" class="dterm-dir-btn hidden">NE</button>
+          <button type="button" data-walk-dir="down" class="dterm-dir-btn is-active">S</button>
+          <button type="button" data-walk-dir="se" class="dterm-dir-btn hidden">SE</button>
+          <button type="button" data-walk-dir="left" class="dterm-dir-btn">L</button>
+          <button type="button" data-walk-dir="sw" class="dterm-dir-btn hidden">SW</button>
+          <button type="button" data-walk-dir="right" class="dterm-dir-btn">R</button>
+          <button type="button" data-walk-dir="nw" class="dterm-dir-btn hidden">NW</button>
+        </div>
+      </div>
+
+      <!-- 5 Tactile Hardware Buttons -->
+      <div class="dterm-action-grid">
+        <button type="button" id="btn-digidex-attack" class="dterm-hw-btn dterm-hw-btn--orange" title="Trigger Strike / Clash (Space / X)">ATTACK</button>
+        <button type="button" id="btn-digidex-companion" class="dterm-hw-btn dterm-hw-btn--blue" title="Set active Town Companion">PARTNER</button>
+        <button type="button" id="btn-digidex-squad-quick" class="dterm-hw-btn dterm-hw-btn--slate" title="Add/Remove from 3-Slot Squad">SQUAD+</button>
+        <button type="button" id="btn-digidex-ride" class="dterm-hw-btn dterm-hw-btn--green" title="Mount & Ride on /digimon">RIDE</button>
+        <button type="button" id="btn-digidex-studio" class="dterm-hw-btn dterm-hw-btn--gold" title="Tune seat & 8-dir offsets in Ride Calibrator v2">STUDIO</button>
+      </div>
+
+      <p id="digidex-stage-hint" class="dterm-stage-hint">
+        CLICK: STRIKE / ROTATE · DRAG STAGE: TURN · SCROLL: ZOOM · STUDIO: EDIT RIDE SEAT
+      </p>
+    </main>
+
+    <!-- RIGHT COLUMN: NDS 4-Folder Tabs (DATA | STATS | COMPARE | TUNE) -->
+    <aside class="dterm-tabs-col">
+      <div class="dterm-folder-tabs" role="tablist">
+        <button type="button" data-dex-tab="data" class="dterm-folder-tab is-active" role="tab">DATA</button>
+        <button type="button" data-dex-tab="stats" class="dterm-folder-tab" role="tab">STATS</button>
+        <button type="button" data-dex-tab="compare" class="dterm-folder-tab" role="tab">VS</button>
+        <button type="button" data-dex-tab="tune" class="dterm-folder-tab" role="tab">TUNE</button>
+      </div>
+
+      <div class="dterm-lcd-deck">
+        <!-- TAB 1: DATA -->
+        <div id="dterm-pane-data" class="dterm-pane space-y-2">
+          <div class="dterm-panel">
+            <div class="dterm-panel-head">
+              <span>SIGNATURE TECHNIQUE</span>
+              <span id="digidex-move-cost" class="dterm-panel-meta">PWR 250 · MP 65</span>
+            </div>
+            <div id="digidex-move-name" class="dterm-move-title">Transcendent Sword</div>
+            <div id="digidex-matchup-strip" class="dterm-matchup">STRONG VS VIRUS · WEAK VS DATA</div>
+          </div>
+
+          <div class="dterm-panel">
+            <div class="dterm-panel-head">
+              <span>DIGI-GALLERY ARCHIVE</span>
+              <span id="digidex-family-full" class="dterm-panel-meta">Virus Busters [VB]</span>
+            </div>
+            <p id="digidex-lore" class="dterm-lore-text">Loading archive...</p>
+            <div id="digidex-custom-note" class="dterm-quote hidden"></div>
+          </div>
+
+          <div class="dterm-panel">
+            <div class="dterm-panel-head">
+              <span>RELATED PEERS / SQUADMATES</span>
+              <span class="dterm-panel-meta">ZONE &amp; FAMILY</span>
+            </div>
+            <div id="digidex-related-list" class="grid grid-cols-2 gap-1"></div>
+          </div>
+
+          <div class="dterm-panel">
+            <div class="dterm-panel-head">
+              <span>FILE ISLAND LINK</span>
+              <span id="digidex-coords-text" class="dterm-map-state">Catalog Ready</span>
+            </div>
+            <div class="dterm-map-row">
+              <span id="digidex-credit" class="dterm-credit">Digimon World DS</span>
+              <button type="button" id="btn-digidex-warp" class="dterm-mini-btn dterm-mini-btn--warp" disabled>WARP TO MAP</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: STATS + RADAR + 3-SLOT SQUAD -->
+        <div id="dterm-pane-stats" class="dterm-pane hidden space-y-2">
+          <div class="dterm-panel">
+            <div class="dterm-panel-head">
+              <span>BATTLE PARAMETERS</span>
+              <span id="dterm-pwr-badge" class="dterm-panel-meta">PWR 3840 · APT 94</span>
+            </div>
+            <div class="grid grid-cols-[120px_minmax(0,1fr)] gap-2 items-center">
+              <div id="dterm-radar-wrap" class="shrink-0"></div>
+              <div id="dterm-stat-bars" class="dterm-stat-bars"></div>
+            </div>
+          </div>
+
+          <div class="dterm-panel">
+            <div class="dterm-panel-head">
+              <span>ATTRIBUTE TRIANGLE</span>
+              <span id="dterm-attr-summary" class="dterm-panel-meta">VACCINE</span>
+            </div>
+            <div class="dterm-triangle">
+              <button type="button" data-tri="Vaccine" class="dterm-tri-node" title="Filter roster: Vaccine">VAC</button>
+              <span>▶</span>
+              <button type="button" data-tri="Virus" class="dterm-tri-node" title="Filter roster: Virus">VIR</button>
+              <span>▶</span>
+              <button type="button" data-tri="Data" class="dterm-tri-node" title="Filter roster: Data">DAT</button>
+              <span>▶ VAC</span>
+            </div>
+          </div>
+
+          <div class="dterm-panel">
+            <div class="dterm-panel-head">
+              <span>DIGI-SCAN DATA</span>
+              <span id="dterm-scan-pct" class="dterm-panel-meta">100% / 200%</span>
+            </div>
+            <div class="dterm-scan-track">
+              <div id="dterm-scan-fill" class="dterm-scan-fill" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="dterm-panel space-y-1.5">
+            <div class="dterm-panel-head">
+              <span>MY 3-SLOT SQUAD</span>
+              <span id="dterm-squad-meta" class="dterm-panel-meta">RANK C · PWR 0</span>
+            </div>
+            <div id="dterm-squad-slots" class="space-y-1"></div>
+            <p id="dterm-squad-note" class="font-mono text-[8.5px] font-bold text-[#475569] m-0"></p>
+            <div class="grid grid-cols-2 gap-1 pt-0.5">
+              <button type="button" id="btn-digidex-squad-toggle" class="dterm-mini-btn">+ ADD TO SQUAD</button>
+              <button type="button" id="btn-digidex-summon-leader" class="dterm-mini-btn dterm-mini-btn--warp">SUMMON LEADER</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: VS COMPARE & CLASH SIMULATOR -->
+        <div id="dterm-pane-compare" class="dterm-pane hidden space-y-2">
+          <div class="dterm-panel space-y-1.5">
+            <div class="dterm-panel-head">
+              <span>RIVAL MATCHUP</span>
+              <span class="dterm-panel-meta">1:1 SCALE DUEL</span>
+            </div>
+            <select id="digidex-rival-select" class="dterm-select w-full" aria-label="Select rival Digimon"></select>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" id="btn-digidex-auto-rival" class="dterm-mini-btn">AUTO COUNTER</button>
+              <button type="button" id="btn-digidex-swap-rival" class="dterm-mini-btn">SWAP L ↔ R</button>
+            </div>
+            <div id="digidex-vs-verdict" class="dterm-vs-banner is-even">VACCINE vs VIRUS · 1.5× ADVANTAGE</div>
+          </div>
+
+          <div class="dterm-panel space-y-1.5">
+            <div class="dterm-panel-head">
+              <span>PARAMETER DELTA (L vs R)</span>
+              <span class="dterm-panel-meta">+Δ FAVORED</span>
+            </div>
+            <div id="digidex-compare-grid" class="space-y-1"></div>
+          </div>
+
+          <div class="dterm-panel space-y-1.5">
+            <button type="button" id="btn-digidex-clash" class="dterm-hw-btn dterm-hw-btn--orange w-full">⚡ SIMULATE SIGNATURE CLASH</button>
+            <div id="digidex-clash-readout" class="font-mono text-[9.5px] font-bold text-[#1e293b] leading-snug">
+              Select rival and simulate damage exchange.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: TUNE (Scale & Ride Calibrator v2 Bridge) -->
+        <div id="dterm-pane-tune" class="dterm-pane hidden space-y-2">
+          <div class="dterm-panel space-y-2">
+            <div class="dterm-panel-head">
+              <span>OVERWORLD SCALE TUNER</span>
+              <div class="flex items-center gap-1">
+                <span id="digidex-custom-tag" class="dterm-custom-flag hidden">CUSTOM</span>
+                <span id="digidex-size-readout" class="dterm-panel-meta">32 px · 1.33× Hero</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1" id="digidex-size-presets">
+              {[
+                { key: 'humanoid', label: 'Human 32', h: 32 },
+                { key: 'winged_knight', label: 'Winged 36', h: 36 },
+                { key: 'heavy_beast', label: 'Beast 40', h: 40 },
+                { key: 'giant_colossus', label: 'Giant 45', h: 45 },
+              ].map((p) => (
+                <button type="button" data-size-preset={p.key} data-preset-height={p.h} class="dterm-preset-btn">{p.label}</button>
+              ))}
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button type="button" id="btn-digidex-size-dec" class="dterm-step-btn" title="Decrease height 1 px">−</button>
+              <input type="range" id="digidex-size-slider" min="22" max="72" step="1" value="32" class="flex-1 accent-[#1b3664] cursor-pointer" aria-label="Digimon overworld height px" />
+              <button type="button" id="btn-digidex-size-inc" class="dterm-step-btn" title="Increase height 1 px">+</button>
+              <span id="digidex-size-px" class="dterm-px-box">32 px</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 pt-0.5">
+              <button type="button" id="btn-digidex-size-reset" class="dterm-mini-btn">RESET</button>
+              <button type="button" id="btn-digidex-copy-scale-json" class="dterm-mini-btn">COPY JSON</button>
+              <button type="button" id="btn-digidex-size-save" class="dterm-mini-btn dterm-mini-btn--save">SAVE PROJECT</button>
+            </div>
+            <div id="digidex-size-save-status" class="hidden font-mono text-[9.5px] font-bold"></div>
+          </div>
+
+          <div class="dterm-panel space-y-2">
+            <div class="dterm-panel-head">
+              <span>RIDE CALIBRATOR v2 BRIDGE</span>
+              <span id="digidex-ride-seat-badge" class="dterm-panel-meta">AUTO RIG</span>
+            </div>
+            <button type="button" id="btn-digidex-open-studio-tune" class="dterm-hw-btn dterm-hw-btn--gold w-full">
+              OPEN IN RIDE CALIBRATOR v2
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Keyboard Shortcuts Overlay -->
+  <div id="digidex-help-overlay" class="dterm-suboverlay hidden">
+    <div class="dterm-subdialog">
+      <div class="dterm-subdialog-head">
+        <span>D-TERMINAL KEYBOARD SHORTCUTS</span>
+        <button type="button" id="digidex-help-close" class="dterm-close-btn" aria-label="Close shortcuts">✕</button>
+      </div>
+      <div class="p-3 bg-[#f7fafc] grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[10px]">
+        {[
+          ['Space / X', 'Signature Strike / VS Clash'],
+          ['← / → / [ / ]', 'Previous / Next Digimon'],
+          ['1 – 4', 'Switch DATA / STATS / VS / TUNE'],
+          ['C / W', 'Toggle VS Compare / Walk mode'],
+          ['H / T', 'Hero 1:1 Scale / Auto-Turn Walk'],
+          ['R / F', 'Random Digimon / Favorite ★'],
+          ['Scroll Wheel', 'Zoom Stage Monitor (75%–145%)'],
+          ['Esc / ?', 'Close Help / Close D-Terminal'],
+        ].map(([k, desc]) => (
+          <div class="flex items-center justify-between gap-2 p-1.5 rounded border border-[#cbd5e1] bg-[#eef3f8]">
+            <kbd class="px-1.5 py-0.5 rounded bg-[#1b3664] text-[#fde047] font-black text-[9px] shrink-0">{k}</kbd>
+            <span class="text-[#1e293b] text-right">{desc}</span>
+          </div>
         ))}
       </div>
     </div>
   </div>
 </dialog>
 
-<script>
-  import { getDigimonById, DIGIMON_CATALOG, type DigimonCatalogEntry } from '../engine/digimonCatalog';
-  import {
-    getDigimonSpritesSync,
-    requestDigimonSprites,
-    type ProcessedSpriteFrame,
-  } from '../engine/digiSpriteLoader';
-  import { townConfig } from '../engine/townConfig';
-  import { sfx } from '../game/sfx';
-
-  interface DigiInspectDetail {
-    id?: string;
-    subType?: string;
-    x?: number;
-    y?: number;
-    name?: string;
-    customDialogue?: string;
-    mode?: 'inspect' | 'roster';
+<style is:global>
+  @keyframes dtermPopIn {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes dtermBlink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px #ff6a00; }
+    50% { opacity: 0.45; box-shadow: none; }
   }
 
-  interface AttackParticle {
-    x: number;
-    y: number;
-    vx: number;
-    vy: number;
-    size: number;
-    color: string;
-    alpha: number;
+  #digidex-modal.dterm-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(1160px, 96vw);
+    max-height: 94vh;
+    height: fit-content;
+    border: 3px solid #142033;
+    border-radius: 6px;
+    background: #dce5ef;
+    color: #142033;
+    box-shadow:
+      0 8px 0 #0a1220,
+      0 20px 44px rgba(4, 12, 26, 0.76),
+      inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    animation: dtermPopIn 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #digidex-modal.dterm-modal:not([open]) { display: none; }
+  #digidex-modal.dterm-modal.is-custom-pos { inset: auto; margin: 0; animation: none; }
+  #digidex-modal.dterm-modal::backdrop { background: rgba(5, 11, 24, 0.82); backdrop-filter: blur(2px); }
+  #digidex-modal button:focus-visible,
+  #digidex-modal select:focus-visible,
+  #digidex-modal input:focus-visible {
+    outline: 2px solid #ff6a00;
+    outline-offset: 1px;
   }
 
-  const ZONE_THEMES: Record<
-    string,
-    { label: string; bgTop: string; bgBot: string; primary: string; secondary: string }
-  > = {
-    flame: {
-      label: '🔥 Flame & Dragon Canyon',
-      bgTop: '#1f0b07',
-      bgBot: '#0a0404',
-      primary: '#f97316',
-      secondary: '#fde047',
-    },
-    cyber: {
-      label: '⚙️ Cyber & Steel Dome',
-      bgTop: '#061a33',
-      bgBot: '#030a18',
-      primary: '#00f0ff',
-      secondary: '#38bdf8',
-    },
-    aqua: {
-      label: '❄️ Aqua & Cryo Bay',
-      bgTop: '#062030',
-      bgBot: '#030d16',
-      primary: '#22d3ee',
-      secondary: '#bae6fd',
-    },
-    holy: {
-      label: '✨ Verdant & Holy Sanctuary',
-      bgTop: '#1d1633',
-      bgBot: '#090916',
-      primary: '#fbbf24',
-      secondary: '#f472b6',
-    },
-    plaza: {
-      label: '🌐 Central Digi-Plaza',
-      bgTop: '#081b38',
-      bgBot: '#040a1a',
-      primary: '#00f0ff',
-      secondary: '#fbbf24',
-    },
-  };
+  #digidex-modal .dterm-top-stripe {
+    height: 5px;
+    background: linear-gradient(90deg, #ff6a00 0%, #fb923c 55%, #1b3664 55%, #1b3664 100%);
+    border-bottom: 2px solid #0f172a;
+  }
+  #digidex-modal .dterm-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #1b3664;
+    border-bottom: 3px solid #0f172a;
+    color: #f8fafc;
+    cursor: grab;
+    touch-action: none;
+  }
+  #digidex-modal .dterm-header.is-dragging { cursor: grabbing; }
+  #digidex-modal .dterm-header-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+  #digidex-modal .dterm-leds { display: flex; flex-direction: column; gap: 3px; }
+  #digidex-modal .dterm-led {
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid #0a1220;
+    border-radius: 2px;
+  }
+  #digidex-modal .dterm-led--pwr { background: #22c55e; box-shadow: 0 0 4px #4ade80; }
+  #digidex-modal .dterm-led--data { background: #fb923c; }
+  #digidex-modal .dterm-led--data.is-blinking { animation: dtermBlink 360ms infinite; }
+  #digidex-modal .dterm-led--link { background: #475569; }
+  #digidex-modal .dterm-led--link.is-lit { background: #38bdf8; box-shadow: 0 0 5px #38bdf8; }
 
-  function initDigiDexModal() {
-    const dialog = document.getElementById('digidex-modal') as HTMLDialogElement | null;
-    if (!dialog || dialog.dataset.digiInit === 'true') return;
-    dialog.dataset.digiInit = 'true';
+  #digidex-modal .dterm-icon-well {
+    width: 40px;
+    height: 40px;
+    background: #0b1929;
+    border: 2.5px solid #0a1220;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-pixel, monospace);
+    font-size: 10px;
+    font-weight: 900;
+    color: #38bdf8;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  #digidex-modal .dterm-title-stack { min-width: 0; flex: 1; }
+  #digidex-modal .dterm-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  #digidex-modal .dterm-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.72rem;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #0a1220;
+    margin: 0;
+  }
+  #digidex-modal .dterm-subtitle {
+    margin: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #digidex-modal .dterm-scan-pill {
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid #16a34a;
+    background: #0b1929;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: #86efac;
+  }
+  #digidex-modal .dterm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border: 1.5px solid #0a1220;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  #digidex-modal .dterm-chip--dex { background: #0b1929; color: #fde047; }
+  #digidex-modal .dterm-chip--stage { background: #ff6a00; color: #ffffff; }
+  #digidex-modal .dterm-chip--attr[data-attr='Vaccine'] { background: #0284c7; color: #ffffff; }
+  #digidex-modal .dterm-chip--attr[data-attr='Virus'] { background: #be123c; color: #ffffff; }
+  #digidex-modal .dterm-chip--attr[data-attr='Data'] { background: #15803d; color: #ffffff; }
+  #digidex-modal .dterm-chip--attr[data-attr='Free'] { background: #d97706; color: #ffffff; }
+  #digidex-modal .dterm-chip--fam { background: #334155; color: #e2e8f0; }
+  #digidex-modal .dterm-chip--size { background: #e2e8f0; color: #142033; }
+  #digidex-modal .dterm-attr-svg { width: 10px; height: 10px; display: block; flex-shrink: 0; }
 
-    const btnClose = document.getElementById('digidex-close');
-    const iconBox = document.getElementById('digidex-icon-box');
-    const titleEl = document.getElementById('digidex-title');
-    const stageBadge = document.getElementById('digidex-stage-badge');
-    const attrBadge = document.getElementById('digidex-attr-badge');
-    const subtitleEl = document.getElementById('digidex-subtitle');
-    const zonePill = document.getElementById('digidex-zone-pill');
-    const animPill = document.getElementById('digidex-anim-pill');
-    const moveNameEl = document.getElementById('digidex-move-name');
-    const loreEl = document.getElementById('digidex-lore');
-    const customNoteEl = document.getElementById('digidex-custom-note');
-    const coordsEl = document.getElementById('digidex-coords-text');
-    const creditEl = document.getElementById('digidex-credit');
-    const btnAttack = document.getElementById('btn-digidex-attack');
-    const btnCompanion = document.getElementById('btn-digidex-companion') as HTMLButtonElement | null;
-    const canvas = document.getElementById('digidex-stage-canvas') as HTMLCanvasElement | null;
-    const ctx = canvas?.getContext('2d') || null;
-    const rosterContainer = document.getElementById('digidex-roster');
-    const rosterButtons = dialog.querySelectorAll<HTMLButtonElement>('.digidex-roster-btn');
-    const tierFilterButtons = dialog.querySelectorAll<HTMLButtonElement>('[data-tier-filter]');
+  #digidex-modal .dterm-header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  #digidex-modal .dterm-nav-btn,
+  #digidex-modal .dterm-close-btn {
+    height: 27px;
+    min-width: 27px;
+    padding: 0 7px;
+    border: 2px solid #0a1220;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #0a1220;
+  }
+  #digidex-modal .dterm-nav-btn:hover { background: #fef08a; }
+  #digidex-modal .dterm-nav-btn.is-active,
+  #digidex-modal .dterm-nav-btn--fav.is-active { background: #f59e0b; color: #ffffff; }
+  #digidex-modal .dterm-close-btn { background: #dc2626; color: #ffffff; }
 
-    let activeEntry: DigimonCatalogEntry = DIGIMON_CATALOG[0];
-    let rafId: number | null = null;
-    let openedAt = performance.now();
-    let attackStartMs = 0;
-    let attackPhaseActive = false;
-    let particles: AttackParticle[] = [];
-    const hydratedRosterIds = new Set<string>();
-
-    const hydrateRosterIcon = (id: string) => {
-      if (hydratedRosterIds.has(id)) return;
-      hydratedRosterIds.add(id);
-      const entry = getDigimonById(id);
-      const iconSlot = dialog.querySelector<HTMLElement>(`[data-roster-icon="${id}"]`);
-      if (!entry || !iconSlot) return;
-      const applyMini = (url: string | null) => {
-        if (!url) return;
-        const imgStyle = entry.sheetFormat === 'hd_8dir' ? '' : 'style="image-rendering:pixelated;"';
-        iconSlot.innerHTML = `<img src="${url}" alt="${entry.name}" class="w-5 h-5 object-contain" ${imgStyle} />`;
-      };
-      const cached = requestDigimonSprites(id, () => {
-        const loaded = getDigimonSpritesSync(id);
-        if (loaded?.iconDataUrl) applyMini(loaded.iconDataUrl);
-      });
-      if (cached?.iconDataUrl) applyMini(cached.iconDataUrl);
-    };
-
-    const rosterObserver =
-      typeof IntersectionObserver !== 'undefined' && rosterContainer
-        ? new IntersectionObserver(
-            (entries) => {
-              for (const ent of entries) {
-                if (!ent.isIntersecting) continue;
-                const id = (ent.target as HTMLElement).getAttribute('data-digi-id');
-                if (id) hydrateRosterIcon(id);
-                rosterObserver?.unobserve(ent.target);
-              }
-            },
-            { root: rosterContainer, rootMargin: '60px' }
-          )
-        : null;
-
-    if (rosterObserver) {
-      rosterButtons.forEach((btn) => rosterObserver.observe(btn));
+  /* 3-Column Workbench */
+  #digidex-modal .dterm-workbench {
+    display: grid;
+    grid-template-columns: 262px minmax(0, 1fr) 304px;
+    gap: 10px;
+    padding: 10px 12px 12px;
+    overflow-y: auto;
+    max-height: calc(94vh - 68px);
+    align-items: stretch;
+  }
+  #digidex-modal .dterm-workbench.is-bay-collapsed {
+    grid-template-columns: minmax(0, 1fr) 316px;
+  }
+  @media (max-width: 960px) {
+    #digidex-modal .dterm-workbench,
+    #digidex-modal .dterm-workbench.is-bay-collapsed {
+      grid-template-columns: 1fr;
     }
-
-    const syncCompanionButton = () => {
-      if (!btnCompanion) return;
-      const activeCompanion =
-        typeof localStorage !== 'undefined' ? localStorage.getItem('digimon:active_companion') : null;
-      const isPartner = activeCompanion === activeEntry.id;
-      btnCompanion.innerHTML = isPartner
-        ? '<span>👟 Rest Partner</span>'
-        : '<span>🤝 Walk Together</span>';
-      btnCompanion.className = isPartner
-        ? "sm:w-auto py-2.5 px-3 rounded-xl border-2 border-[#34d399] bg-[#064e3b] hover:bg-[#065f46] active:translate-y-0.5 text-[#d1fae5] font-['Press_Start_2P',monospace] text-[9px] sm:text-[10px] tracking-wide shadow-[0_4px_0_#022c22] cursor-pointer transition-all flex items-center justify-center gap-1.5"
-        : "sm:w-auto py-2.5 px-3 rounded-xl border-2 border-[#38bdf8]/70 bg-[#082f49] hover:bg-[#0284c7] active:translate-y-0.5 text-[#e0f2fe] font-['Press_Start_2P',monospace] text-[9px] sm:text-[10px] tracking-wide shadow-[0_4px_0_#0c4a6e] cursor-pointer transition-all flex items-center justify-center gap-1.5";
-    };
-
-    const updateRosterPlacedBadges = () => {
-      const placedIds = new Set(
-        townConfig
-          .getBuildings()
-          .filter((b) => b.kind === 'digimon' && !b.hidden)
-          .map((b) => b.subType || b.id)
-      );
-      const activeCompanion =
-        typeof localStorage !== 'undefined' ? localStorage.getItem('digimon:active_companion') : null;
-
-      dialog.querySelectorAll<HTMLElement>('[data-placed-dot]').forEach((dot) => {
-        const id = dot.getAttribute('data-placed-dot') || '';
-        dot.classList.toggle('hidden', !placedIds.has(id));
-      });
-
-      rosterButtons.forEach((btn) => {
-        const id = btn.getAttribute('data-digi-id');
-        const isCurrent = id === activeEntry.id;
-        const isCompanion = Boolean(id && activeCompanion === id);
-        btn.classList.toggle('border-[#00f0ff]', isCurrent);
-        btn.classList.toggle('bg-[#082f49]', isCurrent);
-        btn.classList.toggle('border-[#34d399]', !isCurrent && isCompanion);
-        btn.classList.toggle('border-[#1e293b]', !isCurrent && !isCompanion);
-        if (!rosterObserver && id) hydrateRosterIcon(id);
-      });
-      syncCompanionButton();
-    };
-
-    const syncHeaderIcon = (entry: DigimonCatalogEntry) => {
-      if (!iconBox) return;
-      const loaded = getDigimonSpritesSync(entry.id);
-      if (loaded?.iconDataUrl) {
-        const imgStyle = entry.sheetFormat === 'hd_8dir' ? '' : 'style="image-rendering:pixelated;"';
-        iconBox.innerHTML = `<img src="${loaded.iconDataUrl}" alt="${entry.name}" class="w-9 h-9 object-contain" ${imgStyle} />`;
-      } else {
-        iconBox.textContent = entry.iconEmoji;
-      }
-    };
-
-    const setEntry = (entry: DigimonCatalogEntry, detail?: DigiInspectDetail) => {
-      activeEntry = entry;
-      attackStartMs = 0;
-      attackPhaseActive = false;
-      particles = [];
-      openedAt = performance.now();
-
-      const theme = ZONE_THEMES[entry.elementZone] || ZONE_THEMES.plaza;
-      if (titleEl) titleEl.textContent = entry.name.toUpperCase();
-      if (subtitleEl) subtitleEl.textContent = entry.title;
-      if (stageBadge) stageBadge.textContent = entry.stage;
-      if (attrBadge) attrBadge.textContent = entry.attribute;
-      if (zonePill) zonePill.textContent = theme.label;
-      if (moveNameEl) moveNameEl.textContent = entry.signatureMove;
-      if (loreEl) loreEl.textContent = entry.lore;
-      if (creditEl) creditEl.textContent = entry.credit;
-
-      const customDialog = detail?.customDialogue?.trim();
-      if (customNoteEl) {
-        if (customDialog && customDialog !== entry.lore) {
-          customNoteEl.textContent = `💬 "${customDialog}"`;
-          customNoteEl.classList.remove('hidden');
-        } else {
-          customNoteEl.classList.add('hidden');
-        }
-      }
-
-      const placedInst = townConfig
-        .getBuildings()
-        .find((b) => b.kind === 'digimon' && !b.hidden && (b.subType === entry.id || b.id === entry.id));
-
-      if (coordsEl) {
-        if (detail?.x !== undefined && detail?.y !== undefined) {
-          coordsEl.textContent = `Coords (${detail.x}, ${detail.y}) · Active on Map`;
-        } else if (placedInst) {
-          coordsEl.textContent = `Coords (${placedInst.x}, ${placedInst.y}) · Active on Map`;
-        } else {
-          coordsEl.textContent = 'Ready to Place in Catalog (Town Editor)';
-        }
-      }
-
-      syncHeaderIcon(entry);
-      const stageHintEl = document.getElementById('digidex-stage-hint');
-      const syncAnimBadges = () => {
-        const loaded = getDigimonSpritesSync(entry.id);
-        const idleLen = loaded?.largeIdle?.length || (entry.sheetFormat === 'hd_8dir' ? 1 : 3);
-        const atkLen = loaded?.largeAttack?.length || 2;
-        if (animPill && !attackPhaseActive) {
-          animPill.textContent = idleLen > 1 ? `● BATTLE IDLE (${idleLen}F)` : '● BATTLE STANCE';
-          animPill.className =
-            'px-2 py-0.5 rounded bg-[#091526]/90 border border-[#00f0ff]/60 font-mono text-[9px] font-bold uppercase text-[#67e8f9]';
-        }
-        if (stageHintEl) {
-          stageHintEl.textContent =
-            idleLen > 1
-              ? `Battle Idle Animation (${idleLen} Frames · ~6 FPS) & Signature Attack (${atkLen} Frames) — Press Space / X to attack`
-              : `3/4 Combat Stance (8-Directional HD Sprite) & Signature Attack (${atkLen} Frames) — Press Space / X to attack`;
-        }
-      };
-
-      syncAnimBadges();
-      requestDigimonSprites(entry.id, () => {
-        if (activeEntry.id === entry.id) {
-          syncHeaderIcon(entry);
-          syncAnimBadges();
-        }
-      });
-
-      updateRosterPlacedBadges();
-    };
-
-    const triggerAttack = () => {
-      const theme = ZONE_THEMES[activeEntry.elementZone] || ZONE_THEMES.plaza;
-      attackStartMs = performance.now();
-      attackPhaseActive = true;
-      sfx.discSpin();
-      setTimeout(() => {
-        if (attackPhaseActive) sfx.fly();
-      }, 260);
-
-      // Spawn signature energy burst particles centered near strike impact
-      particles = Array.from({ length: 28 }, (_, idx) => {
-        const angle = (Math.PI * 2 * idx) / 28 + Math.random() * 0.25;
-        const speed = 1.6 + Math.random() * 3.4;
-        return {
-          x: 160,
-          y: 126,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.5,
-          size: 2 + Math.floor(Math.random() * 4),
-          color: idx % 2 === 0 ? theme.primary : theme.secondary,
-          alpha: 1,
-        };
-      });
-
-      if (animPill) {
-        animPill.textContent = '⚡ SIGNATURE ATTACK (2F)';
-        animPill.className =
-          'px-2 py-0.5 rounded bg-[#451a03]/95 border border-[#fbbf24] font-mono text-[9px] font-bold uppercase text-[#fde047]';
-      }
-    };
-
-    const renderStage = (now: number) => {
-      if (!dialog.open) {
-        rafId = null;
-        return;
-      }
-      if (!ctx || !canvas) {
-        rafId = requestAnimationFrame(renderStage);
-        return;
-      }
-
-      const w = canvas.width;
-      const h = canvas.height;
-      const theme = ZONE_THEMES[activeEntry.elementZone] || ZONE_THEMES.plaza;
-      ctx.imageSmoothingEnabled = false;
-
-      // Check attack phase expiry (~1.35s total)
-      const atkElapsed = attackPhaseActive ? now - attackStartMs : 0;
-      if (attackPhaseActive && atkElapsed >= 1350) {
-        attackPhaseActive = false;
-        particles = [];
-        const curSprites = getDigimonSpritesSync(activeEntry.id);
-        const idleCount = curSprites?.largeIdle?.length || 3;
-        if (animPill) {
-          animPill.textContent = idleCount > 1 ? `● BATTLE IDLE (${idleCount}F)` : '● BATTLE STANCE';
-          animPill.className =
-            'px-2 py-0.5 rounded bg-[#091526]/90 border border-[#00f0ff]/60 font-mono text-[9px] font-bold uppercase text-[#67e8f9]';
-        }
-      }
-
-      // Micro camera shake during blast segment (360..920ms)
-      let shakeX = 0;
-      let shakeY = 0;
-      if (attackPhaseActive && atkElapsed >= 360 && atkElapsed <= 920) {
-        const decay = 1 - (atkElapsed - 360) / 560;
-        shakeX = (Math.random() - 0.5) * 9 * decay;
-        shakeY = (Math.random() - 0.5) * 6 * decay;
-      }
-
-      ctx.save();
-      ctx.translate(shakeX, shakeY);
-
-      // 1. Cyber Arena Backdrop Gradient
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, theme.bgTop);
-      grad.addColorStop(1, theme.bgBot);
-      ctx.fillStyle = grad;
-      ctx.fillRect(-10, -10, w + 20, h + 20);
-
-      // Subtle holographic background scanlines & grid floor
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
-      for (let sy = 0; sy < h; sy += 4) {
-        ctx.fillRect(0, sy, w, 1);
-      }
-
-      const floorY = 198;
-      ctx.strokeStyle = `${theme.primary}38`;
-      ctx.lineWidth = 1;
-      for (let gx = -120; gx <= w + 120; gx += 40) {
-        ctx.beginPath();
-        ctx.moveTo(w / 2 + (gx - w / 2) * 0.35, floorY - 34);
-        ctx.lineTo(gx, h);
-        ctx.stroke();
-      }
-      for (let gy = floorY - 30; gy <= h; gy += 16) {
-        ctx.beginPath();
-        ctx.moveTo(0, gy);
-        ctx.lineTo(w, gy);
-        ctx.stroke();
-      }
-
-      // Rotating Digital Holo Pad under Digimon feet
-      const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
-      ctx.fillStyle = `${theme.primary}22`;
-      ctx.beginPath();
-      ctx.ellipse(w / 2, floorY, 82, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = attackPhaseActive ? theme.secondary : theme.primary;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(w / 2, floorY, 74 + pulse * 4, 18 + pulse * 1.5, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = `${theme.secondary}99`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.ellipse(w / 2, floorY, 50, 12, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // 2. Attack Charge Ring & Burst Flash
-      if (attackPhaseActive) {
-        if (atkElapsed < 360) {
-          const chargeR = Math.max(8, 76 * (1 - atkElapsed / 360));
-          ctx.strokeStyle = theme.secondary;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(w / 2, floorY - 72, chargeR, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (atkElapsed < 1100) {
-          const progress = (atkElapsed - 360) / 740;
-          const waveR = 16 + progress * 150;
-          ctx.strokeStyle = theme.primary;
-          ctx.globalAlpha = Math.max(0, 1 - progress);
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(w / 2, floorY - 70, waveR, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-      }
-
-      // 3. Draw Battle Sprite Frame (3-Frame Idle OR 2-Frame Attack)
-      const sprites = getDigimonSpritesSync(activeEntry.id);
-      if (sprites) {
-        let frame: ProcessedSpriteFrame | null = null;
-        if (attackPhaseActive && sprites.largeAttack.length > 0) {
-          const atkIdx = atkElapsed < 360 ? 0 : Math.min(1, sprites.largeAttack.length - 1);
-          frame = sprites.largeAttack[atkIdx];
-        } else if (sprites.largeIdle.length > 0) {
-          const idleIdx = Math.floor((now - openedAt) / 165) % sprites.largeIdle.length;
-          frame = sprites.largeIdle[idleIdx];
-        } else if (sprites.overworld.length > 0) {
-          frame = sprites.overworld[0];
-        }
-
-        if (frame) {
-          const isHd8Dir = activeEntry.sheetFormat === 'hd_8dir' || frame.height >= 180;
-          const maxStageW = isHd8Dir ? 214 : 240;
-          const maxStageH = isHd8Dir ? 144 : 166;
-          const scale = Math.min(maxStageW / frame.width, maxStageH / frame.height);
-          const drawW = Math.round(frame.width * scale);
-          const drawH = Math.round(frame.height * scale);
-          const bobY = attackPhaseActive
-            ? atkElapsed >= 360 && atkElapsed < 820
-              ? -6
-              : 0
-            : Math.sin(now * 0.004) * 2;
-
-          ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
-          ctx.beginPath();
-          ctx.ellipse(w / 2, floorY, Math.min(62, drawW * 0.42), 10, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.save();
-          if (isHd8Dir) {
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-          } else {
-            ctx.imageSmoothingEnabled = false;
-          }
-          ctx.drawImage(
-            frame.canvas,
-            Math.round((w - drawW) / 2),
-            Math.round(floorY - drawH + bobY),
-            drawW,
-            drawH
-          );
-          ctx.restore();
-        }
-      } else {
-        ctx.fillStyle = theme.primary;
-        ctx.font = 'bold 11px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('DECODING DIGIMON SPRITES...', w / 2, 120);
-      }
-
-      // 4. Render Signature Attack Burst Particles
-      if (attackPhaseActive && atkElapsed >= 340 && particles.length > 0) {
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.05;
-          p.alpha = Math.max(0, p.alpha - 0.022);
-          if (p.alpha <= 0) continue;
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = p.color;
-          ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      // Subtle white flash on initial attack strike frame
-      if (attackPhaseActive && atkElapsed >= 355 && atkElapsed <= 445) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      ctx.restore();
-      rafId = requestAnimationFrame(renderStage);
-    };
-
-    const startRenderLoop = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(renderStage);
-    };
-
-    const openModalWithDetail = (detail?: DigiInspectDetail) => {
-      let entry = detail?.subType ? getDigimonById(detail.subType) : undefined;
-      if (!entry) {
-        const firstPlaced = townConfig
-          .getBuildings()
-          .find((b) => b.kind === 'digimon' && !b.hidden);
-        if (firstPlaced) {
-          entry = getDigimonById(firstPlaced.subType || firstPlaced.id);
-        }
-      }
-      if (!entry) entry = DIGIMON_CATALOG[0];
-
-      setEntry(entry, detail);
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-      sfx.select();
-      startRenderLoop();
-    };
-
-    window.addEventListener('digimon:open-modal', ((e: CustomEvent<DigiInspectDetail>) => {
-      openModalWithDetail(e.detail);
-    }) as EventListener);
-
-    btnAttack?.addEventListener('click', () => {
-      triggerAttack();
-    });
-
-    btnCompanion?.addEventListener('click', () => {
-      const activeCompanion =
-        typeof localStorage !== 'undefined' ? localStorage.getItem('digimon:active_companion') : null;
-      const nextId = activeCompanion === activeEntry.id ? null : activeEntry.id;
-      window.dispatchEvent(
-        new CustomEvent('digimon:set-companion', { detail: { companionId: nextId } })
-      );
-    });
-
-    window.addEventListener('digimon:companion-changed', () => {
-      updateRosterPlacedBadges();
-    });
-
-    tierFilterButtons.forEach((fBtn) => {
-      fBtn.addEventListener('click', () => {
-        const filter = fBtn.getAttribute('data-tier-filter') || 'all';
-        tierFilterButtons.forEach((b) => {
-          const active = b === fBtn;
-          b.className = `px-2 py-0.5 rounded border font-mono text-[9px] font-bold uppercase cursor-pointer transition-colors ${
-            active
-              ? 'border-[#00f0ff] bg-[#082f49] text-[#67e8f9]'
-              : 'border-[#1e293b] bg-[#071020] text-[#94a3b8] hover:text-[#e2e8f0]'
-          }`;
-        });
-        rosterButtons.forEach((rBtn) => {
-          const tier = rBtn.getAttribute('data-digi-tier');
-          const show = filter === 'all' || tier === filter;
-          rBtn.classList.toggle('hidden', !show);
-        });
-        sfx.select();
-      });
-    });
-
-    rosterButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-digi-id');
-        if (!id) return;
-        const entry = getDigimonById(id);
-        if (entry) {
-          setEntry(entry);
-          sfx.select();
-        }
-      });
-    });
-
-    const closeModal = () => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      attackPhaseActive = false;
-      if (dialog.open) dialog.close();
-      sfx.select();
-    };
-
-    btnClose?.addEventListener('click', closeModal);
-
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) closeModal();
-    });
-
-    dialog.addEventListener('close', () => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      attackPhaseActive = false;
-    });
-
-    dialog.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' || e.code === 'KeyX') {
-        e.preventDefault();
-        triggerAttack();
-      }
-    });
   }
+
+  /* Left Column: DigiGallery Bay */
+  #digidex-modal .dterm-bay {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #f7fafc;
+    border: 2.5px solid #142033;
+    border-radius: 5px;
+    padding: 8px;
+    min-width: 0;
+    max-height: 540px;
+  }
+  #digidex-modal .dterm-bay.is-collapsed { display: none; }
+  #digidex-modal .dterm-bay-head { display: flex; align-items: center; justify-content: space-between; }
+  #digidex-modal .dterm-search,
+  #digidex-modal .dterm-select {
+    padding: 4px 6px;
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    background: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #0f172a;
+    min-width: 0;
+  }
+  #digidex-modal .dterm-match-pill {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #0b1929;
+    color: #7dd3fc;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+  }
+  #digidex-modal .dterm-filter-chip {
+    padding: 2.5px 3px;
+    border: 1.5px solid #64748b;
+    border-radius: 3px;
+    background: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #334155;
+    cursor: pointer;
+  }
+  #digidex-modal .dterm-filter-chip.is-active {
+    background: #1b3664;
+    border-color: #0a1220;
+    color: #fde047;
+  }
+  #digidex-modal .dterm-roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 3px;
+    min-height: 220px;
+  }
+  #digidex-modal .dterm-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    background: #eef3f8;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 54px;
+  }
+  #digidex-modal .dterm-card.is-compact { padding: 3px 5px; contain-intrinsic-size: auto 34px; }
+  #digidex-modal .dterm-card.is-compact .dterm-card-thumb { width: 24px; height: 24px; }
+  #digidex-modal .dterm-card.is-compact .dterm-card-meta { display: none; }
+  #digidex-modal .dterm-card:hover { border-color: #1b3664; background: #fef9c3; }
+  #digidex-modal .dterm-card.is-current { background: #1b3664; border-color: #ff6a00; color: #ffffff; }
+  #digidex-modal .dterm-card.is-partner:not(.is-current) { background: #dcfce7; border-color: #16a34a; }
+  #digidex-modal .dterm-card-thumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 3px;
+    background: #0b1929;
+    border: 1.5px solid #0a1220;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: #38bdf8;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  #digidex-modal .dterm-card-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 900;
+    min-width: 0;
+  }
+  #digidex-modal .dterm-attr-pip { width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }
+  #digidex-modal .dterm-card-num { font-size: 8.5px; opacity: 0.72; flex-shrink: 0; }
+  #digidex-modal .dterm-card-fav {
+    border: 0;
+    background: transparent;
+    padding: 0 2px;
+    font-size: 11px;
+    line-height: 1;
+    color: #94a3b8;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  #digidex-modal .dterm-card-fav.is-active { color: #f59e0b; }
+  #digidex-modal .dterm-card-meta {
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    opacity: 0.8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #digidex-modal .dterm-card-foot { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+  #digidex-modal .dterm-card-scan-track {
+    width: 36px;
+    height: 5px;
+    border-radius: 2px;
+    background: #0b1929;
+    border: 1px solid #334155;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  #digidex-modal .dterm-card-scan-fill { height: 100%; background: #22c55e; }
+  #digidex-modal .dterm-mini-tag {
+    padding: 0 3px;
+    border-radius: 2px;
+    font-family: var(--font-mono, monospace);
+    font-size: 7.5px;
+    font-weight: 900;
+  }
+  #digidex-modal .dterm-mini-tag.is-map { background: #16a34a; color: #ffffff; }
+  #digidex-modal .dterm-mini-tag.is-seat { background: #0284c7; color: #ffffff; }
+  #digidex-modal .dterm-mini-tag.is-squad { background: #f59e0b; color: #0f172a; }
+  #digidex-modal .dterm-mini-tag.hidden { display: none; }
+  #digidex-modal .dterm-card-vs-btn {
+    margin-left: auto;
+    padding: 1px 5px;
+    border: 1px solid #0a1220;
+    border-radius: 2px;
+    background: #ffffff;
+    color: #142033;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #digidex-modal .dterm-card-vs-btn.is-active { background: #ff6a00; color: #ffffff; }
+  #digidex-modal .dterm-card-vs-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Center Column: Scan-Chamber Stage */
+  #digidex-modal .dterm-monitor-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  #digidex-modal .dterm-bezel {
+    background: #24344d;
+    border: 3px solid #142033;
+    border-radius: 5px;
+    padding: 8px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14);
+  }
+  #digidex-modal .dterm-monitor-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  #digidex-modal .dterm-monitor-tags,
+  #digidex-modal .dterm-monitor-switches { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  #digidex-modal .dterm-lcd-tag {
+    padding: 2px 6px;
+    background: #0b1929;
+    border: 1.5px solid #0a1220;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #7dd3fc;
+  }
+  #digidex-modal .dterm-lcd-tag--scan { color: #86efac; }
+  #digidex-modal .dterm-lcd-tag--atk { background: #7c2d12; color: #fde047; border-color: #fb923c; }
+  #digidex-modal .dterm-sw-btn {
+    padding: 2px 5.5px;
+    background: #334155;
+    border: 1.5px solid #0f172a;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  #digidex-modal .dterm-sw-btn.is-active { background: #ff6a00; color: #ffffff; border-color: #0a1220; }
+  #digidex-modal .dterm-sw-btn.hidden { display: none; }
+  #digidex-modal .dterm-crt-frame { border: 2.5px solid #0a1220; border-radius: 3px; overflow: hidden; background: #0b1929; }
+  #digidex-modal .dterm-walk-dirs { display: flex; align-items: center; gap: 3px; margin-top: 6px; }
+  #digidex-modal .dterm-walk-dirs.hidden { display: none; }
+  #digidex-modal .dterm-dir-btn {
+    flex: 1;
+    padding: 2.5px 0;
+    background: #334155;
+    border: 1.5px solid #0f172a;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #f8fafc;
+    cursor: pointer;
+  }
+  #digidex-modal .dterm-dir-btn.is-active { background: #0284c7; color: #fde047; border-color: #ff6a00; }
+  #digidex-modal .dterm-dir-btn.hidden { display: none; }
+
+  #digidex-modal .dterm-action-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  #digidex-modal .dterm-hw-btn {
+    padding: 7px 4px;
+    border: 2px solid #0f172a;
+    border-radius: 4px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
+    box-shadow: 0 2px 0 #0f172a;
+    cursor: pointer;
+    text-align: center;
+  }
+  #digidex-modal .dterm-hw-btn--orange { background: #ea580c; }
+  #digidex-modal .dterm-hw-btn--blue { background: #1d4ed8; }
+  #digidex-modal .dterm-hw-btn--slate { background: #475569; }
+  #digidex-modal .dterm-hw-btn--slate.is-active { background: #b45309; }
+  #digidex-modal .dterm-hw-btn--green { background: #15803d; }
+  #digidex-modal .dterm-hw-btn--gold { background: #b45309; }
+  #digidex-modal .dterm-stage-hint {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  /* Right Column: NDS Folder Tabs */
+  #digidex-modal .dterm-tabs-col { display: flex; flex-direction: column; min-width: 0; max-height: 540px; }
+  #digidex-modal .dterm-folder-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 0 3px; }
+  #digidex-modal .dterm-folder-tab {
+    padding: 6px 4px;
+    border: 2px solid #142033;
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+    background: #b8c6d8;
+    color: #334155;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #digidex-modal .dterm-folder-tab.is-active {
+    background: #f7fafc;
+    color: #1b3664;
+    position: relative;
+    margin-bottom: -2px;
+    padding-bottom: 8px;
+    z-index: 2;
+  }
+  #digidex-modal .dterm-lcd-deck {
+    background: #f7fafc;
+    border: 2.5px solid #142033;
+    border-radius: 4px;
+    padding: 9px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  #digidex-modal .dterm-pane.hidden { display: none; }
+  #digidex-modal .dterm-panel {
+    background: #eef3f8;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    padding: 7px 9px;
+  }
+  #digidex-modal .dterm-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+    padding-bottom: 3px;
+    border-bottom: 1.5px dashed #94a3b8;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #1b3664;
+  }
+  #digidex-modal .dterm-panel-meta { font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 800; color: #0369a1; }
+  #digidex-modal .dterm-move-title { font-family: 'Press Start 2P', monospace; font-size: 10px; line-height: 1.35; color: #c2410c; }
+  #digidex-modal .dterm-matchup { margin-top: 3px; font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 800; color: #334155; }
+  #digidex-modal .dterm-lore-text { margin: 0; font-size: 11px; line-height: 1.45; color: #1e293b; }
+  #digidex-modal .dterm-quote {
+    margin-top: 5px;
+    padding: 4px 6px;
+    background: #e0f2fe;
+    border-left: 3px solid #0284c7;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: #0c4a6e;
+  }
+  #digidex-modal .dterm-map-state { font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 900; color: #15803d; }
+  #digidex-modal .dterm-map-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  #digidex-modal .dterm-credit { font-family: var(--font-mono, monospace); font-size: 9px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Stats Bars, Radar, Triangle & Squad */
+  #digidex-modal .dterm-stat-bars { display: flex; flex-direction: column; gap: 4px; }
+  #digidex-modal .dterm-stat-row {
+    display: grid;
+    grid-template-columns: 26px 1fr 28px;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+  }
+  #digidex-modal .dterm-stat-track { height: 8px; background: #cbd5e1; border: 1px solid #334155; border-radius: 2px; overflow: hidden; }
+  #digidex-modal .dterm-stat-fill { height: 100%; transition: width 180ms ease; }
+  #digidex-modal .dterm-triangle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #475569;
+  }
+  #digidex-modal .dterm-tri-node {
+    padding: 2px 7px;
+    border: 1.5px solid #64748b;
+    border-radius: 3px;
+    background: #ffffff;
+    color: #334155;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #digidex-modal .dterm-tri-node.is-active { background: #1b3664; border-color: #0a1220; color: #fde047; }
+  #digidex-modal .dterm-scan-track { height: 9px; background: #0b1929; border: 1.5px solid #142033; border-radius: 3px; overflow: hidden; }
+  #digidex-modal .dterm-scan-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #0ea5e9); transition: width 200ms ease; }
+
+  #digidex-modal .dterm-squad-slot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 3px;
+    background: #ffffff;
+  }
+  #digidex-modal .dterm-squad-slot.is-empty {
+    border-style: dashed;
+    background: #f8fafc;
+    cursor: pointer;
+    justify-content: center;
+    padding: 5px;
+  }
+  #digidex-modal .dterm-squad-slot.is-empty:hover { background: #fef9c3; border-color: #1b3664; }
+
+  /* Compare Delta */
+  #digidex-modal .dterm-vs-banner {
+    padding: 4px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #142033;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    text-align: center;
+  }
+  #digidex-modal .dterm-vs-banner.is-adv { background: #dcfce7; color: #14532d; border-color: #16a34a; }
+  #digidex-modal .dterm-vs-banner.is-dis { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
+  #digidex-modal .dterm-vs-banner.is-even { background: #e2e8f0; color: #334155; }
+  #digidex-modal .dterm-delta-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr 1fr;
+    align-items: center;
+    text-align: right;
+    padding: 2px 6px;
+    border-radius: 2px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 800;
+  }
+  #digidex-modal .dterm-delta-row > span:first-child { text-align: left; }
+
+  /* Buttons & Helpers */
+  #digidex-modal .dterm-mini-btn,
+  #digidex-modal .dterm-preset-btn,
+  #digidex-modal .dterm-step-btn {
+    padding: 4px 6px;
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    background: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: #142033;
+    cursor: pointer;
+  }
+  #digidex-modal .dterm-step-btn { width: 25px; height: 25px; padding: 0; font-size: 12px; }
+  #digidex-modal .dterm-mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #digidex-modal .dterm-mini-btn.is-active,
+  #digidex-modal .dterm-preset-btn.is-active { background: #1b3664; color: #fde047; }
+  #digidex-modal .dterm-mini-btn--warp { background: #1b3664; color: #fde047; }
+  #digidex-modal .dterm-mini-btn--save { background: #15803d; color: #ffffff; }
+  #digidex-modal .dterm-custom-flag {
+    padding: 1px 4px;
+    background: #ea580c;
+    border: 1px solid #0a1220;
+    border-radius: 2px;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+  #digidex-modal .dterm-px-box {
+    min-width: 44px;
+    padding: 2px 5px;
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    background: #0b1929;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #7dd3fc;
+    text-align: center;
+  }
+
+  /* Shortcuts Sub-Overlay */
+  #digidex-modal .dterm-suboverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    background: rgba(5, 11, 24, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  #digidex-modal .dterm-suboverlay.hidden { display: none; }
+  #digidex-modal .dterm-subdialog {
+    width: min(500px, 94vw);
+    border: 3px solid #142033;
+    border-radius: 6px;
+    background: #dce5ef;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+  #digidex-modal .dterm-subdialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background: #1b3664;
+    border-bottom: 2px solid #0a1220;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #fde047;
+  }
+</style>
+
+<script>
+  import { initDigiDexModal } from './digidex';
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initDigiDexModal);
@@ -806,4 +1072,3 @@ import { DIGIMON_CATALOG } from '../engine/digimonCatalog';
   }
   document.addEventListener('astro:page-load', initDigiDexModal);
 </script>
-

@@ -247,13 +247,13 @@ function drawNaturalDigiDirtTrail(
   const rh = y1 - y0;
 
   const rimCol =
-    region === 'aqua' ? '#1e3a5f' : region === 'flame' ? '#24120c' : region === 'cyber' ? '#86b8ad' : '#b3894c';
+    region === 'aqua' ? '#1e3a5f' : region === 'flame' ? '#1c0e0a' : region === 'cyber' ? '#1e4246' : '#b3894c';
   const bodyA =
-    region === 'aqua' ? '#64748b' : region === 'flame' ? '#70493b' : region === 'cyber' ? '#eef6f3' : '#f2da9e';
+    region === 'aqua' ? '#64748b' : region === 'flame' ? '#875c4a' : region === 'cyber' ? '#9bb5ba' : '#f2da9e';
   const bodyB =
-    region === 'aqua' ? '#52677d' : region === 'flame' ? '#633f32' : region === 'cyber' ? '#e1f0ec' : '#ecd192';
+    region === 'aqua' ? '#52677d' : region === 'flame' ? '#754d3d' : region === 'cyber' ? '#89a5ab' : '#ecd192';
   const hiCol =
-    region === 'aqua' ? '#cbd5e1' : region === 'flame' ? '#966654' : region === 'cyber' ? '#ffffff' : '#faeac1';
+    region === 'aqua' ? '#cbd5e1' : region === 'flame' ? '#b5846e' : region === 'cyber' ? '#cde0e3' : '#faeac1';
 
   pxRect(
     ctx,
@@ -270,10 +270,18 @@ function drawNaturalDigiDirtTrail(
     // Crisp glacial stone flagstone mortar joints so SW walkways stand out clearly on white snow
     pxRect(ctx, px + 1, py + 7, Math.max(2, rw - 2), 1, '#334155');
     if (x % 2 === 0) pxRect(ctx, px + 7, py + 1, 1, Math.max(2, rh - 2), '#334155');
-  } else if (region === 'flame' && h % 5 === 0) {
-    // Glowing volcanic ember cinder fleck bordering obsidian approach paths
-    pxRect(ctx, px + 1, py + 12, 2, 1, '#ea580c');
-    pxRect(ctx, px + 13, py + 3, 2, 1, '#f97316');
+  } else if (region === 'cyber') {
+    // Cool ashlar wind-stone seams so Skywind trails stay distinct without washing out white domes
+    pxRect(ctx, px + 1, py + 7, Math.max(2, rw - 2), 1, '#56747a');
+    if ((x + y) % 2 === 0) pxRect(ctx, px + 7, py + 1, 1, Math.max(2, rh - 2), '#56747a');
+  } else if (region === 'flame') {
+    // Basalt stone-slab mortar seams & subtle cinder flecks so volcanic stone walkways read clearly
+    pxRect(ctx, px + 1, py + 7, Math.max(2, rw - 2), 1, '#4a2b20');
+    if ((x + y) % 2 === 0) pxRect(ctx, px + 7, py + 1, 1, Math.max(2, rh - 2), '#4a2b20');
+    if (h % 5 === 0) {
+      pxRect(ctx, px + 1, py + 12, 2, 1, '#ea580c');
+      pxRect(ctx, px + 13, py + 3, 2, 1, '#f97316');
+    }
   }
   if (h % 4 === 0 && !isBaseGrass) {
     pxRect(ctx, px + 6 + (h % 5), py + 6 + (h % 5), 2, 2, '#9e7a44');
@@ -366,24 +374,23 @@ function drawZephyrMeadowTile(
   ctx.fillStyle =
     elev >= 2
       ? windWave > 0.35
-        ? '#86dfb8'
-        : '#72d1a7'
+        ? '#4fb08e'
+        : '#3e9b7d'
       : windWave > 0.38
-        ? '#7ad4a9'
+        ? '#47a182'
         : windWave < -0.38
-          ? '#58ba8f'
-          : '#67c79b';
+          ? '#2f7b64'
+          : '#3b8f74';
   ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
 
-  // Subtle diagonal wind-swept pale mint grass tufts & dandelion puffs
+  // Subtle diagonal wind-swept emerald-jade grass tufts & crisp dandelion puffs
   const h = hashTile(x, y);
   if (h > 0.62) {
-    pxRect(ctx, px + 3, py + 9, 4, 2, '#3d9973');
-    pxRect(ctx, px + 4, py + 7, 5, 2, '#a7f3d0');
-    pxRect(ctx, px + 7, py + 6, 3, 1, '#d1fae5');
+    pxRect(ctx, px + 3, py + 9, 4, 2, '#1f5947');
+    pxRect(ctx, px + 4, py + 7, 5, 2, '#64c7a4');
+    pxRect(ctx, px + 7, py + 6, 3, 1, '#a7f3d0');
   } else if (h < 0.18) {
-    // Pale alpine wind-stone pebble & white dandelion puff
-    pxRect(ctx, px + 5, py + 10, 4, 2, '#cbd5e1');
+    pxRect(ctx, px + 5, py + 10, 4, 2, '#64748b');
     pxRect(ctx, px + 6, py + 9, 2, 1, '#f8fafc');
   }
 
@@ -393,7 +400,7 @@ function drawZephyrMeadowTile(
     pxRect(ctx, px + 8, py + 6, 1, 1, '#7dd3fc');
   } else if (mod === 5) {
     pxRect(ctx, px + 4, py + 5, 2, 2, '#fef08a');
-    pxRect(ctx, px + 4, py + 7, 1, 1, '#0d9488');
+    pxRect(ctx, px + 4, py + 7, 1, 1, '#0f5c57');
   }
 
   if (isBorderTransitionBiome(x, y, 'cyber') && !isWalkwayTile(map, x, y) && hashTile(x, y * 7) > 0.62) {
@@ -459,6 +466,24 @@ function drawGlacialSlatePlazaTile(
   }
 }
 
+function drawZephyrSlatePlazaTile(
+  ctx: CanvasRenderingContext2D,
+  px: number,
+  py: number,
+  x: number,
+  y: number
+): void {
+  const alt = (x + y) % 2 === 0;
+  ctx.fillStyle = alt ? '#365963' : '#2c4b55';
+  ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+  pxRect(ctx, px, py + TILE_SIZE - 1, TILE_SIZE, 1, '#1b343d');
+  pxRect(ctx, px + TILE_SIZE - 1, py, 1, TILE_SIZE, '#1b343d');
+  pxRect(ctx, px, py, TILE_SIZE - 1, 1, 'rgba(94, 234, 212, 0.34)');
+  if (Math.abs(x - 78) === 8 || Math.abs(y - 31) === 4) {
+    pxRect(ctx, px + 2, py + 2, 2, 2, alt ? '#5eead4' : '#fbbf24');
+  }
+}
+
 function drawFreezelandSnowTile(
   ctx: CanvasRenderingContext2D,
   px: number,
@@ -492,6 +517,15 @@ function drawFreezelandSnowTile(
 
   if (isBorderTransitionBiome(x, y, 'aqua') && hashTile(x * 3, y) > 0.56) {
     pxRect(ctx, px + 10, py + 10, 4, 3, '#72bf52');
+  }
+
+  // Smooth Dark-Slate -> Frosted-Stone transition curb beneath Dark Castle south corridor (y === 52, x = 7..37)
+  if (y === 52 && x >= 7 && x <= 37) {
+    pxRect(ctx, px, py, TILE_SIZE, 2, '#1e1626');
+    pxRect(ctx, px, py + 2, TILE_SIZE, 4, x <= 18 ? '#3b2f4a' : '#475569');
+    pxRect(ctx, px, py + 6, TILE_SIZE, 3, '#94a3b8');
+    pxRect(ctx, px + ((x * 5) % 9), py + 6, 4, 2, '#64748b');
+    pxRect(ctx, px + ((x * 7 + 3) % 10), py + 9, 4, 2, '#cbd5e1');
   }
 }
 
@@ -606,21 +640,77 @@ function drawRoadCobbleTile(
   y: number,
   region: string
 ): void {
-  const distToHub = Math.hypot(x - 50, y - 50);
-  if (distToHub <= 5.8) {
+  const ellDist = Math.hypot((x - 50) / 9.4, (y - 50) / 8.4);
+  if (region === 'city' && ellDist <= 1.0) {
+    const innerDist = Math.hypot(x - 50, y - 50);
+    if (innerDist <= 5.4) {
+      ctx.fillStyle = (x + y) % 2 === 0 ? '#f8f2e4' : '#ede2cd';
+      ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+      pxRect(ctx, px, py + TILE_SIZE - 1, TILE_SIZE, 1, '#c9bba4');
+      pxRect(ctx, px + TILE_SIZE - 1, py, 1, TILE_SIZE, '#c9bba4');
+      pxRect(ctx, px + 1, py + 1, TILE_SIZE - 2, 1, 'rgba(255,255,255,0.62)');
+
+      if (innerDist >= 4.4 && innerDist <= 5.35) {
+        // Ceremonial Golden Cyber-Root Halo Ring with 4 Elemental Citadel Quadrant Inlays
+        const qCol =
+          x <= 50 && y <= 50
+            ? '#f97316'
+            : x > 50 && y <= 50
+              ? '#14b8a6'
+              : x <= 50 && y > 50
+                ? '#38bdf8'
+                : '#f472b6';
+        pxRect(ctx, px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4, '#d97706');
+        pxRect(ctx, px + 3, py + 3, TILE_SIZE - 6, TILE_SIZE - 6, '#fef9c3');
+        pxRect(ctx, px + 5, py + 5, 6, 6, qCol);
+        pxRect(ctx, px + 7, py + 7, 2, 2, '#ffffff');
+      } else if (Math.abs(x - 50) === 4 && Math.abs(y - 50) === 4) {
+        pxRect(ctx, px + 4, py + 4, 8, 8, '#eab308');
+        pxRect(ctx, px + 6, py + 6, 4, 4, '#38bdf8');
+      } else if ((x === 50 || y === 50) && innerDist > 2.2) {
+        pxRect(ctx, px + 5, py + 5, 6, 6, '#d97706');
+        pxRect(ctx, px + 6, py + 6, 4, 4, '#67e8f9');
+      }
+    } else {
+      // Unified Outer Concentric Yggdrasil Sanctuary Plaza linking Farm, Console & Training Ring
+      ctx.fillStyle = (x + y) % 2 === 0 ? '#ebe0cc' : '#e1d3ba';
+      ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+      pxRect(ctx, px, py + TILE_SIZE - 1, TILE_SIZE, 1, '#bfa98a');
+      pxRect(ctx, px + TILE_SIZE - 1, py, 1, TILE_SIZE, '#bfa98a');
+      pxRect(ctx, px + 1, py + 1, TILE_SIZE - 2, 1, 'rgba(255, 255, 255, 0.42)');
+      if (ellDist >= 0.88) {
+        // Outer Gilded Sanctuary Mosaic Curb Ring
+        pxRect(ctx, px + 3, py + 3, TILE_SIZE - 6, TILE_SIZE - 6, '#b45309');
+        pxRect(ctx, px + 4, py + 4, TILE_SIZE - 8, TILE_SIZE - 8, '#fef3c7');
+        pxRect(ctx, px + 6, py + 6, 4, 4, (x + y) % 2 === 0 ? '#14b8a6' : '#f59e0b');
+      } else if (Math.abs(Math.abs(x - 50) - Math.abs(y - 50)) <= 1 && Math.abs(x - 50) >= 5) {
+        // Subtle radial gold-teal mosaic spokes pointing toward Farm, Arena, & Pylons
+        pxRect(ctx, px + 5, py + 5, 6, 6, '#d97706');
+        pxRect(ctx, px + 6, py + 6, 4, 4, '#2dd4bf');
+      } else if (x === 50 || y === 50) {
+        pxRect(ctx, px + 5, py + 5, 6, 6, '#d97706');
+        pxRect(ctx, px + 6, py + 6, 4, 4, '#38bdf8');
+      }
+    }
+    return;
+  }
+
+  // Cardinal Sanctuary Root-Circuit Runners connecting Yggdrasil Plaza to all 4 Mirror Lake Bridges
+  if (region === 'city' && x >= 39 && x <= 61 && y >= 41 && y <= 59 && (x === 50 || y === 50)) {
     ctx.fillStyle = (x + y) % 2 === 0 ? '#f6efe2' : '#ebe0ce';
     ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
     pxRect(ctx, px, py + TILE_SIZE - 1, TILE_SIZE, 1, '#c9bba4');
     pxRect(ctx, px + TILE_SIZE - 1, py, 1, TILE_SIZE, '#c9bba4');
-    pxRect(ctx, px + 1, py + 1, TILE_SIZE - 2, 1, 'rgba(255,255,255,0.55)');
-
-    if (distToHub >= 3.2 && distToHub <= 4.35) {
-      pxRect(ctx, px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4, '#eab308');
-      pxRect(ctx, px + 4, py + 4, TILE_SIZE - 8, TILE_SIZE - 8, '#e0f2fe');
-      pxRect(ctx, px + 6, py + 6, 4, 4, '#0284c7');
-    } else if (Math.abs(x - 50) === 4 && Math.abs(y - 50) === 4) {
-      pxRect(ctx, px + 5, py + 5, 6, 6, '#eab308');
-      pxRect(ctx, px + 7, py + 7, 2, 2, '#38bdf8');
+    if (x === 50) {
+      pxRect(ctx, px + 2, py, 1, TILE_SIZE, '#d97706');
+      pxRect(ctx, px + 13, py, 1, TILE_SIZE, '#d97706');
+      pxRect(ctx, px + 5, py + 5, 6, 6, '#0284c7');
+      pxRect(ctx, px + 7, py + 7, 2, 2, '#fde047');
+    } else if (y === 50) {
+      pxRect(ctx, px, py + 2, TILE_SIZE, 1, '#d97706');
+      pxRect(ctx, px, py + 13, TILE_SIZE, 1, '#d97706');
+      pxRect(ctx, px + 5, py + 5, 6, 6, '#0284c7');
+      pxRect(ctx, px + 7, py + 7, 2, 2, '#fde047');
     }
     return;
   }
@@ -739,6 +829,13 @@ function drawRoadCobbleTile(
       pxRect(ctx, px + 6, py + 5, 4, 6, '#bae6fd');
     } else if (x >= 3 && x <= 9 && y >= 47 && y <= 53 && (x === 9 || y === 47 || y === 53)) {
       if ((x + y) % 2 === 0) pxRect(ctx, px + 6, py + 6, 4, 4, '#a855f7');
+    }
+    // Forged-iron & dark-basalt parapet rail along southern edge of Dark Castle corridor bordering Freezeland
+    if (y === 51 && x >= 7 && x <= 38) {
+      pxRect(ctx, px, py + 13, TILE_SIZE, 3, '#09060d');
+      pxRect(ctx, px, py + 13, TILE_SIZE, 1, x <= 18 ? '#9333ea' : '#b45309');
+      pxRect(ctx, px + 6, py + 11, 4, 3, '#332940');
+      pxRect(ctx, px + 7, py + 11, 2, 2, '#64748b');
     }
   } else if (region === 'aqua') {
     ctx.fillStyle = '#9dbad4';
@@ -876,25 +973,104 @@ function drawBridgeTileByKind(
   if (kind === 'steel') {
     const isNeSkyDock = x >= 91 && y >= 26 && y <= 28;
     if (isNeSkyDock) {
-      // Warm alabaster-marble Sky Dock deck with horizontal teal-and-gold runner & brass corner bollards
-      ctx.fillStyle = (x + y) % 2 === 0 ? '#f8fafc' : '#e2e8f0';
-      ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-      pxRect(ctx, px, py, 1, TILE_SIZE, '#94a3b8');
-      pxRect(ctx, px, py + TILE_SIZE - 1, TILE_SIZE, 1, '#64748b');
+      // Skywind Observatory Pier: beveled alabaster-slate deck, jade-gold runner, Wind-Rose medallion,
+      // sculpted corner lantern-bollards, boarding gangplank, and submerged stone-and-brass pilings.
+      const topY = y === 26 ? py + 1 : py;
+      const deckH = y === 26 || y === 28 ? TILE_SIZE - 1 : TILE_SIZE;
+      const stoneCol = (x + y) % 2 === 0 ? '#dcebe8' : '#cfdfdc';
+      pxRect(ctx, px, topY, TILE_SIZE, deckH, stoneCol);
+      pxRect(ctx, px, topY, TILE_SIZE, 1, '#f8fafc');
+      pxRect(ctx, px + 8, topY, 1, deckH, '#b8ceca');
+      pxRect(ctx, px, topY, 1, deckH, '#789b96');
+      pxRect(ctx, px, py + (y === 28 ? TILE_SIZE - 2 : TILE_SIZE - 1), TILE_SIZE, 1, '#648580');
+
+      // West shore abutment bevel seamlessly connecting mainland road -> Sky Dock
+      if (x === 91) {
+        pxRect(ctx, px, topY, 2, deckH, '#475569');
+        pxRect(ctx, px + 2, topY, 1, deckH, '#f8fafc');
+      }
+      // East pier nose stone coping + subtle water drop-shadow on open bay
+      if (x === 94) {
+        pxRect(ctx, px + TILE_SIZE - 2, topY, 2, deckH, '#0b3332');
+        pxRect(ctx, px + TILE_SIZE - 3, topY, 1, deckH, '#94a3b8');
+        pxRect(ctx, px + TILE_SIZE, topY + 1, 2, deckH - 1, 'rgba(8, 30, 52, 0.26)');
+      }
+
+      // Woven jade-and-gold ceremonial boarding runner along center lane (y === 27)
       if (y === 27) {
+        pxRect(ctx, px, py + 3, TILE_SIZE, 10, '#0b3332');
         pxRect(ctx, px, py + 4, TILE_SIZE, 8, '#0f766e');
         pxRect(ctx, px, py + 5, TILE_SIZE, 6, '#14b8a6');
-        pxRect(ctx, px, py + 7, TILE_SIZE, 2, '#fde047');
+        pxRect(ctx, px, py + 7, TILE_SIZE, 2, '#d97706');
+        pxRect(ctx, px + 2, py + 7, 12, 1, '#fde047');
+        for (let sx = 1; sx < TILE_SIZE; sx += 4) {
+          pxRect(ctx, px + sx, py + 5, 1, 1, '#5eead4');
+          pxRect(ctx, px + sx, py + 10, 1, 1, '#5eead4');
+        }
+        // Inlaid Wind-Rose Boarding Medallion at (93, 27)
+        if (x === 93) {
+          pxRect(ctx, px + 3, py + 3, 10, 10, '#0b3332');
+          pxRect(ctx, px + 4, py + 4, 8, 8, '#f8fafc');
+          pxRect(ctx, px + 5, py + 5, 6, 6, '#0f766e');
+          pxRect(ctx, px + 7, py + 4, 2, 8, '#fbbf24');
+          pxRect(ctx, px + 4, py + 7, 8, 2, '#fbbf24');
+          pxRect(ctx, px + 7, py + 7, 2, 2, '#fef08a');
+        }
+        // Carved cedar-and-brass boarding gangplank & mooring cleat at dock tip (94, 27)
+        if (x === 94) {
+          pxRect(ctx, px + TILE_SIZE - 1, py + 4, 5, 8, '#291205');
+          pxRect(ctx, px + TILE_SIZE - 1, py + 5, 4, 6, '#92400e');
+          pxRect(ctx, px + TILE_SIZE, py + 6, 3, 4, '#b45309');
+          pxRect(ctx, px + TILE_SIZE + 2, py + 6, 2, 4, '#fbbf24');
+          pxRect(ctx, px + TILE_SIZE + 3, py + 7, 1, 2, '#fef08a');
+        }
       }
+
+      // North jade-stone balustrade, rhythmic balusters & corner lantern-bollards
       if (!bN && y === 26) {
-        pxRect(ctx, px, py, TILE_SIZE, 2, '#0f766e');
-        pxRect(ctx, px, py + 1, TILE_SIZE, 1, '#99f6e4');
-        if (x === 91 || x === 94) pxRect(ctx, px + 6, py + 1, 4, 4, '#fbbf24');
+        pxRect(ctx, px, py + 1, TILE_SIZE, 3, '#0b3332');
+        pxRect(ctx, px, py + 1, TILE_SIZE, 2, '#115e59');
+        pxRect(ctx, px, py + 1, TILE_SIZE, 1, '#5eead4');
+        for (let bx = 2; bx < TILE_SIZE; bx += 4) {
+          pxRect(ctx, px + bx, py + 3, 2, 2, '#64748b');
+        }
+        if (x === 92 || x === 93) {
+          pxRect(ctx, px + 7, py + 1, 2, 3, '#fbbf24');
+        }
+        if (x === 91 || x === 94) {
+          pxRect(ctx, px + 5, py, 6, 6, '#0b3332');
+          pxRect(ctx, px + 6, py + 1, 4, 4, '#92400e');
+          pxRect(ctx, px + 6, py + 1, 4, 2, '#fbbf24');
+          pxRect(ctx, px + 7, py + 1, 2, 2, '#fef08a');
+        }
       }
+
+      // South jade-stone balustrade, corner lantern-bollards & submerged pilings + water shadow
       if (!bS && y === 28) {
-        pxRect(ctx, px, py + TILE_SIZE - 2, TILE_SIZE, 2, '#0f766e');
-        pxRect(ctx, px, py + TILE_SIZE - 3, TILE_SIZE, 1, '#64748b');
-        if (x === 91 || x === 94) pxRect(ctx, px + 6, py + TILE_SIZE - 5, 4, 4, '#fbbf24');
+        pxRect(ctx, px, py + TILE_SIZE - 4, TILE_SIZE, 3, '#0b3332');
+        pxRect(ctx, px, py + TILE_SIZE - 4, TILE_SIZE, 2, '#0f766e');
+        pxRect(ctx, px, py + TILE_SIZE - 4, TILE_SIZE, 1, '#5eead4');
+        for (let bx = 2; bx < TILE_SIZE; bx += 4) {
+          pxRect(ctx, px + bx, py + TILE_SIZE - 2, 2, 1, '#475569');
+        }
+        if (x === 92 || x === 93) {
+          pxRect(ctx, px + 7, py + TILE_SIZE - 4, 2, 3, '#fbbf24');
+        }
+        if (x === 91 || x === 94) {
+          pxRect(ctx, px + 5, py + TILE_SIZE - 6, 6, 6, '#0b3332');
+          pxRect(ctx, px + 6, py + TILE_SIZE - 5, 4, 4, '#92400e');
+          pxRect(ctx, px + 6, py + TILE_SIZE - 5, 4, 2, '#fbbf24');
+          pxRect(ctx, px + 7, py + TILE_SIZE - 5, 2, 2, '#fef08a');
+        }
+        // Submerged pier skirt, soft water shadow & carved stone-and-brass pilings in y=29 water
+        pxRect(ctx, px, py + TILE_SIZE - 1, TILE_SIZE, 3, '#1e293b');
+        pxRect(ctx, px + 1, py + TILE_SIZE, TILE_SIZE - 2, 1, '#334155');
+        pxRect(ctx, px, py + TILE_SIZE + 2, TILE_SIZE, 3, 'rgba(8, 30, 52, 0.34)');
+        pxRect(ctx, px + 6, py + TILE_SIZE - 1, 4, 7, '#0f2942');
+        pxRect(ctx, px + 6, py + TILE_SIZE, 4, 5, '#475569');
+        pxRect(ctx, px + 7, py + TILE_SIZE, 2, 4, '#94a3b8');
+        pxRect(ctx, px + 6, py + TILE_SIZE + 1, 4, 1, '#fbbf24');
+        pxRect(ctx, px + 5, py + TILE_SIZE + 5, 6, 1, 'rgba(224, 247, 255, 0.72)');
       }
       return;
     }
@@ -914,6 +1090,112 @@ function drawBridgeTileByKind(
     }
     if (!bN) pxRect(ctx, px, py + 1, TILE_SIZE, 2, '#ffffff');
     if (!bS) pxRect(ctx, px, py + TILE_SIZE - 3, TILE_SIZE, 2, '#cbd5e1');
+    return;
+  }
+
+  const isSeBeachPier = x >= 86 && x <= 90 && y >= 83 && y <= 84;
+  if (isSeBeachPier) {
+    // Seamless Celestia Imperial Cedar Wasen Jetty: weathered cedar deck planks (zero vertical slits),
+    // vermilion-collared mooring posts with chochin pier lanterns, tackle/rope props, landing step & submerged pilings.
+    const topY = y === 83 ? py + 1 : py;
+    const deckH = TILE_SIZE - 1;
+    pxRect(ctx, px, topY, TILE_SIZE, deckH, '#3a1b08');
+    for (let p = 0; p < 4; p++) {
+      const plankX = px + p * 4;
+      const tone = (x + p) % 3 === 0 ? '#be792e' : (x + p) % 2 === 0 ? '#a86521' : '#93551a';
+      pxRect(ctx, plankX, topY, 3, deckH, tone);
+      pxRect(ctx, plankX, topY + 2, 3, 1, '#dfa156');
+      const seamY = topY + 4 + (((x * 3 + p * 5) % 3) * 3);
+      pxRect(ctx, plankX, seamY, 3, 1, '#5c3114');
+      pxRect(ctx, plankX + 1, topY + 3, 1, 1, '#3a1b08');
+      pxRect(ctx, plankX + 1, topY + deckH - 4, 1, 1, '#3a1b08');
+    }
+    if (y === 83) {
+      pxRect(ctx, px, py + TILE_SIZE - 1, TILE_SIZE, 1, '#4a240c');
+    } else {
+      pxRect(ctx, px, py, TILE_SIZE, 1, '#5c3114');
+    }
+
+    // West golden-beach ramp abutment bridging beach sand (x=85) onto boardwalk (x=86)
+    if (x === 86) {
+      pxRect(ctx, px, topY, 2, deckH, '#d9b774');
+      pxRect(ctx, px + 2, topY, 1, deckH, '#5c3114');
+      pxRect(ctx, px + 3, topY, 1, deckH, '#c48336');
+    }
+
+    // East seaward nose timber beam, drop-shadow & lower boarding step + brass mooring ring
+    if (x === 90) {
+      pxRect(ctx, px + TILE_SIZE - 2, topY, 2, deckH, '#291003');
+      pxRect(ctx, px + TILE_SIZE - 3, topY, 1, deckH, '#78350f');
+      pxRect(ctx, px + TILE_SIZE, topY + 1, 2, deckH - 1, 'rgba(8, 34, 54, 0.28)');
+      if (y === 84) {
+        pxRect(ctx, px + TILE_SIZE - 1, py + 4, 4, 8, '#291003');
+        pxRect(ctx, px + TILE_SIZE - 1, py + 5, 3, 6, '#92400e');
+        pxRect(ctx, px + TILE_SIZE, py + 6, 2, 4, '#b45309');
+        pxRect(ctx, px + TILE_SIZE + 2, py + 7, 1, 2, '#fbbf24');
+      }
+    }
+
+    // North vermilion-cedar curb rail, seaside dock props & corner posts
+    if (y === 83) {
+      pxRect(ctx, px, py + 1, TILE_SIZE, 3, '#3a1b08');
+      pxRect(ctx, px, py + 1, TILE_SIZE, 2, '#78350f');
+      pxRect(ctx, px, py + 1, TILE_SIZE, 1, '#b45309');
+      if (x === 87) {
+        // Cedar tackle bucket tucked cleanly against north rail
+        pxRect(ctx, px + 5, py + 3, 4, 4, '#291003');
+        pxRect(ctx, px + 6, py + 4, 2, 2, '#d97706');
+        pxRect(ctx, px + 6, py + 4, 2, 1, '#38bdf8');
+      } else if (x === 88) {
+        // Coiled hemp mooring rope
+        pxRect(ctx, px + 5, py + 3, 5, 4, '#5c3114');
+        pxRect(ctx, px + 6, py + 3, 3, 3, '#e7d39c');
+        pxRect(ctx, px + 7, py + 4, 1, 1, '#78350f');
+      } else if (x === 89) {
+        // Brass mid-rail mooring cleat
+        pxRect(ctx, px + 6, py + 2, 4, 2, '#b45309');
+        pxRect(ctx, px + 7, py + 2, 2, 1, '#fbbf24');
+      }
+      if (x === 86 || x === 90) {
+        pxRect(ctx, px + 5, py, 6, 5, '#291003');
+        pxRect(ctx, px + 6, py + 1, 4, 3, '#78350f');
+        pxRect(ctx, px + 6, py + 3, 4, 1, '#b91c1c');
+        if (x === 90) {
+          pxRect(ctx, px + 6, py, 4, 3, '#dc2626');
+          pxRect(ctx, px + 7, py + 1, 2, 2, '#fef08a');
+        } else {
+          pxRect(ctx, px + 7, py + 1, 2, 1, '#fbbf24');
+        }
+      }
+    }
+
+    // South vermilion-cedar curb rail, pier-head chochin post & submerged cedar pilings (within py+15..21)
+    if (y === 84) {
+      pxRect(ctx, px, py + TILE_SIZE - 4, TILE_SIZE, 3, '#3a1b08');
+      pxRect(ctx, px, py + TILE_SIZE - 4, TILE_SIZE, 2, '#78350f');
+      pxRect(ctx, px, py + TILE_SIZE - 4, TILE_SIZE, 1, '#92400e');
+      if (x === 86 || x === 90) {
+        pxRect(ctx, px + 5, py + TILE_SIZE - 5, 6, 5, '#291003');
+        pxRect(ctx, px + 6, py + TILE_SIZE - 4, 4, 3, '#78350f');
+        pxRect(ctx, px + 6, py + TILE_SIZE - 2, 4, 1, '#b91c1c');
+        if (x === 90) {
+          pxRect(ctx, px + 6, py + TILE_SIZE - 5, 4, 3, '#dc2626');
+          pxRect(ctx, px + 7, py + TILE_SIZE - 4, 2, 2, '#fef08a');
+        } else {
+          pxRect(ctx, px + 7, py + TILE_SIZE - 4, 2, 1, '#fbbf24');
+        }
+      }
+      if (x >= 87) {
+        pxRect(ctx, px, py + TILE_SIZE - 1, TILE_SIZE, 2, '#291003');
+        pxRect(ctx, px + 1, py + TILE_SIZE, TILE_SIZE - 2, 1, '#5c3114');
+        pxRect(ctx, px, py + TILE_SIZE + 1, TILE_SIZE, 2, 'rgba(8, 34, 54, 0.32)');
+        pxRect(ctx, px + 6, py + TILE_SIZE - 1, 4, 6, '#1f0c02');
+        pxRect(ctx, px + 6, py + TILE_SIZE, 4, 4, '#5c3114');
+        pxRect(ctx, px + 7, py + TILE_SIZE, 2, 3, '#854d1e');
+        pxRect(ctx, px + 6, py + TILE_SIZE + 2, 4, 1, '#a8a29e');
+        pxRect(ctx, px + 5, py + TILE_SIZE + 4, 6, 1, 'rgba(240, 253, 255, 0.78)');
+      }
+    }
     return;
   }
 
@@ -1046,6 +1328,39 @@ function renderDigiWaterbankRimsAndSmoothFillets(ctx: CanvasRenderingContext2D, 
         continue;
       }
 
+      // 1b. Convex Mirror Lake headland corner chamfers eliminating harsh 90° land peninsulas
+      if (t !== Tile.WATER && t !== Tile.WATERFALL && !cls?.bridgeKind) {
+        const isMirror = (nx: number, ny: number) =>
+          DIGI_HYDROLOGY.mirrorLakeTiles.has(tileKey(nx, ny)) && !classifyDigiLandAt(nx, ny)?.bridgeKind;
+        const wN = isMirror(x, y - 1);
+        const wS = isMirror(x, y + 1);
+        const wW = isMirror(x - 1, y);
+        const wE = isMirror(x + 1, y);
+
+        const chamferConvexBank = (flipX: boolean, flipY: boolean, bankRim: string) => {
+          const rows = [5, 3, 2, 1, 1];
+          for (let r = 0; r < rows.length; r++) {
+            const wWater = rows[r];
+            const ry = flipY ? py + TILE_SIZE - 1 - r : py + r;
+            const rxWater = flipX ? px + TILE_SIZE - wWater : px;
+            ctx.fillStyle = '#3ab0e2';
+            ctx.fillRect(rxWater, ry, wWater, 1);
+
+            const rxRim = flipX ? px + TILE_SIZE - wWater - 1 : px + wWater;
+            ctx.fillStyle = bankRim;
+            ctx.fillRect(rxRim, ry, 1, 1);
+          }
+          const foamX = flipX ? px + TILE_SIZE - 3 : px;
+          const foamY = flipY ? py + TILE_SIZE - 2 : py + 1;
+          pxRect(ctx, foamX, foamY, 3, 1, 'rgba(235, 252, 255, 0.72)');
+        };
+
+        if (wN && wW && isMirror(x - 1, y - 1)) chamferConvexBank(false, false, '#b58856');
+        if (wN && wE && isMirror(x + 1, y - 1)) chamferConvexBank(true, false, '#b58856');
+        if (wS && wW && isMirror(x - 1, y + 1)) chamferConvexBank(false, true, '#7d5830');
+        if (wS && wE && isMirror(x + 1, y + 1)) chamferConvexBank(true, true, '#7d5830');
+      }
+
       // 2. Smooth 45° Diagonal Fillets on Floor Elbows flanking Winding Trails (`Tile.DIRT_PATH`) & Cobble (`Tile.PATH`)
       if ((t === Tile.GRASS || (t === Tile.SAND && (cls?.region === 'aqua' || cls?.region === 'flame'))) && cls) {
         const isD = (nx: number, ny: number) => map.ground[ny * map.w + nx] === Tile.DIRT_PATH;
@@ -1074,19 +1389,19 @@ function renderDigiWaterbankRimsAndSmoothFillets(ctx: CanvasRenderingContext2D, 
 
         const trailBody =
           cls.region === 'cyber'
-            ? '#e1f0ec'
+            ? '#89a5ab'
             : cls.region === 'aqua'
               ? '#52677d'
               : cls.region === 'flame'
-                ? '#633f32'
+                ? '#754d3d'
                 : '#ecd192';
         const trailRim =
           cls.region === 'cyber'
-            ? '#86b8ad'
+            ? '#1e4246'
             : cls.region === 'aqua'
               ? '#1e3a5f'
               : cls.region === 'flame'
-                ? '#24120c'
+                ? '#1c0e0a'
                 : '#b3894c';
         if (dN && dW && isD(x - 1, y - 1)) drawDiagFillet(false, false, trailBody, trailRim);
         if (dN && dE && isD(x + 1, y - 1)) drawDiagFillet(true, false, trailBody, trailRim);
@@ -1245,7 +1560,11 @@ export function drawDigiTerrainAndWater(ctx: CanvasRenderingContext2D, map: Town
       } else if (cls?.region === 'aqua') {
         drawFreezelandSnowTile(ctx, px, py, x, y, cls.elevation);
       } else if (cls?.region === 'cyber' && t === Tile.PLAZA) {
-        drawSkyMarblePlazaTile(ctx, px, py, x, y);
+        if (x >= 69 && x <= 86 && y >= 25 && y <= 36) {
+          drawZephyrSlatePlazaTile(ctx, px, py, x, y);
+        } else {
+          drawSkyMarblePlazaTile(ctx, px, py, x, y);
+        }
       } else if (cls?.region === 'cyber') {
         drawZephyrMeadowTile(ctx, map, px, py, x, y, cls.elevation);
       } else if (t === Tile.PLAZA) {
@@ -1258,29 +1577,6 @@ export function drawDigiTerrainAndWater(ctx: CanvasRenderingContext2D, map: Town
 
   // Smooth riverbanks, ice shelves & 45° trail fillets across the terrain grid
   renderDigiWaterbankRimsAndSmoothFillets(ctx, map);
-
-  // Draw File City Digi-Farm soil beds with classic Digi-Meat & Berry crops
-  for (let y = 43; y <= 45; y++) {
-    for (let x = 40; x <= 44; x++) {
-      const px = x * TILE_SIZE;
-      const py = y * TILE_SIZE;
-      pxRect(ctx, px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2, '#5c3a21');
-      pxRect(ctx, px + 2, py + 3, TILE_SIZE - 4, 4, '#3e2514');
-      pxRect(ctx, px + 2, py + 10, TILE_SIZE - 4, 4, '#3e2514');
-
-      if ((x + y) % 2 === 0 && x < 44) {
-        pxRect(ctx, px + 6, py + 2, 4, 2, '#f8fafc');
-        pxRect(ctx, px + 4, py + 4, 8, 5, '#e11d48');
-        pxRect(ctx, px + 5, py + 4, 4, 2, '#fb7185');
-        pxRect(ctx, px + 3, py + 8, 10, 2, '#16a34a');
-      } else if (x < 44) {
-        pxRect(ctx, px + 4, py + 3, 5, 4, '#15803d');
-        pxRect(ctx, px + 6, py + 4, 2, 2, '#38bdf8');
-        pxRect(ctx, px + 9, py + 9, 5, 4, '#22c55e');
-        pxRect(ctx, px + 11, py + 10, 2, 2, '#f43f5e');
-      }
-    }
-  }
 
   // Draw 3D Pixel-Art Cliffs & Stairways over plateau edges
   drawDigiCliffsAndStairs(ctx, map, DIGI_CLIFF_TILES, DIGI_CLIFF_STAIRS);

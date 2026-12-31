@@ -38,10 +38,34 @@ import { SHRINE_COLS, SHRINE_ROWS, SHRINE_FRAME_BG, createShrineBackgroundCanvas
 import { SPEAR_PILLAR_COLS, SPEAR_PILLAR_ROWS, SPEAR_PILLAR_FRAME_BG, createSpearPillarBackgroundCanvas, drawSpearPillarDynamic } from '../spearPillarScene';
 import { WHIRL_ISLES_COLS, WHIRL_ISLES_ROWS, WHIRL_ISLES_FRAME_BG, createWhirlIslesBackgroundCanvas, drawWhirlIslesDynamic } from '../whirlIslesScene';
 import { SURF_SHACK_COLS, SURF_SHACK_ROWS, SURF_SHACK_FRAME_BG, createSurfShackBackgroundCanvas, drawSurfShackDynamic } from '../surfShackScene';
-import { renderCathedralScene } from '../cathedralScene';
-import { renderForgeScene } from '../forgeScene';
-import { renderManorScene } from '../manorScene';
-import { renderVaultScene } from '../vaultScene';
+import {
+  CATHEDRAL_COLS,
+  CATHEDRAL_ROWS,
+  CATHEDRAL_FRAME_BG,
+  renderCathedralScene,
+  renderCathedralOverhead,
+} from '../cathedralScene';
+import {
+  FORGE_COLS,
+  FORGE_ROWS,
+  FORGE_FRAME_BG,
+  renderForgeScene,
+  renderForgeOverhead,
+} from '../forgeScene';
+import {
+  MANOR_COLS,
+  MANOR_ROWS,
+  MANOR_FRAME_BG,
+  renderManorScene,
+  renderManorOverhead,
+} from '../manorScene';
+import {
+  VAULT_COLS,
+  VAULT_ROWS,
+  VAULT_FRAME_BG,
+  renderVaultScene,
+  renderVaultOverhead,
+} from '../vaultScene';
 import { getKingdomInteriorConfig, isKingdomInteriorScene } from '../kingdom/kingdomInteriorsRegistry';
 import { getHarbourInteriorConfig, isHarbourInteriorScene } from '../harbour/harbourInteriorsRegistry';
 import { getSkyInteriorConfig, isSkyInteriorScene } from '../sky/skyInteriorsRegistry';
@@ -71,15 +95,33 @@ const ROOM_DIMENSIONS: Record<string, { cols: number; rows: number }> = {
 
 function isCastleStyleInterior(scene: string): boolean {
   return (
-    scene === 'dark-cathedral' ||
-    scene === 'dark-forge' ||
-    scene === 'dark-manor' ||
-    scene === 'dark-vault' ||
     isKingdomInteriorScene(scene) ||
     isHarbourInteriorScene(scene) ||
     isSkyInteriorScene(scene) ||
     isDigiInteriorScene(scene)
   );
+}
+
+function applyScrollingZoom(
+  engine: TownEngine,
+  dpr: number,
+  cols: number,
+  rows: number,
+  targetTilesWide: number,
+  minDprMult: number,
+): boolean {
+  const targetW = targetTilesWide * TILE_SIZE;
+  const zoomW = engine.canvas.width / targetW;
+  engine.defaultZoom = Math.max(zoomW, minDprMult * dpr);
+  const viewW = engine.canvas.width / engine.defaultZoom;
+  const viewH = engine.canvas.height / engine.defaultZoom;
+  const mapW = cols * TILE_SIZE;
+  const mapH = rows * TILE_SIZE;
+  const px = (engine.playerPos.x + 0.5) * TILE_SIZE;
+  const py = (engine.playerPos.y + 0.5) * TILE_SIZE;
+  engine.cameraX = mapW <= viewW ? mapW / 2 : Math.max(viewW / 2, Math.min(mapW - viewW / 2, px));
+  engine.cameraY = mapH <= viewH ? mapH / 2 : Math.max(viewH / 2, Math.min(mapH - viewH / 2, py));
+  return true;
 }
 
 /**
@@ -126,6 +168,76 @@ export function applyInteriorResizeZoom(engine: TownEngine, dpr: number): boolea
     engine.defaultZoom = Math.max(Math.min(zoomW, zoomH), 1.8 * dpr);
     engine.cameraX = (digiCfg.cols * TILE_SIZE) / 2;
     engine.cameraY = (digiCfg.rows * TILE_SIZE) / 2;
+    return true;
+  }
+
+  const skyZoomCfg = isSkyInteriorScene(scene) ? getSkyInteriorConfig(scene) : undefined;
+  if (skyZoomCfg?.scrolling) {
+    return applyScrollingZoom(engine, dpr, skyZoomCfg.cols, skyZoomCfg.rows, 18, 2.0);
+  }
+
+  const kingdomZoomCfg = isKingdomInteriorScene(scene) ? getKingdomInteriorConfig(scene) : undefined;
+  if (kingdomZoomCfg?.scrolling) {
+    return applyScrollingZoom(engine, dpr, kingdomZoomCfg.cols, kingdomZoomCfg.rows, 19, 1.9);
+  }
+
+  if (scene === 'dark-cathedral') {
+    const targetW = 18 * TILE_SIZE;
+    const zoomW = engine.canvas.width / targetW;
+    engine.defaultZoom = Math.max(zoomW, 2.0 * dpr);
+    const viewW = engine.canvas.width / engine.defaultZoom;
+    const viewH = engine.canvas.height / engine.defaultZoom;
+    const mapW = CATHEDRAL_COLS * TILE_SIZE;
+    const mapH = CATHEDRAL_ROWS * TILE_SIZE;
+    const px = (engine.playerPos.x + 0.5) * TILE_SIZE;
+    const py = (engine.playerPos.y + 0.5) * TILE_SIZE;
+    engine.cameraX = mapW <= viewW ? mapW / 2 : Math.max(viewW / 2, Math.min(mapW - viewW / 2, px));
+    engine.cameraY = mapH <= viewH ? mapH / 2 : Math.max(viewH / 2, Math.min(mapH - viewH / 2, py));
+    return true;
+  }
+
+  if (scene === 'dark-manor') {
+    const targetW = 18 * TILE_SIZE;
+    const zoomW = engine.canvas.width / targetW;
+    engine.defaultZoom = Math.max(zoomW, 2.0 * dpr);
+    const viewW = engine.canvas.width / engine.defaultZoom;
+    const viewH = engine.canvas.height / engine.defaultZoom;
+    const mapW = MANOR_COLS * TILE_SIZE;
+    const mapH = MANOR_ROWS * TILE_SIZE;
+    const px = (engine.playerPos.x + 0.5) * TILE_SIZE;
+    const py = (engine.playerPos.y + 0.5) * TILE_SIZE;
+    engine.cameraX = mapW <= viewW ? mapW / 2 : Math.max(viewW / 2, Math.min(mapW - viewW / 2, px));
+    engine.cameraY = mapH <= viewH ? mapH / 2 : Math.max(viewH / 2, Math.min(mapH - viewH / 2, py));
+    return true;
+  }
+
+  if (scene === 'dark-vault') {
+    const targetW = 18 * TILE_SIZE;
+    const zoomW = engine.canvas.width / targetW;
+    engine.defaultZoom = Math.max(zoomW, 2.0 * dpr);
+    const viewW = engine.canvas.width / engine.defaultZoom;
+    const viewH = engine.canvas.height / engine.defaultZoom;
+    const mapW = VAULT_COLS * TILE_SIZE;
+    const mapH = VAULT_ROWS * TILE_SIZE;
+    const px = (engine.playerPos.x + 0.5) * TILE_SIZE;
+    const py = (engine.playerPos.y + 0.5) * TILE_SIZE;
+    engine.cameraX = mapW <= viewW ? mapW / 2 : Math.max(viewW / 2, Math.min(mapW - viewW / 2, px));
+    engine.cameraY = mapH <= viewH ? mapH / 2 : Math.max(viewH / 2, Math.min(mapH - viewH / 2, py));
+    return true;
+  }
+
+  if (scene === 'dark-forge') {
+    const targetW = 18 * TILE_SIZE;
+    const zoomW = engine.canvas.width / targetW;
+    engine.defaultZoom = Math.max(zoomW, 2.0 * dpr);
+    const viewW = engine.canvas.width / engine.defaultZoom;
+    const viewH = engine.canvas.height / engine.defaultZoom;
+    const mapW = FORGE_COLS * TILE_SIZE;
+    const mapH = FORGE_ROWS * TILE_SIZE;
+    const px = (engine.playerPos.x + 0.5) * TILE_SIZE;
+    const py = (engine.playerPos.y + 0.5) * TILE_SIZE;
+    engine.cameraX = mapW <= viewW ? mapW / 2 : Math.max(viewW / 2, Math.min(mapW - viewW / 2, px));
+    engine.cameraY = mapH <= viewH ? mapH / 2 : Math.max(viewH / 2, Math.min(mapH - viewH / 2, py));
     return true;
   }
 
@@ -194,15 +306,10 @@ function renderFramedInterior(
 
   const stepFrame = engine.isMoving ? Math.floor(engine.moveProgress * 4) : 0;
 
-  if (compactPlayerScale) {
-    ctx.save();
-    ctx.translate(drawX + 8, drawY + 15);
-    ctx.scale(0.68, 0.68);
-    drawCharacter(ctx, engine.playerPalette, engine.playerDir, stepFrame, -8, -15, 1);
-    ctx.restore();
-  } else {
-    drawCharacter(ctx, engine.playerPalette, engine.playerDir, stepFrame, drawX, drawY, 1);
-  }
+  const finalScale = compactPlayerScale
+    ? Number((0.68 * engine.playerScale).toFixed(2))
+    : engine.playerScale;
+  drawCharacter(ctx, engine.playerPalette, engine.playerDir, stepFrame, drawX, drawY, finalScale);
 
   drawOverhead?.();
 
@@ -340,6 +447,112 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
     return true;
   }
 
+  if (scene === 'dark-manor') {
+    const pTileX = engine.playerPos.x + (engine.playerTarget.x - engine.playerPos.x) * engine.moveProgress;
+    const pTileY = engine.playerPos.y + (engine.playerTarget.y - engine.playerPos.y) * engine.moveProgress;
+    renderFramedInterior(
+      engine,
+      ctx,
+      MANOR_COLS,
+      MANOR_ROWS,
+      MANOR_FRAME_BG,
+      () => renderManorScene(ctx, engine.tick, engine.pmdAnimator, pTileY),
+      true,
+      true,
+      () => renderManorOverhead(ctx, engine.tick, pTileY, engine.pmdAnimator, pTileX)
+    );
+    return true;
+  }
+
+  if (scene === 'dark-vault') {
+    const pTileX = engine.playerPos.x + (engine.playerTarget.x - engine.playerPos.x) * engine.moveProgress;
+    const pTileY = engine.playerPos.y + (engine.playerTarget.y - engine.playerPos.y) * engine.moveProgress;
+    renderFramedInterior(
+      engine,
+      ctx,
+      VAULT_COLS,
+      VAULT_ROWS,
+      VAULT_FRAME_BG,
+      () => renderVaultScene(ctx, engine.tick, engine.pmdAnimator, pTileY),
+      true,
+      true,
+      () => renderVaultOverhead(ctx, engine.tick, pTileY, engine.pmdAnimator, pTileX)
+    );
+    return true;
+  }
+
+  if (scene === 'dark-cathedral') {
+    const pTileX = engine.playerPos.x + (engine.playerTarget.x - engine.playerPos.x) * engine.moveProgress;
+    const pTileY = engine.playerPos.y + (engine.playerTarget.y - engine.playerPos.y) * engine.moveProgress;
+    renderFramedInterior(
+      engine,
+      ctx,
+      CATHEDRAL_COLS,
+      CATHEDRAL_ROWS,
+      CATHEDRAL_FRAME_BG,
+      () => renderCathedralScene(ctx, engine.tick, engine.pmdAnimator, pTileY),
+      true,
+      true,
+      () => renderCathedralOverhead(ctx, engine.tick, pTileY, engine.pmdAnimator, pTileX)
+    );
+    return true;
+  }
+
+  if (scene === 'dark-forge') {
+    const pTileX = engine.playerPos.x + (engine.playerTarget.x - engine.playerPos.x) * engine.moveProgress;
+    const pTileY = engine.playerPos.y + (engine.playerTarget.y - engine.playerPos.y) * engine.moveProgress;
+    renderFramedInterior(
+      engine,
+      ctx,
+      FORGE_COLS,
+      FORGE_ROWS,
+      FORGE_FRAME_BG,
+      () => renderForgeScene(ctx, engine.tick, engine.pmdAnimator, pTileY),
+      true,
+      true,
+      () => renderForgeOverhead(ctx, engine.tick, pTileY, engine.pmdAnimator, pTileX)
+    );
+    return true;
+  }
+
+  if (isSkyInteriorScene(scene)) {
+    const skyCfg = getSkyInteriorConfig(scene);
+    if (skyCfg) {
+      const pTileY = engine.playerPos.y + (engine.playerTarget.y - engine.playerPos.y) * engine.moveProgress;
+      renderFramedInterior(
+        engine,
+        ctx,
+        skyCfg.cols,
+        skyCfg.rows,
+        skyCfg.frameBg ?? '#000000',
+        () => skyCfg.render(ctx, engine.tick, engine.pmdAnimator, pTileY),
+        true,
+        Boolean(skyCfg.scrolling),
+        skyCfg.renderOverhead ? () => skyCfg.renderOverhead!(ctx, engine.tick, pTileY) : undefined
+      );
+      return true;
+    }
+  }
+
+  if (isKingdomInteriorScene(scene)) {
+    const kCfg = getKingdomInteriorConfig(scene);
+    if (kCfg) {
+      const pTileY = engine.playerPos.y + (engine.playerTarget.y - engine.playerPos.y) * engine.moveProgress;
+      renderFramedInterior(
+        engine,
+        ctx,
+        kCfg.cols,
+        kCfg.rows,
+        kCfg.frameBg ?? '#000000',
+        () => kCfg.render(ctx, engine.tick, engine.pmdAnimator, pTileY),
+        true,
+        Boolean(kCfg.scrolling),
+        kCfg.renderOverhead ? () => kCfg.renderOverhead!(ctx, engine.tick, pTileY) : undefined
+      );
+      return true;
+    }
+  }
+
   if (isCastleStyleInterior(scene)) {
     renderFramedInterior(
       engine,
@@ -348,20 +561,8 @@ export function renderInteriorScene(engine: TownEngine, ctx: CanvasRenderingCont
       12,
       '#000000',
       () => {
-        if (scene === 'dark-cathedral') {
-          renderCathedralScene(ctx, engine.tick, engine.pmdAnimator);
-        } else if (scene === 'dark-forge') {
-          renderForgeScene(ctx, engine.tick, engine.pmdAnimator);
-        } else if (scene === 'dark-manor') {
-          renderManorScene(ctx, engine.tick, engine.pmdAnimator);
-        } else if (scene === 'dark-vault') {
-          renderVaultScene(ctx, engine.tick, engine.pmdAnimator);
-        } else if (isKingdomInteriorScene(scene)) {
-          getKingdomInteriorConfig(scene)?.render(ctx, engine.tick, engine.pmdAnimator);
-        } else if (isHarbourInteriorScene(scene)) {
+        if (isHarbourInteriorScene(scene)) {
           getHarbourInteriorConfig(scene)?.render(ctx, engine.tick, engine.pmdAnimator);
-        } else if (isSkyInteriorScene(scene)) {
-          getSkyInteriorConfig(scene)?.render(ctx, engine.tick, engine.pmdAnimator);
         }
       },
       true

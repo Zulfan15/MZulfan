@@ -2,281 +2,400 @@
 import TownLayout from '../layouts/TownLayout.astro';
 import WhereTo from '../components/WhereTo.astro';
 import { DIGIMON_CATALOG } from '../engine/digimonCatalog';
-import digimonLayout from '../data/digimonLayout.json';
+import {
+  FILE_ISLAND_BIOMES,
+  FILE_ISLAND_PORTALS,
+  YGGDRASIL_HUB_WAYPOINTS,
+} from '../engine/digi/fileIslandHubData';
+import { YGGDRASIL_CITADEL_LINKS } from '../engine/digi/yggdrasilState';
 
-const habitatZones = [
-  {
-    id: 'digi-plaza',
-    icon: '🌳',
-    badge: 'REGION I · CENTRAL HUB',
-    title: 'File City & World Tree Yggdrasil',
-    coords: 'X: 35–65, Y: 37–63',
-    floor: 'Giant Yggdrasil + DigiDex Root Console + Mirror Lake',
-    accent: 'border-[#0284c7] bg-[#09182e] text-[#bae6fd]',
-    badgeClass: 'border-[#38bdf8] bg-[#082f49] text-[#7dd3fc]',
-    desc: 'Colossal World Tree Yggdrasil towering above the island hub with the DigiDex Master Console docked into its roots, plus Training Ring, Digi-Meat Farm, Koi Pond & 4 bridges across Mirror Lake.',
-  },
-  {
-    id: 'flame-dragon',
-    icon: '🌋',
-    badge: 'REGION II · NORTHWEST',
-    title: 'Mount Infinity · Obsidian Dragon Citadel',
-    coords: 'X: 7–43, Y: 10–47',
-    floor: 'Obsidian Keep + Caldera Crater + Dragon-Skull Altar',
-    accent: 'border-[#ea580c] bg-[#24120c] text-[#fed7aa]',
-    badgeClass: 'border-[#fb923c] bg-[#431407] text-[#fdba74]',
-    desc: 'Volcanic obsidian plateau crowned by the Dragon-Scale Keep, Bubbling Magma Caldera Crater, Ancient Dragon-Skull Altar, Volcanic Blacksmith Foundry, Trial Crucible, and West Gorge to Dark Castle (5, 50).',
-  },
-  {
-    id: 'cyber-steel',
-    icon: '🍃',
-    badge: 'REGION III · NORTHEAST',
-    title: 'Zephyr Highlands · Skywind Aether Citadel',
-    coords: 'X: 57–93, Y: 10–47',
-    floor: 'Winged Wind Sanctuary + Sky-Observatory + Dock',
-    accent: 'border-[#14b8a6] bg-[#062422] text-[#ccfbf1]',
-    badgeClass: 'border-[#2dd4bf] bg-[#115e59] text-[#99f6e4]',
-    desc: 'Breezy alpine meadow crowned by the Winged Skywind Aether Citadel, Alabaster Sky-Observatory, Aeolian Wind-Harp, Wind-Rose Compass, Crystal Wind Fountain, Picnic Terrace & Sky Dock to Sky Castle (94, 50).',
-  },
-  {
-    id: 'aqua-cryo',
-    icon: '❄️',
-    badge: 'REGION IV · SOUTHWEST',
-    title: 'Freezeland · Frostspire Aurora Citadel',
-    coords: 'X: 7–43, Y: 54–91',
-    floor: 'Gothic Ice Cathedral + Geothermal Hot Spring + Igloo',
-    accent: 'border-[#06b6d4] bg-[#071f2c] text-[#cffafe]',
-    badgeClass: 'border-[#22d3ee] bg-[#083344] text-[#67e8f9]',
-    desc: 'Expansive polar snowfield crowned by the Gothic Frostspire Aurora Citadel, steaming Glacial Geothermal Hot Spring, Explorer Igloo, Singing Crystal Grotto, Aurora Star-Compass Sundial, Timber Lodge & Frozen Pond.',
-  },
-  {
-    id: 'verdant-holy',
-    icon: '🌿',
-    badge: 'REGION V · SOUTHEAST',
-    title: 'Native Forest · Colossal Celestia Citadel',
-    coords: 'X: 57–93, Y: 54–91',
-    floor: '5-Story Imperial Citadel + Sakura Onsen + Cove Pier',
-    accent: 'border-[#16a34a] bg-[#0d2316] text-[#dcfce7]',
-    badgeClass: 'border-[#4ade80] bg-[#052e16] text-[#86efac]',
-    desc: 'Warm Kyoto-inspired sanctuary crowned by the 5-Story Celestia Imperial Citadel, Twin Torii & Chozuya Purification Basin, Ema Wish Board, Sakura Cedar Onsen, Karesansui Zen Garden, Koi Pond, and Coral Bay Pier.',
-  },
-  {
-    id: 'pier-causeway',
-    icon: '🌊',
-    badge: 'REGION VI · MARITIME LINKS',
-    title: 'Data Pier, Royal Causeway & Ocean',
-    coords: 'N Pier & S Gate (50, 94)',
-    floor: 'Sunlit Bathymetric Ocean + Stone Archways',
-    accent: 'border-[#38bdf8] bg-[#071c36] text-[#e0f2fe]',
-    badgeClass: 'border-[#67e8f9] bg-[#0c4a6e] text-[#bae6fd]',
-    desc: 'Vibrant sunlit sea ringed with crystal reefs, Arctic pack ice, and four offshore islets — linked by the North Town Warp Pier (50, 4) and bannered South Royal Causeway.',
-  },
+const tierCounts = [
+  { key: 'all', label: `ALL (${DIGIMON_CATALOG.length})` },
+  { key: '1', label: `T1 (${DIGIMON_CATALOG.filter((d) => d.tier === 1).length})` },
+  { key: '2', label: `T2 (${DIGIMON_CATALOG.filter((d) => d.tier === 2).length})` },
+  { key: '3', label: `T3 (${DIGIMON_CATALOG.filter((d) => d.tier === 3).length})` },
+  { key: '4', label: `T4 (${DIGIMON_CATALOG.filter((d) => d.tier === 4).length})` },
+];
+
+const attrFilters = [
+  { key: 'all', label: 'ALL' },
+  { key: 'Vaccine', label: 'VAC' },
+  { key: 'Virus', label: 'VIR' },
+  { key: 'Data', label: 'DAT' },
+  { key: 'Free', label: 'FRE' },
 ];
 ---
 
 <TownLayout
-  title="Digi-Sanctuary Island — Sunlit File Island Continent | Muhammad Zulfan"
-  description="Explore File Island Digital Continent (100×100): an organic 6-region Digital World sanctuary connected via Zulfan's Town Portal (48, 96), featuring File City, Mount Infinity, Zephyr Highlands, Freezeland, Native Forest, and Town Editor 6.0."
+  title="File Island · D-Terminal Hub v2 — Digi-Sanctuary | Muhammad Zulfan"
+  description="Explore File Island Digital Continent (100×100) via the D-Terminal Hub v2: Command Deck, 3-Slot Squad Synergy, Active Partner Quick-Ride, World Tree Yggdrasil Rituals, Lazy 147-Digimon Roster, and Interactive 6-Biome Atlas."
   place="digimon"
 >
-  <div class="space-y-6 pb-10">
-    <!-- Hero Banner -->
-    <section
-      class="relative overflow-hidden rounded-2xl border-[3px] border-[#0284c7] bg-gradient-to-br from-[#07213f] via-[#0c3158] to-[#0f172a] p-5 text-[#e2e8f0] shadow-[0_8px_0_#082f49,0_16px_32px_rgba(2,132,199,0.28)]"
-    >
-      <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#38bdf8] via-[#4ade80] to-[#fbbf24]"></div>
+  <div id="digi-hub-root" class="dhub-shell space-y-4 pb-8">
+    <!-- ═══════════════ 1. D-TERMINAL HARDWARE CHASSIS HEADER ═══════════════ -->
+    <section class="dhub-chassis">
+      <div class="dhub-top-stripe"></div>
 
-      <div class="relative z-10 space-y-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#38bdf8] bg-[#082f49]/90 px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#bae6fd]">
-            <span>👾</span> FILE ISLAND · CONTINENT 100×100
-          </span>
-          <span class="inline-flex items-center gap-1 rounded-full border-2 border-[#fbbf24] bg-[#422006]/85 px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fde047]">
-            6 REGIONS · {DIGIMON_CATALOG.length} DIGIMON, PATROL &amp; COMPANION
-          </span>
-        </div>
-
-        <h1 class="font-['Press_Start_2P',monospace] text-base leading-snug text-[#f8fafc] drop-shadow-[0_2px_0_#0c4a6e] sm:text-lg">
-          🌐 FILE ISLAND · DIGI-SANCTUARY
-        </h1>
-
-        <p class="max-w-xl text-xs leading-relaxed text-[#cbd5e1] sm:text-sm">
-          Welcome to the <strong class="text-[#7dd3fc]">100 × 100 tile</strong> sunlit Digital Continent!
-          Connected via the South Boulevard Portal <code class="rounded bg-[#0f172a] px-1.5 py-0.5 text-[#fde047]">(48, 96)</code> in Zulfan&apos;s Town.
-          Explore 6 coastal &amp; highland habitats around File City Sanctuary and place any of the {DIGIMON_CATALOG.length} Digimon freely using <strong class="text-[#fde047]">Town Editor 6.0</strong>.
-        </p>
-
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button
-            type="button"
-            data-digi-action="showcase"
-            class="btn btn-sm border-2 border-[#00f0ff] bg-[#082f49] font-pixel text-[10px] text-[#e0f2fe] hover:bg-[#0284c7]"
-          >
-            📖 Open DigiDex Showcase
-          </button>
-          <button
-            type="button"
-            data-digi-action="console"
-            class="btn btn-sm border-2 border-[#38bdf8] bg-[#0c4a6e] font-pixel text-[10px] text-[#e0f2fe] hover:bg-[#0284c7]"
-          >
-            📟 DigiDex Console
-          </button>
-          <button
-            type="button"
-            id="btn-digi-patrol"
-            data-digi-action="patrol"
-            class="btn btn-sm border-2 border-[#34d399] bg-[#064e3b] font-pixel text-[10px] text-[#d1fae5] hover:bg-[#065f46]"
-          >
-            🚶 Digimon Patrol: ACTIVE
-          </button>
-          <button
-            type="button"
-            data-digi-action="editor"
-            class="btn btn-sm border-2 border-[#fbbf24] bg-[#451a03] font-pixel text-[10px] text-[#fef3c7] hover:bg-[#78350f]"
-          >
-            🛠️ Open Town Editor 6.0 (E)
-          </button>
-          <a
-            href="/kingdom"
-            class="btn btn-sm border-2 border-[#dc2626] bg-[#450a0a] font-pixel text-[10px] text-[#fef2f2] hover:bg-[#7f1d1d]"
-          >
-            🏰 Royal Kingdom Portal (50, 94)
-          </a>
-          <a
-            href="/dark-castle"
-            class="btn btn-sm border-2 border-[#9333ea] bg-[#2e1065] font-pixel text-[10px] text-[#f3e8ff] hover:bg-[#581c87]"
-          >
-            🌑 Dark Castle Portal (5, 50)
-          </a>
-          <a
-            href="/sky-castle"
-            class="btn btn-sm border-2 border-[#38bdf8] bg-[#0c4a6e] font-pixel text-[10px] text-[#f0f9ff] hover:bg-[#0284c7]"
-          >
-            ☁️ Sky Castle Portal (94, 50)
-          </a>
-          <a
-            href="/?from=digimon"
-            onclick="sessionStorage.setItem('town:respawn', '48,94,up')"
-            class="btn btn-sm border-2 border-[#475569] bg-[#1e293b] font-pixel text-[10px] text-[#f1f5f9] hover:bg-[#334155]"
-          >
-            🔙 Back to Zulfan&apos;s Town
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Status Telemetry Card -->
-    <section class="card border-2 border-[#1e293b] bg-[#0b1324] p-4 text-[#e2e8f0]">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-pixel text-xs uppercase tracking-wide text-[#67e8f9]">
-          📟 DigiDex Master Console — Phase 4 Telemetry
-        </h2>
-        <span class="rounded border border-[#00f0ff]/40 bg-[#082f49] px-2 py-0.5 font-mono text-[10px] text-[#67e8f9]">
-          Save Target: src/data/digimonLayout.json
-        </span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-lg border border-[#1e293b] bg-[#0f172a] p-2.5">
-          <div class="font-mono text-[10px] text-[#94a3b8]">MAP DIMENSIONS</div>
-          <div class="font-pixel text-xs text-[#67e8f9]">100 × 100 Tiles</div>
-        </div>
-        <div class="rounded-lg border border-[#1e293b] bg-[#0f172a] p-2.5">
-          <div class="font-mono text-[10px] text-[#94a3b8]">RETURN GATE</div>
-          <div class="font-pixel text-xs text-[#fde047]">(49..51, 3..4)</div>
-        </div>
-        <div class="rounded-lg border border-[#1e293b] bg-[#0f172a] p-2.5">
-          <div class="font-mono text-[10px] text-[#94a3b8]">DIGIMON CATALOG</div>
-          <div class="font-pixel text-xs text-[#86efac]" id="digi-placed-count">
-            {DIGIMON_CATALOG.length} Total Tier 1–4 ({digimonLayout.buildings.length} placed)
+      <header class="dhub-header">
+        <div class="dhub-header-left">
+          <div class="dhub-leds" aria-hidden="true">
+            <span class="dhub-led dhub-led--pwr" title="D-Terminal Power"></span>
+            <span class="dhub-led dhub-led--scan" title="Digi-Scan Data Link"></span>
+            <span class="dhub-led dhub-led--seal" title="Citadel Seal Resonance"></span>
+          </div>
+          <div class="dhub-emblem" aria-hidden="true">D-T</div>
+          <div class="dhub-title-stack">
+            <div class="dhub-title-row">
+              <h1 class="dhub-title">FILE ISLAND · D-TERMINAL</h1>
+              <span class="dhub-ver-tag">HUB v2</span>
+            </div>
+            <p class="dhub-subtitle">
+              100×100 Digital Continent · 6 Regions · Town Gate (50, 4)
+            </p>
           </div>
         </div>
-        <div class="rounded-lg border border-[#1e293b] bg-[#0f172a] p-2.5">
-          <div class="font-mono text-[10px] text-[#94a3b8]">DIGIMON COMPANION</div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-pixel text-[10px] text-[#fde047] truncate" id="digi-companion-status">
-              Not selected
-            </span>
-            <button
-              type="button"
-              id="btn-rest-digi-companion"
-              class="hidden rounded border border-[#fb7185]/60 bg-[#4c0519] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#fecdd3] hover:bg-[#881337] cursor-pointer shrink-0"
-              title="Rest Digimon Companion"
-            >
-              👟 Rest
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <div class="mt-3 border-t border-[#1e293b] pt-3">
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span class="font-mono text-[10px] uppercase tracking-wider text-[#94a3b8]">
-            Complete {DIGIMON_CATALOG.length} Digimon Catalog Tier 1–4 (Click for Showcase &amp; Companion)
-          </span>
-          <div class="flex flex-wrap gap-1.5" id="digi-page-tier-filters">
-            {[
-              { key: 'all', label: `All (${DIGIMON_CATALOG.length})` },
-              { key: '1', label: `Tier 1 (${DIGIMON_CATALOG.filter((d) => d.tier === 1).length})` },
-              { key: '2', label: `Tier 2 (${DIGIMON_CATALOG.filter((d) => d.tier === 2).length})` },
-              { key: '3', label: `Tier 3 (${DIGIMON_CATALOG.filter((d) => d.tier === 3).length})` },
-              { key: '4', label: `Tier 4 (${DIGIMON_CATALOG.filter((d) => d.tier === 4).length})` },
-            ].map((f, idx) => (
-              <button
-                type="button"
-                data-page-tier-filter={f.key}
-                class={`px-2 py-0.5 rounded border font-mono text-[9px] font-bold uppercase cursor-pointer transition-colors ${
-                  idx === 0
-                    ? 'border-[#00f0ff] bg-[#082f49] text-[#67e8f9]'
-                    : 'border-[#1e293b] bg-[#0f172a] text-[#94a3b8] hover:text-[#e2e8f0]'
-                }`}
-              >
-                {f.label}
-              </button>
+        <div class="dhub-header-right">
+          <div class="dhub-seal-cluster" title="Citadel Seals Awakening Status">
+            {YGGDRASIL_CITADEL_LINKS.map((cit) => (
+              <span class="dhub-seal-pip" data-ygg-seal-pip={cit.id}>
+                {cit.short}
+              </span>
             ))}
           </div>
+          <div class="dhub-chips-row">
+            <span class="dhub-stat-chip dhub-stat-chip--gold" title="Citadel Seals Awakened">
+              <span class="dhub-chip-k">SEALS</span>
+              <strong id="hub-chip-seals">0/4</strong>
+            </span>
+            <span class="dhub-stat-chip" title="Digimon Scanned in DigiDex">
+              <span class="dhub-chip-k">SCAN</span>
+              <strong id="hub-chip-scan">0/{DIGIMON_CATALOG.length}</strong>
+            </span>
+            <span class="dhub-stat-chip" title="Saved Ride Studio Mount Presets">
+              <span class="dhub-chip-k">RIGS</span>
+              <strong id="hub-chip-rigs">0</strong>
+            </span>
+            <span class="dhub-stat-chip" title="Digimon Currently Placed on File Island">
+              <span class="dhub-chip-k">MAP</span>
+              <strong id="hub-chip-map">0</strong>
+            </span>
+          </div>
+          <button
+            type="button"
+            data-hub-action="editor"
+            class="dhub-dev-icon-btn"
+            title="Town Editor 6.0 (Dev Tool)"
+            aria-label="Toggle Town Editor 6.0"
+          >
+            <span aria-hidden="true">🛠️</span>
+            <span class="dhub-dev-icon-lbl">DEV</span>
+          </button>
         </div>
-        <div class="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto pr-1" id="digi-page-catalog-grid">
-          {DIGIMON_CATALOG.map((d) => (
-            <button
-              type="button"
-              data-open-digi={d.id}
-              data-digi-page-tier={d.tier}
-              class="inline-flex items-center gap-1 rounded-md border border-[#1e293b] hover:border-[#00f0ff] bg-[#0f172a] hover:bg-[#082f49] px-2.5 py-1 font-mono text-[10px] text-[#e2e8f0] cursor-pointer transition-colors"
+      </header>
+
+      <!-- Workbench Command Rail & World Portals -->
+      <div class="dhub-chassis-body">
+        <div class="dhub-cmd-grid">
+          <button type="button" data-hub-action="digidex" class="dhub-btn dhub-btn--cyan">
+            <span>📖</span>
+            <span>DIGIDEX v2</span>
+          </button>
+          <button type="button" data-hub-action="ride-studio" class="dhub-btn dhub-btn--outline-orange">
+            <span>🏇</span>
+            <span>RIDE STUDIO</span>
+          </button>
+          <button
+            type="button"
+            id="btn-hub-patrol"
+            data-hub-action="patrol"
+            role="switch"
+            aria-checked="true"
+            class="dhub-patrol-switch is-active"
+            title="Toggle Digimon Overworld Patrol"
+          >
+            <span class="dhub-switch-lbl">🚶 PATROL</span>
+            <span class="dhub-switch-right">
+              <span class="dhub-switch-state" id="hub-patrol-state">ON</span>
+              <span class="dhub-switch-track" aria-hidden="true">
+                <span class="dhub-switch-thumb"></span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="dhub-portal-grid" aria-label="Overworld Gate Portals">
+          {FILE_ISLAND_PORTALS.map((portal) => (
+            <a
+              href={portal.href}
+              onclick={portal.respawn ? `sessionStorage.setItem('town:respawn', '${portal.respawn}')` : undefined}
+              class={`dhub-portal-btn dhub-portal-btn--${portal.tone}`}
             >
-              <span>{d.iconEmoji}</span>
-              <span class="rounded bg-[#1e293b] px-1 text-[8px] font-bold text-[#94a3b8]">T{d.tier}</span>
-              <strong class="text-[#67e8f9]">{d.name}</strong>
-              <span class="text-[#94a3b8]">({d.attribute})</span>
-            </button>
+              <span aria-hidden="true">{portal.icon}</span>
+              <span class="dhub-portal-label">{portal.label}</span>
+              <code class="dhub-portal-coords">{portal.coords}</code>
+            </a>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- 6 Interconnected File Island Regions -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="font-pixel text-xs uppercase tracking-wider text-ink">
-          🏝️ Six Interconnected File Island Regions
-        </h2>
-        <span class="font-mono text-[11px] text-ink-soft">Linked by Mirror Lake &amp; Coastal Bridges</span>
-      </div>
+    <!-- ═══════════════ 2. AUTHENTIC 4-TAB NDS D-TERMINAL DECK ═══════════════ -->
+    <section class="dhub-deck">
+      <nav class="dhub-tabs" role="tablist" aria-label="File Island D-Terminal Sections">
+        <button type="button" role="tab" class="dhub-tab is-active" data-hub-tab="command" aria-selected="true">
+          <span>🎛️</span>
+          <span>COMMAND</span>
+        </button>
+        <button type="button" role="tab" class="dhub-tab" data-hub-tab="yggdrasil" aria-selected="false">
+          <span>🌳</span>
+          <span>YGGDRASIL</span>
+        </button>
+        <button type="button" role="tab" class="dhub-tab" data-hub-tab="roster" aria-selected="false">
+          <span>👾</span>
+          <span>ROSTER {DIGIMON_CATALOG.length}</span>
+        </button>
+        <button type="button" role="tab" class="dhub-tab" data-hub-tab="atlas" aria-selected="false">
+          <span>🗺️</span>
+          <span>ATLAS</span>
+        </button>
+      </nav>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {habitatZones.map((zone) => (
-          <article class={`rounded-xl border-2 p-3.5 shadow-sm transition-transform hover:-translate-y-0.5 ${zone.accent}`}>
-            <div class="mb-2 flex items-center justify-between gap-2">
-              <span class={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${zone.badgeClass}`}>
-                {zone.icon} {zone.badge}
-              </span>
-              <code class="font-mono text-[10px] opacity-80">{zone.coords}</code>
+      <div class="dhub-screen">
+        <!-- ─────────── TAB 1: COMMAND DECK (PARTNER · SQUAD · CITADELS) ─────────── -->
+        <div class="dhub-pane space-y-2.5" data-hub-pane="command">
+          <div class="dhub-card">
+            <div class="dhub-card-head">
+              <span class="dhub-card-title">ACTIVE COMPANION &amp; QUICK-RIDE</span>
+              <div class="dhub-head-badges">
+                <span class="dhub-hero-badge" title="Hero Overworld Scale (adjustable in Ride Studio)">
+                  HERO <strong id="hub-hero-scale">100%</strong>
+                </span>
+                <span class="dhub-card-badge">SYNCED WITH MAP</span>
+              </div>
             </div>
-            <h3 class="font-pixel text-xs font-bold">{zone.title}</h3>
-            <p class="mt-1 text-xs leading-relaxed opacity-90">{zone.desc}</p>
-            <div class="mt-2 font-mono text-[10px] opacity-75">Default Floor: {zone.floor}</div>
-          </article>
-        ))}
+            <div id="hub-partner-card" class="dhub-partner-card">
+              <!-- Hydrated live by digihub/index.ts -->
+            </div>
+          </div>
+
+          <div class="dhub-card">
+            <div class="dhub-card-head">
+              <span class="dhub-card-title">3-SLOT D-TERMINAL SQUAD DOCK</span>
+              <button type="button" data-hub-action="digidex" class="dhub-inline-link">
+                EDIT IN DIGIDEX →
+              </button>
+            </div>
+            <div id="hub-squad-slots" class="dhub-squad-grid">
+              <!-- Hydrated live by digihub/index.ts -->
+            </div>
+            <div id="hub-squad-synergy" class="dhub-synergy-bar">
+              <!-- Hydrated live by digihub/index.ts -->
+            </div>
+          </div>
+
+          <div class="dhub-card">
+            <div class="dhub-card-head">
+              <span class="dhub-card-title">4 ELEMENTAL CITADELS · QUICK LAUNCH</span>
+              <button type="button" data-hub-goto-tab="yggdrasil" class="dhub-inline-link">
+                YGGDRASIL RITUALS →
+              </button>
+            </div>
+            <div id="hub-quick-citadels" class="dhub-qcit-grid">
+              {YGGDRASIL_CITADEL_LINKS.map((cit) => (
+                <div class="dhub-qcit-card">
+                  <div class="dhub-qcit-top">
+                    <span class="dhub-qcit-name">{cit.emoji} {cit.short}</span>
+                    <span class="dhub-seal-status" data-ygg-card-status={cit.id}>SEALED</span>
+                  </div>
+                  <div class="dhub-qcit-sub">{cit.name}</div>
+                  <div class="dhub-qcit-acts">
+                    <a href={cit.route} class="dhub-btn dhub-btn--navy dhub-btn--xs">🚪 ENTER</a>
+                    <button
+                      type="button"
+                      data-ygg-warp={`${cit.warpX},${cit.warpY},${cit.name}`}
+                      class="dhub-btn dhub-btn--slate dhub-btn--xs"
+                    >
+                      🧭 WARP
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="dhub-cmd-bless-strip">
+              <span id="hub-cmd-blessing-note" class="dhub-cmd-bless-note">0/4 SEALS · ORCHARD 0/3 · SPAR 0/3</span>
+              <button type="button" id="hub-cmd-blessing-btn" class="dhub-btn dhub-btn--amber dhub-btn--xs">
+                ✨ DAILY BLESSING
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─────────── TAB 2: WORLD TREE YGGDRASIL & CITADEL SEALS ─────────── -->
+        <div class="dhub-pane space-y-3" data-hub-pane="yggdrasil" hidden>
+          <div class="dhub-ygg-banner">
+            <div>
+              <h2 class="dhub-ygg-title">🌳 WORLD TREE YGGDRASIL · SOVEREIGN SANCTUARY</h2>
+              <p class="dhub-ygg-desc">
+                Commune with Yggdrasil daily, harvest the Sacred Digi-Orchard, spar at the Aether Dais, &amp; awaken all 4 Citadel Seals for <strong>+25% Convergence Stats</strong>.
+              </p>
+            </div>
+            <span id="ygg-convergence-badge" class="dhub-conv-badge">
+              0/4 SEALS · CONVERGENCE +25%
+            </span>
+          </div>
+
+          <div class="dhub-lcd-bar">
+            <span>SEALS: <strong id="ygg-stat-seals">0 / 4</strong></span>
+            <span>WINS: <strong id="ygg-stat-wins">0</strong></span>
+            <span>CHARMS: <strong id="ygg-stat-charms">0 / 12</strong></span>
+            <span>DAILY: <strong id="ygg-stat-daily">Bless ○ · Orchard 0/3 · Spar 0/3</strong></span>
+          </div>
+
+          <div class="dhub-ygg-ritual-grid">
+            <button type="button" id="btn-ygg-blessing" class="dhub-btn dhub-btn--amber">
+              ✨ DAILY BLESSING (+₽200 · +5 BP)
+            </button>
+            <button type="button" id="btn-ygg-pulse" class="dhub-btn dhub-btn--cyan">
+              🌊 EMIT CYBER-ROOT PULSE
+            </button>
+          </div>
+
+          <div class="dhub-ygg-way-grid">
+            {YGGDRASIL_HUB_WAYPOINTS.map((wp) => (
+              <button
+                type="button"
+                data-ygg-warp={`${wp.warpX},${wp.warpY},${wp.warpLabel}`}
+                class={`dhub-btn dhub-btn--${wp.tone === 'green' ? 'emerald' : wp.tone === 'orange' ? 'orange' : 'navy'}`}
+              >
+                <span>{wp.icon}</span>
+                <span>{wp.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="dhub-citadel-grid">
+            {YGGDRASIL_CITADEL_LINKS.map((cit) => (
+              <article class="dhub-cit-card">
+                <div class="dhub-cit-head">
+                  <span class="dhub-cit-code">{cit.emoji} {cit.short} CITADEL</span>
+                  <span class="dhub-seal-status" data-ygg-card-status={cit.id}>SEALED</span>
+                </div>
+                <h3 class="dhub-cit-name">{cit.name}</h3>
+                <p class="dhub-cit-guards">{cit.guardians}</p>
+                <div class="dhub-cit-acts">
+                  <a href={cit.route} class="dhub-btn dhub-btn--navy dhub-btn--xs">🚪 ENTER CITADEL</a>
+                  <button
+                    type="button"
+                    data-ygg-warp={`${cit.warpX},${cit.warpY},${cit.name}`}
+                    class="dhub-btn dhub-btn--slate dhub-btn--xs"
+                  >
+                    🧭 WARP ({cit.warpX},{cit.warpY})
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <!-- ─────────── TAB 3: LAZY-LOADED 147 DIGIMON ROSTER ─────────── -->
+        <div class="dhub-pane space-y-2.5" data-hub-pane="roster" hidden>
+          <div class="dhub-roster-controls">
+            <div class="dhub-roster-toprow">
+              <input
+                type="search"
+                id="hub-roster-search"
+                placeholder="Search #Dex, name, title, attribute..."
+                class="dhub-input"
+              />
+              <select id="hub-roster-status" class="dhub-select" aria-label="Filter by status">
+                <option value="all">ALL STATUS</option>
+                <option value="onmap">ON MAP</option>
+                <option value="squad">IN SQUAD</option>
+                <option value="seat">RIDE SEAT ✓</option>
+                <option value="fav">★ FAVORITE</option>
+                <option value="custom">CUSTOM SIZE</option>
+                <option value="hd8dir">8-DIR SPRITE</option>
+              </select>
+              <span id="hub-roster-count" class="dhub-count-pill">SHOWING {DIGIMON_CATALOG.length} / {DIGIMON_CATALOG.length}</span>
+            </div>
+
+            <div class="dhub-filter-bars">
+              <div class="dhub-chip-group" role="group" aria-label="Filter by Tier">
+                {tierCounts.map((f, idx) => (
+                  <button
+                    type="button"
+                    data-hub-tier={f.key}
+                    class={`dhub-filter-chip ${idx === 0 ? 'is-active' : ''}`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+              <div class="dhub-chip-group" role="group" aria-label="Filter by Attribute">
+                {attrFilters.map((a, idx) => (
+                  <button
+                    type="button"
+                    data-hub-attr={a.key}
+                    class={`dhub-filter-chip ${idx === 0 ? 'is-active' : ''}`}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div id="hub-roster-grid" class="dhub-roster-list" aria-label="File Island Digimon Roster">
+            <!-- Lazy hydrated by digihub/rosterBrowser.ts when ROSTER tab is open -->
+          </div>
+        </div>
+
+        <!-- ─────────── TAB 4: INTERACTIVE 6-BIOME ATLAS ─────────── -->
+        <div class="dhub-pane space-y-2.5" data-hub-pane="atlas" hidden>
+          <div class="dhub-lcd-bar">
+            <span>CONTINENT: <strong>100 × 100 TILES</strong></span>
+            <span>REGIONS: <strong>6 CONNECTED ZONES</strong></span>
+            <span>RETURN GATE: <strong>(49..51, 3..4)</strong></span>
+            <span>DATA TARGET: <strong>digimonLayout.json</strong></span>
+          </div>
+
+          <div class="dhub-atlas-grid">
+            {FILE_ISLAND_BIOMES.map((biome) => (
+              <article class="dhub-atlas-card" style={`--biome-accent: ${biome.accent};`}>
+                <div class="dhub-atlas-stripe"></div>
+                <div class="dhub-atlas-body">
+                  <div class="dhub-atlas-head">
+                    <span class="dhub-atlas-region">{biome.icon} {biome.regionLabel}</span>
+                    <span class="dhub-atlas-count" data-biome-count={biome.id}>0 PLACED</span>
+                  </div>
+                  <h3 class="dhub-atlas-title">{biome.title}</h3>
+                  <div class="dhub-atlas-coords">{biome.coordsLabel}</div>
+                  <p class="dhub-atlas-landmarks">{biome.landmarks}</p>
+                  <div class="dhub-atlas-acts">
+                    <button
+                      type="button"
+                      data-ygg-warp={`${biome.warpX},${biome.warpY},${biome.warpLabel}`}
+                      class="dhub-btn dhub-btn--navy dhub-btn--xs"
+                    >
+                      🧭 WARP ({biome.warpX},{biome.warpY})
+                    </button>
+                    {biome.citadelRoute && (
+                      <a href={biome.citadelRoute} class="dhub-btn dhub-btn--orange dhub-btn--xs">
+                        🏯 CITADEL
+                      </a>
+                    )}
+                    {biome.hasConsole && (
+                      <button type="button" data-hub-action="console" class="dhub-btn dhub-btn--cyan dhub-btn--xs">
+                        📟 CONSOLE
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
 
@@ -284,102 +403,1462 @@ const habitatZones = [
   </div>
 
   <script>
-    import { DIGIMON_CATALOG, getDigimonById } from '../engine/digimonCatalog';
-    import { townConfig } from '../engine/townConfig';
+    import { initFileIslandHub } from '../components/digihub';
 
-    function refreshDigiCount() {
-      const countEl = document.getElementById('digi-placed-count');
-      if (!countEl) return;
-      const placed = townConfig
-        .getBuildings()
-        .filter((b) => b.kind === 'digimon' && !b.hidden).length;
-      countEl.textContent = `${DIGIMON_CATALOG.length} Total Tier 1–4 (${placed} placed)`;
-    }
-
-    function refreshCompanionBar() {
-      const statusEl = document.getElementById('digi-companion-status');
-      const restBtn = document.getElementById('btn-rest-digi-companion');
-      if (!statusEl) return;
-      const saved =
-        typeof localStorage !== 'undefined' ? localStorage.getItem('digimon:active_companion') : null;
-      const entry = saved && saved !== 'none' ? getDigimonById(saved) : undefined;
-      if (entry) {
-        statusEl.textContent = `${entry.iconEmoji} ${entry.name}`;
-        restBtn?.classList.remove('hidden');
-      } else {
-        statusEl.textContent = 'Not selected';
-        restBtn?.classList.add('hidden');
-      }
-    }
-
-    function refreshPatrolButton(explicit?: boolean) {
-      const patrolBtn = document.getElementById('btn-digi-patrol');
-      if (!patrolBtn) return;
-      const enabled =
-        typeof explicit === 'boolean'
-          ? explicit
-          : typeof localStorage === 'undefined' || localStorage.getItem('digimon:patrol_enabled') !== 'false';
-      patrolBtn.textContent = enabled ? '🚶 Digimon Patrol: ACTIVE' : '⏸️ Digimon Patrol: PAUSED';
-      patrolBtn.className = enabled
-        ? 'btn btn-sm border-2 border-[#34d399] bg-[#064e3b] font-pixel text-[10px] text-[#d1fae5] hover:bg-[#065f46]'
-        : 'btn btn-sm border-2 border-[#64748b] bg-[#1e293b] font-pixel text-[10px] text-[#cbd5e1] hover:bg-[#334155]';
-    }
-
-    document.querySelectorAll<HTMLButtonElement>('[data-digi-action]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const action = btn.getAttribute('data-digi-action');
-        if (action === 'showcase') {
-          window.dispatchEvent(new CustomEvent('digimon:open-modal', { detail: { mode: 'roster' } }));
-        } else if (action === 'console') {
-          const consoleBtn = document.querySelector<HTMLButtonElement>('.town-label[data-id="digidex-console"]');
-          consoleBtn?.click();
-        } else if (action === 'patrol') {
-          window.dispatchEvent(new CustomEvent('digimon:toggle-patrol', { detail: {} }));
-        } else if (action === 'editor') {
-          window.dispatchEvent(new CustomEvent('town:toggle-editor'));
-        }
-      });
-    });
-
-    document.getElementById('btn-rest-digi-companion')?.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent('digimon:set-companion', { detail: { companionId: null } }));
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-page-tier-filter]').forEach((fBtn) => {
-      fBtn.addEventListener('click', () => {
-        const filter = fBtn.getAttribute('data-page-tier-filter') || 'all';
-        document.querySelectorAll<HTMLButtonElement>('[data-page-tier-filter]').forEach((b) => {
-          const active = b === fBtn;
-          b.className = `px-2 py-0.5 rounded border font-mono text-[9px] font-bold uppercase cursor-pointer transition-colors ${
-            active
-              ? 'border-[#00f0ff] bg-[#082f49] text-[#67e8f9]'
-              : 'border-[#1e293b] bg-[#0f172a] text-[#94a3b8] hover:text-[#e2e8f0]'
-          }`;
-        });
-        document.querySelectorAll<HTMLButtonElement>('[data-digi-page-tier]').forEach((cardBtn) => {
-          const tier = cardBtn.getAttribute('data-digi-page-tier');
-          cardBtn.classList.toggle('hidden', filter !== 'all' && tier !== filter);
-        });
-      });
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-open-digi]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const subType = btn.getAttribute('data-open-digi');
-        if (!subType) return;
-        window.dispatchEvent(new CustomEvent('digimon:open-modal', { detail: { subType, mode: 'inspect' } }));
-      });
-    });
-
-    window.addEventListener('digimon:companion-changed', refreshCompanionBar);
-    window.addEventListener('digimon:patrol-changed', ((e: CustomEvent<{ enabled?: boolean }>) => {
-      refreshPatrolButton(e.detail?.enabled);
-    }) as EventListener);
-
-    townConfig.subscribe(refreshDigiCount);
-    refreshCompanionBar();
-    refreshPatrolButton();
-    setTimeout(refreshDigiCount, 300);
+    initFileIslandHub();
   </script>
 </TownLayout>
 
+<style is:global>
+  /* High-contrast header layout pills matching File Island Navy-Orange-Cream theme */
+  html[data-place="digimon"] .panel__bar .panel__preset-btn {
+    color: #142033 !important;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 4px;
+    opacity: 0.92;
+  }
+
+  html[data-place="digimon"] .panel__bar .panel__preset-btn:hover {
+    opacity: 1;
+    border-color: #142033;
+    background: #ffffff;
+  }
+
+  html[data-place="digimon"] .panel__bar .panel__preset-btn.is-active {
+    opacity: 1;
+    background: #1b3664;
+    color: #ffffff !important;
+    border-color: #0a1220;
+    box-shadow:
+      0 2px 0 #0a1220,
+      inset 0 2px 0 #ff6a00;
+  }
+
+  #digi-hub-root {
+    color: #142033;
+  }
+
+  /* ── 1. D-Terminal Hardware Chassis ───────────────────────────────────── */
+  #digi-hub-root .dhub-chassis {
+    border: 3px solid #142033;
+    border-radius: 6px;
+    background: #dce5ef;
+    box-shadow:
+      0 6px 0 #0a1220,
+      inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    overflow: hidden;
+  }
+
+  #digi-hub-root .dhub-top-stripe {
+    height: 5px;
+    background: linear-gradient(90deg, #ff6a00 0%, #fb923c 55%, #1b3664 55%, #1b3664 100%);
+    border-bottom: 2px solid #0f172a;
+  }
+
+  #digi-hub-root .dhub-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #1b3664;
+    border-bottom: 3px solid #0f172a;
+    color: #f8fafc;
+  }
+
+  #digi-hub-root .dhub-header-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  #digi-hub-root .dhub-leds {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-led {
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid #0a1220;
+    border-radius: 2px;
+    background: #475569;
+  }
+
+  #digi-hub-root .dhub-led--pwr {
+    background: #22c55e;
+    box-shadow: 0 0 4px #4ade80;
+  }
+
+  #digi-hub-root .dhub-led--scan.is-lit {
+    background: #fb923c;
+    box-shadow: 0 0 5px #fb923c;
+  }
+
+  #digi-hub-root .dhub-led--seal.is-lit {
+    background: #38bdf8;
+    box-shadow: 0 0 5px #38bdf8;
+  }
+
+  #digi-hub-root .dhub-emblem {
+    width: 36px;
+    height: 36px;
+    border: 2px solid #0a1220;
+    border-radius: 4px;
+    background: #0b1929;
+    color: #38bdf8;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  #digi-hub-root .dhub-title-stack {
+    min-width: 0;
+  }
+
+  #digi-hub-root .dhub-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #digi-hub-root .dhub-title {
+    margin: 0;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #0a1220;
+  }
+
+  #digi-hub-root .dhub-ver-tag {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1.5px solid #0a1220;
+    background: #ff6a00;
+    color: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-subtitle {
+    margin: 2px 0 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: #cbd5e1;
+  }
+
+  #digi-hub-root .dhub-header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #digi-hub-root .dhub-seal-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    border: 1.5px solid #0a1220;
+    background: #0b1929;
+  }
+
+  #digi-hub-root .dhub-seal-pip {
+    padding: 1px 4px;
+    border-radius: 2px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #64748b;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-seal-pip.is-lit {
+    border-color: #fde047;
+    background: #0284c7;
+    color: #fef08a;
+  }
+
+  #digi-hub-root .dhub-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  #digi-hub-root .dhub-stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #0a1220;
+    background: #0f2544;
+    color: #e2e8f0;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+  }
+
+  #digi-hub-root .dhub-stat-chip--gold {
+    background: #3b2307;
+    color: #fde047;
+  }
+
+  #digi-hub-root .dhub-chip-k {
+    opacity: 0.72;
+    font-weight: 700;
+  }
+
+  #digi-hub-root .dhub-dev-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #0a1220;
+    background: #0f2544;
+    color: #cbd5e1;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 100ms ease, color 100ms ease, background-color 100ms ease;
+  }
+
+  #digi-hub-root .dhub-dev-icon-btn:hover {
+    border-color: #fbbf24;
+    background: #16335c;
+    color: #fde047;
+  }
+
+  #digi-hub-root .dhub-chassis-body {
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    background: #dce5ef;
+  }
+
+  #digi-hub-root .dhub-cmd-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  #digi-hub-root .dhub-portal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  @media (min-width: 540px) {
+    #digi-hub-root .dhub-cmd-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 640px) {
+    #digi-hub-root .dhub-portal-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* ── Shared Hardware Tactile Buttons ───────────────────────────────────── */
+  #digi-hub-root .dhub-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 8px;
+    border: 2px solid #142033;
+    border-radius: 4px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #142033;
+    transition: transform 80ms ease, filter 80ms ease;
+    white-space: nowrap;
+  }
+
+  #digi-hub-root .dhub-btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  #digi-hub-root .dhub-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #142033;
+  }
+
+  #digi-hub-root .dhub-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  #digi-hub-root .dhub-btn--xs {
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+
+  #digi-hub-root .dhub-btn--cyan {
+    background: #0284c7;
+    color: #ffffff;
+  }
+
+  #digi-hub-root .dhub-btn--navy {
+    background: #1b3664;
+    color: #ffffff;
+  }
+
+  #digi-hub-root .dhub-btn--orange {
+    background: #ea580c;
+    color: #ffffff;
+  }
+
+  #digi-hub-root .dhub-btn--amber {
+    background: #d97706;
+    color: #ffffff;
+  }
+
+  #digi-hub-root .dhub-btn--emerald,
+  #digi-hub-root .dhub-btn--green {
+    background: #15803d;
+    color: #ffffff;
+  }
+
+  #digi-hub-root #btn-hub-patrol:not(.is-active) {
+    background: #475569;
+    color: #f1f5f9;
+  }
+
+  #digi-hub-root .dhub-btn--rose {
+    background: #be123c;
+    color: #ffffff;
+  }
+
+  #digi-hub-root .dhub-btn--slate {
+    background: #eef3f8;
+    color: #142033;
+  }
+
+  #digi-hub-root .dhub-btn--outline-navy {
+    background: #f8fafc;
+    color: #1b3664;
+    border-color: #1b3664;
+    box-shadow: 0 2px 0 #cbd5e1;
+  }
+
+  #digi-hub-root .dhub-btn--outline-navy:hover:not(:disabled) {
+    background: #eef4ff;
+  }
+
+  #digi-hub-root .dhub-btn--outline-orange {
+    background: #fff7ed;
+    color: #c2410c;
+    border-color: #ea580c;
+    box-shadow: 0 2px 0 #fed7aa;
+  }
+
+  #digi-hub-root .dhub-btn--outline-orange:hover:not(:disabled) {
+    background: #ffedd5;
+  }
+
+  #digi-hub-root .dhub-btn--outline-rose {
+    background: #ffffff;
+    color: #be123c;
+    border: 1.5px solid #e11d48;
+    box-shadow: 0 1px 0 #fecdd3;
+  }
+
+  #digi-hub-root .dhub-btn--outline-rose:hover:not(:disabled) {
+    background: #fff1f2;
+  }
+
+  /* ── Patrol Hardware Toggle Switch ────────────────────────────────────── */
+  #digi-hub-root .dhub-patrol-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 9px;
+    border: 2px solid #142033;
+    border-radius: 4px;
+    background: #eef3f8;
+    color: #142033;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    line-height: 1.25;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #142033;
+    transition: background-color 100ms ease, transform 80ms ease;
+    white-space: nowrap;
+  }
+
+  #digi-hub-root .dhub-patrol-switch:hover {
+    background: #ffffff;
+  }
+
+  #digi-hub-root .dhub-patrol-switch:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #142033;
+  }
+
+  #digi-hub-root .dhub-switch-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #digi-hub-root .dhub-switch-state {
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: #64748b;
+  }
+
+  #digi-hub-root .dhub-patrol-switch.is-active .dhub-switch-state {
+    color: #15803d;
+  }
+
+  #digi-hub-root .dhub-switch-track {
+    position: relative;
+    width: 28px;
+    height: 14px;
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    background: #94a3b8;
+    transition: background-color 120ms ease;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-patrol-switch.is-active .dhub-switch-track {
+    background: #15803d;
+  }
+
+  #digi-hub-root .dhub-switch-thumb {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: #ffffff;
+    border: 1px solid #0a1220;
+    transition: transform 120ms ease;
+  }
+
+  #digi-hub-root .dhub-patrol-switch.is-active .dhub-switch-thumb {
+    transform: translateX(14px);
+  }
+
+  #digi-hub-root .dhub-portal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 5px 7px;
+    border: 2px solid #142033;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 2px 0 #142033;
+    transition: transform 80ms ease, filter 80ms ease;
+    min-width: 0;
+  }
+
+  #digi-hub-root .dhub-portal-btn:hover {
+    filter: brightness(1.06);
+  }
+
+  #digi-hub-root .dhub-portal-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  #digi-hub-root .dhub-portal-coords {
+    font-size: 8.5px;
+    opacity: 0.85;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-portal-btn--slate { background: #f1f5f9; color: #0f172a; }
+  #digi-hub-root .dhub-portal-btn--crimson { background: #fee2e2; color: #7f1d1d; }
+  #digi-hub-root .dhub-portal-btn--purple { background: #f3e8ff; color: #581c87; }
+  #digi-hub-root .dhub-portal-btn--sky { background: #e0f2fe; color: #0c4a6e; }
+
+  /* ── 2. 4-Tab NDS Folder Deck ─────────────────────────────────────────── */
+  #digi-hub-root .dhub-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  #digi-hub-root .dhub-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 6px;
+    border: 3px solid #142033;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    background: #c7d4e4;
+    color: #334155;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    cursor: pointer;
+    transition: background-color 100ms ease, color 100ms ease;
+  }
+
+  #digi-hub-root .dhub-tab.is-active {
+    background: #f7fafc;
+    color: #142033;
+    box-shadow: inset 0 3px 0 #ff6a00;
+  }
+
+  #digi-hub-root .dhub-screen {
+    border: 3px solid #142033;
+    border-radius: 0 0 6px 6px;
+    background: #f7fafc;
+    padding: 10px;
+    box-shadow: 0 6px 0 #0a1220;
+  }
+
+  #digi-hub-root .dhub-lcd-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 7px 10px;
+    border: 2px solid #0a1220;
+    border-radius: 4px;
+    background: #0b1929;
+    color: #94a3b8;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  #digi-hub-root .dhub-lcd-bar strong {
+    color: #67e8f9;
+  }
+
+  #digi-hub-root .dhub-card {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #eef3f8;
+    padding: 9px;
+    box-shadow: 0 3px 0 #b6c4d6;
+  }
+
+  #digi-hub-root .dhub-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #cbd5e1;
+  }
+
+  #digi-hub-root .dhub-card-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #1b3664;
+  }
+
+  #digi-hub-root .dhub-head-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #digi-hub-root .dhub-hero-badge {
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #142033;
+    background: #ffffff;
+    color: #475569;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  #digi-hub-root .dhub-hero-badge strong {
+    color: #1b3664;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-3d-badge {
+    padding: 0 4px;
+    border-radius: 2px;
+    border: 1px solid #0f766e;
+    background: #ccfbf1;
+    color: #115e59;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-card-badge {
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #142033;
+    background: #dcfce7;
+    color: #14532d;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-inline-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 900;
+    color: #0284c7;
+    cursor: pointer;
+  }
+
+  #digi-hub-root .dhub-inline-link:hover {
+    text-decoration: underline;
+  }
+
+  /* ── Active Partner Card ──────────────────────────────────────────────── */
+  #digi-hub-root .dhub-partner-card {
+    background: #ffffff;
+    border: 2px solid #142033;
+    border-radius: 4px;
+    padding: 9px;
+  }
+
+  #digi-hub-root .dhub-partner-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #digi-hub-root .dhub-partner-well {
+    width: 46px;
+    height: 46px;
+    border: 2px solid #0a1220;
+    border-radius: 4px;
+    background: #0b1929;
+    color: #38bdf8;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-partner-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  #digi-hub-root .dhub-partner-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #digi-hub-root .dhub-partner-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: #0f172a;
+  }
+
+  #digi-hub-root .dhub-partner-sub {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: #475569;
+    font-weight: 700;
+  }
+
+  #digi-hub-root .dhub-tag-chip {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid #94a3b8;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-size: 9px;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-tag-chip.is-ok {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #14532d;
+  }
+
+  #digi-hub-root .dhub-partner-actions {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  @media (min-width: 520px) {
+    #digi-hub-root .dhub-partner-actions {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  #digi-hub-root .dhub-partner-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #digi-hub-root .dhub-partner-empty-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #1b3664;
+  }
+
+  #digi-hub-root .dhub-partner-empty-desc {
+    margin: 3px 0 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: #475569;
+  }
+
+  #digi-hub-root .dhub-partner-empty-acts {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* ── 3-Slot Squad Dock ────────────────────────────────────────────────── */
+  #digi-hub-root .dhub-squad-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  @media (min-width: 540px) {
+    #digi-hub-root .dhub-squad-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  #digi-hub-root .dhub-squad-card {
+    border: 2px solid #142033;
+    border-radius: 4px;
+    background: #ffffff;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #digi-hub-root .dhub-squad-card.is-empty {
+    background: #e2e8f0;
+    border-style: dashed;
+  }
+
+  #digi-hub-root .dhub-squad-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #digi-hub-root .dhub-squad-slotno {
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: #475569;
+  }
+
+  #digi-hub-root .dhub-squad-clear {
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    background: #fee2e2;
+    color: #991b1b;
+    width: 18px;
+    height: 18px;
+    line-height: 1;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  #digi-hub-root .dhub-squad-body {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  #digi-hub-root .dhub-squad-thumb {
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid #0a1220;
+    border-radius: 3px;
+    background: #0b1929;
+    color: #38bdf8;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-squad-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  #digi-hub-root .dhub-squad-name {
+    display: block;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #digi-hub-root .dhub-squad-stats {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 800;
+    color: #475569;
+  }
+
+  #digi-hub-root .dhub-squad-assign {
+    border: 1.5px dashed #64748b;
+    border-radius: 3px;
+    background: #f8fafc;
+    color: #1b3664;
+    padding: 8px 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  #digi-hub-root .dhub-squad-assign:hover {
+    background: #e0f2fe;
+    border-color: #0284c7;
+  }
+
+  #digi-hub-root .dhub-synergy-bar {
+    margin-top: 8px;
+    padding: 6px 8px;
+    border: 2px solid #0a1220;
+    border-radius: 4px;
+    background: #0b1929;
+    color: #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+  }
+
+  #digi-hub-root .dhub-syn-rank strong {
+    color: #fde047;
+  }
+
+  #digi-hub-root .dhub-syn-rank.is-empty strong {
+    color: #94a3b8;
+  }
+
+  #digi-hub-root .dhub-syn-pips {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  #digi-hub-root .dhub-tri-pip {
+    padding: 1px 4px;
+    border-radius: 2px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #64748b;
+    font-size: 8.5px;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-tri-pip.is-vac { background: #0284c7; color: #fff; border-color: #7dd3fc; }
+  #digi-hub-root .dhub-tri-pip.is-vir { background: #be123c; color: #fff; border-color: #fda4af; }
+  #digi-hub-root .dhub-tri-pip.is-dat { background: #15803d; color: #fff; border-color: #86efac; }
+
+  #digi-hub-root .dhub-syn-tri {
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #854d0e;
+    border: 1px solid #fde047;
+    color: #fef08a;
+    font-size: 9px;
+    font-weight: 900;
+  }
+
+  /* ── Quick Citadels Strip & Blessing Bar ──────────────────────────────── */
+  #digi-hub-root .dhub-qcit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  #digi-hub-root .dhub-qcit-card {
+    border: 2px solid #142033;
+    border-radius: 4px;
+    background: #ffffff;
+    padding: 7px 8px;
+  }
+
+  #digi-hub-root .dhub-qcit-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  #digi-hub-root .dhub-qcit-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    color: #142033;
+  }
+
+  #digi-hub-root .dhub-qcit-sub {
+    margin: 3px 0 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #0284c7;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #digi-hub-root .dhub-qcit-acts,
+  #digi-hub-root .dhub-cit-acts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  #digi-hub-root .dhub-seal-status {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1.5px solid #64748b;
+    background: #e2e8f0;
+    color: #334155;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-seal-status.is-lit {
+    border-color: #15803d;
+    background: #dcfce7;
+    color: #14532d;
+  }
+
+  #digi-hub-root .dhub-cmd-bless-strip {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 2px solid #cbd5e1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  #digi-hub-root .dhub-cmd-bless-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 800;
+    color: #334155;
+  }
+
+  /* ── Tab 2: Yggdrasil Deck ────────────────────────────────────────────── */
+  #digi-hub-root .dhub-ygg-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px;
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #eef3f8;
+  }
+
+  #digi-hub-root .dhub-ygg-title {
+    margin: 0;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9.5px;
+    color: #92400e;
+  }
+
+  #digi-hub-root .dhub-ygg-desc {
+    margin: 4px 0 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: #334155;
+    max-width: 560px;
+  }
+
+  #digi-hub-root .dhub-conv-badge {
+    padding: 4px 7px;
+    border: 2px solid #142033;
+    border-radius: 4px;
+    background: #0b1929;
+    color: #7dd3fc;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-conv-badge.is-lit {
+    background: #451a03;
+    color: #fde047;
+    border-color: #d97706;
+  }
+
+  #digi-hub-root .dhub-ygg-ritual-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  @media (min-width: 520px) {
+    #digi-hub-root .dhub-ygg-ritual-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  #digi-hub-root .dhub-ygg-way-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  @media (min-width: 540px) {
+    #digi-hub-root .dhub-ygg-way-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  #digi-hub-root .dhub-citadel-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 540px) {
+    #digi-hub-root .dhub-citadel-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  #digi-hub-root .dhub-cit-card {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #ffffff;
+    padding: 9px;
+    box-shadow: 0 3px 0 #cbd5e1;
+  }
+
+  #digi-hub-root .dhub-cit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  #digi-hub-root .dhub-cit-code {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #142033;
+  }
+
+  #digi-hub-root .dhub-cit-name {
+    margin: 5px 0 2px;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 900;
+    color: #0284c7;
+  }
+
+  #digi-hub-root .dhub-cit-guards {
+    margin: 0 0 8px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    color: #475569;
+  }
+
+  /* ── Tab 3: Lazy Roster Browser ───────────────────────────────────────── */
+  #digi-hub-root .dhub-roster-controls {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #eef3f8;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #digi-hub-root .dhub-roster-toprow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #digi-hub-root .dhub-input,
+  #digi-hub-root .dhub-select {
+    border: 2px solid #142033;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 5px 7px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  #digi-hub-root .dhub-input {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  #digi-hub-root .dhub-count-pill {
+    padding: 4px 7px;
+    border: 2px solid #142033;
+    border-radius: 4px;
+    background: #0b1929;
+    color: #86efac;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-filter-bars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  #digi-hub-root .dhub-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  #digi-hub-root .dhub-filter-chip {
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    background: #ffffff;
+    color: #334155;
+    padding: 3px 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  #digi-hub-root .dhub-filter-chip.is-active {
+    background: #1b3664;
+    color: #fde047;
+  }
+
+  #digi-hub-root .dhub-roster-list {
+    max-height: 430px;
+    overflow-y: auto;
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #ffffff;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  #digi-hub-root .dhub-rrow {
+    content-visibility: auto;
+    contain-intrinsic-size: 46px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 7px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: border-color 80ms ease, background-color 80ms ease;
+  }
+
+  #digi-hub-root .dhub-rrow:hover {
+    border-color: #0284c7;
+    background: #e0f2fe;
+  }
+
+  #digi-hub-root .dhub-rrow-thumb {
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid #0a1220;
+    border-radius: 4px;
+    background: #0b1929;
+    color: #38bdf8;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-rrow-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  #digi-hub-root .dhub-rrow-top {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  #digi-hub-root .dhub-rrow-dex {
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-rrow-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #digi-hub-root .dhub-attr-pill {
+    padding: 0 4px;
+    border-radius: 2px;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-attr-pill.is-vac { background: #0284c7; }
+  #digi-hub-root .dhub-attr-pill.is-vir { background: #be123c; }
+  #digi-hub-root .dhub-attr-pill.is-dat { background: #15803d; }
+  #digi-hub-root .dhub-attr-pill.is-fre { background: #d97706; }
+
+  #digi-hub-root .dhub-rrow-sub {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    color: #475569;
+    font-weight: 700;
+  }
+
+  #digi-hub-root .dhub-rrow-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  #digi-hub-root .dhub-rrow-flags {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  #digi-hub-root .dhub-rbadge {
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-rbadge--map { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+  #digi-hub-root .dhub-rbadge--sq { background: #dbeafe; color: #1e40af; border: 1px solid #3b82f6; }
+  #digi-hub-root .dhub-rbadge--rig { background: #ffedd5; color: #9a3412; border: 1px solid #f97316; }
+  #digi-hub-root .dhub-rbadge--fav { background: #fef9c3; color: #854d0e; border: 1px solid #eab308; }
+
+  #digi-hub-root .dhub-rrow-acts {
+    display: flex;
+    gap: 3px;
+  }
+
+  #digi-hub-root .dhub-mini-btn {
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    padding: 3px 5px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7.5px;
+    cursor: pointer;
+    color: #ffffff;
+  }
+
+  #digi-hub-root .dhub-mini-btn--ride { background: #15803d; }
+  #digi-hub-root .dhub-mini-btn--rig {
+    background: #fff7ed;
+    color: #c2410c;
+    border-color: #ea580c;
+  }
+
+  #digi-hub-root .dhub-roster-empty {
+    padding: 20px;
+    text-align: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 800;
+    color: #64748b;
+  }
+
+  /* ── Tab 4: Interactive 6-Biome Atlas ─────────────────────────────────── */
+  #digi-hub-root .dhub-atlas-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 540px) {
+    #digi-hub-root .dhub-atlas-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  #digi-hub-root .dhub-atlas-card {
+    border: 2px solid #142033;
+    border-radius: 5px;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 3px 0 #cbd5e1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #digi-hub-root .dhub-atlas-stripe {
+    height: 4px;
+    background: var(--biome-accent, #0284c7);
+    border-bottom: 1.5px solid #142033;
+  }
+
+  #digi-hub-root .dhub-atlas-body {
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  #digi-hub-root .dhub-atlas-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  #digi-hub-root .dhub-atlas-region {
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: var(--biome-accent, #0284c7);
+  }
+
+  #digi-hub-root .dhub-atlas-count {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1.5px solid #142033;
+    background: #0b1929;
+    color: #86efac;
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    font-weight: 900;
+  }
+
+  #digi-hub-root .dhub-atlas-title {
+    margin: 5px 0 2px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    line-height: 1.35;
+    color: #0f172a;
+  }
+
+  #digi-hub-root .dhub-atlas-coords {
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #475569;
+  }
+
+  #digi-hub-root .dhub-atlas-landmarks {
+    margin: 5px 0 9px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    line-height: 1.4;
+    color: #334155;
+    flex: 1;
+  }
+
+  #digi-hub-root .dhub-atlas-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+</style>

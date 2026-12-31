@@ -13,6 +13,7 @@ import {
   drawYggdrasilGroundShadow,
 } from './digi/digiLandmarkArt';
 import { drawDigiOceanAndCoast } from './digi/digiOceanAndCoast';
+import { drawPortalAvenueGateBases } from './digi/digiPortalGatehouses';
 import { drawDigiTerrainAndWater } from './digi/digiTerrainArt';
 import { renderDigiWorldLiveFx, renderDigiWorldOverheads } from './digiLiveFx';
 import {
@@ -65,11 +66,15 @@ export function createDigiBackgroundCanvas(map: TownMap): HTMLCanvasElement {
   drawDigiTerrainAndWater(ctx, map);
   drawYggdrasilGroundShadow(ctx);
   drawDigiSecretWarpCircles(ctx);
+  drawPortalAvenueGateBases(ctx);
 
   // 3. Perimeter Honeycomb Forests & Hand-Crafted Multi-Tile Pixel-Art Landmarks (Y-sorted)
   drawDigiLandmarks(ctx, map);
 
-  // 4. Four Cardinal Gateway Portals (Town Pier, Royal Kingdom, Dark Castle Obsidian, Sky Castle Cloud)
+  // 4. Four Cardinal Gateway Portals (with scoped directional SE foundation shadows)
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+  ctx.fillRect(DIGI_RETURN_GATE.xMin * TILE_SIZE + 4, (DIGI_RETURN_GATE.yMax + 1) * TILE_SIZE - 2, 3 * TILE_SIZE + 3, 5);
+  ctx.fillRect(DIGI_KINGDOM_GATE.xMin * TILE_SIZE + 4, (DIGI_KINGDOM_GATE.yMax + 1) * TILE_SIZE - 2, 3 * TILE_SIZE + 3, 5);
   drawDigitalWarpPad(ctx, DIGI_RETURN_GATE.xMin, DIGI_RETURN_GATE.yMin, 'TOWN GATE');
   drawRoyalArchwayPortal(ctx, DIGI_KINGDOM_GATE.xMin, DIGI_KINGDOM_GATE.yMin, 'KINGDOM');
   drawDarkCastlePortalArch(ctx, DIGI_DARK_CASTLE_GATE.xMin, DIGI_DARK_CASTLE_GATE.yMin);

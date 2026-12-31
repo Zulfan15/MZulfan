@@ -16,7 +16,7 @@ import {
   SPAWNABLE_TEMPLATES,
 } from './townConfig';
 import { getCliffStairsDirection } from './world/townCliffRenderer';
-import { requestDigimonSprites } from './digiSpriteLoader';
+import { drawNormalizedDigimonSprite, requestDigimonSprites } from './digiSpriteLoader';
 import { getDigimonById } from './digimonCatalog';
 import { DIGIMON_OVERWORLD_SCALE } from './mountRigConfig';
 import { drawNpcCharacterOverworld, isCharacterNpcId } from './npcCharacterSprites';
@@ -4048,15 +4048,17 @@ export class TownEditor {
         if (tpl.kind === 'digimon' && tpl.subType) {
           const sprites = requestDigimonSprites(tpl.subType, () => this.engine.wake(), 'overworld');
           const frame = sprites?.overworld?.[0];
-          if (frame) {
+          if (sprites && frame) {
             const entry = getDigimonById(tpl.subType);
-            const targetH = Math.round((entry?.overworldTargetHeight || 35) * DIGIMON_OVERWORLD_SCALE);
-            const scale = targetH / frame.height;
-            const dw = Math.round(frame.width * scale);
-            const dh = Math.round(frame.height * scale);
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(frame.canvas, sx + Math.round((sw - dw) / 2), sy + sh - dh, dw, dh);
-            drewArt = true;
+            if (entry) {
+              drawNormalizedDigimonSprite(ctx, entry, sprites, frame, {
+                centerX: sx + sw / 2,
+                footY: sy + sh - 2,
+                flipX: false,
+                scaleMultiplier: DIGIMON_OVERWORLD_SCALE,
+              });
+              drewArt = true;
+            }
           }
         } else if (tpl.kind === 'npc' && isCharacterNpcId(tpl.subType)) {
           drewArt = drawNpcCharacterOverworld(

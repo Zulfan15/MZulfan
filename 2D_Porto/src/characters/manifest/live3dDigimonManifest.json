@@ -1,0 +1,247 @@
+[
+  {
+    "meta": {
+      "id": "gracenovamon_3d",
+      "name": "GraceNovamon (3D)",
+      "title": "GraceNovamon · 3D Live Edition",
+      "tier": 4,
+      "iconEmoji": "🌌",
+      "stage": "Ultra",
+      "attribute": "Vaccine",
+      "elementZone": "plaza",
+      "signatureMove": "Caloris Tempest · Galaxy Live",
+      "lore": "Live 3D-animated Jogress of Apollomon and Dianamon with radiant twin energy wings, nebula mantle, and fluid 4-directional hovering motion.",
+      "credit": "GraceNovamon 4-Dir HD Idle + Move Live Alpha Animated Sheets",
+      "overworldTargetHeight": 37
+    },
+    "assetBase": "/assets/characters/gracenovamon_3d",
+    "files": {
+      "idle": "idle.webp",
+      "move": "move.webp"
+    },
+    "sheetWidth": 2608,
+    "sheetHeight": 1264,
+    "cellW": 326,
+    "cellH": 316,
+    "framesPerDir": 8,
+    "iconRect": {
+      "x": 67,
+      "y": 20,
+      "w": 191,
+      "h": 191
+    },
+    "bodySizeClass": "winged_knight",
+    "mountPosture": "shoulder",
+    "rideClass": "sky"
+  },
+  {
+    "meta": {
+      "id": "jupitermon_wm_3d",
+      "name": "Jupitermon WM (3D)",
+      "title": "Jupitermon: Wrath Mode · 3D Live Edition",
+      "tier": 4,
+      "iconEmoji": "⚡",
+      "stage": "Ultra",
+      "attribute": "Vaccine",
+      "elementZone": "holy",
+      "signatureMove": "Wide Plasment · Thunder Live",
+      "lore": "Live 3D-animated sovereign of the Olympos XII soaring on crackling golden thunder-wings with a colossal lightning greatsword.",
+      "credit": "Jupitermon: Wrath Mode 4-Dir HD Idle + Move Live Alpha Animated Sheets",
+      "overworldTargetHeight": 35
+    },
+    "assetBase": "/assets/characters/jupitermon_wm_3d",
+    "files": {
+      "idle": "idle.webp",
+      "move": "move.webp"
+    },
+    "sheetWidth": 2416,
+    "sheetHeight": 1264,
+    "cellW": 302,
+    "cellH": 316,
+    "framesPerDir": 8,
+    "iconRect": {
+      "x": 56,
+      "y": 13,
+      "w": 189,
+      "h": 189
+    },
+    "bodySizeClass": "winged_knight",
+    "mountPosture": "shoulder",
+    "rideClass": "sky"
+  },
+  {
+    "meta": {
+      "id": "omnimon_alter_b_3d",
+      "name": "Omnimon Alter-B (3D)",
+      "title": "Omnimon Alter-B · 3D Live Edition",
+      "tier": 4,
+      "iconEmoji": "🌑",
+      "stage": "Ultra",
+      "attribute": "Virus",
+      "elementZone": "cyber",
+      "signatureMove": "Grey Cannon & Garuru Sword · Live",
+      "lore": "Live 3D-animated obsidian fusion knight soaring with a billowing eclipse cape, reversed sword-and-cannon armaments, and crimson energy accents.",
+      "credit": "Omnimon Alter-B 4-Dir HD Idle + Move Live Alpha Animated Sheets",
+      "overworldTargetHeight": 35
+    },
+    "assetBase": "/assets/characters/omnimon_alter_b_3d",
+    "files": {
+      "idle": "idle.webp",
+      "move": "move.webp"
+    },
+    "sheetWidth": 2768,
+    "sheetHeight": 1264,
+    "cellW": 346,
+    "cellH": 316,
+    "framesPerDir": 8,
+    "iconRect": {
+      "x": 77,
+      "y": 24,
+      "w": 186,
+      "h": 186
+    },
+    "bodySizeClass": "winged_knight",
+    "mountPosture": "shoulder",
+    "rideClass": "sky"
+  },
+  {
+    "meta": {
+      "id": "omnimon_alter_s_3d",
+      "name": "Omnimon Alter-S (3D)",
+      "title": "Omnimon Alter-S · 3D Live Edition",
+      "tier": 4,
+      "iconEmoji": "⚔️",
+      "stage": "Ultra",
+      "attribute": "Virus",
+      "elementZone": "plaza",
+      "signatureMove": "Transcendent Cannon & Grey Sword · Live",
+      "lore": "Live 3D-animated silver-and-crimson Royal Knight variant soaring through the skies with its sweeping dark mantle and twin armaments.",
+      "credit": "Omnimon Alter-S 4-Dir HD Idle + Move Live Alpha Animated Sheets",
+      "overworldTargetHeight": 35
+    },
+    "assetBase": "/assets/characters/omnimon_alter_s_3d",
+    "files": {
+      "idle": "idle.webp",
+      "move": "move.webp"
+    },
+    "sheetWidth": 2688,
+    "sheetHeight": 1264,
+    "cellW": 336,
+    "cellH": 316,
+    "framesPerDir": 8,
+    "iconRect": {
+      "x": 73,
+      "y": 28,
+      "w": 182,
+      "h": 182
+    },
+    "bodySizeClass": "winged_knight",
+    "mountPosture": "shoulder",
+    "rideClass": "sky"
+  },
+  {
+    "meta": {
+      "id": "shinegreymon_3d",
+      "name": "ShineGreymon (3D)",
+      "title": "ShineGreymon · 3D Live Edition",
+      "tier": 4,
+      "iconEmoji": "☀️",
+      "stage": "Mega",
+      "attribute": "Vaccine",
+      "elementZone": "flame",
+      "signatureMove": "Glorious Burst · GeoGrey Live",
+      "lore": "Live 3D-animated solar Light Dragon knight taking flight on blazing crimson feather-wings with crisp 4-directional hovering and soaring loops.",
+      "credit": "ShineGreymon 4-Dir HD Idle + Move Live Alpha Animated Sheets",
+      "overworldTargetHeight": 37
+    },
+    "assetBase": "/assets/characters/shinegreymon_3d",
+    "files": {
+      "idle": "idle.webp",
+      "move": "move.webp"
+    },
+    "sheetWidth": 2112,
+    "sheetHeight": 1264,
+    "cellW": 264,
+    "cellH": 316,
+    "framesPerDir": 8,
+    "iconRect": {
+      "x": 33,
+      "y": 37,
+      "w": 181,
+      "h": 181
+    },
+    "bodySizeClass": "winged_knight",
+    "mountPosture": "shoulder",
+    "rideClass": "sky"
+  },
+  {
+    "meta": {
+      "id": "sleipmon_3d",
+      "name": "Sleipmon (3D)",
+      "title": "Sleipmon (Kentaurosmon) · 3D Live Edition",
+      "tier": 4,
+      "iconEmoji": "🏹",
+      "stage": "Mega",
+      "attribute": "Vaccine",
+      "elementZone": "holy",
+      "signatureMove": "Bifrost & Odin’s Breath · Live",
+      "lore": "Live 3D-animated six-legged Royal Knight centaur wielding the holy crossbow Muspelheim and shield Niflheim in crisp HD gallop cycles.",
+      "credit": "Sleipmon (Kentaurosmon) 4-Dir HD Idle + Move Live Alpha Animated Sheets",
+      "overworldTargetHeight": 40
+    },
+    "assetBase": "/assets/characters/sleipmon_3d",
+    "files": {
+      "idle": "idle.webp",
+      "move": "move.webp"
+    },
+    "sheetWidth": 2704,
+    "sheetHeight": 1264,
+    "cellW": 338,
+    "cellH": 316,
+    "framesPerDir": 8,
+    "iconRect": {
+      "x": 83,
+      "y": 29,
+      "w": 169,
+      "h": 169
+    },
+    "bodySizeClass": "heavy_beast",
+    "mountPosture": "saddle",
+    "rideClass": "charge"
+  },
+  {
+    "meta": {
+      "id": "titamon_twin_blade_3d",
+      "name": "Titamon Twin-B. (3D)",
+      "title": "Titamon (Twin-Blade) · 3D Live Edition",
+      "tier": 4,
+      "iconEmoji": "🪓",
+      "stage": "Mega",
+      "attribute": "Virus",
+      "elementZone": "flame",
+      "signatureMove": "Soul Chopper · Twin-Blade Live",
+      "lore": "Live 3D-animated warlord ogre brandishing a massive double-headed bone-cleaver in crisp 4-directional battle stance and charge animations.",
+      "credit": "Titamon (Twin-Blade) 4-Dir HD Idle + Move Live Alpha Animated Sheets",
+      "overworldTargetHeight": 38
+    },
+    "assetBase": "/assets/characters/titamon_twin_blade_3d",
+    "files": {
+      "idle": "idle.webp",
+      "move": "move.webp"
+    },
+    "sheetWidth": 3744,
+    "sheetHeight": 1264,
+    "cellW": 468,
+    "cellH": 316,
+    "framesPerDir": 8,
+    "iconRect": {
+      "x": 240,
+      "y": 60,
+      "w": 150,
+      "h": 150
+    },
+    "bodySizeClass": "heavy_beast",
+    "mountPosture": "shoulder",
+    "rideClass": "charge"
+  }
+]

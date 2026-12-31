@@ -1,71 +1,159 @@
 ---
 import TownLayout from '../../layouts/TownLayout.astro';
 import WhereTo from '../../components/WhereTo.astro';
-import { profile, fmtMonth, fmtRange } from '../../lib/profile';
+import ChapelPixelIcon, { type ChapelPixelIconName } from '../../components/ChapelPixelIcon.astro';
 import { SKY_PLUMES_META } from '../../engine/skyInteriorShared';
+import { SKY_CASTLE_BUILDING_DOORS } from '../../engine/skyCastleMap';
 
+const exitRespawn = `${SKY_CASTLE_BUILDING_DOORS.chapel.spawn.x},${SKY_CASTLE_BUILDING_DOORS.chapel.spawn.y},${SKY_CASTLE_BUILDING_DOORS.chapel.spawn.dir}`;
 const allPlumes = Object.values(SKY_PLUMES_META);
 
-const chapelStations = [
+interface ChapelGuardianTab {
+  propId: string;
+  shortName: string;
+  name: string;
+  kind: 'pmd' | 'digimon';
+  spriteId: 'arceus' | 'seraphimon' | 'sakuyamon';
+  accentHex: string;
+  speaker: string;
+  quote: string;
+  fxText: string;
+  fxColor: string;
+}
+
+const chapelGuardians: ReadonlyArray<ChapelGuardianTab> = [
+  {
+    propId: 'arceus',
+    shortName: 'Arceus',
+    name: 'Arceus · Sovereign of Avalon',
+    kind: 'pmd',
+    spriteId: 'arceus',
+    accentHex: '#F5C84C',
+    speaker: 'Arceus · Sovereign of Avalon',
+    quote:
+      'Ring the 3 Sapphire Sky-Bell Hymns below in ascending order (I → II → III) to earn the final Plume of Radiance!',
+    fxText: 'JUDGMENT LIGHT RESONANCE!',
+    fxColor: '#fde047',
+  },
+  {
+    propId: 'seraphimon',
+    shortName: 'Seraphimon',
+    name: 'Seraphimon · Shield of Seven Heavens',
+    kind: 'digimon',
+    spriteId: 'seraphimon',
+    accentHex: '#38BDF8',
+    speaker: 'Seraphimon · Shield of Seven Heavens',
+    quote:
+      'Silver feathers guard these twin marble cascades. Step to the Halo Font Altar below to heal your party and receive sanctuary grace.',
+    fxText: 'SEVEN HEAVENS HYMN!',
+    fxColor: '#93c5fd',
+  },
+  {
+    propId: 'sakuyamon',
+    shortName: 'Sakuyamon',
+    name: 'Sakuyamon · Invocation Sage',
+    kind: 'digimon',
+    spriteId: 'sakuyamon',
+    accentHex: '#C084FC',
+    speaker: 'Sakuyamon · Invocation Sage',
+    quote:
+      'When your party feels steady beneath the sapphire light, step forward and challenge Arceus in a Sovereign Sanctuary Duel!',
+    fxText: 'CRYSTAL PORTAL OPEN',
+    fxColor: '#c084fc',
+  },
+];
+
+interface ChapelStationSpec {
+  key: string;
+  propId: string;
+  icon: ChapelPixelIconName;
+  title: string;
+  sub: string;
+  scrollTarget: string;
+  speaker: string;
+  quote: string;
+  fxText: string;
+  fxColor: string;
+}
+
+const chapelStations: ReadonlyArray<ChapelStationSpec> = [
   {
     key: '1',
-    propId: 'arceus',
-    icon: '✨',
-    name: 'Arceus · Light Sovereign',
+    propId: 'sapphire-belfry',
+    icon: 'bell',
+    title: 'Sapphire Belfry',
+    sub: 'Chime C5-E5-G5',
     scrollTarget: 'chapel-trial',
     speaker: 'Arceus · Sovereign of Avalon',
     quote:
-      'Integrity, security discipline, and purposeful collaboration anchor every lasting system. Chime all 3 Sapphire Sky-Bell Hymns below to claim the Plume of Radiance!',
-    fxText: 'JUDGMENT LIGHT RESONANCE!',
+      'Sound C5 → E5 → G5 on the three suspended sanctuary bells to awaken the final Plume of Radiance.',
+    fxText: 'BELFRY TUNED · C5 E5 G5',
     fxColor: '#fde047',
   },
   {
     key: '2',
     propId: 'honors-scroll',
-    icon: '🏅',
-    name: 'Honors & Security Scroll',
-    scrollTarget: 'chapel-honors',
-    speaker: 'Sanctuary Scroll of Honors',
+    icon: 'scroll',
+    title: 'Charter Scroll',
+    sub: 'Sanctuary Lore',
+    scrollTarget: 'chapel-lore',
+    speaker: 'Sanctuary Scroll of Light',
     quote:
-      'ITENAS Informatics Engineering B.Sc. (GPA 3.49 / 4.00), Huawei HCIA-Security V4.0, and IDEA FEST 3 Bronze Medal.',
-    fxText: 'HONORS BLESSING VERIFIED',
+      'Carved onto sky-marble leaf: Avalon stays aloft while wind, flame, and song move in harmony across all six sanctums.',
+    fxText: 'ANCIENT CHARTER REVEALED',
     fxColor: '#60a5fa',
   },
   {
     key: '3',
-    propId: 'seraphimon',
-    icon: '🕊️',
-    name: 'Seraphimon',
-    scrollTarget: 'chapel-honors',
-    speaker: 'Seraphimon · Shield of Craft',
+    propId: 'bell-resonance-font',
+    icon: 'font',
+    title: 'Halo Font',
+    sub: 'Heal & Shiny Aura',
+    scrollTarget: 'chapel-altar',
+    speaker: 'Crystal Resonance Font',
     quote:
-      'Clean abstractions and security boundaries protect users quietly across every production deployment.',
+      'Twin cascade springwaters restore weary parties to 100% HP and awaken hidden Celestial Plumes.',
+    fxText: 'AZURE CROSSING RIPPLE',
+    fxColor: '#38bdf8',
+  },
+  {
+    key: '4',
+    propId: 'seraphimon',
+    icon: 'shield',
+    title: 'Seraphimon',
+    sub: 'Heavens Vigil',
+    scrollTarget: 'chapel-lore',
+    speaker: 'Seraphimon · Shield of Seven Heavens',
+    quote:
+      'Silver feathers guard these twin marble cascades. Claim the Halo Font Blessing below whenever your party needs vigor.',
     fxText: 'SEVEN HEAVENS HYMN!',
     fxColor: '#93c5fd',
   },
   {
-    key: '4',
-    propId: 'sakuyamon',
-    icon: '🦊',
-    name: 'Sakuyamon · Invocation Sage',
-    scrollTarget: 'chapel-contact',
-    speaker: 'Sakuyamon · Envoy of Collaboration',
+    key: '5',
+    propId: 'vow-lectern',
+    icon: 'sword',
+    title: 'Arceus Duel',
+    sub: 'Lv. 62 Trial Boss',
+    scrollTarget: 'chapel-altar',
+    speaker: 'Sakuyamon · Invocation Sage',
     quote:
-      'Looking for an AI/Backend or Full-Stack Engineer in Jakarta / Bandung or remote? Step to the Collaboration Lectern below!',
-    fxText: 'CRYSTAL PORTAL OPEN',
-    fxColor: '#facc15',
+      'Approach the Golden Stele below when your team is prepared to challenge Arceus for a Full Restore & glory!',
+    fxText: 'SOVEREIGN TRIAL AWAITS',
+    fxColor: '#fde047',
   },
   {
-    key: '5',
+    key: '6',
     propId: 'plume-sanctuary',
-    icon: '🪶',
-    name: 'Six Plumes Shrine',
+    icon: 'shrine',
+    title: 'Plumes Shrine',
+    sub: '6-Sanctum Seal',
     scrollTarget: 'chapel-plumes-ledger',
     speaker: 'Six Plumes Shrine',
     quote:
-      'Once all 6 Celestial Plumes shine, return to Grand Sky Plaza and touch the Azure Crystal Fountain!',
+      'Gather all six Plumes across Sky Castle Avalon, then touch the Azure Crystal Fountain at Crystal Plaza!',
     fxText: 'AZURE CRYSTAL CALLS!',
-    fxColor: '#38bdf8',
+    fxColor: '#c084fc',
   },
 ];
 
@@ -73,307 +161,1415 @@ const bellHymns = [
   {
     bell: 1,
     freq: 523.25,
-    note: 'C5 · HYMN I',
-    title: 'Vow of Craft & Academic Rigor',
-    spec: 'ITENAS GPA 3.49 · Clean Engineering',
-    desc: 'Sound the first sapphire chime in dedication to reproducible experiments and maintainable codebases.',
+    noteLabel: 'C5',
+    stepLabel: 'HYMN I',
+    title: 'Psalm of Morning Clouds',
+    desc: 'Wakes twin eastern cascades.',
   },
   {
     bell: 2,
     freq: 659.25,
-    note: 'E5 · HYMN II',
-    title: 'Vow of Security & Integrity',
-    spec: 'HCIA-Security V4.0 · Zero-Oversell ACID',
-    desc: 'Sound the second chime honoring network defense, strict validation, and dependable production uptime.',
+    noteLabel: 'E5',
+    stepLabel: 'HYMN II',
+    title: 'Vow of the Halo Font',
+    desc: 'Calms Southeast Isle winds.',
   },
   {
     bell: 3,
     freq: 783.99,
-    note: 'G5 · HYMN III',
-    title: 'Vow of Open Collaboration',
-    spec: 'Applied AI · Backend · Robotics Teams',
-    desc: 'Complete the luminous triad to invite impactful real-world engineering partnerships.',
+    noteLabel: 'G5',
+    stepLabel: 'HYMN III',
+    title: 'Chorus of Six Wings',
+    desc: 'Unlocks Plume of Radiance.',
+  },
+];
+
+const sanctuaryLore = [
+  {
+    icon: 'spark' as ChapelPixelIconName,
+    tag: 'TABLET I',
+    title: 'Rose Window Dawn',
+    detail:
+      'Stained-glass sapphire above the high altar captures dawn light six minutes before the lower archipelago sees the sun.',
+    accent: '#38BDF8',
+  },
+  {
+    icon: 'shield' as ChapelPixelIconName,
+    tag: 'TABLET II',
+    title: 'Seraphimon’s Vigil',
+    detail:
+      'Stationed beside the western colonnade, Seraphimon shields weary explorers before their final ascent toward Sky Citadel.',
+    accent: '#F5C84C',
+  },
+  {
+    icon: 'book' as ChapelPixelIconName,
+    tag: 'TABLET III',
+    title: 'Star-Silver Bells',
+    detail:
+      'Each carillon bell is forged from celestial meteor silver harvested by watchers at the Golden Astral Observatory.',
+    accent: '#C084FC',
   },
 ];
 ---
 
 <TownLayout
-  title="Radiant Sky Chapel — Honors, Philosophy & Open Collaboration | Sky Castle"
-  description="Enter Radiant Sky Chapel (15×12) in Sky Castle Avalon: ring the 3 Sapphire Sky-Bell Hymns beside Arceus, Seraphimon & Sakuyamon to earn the Plume of Radiance."
+  title="Radiant Sky Chapel — Sanctuary of Light | Sky Castle"
+  description="Enter Radiant Sky Chapel in Sky Castle Avalon: stand beside Arceus, Seraphimon & Sakuyamon, chime the 3 Sapphire Sky-Bell Hymns, receive Halo Font blessings, and challenge Arceus in battle."
   place="sky-chapel"
 >
   <article
-    class="chapel-page space-y-6 pb-10 text-[#dbeafe]"
-    data-summary-text={`${profile.person.name} Engineering Honors, Philosophy & Direct Collaboration — Radiant Sky Chapel guarded by Arceus, Seraphimon & Sakuyamon.`}
+    class="chapel-page pb-6"
+    data-exit-respawn={exitRespawn}
+    data-summary-text="Radiant Sky Chapel in Sky Castle Avalon — chime the Sapphire Carillon, receive Halo Font healing blessings, and duel Arceus."
   >
-    <!-- 1. RADIANT SKY CHAPEL HERO BANNER -->
-    <header class="relative overflow-hidden rounded-2xl border-[3px] border-[#60a5fa] bg-gradient-to-b from-[#0b1833] via-[#132854] to-[#0c1a3a] p-5 shadow-[0_8px_0_#1d4ed8,0_18px_36px_rgba(37,99,235,0.3)]">
-      <div
-        class="pointer-events-none absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(90deg,#60a5fa_0px,#60a5fa_14px,#f8fafc_14px,#f8fafc_28px,#fde047_28px,#fde047_42px)]"
-        aria-hidden="true"
-      />
-      <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
-        <div class="space-y-2 max-w-2xl">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded border border-[#60a5fa] bg-[#172554] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#bfdbfe]">
-              ⛪ SOUTHEAST ISLAND · SANCTUARY (15×12)
-            </span>
-            <span
-              id="chapel-plume-status-pill"
-              class="rounded border border-[#64748b] bg-[#0f172a] px-2 py-0.5 font-mono text-[10px] font-bold text-[#cbd5e1]"
-            >
-              🪶 Plume of Radiance: UNCLAIMED
-            </span>
+    <!-- ═══════════════ CHAMBER I: SANCTUARY HEADER & GUARDIAN CHOIR ═══════════════ -->
+    <header class="chapel-chamber">
+      <div class="chapel-cornice" aria-hidden="true"></div>
+      <div class="chapel-chamber__top">
+        <div class="chapel-chamber__titlegroup">
+          <div class="chapel-eyebrow-row">
+            <ChapelPixelIcon name="rose-window" size={16} />
+            <span class="chapel-eyebrow">SOUTHEAST BASILICA &middot; SANCTUARY OF LIGHT</span>
           </div>
-          <h1 class="font-pixel text-base sm:text-lg leading-snug text-[#f8fafc]">
-            Radiant Sky Chapel — Honors, Philosophy &amp; Sanctuary Vows
-          </h1>
-          <p class="text-xs sm:text-[13px] leading-relaxed text-[#bfdbfe]">
-            Sunlight streams over twin southern waterfalls into Avalon’s quiet white sanctuary. Beside{' '}
-            <strong class="text-[#fef08a]">Arceus</strong>,{' '}
-            <strong class="text-[#93c5fd]">Seraphimon</strong>, and{' '}
-            <strong class="text-[#fde047]">Sakuyamon</strong>, inspect {profile.person.short_name}’s credentials and collaboration channels.
-          </p>
+          <h1 class="chapel-h1">Radiant Sky Chapel</h1>
         </div>
 
-        <div class="flex flex-col items-end gap-2">
-          <a
-            id="chapel-exit-btn"
-            href="/sky-castle?from=chapel"
-            data-respawn="37,47,down"
-            class="inline-flex items-center gap-2 rounded-lg border-2 border-[#60a5fa] bg-[#1e3a8a] px-3.5 py-2 font-pixel text-[10px] text-[#f8fafc] shadow-[0_3px_0_#172554] transition hover:-translate-y-0.5 hover:bg-[#2563eb]"
-          >
-            ⬅️ Exit to Sky Castle (Esc)
-          </a>
-          <span class="font-mono text-[10px] text-[#93c5fd]">
-            Or walk out via Door (7, 11) → SE Sanctuary
+        <!-- Pixel Key Item Socket -->
+        <div
+          id="chapel-plume-status-pill"
+          class="chapel-key-socket"
+          data-unlocked="0"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="chapel-key-socket__slot" aria-hidden="true">
+            <ChapelPixelIcon name="plume" size={18} />
+          </span>
+          <span class="chapel-key-socket__meta">
+            <span class="chapel-key-socket__kicker">KEY ITEM &middot; RADIANCE</span>
+            <strong id="chapel-plume-socket-state" class="chapel-key-socket__state">LOCKED</strong>
           </span>
         </div>
       </div>
 
-      <!-- Live Dialogue Strip -->
-      <div class="mt-4 rounded-xl border-2 border-[#3b82f6]/60 bg-[#071127]/90 p-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <span id="chapel-speaker" class="font-pixel text-[10px] text-[#fde047]">
-            Arceus · Sovereign of Avalon
-          </span>
-          <span class="font-mono text-[10px] text-[#93c5fd]">
-            Shortcuts: [1–5] Walk to Station · [Esc] Exit
-          </span>
-        </div>
-        <p id="chapel-dialogue" class="text-xs leading-relaxed text-[#dbeafe]">
-          “Ring the 3 Sapphire Sky-Bell Hymns below in ascending order (I → II → III) to earn the final Plume of Radiance!”
+      <div class="chapel-chamber__body">
+        <p class="chapel-intro">
+          Twin reflection canals frame Avalon&rsquo;s sunlit sanctuary. Speak with{' '}
+          <strong class="text-[#FDE047]">Arceus</strong>,{' '}
+          <strong class="text-[#7DD3FC]">Seraphimon</strong>, and{' '}
+          <strong class="text-[#E9D5FF]">Sakuyamon</strong> to ring the{' '}
+          <strong class="text-[#FFFDF5]">Sapphire Carillon</strong>, receive the Halo Font blessing, or challenge the Sovereign!
         </p>
-      </div>
 
-      <!-- Station Shortcuts -->
-      <div class="mt-3 flex flex-wrap gap-2">
-        {chapelStations.map((st) => (
-          <button
-            type="button"
-            class="chapel-station-btn inline-flex items-center gap-1.5 rounded-lg border border-[#60a5fa]/50 bg-[#152a5c] px-2.5 py-1.5 text-[11px] font-semibold text-[#dbeafe] transition hover:border-[#fde047] hover:bg-[#1e3a8a] cursor-pointer"
-            data-hotkey={st.key}
-            data-chapel-walk={st.propId}
-            data-scroll-to={st.scrollTarget}
-            data-speaker={st.speaker}
-            data-quote={st.quote}
-            data-fx-text={st.fxText}
-            data-fx-color={st.fxColor}
-          >
-            <span class="rounded bg-[#1d4ed8] px-1 font-mono text-[9px] text-[#fde047]">{st.key}</span>
-            <span>{st.icon}</span>
-            <span>{st.name}</span>
-          </button>
-        ))}
+        <!-- JRPG Guardian Portraits & Dialogue Box -->
+        <div class="chapel-choir-box">
+          <div class="chapel-choir-portraits" role="tablist" aria-label="Sanctuary Guardians">
+            {chapelGuardians.map((g, idx) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                title={`Walk to ${g.name}`}
+                style={`--g-accent: ${g.accentHex}`}
+                class={`chapel-portrait-tab ${idx === 0 ? 'is-speaking' : ''}`}
+                data-chapel-walk={g.propId}
+                data-speaker={g.speaker}
+                data-quote={g.quote}
+                data-fx-text={g.fxText}
+                data-fx-color={g.fxColor}
+              >
+                <div class="chapel-portrait-frame">
+                  {g.kind === 'pmd' ? (
+                    <img
+                      src="/assets/pokemon/arceus/Idle-Anim.png"
+                      alt=""
+                      width={288}
+                      height={704}
+                      loading="eager"
+                      class="chapel-pmd-portrait"
+                    />
+                  ) : (
+                    <>
+                      <canvas
+                        width={44}
+                        height={44}
+                        data-chapel-digi={g.spriteId}
+                        class="chapel-digi-canvas"
+                      />
+                      <span class="chapel-digi-fallback" aria-hidden="true">
+                        <ChapelPixelIcon name={g.spriteId === 'seraphimon' ? 'shield' : 'spark'} size={20} />
+                      </span>
+                    </>
+                  )}
+                </div>
+                <span class="chapel-portrait-label">{g.shortName}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="chapel-dialogue-well">
+            <div class="chapel-dialogue-well__head">
+              <span id="chapel-speaker" class="chapel-speaker-plate">
+                Arceus &middot; Sovereign of Avalon
+              </span>
+              <span class="chapel-walk-hint">TAP PORTRAIT OR STATION</span>
+            </div>
+            <p id="chapel-dialogue" class="chapel-dialogue-quote">
+              &ldquo;{chapelGuardians[0].quote}&rdquo;
+            </p>
+          </div>
+        </div>
+
+        <!-- 6 Tactile Sanctuary Station Keys -->
+        <div class="chapel-station-grid" role="navigation" aria-label="Sanctuary floor stations">
+          {chapelStations.map((st) => (
+            <button
+              type="button"
+              class="chapel-station-btn"
+              data-hotkey={st.key}
+              data-chapel-walk={st.propId}
+              data-scroll-to={st.scrollTarget}
+              data-speaker={st.speaker}
+              data-quote={st.quote}
+              data-fx-text={st.fxText}
+              data-fx-color={st.fxColor}
+            >
+              <span class="chapel-station-btn__icon">
+                <ChapelPixelIcon name={st.icon} size={15} />
+              </span>
+              <span class="chapel-station-btn__text">
+                <strong>{st.title}</strong>
+                <span>{st.sub}</span>
+              </span>
+              <kbd class="chapel-kbd">[{st.key}]</kbd>
+            </button>
+          ))}
+        </div>
+
+        <div class="chapel-hotkey-foot">
+          [1&ndash;6] Walk to Station &middot; [Esc] Exit to Sky Castle
+        </div>
       </div>
     </header>
 
-    <!-- 2. INTERACTIVE GUARDIAN TRIAL: SAPPHIRE SKY-BELL HYMNS -->
+    <!-- ═══════════════ CHAMBER II: THE SAPPHIRE CARILLON MINI-GAME ═══════════════ -->
     <section
       id="chapel-trial"
-      class="rounded-2xl border-2 border-[#fde047] bg-gradient-to-br from-[#0e1b38] via-[#13254f] to-[#0a142b] p-5 shadow-lg"
+      class="chapel-chamber chapel-chamber--gold"
+      aria-labelledby="chapel-carillon-title"
     >
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <span class="inline-flex items-center rounded border border-[#fde047] bg-[#422006] px-2 py-0.5 font-mono text-[10px] font-bold text-[#fef08a]">
-            ✨ ARCEUS’ SANCTUARY TRIAL · SAPPHIRE SKY-BELL HYMNS
-          </span>
-          <h2 class="mt-2 font-pixel text-sm text-[#f8fafc]">
-            Sound All 3 Sapphire Sky-Bell Hymns (C5 → E5 → G5)
-          </h2>
-          <p class="mt-1 text-xs text-[#bfdbfe]">
-            Ring <strong class="text-[#fde047]">Hymn I → II → III</strong> in order to claim the{' '}
-            <strong class="text-[#fde047]">Plume of Radiance (6/6)</strong>.
-          </p>
+      <div class="chapel-chamber__top chapel-chamber__top--brass">
+        <div class="chapel-chamber__titlegroup">
+          <div class="chapel-eyebrow-row">
+            <ChapelPixelIcon name="bell" size={16} />
+            <span class="chapel-eyebrow">SANCTUARY MINI-GAME &middot; C5 &bull; E5 &bull; G5</span>
+          </div>
+          <h2 id="chapel-carillon-title" class="chapel-h2">The Sapphire Carillon</h2>
         </div>
-        <button
-          id="btn-chapel-reset"
-          type="button"
-          class="rounded border border-[#475569] bg-[#1e293b] px-2.5 py-1 font-mono text-[10px] text-[#e2e8f0] hover:border-[#60a5fa] cursor-pointer"
-        >
-          ↺ Silence Bells
-        </button>
-      </div>
 
-      <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-        {bellHymns.map((h) => (
-          <button
-            type="button"
-            data-chapel-bell={h.bell}
-            data-bell-freq={h.freq}
-            class="chapel-bell-btn text-left rounded-xl border-2 border-[#1d4ed8] bg-[#0a1633] p-4 transition hover:border-[#fde047] hover:-translate-y-0.5 cursor-pointer"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[9px] font-bold text-[#93c5fd]">{h.note}</span>
-              <span
-                data-bell-state={h.bell}
-                class="rounded border border-[#334155] bg-[#0f172a] px-1.5 py-0.5 font-mono text-[9px] text-[#94a3b8]"
-              >
-                SILENT
-              </span>
-            </div>
-            <h3 class="mt-2 font-pixel text-[11px] leading-snug text-[#f8fafc]">{h.title}</h3>
-            <p class="mt-1 font-mono text-[10px] text-[#fde047]">{h.spec}</p>
-            <p class="mt-2 text-[11px] leading-relaxed text-[#bfdbfe]">{h.desc}</p>
-          </button>
-        ))}
-      </div>
-
-      <div
-        id="chapel-trial-banner"
-        class="mt-4 rounded-xl border border-[#1d4ed8] bg-[#081229] px-4 py-3 text-xs text-[#bfdbfe]"
-      >
-        Choir Resonance: <strong class="text-[#fde047]">0 / 3</strong> Sky-Bells Chimed — ring Bell I first.
-      </div>
-    </section>
-
-    <!-- 3. ACADEMIC FOUNDATION & HONORS -->
-    <section
-      id="chapel-honors"
-      class="rounded-2xl border-2 border-[#60a5fa]/70 bg-[#0d1c3d] p-5 space-y-4"
-    >
-      <div>
-        <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#93c5fd]">
-          🏅 ACADEMIC EDUCATION &amp; RECOGNITION
-        </span>
-        <h2 class="mt-1 font-pixel text-sm text-[#f8fafc]">
-          Education, Security Certification &amp; National Distinctions
-        </h2>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {profile.education.map((edu) => (
-          <div class="rounded-xl border border-[#2563eb] bg-[#122654] p-4 space-y-2">
-            <span class="rounded border border-[#60a5fa]/50 bg-[#172554] px-2 py-0.5 font-mono text-[9px] text-[#bfdbfe]">
-              🎓 {fmtRange(edu.start, edu.end)}
-            </span>
-            <h3 class="font-pixel text-[11px] text-[#f8fafc]">{edu.school}</h3>
-            <p class="text-xs font-medium text-[#93c5fd]">{edu.degree}</p>
-            {edu.gpa && <p class="font-mono text-[11px] font-bold text-[#fde047]">GPA {edu.gpa}</p>}
-            <ul class="space-y-1 text-[11px] text-[#dbeafe]">
-              {edu.highlights.slice(0, 3).map((hl) => (
-                <li class="flex items-start gap-1.5">
-                  <span class="text-[#fde047]">▸</span>
-                  <span>{hl}</span>
-                </li>
+        <div class="chapel-carillon-head-tools">
+          <!-- 3 Pixel Sapphire Resonance Gems inside Header Bar -->
+          <div class="chapel-gem-rack" aria-label="Carillon resonance gems">
+            <span class="chapel-gem-rack__label">RES</span>
+            <div class="chapel-gem-rack__gems">
+              {[1, 2, 3].map((step) => (
+                <span data-res-gem={step} class="chapel-gem-socket" title={`Hymn Bell ${step}`}>
+                  <ChapelPixelIcon name="gem" size={14} />
+                </span>
               ))}
-            </ul>
-          </div>
-        ))}
-
-        {profile.honors.map((honor) => (
-          <div class="rounded-xl border border-[#2563eb] bg-[#122654] p-4 space-y-2">
-            <span class="rounded border border-[#fde047]/50 bg-[#422006] px-2 py-0.5 font-mono text-[9px] text-[#fef08a]">
-              🏅 {fmtMonth(honor.date)}
-            </span>
-            <h3 class="font-pixel text-[11px] text-[#f8fafc]">{honor.title}</h3>
-            <p class="text-xs text-[#bfdbfe]">{honor.issuer}</p>
-            {honor.note && <p class="text-[11px] leading-relaxed text-[#93c5fd]">{honor.note}</p>}
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- 4. COLLABORATION & DIRECT CONTACT -->
-    <section
-      id="chapel-contact"
-      class="rounded-2xl border-2 border-[#38bdf8]/70 bg-[#0b1b36] p-5 space-y-4"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#fde047]">
-            🦊 SAKUYAMON’S COLLABORATION LECTERN
-          </span>
-          <h2 class="mt-1 font-pixel text-sm text-[#f8fafc]">
-            Open Roles &amp; Direct Engineering Channels
-          </h2>
-        </div>
-        <span class="font-mono text-[10px] text-[#7dd3fc]">{profile.person.location}</span>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div class="rounded-xl border border-[#0284c7]/60 bg-[#0e2447] p-4 space-y-2">
-          <div class="font-mono text-[10px] font-bold text-[#7dd3fc]">📍 CURRENT FOCUS</div>
-          <h3 class="font-pixel text-xs text-[#f8fafc]">{profile.person.now.role}</h3>
-          <p class="font-mono text-[11px] text-[#fde047]">{profile.person.now.org}</p>
-          <p class="text-xs leading-relaxed text-[#dbeafe]">{profile.person.now.blurb}</p>
-        </div>
-
-        <div class="rounded-xl border border-[#0284c7]/60 bg-[#0e2447] p-4 space-y-3">
-          <div class="font-mono text-[10px] font-bold text-[#fde047]">🤝 OPEN TO</div>
-          <p class="text-xs leading-relaxed text-[#dbeafe]">{profile.person.open_to}</p>
-          <div class="flex flex-wrap gap-2 pt-1">
-            {profile.socials.map((s) => (
-              <a
-                href={s.url}
-                target={s.url.startsWith('http') ? '_blank' : undefined}
-                rel={s.url.startsWith('http') ? 'noopener noreferrer' : undefined}
-                class="rounded-lg border border-[#38bdf8]/60 bg-[#082f49] px-2.5 py-1.5 font-mono text-[10px] font-bold text-[#e0f2fe] hover:bg-[#0284c7]"
-              >
-                {s.label} ↗
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. SIX CELESTIAL PLUMES LEDGER -->
-    <section
-      id="chapel-plumes-ledger"
-      class="rounded-2xl border-2 border-[#60a5fa]/60 bg-[#081329] p-5 space-y-3"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="font-pixel text-xs text-[#f8fafc]">🪶 Celestial Plumes Ledger</span>
-        <span id="chapel-plumes-count" class="font-mono text-xs font-bold text-[#fde047]">
-          0 / 6 Plumes Collected
-        </span>
-      </div>
-      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {allPlumes.map((plume) => (
-          <div
-            data-plume-card={plume.key}
-            class="rounded-xl border border-[#1e3a8a] bg-[#0e1e42] p-3"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-pixel text-[10px] text-[#f8fafc]">
-                {plume.icon} {plume.name}
-              </span>
-              <span
-                data-plume-badge={plume.key}
-                class="rounded border border-[#334155] bg-[#0f172a] px-1.5 py-0.5 font-mono text-[9px] text-[#94a3b8]"
-              >
-                LOCKED
-              </span>
             </div>
-            <p class="mt-1 text-[10px] text-[#93c5fd]">{plume.sanctum}</p>
+            <strong id="chapel-hero-resonance" class="chapel-gem-rack__count">0/3</strong>
           </div>
-        ))}
+
+          <div class="chapel-carillon-controls">
+            <button id="btn-chapel-audio" type="button" class="chapel-ctrl-btn is-on" data-audio-on="1">
+              <span data-audio-icon="on"><ChapelPixelIcon name="audio-on" size={13} /></span>
+              <span data-audio-icon="off" hidden><ChapelPixelIcon name="audio-off" size={13} /></span>
+              <span id="chapel-audio-label">SFX: ON</span>
+            </button>
+            <button id="btn-chapel-triad" type="button" class="chapel-ctrl-btn" title="Preview Triad">
+              <ChapelPixelIcon name="play" size={13} />
+              <span>TRIAD</span>
+            </button>
+            <button id="btn-chapel-reset" type="button" class="chapel-ctrl-btn" title="Reset Bells">
+              <ChapelPixelIcon name="reset" size={13} />
+              <span>RESET</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapel-chamber__body">
+        <!-- Three Compact Cathedral Bell Columns -->
+        <div class="chapel-carillon-grid">
+          {bellHymns.map((h) => (
+            <button
+              type="button"
+              data-chapel-bell={h.bell}
+              data-bell-freq={h.freq}
+              class="chapel-bell-arch"
+            >
+              <div class="chapel-bell-arch__head">
+                <span class="chapel-bell-arch__note">{h.stepLabel} &bull; {h.noteLabel}</span>
+                <span data-bell-state={h.bell} class="chapel-bell-badge">SILENT</span>
+              </div>
+
+              <div class="chapel-bell-niche">
+                <span class="chapel-bell-ripple" data-bell-ripple={h.bell} aria-hidden="true"></span>
+                <span class="chapel-bell-hang" data-bell-swing={h.bell}>
+                  <ChapelPixelIcon name="bell-large" size={44} />
+                </span>
+              </div>
+
+              <h3 class="chapel-bell-arch__title">{h.title}</h3>
+              <p class="chapel-bell-arch__desc">{h.desc}</p>
+            </button>
+          ))}
+        </div>
+
+        <div id="chapel-trial-banner" class="chapel-trial-ribbon">
+          Choir Resonance: <strong class="text-[#FDE047]">0 / 3</strong> Sky-Bells Chimed &mdash; strike Bell I first.
+        </div>
       </div>
     </section>
 
-    <WhereTo currentPath="/sky-castle/chapel" />
+    <!-- ═══════════════ CHAMBER III: HALO FONT ALTAR & SOVEREIGN BOSS DUEL ═══════════════ -->
+    <section id="chapel-altar" class="chapel-chamber" aria-labelledby="chapel-altar-title">
+      <div class="chapel-chamber__top">
+        <div class="chapel-chamber__titlegroup">
+          <div class="chapel-eyebrow-row">
+            <ChapelPixelIcon name="sword" size={16} />
+            <span class="chapel-eyebrow">SANCTUARY BLESSING &amp; SOVEREIGN BOSS BATTLE</span>
+          </div>
+          <h2 id="chapel-altar-title" class="chapel-h2">Halo Font &amp; Arceus Duel</h2>
+        </div>
+        <span id="chapel-duel-badge" class="chapel-counter-badge">UNBEATEN</span>
+      </div>
+
+      <div class="chapel-chamber__body">
+        <div class="chapel-lectern-grid">
+          <div class="chapel-lectern-pane">
+            <div class="chapel-pane-kicker">
+              <ChapelPixelIcon name="heart" size={13} />
+              <span>SERAPHIMON&rsquo;S HALO FONT GRACE</span>
+            </div>
+            <h3 class="chapel-subhead">Restore Party &amp; Bestow Radiance</h3>
+            <p class="chapel-body-copy">
+              Restore <strong class="text-[#FFFDF5]">100% Party HP</strong>, activate <strong class="text-[#FDE047]">+5m Radiance Shiny Aura</strong>, and claim <strong class="text-[#7DD3FC]">1&times; Heart Scale</strong>.
+            </p>
+            <div class="chapel-dispatch-actions">
+              <button id="btn-chapel-heal" type="button" class="chapel-btn chapel-btn--sapphire">
+                <ChapelPixelIcon name="font" size={13} />
+                <span id="chapel-heal-label">Receive Halo Blessing</span>
+              </button>
+            </div>
+            <p id="chapel-bless-status" class="chapel-org-line">Status: Ready to claim</p>
+          </div>
+
+          <div class="chapel-lectern-pane">
+            <div class="chapel-pane-kicker chapel-pane-kicker--gold">
+              <ChapelPixelIcon name="sword" size={13} />
+              <span>SOVEREIGN DUEL &middot; LV. 62 ARCEUS</span>
+            </div>
+            <h3 class="chapel-subhead">Arceus &middot; Alpha Sovereign</h3>
+            <p class="chapel-body-copy">
+              Normal &middot; 290 HP &middot; <strong class="text-[#FFFDF5]">Judgment, Hyper Beam, Calm Mind, Aura Sphere</strong>.
+            </p>
+            <p class="chapel-org-line">
+              Prize: <strong class="text-[#FDE047]">3,600 &#8381;</strong> &middot; +780 XP &middot; First-clear <strong class="text-[#7DD3FC]">1&times; Full Restore</strong>
+            </p>
+            <div class="chapel-dispatch-actions">
+              <button id="btn-chapel-duel" type="button" class="chapel-btn chapel-btn--gold">
+                <ChapelPixelIcon name="sword" size={13} />
+                <span>Challenge Arceus</span>
+              </button>
+            </div>
+            <p id="chapel-duel-status" class="chapel-body-copy">Step forth when your active party is ready for Judgment!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ CHAMBER IV: SANCTUARY TABLETS ═══════════════ -->
+    <section id="chapel-lore" class="chapel-chamber" aria-labelledby="chapel-lore-title">
+      <div class="chapel-chamber__top">
+        <div class="chapel-chamber__titlegroup">
+          <div class="chapel-eyebrow-row">
+            <ChapelPixelIcon name="book" size={16} />
+            <span class="chapel-eyebrow">CHRONICLES OF THE SAPPHIRE BASILICA</span>
+          </div>
+          <h2 id="chapel-lore-title" class="chapel-h2">Avalon Sanctuary Tablets</h2>
+        </div>
+      </div>
+
+      <div class="chapel-chamber__body">
+        <div class="chapel-vows-grid">
+          {sanctuaryLore.map((tablet) => (
+            <div class="chapel-vow-tablet" style={`--vow-accent: ${tablet.accent}`}>
+              <div class="chapel-vow-tablet__top">
+                <ChapelPixelIcon name={tablet.icon} size={14} />
+                <span>{tablet.tag}</span>
+              </div>
+              <h3>{tablet.title}</h3>
+              <p>{tablet.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ CHAMBER V: SIX CELESTIAL PLUMES RELIQUARY ═══════════════ -->
+    <section id="chapel-plumes-ledger" class="chapel-chamber" aria-labelledby="chapel-reliquary-title">
+      <div class="chapel-chamber__top">
+        <div class="chapel-chamber__titlegroup">
+          <div class="chapel-eyebrow-row">
+            <ChapelPixelIcon name="shrine" size={16} />
+            <span class="chapel-eyebrow">SANCTUARY RELIQUARY &middot; SIX CELESTIAL PLUMES</span>
+          </div>
+          <h2 id="chapel-reliquary-title" class="chapel-h2">Avalon Awakening Progress</h2>
+        </div>
+        <span id="chapel-plumes-count" class="chapel-counter-badge">0 / 6 PLUMES</span>
+      </div>
+
+      <div class="chapel-chamber__body">
+        <div
+          id="chapel-reliquary-meter"
+          class="chapel-stained-meter"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={6}
+          aria-valuenow={0}
+        >
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <span class="chapel-stained-meter__pane" data-reliquary-seg={idx}></span>
+          ))}
+        </div>
+
+        <div class="chapel-reliquary-grid">
+          {allPlumes.map((plume) => (
+            <a
+              href={plume.route}
+              data-plume-card={plume.key}
+              data-unlocked="0"
+              class="chapel-reliquary-slot"
+            >
+              <div class="chapel-reliquary-slot__top">
+                <span class="chapel-reliquary-slot__icon">
+                  <ChapelPixelIcon name="plume" size={16} />
+                </span>
+                <span class="chapel-reliquary-slot__name">{plume.name}</span>
+                <span data-plume-badge={plume.key} class="chapel-reliquary-badge">LOCKED</span>
+              </div>
+              <div class="chapel-reliquary-slot__sanctum">{plume.sanctum}</div>
+              <p class="chapel-reliquary-slot__trial">{plume.trial}</p>
+            </a>
+          ))}
+        </div>
+
+        <div id="chapel-fountain-cta" hidden class="chapel-awakened-cta">
+          <span>
+            <strong>6 / 6 Celestial Plumes Complete!</strong> Return to Crystal Plaza and touch the Azure Crystal Fountain to awaken Sky Castle Avalon.
+          </span>
+          <a href="/sky-castle?from=chapel" class="chapel-btn chapel-btn--gold">
+            <ChapelPixelIcon name="spark" size={13} />
+            <span>Return to Crystal Plaza</span>
+            <ChapelPixelIcon name="arrow-up-right" size={11} />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div id="chapel-areas">
+      <WhereTo currentPath="/sky-castle/chapel" />
+    </div>
   </article>
+
+  <style>
+    .chapel-page {
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      color: #e8e2d0;
+    }
+
+    /* Classic DS / JRPG Double-Framed Window with 3px Gold Pixel Corner Brackets */
+    .chapel-chamber {
+      position: relative;
+      background: #08132b;
+      border: 2px solid #030712;
+      border-radius: 0;
+      box-shadow:
+        inset 0 0 0 2px #2563eb,
+        inset 0 0 0 4px #040a1a,
+        4px 4px 0 #020510;
+      overflow: hidden;
+    }
+    .chapel-chamber--gold {
+      box-shadow:
+        inset 0 0 0 2px #d4a037,
+        inset 0 0 0 4px #040a1a,
+        4px 4px 0 #020510;
+    }
+    .chapel-chamber::before,
+    .chapel-chamber::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      pointer-events: none;
+      z-index: 4;
+      background-repeat: no-repeat;
+    }
+    .chapel-chamber::before {
+      background-image:
+        linear-gradient(#f5c84c, #f5c84c),
+        linear-gradient(#f5c84c, #f5c84c),
+        linear-gradient(#f5c84c, #f5c84c),
+        linear-gradient(#f5c84c, #f5c84c);
+      background-size:
+        9px 3px,
+        3px 9px,
+        9px 3px,
+        3px 9px;
+      background-position:
+        0 0,
+        0 0,
+        100% 0,
+        100% 0;
+    }
+    .chapel-chamber::after {
+      background-image:
+        linear-gradient(#f5c84c, #f5c84c),
+        linear-gradient(#f5c84c, #f5c84c),
+        linear-gradient(#f5c84c, #f5c84c),
+        linear-gradient(#f5c84c, #f5c84c);
+      background-size:
+        9px 3px,
+        3px 9px,
+        9px 3px,
+        3px 9px;
+      background-position:
+        0 100%,
+        0 100%,
+        100% 100%,
+        100% 100%;
+    }
+
+    .chapel-cornice {
+      height: 5px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1d4ed8 0px,
+        #1d4ed8 12px,
+        #fffdf5 12px,
+        #fffdf5 24px,
+        #d4a037 24px,
+        #d4a037 36px
+      );
+      border-bottom: 2px solid #040a1a;
+    }
+
+    .chapel-chamber__top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0d1d42;
+      border-bottom: 2px solid #1e3a8a;
+      box-shadow: inset 0 -2px 0 #040a1a;
+    }
+    .chapel-chamber__top--brass {
+      border-bottom-color: #d4a037;
+    }
+
+    .chapel-chamber__titlegroup {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .chapel-eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chapel-eyebrow {
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #a9c7f5;
+    }
+
+    .chapel-h1 {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 16px;
+      line-height: 1.25;
+      color: #fffdf5;
+      text-shadow: 2px 2px 0 #030712;
+    }
+
+    .chapel-h2 {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 12.5px;
+      line-height: 1.25;
+      color: #fffdf5;
+      text-shadow: 1px 1px 0 #030712;
+    }
+
+    .chapel-subhead {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 11px;
+      line-height: 1.3;
+      color: #fffdf5;
+    }
+
+    .chapel-chamber__body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Key Item Pixel Socket */
+    .chapel-key-socket {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 8px 4px 4px;
+      background: #050c1f;
+      border: 2px solid #2563eb;
+      box-shadow: inset 2px 2px 0 #020510, 2px 2px 0 #020510;
+    }
+    .chapel-key-socket__slot {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b1633;
+      border: 2px solid #1e3a8a;
+      box-shadow: inset 2px 2px 0 #030712;
+      color: #38507e;
+    }
+    .chapel-key-socket__meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .chapel-key-socket__kicker {
+      font-family: var(--font-mono, monospace);
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #a9c7f5;
+    }
+    .chapel-key-socket__state {
+      font-family: var(--font-pixel, monospace);
+      font-size: 9.5px;
+      color: #e8e2d0;
+    }
+    .chapel-key-socket[data-unlocked="1"] {
+      border-color: #f5c84c;
+      background: #231405;
+    }
+    .chapel-key-socket[data-unlocked="1"] .chapel-key-socket__slot {
+      background: #3b2108;
+      border-color: #f5c84c;
+      color: #fde047;
+    }
+    .chapel-key-socket[data-unlocked="1"] .chapel-key-socket__kicker {
+      color: #fef08a;
+    }
+    .chapel-key-socket[data-unlocked="1"] .chapel-key-socket__state {
+      color: #fde047;
+    }
+
+    .chapel-intro {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #e8e2d0;
+    }
+
+    /* Guardian Choir Dialogue Frame */
+    .chapel-choir-box {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 8px 10px;
+      background: #050c1f;
+      border: 2px solid #2563eb;
+      box-shadow: inset 2px 2px 0 #020510;
+    }
+
+    .chapel-choir-portraits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chapel-portrait-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      background: #0b1838;
+      border: 2px solid #1d4ed8;
+      border-radius: 0;
+      box-shadow:
+        inset 0 -3px 0 #050c1d,
+        inset 0 1px 0 rgba(169, 199, 245, 0.2),
+        0 3px 0 #020510;
+      cursor: pointer;
+      transition: transform 0.05s steps(2), border-color 0.1s;
+    }
+    .chapel-portrait-tab:hover {
+      border-color: var(--g-accent, #60a5fa);
+      transform: translateY(-1px);
+    }
+    .chapel-portrait-tab:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 -1px 0 #050c1d,
+        0 1px 0 #020510;
+    }
+    .chapel-portrait-tab.is-speaking {
+      background: #142859;
+      border-color: var(--g-accent, #f5c84c);
+      box-shadow:
+        inset 0 -3px 0 #0a1530,
+        0 0 0 1px var(--g-accent, #f5c84c),
+        0 3px 0 #020510;
+    }
+
+    .chapel-portrait-frame {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      overflow: hidden;
+      background: #091532;
+      border: 2px solid #040917;
+      box-shadow: inset 0 0 0 1px rgba(212, 160, 55, 0.45);
+    }
+
+    .chapel-pmd-portrait {
+      position: absolute;
+      left: 0;
+      top: 0;
+      max-width: none !important;
+      width: 288px;
+      height: 704px;
+      transform-origin: 0 0;
+      clip-path: inset(0px 240px 616px 0px);
+      transform: translate(2px, 0px) scale(0.84);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+    }
+
+    .chapel-digi-canvas {
+      position: relative;
+      z-index: 2;
+      display: block;
+      width: 44px;
+      height: 44px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .chapel-digi-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chapel-portrait-label {
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #e8e2d0;
+    }
+    .chapel-portrait-tab.is-speaking .chapel-portrait-label {
+      color: #fde047;
+    }
+
+    .chapel-dialogue-well {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .chapel-dialogue-well__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chapel-speaker-plate {
+      font-family: var(--font-pixel, monospace);
+      font-size: 10.5px;
+      color: #fde047;
+    }
+    .chapel-walk-hint {
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #a9c7f5;
+    }
+    .chapel-dialogue-quote {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #e8e2d0;
+    }
+
+    /* 6 Tactile Station Buttons with Bevel-Bottom Press */
+    .chapel-station-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .chapel-station-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px 8px;
+      background: #0c1b3e;
+      border: 2px solid #2563eb;
+      border-radius: 0;
+      box-shadow:
+        inset 0 -3px 0 #050c1d,
+        inset 0 1px 0 rgba(169, 199, 245, 0.24),
+        0 3px 0 #020510;
+      color: #fffdf5;
+      text-align: left;
+      cursor: pointer;
+    }
+    .chapel-station-btn:hover {
+      background: #142a5c;
+      border-color: #f5c84c;
+    }
+    .chapel-station-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 -1px 0 #050c1d,
+        0 1px 0 #020510;
+    }
+
+    .chapel-station-btn__icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      background: #050c1f;
+      border: 2px solid #38bdf8;
+    }
+
+    .chapel-station-btn__text {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .chapel-station-btn__text strong {
+      font-family: var(--font-pixel, monospace);
+      font-size: 9px;
+      color: #fffdf5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chapel-station-btn__text span {
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #a9c7f5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chapel-kbd {
+      padding: 2px 5px;
+      background: #050c1f;
+      border: 1px solid #3b82f6;
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      color: #fde047;
+      flex-shrink: 0;
+    }
+
+    .chapel-hotkey-foot {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      font-weight: 700;
+      color: #a9c7f5;
+      text-align: right;
+    }
+
+    /* Chamber II: Header Resonance Gem Rack + Tactile Audio Bar */
+    .chapel-carillon-head-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .chapel-gem-rack {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background: #050c1f;
+      border: 2px solid #2563eb;
+      box-shadow: inset 2px 2px 0 #020510;
+    }
+    .chapel-gem-rack__label {
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      color: #a9c7f5;
+    }
+    .chapel-gem-rack__gems {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chapel-gem-socket {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      background: #0b1633;
+      border: 2px solid #1e3a8a;
+      color: #1e335a;
+      box-shadow: inset 1px 1px 0 #020510;
+    }
+    .chapel-gem-socket.is-next {
+      border-color: #3b82f6;
+      color: #243b66;
+    }
+    .chapel-gem-socket.is-lit {
+      background: #172f69;
+      border-color: #f5c84c;
+      color: #38bdf8;
+      box-shadow: inset 0 0 0 1px #fde047;
+    }
+    .chapel-gem-rack__count {
+      font-family: var(--font-mono, monospace);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fde047;
+    }
+
+    .chapel-carillon-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chapel-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px 6px;
+      background: #081533;
+      color: #e8e2d0;
+      border: 2px solid #2563eb;
+      border-radius: 0;
+      box-shadow:
+        inset 0 -3px 0 #040a1a,
+        inset 0 1px 0 rgba(169, 199, 245, 0.2),
+        0 2px 0 #020510;
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .chapel-ctrl-btn:hover {
+      border-color: #f5c84c;
+      color: #fffdf5;
+    }
+    .chapel-ctrl-btn.is-on {
+      background: #162e66;
+      color: #7dd3fc;
+      border-color: #38bdf8;
+    }
+    .chapel-ctrl-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 -1px 0 #040a1a, 0 1px 0 #020510;
+    }
+
+    /* 3 Compact Cathedral Bell Columns */
+    .chapel-carillon-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .chapel-bell-arch {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 8px 9px 10px;
+      background: #0c1b3e;
+      border: 2px solid #2563eb;
+      border-radius: 0;
+      box-shadow:
+        inset 0 -3px 0 #050c1d,
+        inset 0 0 0 2px #050c1d,
+        0 3px 0 #020510;
+      color: #d4a037;
+      cursor: pointer;
+      transition: transform 0.05s steps(2), border-color 0.1s;
+    }
+    .chapel-bell-arch:hover {
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+    }
+    .chapel-bell-arch:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 -1px 0 #050c1d,
+        inset 0 0 0 2px #050c1d,
+        0 1px 0 #020510;
+    }
+    .chapel-bell-arch.is-next {
+      border-color: #38bdf8;
+    }
+    .chapel-bell-arch.is-chimed {
+      background: #132859;
+      border-color: #f5c84c;
+      color: #fde047;
+      box-shadow:
+        inset 0 -3px 0 #422006,
+        inset 0 0 0 2px #422006,
+        0 3px 0 #020510;
+    }
+
+    .chapel-bell-arch__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .chapel-bell-arch__note {
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #a9c7f5;
+    }
+    .chapel-bell-badge {
+      padding: 2px 5px;
+      background: #050c1f;
+      border: 1px solid #3b82f6;
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      color: #a9c7f5;
+    }
+    .chapel-bell-badge.is-next {
+      background: #082f49;
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+    .chapel-bell-badge.is-chimed {
+      background: #422006;
+      border-color: #f5c84c;
+      color: #fde047;
+    }
+
+    .chapel-bell-niche {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 58px;
+      margin-bottom: 7px;
+      background: #050c1f;
+      border: 2px solid #1e3a8a;
+      border-top: 4px solid #d4a037;
+      box-shadow: inset 0 3px 0 rgba(56, 189, 248, 0.2);
+      overflow: hidden;
+    }
+
+    .chapel-bell-ripple {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #38bdf8;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .chapel-bell-ripple.is-pulsing {
+      animation: chapel-ripple-ring 0.45s steps(5, end);
+    }
+
+    @keyframes chapel-ripple-ring {
+      0% {
+        width: 18px;
+        height: 18px;
+        opacity: 0.95;
+        border-color: #fef08a;
+      }
+      100% {
+        width: 54px;
+        height: 54px;
+        opacity: 0;
+        border-color: #38bdf8;
+      }
+    }
+
+    .chapel-bell-hang {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      transform-origin: 50% 4px;
+    }
+    .chapel-bell-hang.is-ringing {
+      animation: chapel-bell-swing 0.45s steps(4, end);
+    }
+
+    @keyframes chapel-bell-swing {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(-14deg); }
+      55% { transform: rotate(12deg); }
+      80% { transform: rotate(-6deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .chapel-bell-arch__title {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 10px;
+      line-height: 1.3;
+      color: #fffdf5;
+    }
+    .chapel-bell-arch__desc {
+      margin: 4px 0 0;
+      font-size: 12px;
+      line-height: 1.38;
+      color: #e8e2d0;
+    }
+
+    .chapel-trial-ribbon {
+      padding: 7px 10px;
+      background: #050c1f;
+      border: 2px solid #2563eb;
+      border-left: 4px solid #38bdf8;
+      font-size: 12px;
+      color: #e8e2d0;
+    }
+    .chapel-trial-ribbon.is-awakened {
+      background: #291806;
+      border-color: #d4a037;
+      border-left-color: #fde047;
+      color: #fef08a;
+    }
+
+    /* Chamber III & IV: Altar, Duel & Sanctuary Tablets */
+    .chapel-lectern-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .chapel-lectern-pane {
+      padding: 10px 11px;
+      background: #0c1b3e;
+      border: 2px solid #2563eb;
+      box-shadow: inset 0 0 0 1px #040a1a, 3px 3px 0 #020510;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chapel-pane-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #a9c7f5;
+    }
+    .chapel-pane-kicker--gold {
+      color: #fde047;
+    }
+
+    .chapel-org-line {
+      margin: 0;
+      font-family: var(--font-mono, monospace);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde047;
+    }
+    .chapel-body-copy {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #e8e2d0;
+    }
+
+    .chapel-dispatch-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chapel-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px 9px;
+      border: 2px solid #040a1a;
+      border-radius: 0;
+      box-shadow:
+        inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 3px 0 #020510;
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .chapel-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+        0 1px 0 #020510;
+    }
+    .chapel-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .chapel-btn--gold {
+      background: #d4a037;
+      color: #08132b;
+      border-color: #fde047;
+    }
+    .chapel-btn--gold:hover:not(:disabled) {
+      background: #f5c84c;
+    }
+    .chapel-btn--sapphire {
+      background: #172e66;
+      color: #fffdf5;
+      border-color: #38bdf8;
+    }
+    .chapel-btn--sapphire:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .chapel-vows-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .chapel-vow-tablet {
+      padding: 9px 10px;
+      background: #0c1b3e;
+      border: 2px solid #2563eb;
+      border-top: 4px solid var(--vow-accent, #38bdf8);
+      box-shadow: inset 0 0 0 1px #040a1a, 2px 2px 0 #020510;
+    }
+    .chapel-vow-tablet__top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 4px;
+    }
+    .chapel-vow-tablet h3 {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 10px;
+      color: #fffdf5;
+    }
+    .chapel-vow-tablet p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e8e2d0;
+    }
+
+    /* Chamber V: Six-Plumes Reliquary */
+    .chapel-counter-badge {
+      padding: 3px 8px;
+      background: #422006;
+      border: 2px solid #f5c84c;
+      color: #fde047;
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .chapel-stained-meter {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: #050c1f;
+      border: 2px solid #2563eb;
+    }
+    .chapel-stained-meter__pane {
+      height: 8px;
+      background: #0e1a3a;
+      border: 1px solid #1e3a8a;
+    }
+    .chapel-stained-meter__pane[data-filled="1"] {
+      background: #38bdf8;
+      border-color: #f5c84c;
+      box-shadow: inset 0 2px 0 #fef08a;
+    }
+
+    .chapel-reliquary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    .chapel-reliquary-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 9px;
+      background: #0c1b3e;
+      border: 2px solid #2563eb;
+      box-shadow: inset 0 -2px 0 #040a1a, 2px 2px 0 #020510;
+      text-decoration: none;
+      color: #e8e2d0;
+    }
+    .chapel-reliquary-slot:hover {
+      border-color: #f5c84c;
+    }
+    .chapel-reliquary-slot__top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chapel-reliquary-slot__icon {
+      display: inline-flex;
+      color: #a9c7f5;
+    }
+    .chapel-reliquary-slot__name {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 9.5px;
+      color: #fffdf5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chapel-reliquary-badge {
+      padding: 1px 5px;
+      background: #050c1f;
+      border: 1px solid #3b82f6;
+      font-family: var(--font-mono, monospace);
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #a9c7f5;
+    }
+    .chapel-reliquary-slot[data-unlocked="1"] {
+      background: #132859;
+      border-color: #f5c84c;
+    }
+    .chapel-reliquary-slot[data-unlocked="1"] .chapel-reliquary-slot__icon {
+      color: #fde047;
+    }
+    .chapel-reliquary-slot[data-unlocked="1"] .chapel-reliquary-badge {
+      background: #052e16;
+      border-color: #22c55e;
+      color: #86efac;
+    }
+    .chapel-reliquary-slot__sanctum {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      font-weight: 700;
+      color: #a9c7f5;
+    }
+    .chapel-reliquary-slot__trial {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #e8e2d0;
+    }
+
+    .chapel-awakened-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #291806;
+      border: 2px solid #f5c84c;
+      font-size: 12px;
+      color: #fef08a;
+    }
+
+    /* Container Queries optimized for 50:50 Split View */
+    @container (min-width: 420px) {
+      .chapel-carillon-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .chapel-vows-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @container (min-width: 440px) {
+      .chapel-choir-box {
+        flex-direction: row;
+        align-items: center;
+      }
+      .chapel-station-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .chapel-reliquary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container (min-width: 540px) {
+      .chapel-lectern-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container (min-width: 760px) {
+      .chapel-reliquary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
 
   <script>
     import {
@@ -383,31 +1579,126 @@ const bellHymns = [
       getSkyPlumes,
       type SkyPlumeKey,
     } from '../../engine/skyInteriorShared';
+    import {
+      claimSkySanctumBlessing,
+      getSkyBlessingCooldownSec,
+      isSkyGuardianDefeated,
+      launchSkyGuardianDuel,
+    } from '../../engine/skyCastle/skySanctumRpg';
+    import { getDigimonById } from '../../engine/digimonCatalog';
+    import {
+      requestDigimonSprites,
+      selectDigimonOverworldFrame,
+    } from '../../engine/digiSpriteLoader';
 
     const chimedBells = new Set<number>();
+    let audioEnabled = true;
 
-    function playBellTone(freq: number) {
+    function hydrateChapelDigimonPortraits() {
+      document.querySelectorAll<HTMLCanvasElement>('[data-chapel-digi]').forEach((canvas) => {
+        const id = canvas.getAttribute('data-chapel-digi');
+        if (!id) return;
+        const entry = getDigimonById(id);
+        if (!entry) return;
+
+        const drawFrame = () => {
+          const sprites = requestDigimonSprites(id, drawFrame, 'overworld', 'high');
+          if (!sprites) return;
+          const { frame, flipX } = selectDigimonOverworldFrame(
+            entry,
+            sprites,
+            'S',
+            0,
+            false,
+            false
+          );
+          if (!frame) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = false;
+          const maxDim = Math.max(frame.width, frame.height);
+          const scale = 36 / Math.max(1, maxDim);
+          const drawW = Math.max(12, Math.round(frame.width * scale));
+          const drawH = Math.max(12, Math.round(frame.height * scale));
+          const dx = Math.round((canvas.width - drawW) / 2);
+          const dy = Math.round((canvas.height - drawH) / 2);
+          ctx.save();
+          if (flipX) {
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(frame.canvas, canvas.width - dx - drawW, dy, drawW, drawH);
+          } else {
+            ctx.drawImage(frame.canvas, dx, dy, drawW, drawH);
+          }
+          ctx.restore();
+          const fallback = canvas.parentElement?.querySelector<HTMLElement>('.chapel-digi-fallback');
+          if (fallback) fallback.style.display = 'none';
+        };
+
+        drawFrame();
+      });
+    }
+
+    function playBellTone(freq: number, delaySec = 0) {
+      if (!audioEnabled) return;
       try {
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.46);
+        const t0 = ctx.currentTime + delaySec;
+
+        const harmonics: ReadonlyArray<[OscillatorType, number, number, number]> = [
+          ['sine', 1, 0.085, 0.85],
+          ['triangle', 2, 0.032, 0.55],
+          ['sine', 3, 0.015, 0.35],
+        ];
+        for (const [type, mult, peak, decay] of harmonics) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq * mult, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(peak, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t0 + decay);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + decay + 0.02);
+        }
       } catch {
         // ignore audio context restrictions
       }
     }
 
+    function playTriadChord() {
+      playBellTone(523.25, 0);
+      playBellTone(659.25, 0.16);
+      playBellTone(783.99, 0.32);
+    }
+
     function triggerChapelFx(text: string, color = '#60a5fa') {
       window.dispatchEvent(new CustomEvent('town:sky-fx', { detail: { text, color } }));
+    }
+
+    function highlightGuardianById(propId: string | null) {
+      if (!propId) return;
+      const speakerId =
+        propId === 'arceus' || propId === 'sapphire-belfry'
+          ? 'arceus'
+          : propId === 'seraphimon'
+            ? 'seraphimon'
+            : propId === 'sakuyamon' || propId === 'vow-lectern'
+              ? 'sakuyamon'
+              : null;
+      if (!speakerId) return;
+      document.querySelectorAll<HTMLButtonElement>('.chapel-portrait-tab').forEach((tab) => {
+        const active = tab.getAttribute('data-chapel-walk') === speakerId;
+        tab.classList.toggle('is-speaking', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
     }
 
     function setChapelDialogue(speaker: string, quote: string) {
@@ -421,70 +1712,117 @@ const bellHymns = [
       const plumes = getSkyPlumes();
       const total = countSkyPlumes();
       const pill = document.getElementById('chapel-plume-status-pill');
+      const socketState = document.getElementById('chapel-plume-socket-state');
       const countEl = document.getElementById('chapel-plumes-count');
-      if (countEl) countEl.textContent = `${total} / 6 Plumes Collected`;
+      const meter = document.getElementById('chapel-reliquary-meter');
+      const fountainCta = document.getElementById('chapel-fountain-cta');
+
+      if (countEl) countEl.textContent = `${total} / 6 PLUMES`;
+      if (meter) meter.setAttribute('aria-valuenow', String(total));
+      document.querySelectorAll<HTMLElement>('[data-reliquary-seg]').forEach((seg) => {
+        const idx = Number(seg.getAttribute('data-reliquary-seg') ?? '-1');
+        seg.setAttribute('data-filled', idx < total ? '1' : '0');
+      });
+      if (fountainCta) fountainCta.hidden = total < 6;
 
       if (pill) {
-        if (plumes.radiance) {
-          pill.textContent = '⛪ Plume of Radiance: AWARDED';
-          pill.className =
-            'rounded border border-[#fde047] bg-[#422006] px-2 py-0.5 font-mono text-[10px] font-bold text-[#fef08a]';
-        } else {
-          pill.textContent = '🪶 Plume of Radiance: UNCLAIMED';
-          pill.className =
-            'rounded border border-[#64748b] bg-[#0f172a] px-2 py-0.5 font-mono text-[10px] font-bold text-[#cbd5e1]';
+        const unlocked = Boolean(plumes.radiance);
+        pill.setAttribute('data-unlocked', unlocked ? '1' : '0');
+        if (socketState) {
+          socketState.textContent = unlocked ? 'EARNED' : 'LOCKED';
         }
       }
 
       (Object.keys(SKY_PLUMES_META) as SkyPlumeKey[]).forEach((key) => {
         const badge = document.querySelector<HTMLElement>(`[data-plume-badge="${key}"]`);
+        const card = document.querySelector<HTMLElement>(`[data-plume-card="${key}"]`);
         const unlocked = Boolean(plumes[key]);
-        if (badge) {
-          badge.textContent = unlocked ? 'EARNED' : 'LOCKED';
-          badge.className = unlocked
-            ? 'rounded border border-[#22c55e] bg-[#052e16] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#86efac]'
-            : 'rounded border border-[#334155] bg-[#0f172a] px-1.5 py-0.5 font-mono text-[9px] text-[#94a3b8]';
-        }
+        if (badge) badge.textContent = unlocked ? 'EARNED' : 'LOCKED';
+        if (card) card.setAttribute('data-unlocked', unlocked ? '1' : '0');
       });
+    }
+
+    function syncChapelRpgUi() {
+      const duelBadge = document.getElementById('chapel-duel-badge');
+      const duelStatus = document.getElementById('chapel-duel-status');
+      const healBtn = document.getElementById('btn-chapel-heal') as HTMLButtonElement | null;
+      const healLbl = document.getElementById('chapel-heal-label');
+      const blessStatus = document.getElementById('chapel-bless-status');
+
+      const beaten = isSkyGuardianDefeated('radiance');
+      if (duelBadge) {
+        duelBadge.textContent = beaten ? 'HONORED' : 'UNBEATEN';
+        duelBadge.style.borderColor = beaten ? '#4ADE80' : '#F5C84C';
+        duelBadge.style.color = beaten ? '#86EFAC' : '#FDE047';
+      }
+      if (duelStatus && beaten) {
+        duelStatus.textContent =
+          'Arceus remembers your victory! Rematches grant 3,600 Pokédollars, +780 XP & 1x Sitrus Berry.';
+      }
+
+      const cd = getSkyBlessingCooldownSec('radiance');
+      if (healBtn && healLbl && blessStatus) {
+        if (cd > 0) {
+          healLbl.textContent = `Recharging (${cd}s)`;
+          healBtn.disabled = true;
+          blessStatus.textContent = `Status: Recharging (${cd}s)`;
+        } else {
+          healLbl.textContent = 'Receive Halo Blessing';
+          healBtn.disabled = false;
+          blessStatus.textContent = 'Status: Ready to claim';
+        }
+      }
     }
 
     function renderBellsUi() {
       const count = chimedBells.size;
       const totalPlumes = countSkyPlumes();
       const banner = document.getElementById('chapel-trial-banner');
+      const heroResonance = document.getElementById('chapel-hero-resonance');
+
+      if (heroResonance) {
+        heroResonance.textContent = `${count}/3`;
+      }
+
       [1, 2, 3].forEach((b) => {
         const stateEl = document.querySelector<HTMLElement>(`[data-bell-state="${b}"]`);
         const btn = document.querySelector<HTMLButtonElement>(`[data-chapel-bell="${b}"]`);
+        const gemEl = document.querySelector<HTMLElement>(`[data-res-gem="${b}"]`);
         const ok = chimedBells.has(b);
+        const nextReady = !ok && b === count + 1;
+
         if (stateEl) {
-          stateEl.textContent = ok ? 'CHIMED ♪' : 'SILENT';
-          stateEl.className = ok
-            ? 'rounded border border-[#22c55e] bg-[#052e16] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#86efac]'
-            : 'rounded border border-[#334155] bg-[#0f172a] px-1.5 py-0.5 font-mono text-[9px] text-[#94a3b8]';
+          stateEl.textContent = ok ? 'CHIMED' : nextReady ? 'NEXT' : 'SILENT';
+          stateEl.classList.toggle('is-chimed', ok);
+          stateEl.classList.toggle('is-next', nextReady);
         }
         if (btn) {
-          btn.style.borderColor = ok ? '#fde047' : '#1d4ed8';
+          btn.classList.toggle('is-chimed', ok);
+          btn.classList.toggle('is-next', nextReady);
+        }
+        if (gemEl) {
+          gemEl.classList.toggle('is-lit', ok);
+          gemEl.classList.toggle('is-next', nextReady);
         }
       });
 
       if (banner) {
+        banner.classList.toggle('is-awakened', count === 3);
         if (count === 3) {
-          banner.className =
-            'mt-4 rounded-xl border border-[#fde047] bg-[#422006]/65 px-4 py-3 text-xs text-[#fef08a]';
           banner.innerHTML =
             totalPlumes >= 6
-              ? '✨ <strong>All 3 Hymns Chimed &amp; 6 / 6 Plumes Complete!</strong> Return to Grand Sky Plaza and touch the <strong>Azure Crystal Fountain</strong> to awaken Sky Castle Avalon!'
-              : '⛪ <strong>All 3 Sapphire Hymns Chimed!</strong> Arceus bestows the <strong class="text-[#fde047]">Plume of Radiance</strong>.';
+              ? '<strong>All 3 Hymns Chimed &amp; 6 / 6 Plumes Complete!</strong> Return to Crystal Plaza and touch the Azure Crystal Fountain to awaken Sky Castle Avalon.'
+              : '<strong>All 3 Sapphire Hymns Chimed!</strong> Arceus bestows the <strong class="text-[#FDE047]">Plume of Radiance</strong>.';
         } else {
-          banner.className =
-            'mt-4 rounded-xl border border-[#1d4ed8] bg-[#081229] px-4 py-3 text-xs text-[#bfdbfe]';
-          banner.innerHTML = `Choir Resonance: <strong class="text-[#fde047]">${count} / 3</strong> Sky-Bells Chimed — ring Bell ${count + 1} next.`;
+          banner.innerHTML = `Choir Resonance: <strong class="text-[#FDE047]">${count} / 3</strong> Sky-Bells Chimed &mdash; strike Bell ${count + 1} next.`;
         }
       }
     }
 
     function wireChapelPage() {
       if (!document.querySelector('.chapel-page')) return;
+
+      hydrateChapelDigimonPortraits();
 
       if (getSkyPlumes().radiance) {
         chimedBells.add(1);
@@ -493,15 +1831,7 @@ const bellHymns = [
       }
       renderBellsUi();
       syncChapelPlumesUi();
-
-      const exitBtn = document.getElementById('chapel-exit-btn') as HTMLAnchorElement | null;
-      if (exitBtn && exitBtn.dataset.wired !== '1') {
-        exitBtn.dataset.wired = '1';
-        exitBtn.addEventListener('click', () => {
-          const respawn = exitBtn.getAttribute('data-respawn');
-          if (respawn) sessionStorage.setItem('sky-castle:respawn', respawn);
-        });
-      }
+      syncChapelRpgUi();
 
       document.querySelectorAll<HTMLButtonElement>('[data-chapel-walk]').forEach((btn) => {
         if (btn.dataset.wired === '1') return;
@@ -516,6 +1846,7 @@ const bellHymns = [
 
           if (propId) {
             document.querySelector<HTMLButtonElement>(`.town-label[data-id="${propId}"]`)?.click();
+            highlightGuardianById(propId);
           }
           if (speaker && quote) setChapelDialogue(speaker, quote);
           if (fxText) triggerChapelFx(fxText, fxColor || '#60a5fa');
@@ -534,18 +1865,33 @@ const bellHymns = [
           if (Number.isNaN(bell)) return;
           const expected = chimedBells.size + 1;
 
+          const swingEl = document.querySelector<HTMLElement>(`[data-bell-swing="${bell}"]`);
+          if (swingEl) {
+            swingEl.classList.remove('is-ringing');
+            void swingEl.offsetWidth;
+            swingEl.classList.add('is-ringing');
+          }
+
+          const rippleEl = document.querySelector<HTMLElement>(`[data-bell-ripple="${bell}"]`);
+          if (rippleEl) {
+            rippleEl.classList.remove('is-pulsing');
+            void rippleEl.offsetWidth;
+            rippleEl.classList.add('is-pulsing');
+          }
+
           playBellTone(freq);
 
           if (chimedBells.has(bell)) {
-            triggerChapelFx(`HYMN ${bell} RESONATES ♪`, '#93c5fd');
+            triggerChapelFx(`HYMN ${bell} RESONATES!`, '#93c5fd');
             return;
           }
           if (bell !== expected) {
             triggerChapelFx(`RING BELL ${expected} FIRST!`, '#f87171');
             setChapelDialogue(
-              'Seraphimon · Shield of Craft',
+              'Seraphimon · Shield of Seven Heavens',
               `Follow the sacred triad: sound Bell ${expected} before Bell ${bell}.`,
             );
+            highlightGuardianById('seraphimon');
             return;
           }
 
@@ -554,17 +1900,45 @@ const bellHymns = [
             awardSkyPlume('radiance');
             renderBellsUi();
             syncChapelPlumesUi();
-            triggerChapelFx('⛪ PLUME OF RADIANCE UNLOCKED!', '#fde047');
+            playTriadChord();
+            triggerChapelFx('PLUME OF RADIANCE UNLOCKED!', '#fde047');
             setChapelDialogue(
               'Arceus · Sovereign of Avalon',
               'The sapphire triad rings clear across the clouds! Receive the Plume of Radiance.',
             );
+            highlightGuardianById('arceus');
           } else {
             renderBellsUi();
-            triggerChapelFx(`BELL ${bell} CHIMED ♪`, '#60a5fa');
+            triggerChapelFx(`BELL ${bell} CHIMED!`, '#60a5fa');
           }
         });
       });
+
+      const audioBtn = document.getElementById('btn-chapel-audio');
+      if (audioBtn && audioBtn.dataset.wired !== '1') {
+        audioBtn.dataset.wired = '1';
+        audioBtn.addEventListener('click', () => {
+          audioEnabled = !audioEnabled;
+          audioBtn.classList.toggle('is-on', audioEnabled);
+          audioBtn.setAttribute('data-audio-on', audioEnabled ? '1' : '0');
+          const onIco = audioBtn.querySelector<HTMLElement>('[data-audio-icon="on"]');
+          const offIco = audioBtn.querySelector<HTMLElement>('[data-audio-icon="off"]');
+          const lbl = document.getElementById('chapel-audio-label');
+          if (onIco) onIco.hidden = !audioEnabled;
+          if (offIco) offIco.hidden = audioEnabled;
+          if (lbl) lbl.textContent = audioEnabled ? 'SFX: ON' : 'SFX: OFF';
+          if (audioEnabled) playBellTone(523.25);
+        });
+      }
+
+      const triadBtn = document.getElementById('btn-chapel-triad');
+      if (triadBtn && triadBtn.dataset.wired !== '1') {
+        triadBtn.dataset.wired = '1';
+        triadBtn.addEventListener('click', () => {
+          playTriadChord();
+          triggerChapelFx('C5 · E5 · G5 HARMONY!', '#fde047');
+        });
+      }
 
       const resetBtn = document.getElementById('btn-chapel-reset');
       if (resetBtn && resetBtn.dataset.wired !== '1') {
@@ -572,7 +1946,58 @@ const bellHymns = [
         resetBtn.addEventListener('click', () => {
           chimedBells.clear();
           renderBellsUi();
-          triggerChapelFx('BELLS SILENCED', '#94a3b8');
+          triggerChapelFx('BELLS RESET', '#94a3b8');
+        });
+      }
+
+      const healBtn = document.getElementById('btn-chapel-heal');
+      if (healBtn && healBtn.dataset.wired !== '1') {
+        healBtn.dataset.wired = '1';
+        healBtn.addEventListener('click', () => {
+          const res = claimSkySanctumBlessing('radiance');
+          if (!res.ok) {
+            syncChapelRpgUi();
+            return;
+          }
+          playBellTone(659.25, 0);
+          triggerChapelFx('HALO BLESSING GRANTED!', '#38bdf8');
+          setChapelDialogue(
+            'Seraphimon · Halo Font',
+            `${res.blessingTitle}: ${res.rewardLabel} bestowed upon your party!`,
+          );
+          syncChapelRpgUi();
+        });
+      }
+
+      const duelBtn = document.getElementById('btn-chapel-duel');
+      if (duelBtn && duelBtn.dataset.wired !== '1') {
+        duelBtn.dataset.wired = '1';
+        duelBtn.addEventListener('click', () => {
+          const launched = launchSkyGuardianDuel({
+            plumeKey: 'radiance',
+            waveText: 'ARCEUS SOVEREIGN DEFEATED!',
+            onVictory: ({ firstClear, giftLabel }) => {
+              setChapelDialogue(
+                'Arceus · Sovereign of Avalon',
+                firstClear
+                  ? `You endured Judgment! First-clear Sanctuary Prize: ${giftLabel}!`
+                  : `Another luminous victory! Claimed ${giftLabel}.`,
+              );
+              syncChapelRpgUi();
+            },
+            onDefeat: () => {
+              setChapelDialogue(
+                'Seraphimon · Sanctuary',
+                'Your party was safely carried back to the Halo Font at 100% HP.',
+              );
+            },
+          });
+          if (!launched) {
+            setChapelDialogue(
+              'Sakuyamon · Invocation Sage',
+              'You need at least one Pokémon in your active party to challenge Arceus!',
+            );
+          }
         });
       }
     }
@@ -586,10 +2011,12 @@ const bellHymns = [
       const speaker = station?.getAttribute('data-speaker');
       const quote = station?.getAttribute('data-quote');
       if (speaker && quote) setChapelDialogue(speaker, quote);
+      highlightGuardianById(propId);
     }
 
     function handleChapelKey(e: KeyboardEvent) {
-      if (!document.querySelector('.chapel-page')) return;
+      const pageEl = document.querySelector<HTMLElement>('.chapel-page');
+      if (!pageEl) return;
       if (
         document.activeElement instanceof HTMLInputElement ||
         document.activeElement instanceof HTMLTextAreaElement ||
@@ -600,7 +2027,9 @@ const bellHymns = [
         return;
       }
       if (e.key === 'Escape') {
-        (document.getElementById('chapel-exit-btn') as HTMLAnchorElement | null)?.click();
+        const respawn = pageEl.getAttribute('data-exit-respawn');
+        if (respawn) sessionStorage.setItem('sky-castle:respawn', respawn);
+        window.location.href = '/sky-castle?from=chapel';
         return;
       }
       const matched = document.querySelector<HTMLButtonElement>(
@@ -609,6 +2038,7 @@ const bellHymns = [
       matched?.click();
     }
 
+    window.addEventListener('sky:rpg:changed', syncChapelRpgUi);
     window.addEventListener('sky:plume-updated', () => {
       syncChapelPlumesUi();
       renderBellsUi();

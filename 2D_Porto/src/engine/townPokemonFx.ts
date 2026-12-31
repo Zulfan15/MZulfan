@@ -1,10 +1,17 @@
 import { DIRS, Tile, type CharacterPalette, type Dir, type TownMap, type Vec } from './types';
 import { DIGIMON_ZONE_COLORS, getDigimonById, type DigimonCatalogEntry } from './digimonCatalog';
 import {
+  getDigimonSpritesSync,
+  resolveDigimonFrameMetrics,
+  selectDigimonOverworldFrame,
+} from './digiSpriteLoader';
+import {
   DIGIMON_OVERWORLD_SCALE,
+  applyRidePositionOverride,
   getDigimonMountScale,
   resolveMountRig,
 } from './mountRigConfig';
+import { getEffectiveRidePosition, getEffectiveRiderScale } from './playerAppearanceConfig';
 import { TILE_SIZE, drawCharacter, drawLucario, drawPikachu, drawRiderCharacter } from './sprites';
 import { townConfig } from './townConfig';
 import { sfx } from '../game/sfx';
@@ -17,6 +24,7 @@ export interface TownPokemonFxHost {
   playerPos: Vec;
   playerDir: Dir;
   playerPalette: CharacterPalette;
+  playerScale: number;
   isMoving: boolean;
   moveProgress: number;
   activeFollower: FollowerPokemon | null;
@@ -823,18 +831,41 @@ export function drawFollower(host: TownPokemonFxHost, ctx: CanvasRenderingContex
   const s = shadowMap[fid];
   if (digiCompanion) {
     const aura = DIGIMON_ZONE_COLORS[digiCompanion.elementZone] || DIGIMON_ZONE_COLORS.plaza;
+    const companionSprites = getDigimonSpritesSync(digiCompanion.id);
+    const orientMapShadow: Record<Dir, 'N' | 'S' | 'E' | 'W'> = {
+      up: 'N',
+      down: 'S',
+      left: 'W',
+      right: 'E',
+    };
+    const companionSel = companionSprites
+      ? selectDigimonOverworldFrame(
+          digiCompanion,
+          companionSprites,
+          orientMapShadow[host.followerDir] || 'S',
+          host.tick,
+          false,
+          isFollowerWalking
+        )
+      : null;
+    const companionMetrics =
+      companionSprites && companionSel?.frame
+        ? resolveDigimonFrameMetrics(digiCompanion, companionSprites, companionSel.frame, DIGIMON_OVERWORLD_SCALE)
+        : null;
+    const shadowRx = companionMetrics ? companionMetrics.shadowRx : 13;
+    const shadowRy = companionMetrics ? companionMetrics.shadowRy : 4.4;
     ctx.fillStyle = aura.inner;
     ctx.beginPath();
-    ctx.ellipse(drawX + 8, drawY + 15, 16.5, 5.6, 0, 0, Math.PI * 2);
+    ctx.ellipse(drawX + 8, drawY + 15, shadowRx + 3.5, shadowRy + 1.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = aura.rim;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.ellipse(drawX + 8, drawY + 15, 15.2, 4.9, 0, 0, Math.PI * 2);
+    ctx.ellipse(drawX + 8, drawY + 15, shadowRx + 2.2, shadowRy + 0.5, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
     ctx.beginPath();
-    ctx.ellipse(drawX + 8, drawY + 15, 13, 4.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(drawX + 8, drawY + 15, shadowRx, shadowRy, 0, 0, Math.PI * 2);
     ctx.fill();
   } else if (s) {
     ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
@@ -2091,11 +2122,19 @@ export function drawFollower(host: TownPokemonFxHost, ctx: CanvasRenderingContex
   if (host.followerEmoteTime > 0) {
     const pmdCfg = host.pmdAnimator.getConfig(fid);
     const digiForEmote = getDigimonById(fid);
-    const topOffset = digiForEmote
-      ? Math.max(30, Math.round((digiForEmote.overworldTargetHeight || 34) * DIGIMON_OVERWORLD_SCALE) + 6)
-      : pmdCfg
-        ? Math.round(pmdCfg.idle.anchorY * pmdCfg.scale + 8)
-        : 18;
+    const emoteSprites = digiForEmote ? getDigimonSpritesSync(digiForEmote.id) : null;
+    const emoteFrame = emoteSprites?.overworld?.[0] ?? null;
+    const emoteMetrics =
+      digiForEmote && emoteSprites && emoteFrame
+        ? resolveDigimonFrameMetrics(digiForEmote, emoteSprites, emoteFrame, DIGIMON_OVERWORLD_SCALE)
+        : null;
+    const topOffset = emoteMetrics
+      ? emoteMetrics.coreTopOffset + 6
+      : digiForEmote
+        ? Math.max(26, Math.round((digiForEmote.overworldTargetHeight || 32) * DIGIMON_OVERWORLD_SCALE) + 6)
+        : pmdCfg
+          ? Math.round(pmdCfg.idle.anchorY * pmdCfg.scale + 8)
+          : 18;
     const emoteY = drawY + 16 - topOffset;
     ctx.save();
     ctx.font = '10px monospace';
@@ -2647,10 +2686,10 @@ export function drawPokeRide(
 
   // Special case: Pikachu sprints alongside player with lightning aura!
   if (fid === 'pikachu') {
-    drawCharacter(ctx, host.playerPalette, host.playerDir, stepFrame, drawX, drawY, 1);
+    drawCharacter(ctx, host.playerPalette, host.playerDir, stepFrame, drawX, drawY, host.playerScale);
     const pikaOffset = host.playerDir === 'left' ? 7 : -5;
     const pikaBob = isMoving ? Math.sin(host.moveProgress * Math.PI * 2) * 1.5 : Math.sin(host.tick * 0.08) * 1.0;
-    drawPikachu(ctx, drawX + pikaOffset, drawY - 14 + pikaBob);
+    drawPikachu(ctx, drawX + pikaOffset, drawY - Math.round(14 * host.playerScale) + pikaBob);
     return;
   }
 
@@ -2705,14 +2744,69 @@ export function drawPokeRide(
     latias: { rx: 13, ry: 4.5, yOff: 16 },
   };
   const digiMount = getDigimonById(fid);
-  const s = shadowMap[fid] ?? (digiMount ? { rx: 15, ry: 5.5, yOff: 16 } : { rx: 14, ry: 5, yOff: 16 });
+  const orientMap: Record<Dir, 'N' | 'S' | 'E' | 'W'> = {
+    up: 'N',
+    down: 'S',
+    left: 'W',
+    right: 'E',
+  };
+  const ridePos = getEffectiveRidePosition(fid);
+  const digiMountScale = digiMount ? getDigimonMountScale(digiMount, ridePos.mountScale) : 1;
+  const digiMountSprites = digiMount ? getDigimonSpritesSync(digiMount.id) : null;
+  const digiMountSel =
+    digiMount && digiMountSprites
+      ? selectDigimonOverworldFrame(
+          digiMount,
+          digiMountSprites,
+          orientMap[dir] || 'S',
+          animTick,
+          false,
+          isMoving
+        )
+      : null;
+  const digiMountMetrics =
+    digiMount && digiMountSprites && digiMountSel?.frame
+      ? resolveDigimonFrameMetrics(
+          digiMount,
+          digiMountSprites,
+          digiMountSel.frame,
+          digiMountScale,
+          digiMountScale > 1.01
+        )
+      : null;
+
+  const s =
+    shadowMap[fid] ??
+    (digiMount
+      ? {
+          rx: digiMountMetrics?.shadowRx ?? 15,
+          ry: digiMountMetrics?.shadowRy ?? 5.5,
+          yOff: 17,
+        }
+      : { rx: 14, ry: 5, yOff: 16 });
+  const shadowRx = rideClass === 'sky' ? s.rx * 0.85 : s.rx;
+  const shadowRy = rideClass === 'sky' ? s.ry * 0.85 : s.ry;
+
+  if (digiMount) {
+    const aura = DIGIMON_ZONE_COLORS[digiMount.elementZone] || DIGIMON_ZONE_COLORS.plaza;
+    ctx.fillStyle = aura.inner;
+    ctx.beginPath();
+    ctx.ellipse(coreX, drawY + s.yOff, shadowRx + 3.5, shadowRy + 1.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = aura.rim;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(coreX, drawY + s.yOff, shadowRx + 2.2, shadowRy + 0.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   ctx.fillStyle = rideClass === 'sky' ? 'rgba(15, 23, 42, 0.28)' : 'rgba(15, 23, 42, 0.42)';
   ctx.beginPath();
   ctx.ellipse(
     coreX,
     drawY + s.yOff,
-    rideClass === 'sky' ? s.rx * 0.85 : s.rx,
-    rideClass === 'sky' ? s.ry * 0.85 : s.ry,
+    shadowRx,
+    shadowRy,
     0,
     0,
     Math.PI * 2
@@ -3004,16 +3098,9 @@ export function drawPokeRide(
     drawSalamenceSkyAura(ctx, host.tick, coreX, coreY - 10, false);
   }
 
-  const rig = resolveMountRig(fid, digiMount);
-
-  const offset =
-    dir === 'down'
-      ? rig.down
-      : dir === 'up'
-        ? rig.up
-        : dir === 'right'
-          ? rig.right
-          : rig.left ?? { dx: -rig.right.dx, dy: rig.right.dy };
+  const rig = resolveMountRig(fid, digiMount, digiMountMetrics);
+  const walkStepIdx = isMoving ? Math.floor(curAnimTick / 10) % 4 : undefined;
+  const placement = applyRidePositionOverride(rig, dir, ridePos, digiMount, digiMountMetrics, walkStepIdx);
 
   const leanX = isMoving ? (dir === 'right' ? 1 : dir === 'left' ? -1 : 0) : 0;
   const leanY = isMoving ? (dir === 'down' ? 1 : dir === 'up' ? -1 : 0) : 0;
@@ -3021,11 +3108,9 @@ export function drawPokeRide(
   const pmdBob = rideClass === 'sky' ? rideBob * 0.5 : 0;
   const effectiveMountBob = digiMount ? rideBob : pmdBob;
   const riderHoverJitter =
-    rig.posture === 'aura-platform' ? Math.sin(host.tick * 0.1 + 0.8) * 0.6 : 0;
+    placement.posture === 'aura-platform' ? Math.sin(host.tick * 0.1 + 0.8) * 0.6 : 0;
 
-  // When facing down on a mount (saddle, pillion, or aura-platform), draw rider behind the mount's head/crest
-  const drawRiderBehindMount =
-    dir === 'down' && rig.posture !== 'shoulder';
+  const drawRiderBehindMount = placement.drawRiderBehindMount;
 
   const drawMountedRider = () => {
     drawRiderCharacter(
@@ -3033,17 +3118,19 @@ export function drawPokeRide(
       host.playerPalette,
       dir,
       0,
-      coreX + offset.dx,
-      coreY + offset.dy + effectiveMountBob + riderHoverJitter,
-      1,
+      coreX + placement.dx,
+      coreY + placement.dy + effectiveMountBob + riderHoverJitter,
+      placement.riderScale ?? getEffectiveRiderScale(fid),
       1,
       {
-        posture: rig.posture,
+        posture: placement.posture,
         leanX,
         leanY,
+        flipX: placement.flipRider,
         drawSeatShadow: !drawRiderBehindMount,
-        seatShadowRx: rig.seatShadowRx,
-        seatShadowRy: rig.seatShadowRy,
+        seatShadowVisible: placement.seatShadowVisible,
+        seatShadowRx: placement.seatShadowRx,
+        seatShadowRy: placement.seatShadowRy,
         auraColor: rig.auraColor,
         tick: host.tick,
       }
@@ -3068,12 +3155,6 @@ export function drawPokeRide(
     );
 
   if (digiMount) {
-    const orientMap: Record<Dir, 'N' | 'S' | 'E' | 'W'> = {
-      up: 'N',
-      down: 'S',
-      left: 'W',
-      right: 'E',
-    };
     host.drawDigimonOverworldSprite(
       ctx,
       digiMount,
@@ -3082,7 +3163,7 @@ export function drawPokeRide(
       isMoving,
       coreX,
       coreY + 3 + rideBob,
-      getDigimonMountScale(digiMount),
+      digiMountScale,
       false
     );
   } else if (!pmdDrawn) {

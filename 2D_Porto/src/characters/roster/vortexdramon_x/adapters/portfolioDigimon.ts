@@ -1,5 +1,6 @@
 import type { DigimonCatalogEntry, OverworldPoseMap } from '../../../../engine/digimonCatalog';
 import type { DigimonLoadTier, SlicedDigimonSprites } from '../../../../engine/digiSpriteLoader';
+import { buildThreeSheetBattleShowcase } from '../../../shared/portfolioBattleFrames';
 import { loadVortexdramonX } from '../vortexdramon_x.loader';
 import { VORTEXDRAMON_X_META } from '../vortexdramon_x.meta';
 
@@ -46,20 +47,23 @@ export async function adaptVortexdramonXForPortfolio(
 
     // DigiDex Battle Idle showcases South HD idle from `idle.webp`,
     // while Signature Attack unleashes Cyclone X Overdrive [4] -> Prism Tempest Beam [5] -> Volt Windup [2] -> Wing Slash [3].
-    const largeIdle = idleLarge[0] ? [idleLarge[0]] : hd.slice(0, 1);
-    const largeAttack =
-      battleLarge.length >= 6
-        ? [battleLarge[4], battleLarge[5], battleLarge[2], battleLarge[3]]
-        : battleLarge.slice(0, 4);
     const overworld = [...idle, ...walk, ...battle];
+    const { largeIdle, largeAttack } = buildThreeSheetBattleShowcase({
+      idleLarge,
+      walk,
+      battle,
+      battleLarge,
+      hd,
+      overworld,
+    });
 
     return {
       id: VORTEXDRAMON_X_META.id,
       tier,
       icon: set.icon,
       iconDataUrl: set.iconDataUrl,
-      largeIdle: largeIdle.length > 0 ? largeIdle : overworld.slice(0, 1),
-      largeAttack: largeAttack.length > 0 ? largeAttack : battle.slice(0, 2),
+      largeIdle,
+      largeAttack,
       overworld,
       loadedAt: set.loadedAt,
     };

@@ -1,11 +1,18 @@
 import type { PokemonPMDAnimator } from '../pokemonPMDAnimator';
 import type { SkyInteriorProp } from '../skyInteriorShared';
+import { SKY_CASTLE_BUILDING_DOORS } from '../skyCastleMap';
+
+const fmtSpawn = (s: { x: number; y: number; dir: string }) => `${s.x},${s.y},${s.dir}`;
 import {
   CITADEL_COLS,
   CITADEL_ROWS,
   CITADEL_SPAWN,
   CITADEL_COLLISION,
+  CITADEL_EXIT_TILE,
+  CITADEL_FRAME_BG,
+  CITADEL_LABELS,
   CITADEL_PROPS,
+  renderCitadelOverhead,
   renderCitadelScene,
 } from './citadelScene';
 import {
@@ -13,7 +20,11 @@ import {
   WINDMILL_ROWS,
   WINDMILL_SPAWN,
   WINDMILL_COLLISION,
+  WINDMILL_EXIT_TILE,
+  WINDMILL_FRAME_BG,
+  WINDMILL_LABELS,
   WINDMILL_PROPS,
+  renderWindmillOverhead,
   renderWindmillScene,
 } from './windmillScene';
 import {
@@ -21,7 +32,11 @@ import {
   WORKSHOP_ROWS,
   WORKSHOP_SPAWN,
   WORKSHOP_COLLISION,
+  WORKSHOP_EXIT_TILE,
+  WORKSHOP_FRAME_BG,
+  WORKSHOP_LABELS,
   WORKSHOP_PROPS,
+  renderWorkshopOverhead,
   renderWorkshopScene,
 } from './workshopScene';
 import {
@@ -29,7 +44,11 @@ import {
   INN_ROWS,
   INN_SPAWN,
   INN_COLLISION,
+  INN_EXIT_TILE,
+  INN_FRAME_BG,
+  INN_LABELS,
   INN_PROPS,
+  renderInnOverhead,
   renderInnScene,
 } from './innScene';
 import {
@@ -37,7 +56,11 @@ import {
   OBSERVATORY_ROWS,
   OBSERVATORY_SPAWN,
   OBSERVATORY_COLLISION,
+  OBSERVATORY_EXIT_TILE,
+  OBSERVATORY_FRAME_BG,
+  OBSERVATORY_LABELS,
   OBSERVATORY_PROPS,
+  renderObservatoryOverhead,
   renderObservatoryScene,
 } from './observatoryScene';
 import {
@@ -45,7 +68,11 @@ import {
   CHAPEL_ROWS,
   CHAPEL_SPAWN,
   CHAPEL_COLLISION,
+  CHAPEL_EXIT_TILE,
+  CHAPEL_FRAME_BG,
+  CHAPEL_LABELS,
   CHAPEL_PROPS,
+  renderChapelOverhead,
   renderChapelScene,
 } from './chapelScene';
 
@@ -61,10 +88,20 @@ export interface SkyInteriorConfig {
   id: SkyInteriorSceneId;
   cols: number;
   rows: number;
+  scrolling?: boolean;
+  singleProximityLabels?: boolean;
+  frameBg?: string;
+  exitTile?: { x: number; y: number };
   spawn: typeof CITADEL_SPAWN;
   collision: Uint8Array;
   props: SkyInteriorProp[];
-  render: (ctx: CanvasRenderingContext2D, tick: number, pmdAnimator?: PokemonPMDAnimator) => void;
+  render: (
+    ctx: CanvasRenderingContext2D,
+    tick: number,
+    pmdAnimator?: PokemonPMDAnimator,
+    playerTileY?: number,
+  ) => void;
+  renderOverhead?: (ctx: CanvasRenderingContext2D, tick: number, playerTileY?: number) => void;
   exitRespawn: string;
   exitRoute: string;
   waveColor: string;
@@ -73,7 +110,19 @@ export interface SkyInteriorConfig {
   title: string;
   icon: string;
   guideText: string;
-  labels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }>;
+  labels: Record<
+    string,
+    {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      lift?: number;
+      anchorBelow?: boolean;
+      belowOffset?: number;
+      proximity?: boolean;
+    }
+  >;
 }
 
 const REGISTRY: Record<SkyInteriorSceneId, SkyInteriorConfig> = {
@@ -81,11 +130,16 @@ const REGISTRY: Record<SkyInteriorSceneId, SkyInteriorConfig> = {
     id: 'sky-citadel',
     cols: CITADEL_COLS,
     rows: CITADEL_ROWS,
+    scrolling: true,
+    singleProximityLabels: true,
+    frameBg: CITADEL_FRAME_BG,
+    exitTile: CITADEL_EXIT_TILE,
     spawn: CITADEL_SPAWN,
     collision: CITADEL_COLLISION,
     props: CITADEL_PROPS,
     render: renderCitadelScene,
-    exitRespawn: '22,15,down',
+    renderOverhead: renderCitadelOverhead,
+    exitRespawn: fmtSpawn(SKY_CASTLE_BUILDING_DOORS.citadel.spawn),
     exitRoute: '/sky-castle?from=citadel',
     waveColor: '#38bdf8',
     pmPreloads: ['rayquaza'],
@@ -93,57 +147,47 @@ const REGISTRY: Record<SkyInteriorSceneId, SkyInteriorConfig> = {
     title: 'White Marble Sky Citadel',
     icon: '👑',
     guideText:
-      'Welcome inside White Marble Sky Citadel (15×12)! March up the crimson carpet to synchronize all 3 Architecture Pillars with Rayquaza, Imperialdramon PM & Valkyrimon.',
-    labels: {
-      rayquaza: { x: 7, y: 2, w: 1, h: 1, lift: 1.3 },
-      'sky-throne': { x: 6, y: 1, w: 3, h: 1, lift: 0.95 },
-      'arch-blueprint': { x: 1, y: 3, w: 2, h: 2, lift: 0.55 },
-      'twin-console': { x: 12, y: 3, w: 2, h: 2, lift: 0.55 },
-      imp_paladin: { x: 2, y: 6, w: 1, h: 1, lift: 1.05 },
-      valkyrimon: { x: 12, y: 6, w: 1, h: 1, lift: 1.05 },
-      'firmament-orb': { x: 7, y: 6, w: 1, h: 1, lift: 1.0 },
-      'flagship-ledger': { x: 1, y: 8, w: 2, h: 2, lift: 0.5 },
-      'envoy-banner': { x: 12, y: 8, w: 2, h: 2, lift: 0.5 },
-    },
+      'Welcome inside White Marble Sky Citadel! Ascend the Grand Colonnade past twin marble fountains and warrior galleries to synchronize all 3 Sovereign Pillars beside Rayquaza, Imperialdramon PM & Valkyrimon.',
+    labels: CITADEL_LABELS,
   },
   'sky-windmill': {
     id: 'sky-windmill',
     cols: WINDMILL_COLS,
     rows: WINDMILL_ROWS,
+    scrolling: true,
+    singleProximityLabels: true,
+    frameBg: WINDMILL_FRAME_BG,
+    exitTile: WINDMILL_EXIT_TILE,
     spawn: WINDMILL_SPAWN,
     collision: WINDMILL_COLLISION,
     props: WINDMILL_PROPS,
     render: renderWindmillScene,
-    exitRespawn: '8,25,down',
+    renderOverhead: renderWindmillOverhead,
+    exitRespawn: fmtSpawn(SKY_CASTLE_BUILDING_DOORS.windmill.spawn),
     exitRoute: '/sky-castle?from=windmill',
-    waveColor: '#fbbf24',
+    waveColor: '#38bdf8',
     pmPreloads: ['latios'],
     digimonPreloads: ['vortexdramon', 'varodurumon'],
     title: 'Upper Cloud Windmill',
     icon: '🌬️',
     guideText:
-      'Welcome inside Upper Cloud Windmill (15×12)! Calibrate the 4 AeroScan TensorRT Turbine Blades alongside Latios, Vortexdramon & Varodurumon.',
-    labels: {
-      latios: { x: 7, y: 2, w: 1, h: 1, lift: 1.3 },
-      'wind-shaft': { x: 6, y: 1, w: 3, h: 1, lift: 0.95 },
-      'aeroscan-radar': { x: 1, y: 3, w: 2, h: 2, lift: 0.55 },
-      'tensorrt-bench': { x: 12, y: 3, w: 2, h: 2, lift: 0.55 },
-      vortexdramon: { x: 2, y: 6, w: 1, h: 1, lift: 1.05 },
-      varodurumon: { x: 12, y: 6, w: 1, h: 1, lift: 1.05 },
-      'turbine-dial': { x: 7, y: 6, w: 1, h: 1, lift: 1.0 },
-      'dataset-crates': { x: 1, y: 8, w: 2, h: 2, lift: 0.5 },
-      anemometer: { x: 12, y: 8, w: 2, h: 2, lift: 0.5 },
-    },
+      'Welcome inside Upper Cloud Windmill! Ascend the cedar-and-brass stairs to calibrate the 4 Jetstream Turbine Blades beside Latios, Vortexdramon & Varodurumon.',
+    labels: WINDMILL_LABELS,
   },
   'sky-workshop': {
     id: 'sky-workshop',
     cols: WORKSHOP_COLS,
     rows: WORKSHOP_ROWS,
+    scrolling: true,
+    singleProximityLabels: true,
+    frameBg: WORKSHOP_FRAME_BG,
+    exitTile: WORKSHOP_EXIT_TILE,
     spawn: WORKSHOP_SPAWN,
     collision: WORKSHOP_COLLISION,
     props: WORKSHOP_PROPS,
     render: renderWorkshopScene,
-    exitRespawn: '6,40,down',
+    renderOverhead: renderWorkshopOverhead,
+    exitRespawn: fmtSpawn(SKY_CASTLE_BUILDING_DOORS.workshop.spawn),
     exitRoute: '/sky-castle?from=workshop',
     waveColor: '#22d3ee',
     pmPreloads: ['reshiram'],
@@ -151,28 +195,23 @@ const REGISTRY: Record<SkyInteriorSceneId, SkyInteriorConfig> = {
     title: 'Lower Sky-Dock Workshop',
     icon: '⚙️',
     guideText:
-      'Welcome inside Lower Sky-Dock Workshop (15×12)! Wire the 4-stage ESP32 & Robotics telemetry circuit with Reshiram, Plusiamon & Crossmon.',
-    labels: {
-      reshiram: { x: 7, y: 2, w: 1, h: 1, lift: 1.3 },
-      'airship-rig': { x: 6, y: 1, w: 3, h: 1, lift: 0.95 },
-      'esp32-bench': { x: 1, y: 3, w: 2, h: 2, lift: 0.55 },
-      'robotics-rack': { x: 12, y: 3, w: 2, h: 2, lift: 0.55 },
-      plusiamon: { x: 2, y: 6, w: 1, h: 1, lift: 1.05 },
-      crossmon: { x: 12, y: 6, w: 1, h: 1, lift: 1.05 },
-      'circuit-core': { x: 7, y: 6, w: 1, h: 1, lift: 1.0 },
-      'flutter-console': { x: 1, y: 8, w: 2, h: 2, lift: 0.5 },
-      'sky-dock-log': { x: 12, y: 8, w: 2, h: 2, lift: 0.5 },
-    },
+      'Welcome inside Lower Sky-Dock Workshop! Step past the Relay Core turntable and gantry pillars to ignite the 4-stage Aether Thruster circuit beside Reshiram, Plusiamon & Crossmon.',
+    labels: WORKSHOP_LABELS,
   },
   'sky-inn': {
     id: 'sky-inn',
     cols: INN_COLS,
     rows: INN_ROWS,
+    scrolling: true,
+    singleProximityLabels: true,
+    frameBg: INN_FRAME_BG,
+    exitTile: INN_EXIT_TILE,
     spawn: INN_SPAWN,
     collision: INN_COLLISION,
     props: INN_PROPS,
     render: renderInnScene,
-    exitRespawn: '15,46,down',
+    renderOverhead: renderInnOverhead,
+    exitRespawn: fmtSpawn(SKY_CASTLE_BUILDING_DOORS.inn.spawn),
     exitRoute: '/sky-castle?from=inn',
     waveColor: '#f59e0b',
     pmPreloads: ['latias'],
@@ -180,28 +219,23 @@ const REGISTRY: Record<SkyInteriorSceneId, SkyInteriorConfig> = {
     title: 'Cloudhaven Timber Inn',
     icon: '🏠',
     guideText:
-      'Welcome inside Cloudhaven Timber Inn (15×12)! Serve the 3 Fellowship & Mentoring orders beside Latias, Phoenixmon & Zhuqiaomon.',
-    labels: {
-      latias: { x: 7, y: 2, w: 1, h: 1, lift: 1.3 },
-      'hearth-fireplace': { x: 6, y: 1, w: 3, h: 1, lift: 0.95 },
-      'tea-counter': { x: 1, y: 3, w: 2, h: 2, lift: 0.55 },
-      'mentoring-board': { x: 12, y: 3, w: 2, h: 2, lift: 0.55 },
-      phoenixmon: { x: 2, y: 6, w: 1, h: 1, lift: 1.05 },
-      zhuqiaomon: { x: 12, y: 6, w: 1, h: 1, lift: 1.05 },
-      'tea-kettle-pedestal': { x: 7, y: 6, w: 1, h: 1, lift: 1.0 },
-      'fellowship-table': { x: 1, y: 8, w: 2, h: 2, lift: 0.5 },
-      'inn-guestbook': { x: 12, y: 8, w: 2, h: 2, lift: 0.5 },
-    },
+      'Welcome inside Cloudhaven Timber Inn! Gather around the brass Samovar and brick Oak Hearth beside Latias, Phoenixmon & Zhuqiaomon to serve all 3 Sky-Berry Tavern Orders.',
+    labels: INN_LABELS,
   },
   'sky-observatory': {
     id: 'sky-observatory',
     cols: OBSERVATORY_COLS,
     rows: OBSERVATORY_ROWS,
+    scrolling: true,
+    singleProximityLabels: true,
+    frameBg: OBSERVATORY_FRAME_BG,
+    exitTile: OBSERVATORY_EXIT_TILE,
     spawn: OBSERVATORY_SPAWN,
     collision: OBSERVATORY_COLLISION,
     props: OBSERVATORY_PROPS,
     render: renderObservatoryScene,
-    exitRespawn: '38,27,down',
+    renderOverhead: renderObservatoryOverhead,
+    exitRespawn: fmtSpawn(SKY_CASTLE_BUILDING_DOORS.observatory.spawn),
     exitRoute: '/sky-castle?from=observatory',
     waveColor: '#c084fc',
     pmPreloads: ['deoxys'],
@@ -209,28 +243,23 @@ const REGISTRY: Record<SkyInteriorSceneId, SkyInteriorConfig> = {
     title: 'Golden Astral Observatory',
     icon: '🔭',
     guideText:
-      'Welcome inside Golden Astral Observatory (15×12)! Focus the 4 Amethyst Research Lenses with Deoxys, GraceNovamon & Amaterasumon.',
-    labels: {
-      deoxys: { x: 7, y: 2, w: 1, h: 1, lift: 1.3 },
-      'brass-telescope': { x: 6, y: 1, w: 3, h: 1, lift: 0.95 },
-      'nlp-lens-desk': { x: 1, y: 3, w: 2, h: 2, lift: 0.55 },
-      'amethyst-array': { x: 12, y: 3, w: 2, h: 2, lift: 0.55 },
-      gracenovamon: { x: 2, y: 6, w: 1, h: 1, lift: 1.05 },
-      amaterasumon: { x: 12, y: 6, w: 1, h: 1, lift: 1.05 },
-      'orrery-core': { x: 7, y: 6, w: 1, h: 1, lift: 1.0 },
-      'cv-plates': { x: 1, y: 8, w: 2, h: 2, lift: 0.5 },
-      'star-almanac': { x: 12, y: 8, w: 2, h: 2, lift: 0.5 },
-    },
+      'Welcome inside Golden Astral Observatory! Explore the starry planetarium rotunda, crystal columns, and armillary wing to align all 4 Amethyst Star-Lenses beside Deoxys, GraceNovamon & Amaterasumon.',
+    labels: OBSERVATORY_LABELS,
   },
   'sky-chapel': {
     id: 'sky-chapel',
     cols: CHAPEL_COLS,
     rows: CHAPEL_ROWS,
+    scrolling: true,
+    singleProximityLabels: true,
+    frameBg: CHAPEL_FRAME_BG,
+    exitTile: CHAPEL_EXIT_TILE,
     spawn: CHAPEL_SPAWN,
     collision: CHAPEL_COLLISION,
     props: CHAPEL_PROPS,
     render: renderChapelScene,
-    exitRespawn: '37,47,down',
+    renderOverhead: renderChapelOverhead,
+    exitRespawn: fmtSpawn(SKY_CASTLE_BUILDING_DOORS.chapel.spawn),
     exitRoute: '/sky-castle?from=chapel',
     waveColor: '#60a5fa',
     pmPreloads: ['arceus'],
@@ -238,18 +267,8 @@ const REGISTRY: Record<SkyInteriorSceneId, SkyInteriorConfig> = {
     title: 'Radiant Sky Chapel',
     icon: '⛪',
     guideText:
-      'Welcome inside Radiant Sky Chapel (15×12)! Ring the 3 Sapphire Sky-Bell Hymns beside Arceus, Seraphimon & Sakuyamon.',
-    labels: {
-      arceus: { x: 7, y: 2, w: 1, h: 1, lift: 1.3 },
-      'radiant-altar': { x: 6, y: 1, w: 3, h: 1, lift: 0.95 },
-      'honors-scroll': { x: 1, y: 3, w: 2, h: 2, lift: 0.55 },
-      'sapphire-belfry': { x: 12, y: 3, w: 2, h: 2, lift: 0.55 },
-      seraphimon: { x: 2, y: 6, w: 1, h: 1, lift: 1.05 },
-      sakuyamon: { x: 12, y: 6, w: 1, h: 1, lift: 1.05 },
-      'bell-resonance-font': { x: 7, y: 6, w: 1, h: 1, lift: 1.0 },
-      'vow-lectern': { x: 1, y: 8, w: 2, h: 2, lift: 0.5 },
-      'plume-sanctuary': { x: 12, y: 8, w: 2, h: 2, lift: 0.5 },
-    },
+      'Welcome inside Radiant Sky Chapel! Ascend past twin reflection canals, choir pews & the Sanctuary Halo Font to chime the 3 Sapphire Sky-Bell Hymns beside Arceus, Seraphimon & Sakuyamon.',
+    labels: CHAPEL_LABELS,
   },
 };
 

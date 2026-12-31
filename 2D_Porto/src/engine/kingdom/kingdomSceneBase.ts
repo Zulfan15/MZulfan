@@ -3,6 +3,7 @@ import { drawPixelText } from '../devScene';
 import type { PokemonPMDAnimator } from '../pokemonPMDAnimator';
 import { getDigimonById } from '../digimonCatalog';
 import { requestDigimonSprites, selectDigimonOverworldFrame } from '../digiSpriteLoader';
+import { drawPixelEllipse } from '../skyCastle/skyCastleArtHelpers';
 import {
   KINGDOM_INTERIOR_COLS,
   KINGDOM_INTERIOR_ROWS,
@@ -326,11 +327,8 @@ export function drawKingdomGuardians(
     const cx = g.tx * TILE_SIZE + 8;
     const fy = g.ty * TILE_SIZE + 14;
 
-    // Ground shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.42)';
-    ctx.beginPath();
-    ctx.ellipse(cx, fy, 7.5, 2.8, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Pixel-stepped ground shadow (zero blurry vector ellipses)
+    drawPixelEllipse(ctx, Math.round(cx), Math.round(fy), 8, 3, 'rgba(0,0,0,0.42)');
 
     let drawn = false;
     if (g.kind === 'pmd') {
@@ -384,9 +382,14 @@ export function drawKingdomGuardians(
   }
 }
 
-export function renderKingdomWaves(ctx: CanvasRenderingContext2D, sceneId: string): void {
-  const cx = 7.5 * TILE_SIZE;
-  const cy = 6.5 * TILE_SIZE;
+export function renderKingdomWaves(
+  ctx: CanvasRenderingContext2D,
+  sceneId: string,
+  centerTileX = 7.5,
+  centerTileY = 6.5,
+): void {
+  const cx = centerTileX * TILE_SIZE;
+  const cy = centerTileY * TILE_SIZE;
   ctx.save();
   for (let i = activeKingdomWaves.length - 1; i >= 0; i--) {
     const wave = activeKingdomWaves[i];

@@ -1,0 +1,1180 @@
+---
+---
+
+<dialog
+  id="ride-studio-modal"
+  class="town-modal rterm-modal p-0 overflow-hidden select-none"
+  aria-labelledby="rs-title"
+>
+  <div class="rterm-top-stripe"></div>
+
+  <!-- Hardware Console Header -->
+  <header class="rterm-header" title="Drag header to move · Double-click to re-center">
+    <div class="rterm-header-left">
+      <div class="rterm-leds" aria-hidden="true">
+        <span class="rterm-led rterm-led--pwr" title="Power ON"></span>
+        <span class="rterm-led rterm-led--calib" title="Calibration status"></span>
+        <span class="rterm-led rterm-led--sync" title="Project Sync"></span>
+      </div>
+
+      <div id="rs-icon-well" class="rterm-icon-well">DS</div>
+
+      <div class="rterm-title-stack">
+        <div class="rterm-title-row">
+          <span id="rs-dex-badge" class="rterm-chip rterm-chip--dex">#001</span>
+          <h2 id="rs-title" class="rterm-name">RIDE CALIBRATOR</h2>
+          <span id="rs-target-badge" class="rterm-chip rterm-chip--target">LANCELOMON</span>
+          <button
+            type="button"
+            id="rs-posture-badge"
+            class="rterm-chip rterm-chip--posture cursor-pointer hover:brightness-110"
+            title="Click to cycle mount posture (P)"
+          >
+            SHOULDER
+          </button>
+          <span id="rs-dirty-pill" class="rterm-chip rterm-chip--sync">SYNCED</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-0.5">
+          <p id="rs-progress-readout" class="rterm-subtitle">CALIBRATED 0/173 · VERIFIED 0</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rterm-header-actions">
+      <button type="button" id="rs-prev-btn" class="rterm-nav-btn" title="Previous Mount ([)" aria-label="Previous Mount">◀</button>
+      <button type="button" id="rs-next-btn" class="rterm-nav-btn" title="Next Mount (])" aria-label="Next Mount">▶</button>
+      <button type="button" id="rs-digidex-btn" class="rterm-nav-btn" title="Open active Digimon in DigiDex">DIGIDEX</button>
+      <button type="button" id="rs-history-btn" class="rterm-nav-btn" title="View Session History">HISTORY</button>
+      <button type="button" id="rs-save-btn" class="rterm-save-btn" title="Review Diff & Save (Ctrl+S · Shift+Click Quick Save)">SAVE ALL</button>
+      <button type="button" id="rs-help-btn" class="rterm-nav-btn" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">?</button>
+      <button type="button" id="rs-close-btn" class="rterm-close-btn" title="Close Studio (Esc)" aria-label="Close Ride Calibrator">✕</button>
+    </div>
+  </header>
+
+  <!-- 3-Column Studio Workbench -->
+  <div class="rterm-workbench">
+    <!-- LEFT COLUMN: Collapsible Mount Bay -->
+    <aside id="rs-mount-bay" class="rterm-bay">
+      <div class="rterm-bay-head">
+        <div class="flex items-center gap-1.5">
+          <span class="font-mono text-[10px] font-black text-[#1b3664]">MOUNT BAY</span>
+          <span id="rs-match-count" class="rterm-match-pill">0</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" id="rs-view-style-btn" class="rterm-mini-btn" title="Switch Card / Compact list view">COMPACT</button>
+          <button type="button" id="rs-roster-collapse-btn" class="rterm-mini-btn" title="Collapse Mount Bay" aria-label="Collapse Mount Bay">«</button>
+        </div>
+      </div>
+
+      <input
+        type="search"
+        id="rs-search"
+        placeholder="Search Digimon / Pokémon..."
+        class="rterm-search"
+        aria-label="Search mounts"
+      />
+
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" data-rs-tab="saved" class="rterm-tab-chip is-active">★ SAVED (0)</button>
+        <button type="button" data-rs-tab="digimon" class="rterm-tab-chip">DIGIMON (147)</button>
+        <button type="button" data-rs-tab="pokemon" class="rterm-tab-chip">POKÉMON (35)</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1">
+        <select id="rs-status-filter" class="rterm-select" aria-label="Filter by calibration status" title="Filter status">
+          <option value="all">ALL STATUS</option>
+          <option value="onmap">ON MAP</option>
+          <option value="uncalibrated">UNCALIBRATED</option>
+          <option value="custom">CALIBRATED</option>
+          <option value="verified">VERIFIED ✓</option>
+          <option value="warnings">WARNINGS ⚠</option>
+          <option value="favorites">★ FAVORITES</option>
+          <option value="recent">RECENT</option>
+        </select>
+
+        <select id="rs-posture-filter" class="rterm-select" aria-label="Filter by posture" title="Filter posture">
+          <option value="all">ALL POSTURE</option>
+          <option value="shoulder">SHOULDER</option>
+          <option value="saddle">SADDLE</option>
+          <option value="pillion">PILLION</option>
+          <option value="aura-platform">AURA DISC</option>
+        </select>
+
+        <select id="rs-sort-select" class="rterm-select" aria-label="Sort mounts" title="Sort roster">
+          <option value="dex">SORT: DEX #</option>
+          <option value="name">SORT: NAME</option>
+          <option value="stage">SORT: STAGE</option>
+          <option value="edited">SORT: EDITED</option>
+          <option value="status">SORT: STATUS</option>
+        </select>
+      </div>
+
+      <div id="rs-roster-grid" class="rterm-roster-list"></div>
+    </aside>
+
+    <!-- CENTER COLUMN: Large Stage Preview & Turntable -->
+    <main class="rterm-stage-col">
+      <div class="rterm-bezel">
+        <div class="rterm-monitor-top">
+          <div class="rterm-monitor-switches">
+            <button type="button" id="rs-roster-expand-btn" class="rterm-sw-btn hidden" title="Expand Mount Bay">» BAY</button>
+            <button type="button" data-rs-view="single" class="rterm-sw-btn is-active" title="Single Direction View (Tab)">SINGLE</button>
+            <button type="button" data-rs-view="quad" class="rterm-sw-btn" title="4-Way N/S/L/R Grid (Tab)">4-VIEW</button>
+            <button type="button" data-rs-view="octa" class="rterm-sw-btn" title="8-Way Full Compass Grid (Tab)">8-VIEW</button>
+            <button type="button" data-rs-view="sandbox" class="rterm-sw-btn rterm-sw-btn--sandbox" title="Interactive 15x10 Mini-Overworld Sandbox">TEST RIDE</button>
+            <button type="button" id="rs-zoom-btn" class="rterm-sw-btn" title="Cycle Zoom 2X/3X/4X (or scroll wheel)">3X</button>
+          </div>
+
+          <div class="rterm-monitor-switches">
+            <button type="button" id="rs-stage-warn-btn" class="rterm-sw-btn rterm-sw-btn--warn hidden" title="Click to inspect calibration warnings">⚠ 1</button>
+            <button type="button" id="rs-anim-toggle" class="rterm-sw-btn" title="Walk / Idle (Space)">IDLE</button>
+            <button type="button" id="rs-turn-toggle" class="rterm-sw-btn" title="Auto-Rotate (T)">TURN</button>
+            <button type="button" id="rs-guide-toggle" class="rterm-sw-btn is-active" title="Guides & Safe Zones (G)">GUIDE</button>
+            <button type="button" id="rs-ghost-toggle" class="rterm-sw-btn is-active" title="Onion-Skin Saved Baseline">GHOST</button>
+            <button type="button" id="rs-crt-toggle" class="rterm-sw-btn" title="CRT Scanlines">CRT</button>
+            <button type="button" id="rs-bg-btn" class="rterm-sw-btn" title="Switch Terrain Backdrop">LAB</button>
+            <button type="button" id="rs-mode-toggle" class="rterm-sw-btn rterm-sw-btn--mode" title="Toggle Mount vs Hero Scale">MOUNT</button>
+          </div>
+        </div>
+
+        <div class="rterm-crt-frame">
+          <canvas
+            id="rs-preview-canvas"
+            width="480"
+            height="330"
+            class="w-full h-auto block cursor-grab touch-none"
+            style="image-rendering: pixelated;"
+          ></canvas>
+        </div>
+
+        <div class="rterm-monitor-foot">
+          <span id="rs-status-msg" class="rterm-status-bar flex-1">
+            Drag rider / Click stage · Alt=1px · 1-4/5-8 Dir · A Auto-Fit · ? Help
+          </span>
+          <span id="rs-dim-readout" class="rterm-dim-pill">S · 0,0 · AUTO</span>
+        </div>
+      </div>
+
+      <!-- Turntable + Action Deck -->
+      <div class="rterm-stage-actions">
+        <div class="rterm-dir-group">
+          <button type="button" id="rs-dirmode-btn" class="rterm-dir-btn rterm-dir-btn--wide" title="Toggle 4D / 8D compass mode">4D</button>
+          <button type="button" data-rs-dir="up" class="rterm-dir-btn" title="North (1)">N</button>
+          <button type="button" data-rs-dir="ne" class="rterm-dir-btn hidden" title="North-East (5)">NE</button>
+          <button type="button" data-rs-dir="down" class="rterm-dir-btn" title="South (2)">S</button>
+          <button type="button" data-rs-dir="se" class="rterm-dir-btn hidden" title="South-East (6)">SE</button>
+          <button type="button" data-rs-dir="left" class="rterm-dir-btn" title="Left/West (3)">L</button>
+          <button type="button" data-rs-dir="sw" class="rterm-dir-btn hidden" title="South-West (7)">SW</button>
+          <button type="button" data-rs-dir="right" class="rterm-dir-btn" title="Right/East (4)">R</button>
+          <button type="button" data-rs-dir="nw" class="rterm-dir-btn hidden" title="North-West (8)">NW</button>
+          <button type="button" id="rs-mirror-btn" class="rterm-dir-btn rterm-dir-btn--wide" title="Auto-mirror Left ↔ Right & diagonals">L↔R</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="rs-autofit-btn" class="rterm-hw-btn rterm-hw-btn--gold" title="Auto-calculate seat anchor from sprite silhouette (A)">AUTO-FIT</button>
+          <button type="button" id="rs-undo-btn" class="rterm-hw-btn rterm-hw-btn--slate" title="Undo (Ctrl+Z)" disabled>UNDO</button>
+          <button type="button" id="rs-redo-btn" class="rterm-hw-btn rterm-hw-btn--slate" title="Redo (Ctrl+Shift+Z)" disabled>REDO</button>
+          <button type="button" id="rs-ride-now-btn" class="rterm-hw-btn rterm-hw-btn--green">RIDE MOUNT</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT COLUMN: NDS Folder Accordion Inspector -->
+    <aside class="rterm-inspector">
+      <div class="rterm-acc-list">
+        <!-- 1. SEAT -->
+        <div class="rterm-acc-item is-open" data-rs-acc-item="seat">
+          <button type="button" class="rterm-acc-head" data-rs-acc-toggle="seat">
+            <span class="flex items-center gap-1.5">
+              <svg class="rterm-acc-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="4" width="8" height="3" fill="currentColor"/><rect x="3" y="7" width="6" height="2" fill="currentColor"/><rect x="4" y="2" width="4" height="2" fill="currentColor"/></svg>
+              <span>SEAT POSITION</span>
+            </span>
+            <span id="rs-acc-sum-seat" class="rterm-acc-sum">S 0,0</span>
+          </button>
+          <div class="rterm-acc-body space-y-2">
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" data-rs-preset="auto" class="rterm-seat-btn">AUTO</button>
+              <button type="button" data-rs-preset="left" class="rterm-seat-btn">LEFT</button>
+              <button type="button" data-rs-preset="center" class="rterm-seat-btn">TOP</button>
+              <button type="button" data-rs-preset="right" class="rterm-seat-btn">RIGHT</button>
+              <button type="button" data-rs-preset="back" class="rterm-seat-btn">BACK</button>
+            </div>
+
+            <div class="rterm-nudge-bar">
+              <div class="flex items-center gap-1">
+                <button type="button" data-rs-nudge="-1,0" class="rterm-step-btn" title="Shift Left (Alt=1px)">◀</button>
+                <button type="button" data-rs-nudge="0,-1" class="rterm-step-btn" title="Shift Up (Alt=1px)">▲</button>
+                <button type="button" data-rs-nudge="0,1" class="rterm-step-btn" title="Shift Down (Alt=1px)">▼</button>
+                <button type="button" data-rs-nudge="1,0" class="rterm-step-btn" title="Shift Right (Alt=1px)">▶</button>
+              </div>
+              <button type="button" id="rs-step-btn" class="rterm-mini-btn" title="Cycle Nudge Step 1px/2px/4px">2PX</button>
+              <span id="rs-xy-val" class="rterm-lcd-val rterm-lcd-val--xy">S 0,0</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" id="rs-layer-btn" class="rterm-mini-btn">LAYER: AUTO</button>
+              <button type="button" id="rs-flip-btn" class="rterm-mini-btn">FLIP: OFF</button>
+              <button type="button" id="rs-ride-rst" class="rterm-mini-btn">RST SEAT</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 pt-1 border-t border-dashed border-[#94a3b8]">
+              <button type="button" id="rs-mirror-ns-btn" class="rterm-mini-btn">MIRROR N↔S</button>
+              <button type="button" id="rs-copy-all-dirs-btn" class="rterm-mini-btn">SYNC Y/LAYER</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. RIDER SCALE -->
+        <div class="rterm-acc-item" data-rs-acc-item="scale">
+          <button type="button" class="rterm-acc-head" data-rs-acc-toggle="scale">
+            <span class="flex items-center gap-1.5">
+              <svg class="rterm-acc-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="1" width="4" height="3" fill="currentColor"/><rect x="3" y="4" width="6" height="4" fill="currentColor"/><rect x="3" y="8" width="2" height="3" fill="currentColor"/><rect x="7" y="8" width="2" height="3" fill="currentColor"/></svg>
+              <span>RIDER SCALE</span>
+            </span>
+            <span id="rs-acc-sum-scale" class="rterm-acc-sum">100%</span>
+          </button>
+          <div class="rterm-acc-body hidden space-y-2">
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" data-rs-scale-scope="mount" class="rterm-mini-btn is-active">MOUNT DEFAULT</button>
+              <button type="button" data-rs-scale-scope="dir" class="rterm-mini-btn">THIS DIR ONLY</button>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span id="rs-scale-cap" class="font-mono text-[9.5px] font-bold text-[#334155] truncate">HERO★ RIDER</span>
+              <div class="flex items-center gap-1">
+                <span id="rs-scale-val" class="rterm-lcd-val">100%</span>
+                <button type="button" id="rs-scale-rst" class="rterm-mini-btn">RST</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" id="rs-scale-dec" class="rterm-step-btn" title="Shrink 5%">−</button>
+              <input type="range" id="rs-scale-slider" min="60" max="180" step="5" value="100" aria-label="Rider size percent" class="flex-1 accent-[#1b3664] cursor-pointer" />
+              <button type="button" id="rs-scale-inc" class="rterm-step-btn" title="Grow 5%">+</button>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              <button type="button" data-rs-scale-preset="0.75" class="rterm-preset-btn">75%</button>
+              <button type="button" data-rs-scale-preset="1" class="rterm-preset-btn">100%</button>
+              <button type="button" data-rs-scale-preset="1.25" class="rterm-preset-btn">125%</button>
+              <button type="button" data-rs-scale-preset="1.5" class="rterm-preset-btn">150%</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. POSTURE -->
+        <div class="rterm-acc-item" data-rs-acc-item="posture">
+          <button type="button" class="rterm-acc-head" data-rs-acc-toggle="posture">
+            <span class="flex items-center gap-1.5">
+              <svg class="rterm-acc-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="3" width="3" height="5" fill="currentColor"/><rect x="7" y="3" width="3" height="5" fill="currentColor"/><rect x="4" y="6" width="4" height="3" fill="currentColor"/></svg>
+              <span>POSTURE</span>
+            </span>
+            <span id="rs-acc-sum-posture" class="rterm-acc-sum">SHOULDER</span>
+          </button>
+          <div class="rterm-acc-body hidden space-y-2">
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" data-rs-posture="saddle" class="rterm-seat-btn">SADDLE</button>
+              <button type="button" data-rs-posture="shoulder" class="rterm-seat-btn">SHOULDER</button>
+              <button type="button" data-rs-posture="pillion" class="rterm-seat-btn">PILLION</button>
+              <button type="button" data-rs-posture="aura-platform" class="rterm-seat-btn">AURA DISC</button>
+            </div>
+            <button type="button" id="rs-posture-rst" class="rterm-mini-btn w-full">RESET AUTO POSTURE</button>
+          </div>
+        </div>
+
+        <!-- 4. MOUNT & SHADOW -->
+        <div class="rterm-acc-item" data-rs-acc-item="mount">
+          <button type="button" class="rterm-acc-head" data-rs-acc-toggle="mount">
+            <span class="flex items-center gap-1.5">
+              <svg class="rterm-acc-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="8" width="8" height="2" fill="currentColor"/><rect x="4" y="2" width="4" height="5" fill="currentColor"/></svg>
+              <span>MOUNT &amp; SHADOW</span>
+            </span>
+            <span id="rs-acc-sum-mount" class="rterm-acc-sum">1.20×</span>
+          </button>
+          <div class="rterm-acc-body hidden space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono text-[9.5px] font-bold text-[#334155]">MOUNT RIDDEN SCALE</span>
+              <div class="flex items-center gap-1">
+                <span id="rs-mount-scale-val" class="rterm-lcd-val">1.20×</span>
+                <button type="button" id="rs-mount-scale-rst" class="rterm-mini-btn">RST</button>
+              </div>
+            </div>
+            <input type="range" id="rs-mount-scale-slider" min="100" max="160" step="5" value="120" aria-label="Mount ridden scale" class="w-full accent-[#ff6a00] cursor-pointer" />
+
+            <div id="rs-digi-size-box" class="pt-1.5 border-t border-dashed border-[#94a3b8] space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[9.5px] font-bold text-[#334155]">OVERWORLD HEIGHT</span>
+                <span id="rs-digi-size-readout" class="font-mono text-[9.5px] font-black text-[#0369a1]">32 px</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-rs-digi-preset="humanoid" data-rs-digi-h="32" class="rterm-preset-btn">32px</button>
+                <button type="button" data-rs-digi-preset="winged_knight" data-rs-digi-h="36" class="rterm-preset-btn">36px</button>
+                <button type="button" data-rs-digi-preset="heavy_beast" data-rs-digi-h="40" class="rterm-preset-btn">40px</button>
+                <button type="button" data-rs-digi-preset="giant_colossus" data-rs-digi-h="45" class="rterm-preset-btn">45px</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" id="rs-digi-dec" class="rterm-step-btn" title="Decrease 1px">−</button>
+                <input type="range" id="rs-digi-slider" min="22" max="72" step="1" value="32" aria-label="Digimon height px" class="flex-1 accent-[#ff6a00] cursor-pointer" />
+                <button type="button" id="rs-digi-inc" class="rterm-step-btn" title="Increase 1px">+</button>
+                <button type="button" id="rs-digi-rst" class="rterm-mini-btn">RST</button>
+              </div>
+            </div>
+
+            <div class="pt-1.5 border-t border-dashed border-[#94a3b8] space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[9.5px] font-bold text-[#334155]">SEAT SHADOW</span>
+                <button type="button" id="rs-shadow-vis-btn" class="rterm-mini-btn is-active">SHADOW: ON</button>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[9px] font-bold">
+                <span>RX</span>
+                <input type="range" id="rs-shadow-rx" min="2" max="14" step="0.5" value="5" class="flex-1 accent-[#1b3664] cursor-pointer" aria-label="Shadow radius X" />
+                <span id="rs-shadow-rx-val" class="w-8 text-right">5px</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[9px] font-bold">
+                <span>RY</span>
+                <input type="range" id="rs-shadow-ry" min="1" max="8" step="0.5" value="2.1" class="flex-1 accent-[#1b3664] cursor-pointer" aria-label="Shadow radius Y" />
+                <span id="rs-shadow-ry-val" class="w-8 text-right">2.1px</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. WALK KEYS -->
+        <div class="rterm-acc-item" data-rs-acc-item="walk">
+          <button type="button" class="rterm-acc-head" data-rs-acc-toggle="walk">
+            <span class="flex items-center gap-1.5">
+              <svg class="rterm-acc-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="6" width="2" height="4" fill="currentColor"/><rect x="4" y="4" width="2" height="6" fill="currentColor"/><rect x="7" y="2" width="2" height="8" fill="currentColor"/><rect x="10" y="5" width="1" height="5" fill="currentColor"/></svg>
+              <span>WALK KEYS (F1–F4)</span>
+            </span>
+            <span id="rs-acc-sum-walk" class="rterm-acc-sum">0/4</span>
+          </button>
+          <div class="rterm-acc-body hidden space-y-2">
+            <div class="grid grid-cols-4 gap-1">
+              <button type="button" data-rs-walk-frame="0" class="rterm-seat-btn">F1</button>
+              <button type="button" data-rs-walk-frame="1" class="rterm-seat-btn">F2</button>
+              <button type="button" data-rs-walk-frame="2" class="rterm-seat-btn">F3</button>
+              <button type="button" data-rs-walk-frame="3" class="rterm-seat-btn">F4</button>
+            </div>
+            <div id="rs-walk-key-readout" class="p-1.5 rounded bg-[#0b1929] font-mono text-[9px] font-bold text-[#7dd3fc]">
+              F1:0,0 · F2:0,0 · F3:0,0 · F4:0,0
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" id="rs-auto-bob-btn" class="rterm-mini-btn">AUTO-BOB</button>
+              <button type="button" id="rs-copy-f1-btn" class="rterm-mini-btn">F1→ALL</button>
+              <button type="button" id="rs-walk-clear-btn" class="rterm-mini-btn">CLEAR</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. VALIDATION CHECK -->
+        <div class="rterm-acc-item" data-rs-acc-item="check">
+          <button type="button" class="rterm-acc-head" data-rs-acc-toggle="check">
+            <span class="flex items-center gap-1.5">
+              <svg class="rterm-acc-ico" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,1 11,11 1,11" fill="currentColor"/><rect x="5" y="4" width="2" height="4" fill="#ffffff"/><rect x="5" y="9" width="2" height="1" fill="#ffffff"/></svg>
+              <span>CHECK &amp; QA</span>
+            </span>
+            <span id="rs-acc-sum-check" class="rterm-acc-sum">OK ✓</span>
+          </button>
+          <div class="rterm-acc-body hidden space-y-1.5">
+            <div id="rs-check-list" class="space-y-1 max-h-40 overflow-y-auto pr-0.5"></div>
+          </div>
+        </div>
+
+        <!-- 7. TEMPLATES -->
+        <div class="rterm-acc-item" data-rs-acc-item="templates">
+          <button type="button" class="rterm-acc-head" data-rs-acc-toggle="templates">
+            <span class="flex items-center gap-1.5">
+              <svg class="rterm-acc-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="4" width="4" height="1.5" fill="currentColor"/><rect x="4" y="7" width="4" height="1.5" fill="currentColor"/></svg>
+              <span>TEMPLATES &amp; BULK</span>
+            </span>
+            <span class="rterm-acc-sum">PRESETS</span>
+          </button>
+          <div class="rterm-acc-body hidden space-y-2">
+            <select id="rs-template-select" class="rterm-select w-full" aria-label="Select template"></select>
+            <p id="rs-template-desc" class="font-mono text-[9px] text-[#475569] m-0">Scale-adaptive seat preset</p>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" id="rs-template-apply-btn" class="rterm-hw-btn rterm-hw-btn--blue">APPLY MOUNT</button>
+              <button type="button" id="rs-template-bulk-btn" class="rterm-hw-btn rterm-hw-btn--orange">BULK APPLY</button>
+            </div>
+            <div class="flex items-center gap-1 pt-1 border-t border-dashed border-[#94a3b8]">
+              <input type="text" id="rs-template-name-input" placeholder="New template name..." class="rterm-search flex-1" aria-label="Template name" />
+              <button type="button" id="rs-template-save-btn" class="rterm-mini-btn">SAVE</button>
+              <button type="button" id="rs-template-del-btn" class="rterm-mini-btn" title="Delete selected custom template">DEL</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. IMPORT / EXPORT -->
+        <div class="rterm-acc-item" data-rs-acc-item="io">
+          <button type="button" class="rterm-acc-head" data-rs-acc-toggle="io">
+            <span class="flex items-center gap-1.5">
+              <svg class="rterm-acc-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="2" fill="currentColor"/><rect x="5" y="4" width="2" height="5" fill="currentColor"/><rect x="3" y="8" width="6" height="2" fill="currentColor"/></svg>
+              <span>IMPORT / EXPORT</span>
+            </span>
+            <span class="rterm-acc-sum">JSON v2</span>
+          </button>
+          <div class="rterm-acc-body hidden space-y-2">
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" id="rs-copy-io-btn" class="rterm-mini-btn">COPY JSON</button>
+              <button type="button" id="rs-import-toggle-btn" class="rterm-mini-btn">IMPORT JSON</button>
+            </div>
+            <div id="rs-import-box" class="hidden space-y-1">
+              <textarea id="rs-import-textarea" rows="3" placeholder="Paste v1 or v2 mountRidePresets JSON..." class="w-full p-1.5 rounded border-2 border-[#142033] bg-white font-mono text-[10px] text-[#0f172a]"></textarea>
+              <button type="button" id="rs-import-apply-btn" class="rterm-hw-btn rterm-hw-btn--blue w-full">APPLY IMPORTED</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pinned QA Verified Footer -->
+      <div class="rterm-inspector-foot">
+        <button type="button" id="rs-verify-btn" class="rterm-verify-btn">✓ MARK VERIFIED (V)</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Roster Hover Preview Tooltip -->
+  <div id="rs-hover-pop" class="rterm-hover-pop hidden" aria-hidden="true"></div>
+
+  <!-- Sub-Modal Overlay (Pre-Save Diff / History / Bulk Confirm / Shortcuts) -->
+  <div id="rs-suboverlay" class="rterm-suboverlay hidden">
+    <div class="rterm-subdialog">
+      <div class="rterm-subdialog-head">
+        <span id="rs-suboverlay-title">DETAILS</span>
+        <button type="button" id="rs-suboverlay-close" class="rterm-close-btn" aria-label="Close overlay">✕</button>
+      </div>
+      <div id="rs-suboverlay-body" class="p-3 bg-[#f7fafc]"></div>
+      <div id="rs-suboverlay-foot" class="flex items-center justify-end gap-2 p-2.5 bg-[#dce5ef] border-t-2 border-[#142033]"></div>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  @keyframes rtermPopIn {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+  @keyframes rtermLedBlink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px #ff6a00; }
+    50% { opacity: 0.45; box-shadow: none; }
+  }
+  @keyframes rtermLedFlash {
+    0%, 100% { background: #38bdf8; box-shadow: 0 0 4px #38bdf8; }
+    50% { background: #fef08a; box-shadow: 0 0 10px #fde047; }
+  }
+
+  #ride-studio-modal.rterm-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(1160px, 96vw);
+    max-height: 94vh;
+    height: fit-content;
+    border: 3px solid #142033;
+    border-radius: 6px;
+    background: #dce5ef;
+    color: #142033;
+    box-shadow:
+      0 8px 0 #0a1220,
+      0 20px 44px rgba(4, 12, 26, 0.76),
+      inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    animation: rtermPopIn 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #ride-studio-modal.rterm-modal:not([open]) {
+    display: none;
+  }
+  #ride-studio-modal.rterm-modal.is-custom-pos {
+    inset: auto;
+    margin: 0;
+    animation: none;
+  }
+  #ride-studio-modal.rterm-modal::backdrop {
+    background: rgba(5, 11, 24, 0.82);
+    backdrop-filter: blur(2px);
+  }
+  #ride-studio-modal button:focus-visible,
+  #ride-studio-modal select:focus-visible,
+  #ride-studio-modal input:focus-visible {
+    outline: 2px solid #ff6a00;
+    outline-offset: 1px;
+  }
+
+  #ride-studio-modal .rterm-top-stripe {
+    height: 5px;
+    background: linear-gradient(90deg, #ff6a00 0%, #fb923c 55%, #1b3664 55%, #1b3664 100%);
+    border-bottom: 2px solid #0f172a;
+  }
+  #ride-studio-modal .rterm-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #1b3664;
+    border-bottom: 3px solid #0f172a;
+    color: #f8fafc;
+    cursor: grab;
+    touch-action: none;
+  }
+  #ride-studio-modal .rterm-header.is-dragging {
+    cursor: grabbing;
+  }
+  #ride-studio-modal .rterm-header-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+  #ride-studio-modal .rterm-leds {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #ride-studio-modal .rterm-led {
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid #0a1220;
+    border-radius: 2px;
+  }
+  #ride-studio-modal .rterm-led--pwr {
+    background: #22c55e;
+    box-shadow: 0 0 4px #4ade80;
+  }
+  #ride-studio-modal .rterm-led--calib {
+    background: #94a3b8;
+  }
+  #ride-studio-modal .rterm-led--calib.is-blinking {
+    background: #ff6a00;
+    animation: rtermLedBlink 950ms infinite;
+  }
+  #ride-studio-modal .rterm-led--sync {
+    background: #38bdf8;
+  }
+  #ride-studio-modal .rterm-led--sync.is-flashing {
+    animation: rtermLedFlash 300ms 3;
+  }
+  #ride-studio-modal .rterm-icon-well {
+    width: 40px;
+    height: 40px;
+    background: #0b1929;
+    border: 2.5px solid #0a1220;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-pixel, monospace);
+    font-size: 10px;
+    font-weight: 900;
+    color: #38bdf8;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  #ride-studio-modal .rterm-title-stack {
+    min-width: 0;
+    flex: 1;
+  }
+  #ride-studio-modal .rterm-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  #ride-studio-modal .rterm-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.72rem;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #0a1220;
+    margin: 0;
+  }
+  #ride-studio-modal .rterm-subtitle {
+    margin: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #7dd3fc;
+  }
+  #ride-studio-modal .rterm-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border: 1.5px solid #0a1220;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  #ride-studio-modal .rterm-chip--dex { background: #0b1929; color: #fde047; }
+  #ride-studio-modal .rterm-chip--target { background: #ff6a00; color: #ffffff; }
+  #ride-studio-modal .rterm-chip--posture { background: #334155; color: #e2e8f0; }
+  #ride-studio-modal .rterm-chip--sync { background: #15803d; color: #ffffff; }
+  #ride-studio-modal .rterm-chip--sync.is-dirty { background: #d97706; color: #ffffff; }
+
+  #ride-studio-modal .rterm-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  #ride-studio-modal .rterm-nav-btn,
+  #ride-studio-modal .rterm-save-btn,
+  #ride-studio-modal .rterm-close-btn {
+    height: 27px;
+    min-width: 27px;
+    padding: 0 7px;
+    border: 2px solid #0a1220;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #0a1220;
+  }
+  #ride-studio-modal .rterm-nav-btn { background: #e2e8f0; color: #0f172a; }
+  #ride-studio-modal .rterm-nav-btn:hover { background: #fef08a; }
+  #ride-studio-modal .rterm-save-btn { background: #ea580c; color: #ffffff; }
+  #ride-studio-modal .rterm-save-btn:hover { background: #f97316; }
+  #ride-studio-modal .rterm-close-btn { background: #dc2626; color: #ffffff; }
+
+  /* 3-Column Workbench */
+  #ride-studio-modal .rterm-workbench {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr) 294px;
+    gap: 10px;
+    padding: 10px 12px 12px;
+    overflow-y: auto;
+    max-height: calc(94vh - 68px);
+    align-items: stretch;
+  }
+  #ride-studio-modal .rterm-workbench.is-bay-collapsed {
+    grid-template-columns: minmax(0, 1fr) 304px;
+  }
+  @media (max-width: 960px) {
+    #ride-studio-modal .rterm-workbench,
+    #ride-studio-modal .rterm-workbench.is-bay-collapsed {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Left Column: Mount Bay */
+  #ride-studio-modal .rterm-bay {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #f7fafc;
+    border: 2.5px solid #142033;
+    border-radius: 5px;
+    padding: 8px;
+    min-width: 0;
+    max-height: 540px;
+  }
+  #ride-studio-modal .rterm-bay.is-collapsed {
+    display: none;
+  }
+  #ride-studio-modal .rterm-bay-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #ride-studio-modal .rterm-search,
+  #ride-studio-modal .rterm-select {
+    padding: 4px 6px;
+    border: 1.5px solid #142033;
+    border-radius: 3px;
+    background: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #0f172a;
+    min-width: 0;
+  }
+  #ride-studio-modal .rterm-tab-chip {
+    padding: 3px 4px;
+    border: 1.5px solid #64748b;
+    border-radius: 3px;
+    background: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #334155;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #ride-studio-modal .rterm-tab-chip.is-active {
+    background: #1b3664;
+    border-color: #0a1220;
+    color: #fde047;
+  }
+  #ride-studio-modal .rterm-match-pill {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #0b1929;
+    color: #7dd3fc;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+  }
+  #ride-studio-modal .rterm-roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 3px;
+    min-height: 220px;
+  }
+  #ride-studio-modal .rterm-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    border: 2px solid #94a3b8;
+    border-radius: 4px;
+    background: #eef3f8;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14);
+    transition: background 90ms ease, border-color 90ms ease;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 54px;
+  }
+  #ride-studio-modal .rterm-card.is-compact {
+    padding: 3px 5px;
+    contain-intrinsic-size: auto 34px;
+  }
+  #ride-studio-modal .rterm-card.is-compact .rterm-card-thumb {
+    width: 24px;
+    height: 24px;
+  }
+  #ride-studio-modal .rterm-card.is-compact .rterm-card-meta {
+    display: none;
+  }
+  #ride-studio-modal .rterm-card:hover {
+    border-color: #1b3664;
+    background: #fef9c3;
+  }
+  #ride-studio-modal .rterm-card.is-selected {
+    background: #1b3664;
+    border-color: #ff6a00;
+    color: #ffffff;
+  }
+  #ride-studio-modal .rterm-card-thumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 3px;
+    background: #0b1929;
+    border: 1.5px solid #0a1220;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: #38bdf8;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  #ride-studio-modal .rterm-card-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 900;
+    min-width: 0;
+  }
+  #ride-studio-modal .rterm-card-dex {
+    font-size: 8.5px;
+    opacity: 0.72;
+    flex-shrink: 0;
+  }
+  #ride-studio-modal .rterm-fav-mini {
+    border: 0;
+    background: transparent;
+    padding: 0 2px;
+    font-size: 11px;
+    line-height: 1;
+    color: #94a3b8;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  #ride-studio-modal .rterm-fav-mini.is-active {
+    color: #f59e0b;
+  }
+  #ride-studio-modal .rterm-card-meta {
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    opacity: 0.8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #ride-studio-modal .rterm-card-foot {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  #ride-studio-modal .rterm-dir-leds {
+    display: inline-flex;
+    gap: 2px;
+  }
+  #ride-studio-modal .rterm-dir-led {
+    padding: 0 2.5px;
+    border-radius: 2px;
+    font-family: var(--font-mono, monospace);
+    font-size: 7.5px;
+    font-weight: 900;
+    background: #cbd5e1;
+    color: #475569;
+  }
+  #ride-studio-modal .rterm-dir-led.is-lit {
+    background: #16a34a;
+    color: #ffffff;
+  }
+  #ride-studio-modal .rterm-card-status {
+    padding: 0 4px;
+    border-radius: 2px;
+    font-family: var(--font-mono, monospace);
+    font-size: 7.5px;
+    font-weight: 900;
+  }
+  #ride-studio-modal .rterm-card-status.is-auto { background: #e2e8f0; color: #475569; }
+  #ride-studio-modal .rterm-card-status.is-draft { background: #fef3c7; color: #92400e; }
+  #ride-studio-modal .rterm-card-status.is-verified { background: #dcfce7; color: #14532d; }
+  #ride-studio-modal .rterm-card-warn {
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+    color: #f59e0b;
+  }
+  #ride-studio-modal .rterm-card-btn {
+    padding: 2px 5px;
+    border: 1.5px solid #0a1220;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 8px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  #ride-studio-modal .rterm-sw-btn.hidden { display: none; }
+  #ride-studio-modal .rterm-card-btn.hidden { display: none; }
+
+  /* Center Stage Column */
+  #ride-studio-modal .rterm-stage-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  #ride-studio-modal .rterm-bezel {
+    background: #24344d;
+    border: 3px solid #142033;
+    border-radius: 5px;
+    padding: 8px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14);
+  }
+  #ride-studio-modal .rterm-monitor-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  #ride-studio-modal .rterm-monitor-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  #ride-studio-modal .rterm-sw-btn {
+    padding: 2px 5.5px;
+    background: #334155;
+    border: 1.5px solid #0f172a;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  #ride-studio-modal .rterm-sw-btn.is-active {
+    background: #ff6a00;
+    border-color: #0a1220;
+    color: #ffffff;
+  }
+  #ride-studio-modal .rterm-sw-btn--sandbox.is-active { background: #15803d; }
+  #ride-studio-modal .rterm-sw-btn--warn { background: #d97706; color: #ffffff; }
+  #ride-studio-modal .rterm-sw-btn--mode.is-hero { background: #0284c7; color: #ffffff; }
+  #ride-studio-modal .rterm-crt-frame {
+    border: 2.5px solid #0a1220;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #0b1929;
+  }
+  #ride-studio-modal #rs-preview-canvas {
+    cursor: grab;
+    touch-action: none;
+  }
+  #ride-studio-modal #rs-preview-canvas.is-dragging { cursor: grabbing; }
+  #ride-studio-modal .rterm-monitor-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  #ride-studio-modal .rterm-status-bar {
+    padding: 4px 7px;
+    border: 1.5px solid #0a1220;
+    border-radius: 3px;
+    background: #eef3f8;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #1e293b;
+  }
+  #ride-studio-modal .rterm-status-bar.is-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  #ride-studio-modal .rterm-status-bar.is-warn { background: #fef3c7; border-color: #d97706; color: #92400e; }
+  #ride-studio-modal .rterm-dim-pill {
+    padding: 3px 6px;
+    background: #0b1929;
+    border: 1.5px solid #0a1220;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: #7dd3fc;
+    white-space: nowrap;
+  }
+  #ride-studio-modal .rterm-stage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #ride-studio-modal .rterm-dir-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  #ride-studio-modal .rterm-dir-btn {
+    min-width: 26px;
+    padding: 4px 6px;
+    border: 2px solid #142033;
+    border-radius: 4px;
+    background: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #142033;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #142033;
+  }
+  #ride-studio-modal .rterm-dir-btn.is-active {
+    background: #1b3664;
+    border-color: #ff6a00;
+    color: #fde047;
+  }
+  #ride-studio-modal .rterm-dir-btn.has-custom:not(.is-active) {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  #ride-studio-modal .rterm-dir-btn.hidden { display: none; }
+
+  #ride-studio-modal .rterm-hw-btn {
+    padding: 6px 8px;
+    border: 2px solid #0f172a;
+    border-radius: 4px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
+    box-shadow: 0 2px 0 #0f172a;
+    cursor: pointer;
+  }
+  #ride-studio-modal .rterm-hw-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #ride-studio-modal .rterm-hw-btn--green { background: #15803d; }
+  #ride-studio-modal .rterm-hw-btn--orange { background: #ea580c; }
+  #ride-studio-modal .rterm-hw-btn--blue { background: #1d4ed8; }
+  #ride-studio-modal .rterm-hw-btn--gold { background: #b45309; }
+  #ride-studio-modal .rterm-hw-btn--slate { background: #475569; }
+
+  /* Right Column: NDS Folder Accordion Inspector */
+  #ride-studio-modal .rterm-inspector {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    max-height: 540px;
+  }
+  #ride-studio-modal .rterm-acc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 2px;
+  }
+  #ride-studio-modal .rterm-acc-item {
+    border: 2px solid #142033;
+    border-radius: 4px;
+    background: #eef3f8;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  #ride-studio-modal .rterm-acc-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    background: #cbd5e1;
+    border: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #142033;
+    cursor: pointer;
+  }
+  #ride-studio-modal .rterm-acc-item.is-open .rterm-acc-head {
+    background: #1b3664;
+    color: #fde047;
+    border-bottom: 1.5px solid #0f172a;
+  }
+  #ride-studio-modal .rterm-acc-ico {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+  #ride-studio-modal .rterm-acc-sum {
+    font-size: 8.5px;
+    opacity: 0.9;
+  }
+  #ride-studio-modal .rterm-acc-body {
+    padding: 7px 8px;
+    background: #f7fafc;
+  }
+  #ride-studio-modal .rterm-step-btn,
+  #ride-studio-modal .rterm-preset-btn,
+  #ride-studio-modal .rterm-seat-btn,
+  #ride-studio-modal .rterm-mini-btn {
+    border: 1.5px solid #64748b;
+    border-radius: 3px;
+    background: #ffffff;
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 900;
+    color: #142033;
+    cursor: pointer;
+    padding: 4px 5px;
+  }
+  #ride-studio-modal .rterm-step-btn { width: 25px; height: 25px; padding: 0; font-size: 11px; }
+  #ride-studio-modal .rterm-seat-btn.has-key:not(.is-active) {
+    background: #e0f2fe;
+    border-color: #0284c7;
+  }
+  #ride-studio-modal .rterm-preset-btn.is-active,
+  #ride-studio-modal .rterm-seat-btn.is-active,
+  #ride-studio-modal .rterm-mini-btn.is-active {
+    background: #1b3664;
+    border-color: #0a1220;
+    color: #fde047;
+  }
+  #ride-studio-modal .rterm-lcd-val {
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1.5px solid #142033;
+    background: #0b1929;
+    font-family: var(--font-mono, monospace);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #7dd3fc;
+  }
+  #ride-studio-modal .rterm-lcd-val--xy { min-width: 58px; text-align: center; }
+  #ride-studio-modal .rterm-nudge-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #ride-studio-modal .rterm-inspector-foot {
+    padding-top: 2px;
+  }
+  #ride-studio-modal .rterm-verify-btn {
+    width: 100%;
+    padding: 7px 10px;
+    border: 2.5px solid #0a1220;
+    border-radius: 4px;
+    background: #334155;
+    color: #f8fafc;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8.5px;
+    font-weight: 900;
+    box-shadow: 0 2px 0 #0a1220;
+    cursor: pointer;
+  }
+  #ride-studio-modal .rterm-verify-btn.is-verified {
+    background: #15803d;
+    color: #fde047;
+  }
+
+  /* Hover Tooltip & Sub-Modal Overlays */
+  #ride-studio-modal .rterm-hover-pop {
+    position: absolute;
+    z-index: 40;
+    width: 224px;
+    padding: 7px 9px;
+    border: 2px solid #ff6a00;
+    border-radius: 5px;
+    background: rgba(11, 25, 41, 0.96);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+  }
+  #ride-studio-modal .rterm-hover-pop.hidden { display: none; }
+  #ride-studio-modal .rterm-suboverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    background: rgba(5, 11, 24, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  #ride-studio-modal .rterm-suboverlay.hidden { display: none; }
+  #ride-studio-modal .rterm-subdialog {
+    width: min(520px, 94vw);
+    border: 3px solid #142033;
+    border-radius: 6px;
+    background: #dce5ef;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+  #ride-studio-modal .rterm-subdialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background: #1b3664;
+    border-bottom: 2px solid #0a1220;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #fde047;
+  }
+</style>
+
+<script>
+  import { initRideStudioModal } from './ride-studio';
+
+  initRideStudioModal();
+  document.addEventListener('astro:after-swap', initRideStudioModal);
+</script>

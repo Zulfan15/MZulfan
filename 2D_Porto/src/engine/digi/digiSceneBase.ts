@@ -1,7 +1,12 @@
 import { TILE_SIZE } from '../sprites';
 import { drawPixelText } from '../devScene';
 import { getDigimonById } from '../digimonCatalog';
-import { requestDigimonSprites, selectDigimonOverworldFrame } from '../digiSpriteLoader';
+import {
+  drawNormalizedDigimonSprite,
+  requestDigimonSprites,
+  resolveDigimonFrameMetrics,
+  selectDigimonOverworldFrame,
+} from '../digiSpriteLoader';
 
 export interface DigiGuardianPlacement {
   id: string;
@@ -59,46 +64,57 @@ export function drawDigiInteriorGuardians(
       ? 0.52 + 0.25 * Math.sin(tick * 0.22)
       : 0.24 + 0.14 * Math.sin(tick * 0.08 + g.tx);
 
+    const sel =
+      entry && sprites
+        ? selectDigimonOverworldFrame(
+            entry,
+            sprites,
+            g.facing === 'right' ? 'E' : g.facing === 'left' ? 'W' : g.facing === 'up' ? 'N' : 'S',
+            Math.floor(tick * 0.55),
+            inAction,
+            !inAction
+          )
+        : null;
+    const frame =
+      sel && sprites
+        ? sel.frame && sel.frame.width > 1 && sel.frame.height > 1
+          ? sel.frame
+          : sprites.largeIdle[0] || sel.frame
+        : null;
+    const interiorScale = g.scaleFactor ?? 0.92;
+    const metrics =
+      entry && sprites && frame && frame.width > 1 && frame.height > 1
+        ? resolveDigimonFrameMetrics(entry, sprites, frame, interiorScale, interiorScale > 1.0)
+        : null;
+
+    const ringRx = metrics ? (metrics.shadowRx + (inAction ? 2.5 : 1.2)) * shadowScale : (inAction ? 11.5 : 10) * shadowScale;
+    const ringRy = metrics ? (metrics.shadowRy + 0.8) * shadowScale : 4 * shadowScale;
+    const baseShadowRx = metrics ? metrics.shadowRx * shadowScale : 8 * shadowScale;
+    const baseShadowRy = metrics ? metrics.shadowRy * shadowScale : 3 * shadowScale;
+
     // Subtle glowing sanctuary ring + ground shadow beneath each Digimon Guardian
     ctx.strokeStyle = g.auraColor;
     ctx.globalAlpha = pulse;
     ctx.lineWidth = inAction ? 1.8 : 1.2;
     ctx.beginPath();
-    ctx.ellipse(cx, fy, (inAction ? 11.5 : 10) * shadowScale, 4 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, fy, ringRx, ringRy, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
 
     ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
     ctx.beginPath();
-    ctx.ellipse(cx, fy, 8 * shadowScale, 3 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, fy, baseShadowRx, baseShadowRy, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    if (entry && sprites) {
-      const sel = selectDigimonOverworldFrame(
-        entry,
-        sprites,
-        g.facing === 'right' ? 'E' : g.facing === 'left' ? 'W' : g.facing === 'up' ? 'N' : 'S',
-        Math.floor(tick * 0.55),
-        inAction,
-        !inAction
-      );
-      const frame =
-        sel.frame && sel.frame.width > 1 && sel.frame.height > 1
-          ? sel.frame
-          : sprites.largeIdle[0] || sel.frame;
-      if (frame && frame.width > 1 && frame.height > 1) {
-        const targetH = Math.round((entry.overworldTargetHeight || 34) * (g.scaleFactor ?? 0.85));
-        const scale = targetH / frame.height;
-        const drawW = Math.max(12, Math.round(frame.width * scale));
-        const drawH = Math.max(12, Math.round(frame.height * scale));
-        ctx.save();
-        ctx.translate(Math.round(cx), Math.round(fy + bobY));
-        if (sel.flipX) ctx.scale(-1, 1);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(frame.canvas, -Math.round(drawW / 2), -drawH, drawW, drawH);
-        ctx.restore();
-        drawn = true;
-      }
+    if (entry && sprites && sel && frame && frame.width > 1 && frame.height > 1) {
+      drawNormalizedDigimonSprite(ctx, entry, sprites, frame, {
+        centerX: cx,
+        footY: fy + bobY,
+        flipX: sel.flipX,
+        scaleMultiplier: interiorScale,
+        allowDsUpscale: interiorScale > 1.0,
+      });
+      drawn = true;
     }
 
     if (!drawn) {

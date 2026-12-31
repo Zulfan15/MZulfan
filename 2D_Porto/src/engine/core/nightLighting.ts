@@ -370,7 +370,7 @@ function collectTownBuildingCutouts(): Array<{ x: number; y: number; r: number; 
   }
 
   // Glitter Lighthouse Lantern Room & Contact Patio String Lights
-  holes.push({ x: 27.5 * TILE_SIZE, y: 28.25 * TILE_SIZE, r: 38, alpha: 0.8 });
+  holes.push({ x: 27.5 * TILE_SIZE, y: 27.5 * TILE_SIZE, r: 38, alpha: 0.8 });
   holes.push({ x: 64.5 * TILE_SIZE, y: 51.5 * TILE_SIZE, r: 44, alpha: 0.68 });
   return holes;
 }
@@ -424,7 +424,7 @@ function renderGlitterLighthouseBeams(
   isCutoutMask: boolean
 ): void {
   const lx = 27.5 * TILE_SIZE;
-  const ly = 28.25 * TILE_SIZE;
+  const ly = 27.5 * TILE_SIZE;
   const sweepAngle = tick * 0.018;
   const beamLen = 112;
 
@@ -535,7 +535,7 @@ export function renderNightAtmospherePass(
         if (!isInView(hole.x, hole.y, hole.r, opts.lightBounds)) continue;
         carveSoftHole(lCtx, hole.x, hole.y, hole.r, hole.alpha);
       }
-      if (isInView(27.5 * TILE_SIZE, 28.25 * TILE_SIZE, 128, opts.lightBounds)) {
+      if (isInView(27.5 * TILE_SIZE, 27.5 * TILE_SIZE, 128, opts.lightBounds)) {
         renderGlitterLighthouseBeams(lCtx, engine.tick, true);
       }
     }
@@ -633,12 +633,12 @@ export function renderNightAtmospherePass(
     );
   }
 
-  if (engine.currentScene === 'town' && isInView(27.5 * TILE_SIZE, 28.25 * TILE_SIZE, 128, opts.lightBounds)) {
+  if (engine.currentScene === 'town' && isInView(27.5 * TILE_SIZE, 27.5 * TILE_SIZE, 128, opts.lightBounds)) {
     renderGlitterLighthouseBeams(ctx, engine.tick, false);
     const corePulse = 0.6 + 0.3 * Math.sin(engine.tick * 0.09);
     ctx.fillStyle = `rgba(254, 249, 195, ${corePulse.toFixed(2)})`;
     ctx.beginPath();
-    ctx.arc(27.5 * TILE_SIZE, 28.25 * TILE_SIZE, 4.2, 0, Math.PI * 2);
+    ctx.arc(27.5 * TILE_SIZE, 27.5 * TILE_SIZE, 4.2, 0, Math.PI * 2);
     ctx.fill();
   }
 

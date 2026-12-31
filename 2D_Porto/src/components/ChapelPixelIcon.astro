@@ -1,0 +1,545 @@
+---
+export type ChapelPixelIconName =
+  | 'rose-window'
+  | 'bell'
+  | 'bell-large'
+  | 'scroll'
+  | 'font'
+  | 'lectern'
+  | 'shrine'
+  | 'plume'
+  | 'audio-on'
+  | 'audio-off'
+  | 'play'
+  | 'reset'
+  | 'note'
+  | 'lock'
+  | 'check'
+  | 'medal'
+  | 'grad'
+  | 'shield'
+  | 'spark'
+  | 'pin'
+  | 'copy'
+  | 'cv'
+  | 'globe'
+  | 'arrow-up-right'
+  | 'diamond'
+  | 'sword'
+  | 'heart'
+  | 'crown'
+  | 'blade'
+  | 'gear'
+  | 'flame'
+  | 'cup'
+  | 'telescope'
+  | 'star'
+  | 'crate'
+  | 'book'
+  | 'exit'
+  | 'gem';
+
+interface Props {
+  name: ChapelPixelIconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 16, class: className = '' } = Astro.props;
+const vb = name === 'bell-large' ? '0 0 24 24' : '0 0 16 16';
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox={vb}
+  fill="none"
+  shape-rendering="crispEdges"
+  class={`chapel-px-icon shrink-0 ${className}`.trim()}
+  aria-hidden="true"
+>
+  {name === 'rose-window' && (
+    <>
+      <rect x="5" y="1" width="6" height="1" fill="#F5C84C" />
+      <rect x="3" y="2" width="2" height="1" fill="#D4A037" />
+      <rect x="11" y="2" width="2" height="1" fill="#D4A037" />
+      <rect x="2" y="3" width="1" height="2" fill="#D4A037" />
+      <rect x="13" y="3" width="1" height="2" fill="#D4A037" />
+      <rect x="1" y="5" width="1" height="6" fill="#F5C84C" />
+      <rect x="14" y="5" width="1" height="6" fill="#F5C84C" />
+      <rect x="2" y="11" width="1" height="2" fill="#D4A037" />
+      <rect x="13" y="11" width="1" height="2" fill="#D4A037" />
+      <rect x="3" y="13" width="2" height="1" fill="#D4A037" />
+      <rect x="11" y="13" width="2" height="1" fill="#D4A037" />
+      <rect x="5" y="14" width="6" height="1" fill="#F5C84C" />
+      <rect x="5" y="2" width="6" height="12" fill="#172554" />
+      <rect x="2" y="5" width="12" height="6" fill="#172554" />
+      <rect x="3" y="3" width="10" height="10" fill="#1E3A8A" />
+      <rect x="7" y="3" width="2" height="3" fill="#38BDF8" />
+      <rect x="7" y="10" width="2" height="3" fill="#38BDF8" />
+      <rect x="3" y="7" width="3" height="2" fill="#38BDF8" />
+      <rect x="10" y="7" width="3" height="2" fill="#38BDF8" />
+      <rect x="4" y="4" width="2" height="2" fill="#A855F7" />
+      <rect x="10" y="4" width="2" height="2" fill="#A855F7" />
+      <rect x="4" y="10" width="2" height="2" fill="#A855F7" />
+      <rect x="10" y="10" width="2" height="2" fill="#A855F7" />
+      <rect x="6" y="6" width="4" height="4" fill="#F5C84C" />
+      <rect x="7" y="7" width="2" height="2" fill="#FFFDF5" />
+    </>
+  )}
+
+  {name === 'bell' && (
+    <>
+      <rect x="7" y="1" width="2" height="2" fill="#F5C84C" />
+      <rect x="5" y="3" width="6" height="1" fill="#0B1226" />
+      <rect x="4" y="4" width="8" height="6" fill="#D4A037" />
+      <rect x="5" y="4" width="2" height="5" fill="#FEF08A" />
+      <rect x="3" y="10" width="10" height="2" fill="#F5C84C" />
+      <rect x="4" y="9" width="8" height="1" fill="#1D4ED8" />
+      <rect x="7" y="12" width="2" height="2" fill="#38BDF8" />
+    </>
+  )}
+
+  {name === 'bell-large' && (
+    <>
+      {/* Dark pixel silhouette outline */}
+      <rect x="4" y="1" width="16" height="4" fill="#040917" />
+      <rect x="9" y="4" width="6" height="2" fill="#040917" />
+      <rect x="7" y="5" width="10" height="3" fill="#040917" />
+      <rect x="6" y="7" width="12" height="6" fill="#040917" />
+      <rect x="5" y="12" width="14" height="5" fill="#040917" />
+      <rect x="3" y="16" width="18" height="4" fill="#040917" />
+      <rect x="10" y="19" width="4" height="4" fill="#040917" />
+      <rect x="9" y="20" width="6" height="3" fill="#040917" />
+      {/* Timber & gilded yoke */}
+      <rect x="5" y="2" width="14" height="2" fill="#92400E" />
+      <rect x="6" y="2" width="12" height="1" fill="#B45309" />
+      <rect x="10" y="4" width="4" height="2" fill="#F5C84C" />
+      <rect x="11" y="4" width="2" height="1" fill="#FEF9C3" />
+      {/* Crown & Upper Canopy */}
+      <rect x="8" y="6" width="8" height="2" fill="currentColor" />
+      <rect x="7" y="8" width="10" height="5" fill="currentColor" />
+      <rect x="6" y="13" width="12" height="4" fill="currentColor" />
+      {/* Flared Sound Bow */}
+      <rect x="4" y="17" width="16" height="2" fill="currentColor" />
+      {/* Crisp pixel highlights & Royal Sapphire band */}
+      <rect x="8" y="7" width="2" height="9" fill="#FEF08A" />
+      <rect x="7" y="13" width="1" height="4" fill="#FEF9C3" />
+      <rect x="14" y="8" width="2" height="8" fill="#060D1F" fill-opacity="0.22" />
+      <rect x="6" y="14" width="12" height="2" fill="#1D4ED8" />
+      <rect x="8" y="14" width="2" height="2" fill="#38BDF8" />
+      <rect x="14" y="14" width="2" height="2" fill="#38BDF8" />
+      <rect x="5" y="18" width="13" height="1" fill="#FEF9C3" />
+      {/* Glowing Clapper */}
+      <rect x="11" y="19" width="2" height="3" fill="#38BDF8" />
+      <rect x="10" y="20" width="4" height="2" fill="#93C5FD" />
+      <rect x="11" y="21" width="2" height="1" fill="#FFFDF5" />
+    </>
+  )}
+
+  {name === 'scroll' && (
+    <>
+      <rect x="3" y="2" width="10" height="2" fill="#D4A037" />
+      <rect x="2" y="2" width="1" height="2" fill="#92400E" />
+      <rect x="13" y="2" width="1" height="2" fill="#92400E" />
+      <rect x="4" y="4" width="8" height="8" fill="#F5EFE0" />
+      <rect x="5" y="5" width="6" height="1" fill="#1E3A8A" />
+      <rect x="5" y="7" width="6" height="1" fill="#3B82F6" />
+      <rect x="5" y="9" width="4" height="1" fill="#1E3A8A" />
+      <rect x="10" y="9" width="2" height="2" fill="#D97706" />
+      <rect x="3" y="12" width="10" height="2" fill="#D4A037" />
+    </>
+  )}
+
+  {name === 'font' && (
+    <>
+      <rect x="7" y="1" width="2" height="2" fill="#E0F2FE" />
+      <rect x="6" y="3" width="4" height="2" fill="#7DD3FC" />
+      <rect x="4" y="5" width="8" height="2" fill="#38BDF8" />
+      <rect x="2" y="7" width="12" height="2" fill="#F5C84C" />
+      <rect x="3" y="9" width="10" height="3" fill="#1D4ED8" />
+      <rect x="5" y="12" width="6" height="2" fill="#CBD5E1" />
+      <rect x="4" y="14" width="8" height="1" fill="#94A3B8" />
+    </>
+  )}
+
+  {name === 'lectern' && (
+    <>
+      <rect x="2" y="3" width="12" height="9" fill="#1D4ED8" />
+      <rect x="3" y="4" width="10" height="7" fill="#F5EFE0" />
+      <rect x="4" y="5" width="2" height="1" fill="#162A4D" />
+      <rect x="10" y="5" width="2" height="1" fill="#162A4D" />
+      <rect x="6" y="6" width="4" height="2" fill="#162A4D" />
+      <rect x="7" y="8" width="2" height="2" fill="#D4A037" />
+      <rect x="3" y="12" width="10" height="2" fill="#D4A037" />
+    </>
+  )}
+
+  {name === 'shrine' && (
+    <>
+      <rect x="7" y="1" width="2" height="2" fill="#38BDF8" />
+      <rect x="5" y="3" width="6" height="2" fill="#F5C84C" />
+      <rect x="6" y="5" width="4" height="4" fill="#D4A037" />
+      <rect x="7" y="5" width="2" height="3" fill="#A855F7" />
+      <rect x="4" y="9" width="8" height="2" fill="#1E3A8A" />
+      <rect x="3" y="11" width="10" height="3" fill="#F5C84C" />
+      <rect x="2" y="14" width="12" height="1" fill="#D4A037" />
+    </>
+  )}
+
+  {name === 'plume' && (
+    <>
+      <rect x="10" y="2" width="3" height="3" fill="currentColor" />
+      <rect x="8" y="4" width="4" height="3" fill="currentColor" />
+      <rect x="6" y="6" width="5" height="3" fill="currentColor" />
+      <rect x="4" y="8" width="5" height="2" fill="currentColor" />
+      <rect x="10" y="3" width="2" height="2" fill="#FFFFFF" fill-opacity="0.45" />
+      <rect x="7" y="6" width="2" height="2" fill="#FFFFFF" fill-opacity="0.35" />
+      <rect x="3" y="10" width="2" height="3" fill="#F5C84C" />
+      <rect x="2" y="13" width="2" height="1" fill="#FEF08A" />
+    </>
+  )}
+
+  {name === 'audio-on' && (
+    <>
+      <rect x="2" y="6" width="3" height="4" fill="#93C5FD" />
+      <rect x="5" y="4" width="3" height="8" fill="#E0F2FE" />
+      <rect x="10" y="5" width="1" height="6" fill="#38BDF8" />
+      <rect x="12" y="3" width="1" height="10" fill="#F5C84C" />
+      <rect x="11" y="4" width="1" height="1" fill="#38BDF8" />
+      <rect x="11" y="11" width="1" height="1" fill="#38BDF8" />
+    </>
+  )}
+
+  {name === 'audio-off' && (
+    <>
+      <rect x="2" y="6" width="3" height="4" fill="#64748B" />
+      <rect x="5" y="4" width="3" height="8" fill="#94A3B8" />
+      <rect x="10" y="5" width="2" height="2" fill="#F87171" />
+      <rect x="13" y="5" width="2" height="2" fill="#F87171" />
+      <rect x="11" y="7" width="3" height="2" fill="#EF4444" />
+      <rect x="10" y="9" width="2" height="2" fill="#F87171" />
+      <rect x="13" y="9" width="2" height="2" fill="#F87171" />
+    </>
+  )}
+
+  {name === 'play' && (
+    <>
+      <rect x="4" y="3" width="2" height="10" fill="#F5C84C" />
+      <rect x="6" y="4" width="2" height="8" fill="#F5C84C" />
+      <rect x="8" y="5" width="2" height="6" fill="#FEF08A" />
+      <rect x="10" y="6" width="2" height="4" fill="#FEF08A" />
+      <rect x="12" y="7" width="1" height="2" fill="#FFFDF5" />
+    </>
+  )}
+
+  {name === 'reset' && (
+    <>
+      <rect x="5" y="3" width="6" height="2" fill="#93C5FD" />
+      <rect x="3" y="5" width="2" height="6" fill="#93C5FD" />
+      <rect x="11" y="5" width="2" height="5" fill="#93C5FD" />
+      <rect x="5" y="11" width="6" height="2" fill="#93C5FD" />
+      <rect x="2" y="3" width="3" height="3" fill="#F5C84C" />
+      <rect x="1" y="4" width="2" height="1" fill="#FEF08A" />
+    </>
+  )}
+
+  {name === 'note' && (
+    <>
+      <rect x="6" y="2" width="6" height="2" fill="#F5C84C" />
+      <rect x="6" y="4" width="2" height="7" fill="#F5C84C" />
+      <rect x="10" y="4" width="2" height="6" fill="#38BDF8" />
+      <rect x="4" y="10" width="4" height="3" fill="#FEF08A" />
+      <rect x="9" y="9" width="4" height="3" fill="#7DD3FC" />
+    </>
+  )}
+
+  {name === 'lock' && (
+    <>
+      <rect x="5" y="2" width="6" height="1" fill="#64748B" />
+      <rect x="4" y="3" width="2" height="4" fill="#64748B" />
+      <rect x="10" y="3" width="2" height="4" fill="#64748B" />
+      <rect x="3" y="7" width="10" height="7" fill="#475569" />
+      <rect x="4" y="8" width="8" height="5" fill="#94A3B8" />
+      <rect x="7" y="9" width="2" height="3" fill="#0F172A" />
+    </>
+  )}
+
+  {name === 'check' && (
+    <>
+      <rect x="12" y="3" width="2" height="2" fill="#4ADE80" />
+      <rect x="10" y="5" width="2" height="2" fill="#4ADE80" />
+      <rect x="8" y="7" width="2" height="2" fill="#22C55E" />
+      <rect x="6" y="9" width="2" height="2" fill="#22C55E" />
+      <rect x="4" y="8" width="2" height="2" fill="#16A34A" />
+      <rect x="2" y="6" width="2" height="2" fill="#16A34A" />
+    </>
+  )}
+
+  {name === 'medal' && (
+    <>
+      <rect x="4" y="1" width="3" height="5" fill="#2563EB" />
+      <rect x="9" y="1" width="3" height="5" fill="#2563EB" />
+      <rect x="7" y="2" width="2" height="4" fill="#F5C84C" />
+      <rect x="4" y="6" width="8" height="8" fill="#D4A037" />
+      <rect x="5" y="7" width="6" height="6" fill="#F5C84C" />
+      <rect x="7" y="8" width="2" height="4" fill="#FFFDF5" />
+      <rect x="6" y="9" width="4" height="2" fill="#FFFDF5" />
+    </>
+  )}
+
+  {name === 'grad' && (
+    <>
+      <rect x="6" y="3" width="4" height="2" fill="#38BDF8" />
+      <rect x="3" y="5" width="10" height="2" fill="#2563EB" />
+      <rect x="1" y="6" width="14" height="1" fill="#F5C84C" />
+      <rect x="4" y="8" width="8" height="4" fill="#1E3A8A" />
+      <rect x="12" y="7" width="1" height="5" fill="#F5C84C" />
+      <rect x="11" y="12" width="3" height="2" fill="#FEF08A" />
+    </>
+  )}
+
+  {name === 'shield' && (
+    <>
+      <rect x="3" y="2" width="10" height="6" fill="#D4A037" />
+      <rect x="4" y="3" width="8" height="5" fill="#1D4ED8" />
+      <rect x="4" y="8" width="8" height="3" fill="#1D4ED8" />
+      <rect x="5" y="11" width="6" height="2" fill="#1E3A8A" />
+      <rect x="7" y="13" width="2" height="2" fill="#F5C84C" />
+      <rect x="7" y="4" width="2" height="6" fill="#F5C84C" />
+      <rect x="5" y="6" width="6" height="2" fill="#38BDF8" />
+    </>
+  )}
+
+  {name === 'spark' && (
+    <>
+      <rect x="7" y="1" width="2" height="14" fill="#F5C84C" />
+      <rect x="1" y="7" width="14" height="2" fill="#F5C84C" />
+      <rect x="5" y="5" width="6" height="6" fill="#38BDF8" />
+      <rect x="7" y="7" width="2" height="2" fill="#FFFDF5" />
+    </>
+  )}
+
+  {name === 'pin' && (
+    <>
+      <rect x="5" y="2" width="6" height="1" fill="#F5C84C" />
+      <rect x="4" y="3" width="8" height="6" fill="#38BDF8" />
+      <rect x="6" y="4" width="4" height="3" fill="#FFFDF5" />
+      <rect x="5" y="9" width="6" height="2" fill="#0284C7" />
+      <rect x="7" y="11" width="2" height="3" fill="#F5C84C" />
+    </>
+  )}
+
+  {name === 'copy' && (
+    <>
+      <rect x="5" y="2" width="8" height="9" fill="#93C5FD" />
+      <rect x="6" y="3" width="6" height="7" fill="#162A4D" />
+      <rect x="3" y="5" width="8" height="9" fill="#F5C84C" />
+      <rect x="4" y="6" width="6" height="7" fill="#FFFDF5" />
+      <rect x="5" y="8" width="4" height="1" fill="#1E3A8A" />
+      <rect x="5" y="10" width="4" height="1" fill="#1E3A8A" />
+    </>
+  )}
+
+  {name === 'cv' && (
+    <>
+      <rect x="3" y="2" width="7" height="1" fill="#38BDF8" />
+      <rect x="10" y="3" width="3" height="2" fill="#F5C84C" />
+      <rect x="3" y="3" width="10" height="11" fill="#E0F2FE" />
+      <rect x="5" y="5" width="6" height="1" fill="#162A4D" />
+      <rect x="5" y="7" width="6" height="1" fill="#2563EB" />
+      <rect x="5" y="9" width="4" height="1" fill="#162A4D" />
+      <rect x="5" y="11" width="5" height="1" fill="#D4A037" />
+    </>
+  )}
+
+  {name === 'globe' && (
+    <>
+      <rect x="5" y="2" width="6" height="12" fill="#0284C7" />
+      <rect x="2" y="5" width="12" height="6" fill="#0284C7" />
+      <rect x="3" y="3" width="10" height="10" fill="#38BDF8" />
+      <rect x="5" y="4" width="3" height="3" fill="#4ADE80" />
+      <rect x="8" y="8" width="4" height="3" fill="#22C55E" />
+      <rect x="7" y="2" width="2" height="12" fill="#BAE6FD" fill-opacity="0.45" />
+      <rect x="2" y="7" width="12" height="2" fill="#BAE6FD" fill-opacity="0.45" />
+    </>
+  )}
+
+  {name === 'arrow-up-right' && (
+    <>
+      <rect x="5" y="3" width="8" height="2" fill="#F5C84C" />
+      <rect x="11" y="5" width="2" height="6" fill="#F5C84C" />
+      <rect x="9" y="5" width="2" height="2" fill="#FEF08A" />
+      <rect x="7" y="7" width="2" height="2" fill="#FEF08A" />
+      <rect x="5" y="9" width="2" height="2" fill="#38BDF8" />
+      <rect x="3" y="11" width="2" height="2" fill="#38BDF8" />
+    </>
+  )}
+
+  {name === 'diamond' && (
+    <>
+      <rect x="7" y="2" width="2" height="12" fill="#F5C84C" />
+      <rect x="4" y="5" width="8" height="6" fill="#38BDF8" />
+      <rect x="2" y="7" width="12" height="2" fill="#7DD3FC" />
+      <rect x="6" y="6" width="4" height="4" fill="#FFFDF5" />
+    </>
+  )}
+
+  {name === 'sword' && (
+    <>
+      <rect x="11" y="2" width="3" height="2" fill="#E2E8F0" />
+      <rect x="9" y="4" width="3" height="2" fill="#CBD5E1" />
+      <rect x="7" y="6" width="3" height="2" fill="#94A3B8" />
+      <rect x="4" y="7" width="2" height="2" fill="#F5C84C" />
+      <rect x="7" y="10" width="2" height="2" fill="#F5C84C" />
+      <rect x="5" y="8" width="3" height="3" fill="#D4A037" />
+      <rect x="3" y="10" width="2" height="2" fill="#92400E" />
+      <rect x="2" y="12" width="2" height="2" fill="#F5C84C" />
+    </>
+  )}
+
+  {name === 'heart' && (
+    <>
+      <rect x="3" y="3" width="4" height="2" fill="#F43F5E" />
+      <rect x="9" y="3" width="4" height="2" fill="#F43F5E" />
+      <rect x="2" y="5" width="12" height="4" fill="#FB7185" />
+      <rect x="3" y="5" width="3" height="2" fill="#FECDD3" />
+      <rect x="4" y="9" width="8" height="2" fill="#E11D48" />
+      <rect x="6" y="11" width="4" height="2" fill="#E11D48" />
+      <rect x="7" y="13" width="2" height="1" fill="#9F1239" />
+    </>
+  )}
+
+  {name === 'crown' && (
+    <>
+      <rect x="2" y="4" width="2" height="5" fill="#F5C84C" />
+      <rect x="7" y="3" width="2" height="6" fill="#F5C84C" />
+      <rect x="12" y="4" width="2" height="5" fill="#F5C84C" />
+      <rect x="4" y="6" width="3" height="3" fill="#D4A037" />
+      <rect x="9" y="6" width="3" height="3" fill="#D4A037" />
+      <rect x="2" y="9" width="12" height="3" fill="#F5C84C" />
+      <rect x="2" y="12" width="12" height="1" fill="#92400E" />
+      <rect x="7" y="10" width="2" height="2" fill="#38BDF8" />
+    </>
+  )}
+
+  {name === 'blade' && (
+    <>
+      <rect x="7" y="1" width="2" height="5" fill="#F8FAFC" />
+      <rect x="7" y="10" width="2" height="5" fill="#38BDF8" />
+      <rect x="1" y="7" width="5" height="2" fill="#F8FAFC" />
+      <rect x="10" y="7" width="5" height="2" fill="#38BDF8" />
+      <rect x="6" y="6" width="4" height="4" fill="#FBBF24" />
+      <rect x="7" y="7" width="2" height="2" fill="#FFFBEB" />
+    </>
+  )}
+
+  {name === 'gear' && (
+    <>
+      <rect x="6" y="1" width="4" height="2" fill="#94A3B8" />
+      <rect x="6" y="13" width="4" height="2" fill="#94A3B8" />
+      <rect x="1" y="6" width="2" height="4" fill="#94A3B8" />
+      <rect x="13" y="6" width="2" height="4" fill="#94A3B8" />
+      <rect x="4" y="3" width="8" height="10" fill="#CBD5E1" />
+      <rect x="3" y="4" width="10" height="8" fill="#CBD5E1" />
+      <rect x="6" y="6" width="4" height="4" fill="#22D3EE" />
+      <rect x="7" y="7" width="2" height="2" fill="#083344" />
+    </>
+  )}
+
+  {name === 'flame' && (
+    <>
+      <rect x="7" y="1" width="2" height="3" fill="#FBBF24" />
+      <rect x="5" y="4" width="6" height="4" fill="#F97316" />
+      <rect x="4" y="7" width="8" height="5" fill="#EA580C" />
+      <rect x="6" y="8" width="4" height="4" fill="#FEF08A" />
+      <rect x="5" y="12" width="6" height="2" fill="#9A3412" />
+    </>
+  )}
+
+  {name === 'cup' && (
+    <>
+      <rect x="6" y="2" width="1" height="2" fill="#FDE68A" />
+      <rect x="9" y="1" width="1" height="3" fill="#FDE68A" />
+      <rect x="3" y="5" width="8" height="7" fill="#D97706" />
+      <rect x="4" y="6" width="6" height="2" fill="#FEF3C7" />
+      <rect x="11" y="6" width="2" height="4" fill="#F59E0B" />
+      <rect x="2" y="12" width="10" height="2" fill="#92400E" />
+    </>
+  )}
+
+  {name === 'telescope' && (
+    <>
+      <rect x="9" y="2" width="5" height="3" fill="#C084FC" />
+      <rect x="6" y="4" width="5" height="3" fill="#F5C84C" />
+      <rect x="3" y="6" width="4" height="3" fill="#D4A037" />
+      <rect x="7" y="7" width="2" height="6" fill="#94A3B8" />
+      <rect x="5" y="12" width="2" height="2" fill="#CBD5E1" />
+      <rect x="9" y="12" width="2" height="2" fill="#CBD5E1" />
+    </>
+  )}
+
+  {name === 'star' && (
+    <>
+      <rect x="7" y="1" width="2" height="14" fill="#F5C84C" />
+      <rect x="1" y="7" width="14" height="2" fill="#F5C84C" />
+      <rect x="4" y="4" width="8" height="8" fill="#C084FC" />
+      <rect x="6" y="6" width="4" height="4" fill="#FEF08A" />
+      <rect x="7" y="7" width="2" height="2" fill="#FFFDF5" />
+    </>
+  )}
+
+  {name === 'crate' && (
+    <>
+      <rect x="2" y="3" width="12" height="10" fill="#B45309" />
+      <rect x="3" y="4" width="10" height="8" fill="#D97706" />
+      <rect x="2" y="7" width="12" height="2" fill="#22D3EE" />
+      <rect x="7" y="3" width="2" height="10" fill="#F59E0B" />
+      <rect x="6" y="6" width="4" height="4" fill="#E0F2FE" />
+    </>
+  )}
+
+  {name === 'book' && (
+    <>
+      <rect x="3" y="2" width="10" height="12" fill="#1E3A8A" />
+      <rect x="4" y="3" width="8" height="10" fill="#F5EFE0" />
+      <rect x="3" y="2" width="2" height="12" fill="#F5C84C" />
+      <rect x="6" y="5" width="5" height="1" fill="#1D4ED8" />
+      <rect x="6" y="7" width="5" height="1" fill="#60A5FA" />
+      <rect x="6" y="9" width="3" height="1" fill="#1D4ED8" />
+    </>
+  )}
+
+  {name === 'exit' && (
+    <>
+      <rect x="4" y="2" width="8" height="2" fill="#F5C84C" />
+      <rect x="3" y="4" width="2" height="10" fill="#CBD5E1" />
+      <rect x="11" y="4" width="2" height="10" fill="#CBD5E1" />
+      <rect x="5" y="4" width="6" height="10" fill="#0F172A" />
+      <rect x="7" y="7" width="3" height="2" fill="#38BDF8" />
+      <rect x="6" y="8" width="2" height="1" fill="#93C5FD" />
+    </>
+  )}
+
+  {name === 'gem' && (
+    <>
+      {/* Faceted Sapphire Pixel Jewel */}
+      <rect x="5" y="1" width="6" height="1" fill="#040917" />
+      <rect x="3" y="2" width="2" height="2" fill="#040917" />
+      <rect x="11" y="2" width="2" height="2" fill="#040917" />
+      <rect x="2" y="4" width="1" height="8" fill="#040917" />
+      <rect x="13" y="4" width="1" height="8" fill="#040917" />
+      <rect x="3" y="12" width="2" height="2" fill="#040917" />
+      <rect x="11" y="12" width="2" height="2" fill="#040917" />
+      <rect x="5" y="14" width="6" height="1" fill="#040917" />
+      <rect x="5" y="2" width="6" height="12" fill="currentColor" />
+      <rect x="3" y="4" width="10" height="8" fill="currentColor" />
+      <rect x="4" y="3" width="8" height="10" fill="currentColor" />
+      {/* Specular & Shade Facets */}
+      <rect x="5" y="3" width="3" height="2" fill="#FFFFFF" fill-opacity="0.7" />
+      <rect x="4" y="5" width="2" height="2" fill="#BAE6FD" fill-opacity="0.65" />
+      <rect x="6" y="11" width="5" height="2" fill="#040917" fill-opacity="0.35" />
+      <rect x="10" y="7" width="2" height="5" fill="#040917" fill-opacity="0.28" />
+    </>
+  )}
+</svg>

@@ -121,8 +121,11 @@
     border-bottom: 2px solid rgba(28, 23, 38, 0.15);
     background: var(--color-sand, #e8d5a3);
     align-items: center;
-    gap: .75rem;
-    padding: .6rem 1.25rem;
+    gap: .5rem;
+    padding: .5rem .85rem;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     display: flex;
   }
   .panel__back {
@@ -131,12 +134,19 @@
     font-weight: 700;
     text-decoration: none;
     padding: .35rem .65rem;
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .panel__where {
     font-family: var(--font-pixel, monospace);
     font-size: .8rem;
     font-weight: 700;
     color: var(--color-ink, #1c1726);
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .board {
@@ -935,20 +945,522 @@ html[data-place^="dark-"] .panel__tab {
   border-color: #3b3355;
 }
 
+.panel__layout-presets {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 1680px) {
+  .panel__layout-presets > span {
+    display: none !important;
+  }
+}
+
+html[data-place^="dark-"] .panel__layout-presets > span {
+  color: #cbd5e1 !important;
+}
+
 html[data-place^="dark-"] .panel__preset-btn {
-  color: #94a3b8;
-  border-color: transparent;
+  color: #cbd5e1 !important;
+  opacity: 0.92;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(148, 163, 184, 0.22);
 }
 
 html[data-place^="dark-"] .panel__preset-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff !important;
+  border-color: rgba(251, 191, 36, 0.45);
 }
 
 html[data-place^="dark-"] .panel__preset-btn.is-active {
-  background: rgba(251, 191, 36, 0.16);
+  opacity: 1;
+  background: rgba(251, 191, 36, 0.2);
+  color: #fef08a !important;
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+html[data-place^="dark-"] .town-hud-burger-btn {
+  background: rgba(18, 6, 13, 0.86);
+  color: #fef2f2;
+  border: 1.5px solid rgba(220, 38, 38, 0.55);
+  box-shadow: 0 2px 0 rgba(7, 2, 5, 0.9), 0 4px 12px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html[data-place^="dark-"] .town-hud-burger-btn:hover,
+html[data-place^="dark-"] .town-hud-burger-btn.is-active {
+  background: rgba(44, 10, 22, 0.94);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+html[data-place^="dark-"] .town-hud-burger-btn .xmenu-btn__cap {
+  background: #450a0a;
+  color: #fde047;
+  border-color: #b45309;
+}
+
+/* ───────────────────────── Radiant Sky Chapel (Sunlit Sapphire Basilica) Theme ───────────────────────── */
+html[data-place="sky-chapel"] .panel {
+  background: #070f23;
+  color: #dbeafe;
+  border-left: 3px solid #1e3a8a !important;
+  scrollbar-color: #60a5fa #070f23;
+}
+
+html[data-place="sky-chapel"] .panel__body {
+  background-color: #070f23 !important;
+  background-image: radial-gradient(rgba(96, 165, 250, 0.10) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: #dbeafe !important;
+}
+
+html[data-place="sky-chapel"] .panel__bar,
+html[data-place="sky-chapel"] .panel__footer {
+  background: #060d1f !important;
+  border-color: #1e3a8a !important;
+  color: #93c5fd !important;
+}
+
+html[data-place="sky-chapel"] .panel__where {
+  color: #fde047 !important;
+}
+
+html[data-place="sky-chapel"] .panel__footer a {
+  color: #60a5fa !important;
+}
+
+html[data-place="sky-chapel"] .panel__footer a:hover {
+  color: #fde047 !important;
+}
+
+html[data-place="sky-chapel"] .panel__back {
+  border-color: #2563eb;
+  background: #0e1d42;
+  color: #f8fafc;
+  box-shadow: 2px 2px #040917;
+}
+
+html[data-place="sky-chapel"] .panel__back:hover {
+  background: #f5c84c;
+  color: #070f23;
+  border-color: #fde047;
+}
+
+html[data-place="sky-chapel"] .panel__tab {
+  background: #0e1d42;
+  color: #fde047;
+  border-color: #2563eb;
+}
+
+html[data-place="sky-chapel"] .panel__layout-presets > span {
+  color: #bfdbfe !important;
+}
+
+html[data-place="sky-chapel"] .panel__preset-btn {
+  color: #cbd5e1 !important;
+  opacity: 0.94;
+  background: rgba(30, 58, 138, 0.28);
+  border-color: rgba(96, 165, 250, 0.30);
+}
+
+html[data-place="sky-chapel"] .panel__preset-btn:hover {
+  opacity: 1;
+  background: rgba(37, 99, 235, 0.34);
+  color: #ffffff !important;
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+html[data-place="sky-chapel"] .panel__preset-btn.is-active {
+  opacity: 1;
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047 !important;
+  border-color: #f5c84c;
+}
+
+html[data-place="sky-chapel"] .town-hud-burger-btn {
+  background: rgba(11, 22, 48, 0.90);
+  color: #f8fafc;
+  border: 1.5px solid rgba(96, 165, 250, 0.6);
+  box-shadow: 0 2px 0 rgba(4, 9, 23, 0.9), 0 4px 12px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html[data-place="sky-chapel"] .town-hud-burger-btn:hover,
+html[data-place="sky-chapel"] .town-hud-burger-btn.is-active {
+  background: rgba(23, 37, 84, 0.96);
+  border-color: #f5c84c;
+  color: #fef9c3;
+}
+
+html[data-place="sky-chapel"] .town-hud-burger-btn .xmenu-btn__cap {
+  background: #172554;
+  color: #fde047;
+  border-color: #d49b27;
+}
+
+/* White Marble Sky Citadel — Sovereign Sapphire & Crown Gold */
+html[data-place="sky-citadel"] .panel {
+  background: #07122b;
+  border-left-color: #0b1a3c;
+  box-shadow: -8px 0 32px rgba(2, 6, 23, 0.7);
+}
+html[data-place="sky-citadel"] .panel__body {
+  background-color: #07122b !important;
+  background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: #e0f2fe !important;
+}
+html[data-place="sky-citadel"] .panel__bar,
+html[data-place="sky-citadel"] .panel__footer {
+  background: #050d22;
+  color: #e0f2fe;
+  border-color: #162a4d;
+}
+html[data-place="sky-citadel"] .panel__where {
+  color: #f5c84c;
+}
+html[data-place="sky-citadel"] .panel__back {
+  background: #0d1f45;
+  color: #e0f2fe;
+  border-color: #38bdf8;
+  box-shadow: 2px 2px 0 #020617;
+}
+html[data-place="sky-citadel"] .panel__back:hover {
+  background: #17346d;
+  border-color: #f5c84c;
+  color: #fef9c3;
+}
+html[data-place="sky-citadel"] .panel__tab {
+  color: #bae6fd;
+}
+html[data-place="sky-citadel"] .panel__tab.is-active {
+  background: #172554;
+  color: #fde047;
+  border-color: #f5c84c;
+}
+html[data-place="sky-citadel"] .panel__layout-presets > span {
+  color: #93c5fd;
+}
+html[data-place="sky-citadel"] .panel__preset-btn {
+  background: #0b1938;
+  border-color: #1e3a8a;
+  color: #93c5fd;
+}
+html[data-place="sky-citadel"] .panel__preset-btn.is-active {
+  background: #1d4ed8;
+  border-color: #f5c84c;
+  color: #fde047;
+  box-shadow: 0 0 8px rgba(245, 200, 76, 0.35);
+}
+html[data-place="sky-citadel"] .town-hud-burger-btn {
+  background: rgba(7, 18, 43, 0.9);
+  color: #e0f2fe;
+  border: 1.5px solid rgba(245, 200, 76, 0.65);
+  box-shadow: 0 2px 0 rgba(2, 6, 23, 0.9), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+html[data-place="sky-citadel"] .town-hud-burger-btn:hover,
+html[data-place="sky-citadel"] .town-hud-burger-btn.is-active {
+  background: rgba(23, 37, 84, 0.96);
+  border-color: #38bdf8;
+  color: #fef9c3;
+}
+html[data-place="sky-citadel"] .town-hud-burger-btn .xmenu-btn__cap {
+  background: #172554;
+  color: #fde047;
+  border-color: #f5c84c;
+}
+
+/* Upper Cloud Windmill — High-Slate Sky-Teal & Gale Amber */
+html[data-place="sky-windmill"] .panel {
+  background: #0a1624;
+  border-left-color: #0e1f33;
+  box-shadow: -8px 0 32px rgba(2, 6, 23, 0.7);
+}
+html[data-place="sky-windmill"] .panel__body {
+  background-color: #0a1624 !important;
+  background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: #e2e8f0 !important;
+}
+html[data-place="sky-windmill"] .panel__bar,
+html[data-place="sky-windmill"] .panel__footer {
+  background: #07101c;
+  color: #e2e8f0;
+  border-color: #16304d;
+}
+html[data-place="sky-windmill"] .panel__where {
+  color: #fbbf24;
+}
+html[data-place="sky-windmill"] .panel__back {
+  background: #0f243b;
+  color: #e0f2fe;
+  border-color: #38bdf8;
+  box-shadow: 2px 2px 0 #040912;
+}
+html[data-place="sky-windmill"] .panel__back:hover {
+  background: #163554;
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+html[data-place="sky-windmill"] .panel__tab {
+  color: #bae6fd;
+}
+html[data-place="sky-windmill"] .panel__tab.is-active {
+  background: #16324f;
   color: #fde68a;
-  border-color: rgba(251, 191, 36, 0.35);
+  border-color: #fbbf24;
+}
+html[data-place="sky-windmill"] .panel__layout-presets > span {
+  color: #93c5fd;
+}
+html[data-place="sky-windmill"] .panel__preset-btn {
+  background: #0d1d2e;
+  border-color: #1e4268;
+  color: #93c5fd;
+}
+html[data-place="sky-windmill"] .panel__preset-btn.is-active {
+  background: #0369a1;
+  border-color: #fbbf24;
+  color: #fef3c7;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+}
+html[data-place="sky-windmill"] .town-hud-burger-btn {
+  background: rgba(10, 22, 36, 0.9);
+  color: #e2e8f0;
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  box-shadow: 0 2px 0 rgba(4, 9, 18, 0.9), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+html[data-place="sky-windmill"] .town-hud-burger-btn:hover,
+html[data-place="sky-windmill"] .town-hud-burger-btn.is-active {
+  background: rgba(16, 39, 64, 0.96);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+html[data-place="sky-windmill"] .town-hud-burger-btn .xmenu-btn__cap {
+  background: #16324f;
+  color: #fde68a;
+  border-color: #fbbf24;
+}
+
+/* Lower Sky-Dock Workshop — Verdigris Steel, Cyan Aether & Copper */
+html[data-place="sky-workshop"] .panel {
+  background: #091318;
+  border-left-color: #132630;
+  box-shadow: -8px 0 32px rgba(2, 6, 23, 0.7);
+}
+html[data-place="sky-workshop"] .panel__body {
+  background-color: #091318 !important;
+  background-image: radial-gradient(rgba(34, 211, 238, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: #cffafe !important;
+}
+html[data-place="sky-workshop"] .panel__bar,
+html[data-place="sky-workshop"] .panel__footer {
+  background: #060d11;
+  color: #cffafe;
+  border-color: #1b3644;
+}
+html[data-place="sky-workshop"] .panel__where {
+  color: #22d3ee;
+}
+html[data-place="sky-workshop"] .panel__back {
+  background: #0f242c;
+  color: #cffafe;
+  border-color: #22d3ee;
+  box-shadow: 2px 2px 0 #030709;
+}
+html[data-place="sky-workshop"] .panel__back:hover {
+  background: #163642;
+  border-color: #f59e0b;
+  color: #fef3c7;
+}
+html[data-place="sky-workshop"] .panel__tab {
+  color: #a5f3fc;
+}
+html[data-place="sky-workshop"] .panel__tab.is-active {
+  background: #153440;
+  color: #67e8f9;
+  border-color: #f59e0b;
+}
+html[data-place="sky-workshop"] .panel__layout-presets > span {
+  color: #67e8f9;
+}
+html[data-place="sky-workshop"] .panel__preset-btn {
+  background: #0c1b22;
+  border-color: #1b3d4a;
+  color: #67e8f9;
+}
+html[data-place="sky-workshop"] .panel__preset-btn.is-active {
+  background: #0e7490;
+  border-color: #f59e0b;
+  color: #fef3c7;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.35);
+}
+html[data-place="sky-workshop"] .town-hud-burger-btn {
+  background: rgba(9, 19, 24, 0.9);
+  color: #cffafe;
+  border: 1.5px solid rgba(34, 211, 238, 0.65);
+  box-shadow: 0 2px 0 rgba(3, 7, 9, 0.9), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+html[data-place="sky-workshop"] .town-hud-burger-btn:hover,
+html[data-place="sky-workshop"] .town-hud-burger-btn.is-active {
+  background: rgba(21, 52, 64, 0.96);
+  border-color: #f59e0b;
+  color: #fef3c7;
+}
+html[data-place="sky-workshop"] .town-hud-burger-btn .xmenu-btn__cap {
+  background: #153440;
+  color: #67e8f9;
+  border-color: #f59e0b;
+}
+
+/* Cloudhaven Timber Inn — Warm Walnut Timber & Hearth Ember Gold */
+html[data-place="sky-inn"] .panel {
+  background: #180e0a;
+  border-left-color: #2b1810;
+  box-shadow: -8px 0 32px rgba(10, 4, 2, 0.72);
+}
+html[data-place="sky-inn"] .panel__body {
+  background-color: #180e0a !important;
+  background-image: radial-gradient(rgba(245, 158, 11, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: #fef3c7 !important;
+}
+html[data-place="sky-inn"] .panel__bar,
+html[data-place="sky-inn"] .panel__footer {
+  background: #120a07;
+  color: #fef3c7;
+  border-color: #452719;
+}
+html[data-place="sky-inn"] .panel__where {
+  color: #fbbf24;
+}
+html[data-place="sky-inn"] .panel__back {
+  background: #2b1710;
+  color: #fef3c7;
+  border-color: #f59e0b;
+  box-shadow: 2px 2px 0 #090402;
+}
+html[data-place="sky-inn"] .panel__back:hover {
+  background: #422216;
+  border-color: #fde68a;
+  color: #fffbeb;
+}
+html[data-place="sky-inn"] .panel__tab {
+  color: #fde68a;
+}
+html[data-place="sky-inn"] .panel__tab.is-active {
+  background: #3d2115;
+  color: #fcd34d;
+  border-color: #f59e0b;
+}
+html[data-place="sky-inn"] .panel__layout-presets > span {
+  color: #fcd34d;
+}
+html[data-place="sky-inn"] .panel__preset-btn {
+  background: #23120c;
+  border-color: #5c311f;
+  color: #fde68a;
+}
+html[data-place="sky-inn"] .panel__preset-btn.is-active {
+  background: #b45309;
+  border-color: #fde68a;
+  color: #fffbeb;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.38);
+}
+html[data-place="sky-inn"] .town-hud-burger-btn {
+  background: rgba(24, 14, 10, 0.92);
+  color: #fef3c7;
+  border: 1.5px solid rgba(245, 158, 11, 0.65);
+  box-shadow: 0 2px 0 rgba(9, 4, 2, 0.9), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+html[data-place="sky-inn"] .town-hud-burger-btn:hover,
+html[data-place="sky-inn"] .town-hud-burger-btn.is-active {
+  background: rgba(61, 33, 21, 0.96);
+  border-color: #fde68a;
+  color: #fffbeb;
+}
+html[data-place="sky-inn"] .town-hud-burger-btn .xmenu-btn__cap {
+  background: #3d2115;
+  color: #fcd34d;
+  border-color: #f59e0b;
+}
+
+/* Golden Astral Observatory — Starlight Midnight Indigo & Amethyst Violet */
+html[data-place="sky-observatory"] .panel {
+  background: #0a0d22;
+  border-left-color: #161b3d;
+  box-shadow: -8px 0 32px rgba(3, 5, 18, 0.74);
+}
+html[data-place="sky-observatory"] .panel__body {
+  background-color: #0a0d22 !important;
+  background-image: radial-gradient(rgba(192, 132, 252, 0.09) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: #ede9fe !important;
+}
+html[data-place="sky-observatory"] .panel__bar,
+html[data-place="sky-observatory"] .panel__footer {
+  background: #070919;
+  color: #ede9fe;
+  border-color: #272e5c;
+}
+html[data-place="sky-observatory"] .panel__where {
+  color: #c084fc;
+}
+html[data-place="sky-observatory"] .panel__back {
+  background: #14193b;
+  color: #ede9fe;
+  border-color: #a855f7;
+  box-shadow: 2px 2px 0 #03040c;
+}
+html[data-place="sky-observatory"] .panel__back:hover {
+  background: #232a5c;
+  border-color: #f5c84c;
+  color: #fef9c3;
+}
+html[data-place="sky-observatory"] .panel__tab {
+  color: #ddd6fe;
+}
+html[data-place="sky-observatory"] .panel__tab.is-active {
+  background: #1f2554;
+  color: #f5c84c;
+  border-color: #c084fc;
+}
+html[data-place="sky-observatory"] .panel__layout-presets > span {
+  color: #c4b5fd;
+}
+html[data-place="sky-observatory"] .panel__preset-btn {
+  background: #121633;
+  border-color: #313a73;
+  color: #c4b5fd;
+}
+html[data-place="sky-observatory"] .panel__preset-btn.is-active {
+  background: #6d28d9;
+  border-color: #f5c84c;
+  color: #fef9c3;
+  box-shadow: 0 0 8px rgba(192, 132, 252, 0.4);
+}
+html[data-place="sky-observatory"] .town-hud-burger-btn {
+  background: rgba(10, 13, 34, 0.9);
+  color: #ede9fe;
+  border: 1.5px solid rgba(192, 132, 252, 0.65);
+  box-shadow: 0 2px 0 rgba(3, 4, 12, 0.9), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+html[data-place="sky-observatory"] .town-hud-burger-btn:hover,
+html[data-place="sky-observatory"] .town-hud-burger-btn.is-active {
+  background: rgba(31, 37, 84, 0.96);
+  border-color: #f5c84c;
+  color: #fef9c3;
+}
+html[data-place="sky-observatory"] .town-hud-burger-btn .xmenu-btn__cap {
+  background: #1f2554;
+  color: #f5c84c;
+  border-color: #c084fc;
 }
 
 /* ─── MCP Base Layout & Typography ─── */
@@ -3048,4 +3560,1053 @@ html[data-place="town"] .panel__footer a {
   border-color: #a7f3d0;
   box-shadow: 2px 2px 0 #064e3b;
 }
+
+/* ── Dark Castle Abyssal Citadel Thematic Map Labels & Seal Badges ────────── */
+.town[data-scene="dark-castle"] .town-labels .town-label {
+  background: rgba(19, 10, 36, 0.94);
+  color: #f5ecff;
+  border: 1.5px solid #9333ea;
+  box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.25), 0 2px 0 #090512, 0 5px 14px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label[data-occluding-hero="1"] {
+  opacity: 0.22;
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label::after {
+  border-top-color: #9333ea;
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label:hover {
+  background: #2e1065;
+  border-color: #e879f9;
+  color: #ffffff;
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label--portal {
+  border-color: #f43f5e;
+  background: rgba(36, 9, 28, 0.94);
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label--portal::after {
+  border-top-color: #f43f5e;
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label--poi {
+  background: rgba(24, 15, 42, 0.92);
+  border-color: #a78bfa;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="dark-castle-return"] {
+  background: rgba(8, 36, 56, 0.94);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="dark-castle-return"]::after {
+  border-top-color: #38bdf8;
+}
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="obsidian-obelisk"] {
+  background: rgba(34, 12, 54, 0.94);
+  border-color: #d946ef;
+  color: #fae8ff;
+}
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="obsidian-obelisk"]::after {
+  border-top-color: #d946ef;
+}
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="crimson-forge"] {
+  border-color: #f97316;
+}
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="crimson-forge"]::after {
+  border-top-color: #f97316;
+}
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="blood-manor"] {
+  background: rgba(38, 10, 18, 0.94);
+  border-color: #ef4444;
+}
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="blood-manor"]::after {
+  border-top-color: #ef4444;
+}
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="chrono-vault"] {
+  border-color: #eab308;
+}
+.town[data-scene="dark-castle"] .town-labels .town-label[data-id="chrono-vault"]::after {
+  border-top-color: #eab308;
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label .dc-seal-tick {
+  display: none;
+  margin-left: 2px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #10b981, #eab308);
+  color: #052e16;
+  font-size: 0.6rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label[data-seal-unlocked="1"] .dc-seal-tick {
+  display: inline-block;
+}
+
+.town[data-scene="dark-castle"] .town-labels .town-label[data-seal-unlocked="1"] {
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.4), 0 0 10px rgba(234, 179, 8, 0.45), 0 2px 0 #090512;
+}
+
+/* ── Blood Manor Interior (/dark-castle/manor) Dark Burgundy Proximity Labels ── */
+.town[data-scene="dark-manor"] .town-labels .town-label {
+  background: rgba(32, 8, 16, 0.94);
+  color: #fef2f2;
+  border: 1.5px solid #dc2626;
+  box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.2), 0 2px 0 #140308, 0 5px 14px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.2s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.town[data-scene="dark-manor"] .town-labels .town-label::after {
+  border-top-color: #dc2626;
+}
+
+.town[data-scene="dark-manor"] .town-labels .town-label:hover {
+  background: #4c0b1d;
+  border-color: #fbbf24;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 3px 0 #1c040b, 0 8px 18px rgba(220, 38, 38, 0.35);
+}
+
+.town[data-scene="dark-manor"] .town-labels .town-label:hover::after {
+  border-top-color: #fbbf24;
+}
+
+.town[data-scene="dark-manor"] .town-labels .town-label[data-id="darkrai"] {
+  border-color: #ef4444;
+  background: rgba(28, 7, 15, 0.95);
+}
+.town[data-scene="dark-manor"] .town-labels .town-label[data-id="giratina"] {
+  border-color: #a855f7;
+  background: rgba(24, 9, 34, 0.95);
+}
+.town[data-scene="dark-manor"] .town-labels .town-label[data-id="urshifu"] {
+  border-color: #f59e0b;
+  background: rgba(36, 12, 14, 0.95);
+}
+
+.town[data-scene="dark-manor"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="dark-manor"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="dark-manor"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #dc2626;
+}
+
+.town[data-scene="dark-manor"] .town-labels .town-label[data-id="darkrai"][data-anchor="below"]::after {
+  border-bottom-color: #ef4444;
+}
+.town[data-scene="dark-manor"] .town-labels .town-label[data-id="giratina"][data-anchor="below"]::after {
+  border-bottom-color: #a855f7;
+}
+.town[data-scene="dark-manor"] .town-labels .town-label[data-id="urshifu"][data-anchor="below"]::after {
+  border-bottom-color: #f59e0b;
+}
+
+.town[data-scene="dark-manor"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #fbbf24;
+}
+
+/* ── Chained Chrono Vault (/dark-castle/vault) Sapphire-Gold Proximity Labels ── */
+.town[data-scene="dark-vault"] .town-labels .town-label {
+  background: rgba(11, 19, 43, 0.94);
+  color: #fef3c7;
+  border: 1.5px solid #d97706;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.18), 0 2px 0 #050814, 0 5px 14px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.2s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.town[data-scene="dark-vault"] .town-labels .town-label::after {
+  border-top-color: #d97706;
+}
+
+.town[data-scene="dark-vault"] .town-labels .town-label:hover {
+  background: #172554;
+  border-color: #fbbf24;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.28), 0 3px 0 #060a18, 0 8px 18px rgba(56, 189, 248, 0.28);
+}
+
+.town[data-scene="dark-vault"] .town-labels .town-label:hover::after {
+  border-top-color: #fbbf24;
+}
+
+.town[data-scene="dark-vault"] .town-labels .town-label[data-id="dialga"] {
+  border-color: #38bdf8;
+  background: rgba(8, 25, 48, 0.95);
+}
+.town[data-scene="dark-vault"] .town-labels .town-label[data-id="celebi"] {
+  border-color: #34d399;
+  background: rgba(6, 32, 26, 0.95);
+}
+.town[data-scene="dark-vault"] .town-labels .town-label[data-id="chronomon"] {
+  border-color: #fbbf24;
+  background: rgba(28, 22, 12, 0.95);
+}
+
+.town[data-scene="dark-vault"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="dark-vault"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="dark-vault"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #d97706;
+}
+
+.town[data-scene="dark-vault"] .town-labels .town-label[data-id="dialga"][data-anchor="below"]::after {
+  border-bottom-color: #38bdf8;
+}
+.town[data-scene="dark-vault"] .town-labels .town-label[data-id="celebi"][data-anchor="below"]::after {
+  border-bottom-color: #34d399;
+}
+.town[data-scene="dark-vault"] .town-labels .town-label[data-id="chronomon"][data-anchor="below"]::after {
+  border-bottom-color: #fbbf24;
+}
+
+.town[data-scene="dark-vault"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #fbbf24;
+}
+
+/* ── Shadow Cathedral (/dark-castle/cathedral) Midnight Amethyst Proximity Labels ── */
+.town[data-scene="dark-cathedral"] .town-labels .town-label {
+  background: rgba(20, 10, 38, 0.94);
+  color: #f3e8ff;
+  border: 1.5px solid #9333ea;
+  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.2), 0 2px 0 #090414, 0 5px 14px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.2s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.town[data-scene="dark-cathedral"] .town-labels .town-label::after {
+  border-top-color: #9333ea;
+}
+
+.town[data-scene="dark-cathedral"] .town-labels .town-label:hover {
+  background: #3b0764;
+  border-color: #fbbf24;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 3px 0 #0c041a, 0 8px 18px rgba(168, 85, 247, 0.35);
+}
+
+.town[data-scene="dark-cathedral"] .town-labels .town-label:hover::after {
+  border-top-color: #fbbf24;
+}
+
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-id="lunala"] {
+  border-color: #fde047;
+  background: rgba(26, 12, 46, 0.95);
+}
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-id="necrozma"] {
+  border-color: #38bdf8;
+  background: rgba(12, 18, 42, 0.95);
+}
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-id="gardevoir"] {
+  border-color: #c084fc;
+  background: rgba(28, 12, 42, 0.95);
+}
+
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #9333ea;
+}
+
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-id="lunala"][data-anchor="below"]::after {
+  border-bottom-color: #fde047;
+}
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-id="necrozma"][data-anchor="below"]::after {
+  border-bottom-color: #38bdf8;
+}
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-id="gardevoir"][data-anchor="below"]::after {
+  border-bottom-color: #c084fc;
+}
+
+.town[data-scene="dark-cathedral"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #fbbf24;
+}
+
+/* ── Crimson Reactor Forge (27×24 Suspended Catwalk Foundry) dark molten-steel proximity labels ── */
+.town[data-scene="dark-forge"] .town-labels .town-label {
+  background: rgba(20, 12, 14, 0.94);
+  border: 2px solid #ea580c;
+  color: #fff7ed;
+  box-shadow: inset 0 1px 0 rgba(254, 215, 170, 0.16), 0 3px 0 #090406, 0 6px 14px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label::after {
+  border-top-color: #ea580c;
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label:hover {
+  background: #431407;
+  border-color: #fbbf24;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.28), 0 3px 0 #090406, 0 8px 18px rgba(249, 115, 22, 0.35);
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label:hover::after {
+  border-top-color: #fbbf24;
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="coolant-valves"],
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="telemetry-terminal"] {
+  border-color: #38bdf8;
+  background: rgba(8, 22, 34, 0.95);
+}
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="coolant-valves"]::after,
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="telemetry-terminal"]::after {
+  border-top-color: #38bdf8;
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="plasma-batteries"] {
+  border-color: #10b981;
+  background: rgba(8, 26, 20, 0.95);
+}
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="plasma-batteries"]::after {
+  border-top-color: #10b981;
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="machinedramon"] {
+  border-color: #fbbf24;
+  background: rgba(24, 18, 16, 0.95);
+}
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="charizard"] {
+  border-color: #fb923c;
+  background: rgba(30, 14, 10, 0.95);
+}
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="groudon"] {
+  border-color: #ef4444;
+  background: rgba(30, 10, 10, 0.95);
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #ea580c;
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="machinedramon"][data-anchor="below"]::after {
+  border-bottom-color: #fbbf24;
+}
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="charizard"][data-anchor="below"]::after {
+  border-bottom-color: #fb923c;
+}
+.town[data-scene="dark-forge"] .town-labels .town-label[data-id="groudon"][data-anchor="below"]::after {
+  border-bottom-color: #ef4444;
+}
+
+.town[data-scene="dark-forge"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #fbbf24;
+}
+
+/* ── Sky Castle (80×80 Procedural Floating Archipelago) Daytime Ivory/Navy/Gold Labels ── */
+.town[data-scene="sky-castle"] .town-labels .town-label {
+  background: rgba(255, 251, 240, 0.96);
+  border: 2px solid #1e3a8a;
+  color: #0f172a;
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #1e3a8a, 0 6px 14px rgba(15, 23, 42, 0.28);
+  text-shadow: none;
+  font-weight: 800;
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label::after {
+  border-top-color: #1e3a8a;
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label:hover {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #1e293b;
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #92400e, 0 8px 18px rgba(217, 119, 6, 0.35);
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label:hover::after {
+  border-top-color: #d97706;
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label[data-id="sky-castle-return"] {
+  background: linear-gradient(180deg, #0c4a6e, #082f49);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.4), 0 3px 0 #041d2e, 0 6px 14px rgba(2, 132, 199, 0.38);
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label[data-id="sky-castle-return"]::after {
+  border-top-color: #38bdf8;
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label[data-id="sky_crystal_plaza"] {
+  background: linear-gradient(180deg, #172554, #0f172a);
+  border-color: #fbbf24;
+  color: #fef3c7;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.35), 0 3px 0 #091026, 0 6px 14px rgba(56, 189, 248, 0.32);
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label[data-id="sky_crystal_plaza"]::after {
+  border-top-color: #fbbf24;
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label--poi {
+  background: rgba(255, 251, 240, 0.9);
+  border-color: #0284c7;
+  color: #0c4a6e;
+  font-size: 0.65rem;
+  padding: 2px 7px;
+  box-shadow: 0 2px 0 #0369a1, 0 4px 10px rgba(15, 23, 42, 0.2);
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label--poi::after {
+  border-top-color: #0284c7;
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label .sky-plume-tick {
+  display: none;
+  margin-left: 2px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #f59e0b, #0284c7);
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label[data-plume-unlocked="1"] .sky-plume-tick {
+  display: inline-block;
+}
+
+.town[data-scene="sky-castle"] .town-labels .town-label[data-plume-unlocked="1"] {
+  border-color: #d97706;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 10px rgba(251, 191, 36, 0.55), 0 3px 0 #92400e;
+}
+
+/* ── Radiant Sky Chapel (27×25 Sunlit Sapphire Basilica) Warm-Ivory & Sapphire Proximity Labels ── */
+.town[data-scene="sky-chapel"] .town-labels .town-label {
+  background: rgba(15, 31, 68, 0.94);
+  color: #fffdf5;
+  border: 1.5px solid #f5c84c;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 245, 0.24), 0 2px 0 #091229, 0 5px 14px rgba(15, 23, 42, 0.55);
+  transition: opacity 0.2s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.town[data-scene="sky-chapel"] .town-labels .town-label::after {
+  border-top-color: #f5c84c;
+}
+
+.town[data-scene="sky-chapel"] .town-labels .town-label:hover {
+  background: #1d387d;
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.35), 0 3px 0 #0b1630, 0 8px 18px rgba(56, 189, 248, 0.35);
+}
+
+.town[data-scene="sky-chapel"] .town-labels .town-label:hover::after {
+  border-top-color: #fde047;
+}
+
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-id="arceus"] {
+  border-color: #fde047;
+  background: rgba(23, 37, 84, 0.96);
+}
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-id="seraphimon"] {
+  border-color: #38bdf8;
+  background: rgba(12, 34, 72, 0.95);
+}
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-id="sakuyamon"] {
+  border-color: #c084fc;
+  background: rgba(28, 22, 68, 0.95);
+}
+
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #f5c84c;
+}
+
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-id="arceus"][data-anchor="below"]::after {
+  border-bottom-color: #fde047;
+}
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-id="seraphimon"][data-anchor="below"]::after {
+  border-bottom-color: #38bdf8;
+}
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-id="sakuyamon"][data-anchor="below"]::after {
+  border-bottom-color: #c084fc;
+}
+
+.town[data-scene="sky-chapel"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #fde047;
+}
+
+/* ── Golden Astral Observatory (27×23 Grand Astral Rotunda) Astral-Indigo, Amethyst & Gold Proximity Labels ── */
+.town[data-scene="sky-observatory"] .town-labels .town-label {
+  background: rgba(17, 22, 59, 0.95);
+  color: #faf5ff;
+  border: 1.5px solid #c084fc;
+  box-shadow: inset 0 1px 0 rgba(233, 213, 255, 0.22), 0 2px 0 #070a1c, 0 5px 14px rgba(15, 23, 42, 0.62);
+  transition: opacity 0.2s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.town[data-scene="sky-observatory"] .town-labels .town-label::after {
+  border-top-color: #c084fc;
+}
+
+.town[data-scene="sky-observatory"] .town-labels .town-label:hover {
+  background: #2e1654;
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.32), 0 3px 0 #090d24, 0 8px 18px rgba(168, 85, 247, 0.38);
+}
+
+.town[data-scene="sky-observatory"] .town-labels .town-label:hover::after {
+  border-top-color: #fde047;
+}
+
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-id="deoxys"] {
+  border-color: #a855f7;
+  background: rgba(30, 18, 66, 0.96);
+}
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-id="gracenovamon"] {
+  border-color: #c084fc;
+  background: rgba(24, 20, 68, 0.95);
+}
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-id="amaterasumon"] {
+  border-color: #f5c84c;
+  background: rgba(28, 24, 58, 0.96);
+}
+
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #c084fc;
+}
+
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-id="deoxys"][data-anchor="below"]::after {
+  border-bottom-color: #a855f7;
+}
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-id="gracenovamon"][data-anchor="below"]::after {
+  border-bottom-color: #c084fc;
+}
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-id="amaterasumon"][data-anchor="below"]::after {
+  border-bottom-color: #f5c84c;
+}
+
+.town[data-scene="sky-observatory"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #fde047;
+}
+
+/* ── White Marble Sky Citadel (29×25 Grand Sovereign Palace) Royal Sapphire, Crimson & Gold Proximity Labels ── */
+.town[data-scene="sky-citadel"] .town-labels .town-label {
+  background: rgba(10, 24, 54, 0.95);
+  color: #f8fafc;
+  border: 1.5px solid #f5c84c;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.24), 0 2px 0 #050d20, 0 5px 14px rgba(8, 20, 43, 0.62);
+  transition: opacity 0.2s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.town[data-scene="sky-citadel"] .town-labels .town-label::after {
+  border-top-color: #f5c84c;
+}
+
+.town[data-scene="sky-citadel"] .town-labels .town-label:hover {
+  background: #172b69;
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.35), 0 3px 0 #07132c, 0 8px 18px rgba(56, 189, 248, 0.35);
+}
+
+.town[data-scene="sky-citadel"] .town-labels .town-label:hover::after {
+  border-top-color: #38bdf8;
+}
+
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-id="rayquaza"] {
+  border-color: #10b981;
+  background: rgba(8, 36, 42, 0.96);
+}
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-id="imp_paladin"] {
+  border-color: #38bdf8;
+  background: rgba(12, 34, 72, 0.96);
+}
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-id="valkyrimon"] {
+  border-color: #f472b6;
+  background: rgba(44, 16, 42, 0.95);
+}
+
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #f5c84c;
+}
+
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-id="rayquaza"][data-anchor="below"]::after {
+  border-bottom-color: #10b981;
+}
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-id="imp_paladin"][data-anchor="below"]::after {
+  border-bottom-color: #38bdf8;
+}
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-id="valkyrimon"][data-anchor="below"]::after {
+  border-bottom-color: #f472b6;
+}
+
+.town[data-scene="sky-citadel"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #38bdf8;
+}
+
+/* ── Cloudhaven Timber Inn (31×25 Warm Tudor Lodge) Espresso-Mahogany & Warm Gold Proximity Labels ── */
+.town[data-scene="sky-inn"] .town-labels .town-label {
+  background: rgba(36, 19, 12, 0.95);
+  color: #fffbeb;
+  border: 1.5px solid #f5c84c;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.22), 0 2px 0 #120B08, 0 5px 14px rgba(18, 11, 8, 0.65);
+  transition: opacity 0.2s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.town[data-scene="sky-inn"] .town-labels .town-label::after {
+  border-top-color: #f5c84c;
+}
+
+.town[data-scene="sky-inn"] .town-labels .town-label:hover {
+  background: #4a2511;
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.35), 0 3px 0 #120B08, 0 8px 18px rgba(245, 158, 11, 0.38);
+}
+
+.town[data-scene="sky-inn"] .town-labels .town-label:hover::after {
+  border-top-color: #fde047;
+}
+
+.town[data-scene="sky-inn"] .town-labels .town-label[data-id="latias"] {
+  border-color: #fb7185;
+  background: rgba(52, 16, 22, 0.95);
+}
+.town[data-scene="sky-inn"] .town-labels .town-label[data-id="phoenixmon"] {
+  border-color: #fbbf24;
+  background: rgba(46, 26, 10, 0.95);
+}
+.town[data-scene="sky-inn"] .town-labels .town-label[data-id="zhuqiaomon"] {
+  border-color: #f97316;
+  background: rgba(56, 20, 12, 0.95);
+}
+
+.town[data-scene="sky-inn"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="sky-inn"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="sky-inn"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #f5c84c;
+}
+
+.town[data-scene="sky-inn"] .town-labels .town-label[data-id="latias"][data-anchor="below"]::after {
+  border-bottom-color: #fb7185;
+}
+.town[data-scene="sky-inn"] .town-labels .town-label[data-id="phoenixmon"][data-anchor="below"]::after {
+  border-bottom-color: #fbbf24;
+}
+.town[data-scene="sky-inn"] .town-labels .town-label[data-id="zhuqiaomon"][data-anchor="below"]::after {
+  border-bottom-color: #f97316;
+}
+
+.town[data-scene="sky-inn"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #fde047;
+}
+
+/* ── Lower Sky-Dock Workshop (31×25 Airship Engineering Hangar) Dark Steel-Teal & Brass Proximity Labels ── */
+.town[data-scene="sky-workshop"] .town-labels .town-label {
+  background: rgba(19, 38, 48, 0.95);
+  color: #f0f9ff;
+  border: 1.5px solid #f5c84c;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.22), 0 2px 0 #070E14, 0 5px 14px rgba(10, 17, 24, 0.65);
+  transition: opacity 0.2s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.town[data-scene="sky-workshop"] .town-labels .town-label::after {
+  border-top-color: #f5c84c;
+}
+
+.town[data-scene="sky-workshop"] .town-labels .town-label:hover {
+  background: #155e63;
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.35), 0 3px 0 #0A1118, 0 8px 18px rgba(56, 189, 248, 0.35);
+}
+
+.town[data-scene="sky-workshop"] .town-labels .town-label:hover::after {
+  border-top-color: #38bdf8;
+}
+
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-id="reshiram"] {
+  border-color: #f97316;
+  background: rgba(34, 24, 28, 0.95);
+}
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-id="plusiamon"] {
+  border-color: #38bdf8;
+  background: rgba(13, 46, 56, 0.95);
+}
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-id="crossmon"] {
+  border-color: #facc15;
+  background: rgba(38, 34, 20, 0.95);
+}
+
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #f5c84c;
+}
+
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-id="reshiram"][data-anchor="below"]::after {
+  border-bottom-color: #f97316;
+}
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-id="plusiamon"][data-anchor="below"]::after {
+  border-bottom-color: #38bdf8;
+}
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-id="crossmon"][data-anchor="below"]::after {
+  border-bottom-color: #facc15;
+}
+
+.town[data-scene="sky-workshop"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #38bdf8;
+}
+
+/* ── Upper Cloud Windmill (31×25 Sky-Slate Millhouse Loft) Navy-Cedar & Antique-Brass Proximity Labels ── */
+.town[data-scene="sky-windmill"] .town-labels .town-label {
+  background: rgba(20, 34, 54, 0.95);
+  color: #fffbeb;
+  border: 1.5px solid #f5c84c;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.22), 0 2px 0 #080E18, 0 5px 14px rgba(11, 18, 30, 0.65);
+  transition: opacity 0.2s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.town[data-scene="sky-windmill"] .town-labels .town-label::after {
+  border-top-color: #f5c84c;
+}
+
+.town[data-scene="sky-windmill"] .town-labels .town-label:hover {
+  background: #0369a1;
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.35), 0 3px 0 #0B121E, 0 8px 18px rgba(56, 189, 248, 0.35);
+}
+
+.town[data-scene="sky-windmill"] .town-labels .town-label:hover::after {
+  border-top-color: #38bdf8;
+}
+
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-id="latios"] {
+  border-color: #38bdf8;
+  background: rgba(12, 30, 54, 0.95);
+}
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-id="vortexdramon"] {
+  border-color: #22d3ee;
+  background: rgba(13, 46, 56, 0.95);
+}
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-id="varodurumon"] {
+  border-color: #facc15;
+  background: rgba(44, 24, 52, 0.95);
+}
+
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #f5c84c;
+}
+
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-id="latios"][data-anchor="below"]::after {
+  border-bottom-color: #38bdf8;
+}
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-id="vortexdramon"][data-anchor="below"]::after {
+  border-bottom-color: #22d3ee;
+}
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-id="varodurumon"][data-anchor="below"]::after {
+  border-bottom-color: #facc15;
+}
+
+.town[data-scene="sky-windmill"] .town-labels .town-label[data-anchor="below"]:hover::after {
+  border-top: none;
+  border-bottom-color: #38bdf8;
+}
+
+/* ── Royal Kingdom (100×100 Procedural Capital) Unified Midnight-Navy & Antique-Gold Royal Plaques ── */
+.town[data-scene="kingdom"] .town-labels .town-label,
+.town[data-scene="kingdom"] .town-labels .town-label--building,
+.town[data-scene="kingdom"] .town-labels .town-label--portal {
+  background: linear-gradient(180deg, rgba(16, 28, 56, 0.96) 0%, rgba(10, 18, 38, 0.98) 100%);
+  color: #fef3c7;
+  border: 2px solid #d4a037;
+  box-shadow:
+    inset 0 0 0 1px rgba(254, 240, 138, 0.34),
+    inset 0 1px 0 rgba(254, 240, 138, 0.38),
+    0 3px 0 #1f160d,
+    0 5px 12px rgba(31, 22, 13, 0.56);
+  font-weight: 700;
+}
+
+.town[data-scene="kingdom"] .town-labels[data-zoom-tier="mid"] .town-label {
+  padding: 3px 9px;
+  font-size: 10.5px;
+}
+
+.town[data-scene="kingdom"] .town-labels[data-zoom-tier="overview"] .town-label {
+  padding: 2px 7px;
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  border-width: 1.5px;
+}
+
+.town[data-scene="kingdom"] .town-labels .town-label::after,
+.town[data-scene="kingdom"] .town-labels .town-label--building::after,
+.town[data-scene="kingdom"] .town-labels .town-label--portal::after {
+  border-top-color: #d4a037;
+}
+
+.town[data-scene="kingdom"] .town-labels .town-label:hover,
+.town[data-scene="kingdom"] .town-labels .town-label--building:hover,
+.town[data-scene="kingdom"] .town-labels .town-label--portal:hover {
+  background: linear-gradient(180deg, #1d3a72 0%, #102145 100%);
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 #fef08a, 0 3px 0 #070d1f, 0 0 14px rgba(251, 191, 36, 0.42);
+}
+
+.town[data-scene="kingdom"] .town-labels .town-label:hover::after,
+.town[data-scene="kingdom"] .town-labels .town-label--building:hover::after,
+.town[data-scene="kingdom"] .town-labels .town-label--portal:hover::after {
+  border-top-color: #fde047;
+}
+
+.town[data-scene="kingdom"] .town-labels .town-label[data-id="kingdom-return"],
+.town[data-scene="kingdom"] .town-labels .town-label[data-id="harbour-gate"] {
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+.town[data-scene="kingdom"] .town-labels .town-label[data-id="kingdom-return"]::after,
+.town[data-scene="kingdom"] .town-labels .town-label[data-id="harbour-gate"]::after {
+  border-top-color: #38bdf8;
+}
+
+.town[data-scene="kingdom"] .town-labels .town-label[data-id="excalibur_shrine"] {
+  border-color: #fbbf24;
+  box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.4), 0 3px 0 #070d1f, 0 0 14px rgba(251, 191, 36, 0.35);
+}
+
+.town[data-scene="kingdom"] .town-labels .town-label[data-id="excalibur_shrine"]::after {
+  border-top-color: #fbbf24;
+}
+
+/* ── Shared Royal Foundry (Blacksmith 23×20) & Grand Arcane Sanctum (Mage Tower 23×20) Pixel Plaques ── */
+.town[data-scene="kingdom-blacksmith"] {
+  --plaque-bg-top: rgba(16, 28, 56, 0.97);
+  --plaque-bg-bot: rgba(10, 18, 38, 0.99);
+  --plaque-npc-top: rgba(24, 41, 78, 0.97);
+  --plaque-npc-bot: rgba(13, 24, 50, 0.99);
+  --plaque-hover-top: #1d3a72;
+  --plaque-hover-bot: #102145;
+  --plaque-shadow: #0a080c;
+  --plaque-inner: rgba(254, 240, 138, 0.3);
+}
+
+.town[data-scene="kingdom-mage-tower"] {
+  --plaque-bg-top: rgba(25, 20, 68, 0.97);
+  --plaque-bg-bot: rgba(13, 10, 38, 0.99);
+  --plaque-npc-top: rgba(41, 29, 98, 0.97);
+  --plaque-npc-bot: rgba(20, 14, 54, 0.99);
+  --plaque-hover-top: #372882;
+  --plaque-hover-bot: #1c154a;
+  --plaque-shadow: #070512;
+  --plaque-inner: rgba(216, 180, 254, 0.34);
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label,
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label--royal-plaque {
+  border-radius: 2px;
+  padding: 3px 8px;
+  gap: 5px;
+  min-height: 22px;
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, var(--plaque-bg-top) 0%, var(--plaque-bg-bot) 100%);
+  color: #fef3c7;
+  border: 2px solid #d4a037;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 0 0 1px var(--plaque-inner),
+    0 2px 0 var(--plaque-shadow),
+    0 4px 10px rgba(0, 0, 0, 0.56);
+  transition: opacity 0.16s ease, background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label[data-role="npc"] {
+  border-color: #f5c84c;
+  color: #fffbeb;
+  background: linear-gradient(180deg, var(--plaque-npc-top) 0%, var(--plaque-npc-bot) 100%);
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label__icon--px {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label::after {
+  border-top-color: #d4a037;
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label[data-role="npc"]::after {
+  border-top-color: #f5c84c;
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label:hover,
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label[aria-current] {
+  background: linear-gradient(180deg, var(--plaque-hover-top) 0%, var(--plaque-hover-bot) 100%);
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px #fef08a,
+    0 3px 0 var(--plaque-shadow),
+    0 0 12px rgba(251, 191, 36, 0.42);
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label:hover::after,
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label[aria-current]::after {
+  border-top-color: #fde047;
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label[data-anchor="below"] {
+  transform-origin: 50% 0%;
+  transform: translate(-50%, 0%) scale(var(--label-scale, 1));
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label[data-anchor="below"]:hover {
+  transform: translate(-50%, 4%) scale(calc(var(--label-scale, 1) * 1.06));
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label[data-anchor="below"]::after {
+  top: -4px;
+  bottom: auto;
+  border-top: none;
+  border-bottom: 4px solid #d4a037;
+}
+
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label[data-anchor="below"]:hover::after,
+:is(.town[data-scene="kingdom-blacksmith"], .town[data-scene="kingdom-mage-tower"]) .town-labels .town-label[data-anchor="below"][aria-current]::after {
+  border-top: none;
+  border-bottom-color: #fde047;
+}
+
+
 

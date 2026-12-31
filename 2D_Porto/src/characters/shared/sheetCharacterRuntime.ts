@@ -143,7 +143,7 @@ export async function loadSheetCharacter(
         rawIdleDirs.push(createEmptyFrame());
         continue;
       }
-      const workH = mode === 'overworld' ? 144 : 240;
+      const workH = mode === 'overworld' ? 160 : 240;
       const rect = spec.idleRects[dir];
       const [sliced] = sliceFrames(idleImg, [rect], {
         chroma: spec.chroma.idle,
@@ -155,7 +155,7 @@ export async function loadSheetCharacter(
     }
     const rawIdle = padToUniformBottomCenter(rawIdleDirs);
     const idle = rawIdle.map((f) =>
-      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 96, true)
+      f.width <= 1 && f.height <= 1 ? f : downscaleFrame(f, 160, false)
     );
 
     // 2. Slice 4-step directional walk cycles (uniform per direction so stride doesn't jitter)
@@ -170,8 +170,8 @@ export async function loadSheetCharacter(
       const frames = sliceFrames(walkImg, rects, {
         chroma: spec.chroma.walk,
         trim: 'uniform',
-        maxWorkHeight: mode === 'overworld' ? 144 : 240,
-      }).map((f) => downscaleFrame(f, 96, true));
+        maxWorkHeight: mode === 'overworld' ? 160 : 240,
+      }).map((f) => downscaleFrame(f, 160, false));
       walk.push(...frames);
       await yieldToFrame();
     }

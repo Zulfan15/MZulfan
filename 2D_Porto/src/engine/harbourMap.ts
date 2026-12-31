@@ -153,7 +153,7 @@ export function createHarbourMap(_data: TownData): TownMap {
     }
   };
 
-  // 1. North Entry Road from Royal Kingdom (22, 59)
+  // 1. North Entry Road from Royal Kingdom (50, 98 -> spawn 50, 94)
   fillRect(21, 0, 24, 18, Tile.PATH, 0);
 
   // 2. Central Cobbled Cargo Quay & Road Junction

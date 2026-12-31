@@ -1,96 +1,67 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-14T04:08:16.801Z",
+  "updatedAt": "2026-12-23T07:40:00.000Z",
   "buildings": [
     {
-      "id": "janusmon_mxmqkao2_1",
-      "name": "Janusmon, Dewa berwajah dua penjaga gerbang #1",
-      "x": 24,
-      "y": 33,
+      "id": "venommyotismon_dc_1",
+      "name": "VenomMyotismon, Shadow Cathedral Sentinel",
+      "x": 4,
+      "y": 20,
       "w": 2,
       "h": 2,
       "kind": "digimon",
-      "subType": "janusmon",
+      "subType": "venommyotismon",
       "orientation": "S",
-      "dialogue": "JANUSMON (Ultra · Vaccine): \"Janusmon (Mitologi & Dewa Kuno) — Dewa berwajah dua penjaga gerbang masa lalu dan masa depan.\" Signature Move: Janus Sovereign Strike."
+      "dialogue": "VENOMMYOTISMON (Mega · Virus): \"The stained-glass chimes answer only to those who conquer the Echo Organ within Shadow Cathedral.\""
     },
     {
-      "id": "ganeshamon_mxmqngdf_1",
-      "name": "Ganeshamon, Dewa berkepala gajah penghancur rintangan #1",
-      "x": 19,
-      "y": 33,
+      "id": "machinedramon_dc_1",
+      "name": "Machinedramon, Crimson Reactor Warden",
+      "x": 39,
+      "y": 19,
       "w": 2,
       "h": 2,
       "kind": "digimon",
-      "subType": "ganeshamon",
+      "subType": "machinedramon",
       "orientation": "S",
-      "dialogue": "GANESHAMON (Ultra · Vaccine): \"Ganeshamon (Mitologi & Dewa Kuno) — Dewa berkepala gajah penghancur rintangan dengan kapak emas.\" Signature Move: Ganesha Sovereign Strike."
+      "dialogue": "MACHINEDRAMON (Mega · Virus): \"Thermal pressure at 98%. Enter the Crimson Reactor Forge and balance the magma turbines before overload!\""
     },
     {
-      "id": "aresmon_mxmr5f4n_1",
-      "name": "Aresmon, Dewa perang berzirah perunggu merah #1",
-      "x": 24,
-      "y": 48,
+      "id": "beelzemon_dc_1",
+      "name": "Beelzemon, Abyssal Overlook Sentinel",
+      "x": 23,
+      "y": 44,
       "w": 2,
       "h": 2,
       "kind": "digimon",
-      "subType": "aresmon",
+      "subType": "beelzemon",
       "orientation": "S",
-      "dialogue": "ARESMON (Ultra · Vaccine): \"Aresmon (Mitologi & Dewa Kuno) — Dewa perang berzirah perunggu merah dengan tombak berapi.\" Signature Move: Ares Tidal Tempest."
+      "dialogue": "BEELZEMON (Mega · Virus): \"Four Seals bind this rift over the void. Claim them all, then awaken the Obsidian Obelisk behind me!\""
+    },
+    {
+      "id": "belphemon_dc_1",
+      "name": "Belphemon, Blood Manor Keeper",
+      "x": 6,
+      "y": 43,
+      "w": 2,
+      "h": 2,
+      "kind": "digimon",
+      "subType": "belphemon",
+      "orientation": "S",
+      "dialogue": "BELPHEMON (Mega · Virus): \"Beyond this crimson runner lies Darkrai's court. Step through the open graveyard gate if you dare read the epitaphs.\""
+    },
+    {
+      "id": "chronomon_dm_dc_1",
+      "name": "Chronomon DM, Vault Timekeeper",
+      "x": 42,
+      "y": 43,
+      "w": 2,
+      "h": 2,
+      "kind": "digimon",
+      "subType": "chronomon_dm",
+      "orientation": "S",
+      "dialogue": "CHRONOMON DM (Mega · Virus): \"The iron chains hold this golden clockwork sanctum against eternity. Align the four gears inside Chrono Vault!\""
     }
   ],
-  "tiles": [
-    [
-      "34,29",
-      "walkable_override"
-    ],
-    [
-      "34,30",
-      "walkable_override"
-    ],
-    [
-      "35,30",
-      "walkable_override"
-    ],
-    [
-      "35,29",
-      "walkable_override"
-    ],
-    [
-      "37,29",
-      "walkable_override"
-    ],
-    [
-      "36,29",
-      "walkable_override"
-    ],
-    [
-      "36,30",
-      "walkable_override"
-    ],
-    [
-      "37,30",
-      "walkable_override"
-    ],
-    [
-      "27,48",
-      "walkable_override"
-    ],
-    [
-      "26,48",
-      "walkable_override"
-    ],
-    [
-      "25,48",
-      "walkable_override"
-    ],
-    [
-      "29,48",
-      "walkable_override"
-    ],
-    [
-      "28,48",
-      "walkable_override"
-    ]
-  ]
+  "tiles": []
 }

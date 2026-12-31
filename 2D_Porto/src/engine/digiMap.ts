@@ -125,10 +125,10 @@ export const DIGI_ZEPHYR_CITADEL = {
 } as const;
 
 export const DIGI_SECRET_WARP_CIRCLES = [
-  { id: 'seal-obsidian', citadelId: 'inferno-citadel', x: 22, y: 24, isletX: 5, isletY: 8, color: '#f97316', glow: '#fde047', name: '🔥 Obsidian Islet Warp Seal' },
-  { id: 'seal-zephyr', citadelId: 'zephyr-citadel', x: 78, y: 23, isletX: 94, isletY: 8, color: '#14b8a6', glow: '#99f6e4', name: '🍃 Skywind Islet Warp Seal' },
-  { id: 'seal-frost', citadelId: 'frost-citadel', x: 23, y: 71, isletX: 5, isletY: 91, color: '#38bdf8', glow: '#e0f2fe', name: '❄️ Frostspire Islet Warp Seal' },
-  { id: 'seal-celestia', citadelId: 'celestia-citadel', x: 76, y: 70, isletX: 94, isletY: 91, color: '#f472b6', glow: '#fde047', name: '🌿 Celestia Islet Warp Seal' },
+  { id: 'seal-obsidian', citadelId: 'inferno-citadel', x: 12, y: 18, isletX: 5, isletY: 8, color: '#f97316', glow: '#fde047', name: '🔥 Obsidian Islet Warp Seal' },
+  { id: 'seal-zephyr', citadelId: 'zephyr-citadel', x: 84, y: 16, isletX: 94, isletY: 8, color: '#14b8a6', glow: '#99f6e4', name: '🍃 Skywind Islet Warp Seal' },
+  { id: 'seal-frost', citadelId: 'frost-citadel', x: 12, y: 84, isletX: 5, isletY: 91, color: '#38bdf8', glow: '#e0f2fe', name: '❄️ Frostspire Islet Warp Seal' },
+  { id: 'seal-celestia', citadelId: 'celestia-citadel', x: 71, y: 61, isletX: 94, isletY: 91, color: '#f472b6', glow: '#fde047', name: '🌿 Celestia Islet Warp Seal' },
 ] as const;
 
 export const DIGI_ZONES = {
@@ -225,7 +225,10 @@ export interface DigiMonumentSpec {
   | 'data_pier_beacon'
   | 'sanctuary_fountain'
   | 'quest_waystone_board'
-  | 'royal_guardian_statue';
+  | 'royal_guardian_statue'
+  | 'yggdrasil_sapling'
+  | 'yggdrasil_lantern_planter'
+  | 'sanctuary_lotus_pool';
   x: number;
   y: number;
   w: number;
@@ -349,23 +352,29 @@ function buildHydrology(): DigiBiomeHydrology {
 
 export const DIGI_HYDROLOGY: DigiBiomeHydrology = buildHydrology();
 
-export const DIGI_CLIFF_STAIRS: ReadonlyArray<{ x0: number; y0: number; x1: number; y1: number; dir: 'N' | 'W' | 'E' }> = [];
+export const DIGI_CLIFF_STAIRS: ReadonlyArray<{ x0: number; y0: number; x1: number; y1: number; dir: 'N' | 'W' | 'E' }> = [
+  { x0: 20, y0: 37, x1: 23, y1: 37, dir: 'N' },
+  { x0: 76, y0: 36, x1: 79, y1: 36, dir: 'N' },
+  { x0: 21, y0: 84, x1: 24, y1: 84, dir: 'N' },
+  { x0: 73, y0: 82, x1: 77, y1: 82, dir: 'N' },
+];
 
 export const DIGI_MONUMENTS: readonly DigiMonumentSpec[] = [
-  // ── 1. File City Sanctuary Heart (50,50 neighborhood + Mirror Lake gardens) ─────
-  { id: 'city_training_ring', kind: 'training_ring', x: 56, y: 42, w: 5, h: 4 },
-  { id: 'city_farm_plot', kind: 'digi_farm_plot', x: 40, y: 43, w: 5, h: 3 },
-  { id: 'city_pylon_nw', kind: 'plaza_pylon', x: 45, y: 45, w: 1, h: 1, accent: '#fb923c' },
-  { id: 'city_pylon_ne', kind: 'plaza_pylon', x: 55, y: 45, w: 1, h: 1, accent: '#38bdf8' },
-  { id: 'city_pylon_sw', kind: 'plaza_pylon', x: 45, y: 55, w: 1, h: 1, accent: '#67e8f9' },
-  { id: 'city_pylon_se', kind: 'plaza_pylon', x: 55, y: 55, w: 1, h: 1, accent: '#fde047' },
-  { id: 'city_oak_sw', kind: 'honeycomb_oak', x: 41, y: 55, w: 2, h: 2 },
-  { id: 'city_sakura_se', kind: 'honeycomb_sakura', x: 57, y: 55, w: 2, h: 2 },
-  { id: 'city_flower_w', kind: 'flower_planter', x: 42, y: 47, w: 2, h: 1 },
-  { id: 'city_flower_e', kind: 'flower_planter', x: 56, y: 47, w: 2, h: 1 },
+  // ── 1. File City Sanctuary Heart (50,50 neighborhood + Mirror Lake gardens, 100% dry zero-clipping symmetry) ─────
+  { id: 'city_training_ring', kind: 'training_ring', x: 56, y: 43, w: 3, h: 3 },
+  { id: 'city_farm_plot', kind: 'digi_farm_plot', x: 42, y: 43, w: 3, h: 3 },
+  { id: 'city_pylon_nw', kind: 'plaza_pylon', x: 46, y: 45, w: 1, h: 1, accent: '#f97316' },
+  { id: 'city_pylon_ne', kind: 'plaza_pylon', x: 54, y: 45, w: 1, h: 1, accent: '#14b8a6' },
+  { id: 'city_pylon_sw', kind: 'plaza_pylon', x: 46, y: 55, w: 1, h: 1, accent: '#38bdf8' },
+  { id: 'city_pylon_se', kind: 'plaza_pylon', x: 54, y: 55, w: 1, h: 1, accent: '#f472b6' },
+  { id: 'city_sapling_sw', kind: 'yggdrasil_sapling', x: 43, y: 55, w: 2, h: 2 },
+  { id: 'city_sapling_se', kind: 'yggdrasil_sapling', x: 56, y: 55, w: 2, h: 2 },
+  { id: 'city_flower_w', kind: 'yggdrasil_lantern_planter', x: 42, y: 47, w: 2, h: 1 },
+  { id: 'city_flower_e', kind: 'yggdrasil_lantern_planter', x: 57, y: 47, w: 2, h: 1 },
   { id: 'city_bench_s', kind: 'park_bench', x: 46, y: 57, w: 2, h: 1 },
-  { id: 'city_willow_e', kind: 'willow_grove', x: 58, y: 52, w: 2, h: 2 },
-  { id: 'city_lily_sw', kind: 'lily_pond', x: 42, y: 52, w: 2, h: 2 },
+  { id: 'city_bench_se', kind: 'park_bench', x: 53, y: 57, w: 2, h: 1 },
+  { id: 'city_lily_sw', kind: 'sanctuary_lotus_pool', x: 42, y: 52, w: 2, h: 2 },
+  { id: 'city_lily_se', kind: 'sanctuary_lotus_pool', x: 57, y: 52, w: 2, h: 2 },
   { id: 'city_healing_fountain', kind: 'sanctuary_fountain', x: 45, y: 52, w: 2, h: 2 },
   { id: 'city_quest_board', kind: 'quest_waystone_board', x: 54, y: 52, w: 2, h: 2 },
 
@@ -384,7 +393,7 @@ export const DIGI_MONUMENTS: readonly DigiMonumentSpec[] = [
   { id: 'flame_brazier_se', kind: 'magma_brazier', x: 26, y: 38, w: 1, h: 1 },
   { id: 'flame_crag_1', kind: 'basalt_crag', x: 12, y: 15, w: 2, h: 2 },
   { id: 'flame_crag_2', kind: 'basalt_crag', x: 36, y: 21, w: 2, h: 2 },
-  { id: 'flame_crag_3', kind: 'basalt_crag', x: 30, y: 37, w: 2, h: 2 },
+  { id: 'flame_crag_3', kind: 'basalt_crag', x: 32, y: 42, w: 2, h: 2 },
   { id: 'flame_crag_4', kind: 'basalt_crag', x: 15, y: 39, w: 2, h: 2 },
   { id: 'flame_crag_5', kind: 'basalt_crag', x: 10, y: 29, w: 2, h: 2 },
   { id: 'flame_crag_6', kind: 'basalt_crag', x: 34, y: 16, w: 2, h: 2 },
@@ -393,11 +402,11 @@ export const DIGI_MONUMENTS: readonly DigiMonumentSpec[] = [
   { id: 'flame_tree_3', kind: 'ember_deadwood', x: 35, y: 18, w: 2, h: 2 },
   { id: 'flame_tree_4', kind: 'ember_deadwood', x: 8, y: 22, w: 2, h: 2 },
   { id: 'flame_tree_5', kind: 'ember_deadwood', x: 13, y: 40, w: 2, h: 2 },
-  { id: 'flame_tree_6', kind: 'ember_deadwood', x: 24, y: 41, w: 2, h: 2 },
+  { id: 'flame_tree_6', kind: 'ember_deadwood', x: 20, y: 44, w: 2, h: 2 },
   { id: 'flame_vent_1', kind: 'lava_vent', x: 12, y: 19, w: 1, h: 1 },
   { id: 'flame_vent_2', kind: 'lava_vent', x: 32, y: 21, w: 1, h: 1 },
   { id: 'flame_vent_3', kind: 'lava_vent', x: 10, y: 32, w: 1, h: 1 },
-  { id: 'flame_vent_4', kind: 'lava_vent', x: 27, y: 40, w: 1, h: 1 },
+  { id: 'flame_vent_4', kind: 'lava_vent', x: 28, y: 43, w: 1, h: 1 },
   { id: 'flame_vent_5', kind: 'lava_vent', x: 9, y: 25, w: 1, h: 1 },
   { id: 'flame_chain_w1', kind: 'iron_chain_pillar', x: 19, y: 38, w: 1, h: 1 },
   { id: 'flame_chain_e1', kind: 'iron_chain_pillar', x: 24, y: 38, w: 1, h: 1 },
@@ -442,7 +451,7 @@ export const DIGI_MONUMENTS: readonly DigiMonumentSpec[] = [
 
   // ── 4. Freezeland Aurora Sanctuary (SW — framed around Colossal Frostspire Citadel) ──
   { id: 'cryo_lighthouse', kind: 'aurora_lighthouse', x: 34, y: 63, w: 4, h: 4 },
-  { id: 'cryo_frost_cabin', kind: 'frost_cabin', x: 31, y: 82, w: 4, h: 3 },
+  { id: 'cryo_frost_cabin', kind: 'frost_cabin', x: 35, y: 81, w: 4, h: 3 },
   { id: 'cryo_crystal_grotto', kind: 'crystal_grotto', x: 10, y: 62, w: 4, h: 3 },
   { id: 'cryo_hotspring', kind: 'glacial_hotspring', x: 15, y: 58, w: 4, h: 3 },
   { id: 'cryo_igloo', kind: 'polar_igloo', x: 30, y: 60, w: 3, h: 2 },
@@ -462,26 +471,26 @@ export const DIGI_MONUMENTS: readonly DigiMonumentSpec[] = [
   { id: 'cryo_lamp_7', kind: 'warm_frost_lantern', x: 39, y: 77, w: 1, h: 1 },
   { id: 'cryo_lamp_8', kind: 'warm_frost_lantern', x: 15, y: 62, w: 1, h: 1 },
   { id: 'cryo_lamp_9', kind: 'warm_frost_lantern', x: 29, y: 62, w: 1, h: 1 },
-  { id: 'cryo_lamp_10', kind: 'warm_frost_lantern', x: 21, y: 86, w: 1, h: 1 },
-  { id: 'cryo_lamp_11', kind: 'warm_frost_lantern', x: 25, y: 86, w: 1, h: 1 },
-  { id: 'cryo_campfire', kind: 'campfire_nook', x: 30, y: 84, w: 1, h: 1 },
-  { id: 'cryo_snowman_1', kind: 'frost_snowman', x: 29, y: 85, w: 1, h: 1 },
+  { id: 'cryo_lamp_10', kind: 'warm_frost_lantern', x: 20, y: 86, w: 1, h: 1 },
+  { id: 'cryo_lamp_11', kind: 'warm_frost_lantern', x: 26, y: 86, w: 1, h: 1 },
+  { id: 'cryo_campfire', kind: 'campfire_nook', x: 34, y: 84, w: 1, h: 1 },
+  { id: 'cryo_snowman_1', kind: 'frost_snowman', x: 31, y: 85, w: 1, h: 1 },
   { id: 'cryo_snowman_2', kind: 'frost_snowman', x: 39, y: 76, w: 1, h: 1 },
   { id: 'cryo_pond_bench', kind: 'park_bench', x: 37, y: 76, w: 2, h: 1 },
   { id: 'cryo_pine_1', kind: 'snow_pine', x: 12, y: 58, w: 2, h: 2 },
   { id: 'cryo_pine_2', kind: 'snow_pine', x: 28, y: 59, w: 2, h: 2 },
   { id: 'cryo_pine_3', kind: 'snow_pine', x: 11, y: 71, w: 2, h: 2 },
   { id: 'cryo_pine_4', kind: 'snow_pine', x: 13, y: 85, w: 2, h: 2 },
-  { id: 'cryo_pine_5', kind: 'snow_pine', x: 35, y: 82, w: 2, h: 2 },
+  { id: 'cryo_pine_5', kind: 'snow_pine', x: 36, y: 84, w: 2, h: 2 },
   { id: 'cryo_pine_6', kind: 'snow_pine', x: 36, y: 73, w: 2, h: 2 },
   { id: 'cryo_pine_7', kind: 'snow_pine', x: 34, y: 59, w: 2, h: 2 },
   { id: 'cryo_pine_w1', kind: 'snow_pine', x: 8, y: 66, w: 2, h: 2 },
   { id: 'cryo_pine_w2', kind: 'snow_pine', x: 10, y: 67, w: 2, h: 2 },
   { id: 'cryo_pine_w3', kind: 'snow_pine', x: 8, y: 69, w: 2, h: 2 },
-  { id: 'cryo_pine_s1', kind: 'snow_pine', x: 11, y: 85, w: 2, h: 2 },
-  { id: 'cryo_pine_s2', kind: 'snow_pine', x: 16, y: 86, w: 2, h: 2 },
+  { id: 'cryo_pine_s1', kind: 'snow_pine', x: 15, y: 86, w: 2, h: 2 },
+  { id: 'cryo_pine_s2', kind: 'snow_pine', x: 20, y: 58, w: 2, h: 2 },
   { id: 'cryo_pine_s3', kind: 'snow_pine', x: 19, y: 87, w: 2, h: 2 },
-  { id: 'cryo_pine_s4', kind: 'snow_pine', x: 27, y: 86, w: 2, h: 2 },
+  { id: 'cryo_pine_s4', kind: 'snow_pine', x: 32, y: 57, w: 2, h: 2 },
   { id: 'cryo_pine_s5', kind: 'snow_pine', x: 30, y: 86, w: 2, h: 2 },
   { id: 'cryo_boulder_1', kind: 'frozen_boulder', x: 13, y: 71, w: 1, h: 1 },
   { id: 'cryo_boulder_2', kind: 'frozen_boulder', x: 31, y: 72, w: 1, h: 1 },
@@ -489,12 +498,12 @@ export const DIGI_MONUMENTS: readonly DigiMonumentSpec[] = [
   { id: 'cryo_iceberg_2', kind: 'iceberg_cluster', x: 36, y: 69, w: 2, h: 2 },
 
   // ── 5. Native Forest & Celestia Sanctuary (SE — framed around Colossal Celestia Citadel) ──
-  { id: 'holy_spirit_bell', kind: 'spirit_bell_belfry', x: 62, y: 79, w: 2, h: 2 },
+  { id: 'holy_spirit_bell', kind: 'spirit_bell_belfry', x: 60, y: 78, w: 2, h: 2 },
   { id: 'holy_egg_nursery', kind: 'digi_egg_cradle', x: 85, y: 62, w: 4, h: 3 },
   { id: 'holy_onsen', kind: 'sakura_onsen', x: 81, y: 61, w: 4, h: 3 },
   { id: 'holy_bamboo_e', kind: 'bamboo_clump', x: 89, y: 69, w: 2, h: 2 },
   { id: 'holy_conch_shrine', kind: 'coral_shell_shrine', x: 81, y: 83, w: 4, h: 3 },
-  { id: 'holy_koi_pond', kind: 'koi_pond', x: 64, y: 84, w: 3, h: 2 },
+  { id: 'holy_koi_pond', kind: 'koi_pond', x: 63, y: 84, w: 3, h: 2 },
   { id: 'holy_zen_garden', kind: 'zen_rock_garden', x: 73, y: 86, w: 3, h: 2 },
   { id: 'holy_obelisk_w', kind: 'ancient_obelisk', x: 67, y: 81, w: 2, h: 2 },
   { id: 'holy_obelisk_e', kind: 'ancient_obelisk', x: 82, y: 81, w: 2, h: 2 },
@@ -502,32 +511,33 @@ export const DIGI_MONUMENTS: readonly DigiMonumentSpec[] = [
   { id: 'holy_col_se', kind: 'stone_lantern', x: 80, y: 81, w: 1, h: 1 },
   { id: 'holy_lantern_sw', kind: 'stone_lantern', x: 71, y: 84, w: 1, h: 1 },
   { id: 'holy_lantern_se', kind: 'stone_lantern', x: 80, y: 84, w: 1, h: 1 },
-  { id: 'holy_lantern_e1', kind: 'stone_lantern', x: 85, y: 67, w: 1, h: 1 },
-  { id: 'holy_lantern_e2', kind: 'stone_lantern', x: 84, y: 75, w: 1, h: 1 },
-  { id: 'holy_lantern_e3', kind: 'stone_lantern', x: 85, y: 80, w: 1, h: 1 },
+  { id: 'holy_lantern_e1', kind: 'stone_lantern', x: 86, y: 67, w: 1, h: 1 },
+  { id: 'holy_lantern_e2', kind: 'stone_lantern', x: 86, y: 74, w: 1, h: 1 },
+  { id: 'holy_lantern_e3', kind: 'stone_lantern', x: 86, y: 79, w: 1, h: 1 },
   { id: 'holy_toro_1', kind: 'stone_lantern', x: 66, y: 68, w: 1, h: 1 },
-  { id: 'holy_toro_2', kind: 'stone_lantern', x: 64, y: 72, w: 1, h: 1 },
+  { id: 'holy_toro_2', kind: 'stone_lantern', x: 62, y: 73, w: 1, h: 1 },
   { id: 'holy_toro_3', kind: 'stone_lantern', x: 66, y: 75, w: 1, h: 1 },
   { id: 'holy_toro_4', kind: 'stone_lantern', x: 66, y: 79, w: 1, h: 1 },
-  { id: 'holy_toro_5', kind: 'stone_lantern', x: 66, y: 83, w: 1, h: 1 },
-  { id: 'holy_toro_6', kind: 'stone_lantern', x: 70, y: 83, w: 1, h: 1 },
-  { id: 'holy_torii', kind: 'torii_arch', x: 63, y: 66, w: 2, h: 2 },
+  { id: 'holy_toro_5', kind: 'stone_lantern', x: 70, y: 65, w: 1, h: 1 },
+  { id: 'holy_toro_6', kind: 'stone_lantern', x: 80, y: 65, w: 1, h: 1 },
+  { id: 'holy_torii', kind: 'torii_arch', x: 63, y: 65, w: 2, h: 2 },
   { id: 'holy_torii_n', kind: 'torii_arch', x: 68, y: 62, w: 2, h: 2 },
-  { id: 'holy_chozuya', kind: 'chozuya_basin', x: 66, y: 65, w: 2, h: 2 },
+  { id: 'holy_chozuya', kind: 'chozuya_basin', x: 66, y: 62, w: 2, h: 2 },
   { id: 'holy_ema_board', kind: 'ema_board', x: 60, y: 74, w: 2, h: 1 },
-  { id: 'holy_bamboo_w', kind: 'bamboo_clump', x: 62, y: 70, w: 2, h: 2 },
-  { id: 'holy_boulder_1', kind: 'mossy_boulder', x: 66, y: 61, w: 1, h: 1 },
-  { id: 'holy_boulder_2', kind: 'mossy_boulder', x: 86, y: 77, w: 1, h: 1 },
-  { id: 'holy_bench_s', kind: 'park_bench', x: 68, y: 85, w: 2, h: 1 },
+  { id: 'holy_bamboo_w', kind: 'bamboo_clump', x: 60, y: 70, w: 2, h: 2 },
+  { id: 'holy_boulder_1', kind: 'mossy_boulder', x: 67, y: 60, w: 1, h: 1 },
+  { id: 'holy_boulder_2', kind: 'mossy_boulder', x: 90, y: 75, w: 1, h: 1 },
+  { id: 'holy_bench_s', kind: 'park_bench', x: 68, y: 86, w: 2, h: 1 },
+  { id: 'holy_bench_e', kind: 'park_bench', x: 88, y: 75, w: 2, h: 1 },
   { id: 'holy_oak_1', kind: 'honeycomb_oak', x: 63, y: 60, w: 2, h: 2 },
   { id: 'holy_oak_2', kind: 'honeycomb_oak', x: 70, y: 58, w: 2, h: 2 },
   { id: 'holy_oak_3', kind: 'honeycomb_oak', x: 82, y: 58, w: 2, h: 2 },
   { id: 'holy_oak_4', kind: 'honeycomb_oak', x: 59, y: 72, w: 2, h: 2 },
   { id: 'holy_oak_5', kind: 'honeycomb_oak', x: 61, y: 82, w: 2, h: 2 },
-  { id: 'holy_oak_6', kind: 'honeycomb_oak', x: 71, y: 87, w: 2, h: 2 },
-  { id: 'holy_sakura_1', kind: 'honeycomb_sakura', x: 89, y: 73, w: 2, h: 2 },
-  { id: 'holy_sakura_2', kind: 'honeycomb_sakura', x: 88, y: 77, w: 2, h: 2 },
-  { id: 'holy_sakura_3', kind: 'honeycomb_sakura', x: 77, y: 87, w: 2, h: 2 },
+  { id: 'holy_oak_6', kind: 'honeycomb_oak', x: 70, y: 88, w: 2, h: 2 },
+  { id: 'holy_sakura_1', kind: 'honeycomb_sakura', x: 90, y: 71, w: 2, h: 2 },
+  { id: 'holy_sakura_2', kind: 'honeycomb_sakura', x: 90, y: 77, w: 2, h: 2 },
+  { id: 'holy_sakura_3', kind: 'honeycomb_sakura', x: 78, y: 88, w: 2, h: 2 },
   { id: 'holy_palm_1', kind: 'tropical_palm', x: 88, y: 80, w: 2, h: 2 },
   { id: 'holy_palm_2', kind: 'tropical_palm', x: 88, y: 86, w: 2, h: 2 },
   { id: 'holy_palm_3', kind: 'tropical_palm', x: 84, y: 87, w: 2, h: 2 },
@@ -598,7 +608,7 @@ export const DIGI_MONUMENTS: readonly DigiMonumentSpec[] = [
   { id: 'islet_marker_nw', kind: 'magma_brazier', x: 11, y: 15, w: 1, h: 1 },
   { id: 'islet_marker_ne', kind: 'wind_brazier', x: 86, y: 14, w: 1, h: 1 },
   { id: 'islet_marker_sw', kind: 'warm_frost_lantern', x: 11, y: 84, w: 1, h: 1 },
-  { id: 'islet_marker_se', kind: 'stone_lantern', x: 86, y: 85, w: 1, h: 1 },
+  { id: 'islet_marker_se', kind: 'stone_lantern', x: 85, y: 85, w: 1, h: 1 },
 ];
 
 function smoothCoastNoise(x: number, y: number): number {
@@ -761,7 +771,7 @@ export function classifyDigiLandAt(x: number, y: number): DigiTerrainClassificat
   const isBeachSand = region === 'holy' && x >= 76 && y >= 78 && seBeachCurve;
 
   const isPlazaCobble =
-    Math.hypot((x - 50) / 5.4, (y - 50) / 4.8) <= 1.0 ||
+    Math.hypot((x - 50) / 9.4, (y - 50) / 8.4) <= 1.0 ||
     onNorthPierTerrace ||
     onSouthGateTerrace ||
     onWestDarkTerrace ||
@@ -774,8 +784,8 @@ export function classifyDigiLandAt(x: number, y: number): DigiTerrainClassificat
     (x >= 49 && x <= 51 && y >= 5 && y <= 93) ||
     (y >= 49 && y <= 51 && x >= 7 && x <= 92);
 
-  const isFarmPlot = x >= 40 && x <= 44 && y >= 43 && y <= 45;
-  const isArenaRing = x >= 56 && x <= 60 && y >= 42 && y <= 45;
+  const isFarmPlot = x >= 42 && x <= 44 && y >= 43 && y <= 45;
+  const isArenaRing = x >= 56 && x <= 58 && y >= 43 && y <= 45;
 
   return {
     region,
@@ -794,7 +804,17 @@ export function classifyDigiLandAt(x: number, y: number): DigiTerrainClassificat
  * than hollow 4-sided fortress boxes!
  */
 function buildCliffTileMap(): ReadonlyMap<string, DigiRegionId> {
-  return new Map<string, DigiRegionId>();
+  const m = new Map<string, DigiRegionId>();
+  // 1-tile south-facing elevated basalt, alabaster, glacier & mossy sandstone Citadel plateaus + stairs
+  for (let x = 16; x <= 19; x++) m.set(tileKey(x, 37), 'flame');
+  for (let x = 24; x <= 29; x++) m.set(tileKey(x, 37), 'flame');
+  for (let x = 70; x <= 75; x++) m.set(tileKey(x, 36), 'cyber');
+  for (let x = 80; x <= 84; x++) m.set(tileKey(x, 36), 'cyber');
+  for (let x = 16; x <= 20; x++) m.set(tileKey(x, 84), 'aqua');
+  for (let x = 25; x <= 28; x++) m.set(tileKey(x, 84), 'aqua');
+  for (let x = 69; x <= 72; x++) m.set(tileKey(x, 82), 'holy');
+  for (let x = 78; x <= 81; x++) m.set(tileKey(x, 82), 'holy');
+  return m;
 }
 
 export const DIGI_CLIFF_TILES: ReadonlyMap<string, DigiRegionId> = buildCliffTileMap();
@@ -961,39 +981,41 @@ export function createDigiMap(_data: TownData): TownMap {
     }
   };
 
-  // Native Forest dry ceremonial boulevards looping 360° around Colossal Celestia Citadel
-  carveDirtTrail([[61, 60], [65, 68], [65, 81], [72, 82]], 1.05);
-  carveDirtTrail([[65, 65], [75, 65], [84, 65], [84, 72]], 0.95);
-  carveDirtTrail([[65, 71], [76, 72], [86, 72]], 1.0);
-  carveDirtTrail([[80, 82], [86, 79], [87, 72]], 0.95);
+  // Native Forest dry ceremonial boulevards looping cleanly outside west wing -> stairs -> SE pier
+  carveDirtTrail([[61, 60], [63, 66], [63, 73], [63, 79], [65, 82], [71, 83], [79, 83], [85, 83]], 1.05);
+  carveDirtTrail([[65, 65], [73, 65], [82, 65], [87, 66], [87, 72], [87, 78], [85, 82]], 0.95);
+  carveDirtTrail([[65, 71], [76, 72], [87, 72]], 1.0);
   carveDirtTrail([[76, 84], [82, 85]], 0.95);
   carveDirtTrail([[79, 82], [84, 82], [85, 83], [85, 84]], 0.95);
-  carveDirtTrail([[76, 52], [76, 57], [75, 62], [75, 65]], 0.95);
+  carveDirtTrail([[76, 52], [76, 55], [73, 58], [72, 62], [72, 65]], 0.95);
 
-  // Freezeland ceremonial glacial flagstone avenues connecting Mirror Lake bridge to Frostspire front stairs & north snow circuit
-  carveDirtTrail([[39, 60], [38, 64], [33, 68], [32, 74], [32, 80], [28, 84], [23, 83]], 1.08);
+  // Freezeland ceremonial glacial flagstone avenues connecting Mirror Lake bridge -> east flank -> Frostspire forecourt -> Star-Compass & SW Warp Seal
+  carveDirtTrail([[39, 60], [38, 64], [34, 68], [34, 74], [34, 79], [33, 82], [30, 84], [25, 84], [16, 85], [12, 84]], 1.05);
   carveDirtTrail([[38, 64], [35, 67], [32, 74]], 0.95);
   carveDirtTrail([[33, 65], [29, 61], [23, 60], [16, 62], [13, 67]], 0.95);
   carveDirtTrail([[24, 52], [24, 55], [22, 57], [23, 60]], 0.95);
   carveDirtTrail([[32, 72], [23, 73], [14, 72], [13, 67]], 1.0);
   carveDirtTrail([[14, 72], [13, 82], [19, 84]], 1.0);
-  carveDirtTrail([[23, 83], [18, 83], [14, 82]], 0.95);
-  carveDirtTrail([[23, 83], [23, 86]], 1.0);
+  carveDirtTrail([[23, 83], [18, 84], [12, 84]], 0.95);
+  carveDirtTrail([[23, 83], [23, 86]], 1.05);
   carveDirtTrail([[32, 76], [36, 76]], 0.9);
 
-  // Mount Infinity ceremonial volcanic boulevards looping 360° around Obsidian Dragon Citadel
+  // Mount Infinity ceremonial volcanic boulevards looping 360° around Obsidian Dragon Citadel & linking stairs -> Hub Bridge (39,40) & NW Warp Seal (12,18)
   carveDirtTrail([[39, 40], [34, 34], [31, 31], [31, 25], [22, 25]], 1.05);
-  carveDirtTrail([[39, 40], [35, 38], [30, 37], [25, 36], [22, 36]], 1.05);
+  carveDirtTrail([[22, 37], [22, 40], [26, 41], [32, 40], [36, 40], [39, 40]], 1.15);
+  carveDirtTrail([[39, 40], [35, 38], [30, 37], [25, 36], [22, 36]], 1.0);
   carveDirtTrail([[22, 25], [13, 26], [13, 32], [18, 36]], 1.0);
   carveDirtTrail([[22, 25], [17, 17], [13, 18], [12, 24]], 0.95);
+  carveDirtTrail([[17, 17], [13, 18], [11, 16]], 0.95);
   carveDirtTrail([[22, 25], [27, 18], [32, 18], [34, 23]], 0.95);
   carveDirtTrail([[31, 34], [26, 36], [22, 37], [22, 48]], 1.05);
   carveDirtTrail([[18, 36], [15, 38], [17, 40]], 0.95);
 
-  // Zephyr Highlands breezy alabaster avenues looping 360° around Skywind Aether Citadel & into Sky Dock
+  // Zephyr Highlands breezy alabaster avenues looping 360° around Skywind Aether Citadel, Sky Dock & NE Warp Seal (84,16)
   carveDirtTrail([[61, 40], [66, 34], [69, 31], [69, 25], [78, 25]], 1.05);
   carveDirtTrail([[69, 25], [66, 21], [67, 19]], 0.95);
   carveDirtTrail([[78, 25], [84, 19], [87, 18]], 0.95);
+  carveDirtTrail([[84, 19], [84, 16]], 0.95);
   carveDirtTrail([[78, 25], [86, 26], [85, 33], [81, 35]], 1.0);
   carveDirtTrail([[85, 27], [90, 27]], 0.9);
   carveDirtTrail([[85, 33], [86, 36], [89, 36]], 0.95);
@@ -1020,6 +1042,7 @@ export function createDigiMap(_data: TownData): TownMap {
   };
 
   // Native Forest wildflower glades & lush tall-grass meadows (100% walkable!)
+  carveFloorPatch(71, 61, 2.0, 1.6, Tile.FLOWER); // Visible northern Warp Seal sakura clearing
   carveFloorPatch(76, 66, 4.4, 2.8, Tile.FLOWER); // Sakura-blossom halo north of Celestia Citadel
   carveFloorPatch(66, 85, 2.2, 1.6, Tile.FLOWER); // Cozy sanctuary bench flowerbed
   carveFloorPatch(61, 69, 2.0, 2.0, Tile.TALL);
@@ -1130,8 +1153,11 @@ export function createDigiMap(_data: TownData): TownMap {
   // 4b. Colossal 5-Story Celestia Imperial Citadel (68..83, 74..79) + Walkable South Stair Forecourt (72..79, 80..83)
   for (let y = 80; y <= 83; y++) {
     for (let x = 72; x <= 79; x++) {
-      ground[y * w + x] = Tile.PLAZA;
-      collision[y * w + x] = 0;
+      const idx = y * w + x;
+      if (ground[idx] === Tile.CLIFF || ground[idx] === Tile.CLIFF_STAIRS) continue;
+      if (y === 83 && ground[idx] === Tile.DIRT_PATH) continue;
+      ground[idx] = Tile.PLAZA;
+      collision[idx] = 0;
     }
   }
   for (let y = DIGI_CELESTIA_CITADEL.y; y < DIGI_CELESTIA_CITADEL.y + DIGI_CELESTIA_CITADEL.h; y++) {
@@ -1145,9 +1171,17 @@ export function createDigiMap(_data: TownData): TownMap {
   for (let y = 73; y <= 84; y++) {
     for (let x = 13; x <= 32; x++) {
       const idx = y * w + x;
-      if (ground[idx] === Tile.WATER || DIGI_HYDROLOGY.frozenLakeTiles.has(tileKey(x, y))) continue;
+      if (
+        ground[idx] === Tile.WATER ||
+        ground[idx] === Tile.CLIFF ||
+        ground[idx] === Tile.CLIFF_STAIRS ||
+        DIGI_HYDROLOGY.frozenLakeTiles.has(tileKey(x, y))
+      ) {
+        continue;
+      }
+      if ((x >= 31 || y >= 84 || x <= 14) && ground[idx] === Tile.DIRT_PATH) continue;
       ground[idx] = Tile.PLAZA;
-      if (y >= 81 && y <= 84 && x >= 19 && x <= 26) {
+      if (y >= 81 && y <= 83 && x >= 19 && x <= 26) {
         collision[idx] = 0;
       }
     }
@@ -1162,8 +1196,10 @@ export function createDigiMap(_data: TownData): TownMap {
   // 4d. Colossal Obsidian Dragon Citadel (15..28, 28..33) + Walkable Volcanic Stair Forecourt (18..25, 34..37)
   for (let y = 34; y <= 37; y++) {
     for (let x = 18; x <= 25; x++) {
-      ground[y * w + x] = Tile.PLAZA;
-      collision[y * w + x] = 0;
+      const idx = y * w + x;
+      if (ground[idx] === Tile.CLIFF || ground[idx] === Tile.CLIFF_STAIRS) continue;
+      ground[idx] = Tile.PLAZA;
+      collision[idx] = 0;
     }
   }
   for (let y = DIGI_INFERNO_CITADEL.y; y < DIGI_INFERNO_CITADEL.y + DIGI_INFERNO_CITADEL.h; y++) {
@@ -1173,17 +1209,39 @@ export function createDigiMap(_data: TownData): TownMap {
     }
   }
 
-  // 4e. Colossal Skywind Aether Citadel (71..84, 27..32) + Walkable Sky-Marble Stair Forecourt (74..81, 33..36)
-  for (let y = 33; y <= 36; y++) {
-    for (let x = 74; x <= 81; x++) {
-      ground[y * w + x] = Tile.PLAZA;
-      collision[y * w + x] = 0;
+  // 4e. Colossal Skywind Aether Citadel (71..84, 27..32) + Dark Slate-Teal Forecourt Courtyard (69..86, 25..36)
+  for (let y = 25; y <= 36; y++) {
+    for (let x = 69; x <= 86; x++) {
+      const idx = y * w + x;
+      if (ground[idx] === Tile.WATER || ground[idx] === Tile.CLIFF || ground[idx] === Tile.CLIFF_STAIRS) continue;
+      if ((x <= 70 || x >= 85 || y >= 36) && ground[idx] === Tile.DIRT_PATH) continue;
+      ground[idx] = Tile.PLAZA;
+      if (y >= 33 && y <= 35 && x >= 74 && x <= 81) {
+        collision[idx] = 0;
+      }
     }
   }
   for (let y = DIGI_ZEPHYR_CITADEL.y; y < DIGI_ZEPHYR_CITADEL.y + DIGI_ZEPHYR_CITADEL.h; y++) {
     for (let x = DIGI_ZEPHYR_CITADEL.x; x < DIGI_ZEPHYR_CITADEL.x + DIGI_ZEPHYR_CITADEL.w; x++) {
       ground[y * w + x] = Tile.PLAZA;
       collision[y * w + x] = 1;
+    }
+  }
+
+  // Re-assert Citadel elevated terrace retaining walls & stairs cleanly
+  for (const k of DIGI_CLIFF_TILES.keys()) {
+    const [xs, ys] = k.split(',');
+    const idx = Number(ys) * w + Number(xs);
+    ground[idx] = Tile.CLIFF;
+    collision[idx] = 1;
+  }
+  for (const st of DIGI_CLIFF_STAIRS) {
+    for (let y = st.y0; y <= st.y1; y++) {
+      for (let x = st.x0; x <= st.x1; x++) {
+        const idx = y * w + x;
+        ground[idx] = Tile.CLIFF_STAIRS;
+        collision[idx] = 0;
+      }
     }
   }
 
@@ -1333,14 +1391,16 @@ export function createDigiMap(_data: TownData): TownMap {
     { x: 47, y: 22, radius: 56, color: 'amber' },
     { x: 53, y: 22, radius: 56, color: 'amber' },
     { x: 50, y: 50, radius: 84, color: 'gold' },
-    { x: 45, y: 45, radius: 62, color: 'amber' },
-    { x: 55, y: 45, radius: 62, color: 'cyan' },
-    { x: 45, y: 55, radius: 62, color: 'cyan' },
-    { x: 55, y: 55, radius: 62, color: 'gold' },
+    { x: 46, y: 45, radius: 62, color: 'amber' },
+    { x: 54, y: 45, radius: 62, color: 'cyan' },
+    { x: 46, y: 55, radius: 62, color: 'cyan' },
+    { x: 54, y: 55, radius: 62, color: 'gold' },
+    { x: 43, y: 55, radius: 52, color: 'gold' },
+    { x: 56, y: 55, radius: 52, color: 'gold' },
     { x: 22, y: 34, radius: 132, color: 'amber' },
     { x: 15, y: 30, radius: 84, color: 'amber' },
     { x: 29, y: 30, radius: 84, color: 'amber' },
-    { x: 22, y: 24, radius: 96, color: 'gold' },
+    { x: 12, y: 18, radius: 96, color: 'gold' },
     { x: 13, y: 35, radius: 74, color: 'amber' },
     { x: 8, y: 26, radius: 72, color: 'amber' },
     { x: 22, y: 39, radius: 80, color: 'amber' },
@@ -1350,7 +1410,7 @@ export function createDigiMap(_data: TownData): TownMap {
     { x: 78, y: 33, radius: 132, color: 'cyan' },
     { x: 71, y: 29, radius: 84, color: 'gold' },
     { x: 84, y: 29, radius: 84, color: 'gold' },
-    { x: 78, y: 23, radius: 96, color: 'cyan' },
+    { x: 84, y: 16, radius: 96, color: 'cyan' },
     { x: 87, y: 34, radius: 76, color: 'gold' },
     { x: 86, y: 38, radius: 84, color: 'gold' },
     { x: 93, y: 27, radius: 72, color: 'gold' },
@@ -1358,12 +1418,12 @@ export function createDigiMap(_data: TownData): TownMap {
     { x: 66, y: 21, radius: 70, color: 'gold' },
     { x: 77, y: 39, radius: 74, color: 'cyan' },
     { x: 36, y: 65, radius: 92, color: 'cyan' },
-    { x: 33, y: 83, radius: 74, color: 'amber' },
+    { x: 37, y: 82, radius: 74, color: 'amber' },
     { x: 12, y: 63, radius: 72, color: 'cyan' },
     { x: 23, y: 81, radius: 132, color: 'cyan' },
     { x: 15, y: 77, radius: 84, color: 'cyan' },
     { x: 30, y: 77, radius: 84, color: 'gold' },
-    { x: 23, y: 72, radius: 96, color: 'cyan' },
+    { x: 12, y: 84, radius: 96, color: 'cyan' },
     { x: 38, y: 63, radius: 52, color: 'amber' },
     { x: 33, y: 68, radius: 52, color: 'amber' },
     { x: 32, y: 74, radius: 52, color: 'amber' },
@@ -1377,8 +1437,9 @@ export function createDigiMap(_data: TownData): TownMap {
     { x: 76, y: 80, radius: 132, color: 'gold' },
     { x: 68, y: 76, radius: 84, color: 'gold' },
     { x: 83, y: 76, radius: 84, color: 'gold' },
-    { x: 76, y: 71, radius: 96, color: 'cyan' },
+    { x: 71, y: 61, radius: 88, color: 'cyan' },
     { x: 87, y: 63, radius: 74, color: 'gold' },
+    { x: 87, y: 74, radius: 66, color: 'gold' },
     { x: 83, y: 84, radius: 76, color: 'cyan' },
     { x: 89, y: 83, radius: 66, color: 'gold' },
     { x: 65, y: 76, radius: 72, color: 'gold' },
@@ -1458,7 +1519,7 @@ export function createDigiMap(_data: TownData): TownMap {
       id: 'digi_npc_zephyra',
       name: 'Sky Astronomer Zephyra',
       x: 84,
-      y: 36,
+      y: 37,
       dir: 'down',
       badge: '🎈',
       lines: [
@@ -1496,7 +1557,7 @@ export function createDigiMap(_data: TownData): TownMap {
       id: 'digi_npc_sakura',
       name: 'Shrine Maiden Sakura',
       x: 65,
-      y: 67,
+      y: 64,
       dir: 'down',
       badge: '⛩️',
       lines: [

@@ -1,7 +1,7 @@
 ---
 import TownLayout from '../../layouts/TownLayout.astro';
 import WhereTo from '../../components/WhereTo.astro';
-import { profile, timeline, launches } from '../../lib/profile';
+import { profile, timeline, launches, KIND_META, type TimelineKind } from '../../lib/profile';
 import { ABYSSAL_SEALS_META, type AbyssalSealKey } from '../../engine/darkInteriorShared';
 
 const sanctumCards: Array<{ key: AbyssalSealKey; href: string; label: string }> = [
@@ -24,6 +24,14 @@ const bronzeHonor = profile.honors[0];
 const huaweiHonor = profile.honors[1];
 const crewCount = profile.missions.filter((m) => m.type === 'crew_assignment').length || 6;
 const edu = profile.education[0];
+
+const ledgerFilters: Array<{ key: 'all' | TimelineKind; icon: string; label: string; count: number }> = [
+  { key: 'all', icon: '✨', label: 'All', count: timeline.length },
+  { key: 'launch', icon: KIND_META.launch.icon, label: 'Launch', count: timeline.filter((t) => t.kind === 'launch').length },
+  { key: 'crew_assignment', icon: KIND_META.crew_assignment.icon, label: 'Crew', count: timeline.filter((t) => t.kind === 'crew_assignment').length },
+  { key: 'commendation', icon: KIND_META.commendation.icon, label: 'Commendation', count: timeline.filter((t) => t.kind === 'commendation').length },
+  { key: 'training', icon: KIND_META.training.icon, label: 'Training', count: timeline.filter((t) => t.kind === 'training').length },
+];
 
 const epochData = [
   {
@@ -283,9 +291,9 @@ const totalMilestones = timeline.length;
   description="Explore the Chained Chrono Vault: synchronize the 4-Gear Clockwork Lock to shatter the temporal chains, consult Dialga, and inspect Zulfan's Engineering Time-Capsule."
   place="dark-vault"
 >
-  <article class="vault-page space-y-6 pb-10 text-slate-200">
+  <article class="vault-page space-y-5 pb-10 text-slate-200">
     <!-- 1. IMPERIAL HOROLOGY MARQUEE BANNER (SAPPHIRE VELVET & GILDED BRASS) -->
-    <header class="relative overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#0b132b] via-[#101c3d] to-[#080d1a] p-5 text-[#fef3c7] shadow-[0_10px_0_#2b1806,0_18px_36px_rgba(0,0,0,0.65)]">
+    <header class="relative overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#0b132b] via-[#101c3d] to-[#080d1a] p-4 text-[#fef3c7] shadow-[0_10px_0_#2b1806,0_18px_36px_rgba(0,0,0,0.65)]">
       <!-- Top & Bottom Repeating Gold Fretwork Trim -->
       <div
         class="pointer-events-none absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(90deg,#fbbf24_0px,#fbbf24_12px,#92400e_12px,#92400e_24px)] opacity-90"
@@ -301,9 +309,9 @@ const totalMilestones = timeline.length;
       <div class="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-amber-500/15 blur-3xl"></div>
 
       <!-- Top Telemetry Ribbon -->
-      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/25 pb-3 pt-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#fbbf24]/80 bg-[#091128]/90 px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#fde68a] shadow-sm">
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/25 pb-2.5 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#fbbf24]/80 bg-[#091128]/90 px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#fde68a] shadow-sm">
             <span id="vault-live-dot" class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
             SE WARD · GRAND HOROLOGIUM
           </span>
@@ -314,129 +322,128 @@ const totalMilestones = timeline.length;
             🔒 SEAL OF ETERNITY: LOCKED
           </span>
           <span
+            id="vault-zone-pill"
+            class="inline-flex items-center gap-1 rounded-full border border-sky-500/45 bg-[#081228]/90 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-sky-200 transition-colors"
+          >
+            📍 Entry Foyer
+          </span>
+          <span
             id="vault-master-badge"
             class="hidden items-center gap-1 rounded-full border-2 border-[#fde047] bg-gradient-to-r from-[#d97706] to-[#b45309] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fffbeb] shadow"
           >
             👑 GRAND HOROLOGIST
           </span>
         </div>
-
-        <div class="flex items-center gap-2">
-          <a
-            href="/dark-castle?from=vault"
-            onclick="sessionStorage.setItem('dark-castle:respawn', '34,50,down')"
-            class="inline-flex items-center gap-1 rounded-lg border-2 border-[#92400e] bg-[#16203d] px-2.5 py-1 font-mono text-[10px] font-bold text-[#fde68a] transition hover:border-[#fbbf24] hover:bg-[#1e2d56]"
-          >
-            ← Dark Castle
-          </a>
-        </div>
       </div>
 
-      <!-- Main Title + Chrono Telemetry Tablet -->
-      <div class="relative z-10 mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div class="space-y-2">
-          <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#38bdf8]">
+      <!-- Main Title + Chrono Telemetry Tablet (container-query driven) -->
+      <div class="vault-hero-grid relative z-10 mt-3 gap-3.5 items-start">
+        <div class="space-y-1.5 min-w-0">
+          <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#38bdf8]">
             DARK CASTLE · ASTRAL TIMELINE ARCHIVE ({totalMilestones} VERIFIED MILESTONES)
           </p>
-          <h1 id="panel-title" class="font-pixel text-base sm:text-lg leading-snug text-[#fef3c7] drop-shadow-[0_2px_0_#451a03] flex items-center gap-2.5">
+          <h1 id="panel-title" class="font-pixel text-base sm:text-lg leading-snug text-[#fef3c7] drop-shadow-[0_2px_0_#451a03] flex items-center gap-2">
             <span>⏳</span>
             <span>CHAINED CHRONO VAULT</span>
           </h1>
-          <p class="max-w-xl text-xs sm:text-sm leading-relaxed text-[#e2e8f0]">
-            Colossal chains anchor this sapphire sanctum across engineering epochs. Synchronize the
-            <strong class="text-[#fde047]">4 Interlocking Brass Gears</strong> to <code class="rounded border border-sky-400/30 bg-[#091128] px-1.5 py-0.5 font-mono text-[11px] text-sky-300">12:00</code> to earn the
-            <strong class="text-emerald-300">Seal of Eternity</strong> and unlock <strong class="text-white">{profile.person.name}</strong>’s Time-Machine.
+          <p class="max-w-xl text-xs sm:text-[13px] leading-relaxed text-[#e2e8f0]">
+            Colossal chains anchor this sapphire sanctum across engineering epochs. Synchronize the{' '}<strong class="text-[#fde047]">4 Interlocking Brass Gears</strong>{' '}to{' '}<code class="rounded border border-sky-400/30 bg-[#091128] px-1.5 py-0.5 font-mono text-[11px] text-sky-300">12:00</code>{' '}to earn the{' '}<strong class="text-emerald-300">Seal of Eternity</strong>{' '}and unlock{' '}<strong class="text-white">{profile.person.name}</strong>’s Time-Machine.
           </p>
         </div>
 
-        <!-- Imperial Chrono-Telemetry Tablet -->
-        <div class="flex shrink-0 flex-col items-end rounded-xl border-2 border-[#fbbf24]/80 bg-[#070d1f]/95 px-4 py-2.5 shadow-inner">
+        <!-- Imperial Chrono-Telemetry Tablet (Compact live stats, zero redundancy) -->
+        <div class="flex shrink-0 flex-col items-end rounded-xl border-2 border-[#fbbf24]/80 bg-[#070d1f]/95 px-3.5 py-2 shadow-inner">
           <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-[#fcd34d]">
             🕰️ ASTRAL CHRONO-TELEMETRY
           </span>
           <div class="mt-1 flex items-baseline gap-2">
-            <span id="vault-clock-live" class="font-['Press_Start_2P',monospace] text-sm sm:text-base text-[#7dd3fc] drop-shadow-[0_2px_0_#0f172a]">
+            <span
+              id="vault-clock-live"
+              class="font-['Press_Start_2P',monospace] text-sm sm:text-base text-[#7dd3fc] drop-shadow-[0_2px_0_#0f172a] transition-all duration-200"
+            >
               00:00:00
             </span>
             <span class="rounded border border-amber-500/50 bg-[#451a03]/80 px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#fde68a]">
               SYNC
             </span>
           </div>
-          <div class="mt-1.5 flex items-center gap-2 font-mono text-[10px] text-[#cbd5e1]">
-            <span>Abyssal Seals: <strong id="vault-abyssal-count" class="text-[#fde047]">0 / 4</strong></span>
+          <div class="mt-1.5 flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 font-mono text-[10px] text-[#cbd5e1]">
+            <span>Seals: <strong id="vault-abyssal-count" class="text-[#fde047]">0 / 4</strong></span>
             <span>·</span>
-            <span id="vault-par-status" class="text-sky-300">Par: 6 Moves</span>
+            <span>Chains: <strong id="vault-chains-mini" class="text-sky-300">0 / 4</strong></span>
+            <span>·</span>
+            <span>Epochs: <strong id="vault-epochs-mini" class="text-emerald-300">1 / 4</strong></span>
           </div>
         </div>
       </div>
 
-      <!-- Tri-Warden Interactive Dialogue Strip (Dialga, Celebi & Chronomon DM) -->
-      <div class="relative z-10 mt-4 rounded-xl border-2 border-[#b45309]/60 bg-[#070c1b]/85 p-3.5 backdrop-blur-sm shadow-inner">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <!-- 3 Avatar Quick-Talk Chips -->
-          <div class="flex shrink-0 items-center gap-1.5">
+      <!-- Tri-Warden Interactive Dialogue Strip with Labeled Sentinel Selector Pills -->
+      <div class="relative z-10 mt-3 rounded-xl border-2 border-[#b45309]/60 bg-[#070c1b]/85 p-3 backdrop-blur-sm shadow-inner">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-amber-500/20">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Sanctum sentinels">
             <button
               type="button"
+              data-sentinel-chip="dialga"
               data-vault-walk="dialga"
               data-speaker="💎 Dialga · Sovereign of Time"
               data-quote="Temporal threads weave past launches into future architectures. Align all four brass gears to 12:00 to shatter these chains!"
               data-fx-text="ROAR OF TIME!"
               data-fx-color="#38bdf8"
-              class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-sky-400/70 bg-sky-500/20 text-xl shadow-[0_2px_0_#0c4a6e] transition hover:-translate-y-0.5 hover:bg-sky-500/30 cursor-pointer"
+              class="sentinel-pill inline-flex items-center gap-1.5 rounded-lg border-2 border-sky-400 bg-sky-500/25 px-2.5 py-1 font-mono text-[10px] font-extrabold text-sky-100 ring-2 ring-sky-400/55 shadow-[0_2px_0_#0c4a6e] transition hover:-translate-y-0.5 cursor-pointer"
               title="Walk to Dialga in 2D Canvas"
             >
-              💎
+              <span>💎</span><span>Dialga</span>
             </button>
             <button
               type="button"
+              data-sentinel-chip="celebi"
               data-vault-walk="celebi"
               data-speaker="🌿 Celebi · Time-Travel Envoy"
               data-quote="Bii! Touch the Time-Machine Scrubber below to warp across Zulfan's 4 engineering eras, from CLI scripts to 60 FPS AI worlds!"
               data-fx-text="TIME TRAVEL RIPPLE!"
               data-fx-color="#34d399"
-              class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-emerald-400/70 bg-emerald-500/20 text-xl shadow-[0_2px_0_#064e3b] transition hover:-translate-y-0.5 hover:bg-emerald-500/30 cursor-pointer"
+              class="sentinel-pill inline-flex items-center gap-1.5 rounded-lg border-2 border-emerald-500/55 bg-emerald-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-200 shadow-[0_2px_0_#064e3b] transition hover:-translate-y-0.5 hover:bg-emerald-500/25 cursor-pointer"
               title="Walk to Celebi in 2D Canvas"
             >
-              🌿
+              <span>🌿</span><span>Celebi</span>
             </button>
             <button
               type="button"
+              data-sentinel-chip="chronomon"
               data-vault-walk="chronomon"
               data-speaker="🕰️ Chronomon DM · Sovereign Time-Keeper"
               data-quote="Every epoch inside this sanctum records real production systems: YOLOv11 TensorRT pipelines, Huawei security audits, and custom engines."
               data-fx-text="CHRONOS SEAL VERIFIED!"
               data-fx-color="#fbbf24"
-              class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-amber-400/70 bg-amber-500/20 text-xl shadow-[0_2px_0_#78350f] transition hover:-translate-y-0.5 hover:bg-amber-500/30 cursor-pointer"
+              class="sentinel-pill inline-flex items-center gap-1.5 rounded-lg border-2 border-amber-500/55 bg-amber-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-200 shadow-[0_2px_0_#78350f] transition hover:-translate-y-0.5 hover:bg-amber-500/25 cursor-pointer"
               title="Walk to Chronomon DM in 2D Canvas"
             >
-              🕰️
+              <span>🕰️</span><span>Chronomon</span>
             </button>
           </div>
+          <span class="font-mono text-[9px] uppercase tracking-wider text-amber-300/75">
+            Click sentinel or station to walk in 2D
+          </span>
+        </div>
 
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="vault-speaker" class="font-mono text-[11px] font-black uppercase tracking-wider text-[#7dd3fc]">
-                💎 Dialga · Sovereign of Time
-              </span>
-              <span class="font-mono text-[9px] uppercase tracking-wider text-amber-300/80">
-                Click Avatar or Station Card to Walk in 2D
-              </span>
-            </div>
-            <p id="vault-dialogue" class="mt-1 text-xs leading-relaxed text-slate-200 italic">
-              “Temporal threads weave past launches into future architectures. Choose a station below to walk your character through the sanctum, or align the four brass gears to shatter these chains!”
-            </p>
-          </div>
+        <div class="mt-2 min-w-0">
+          <span id="vault-speaker" class="font-mono text-[11px] font-black uppercase tracking-wider text-[#7dd3fc]">
+            💎 Dialga · Sovereign of Time
+          </span>
+          <p id="vault-dialogue" class="mt-0.5 text-xs leading-relaxed text-slate-200 italic">
+            “Temporal threads weave past launches into future architectures. Choose any rotunda station below to walk your character through the sanctum, or align the four brass gears to shatter these chains!”
+          </p>
         </div>
       </div>
 
-      <!-- 6 Tactile Gilded Horology Quick-Walk Medal Cards (4+2 Grid) -->
-      <div class="relative z-10 mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <!-- All 6 Physical Rotunda Stations (Safe [1]-[6] hotkeys — zero WASD conflicts) -->
+      <div class="vault-stations-grid relative z-10 mt-3 gap-2">
         <button
           type="button"
-          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#172554] via-[#101c42] to-[#0a1029] px-3 py-2 text-left text-[#fef3c7] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#1e316d] hover:border-[#fde047] active:translate-y-0.5 cursor-pointer"
           data-walk="clockwork-face"
           data-scroll-to="vault-clockwork-section"
-          data-key="n"
+          data-key="1"
           data-speaker="⏳ Grand Astronomical Chronometer"
           data-quote="The four clockwork mechanisms are mechanically coupled. Turning one gear advances its paired wheels by +90° (+3h). Align all four to 12:00!"
           data-fx-text="CHRONOMETER ATTUNED!"
@@ -445,89 +452,91 @@ const totalMilestones = timeline.length;
           <span class="text-base">⏳</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Chronometer</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">Gear Lock [N]</div>
+            <div class="truncate text-[10px] font-semibold text-amber-300/90">North Podium [1]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-amber-500/60 bg-gradient-to-b from-[#0d1630] to-[#080d1e] px-3 py-2 text-left text-[#f1f5f9] shadow-[0_3px_0_#040712] transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-[#142248] active:translate-y-0.5 cursor-pointer"
           data-walk="gear-pedestal-1"
           data-scroll-to="vault-clockwork-section"
-          data-key="w"
-          data-speaker="⚙️ NW Sun-Gear Brass Foundry"
-          data-quote="Steam-driven bronze gears drive both Outer Ring (I) and Inner Core (II) in unison."
+          data-flash-gears="0,1"
+          data-key="2"
+          data-speaker="⚙️ West Sun-Gear Brass Foundry"
+          data-quote="Three interlocking bronze gears drive Outer Ring (I) and Inner Core (II) in unison."
           data-fx-text="SUN FOUNDRY ENGAGED!"
           data-fx-color="#fbbf24"
         >
           <span class="text-base">⚙️</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Sun Foundry</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">NW Gears [W]</div>
+            <div class="truncate text-[10px] font-semibold text-amber-300/85">NW Alcove · I–II [2]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#059669] bg-gradient-to-b from-[#d1fae5] to-[#a7f3d0] px-3 py-2 text-left text-[#064e3b] shadow-[0_3px_0_#065f46] transition hover:-translate-y-0.5 hover:from-[#ecfdf5] hover:to-[#d1fae5] active:translate-y-0.5 cursor-pointer"
-          data-walk="celebi"
-          data-scroll-to="vault-chronology-section"
-          data-key="c"
-          data-speaker="🌿 Celebi · Time-Travel Envoy"
-          data-quote="Follow me into the Time-Machine Scrubber to inspect every verified milestone across 4 engineering epochs!"
-          data-fx-text="CELEBI TIME WARP!"
-          data-fx-color="#34d399"
+          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-cyan-500/60 bg-gradient-to-b from-[#0d1630] to-[#080d1e] px-3 py-2 text-left text-[#f1f5f9] shadow-[0_3px_0_#040712] transition hover:-translate-y-0.5 hover:border-cyan-400 hover:bg-[#142248] active:translate-y-0.5 cursor-pointer"
+          data-walk="gear-pedestal-2"
+          data-scroll-to="vault-clockwork-section"
+          data-flash-gears="2,3"
+          data-key="3"
+          data-speaker="💎 East Escapement Crystal Loom"
+          data-quote="Sapphire temporal threads weave Escapement (III) and Chrono Pin (IV) toward 12:00 harmonic lock."
+          data-fx-text="CRYSTAL LOOM ACTIVE!"
+          data-fx-color="#22d3ee"
         >
-          <span class="text-base">🌿</span>
+          <span class="text-base">💎</span>
           <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">Celebi Envoy</div>
-            <div class="truncate text-[10px] font-semibold text-[#047857]">West Plinth [C]</div>
+            <div class="truncate font-mono text-[11px] font-black uppercase">Crystal Loom</div>
+            <div class="truncate text-[10px] font-semibold text-cyan-300/90">NE Alcove · III–IV [3]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#0284c7] bg-gradient-to-b from-[#e0f2fe] to-[#bae6fd] px-3 py-2 text-left text-[#0c4a6e] shadow-[0_3px_0_#075985] transition hover:-translate-y-0.5 hover:from-[#f0f9ff] hover:to-[#e0f2fe] active:translate-y-0.5 cursor-pointer"
-          data-walk="chronomon"
-          data-scroll-to="vault-chronology-section"
-          data-key="e"
-          data-speaker="🕰️ Chronomon DM · Sovereign Time-Keeper"
-          data-quote="Chronos logs verified! Walk over to the East Plinth and browse the chronological project archive."
-          data-fx-text="CHRONICLE OPENED!"
-          data-fx-color="#38bdf8"
-        >
-          <span class="text-base">🕰️</span>
-          <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">Chronomon DM</div>
-            <div class="truncate text-[10px] font-semibold text-[#0369a1]">East Plinth [E]</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-violet-500/60 bg-gradient-to-b from-[#0d1630] to-[#080d1e] px-3 py-2 text-left text-[#f1f5f9] shadow-[0_3px_0_#040712] transition hover:-translate-y-0.5 hover:border-violet-400 hover:bg-[#142248] active:translate-y-0.5 cursor-pointer"
           data-walk="time-capsule"
           data-scroll-to="vault-chronology-section"
-          data-key="t"
+          data-key="4"
           data-speaker="🕰️ Astral Orrery & Time-Capsule"
-          data-quote="The heart of the sunken pit houses 4 eras of creation—from backend microservices and edge vision to spatial 2D web engines."
+          data-quote="The heart of the octagonal horologium rotunda houses 4 eras and all 16 verified milestones across AI, security, and spatial web engines."
           data-fx-text="ORRERY RESONANCE!"
           data-fx-color="#a78bfa"
         >
           <span class="text-base">🕰️</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Astral Orrery</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">Time Capsule [T]</div>
+            <div class="truncate text-[10px] font-semibold text-violet-300/90">Rotunda Core [4]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-sky-500/60 bg-gradient-to-b from-[#0d1630] to-[#080d1e] px-3 py-2 text-left text-[#f1f5f9] shadow-[0_3px_0_#040712] transition hover:-translate-y-0.5 hover:border-sky-400 hover:bg-[#142248] active:translate-y-0.5 cursor-pointer"
+          data-walk="chrono-pendulum"
+          data-chime="1"
+          data-key="5"
+          data-speaker="🔔 West Grandfather Horologe"
+          data-quote="Dong… Dong! Its brass pendulum anchors sub-millisecond timing across the entire Horologium Rotunda."
+          data-fx-text="HOROLOGE CHIME!"
+          data-fx-color="#38bdf8"
+        >
+          <span class="text-base">🔔</span>
+          <div class="min-w-0">
+            <div class="truncate font-mono text-[11px] font-black uppercase">Horologe</div>
+            <div class="truncate text-[10px] font-semibold text-sky-300/90">SW Alcove · Chime [5]</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="vault-station-btn group flex items-center gap-2 rounded-xl border-2 border-emerald-500/60 bg-gradient-to-b from-[#0d1630] to-[#080d1e] px-3 py-2 text-left text-[#f1f5f9] shadow-[0_3px_0_#040712] transition hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-[#142248] active:translate-y-0.5 cursor-pointer"
           data-walk="temporal-coffer"
           data-scroll-to="vault-artifact-section"
-          data-key="v"
-          data-speaker="🔐 SE Imperial Adamant Vault Safe"
+          data-key="6"
+          data-speaker="🔐 East Imperial Adamant Vault Safe"
           data-quote="Sealed behind the Seal of Eternity! Synchronize the gears to unlock the 60 FPS Canvas Telemetry & Time Relics."
           data-fx-text="COFFER INSPECTED!"
           data-fx-color="#10b981"
@@ -535,25 +544,63 @@ const totalMilestones = timeline.length;
           <span class="text-base">🔐</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Vault Safe</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">SE Coffer [V]</div>
+            <div class="truncate text-[10px] font-semibold text-emerald-300/85">SE Alcove · Relics [6]</div>
           </div>
         </button>
       </div>
     </header>
 
-    <!-- 2. MINI-GAME: CLOCKWORK SYNCHRONIZER 2.0 (MASTER RINGS, COUPLING HIGHLIGHT & AUTO-ALIGN) -->
+    <!-- Sticky Scroll-Spy Quick-Jump Bar with Live Counters -->
+    <nav
+      aria-label="Vault section shortcuts"
+      class="sticky top-2 z-20 flex flex-wrap gap-1 rounded-xl border border-amber-500/40 bg-[#070d1f]/92 p-1.5 backdrop-blur-md shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
+    >
+      <button
+        type="button"
+        data-vault-jump="vault-clockwork-section"
+        class="vault-jump-btn inline-flex items-center gap-1.5 rounded-lg border border-amber-400/70 bg-gradient-to-b from-[#172554] to-[#0d1630] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] transition cursor-pointer"
+      >
+        <span>⚙️</span><span>Clockwork</span>
+        <span id="jump-clock-count" class="rounded bg-amber-500/20 px-1 py-px text-[9px] text-amber-200">0/4</span>
+      </button>
+      <button
+        type="button"
+        data-vault-jump="vault-chronology-section"
+        class="vault-jump-btn inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-slate-300 transition hover:border-sky-400/45 hover:bg-[#0d1c3d] hover:text-sky-200 cursor-pointer"
+      >
+        <span>🕰️</span><span>Time-Machine</span>
+        <span id="jump-epoch-count" class="rounded bg-sky-500/15 px-1 py-px text-[9px] text-sky-300">1/4</span>
+      </button>
+      <button
+        type="button"
+        data-vault-jump="vault-artifact-section"
+        class="vault-jump-btn inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-slate-300 transition hover:border-emerald-400/45 hover:bg-[#092422] hover:text-emerald-200 cursor-pointer"
+      >
+        <span>🏆</span><span>Relics</span>
+        <span id="jump-relic-count" class="rounded bg-emerald-500/15 px-1 py-px text-[9px] text-emerald-300">0/4</span>
+      </button>
+      <button
+        type="button"
+        data-vault-jump="vault-areas-nav"
+        class="vault-jump-btn inline-flex items-center gap-1 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-slate-300 transition hover:border-amber-400/45 hover:bg-[#1a1625] hover:text-amber-200 cursor-pointer"
+      >
+        <span>🗺️</span><span>Areas</span>
+      </button>
+    </nav>
+
+    <!-- 2. MINI-GAME: CLOCKWORK SYNCHRONIZER 2.0 (INTERACTIVE CHAINS, UNDO, SCRAMBLE & DYNAMIC PAR) -->
     <section
       id="vault-clockwork-section"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#0d152e] via-[#0b1124] to-[#080c19] shadow-[0_8px_0_#2b1806,0_14px_28px_rgba(0,0,0,0.5)]"
+      class="scroll-mt-14 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#0d152e] via-[#0b1124] to-[#080c19] shadow-[0_8px_0_#2b1806,0_14px_28px_rgba(0,0,0,0.5)]"
     >
       <!-- Carved Brass Header Arch -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#92400e] bg-gradient-to-r from-[#1e1b4b] via-[#272463] to-[#1e1b4b] px-5 py-3.5 text-[#fef3c7]">
-        <div class="flex items-center gap-2.5">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#fbbf24] bg-[#451a03] text-lg shadow">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#92400e] bg-gradient-to-r from-[#1e1b4b] via-[#272463] to-[#1e1b4b] px-4 py-3 text-[#fef3c7]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#fbbf24] bg-[#451a03] text-lg shadow">
             ⚙️
           </span>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
               <h2 class="font-pixel text-[11px] sm:text-xs uppercase tracking-wider text-[#fef08a]">
                 Clockwork Synchronizer 2.0
               </h2>
@@ -563,14 +610,20 @@ const totalMilestones = timeline.length;
               >
                 🎯 Par: 6 Moves
               </span>
+              <span
+                id="gear-best-pill"
+                class="hidden rounded-full border border-amber-400/60 bg-amber-950/75 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-200"
+              >
+                🏆 Best: —
+              </span>
             </div>
             <p class="mt-0.5 text-[11px] text-[#fde68a]/85">
-              Hover a gear to inspect <strong class="text-white">coupled links</strong>, then rotate all 4 brass dials to <strong class="text-[#fde047]">12:00</strong>.
+              Hover a gear or chain lock to inspect <strong class="text-white">coupled links</strong>, then rotate all 4 dials to <strong class="text-[#fde047]">12:00</strong>.
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <span class="rounded-lg border-2 border-[#78350f] bg-[#090d1a] px-2.5 py-1 font-mono text-[11px] text-slate-300 shadow-inner">
             Moves: <strong id="gear-moves-count" class="text-amber-300">0</strong>
           </span>
@@ -583,36 +636,39 @@ const totalMilestones = timeline.length;
         </div>
       </div>
 
-      <div class="p-5">
-        <!-- Master Concentric Seal Chain Strip -->
-        <div class="mb-4 rounded-xl border border-amber-500/25 bg-[#070b17]/90 px-4 py-3 shadow-inner">
-          <div class="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-amber-300/80">
-            <span>⛓️ Master Seal Chain Resonance</span>
+      <div class="p-4">
+        <!-- Interactive Master Seal Chain Strip (clickable & hover-linked to Gears I-IV) -->
+        <div class="mb-3.5 rounded-xl border border-amber-500/25 bg-[#070b17]/90 px-3.5 py-2.5 shadow-inner">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-1 font-mono text-[10px] uppercase tracking-wider text-amber-300/80">
+            <span>⛓️ Master Seal Chain Resonance <span class="text-slate-400 normal-case">(click to turn)</span></span>
             <span id="master-chain-label" class="text-slate-400">Break all 4 chain locks at 12:00</span>
           </div>
-          <div class="grid grid-cols-4 gap-2">
+          <div class="vault-chains-grid gap-2">
             {[
               { idx: 0, code: 'CHAIN I', label: 'Outer' },
               { idx: 1, code: 'CHAIN II', label: 'Core' },
               { idx: 2, code: 'CHAIN III', label: 'Escape' },
               { idx: 3, code: 'CHAIN IV', label: 'Pin' },
             ].map((ring) => (
-              <div
+              <button
+                type="button"
                 id={`chain-ring-${ring.idx}`}
-                class="flex items-center justify-between gap-1.5 rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1.5 transition-all duration-300"
+                data-chain-turn={ring.idx}
+                class="flex items-center justify-between gap-1.5 rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1.5 text-left transition-all duration-200 hover:border-amber-400/75 hover:bg-slate-800/90 active:translate-y-px cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400/60"
+                title={`Rotate ${ring.code} (${ring.label}) +90°`}
               >
                 <div class="min-w-0">
                   <div class="font-mono text-[9px] font-bold text-slate-400">{ring.code}</div>
                   <div class="truncate text-[10px] font-semibold text-slate-200">{ring.label}</div>
                 </div>
                 <span id={`chain-icon-${ring.idx}`} class="text-xs">🔒</span>
-              </div>
+              </button>
             ))}
           </div>
         </div>
 
-        <!-- 4 Interactive Animated SVG Gears -->
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4" id="gear-cards-grid">
+        <!-- 4 Interactive Animated SVG Gears (2x2 in 50:50 split, 4x1 when expanded) -->
+        <div class="vault-gears-grid gap-3" id="gear-cards-grid">
           {[
             { idx: 0, name: 'I. Outer Ring', coupling: 'Drives I & II', init: '3:00' },
             { idx: 1, name: 'II. Inner Core', coupling: 'Drives II & III', init: '9:00' },
@@ -623,9 +679,9 @@ const totalMilestones = timeline.length;
               type="button"
               data-gear-turn={g.idx}
               id={`gear-card-${g.idx}`}
-              class="group relative flex flex-col items-center rounded-xl border-2 border-slate-700/90 bg-gradient-to-b from-[#17213b] to-[#0d1324] p-3.5 text-center shadow-[0_4px_0_#060913] transition-all hover:border-amber-400/80 hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400/60"
+              class="group relative flex flex-col items-center rounded-xl border-2 border-slate-700/90 bg-gradient-to-b from-[#17213b] to-[#0d1324] p-3 text-center shadow-[0_4px_0_#060913] transition-all hover:border-amber-400/80 hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400/60"
             >
-              <!-- Dynamic Coupling Indicator Pill (Shown on hover/focus of any gear) -->
+              <!-- Dynamic Coupling Indicator Pill (Shown on hover/focus of any gear or chain) -->
               <span
                 id={`gear-couple-pill-${g.idx}`}
                 class="pointer-events-none invisible mb-1 rounded-full border border-sky-400/50 bg-sky-950/90 px-2 py-0.5 font-mono text-[8px] font-extrabold uppercase tracking-wider text-sky-200"
@@ -684,31 +740,46 @@ const totalMilestones = timeline.length;
           ))}
         </div>
 
-        <!-- Footer Status & Tactile Controls -->
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-500/20 bg-[#070b16] px-4 py-3">
+        <!-- Footer Status & Tactile Controls (Undo, Scramble, Hint, Auto-Align, Reset) -->
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-500/20 bg-[#070b16] px-3.5 py-2.5">
           <div id="vault-status-msg" class="font-mono text-xs text-slate-200">
             Align all 4 brass dials upward to the golden <strong class="text-amber-300">12:00</strong> notch.
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              id="btn-undo-gear"
+              disabled
+              class="rounded-lg border border-slate-600 bg-slate-800/85 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-200 transition hover:border-slate-400 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              ↩ Undo
+            </button>
+            <button
+              type="button"
+              id="btn-scramble-gears"
+              class="rounded-lg border border-violet-400/55 bg-violet-950/45 px-2.5 py-1 font-mono text-[10px] font-bold text-violet-200 transition hover:border-violet-300 hover:bg-violet-900/60 active:translate-y-0.5 cursor-pointer"
+            >
+              🎲 Scramble
+            </button>
             <button
               type="button"
               id="btn-hint-gear"
-              class="rounded-lg border-2 border-sky-500/60 bg-sky-500/15 px-3 py-1 font-mono text-[10px] font-bold text-sky-200 shadow-[0_2px_0_#0c4a6e] transition hover:bg-sky-500/25 active:translate-y-0.5 cursor-pointer"
+              class="rounded-lg border-2 border-sky-500/60 bg-sky-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-200 shadow-[0_2px_0_#0c4a6e] transition hover:bg-sky-500/25 active:translate-y-0.5 cursor-pointer"
             >
               🧭 Oracle Hint
             </button>
             <button
               type="button"
               id="btn-auto-solve"
-              class="rounded-lg border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-1 font-mono text-[10px] font-black text-[#451a03] shadow-[0_2px_0_#78350f] transition hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+              class="rounded-lg border border-amber-400/60 bg-amber-950/35 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-200 transition hover:border-amber-300 hover:bg-amber-900/50 active:translate-y-0.5 cursor-pointer"
             >
               ⚡ Auto-Align Demo
             </button>
             <button
               type="button"
               id="btn-reset-gears"
-              class="rounded-lg border-2 border-slate-600 bg-slate-800 px-3 py-1 font-mono text-[10px] font-bold text-slate-200 shadow-[0_2px_0_#0f172a] transition hover:border-slate-400 hover:text-white active:translate-y-0.5 cursor-pointer"
+              class="rounded-lg border-2 border-slate-600 bg-slate-800 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-200 shadow-[0_2px_0_#0f172a] transition hover:border-slate-400 hover:text-white active:translate-y-0.5 cursor-pointer"
             >
               ↺ Reset
             </button>
@@ -717,194 +788,322 @@ const totalMilestones = timeline.length;
       </div>
     </section>
 
-    <!-- 3. INTERACTIVE TIME-MACHINE SCRUBBER & VERIFIED ARTIFACT GALLERY -->
+    <!-- 3. INTERACTIVE TIME-MACHINE: DUAL VIEW (4 ERA SHOWCASE + ALL 16 MILESTONES LEDGER) -->
     <section
       id="vault-chronology-section"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#0d152e] via-[#0b1124] to-[#080c19] shadow-[0_8px_0_#2b1806,0_14px_28px_rgba(0,0,0,0.5)]"
+      class="scroll-mt-14 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#0d152e] via-[#0b1124] to-[#080c19] shadow-[0_8px_0_#2b1806,0_14px_28px_rgba(0,0,0,0.5)]"
     >
       <!-- Header Arch -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#92400e] bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#0f172a] px-5 py-3.5 text-[#fef3c7]">
-        <div class="flex items-center gap-2.5">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#38bdf8] bg-[#082f49] text-lg shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#92400e] bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#0f172a] px-4 py-3 text-[#fef3c7]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#38bdf8] bg-[#082f49] text-lg shadow">
             🕰️
           </span>
-          <div>
-            <h2 class="font-pixel text-[11px] sm:text-xs uppercase tracking-wider text-[#7dd3fc]">
-              Temporal Time-Machine · Project Archives
-            </h2>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="font-pixel text-[11px] sm:text-xs uppercase tracking-wider text-[#7dd3fc]">
+                Temporal Time-Machine · Project Archives
+              </h2>
+              <span
+                id="ep-explored-pill"
+                class="rounded-full border border-emerald-400/50 bg-emerald-950/70 px-2 py-0.5 font-mono text-[9px] font-bold text-emerald-200"
+              >
+                Explored 1 / 4
+              </span>
+            </div>
             <p class="mt-0.5 text-[11px] text-[#e2e8f0]/80">
-              Scrub across 4 verified epochs of <strong class="text-white">{profile.person.short_name}</strong>’s shipped AI systems, awards &amp; engines.
+              Scrub 4 curated epochs or browse all <strong class="text-white">{totalMilestones} verified milestones</strong> from <code class="font-mono text-[10px] text-sky-300">profile.yaml</code>.
             </p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="btn-time-warp-fx"
-            class="rounded-lg border-2 border-[#38bdf8]/70 bg-[#0c4a6e]/60 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-200 transition hover:bg-[#0c4a6e] cursor-pointer"
-          >
-            ✨ Warp Canvas
-          </button>
-        </div>
+        <button
+          type="button"
+          id="btn-time-warp-fx"
+          class="shrink-0 rounded-lg border-2 border-[#38bdf8]/70 bg-[#0c4a6e]/60 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-200 transition hover:bg-[#0c4a6e] cursor-pointer"
+        >
+          ✨ Warp Canvas
+        </button>
       </div>
 
-      <div class="p-5 space-y-5">
-        <!-- Time-Machine Scrubber Bar & 4 Tactile Era Tabs -->
-        <div class="rounded-xl border border-amber-500/25 bg-[#070b17]/90 p-3.5 shadow-inner space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
-            <span class="font-bold uppercase tracking-wider text-amber-300">🎛️ Chronology Scrubber</span>
-            <span id="ep-scrubber-readout" class="text-sky-300 font-semibold">Epoch 1 of 4 · 2022–2024</span>
-          </div>
-
-          <input
-            id="epoch-range-scrubber"
-            type="range"
-            min="0"
-            max="3"
-            step="1"
-            value="0"
-            aria-label="Scrub engineering epoch timeline"
-            class="w-full h-2 cursor-pointer appearance-none rounded-lg bg-slate-800 accent-amber-400"
-          />
-
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {epochData.map((ep, i) => (
-              <button
-                type="button"
-                data-epoch-btn={i}
-                class={`epoch-tab flex flex-col items-start rounded-xl border-2 p-2.5 text-left transition cursor-pointer ${
-                  i === 0
-                    ? 'border-[#fbbf24] bg-gradient-to-b from-[#1e2d56] to-[#131d3a] text-[#fef3c7] shadow-[0_3px_0_#78350f]'
-                    : 'border-slate-700/80 bg-slate-900/80 text-slate-400 hover:border-slate-500 hover:text-slate-200'
-                }`}
-              >
-                <span class="font-mono text-[9px] font-extrabold uppercase tracking-wider text-amber-300/90">
-                  0{i + 1} · {ep.badge.split('·')[1]?.trim()}
-                </span>
-                <span class="mt-0.5 text-[11px] font-bold line-clamp-1">
-                  {ep.range}
-                </span>
-              </button>
-            ))}
-          </div>
+      <div class="p-4 space-y-4">
+        <!-- Dual View Switcher -->
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Archive view mode">
+          <button
+            type="button"
+            id="btn-tm-eras"
+            role="tab"
+            aria-selected="true"
+            class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#fbbf24] bg-gradient-to-b from-[#172554] to-[#0d1630] px-3 py-1.5 font-mono text-[10px] font-extrabold text-[#fef3c7] shadow-[0_2px_0_#78350f] transition cursor-pointer"
+          >
+            <span>🕰️</span><span>4 Era Showcase</span>
+          </button>
+          <button
+            type="button"
+            id="btn-tm-ledger"
+            role="tab"
+            aria-selected="false"
+            class="inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-700 bg-slate-900/80 px-3 py-1.5 font-mono text-[10px] font-bold text-slate-300 transition hover:border-sky-400/60 hover:text-sky-200 cursor-pointer"
+          >
+            <span>📜</span><span>All {totalMilestones} Milestones</span>
+          </button>
         </div>
 
-        <!-- Active Epoch Detail & Project Artifact Cards -->
-        <div id="epoch-detail-panel" class="rounded-xl border-2 border-slate-700/80 bg-[#070b16] p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="ep-badge" class="rounded-md bg-amber-500/15 border border-amber-400/50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
-              {epochData[0].badge}
-            </span>
-            <span class="rounded-md border border-sky-500/30 bg-sky-950/50 px-2.5 py-0.5 font-mono text-[10px] text-slate-300">
-              <span id="ep-metric-label">{epochData[0].metricLabel}:</span>{' '}
-              <strong id="ep-metric-val" class="text-sky-300">{epochData[0].metricValue}</strong>
-            </span>
-          </div>
+        <!-- VIEW A: 4 ERA SHOWCASE -->
+        <div id="vault-eras-view" class="space-y-4">
+          <!-- Time-Machine Scrubber Bar & 4 Tactile Era Tabs -->
+          <div class="rounded-xl border border-amber-500/25 bg-[#070b17]/90 p-3 shadow-inner space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+              <span class="font-bold uppercase tracking-wider text-amber-300">🎛️ Chronology Scrubber</span>
+              <span id="ep-scrubber-readout" class="text-sky-300 font-semibold">Epoch 1 of 4 · 2022 – 2024</span>
+            </div>
 
-          <div>
-            <h3 id="ep-title" class="text-base font-bold text-white">
-              {epochData[0].title}
-            </h3>
-            <p id="ep-subtitle" class="mt-1 text-xs leading-relaxed text-slate-300">
-              {epochData[0].subtitle}
-            </p>
-          </div>
+            <input
+              id="epoch-range-scrubber"
+              type="range"
+              min="0"
+              max="3"
+              step="1"
+              value="0"
+              aria-label="Scrub engineering epoch timeline"
+              class="w-full h-2 cursor-pointer appearance-none rounded-lg bg-slate-800 accent-amber-400"
+            />
 
-          <!-- Verified Project Artifact Gallery Cards (3 Cards per Era) -->
-          <div id="ep-artifacts-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {epochData[0].artifacts.map((art) => (
-              <div class="flex flex-col justify-between rounded-xl border border-amber-500/30 bg-gradient-to-b from-[#131b33] to-[#0a0f1f] p-3.5 transition hover:border-amber-400/70">
-                <div>
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-lg">{art.icon}</span>
-                    <span class="rounded-full border border-emerald-400/40 bg-emerald-950/70 px-2 py-0.5 font-mono text-[9px] font-bold text-emerald-300">
-                      {art.metric}
+            <div class="vault-chains-grid gap-2">
+              {epochData.map((ep, i) => (
+                <button
+                  type="button"
+                  data-epoch-btn={i}
+                  class={`epoch-tab flex flex-col items-start rounded-xl border-2 p-2.5 text-left transition cursor-pointer ${
+                    i === 0
+                      ? 'border-[#fbbf24] bg-gradient-to-b from-[#1e2d56] to-[#131d3a] text-[#fef3c7] shadow-[0_3px_0_#78350f]'
+                      : 'border-slate-700/80 bg-slate-900/80 text-slate-400 hover:border-slate-500 hover:text-slate-200'
+                  }`}
+                >
+                  <div class="flex w-full items-center justify-between gap-1">
+                    <span class="font-mono text-[9px] font-extrabold uppercase tracking-wider text-amber-300/90">
+                      0{i + 1} · {ep.badge.split('·')[1]?.trim()}
+                    </span>
+                    <span
+                      data-epoch-dot={i}
+                      class={`h-1.5 w-1.5 rounded-full ${i === 0 ? 'bg-emerald-400' : 'bg-slate-600'}`}
+                      title={i === 0 ? 'Explored' : 'Not yet visited'}
+                    >
                     </span>
                   </div>
-                  <div class="mt-2 font-mono text-[9px] uppercase tracking-wider text-amber-300/80">
-                    {art.org}
-                  </div>
-                  <h4 class="mt-0.5 text-xs font-bold text-white leading-snug">
-                    {art.name}
-                  </h4>
-                  <p class="mt-1.5 text-[11px] leading-relaxed text-slate-300">
-                    {art.desc}
-                  </p>
-                </div>
-
-                <div class="mt-3 pt-2.5 border-t border-slate-800/90 space-y-2">
-                  <div class="flex flex-wrap gap-1">
-                    {art.stack.map((st) => (
-                      <span class="rounded bg-slate-900 border border-slate-700/80 px-1.5 py-0.5 font-mono text-[9px] text-sky-200">
-                        {st}
-                      </span>
-                    ))}
-                  </div>
-                  <a
-                    href={art.route}
-                    class="inline-flex items-center font-mono text-[10px] font-bold text-amber-300 hover:text-amber-200 underline decoration-amber-500/40"
-                  >
-                    {art.routeLabel}
-                  </a>
-                </div>
-              </div>
-            ))}
+                  <span class="mt-0.5 text-[11px] font-bold line-clamp-1">
+                    {ep.range}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <!-- Key Highlights List -->
-          <ul id="ep-highlights" class="space-y-1.5 border-t border-slate-800/90 pt-3 text-xs text-slate-300">
-            {epochData[0].highlights.map((item) => (
-              <li class="flex items-start gap-2">
-                <span class="mt-0.5 text-amber-400">▸</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          <!-- Active Epoch Detail & Project Artifact Cards -->
+          <div id="epoch-detail-panel" class="rounded-xl border-2 border-slate-700/80 bg-[#070b16] p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="ep-badge" class="rounded-md bg-amber-500/15 border border-amber-400/50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+                {epochData[0].badge}
+              </span>
+              <span class="rounded-md border border-sky-500/30 bg-sky-950/50 px-2.5 py-0.5 font-mono text-[10px] text-slate-300">
+                <span id="ep-metric-label">{epochData[0].metricLabel}:</span>{' '}
+                <strong id="ep-metric-val" class="text-sky-300">{epochData[0].metricValue}</strong>
+              </span>
+            </div>
 
-          <!-- Tech Stack & Next Epoch Stepper -->
-          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/90 pt-3">
-            <div id="ep-stack" class="flex flex-wrap gap-1.5">
-              {epochData[0].stack.map((tech) => (
-                <span class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-200">
-                  {tech}
-                </span>
+            <div>
+              <h3 id="ep-title" class="text-base font-bold text-white">
+                {epochData[0].title}
+              </h3>
+              <p id="ep-subtitle" class="mt-1 text-xs leading-relaxed text-slate-300">
+                {epochData[0].subtitle}
+              </p>
+            </div>
+
+            <!-- Verified Project Artifact Gallery Cards -->
+            <div id="ep-artifacts-grid" class="vault-artifacts-grid gap-3">
+              {epochData[0].artifacts.map((art) => (
+                <div class="flex flex-col justify-between rounded-xl border border-amber-500/30 bg-gradient-to-b from-[#131b33] to-[#0a0f1f] p-3.5 transition hover:border-amber-400/70">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-lg">{art.icon}</span>
+                      <span class="rounded-full border border-emerald-400/40 bg-emerald-950/70 px-2 py-0.5 font-mono text-[9px] font-bold text-emerald-300">
+                        {art.metric}
+                      </span>
+                    </div>
+                    <div class="mt-2 font-mono text-[9px] uppercase tracking-wider text-amber-300/80">
+                      {art.org}
+                    </div>
+                    <h4 class="mt-0.5 text-xs font-bold text-white leading-snug">
+                      {art.name}
+                    </h4>
+                    <p class="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+                      {art.desc}
+                    </p>
+                  </div>
+
+                  <div class="mt-3 pt-2.5 border-t border-slate-800/90 space-y-2">
+                    <div class="flex flex-wrap gap-1">
+                      {art.stack.map((st) => (
+                        <span class="rounded bg-slate-900 border border-slate-700/80 px-1.5 py-0.5 font-mono text-[9px] text-sky-200">
+                          {st}
+                        </span>
+                      ))}
+                    </div>
+                    <a
+                      href={art.route}
+                      class="inline-flex items-center font-mono text-[10px] font-bold text-amber-300 hover:text-amber-200 underline decoration-amber-500/40"
+                    >
+                      {art.routeLabel}
+                    </a>
+                  </div>
+                </div>
               ))}
             </div>
 
-            <button
-              type="button"
-              id="btn-next-epoch"
-              class="rounded-lg border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-1 font-mono text-[10px] font-black text-[#451a03] shadow-[0_2px_0_#78350f] transition hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
-            >
-              Next Epoch →
-            </button>
+            <!-- Key Highlights List -->
+            <ul id="ep-highlights" class="space-y-1.5 border-t border-slate-800/90 pt-3 text-xs text-slate-300">
+              {epochData[0].highlights.map((item) => (
+                <li class="flex items-start gap-2">
+                  <span class="mt-0.5 text-amber-400">▸</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <!-- Tech Stack & Dark Sapphire-Brass Prev/Next Stepper -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/90 pt-3">
+              <div id="ep-stack" class="flex flex-wrap gap-1.5">
+                {epochData[0].stack.map((tech) => (
+                  <span class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-200">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  id="btn-prev-epoch"
+                  class="rounded-lg border border-slate-600 bg-slate-900 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-200 transition hover:border-amber-400/70 hover:text-amber-200 active:translate-y-0.5 cursor-pointer"
+                >
+                  ← Prev
+                </button>
+                <button
+                  type="button"
+                  id="btn-next-epoch"
+                  class="rounded-lg border-2 border-amber-400/75 bg-gradient-to-b from-[#172554] to-[#0b132b] px-3 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] shadow-[0_2px_0_#78350f] transition hover:border-[#fde047] hover:from-[#1e316d] active:translate-y-0.5 cursor-pointer"
+                >
+                  Next Epoch →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Then vs. Now Engineering Evolution Matrix -->
+          <div class="rounded-xl border border-slate-700/80 bg-[#070b16] p-3.5">
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                ⚖️ Then vs. Now · Engineering Evolution Matrix
+              </h3>
+              <span class="font-mono text-[10px] text-slate-400">How craftsmanship scaled across 4 years</span>
+            </div>
+            <div class="vault-matrix-grid gap-2">
+              {evolutionMatrix.map((row) => (
+                <div class="rounded-lg border border-slate-800 bg-[#0c1222] p-3 text-[11px]">
+                  <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                    {row.axis}
+                  </div>
+                  <div class="mt-1.5 flex items-start gap-1.5 text-slate-400">
+                    <span class="shrink-0 rounded bg-slate-800 px-1 py-0.5 font-mono text-[8px] font-bold text-slate-400">THEN</span>
+                    <span>{row.then}</span>
+                  </div>
+                  <div class="mt-1 flex items-start gap-1.5 text-emerald-200">
+                    <span class="shrink-0 rounded bg-emerald-950 border border-emerald-500/40 px-1 py-0.5 font-mono text-[8px] font-bold text-emerald-300">NOW</span>
+                    <span>{row.now}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        <!-- Then vs. Now Engineering Evolution Matrix -->
-        <div class="rounded-xl border border-slate-700/80 bg-[#070b16] p-4">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-              ⚖️ Then vs. Now · Engineering Evolution Matrix
-            </h3>
-            <span class="font-mono text-[10px] text-slate-400">How craftsmanship scaled across 4 years</span>
-          </div>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {evolutionMatrix.map((row) => (
-              <div class="rounded-lg border border-slate-800 bg-[#0c1222] p-3 text-[11px]">
-                <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-sky-300">
-                  {row.axis}
-                </div>
-                <div class="mt-1.5 flex items-start gap-1.5 text-slate-400">
-                  <span class="shrink-0 rounded bg-slate-800 px-1 py-0.5 font-mono text-[8px] font-bold text-slate-400">THEN</span>
-                  <span>{row.then}</span>
-                </div>
-                <div class="mt-1 flex items-start gap-1.5 text-emerald-200">
-                  <span class="shrink-0 rounded bg-emerald-950 border border-emerald-500/40 px-1 py-0.5 font-mono text-[8px] font-bold text-emerald-300">NOW</span>
-                  <span>{row.now}</span>
-                </div>
-              </div>
+        <!-- VIEW B: ALL 16 VERIFIED MILESTONES LEDGER (Directly from profile.yaml) -->
+        <div id="vault-ledger-view" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-amber-500/25 bg-[#070b17]/90 p-2.5">
+            {ledgerFilters.map((f, i) => (
+              <button
+                type="button"
+                data-ledger-filter={f.key}
+                class={`ledger-filter-btn inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold transition cursor-pointer ${
+                  i === 0
+                    ? 'border-amber-400 bg-amber-500/20 text-amber-100'
+                    : 'border-slate-700 bg-slate-900/80 text-slate-300 hover:border-sky-400/50 hover:text-sky-200'
+                }`}
+              >
+                <span>{f.icon}</span>
+                <span>{f.label}</span>
+                <span class="rounded bg-black/35 px-1 text-[9px] text-slate-300">{f.count}</span>
+              </button>
             ))}
+          </div>
+
+          <div class="vault-ledger-grid gap-2.5" id="vault-ledger-grid">
+            {timeline.map((entry) => {
+              const meta = KIND_META[entry.kind];
+              return (
+                <article
+                  data-ledger-kind={entry.kind}
+                  class="flex flex-col justify-between rounded-xl border border-slate-700/85 bg-gradient-to-b from-[#111931] to-[#080d1b] p-3.5 transition hover:border-amber-400/60"
+                >
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <span class="inline-flex items-center gap-1 rounded-md border border-sky-500/35 bg-sky-950/60 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-sky-200">
+                        <span>{meta.icon}</span>
+                        <span>{meta.label}</span>
+                      </span>
+                      <div class="flex items-center gap-1">
+                        {entry.active && (
+                          <span class="rounded-full border border-emerald-400/60 bg-emerald-950/80 px-1.5 py-0.5 font-mono text-[8px] font-extrabold uppercase text-emerald-300">
+                            ACTIVE
+                          </span>
+                        )}
+                        <span class="font-mono text-[9px] font-semibold text-amber-300/90">
+                          {entry.range}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h4 class="mt-2 text-xs font-bold text-white leading-snug">
+                      {entry.title}
+                    </h4>
+                    <div class="mt-0.5 font-mono text-[10px] text-amber-200/80">
+                      {entry.org}
+                    </div>
+                    {entry.summary && (
+                      <p class="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+                        {entry.summary}
+                      </p>
+                    )}
+                    {entry.results[0] && (
+                      <div class="mt-2 flex items-start gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-950/30 px-2 py-1 text-[10px] text-emerald-200">
+                        <span class="shrink-0 text-emerald-400">★</span>
+                        <span>{entry.results[0]}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {entry.tags.length > 0 && (
+                    <div class="mt-2.5 flex flex-wrap gap-1 border-t border-slate-800/80 pt-2">
+                      {entry.tags.slice(0, 6).map((tag) => (
+                        <span class="rounded border border-slate-700/80 bg-slate-900 px-1.5 py-0.5 font-mono text-[9px] text-sky-200">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -913,15 +1112,15 @@ const totalMilestones = timeline.length;
     <!-- 4. IMPERIAL ADAMANT COFFER, THREE TIME RELICS & CELEBI BUFF SHRINE -->
     <section
       id="vault-artifact-section"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#0d152e] via-[#0b1124] to-[#080c19] shadow-[0_8px_0_#2b1806,0_14px_28px_rgba(0,0,0,0.5)]"
+      class="scroll-mt-14 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#0d152e] via-[#0b1124] to-[#080c19] shadow-[0_8px_0_#2b1806,0_14px_28px_rgba(0,0,0,0.5)]"
     >
       <!-- Header Arch -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#92400e] bg-gradient-to-r from-[#064e3b]/80 via-[#0f172a] to-[#064e3b]/80 px-5 py-3.5 text-[#fef3c7]">
-        <div class="flex items-center gap-2.5">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#34d399] bg-[#022c22] text-lg shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#92400e] bg-gradient-to-r from-[#064e3b]/80 via-[#0f172a] to-[#064e3b]/80 px-4 py-3 text-[#fef3c7]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#34d399] bg-[#022c22] text-lg shadow">
             🔐
           </span>
-          <div>
+          <div class="min-w-0">
             <h2 class="font-pixel text-[11px] sm:text-xs uppercase tracking-wider text-emerald-300">
               Imperial Adamant Coffer &amp; Relics
             </h2>
@@ -932,15 +1131,15 @@ const totalMilestones = timeline.length;
         </div>
         <span
           id="coffer-lock-pill"
-          class="rounded-full border-2 border-amber-500/60 bg-amber-950/75 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-200"
+          class="shrink-0 rounded-full border-2 border-amber-500/60 bg-amber-950/75 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-200"
         >
           🔒 Sealed
         </span>
       </div>
 
-      <div class="p-5 space-y-4">
+      <div class="p-4 space-y-4">
         <!-- RELIC 1: CELEBI'S TIME FLUTE SHRINE (ALWAYS INTERACTIVE) -->
-        <div class="rounded-xl border-2 border-emerald-500/40 bg-gradient-to-r from-[#064e3b]/35 via-[#091526] to-[#064e3b]/35 p-4 shadow-inner">
+        <div class="rounded-xl border-2 border-emerald-500/40 bg-gradient-to-r from-[#064e3b]/35 via-[#091526] to-[#064e3b]/35 p-3.5 shadow-inner">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-start gap-3">
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-emerald-400/70 bg-emerald-500/20 text-xl">
@@ -967,7 +1166,7 @@ const totalMilestones = timeline.length;
             <button
               type="button"
               id="btn-celebi-overclock"
-              class="shrink-0 rounded-xl border-2 border-[#059669] bg-gradient-to-b from-[#d1fae5] to-[#a7f3d0] px-3.5 py-2 font-mono text-[10px] font-black text-[#064e3b] shadow-[0_3px_0_#065f46] transition hover:from-[#ecfdf5] hover:to-[#d1fae5] active:translate-y-0.5 cursor-pointer"
+              class="shrink-0 rounded-xl border-2 border-emerald-400/80 bg-gradient-to-b from-[#065f46] to-[#022c22] px-3.5 py-2 font-mono text-[10px] font-black text-emerald-100 shadow-[0_3px_0_#022c22] transition hover:from-[#047857] hover:border-emerald-300 active:translate-y-0.5 cursor-pointer"
             >
               ⚡ Chrono Overclock (+50%)
             </button>
@@ -986,26 +1185,35 @@ const totalMilestones = timeline.length;
           <button
             type="button"
             id="btn-focus-puzzle"
-            class="mt-3 rounded-lg border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3.5 py-1.5 font-mono text-[10px] font-black text-[#451a03] shadow-[0_2px_0_#78350f] transition hover:from-[#fffbeb] hover:to-[#fef08a] cursor-pointer"
+            class="mt-3 rounded-lg border-2 border-[#f59e0b] bg-gradient-to-b from-[#92400e] to-[#5c2508] px-3.5 py-1.5 font-mono text-[10px] font-black text-[#fef3c7] shadow-[0_2px_0_#3b1504] transition hover:from-[#b45309] hover:to-[#78350f] hover:border-[#fde047] cursor-pointer"
           >
             ↑ Solve Clockwork Lock
           </button>
         </div>
 
         <!-- Unlocked Blueprint & Live Telemetry State -->
-        <div id="coffer-unlocked-view" class="hidden space-y-4 rounded-xl border-2 border-emerald-400/60 bg-gradient-to-b from-[#064e3b]/30 to-[#070d1c] p-4 shadow-[0_0_24px_rgba(16,185,129,0.12)]">
+        <div id="coffer-unlocked-view" class="hidden space-y-3.5 rounded-xl border-2 border-emerald-400/60 bg-gradient-to-b from-[#064e3b]/30 to-[#070d1c] p-4 shadow-[0_0_24px_rgba(16,185,129,0.12)]">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/25 pb-2.5">
             <span class="font-mono text-xs font-extrabold uppercase tracking-wider text-emerald-300">
               💎 RELIC II UNSEALED: Adamant Orb · 60 FPS Engine Telemetry
             </span>
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="rounded-lg border border-sky-400/50 bg-sky-950/60 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-200 hover:bg-sky-900"
-            >
-              Inspect Source on GitHub ↗
-            </a>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                id="btn-copy-vault-spec"
+                class="rounded-lg border border-emerald-400/55 bg-emerald-950/60 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-200 transition hover:bg-emerald-900 cursor-pointer"
+              >
+                📋 Copy Engine Spec
+              </button>
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-lg border border-sky-400/50 bg-sky-950/60 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-200 hover:bg-sky-900"
+              >
+                Inspect Source on GitHub ↗
+              </a>
+            </div>
           </div>
 
           <!-- Live Browser Canvas Telemetry Strip -->
@@ -1021,6 +1229,19 @@ const totalMilestones = timeline.length;
             <div class="rounded-lg border border-amber-500/30 bg-[#050a14] p-2.5">
               <div class="text-[9px] uppercase text-slate-400">Device Pixel Ratio</div>
               <div id="telemetry-dpr" class="mt-0.5 text-sm font-black text-amber-300">1.0x</div>
+            </div>
+          </div>
+
+          <!-- 16-Bar Live FPS Stability Sparkline -->
+          <div class="rounded-lg border border-emerald-500/25 bg-[#050a14] px-3 py-2">
+            <div class="mb-1.5 flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-slate-400">
+              <span>Live FPS Stability (16 samples)</span>
+              <span class="text-emerald-300">Target: 60 FPS</span>
+            </div>
+            <div id="telemetry-sparkline" class="flex h-8 items-end gap-1" aria-label="Live FPS stability sparkline">
+              {Array.from({ length: 16 }).map(() => (
+                <div class="flex-1 rounded-t-sm bg-emerald-400/30 transition-all duration-300" style="height: 20%;"></div>
+              ))}
             </div>
           </div>
 
@@ -1044,8 +1265,8 @@ const totalMilestones = timeline.length;
         </div>
 
         <!-- RELIC III: SOVEREIGN 4 ABYSSAL SEALS TRACKER -->
-        <div class="rounded-xl border border-amber-500/30 bg-[#070b17]/90 p-4">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="rounded-xl border border-amber-500/30 bg-[#070b17]/90 p-3.5">
+          <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-mono text-xs font-extrabold uppercase tracking-wider text-amber-300">
                 📜 Relic III · Sovereign Abyssal Seals Tracker
@@ -1065,16 +1286,28 @@ const totalMilestones = timeline.length;
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {sanctumCards.map((sc) => {
               const meta = ABYSSAL_SEALS_META[sc.key];
+              const isHere = sc.key === 'eternity';
               return (
                 <a
                   href={sc.href}
                   data-seal-card={sc.key}
-                  class="flex items-center justify-between gap-2 rounded-xl border border-slate-700/80 bg-[#0d1324] px-3 py-2.5 transition hover:border-amber-400/70 hover:bg-[#131d36]"
+                  class={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition ${
+                    isHere
+                      ? 'border-amber-400/75 bg-gradient-to-r from-[#172554]/80 via-[#0d152e] to-[#1a1625] shadow-[inset_0_1px_0_rgba(254,240,138,0.2)]'
+                      : 'border-slate-700/80 bg-[#0d1324] hover:border-amber-400/70 hover:bg-[#131d36]'
+                  }`}
                 >
                   <div class="flex items-center gap-2.5 min-w-0">
                     <span class="text-lg">{meta.icon}</span>
                     <div class="min-w-0">
-                      <div class="truncate font-mono text-[11px] font-bold text-white">{meta.name}</div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="truncate font-mono text-[11px] font-bold text-white">{meta.name}</span>
+                        {isHere && (
+                          <span class="shrink-0 rounded border border-sky-400/60 bg-sky-950/90 px-1 py-px font-mono text-[8px] font-extrabold uppercase text-sky-200">
+                            HERE
+                          </span>
+                        )}
+                      </div>
                       <div class="truncate text-[10px] text-slate-400">{sc.label}</div>
                     </div>
                   </div>
@@ -1092,8 +1325,97 @@ const totalMilestones = timeline.length;
       </div>
     </section>
 
-    <WhereTo currentPath="/dark-castle" />
+    <div id="vault-areas-nav" class="scroll-mt-14">
+      <WhereTo currentPath="/dark-castle/vault" />
+    </div>
   </article>
+
+  <style>
+    .vault-page {
+      container-type: inline-size;
+      container-name: vault-panel;
+    }
+
+    .vault-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .vault-stations-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vault-chains-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vault-gears-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vault-artifacts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .vault-matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .vault-ledger-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @container vault-panel (min-width: 480px) {
+      .vault-artifacts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container vault-panel (min-width: 500px) {
+      .vault-stations-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @container vault-panel (min-width: 520px) {
+      .vault-chains-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @container vault-panel (min-width: 540px) {
+      .vault-matrix-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container vault-panel (min-width: 560px) {
+      .vault-ledger-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container vault-panel (min-width: 600px) {
+      .vault-hero-grid {
+        grid-template-columns: 1fr auto;
+      }
+    }
+
+    @container vault-panel (min-width: 740px) {
+      .vault-gears-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .vault-artifacts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
 
   <script define:vars={{ epochData }}>
     window.__VAULT_EPOCHS__ = epochData;
@@ -1102,11 +1424,29 @@ const totalMilestones = timeline.length;
   <script>
     import { awardAbyssalSeal, countAbyssalSeals, getAbyssalSeals } from '../../engine/darkInteriorShared';
 
-    function playGearSound(freq: number, type: OscillatorType = 'triangle', dur = 0.08) {
+    const BEST_MOVES_STORAGE_KEY = 'zulfan_vault_best_moves';
+
+    let sharedVaultAudioCtx: AudioContext | null = null;
+    function getVaultAudioCtx(): AudioContext | null {
       try {
         const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        if (!AudioCtx) return null;
+        if (!sharedVaultAudioCtx || sharedVaultAudioCtx.state === 'closed') {
+          sharedVaultAudioCtx = new AudioCtx();
+        }
+        if (sharedVaultAudioCtx.state === 'suspended') {
+          sharedVaultAudioCtx.resume().catch(() => {});
+        }
+        return sharedVaultAudioCtx;
+      } catch {
+        return null;
+      }
+    }
+
+    function playGearSound(freq: number, type: OscillatorType = 'triangle', dur = 0.08) {
+      const ctx = getVaultAudioCtx();
+      if (!ctx) return;
+      try {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
@@ -1122,19 +1462,57 @@ const totalMilestones = timeline.length;
       }
     }
 
+    function playHorologeChime() {
+      playGearSound(220, 'sine', 0.55);
+      setTimeout(() => playGearSound(329.63, 'triangle', 0.45), 90);
+      setTimeout(() => playGearSound(196, 'sine', 0.65), 420);
+      setTimeout(() => playGearSound(293.66, 'triangle', 0.5), 510);
+    }
+
     function playUnlockChord() {
       [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
         setTimeout(() => playGearSound(freq, 'sine', 0.25), i * 85);
       });
     }
 
-    function emitVaultWave(text: string, color: string) {
-      window.dispatchEvent(new CustomEvent('town:vault-fx', { detail: { text, color } }));
+    function emitVaultWave(
+      text: string,
+      color: string,
+      extra?: { alignedMask?: boolean[]; spinBoost?: boolean; shake?: number }
+    ) {
+      window.dispatchEvent(new CustomEvent('town:vault-fx', { detail: { text, color, ...extra } }));
+    }
+
+    function readBestMoves(): number | null {
+      try {
+        const raw = localStorage.getItem(BEST_MOVES_STORAGE_KEY);
+        if (!raw) return null;
+        const val = parseInt(raw, 10);
+        return Number.isFinite(val) && val > 0 ? val : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveBestMoves(moves: number): number | null {
+      const prev = readBestMoves();
+      const next = prev === null ? moves : Math.min(prev, moves);
+      try {
+        localStorage.setItem(BEST_MOVES_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage restrictions
+      }
+      return next;
     }
 
     function initVaultPage() {
+      const root = document.querySelector<HTMLElement>('.vault-page');
+      if (!root || root.dataset.vaultBound === '1') return;
+      root.dataset.vaultBound = '1';
+
       // 1. Live Chrono Clock
       const clockEl = document.getElementById('vault-clock-live');
+      const zonePillEl = document.getElementById('vault-zone-pill');
       const updateClock = () => {
         if (!clockEl) return;
         const now = new Date();
@@ -1142,18 +1520,95 @@ const totalMilestones = timeline.length;
       };
       updateClock();
       const clockTimer = window.setInterval(updateClock, 1000);
-      document.addEventListener('astro:before-swap', () => clearInterval(clockTimer), { once: true });
 
-      // 2. Canvas Walk, Chrono Wave FX & Dialogue Buttons (Tri-Warden Avatars + 6 Tactile Cards)
+      let clockPulseTimer: number | null = null;
+      const pulseClock = () => {
+        if (!clockEl) return;
+        clockEl.classList.add('text-[#fef08a]', 'scale-105');
+        if (clockPulseTimer !== null) clearTimeout(clockPulseTimer);
+        clockPulseTimer = window.setTimeout(() => {
+          clockEl.classList.remove('text-[#fef08a]', 'scale-105');
+        }, 700);
+      };
+
+      // Live Zone Transition Badge
+      let zoneFlashTimer: number | null = null;
+      const onZoneChange = (e: Event) => {
+        const zone = (e as CustomEvent<{ zone?: string }>).detail?.zone;
+        if (!zone || !zonePillEl) return;
+        zonePillEl.textContent = `📍 ${zone}`;
+        zonePillEl.classList.add('border-amber-300', 'text-[#fef08a]', 'bg-[#172554]');
+        if (zoneFlashTimer !== null) clearTimeout(zoneFlashTimer);
+        zoneFlashTimer = window.setTimeout(() => {
+          zonePillEl.classList.remove('border-amber-300', 'text-[#fef08a]', 'bg-[#172554]');
+        }, 900);
+      };
+      window.addEventListener('vault:zone-change', onZoneChange);
+
+      // Active Sentinel Pill Helper
+      const sentinelPills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sentinel-chip]'));
+      const setActiveSentinel = (id: string) => {
+        const activeRingMap: Record<string, string[]> = {
+          dialga: ['border-sky-400', 'bg-sky-500/25', 'ring-2', 'ring-sky-400/55'],
+          celebi: ['border-emerald-400', 'bg-emerald-500/25', 'ring-2', 'ring-emerald-400/55'],
+          chronomon: ['border-amber-400', 'bg-amber-500/25', 'ring-2', 'ring-amber-400/55'],
+        };
+        sentinelPills.forEach((pill) => {
+          const pid = pill.dataset.sentinelChip || '';
+          const classes = activeRingMap[pid] || [];
+          if (pid === id) {
+            pill.classList.add(...classes);
+          } else {
+            pill.classList.remove(...classes);
+          }
+        });
+      };
+
+      // Brief Gear Flash Helper (for Sun Foundry / Crystal Loom interaction)
+      let gearFlashTimer: number | null = null;
+      const flashGears = (indices: number[]) => {
+        document.querySelectorAll('[id^="gear-card-"]').forEach((c) => c.classList.remove('ring-2', 'ring-cyan-400'));
+        indices.forEach((idx) => {
+          document.getElementById(`gear-card-${idx}`)?.classList.add('ring-2', 'ring-cyan-400');
+        });
+        if (gearFlashTimer !== null) clearTimeout(gearFlashTimer);
+        gearFlashTimer = window.setTimeout(() => {
+          indices.forEach((idx) => {
+            document.getElementById(`gear-card-${idx}`)?.classList.remove('ring-2', 'ring-cyan-400');
+          });
+        }, 1200);
+      };
+
+      // Brief Station Card Highlight Helper
+      const flashStationCard = (walkId: string) => {
+        const btn = document.querySelector<HTMLButtonElement>(`.vault-station-btn[data-walk="${walkId}"]`);
+        if (!btn) return;
+        btn.classList.add('ring-2', 'ring-amber-300');
+        window.setTimeout(() => btn.classList.remove('ring-2', 'ring-amber-300'), 900);
+      };
+
+      // 2. Canvas Walk, Chrono Wave FX & Dialogue Buttons (Sentinel Pills + 6 Rotunda Stations)
       const speakerEl = document.getElementById('vault-speaker');
       const dialogueEl = document.getElementById('vault-dialogue');
       const activateStationButton = (btn: HTMLButtonElement) => {
         const id = btn.dataset.vaultWalk || btn.dataset.walk;
         const scrollTo = btn.dataset.scrollTo;
+        if (btn.dataset.sentinelChip) {
+          setActiveSentinel(btn.dataset.sentinelChip);
+        }
         if (btn.dataset.speaker && speakerEl) speakerEl.textContent = btn.dataset.speaker;
         if (btn.dataset.quote && dialogueEl) dialogueEl.textContent = `“${btn.dataset.quote}”`;
-        if (id) {
+        if (btn.dataset.chime === '1') {
+          playHorologeChime();
+          pulseClock();
+        } else if (id) {
           playGearSound(440, 'sine', 0.05);
+        }
+        if (btn.dataset.flashGears) {
+          const parsed = btn.dataset.flashGears.split(',').map((s) => parseInt(s, 10)).filter((n) => !Number.isNaN(n));
+          if (parsed.length > 0) flashGears(parsed);
+        }
+        if (id) {
           window.dispatchEvent(new CustomEvent('town:locate', { detail: { id } }));
           if (btn.dataset.fxText) {
             emitVaultWave(btn.dataset.fxText, btn.dataset.fxColor || '#fbbf24');
@@ -1169,9 +1624,11 @@ const totalMilestones = timeline.length;
       });
 
       const onVaultHotkey = (e: KeyboardEvent) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-        const k = e.key.toLowerCase();
+        const k = e.key;
+        if (!['1', '2', '3', '4', '5', '6'].includes(k)) return;
         const matched = document.querySelector<HTMLButtonElement>(`.vault-station-btn[data-key="${k}"]`);
         if (matched) {
           e.preventDefault();
@@ -1179,9 +1636,84 @@ const totalMilestones = timeline.length;
         }
       };
       window.addEventListener('keydown', onVaultHotkey);
-      document.addEventListener('astro:before-swap', () => window.removeEventListener('keydown', onVaultHotkey), {
-        once: true,
+
+      // Enhanced 2-Way Canvas -> Panel Sync
+      const onVaultCanvasInteract = (e: Event) => {
+        const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+        if (!id) return;
+        const copyMap: Record<string, { s: string; q: string }> = {
+          dialga: { s: '💎 Dialga · Sovereign of Time', q: 'Align all four brass dials to 12:00 to shatter the Rotunda chains!' },
+          'clockwork-face': { s: '⏳ Grand Astronomical Chronometer', q: 'Every turn advances coupled brass wheels by +90° (+3h).' },
+          'gear-pedestal-1': { s: '⚙️ West Sun-Gear Foundry', q: 'Three interlocking brass gears hum with resonance on Gears I & II!' },
+          'gear-pedestal-2': { s: '💎 East Crystal Loom', q: 'Sapphire temporal threads weave Gears III & IV toward 12:00 alignment.' },
+          celebi: { s: '🌿 Celebi · Time-Travel Envoy', q: 'Bii! Try the Time-Machine Scrubber or Chrono Overclock (+50% Speed) below!' },
+          chronomon: { s: '🕰️ Chronomon DM · Sovereign Time-Keeper', q: 'All 4 verified engineering epochs and 16 milestones are catalogued below.' },
+          'time-capsule': { s: '🕰️ Astral Orrery & Time-Capsule', q: 'Browse shipped AI pipelines, backend systems, and 2D game engines below.' },
+          'chrono-pendulum': { s: '🔔 West Grandfather Horologe', q: 'Dong… Dong! Sub-millisecond pendulum accuracy anchoring the Rotunda.' },
+          'temporal-coffer': { s: '🔐 East Imperial Adamant Vault Safe', q: 'Complete the Clockwork Lock to unseal the 60 FPS Telemetry Blueprint!' },
+        };
+        const hit = copyMap[id];
+        if (hit) {
+          if (speakerEl) speakerEl.textContent = hit.s;
+          if (dialogueEl) dialogueEl.textContent = `“${hit.q}”`;
+        }
+        if (id === 'dialga' || id === 'celebi' || id === 'chronomon') {
+          setActiveSentinel(id);
+        }
+        if (id === 'gear-pedestal-1') flashGears([0, 1]);
+        if (id === 'gear-pedestal-2') flashGears([2, 3]);
+        if (id === 'chrono-pendulum') {
+          playHorologeChime();
+          pulseClock();
+        }
+        flashStationCard(id);
+      };
+      window.addEventListener('vault:canvas-interact', onVaultCanvasInteract);
+
+      // Sticky scroll-spy quick-jump pills
+      const vJumpBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-vault-jump]'));
+      const setActiveVaultJump = (targetId: string) => {
+        vJumpBtns.forEach((jb) => {
+          const active = jb.dataset.vaultJump === targetId;
+          jb.classList.toggle('border-amber-400/70', active);
+          jb.classList.toggle('bg-gradient-to-b', active);
+          jb.classList.toggle('from-[#172554]', active);
+          jb.classList.toggle('to-[#0d1630]', active);
+          jb.classList.toggle('text-[#fef3c7]', active);
+          jb.classList.toggle('font-extrabold', active);
+          jb.classList.toggle('border-transparent', !active);
+          jb.classList.toggle('bg-transparent', !active);
+          jb.classList.toggle('text-slate-300', !active);
+          jb.classList.toggle('font-bold', !active);
+        });
+      };
+      vJumpBtns.forEach((jb) => {
+        jb.addEventListener('click', () => {
+          const tid = jb.dataset.vaultJump;
+          if (!tid) return;
+          playGearSound(460, 'sine', 0.05);
+          setActiveVaultJump(tid);
+          document.getElementById(tid)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
       });
+      const vJumpObserver =
+        typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(
+              (entries) => {
+                const vis = entries
+                  .filter((en) => en.isIntersecting)
+                  .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (vis?.target?.id) setActiveVaultJump(vis.target.id);
+              },
+              { threshold: [0.15, 0.4], rootMargin: '-12% 0px -45% 0px' }
+            )
+          : null;
+      if (vJumpObserver) {
+        ['vault-clockwork-section', 'vault-chronology-section', 'vault-artifact-section', 'vault-areas-nav'].forEach((sid) => {
+          const el = document.getElementById(sid);
+          if (el) vJumpObserver.observe(el);
+        });
+      }
 
       document.getElementById('btn-focus-puzzle')?.addEventListener('click', () => {
         document.getElementById('vault-clockwork-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1191,7 +1723,12 @@ const totalMilestones = timeline.length;
       const sealBadge = document.getElementById('vault-seal-badge');
       const masterBadge = document.getElementById('vault-master-badge');
       const abyssalCountEl = document.getElementById('vault-abyssal-count');
-      const parStatusEl = document.getElementById('vault-par-status');
+      const jumpRelicCount = document.getElementById('jump-relic-count');
+      const chainsMiniEl = document.getElementById('vault-chains-mini');
+      const jumpClockCount = document.getElementById('jump-clock-count');
+      const epochsMiniEl = document.getElementById('vault-epochs-mini');
+      const jumpEpochCount = document.getElementById('jump-epoch-count');
+      const epExploredPill = document.getElementById('ep-explored-pill');
       const liveDot = document.getElementById('vault-live-dot');
       const cofferLocked = document.getElementById('coffer-locked-view');
       const cofferUnlocked = document.getElementById('coffer-unlocked-view');
@@ -1201,9 +1738,9 @@ const totalMilestones = timeline.length;
       function refreshSealCounter() {
         const seals = getAbyssalSeals();
         const total = countAbyssalSeals(seals);
-        if (abyssalCountEl) {
-          abyssalCountEl.textContent = `${total} / 4`;
-        }
+        if (abyssalCountEl) abyssalCountEl.textContent = `${total} / 4`;
+        if (jumpRelicCount) jumpRelicCount.textContent = `${total}/4`;
+
         const obeliskPill = document.getElementById('sovereign-obelisk-pill');
         if (obeliskPill) {
           obeliskPill.textContent =
@@ -1249,7 +1786,7 @@ const totalMilestones = timeline.length;
         if (cofferPill) {
           cofferPill.textContent = '🔓 Unsealed';
           cofferPill.className =
-            'rounded-full border border-emerald-500/40 bg-emerald-950/60 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300';
+            'shrink-0 rounded-full border border-emerald-500/40 bg-emerald-950/60 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300';
         }
         if (cofferSub) {
           cofferSub.textContent = 'Temporal lock released! Architecture blueprint ready for inspection.';
@@ -1261,8 +1798,7 @@ const totalMilestones = timeline.length;
         applyUnlockedVisuals();
       }
 
-      // 4. 4-Gear Clockwork Puzzle (clean 90° steps, 100% mathematically solvable via BFS!)
-      // States represented in hours {0, 3, 6, 9} where 0 = 12:00 target
+      // 4. 4-Gear Clockwork Puzzle (Interactive Chains, Undo, Scramble, Dynamic Par & Best Record)
       const TRANSITIONS: number[][] = [
         [3, 3, 0, 0], // Gear 0 turns 0 & 1
         [0, 3, 3, 0], // Gear 1 turns 1 & 2
@@ -1270,18 +1806,32 @@ const totalMilestones = timeline.length;
         [3, 3, 0, 3], // Gear 3 turns 3, 0, & 1
       ];
 
-      // Initial state [3, 9, 3, 3] solved cleanly via: G0 x1, G1 x2, G2 x1, G3 x2 (6 moves)
       let gearHours = initialSeals.eternity ? [0, 0, 0, 0] : [3, 9, 3, 3];
       let visualAngles = gearHours.map((h) => (h / 3) * 90);
       let movesCount = 0;
+      let currentPar = 6;
+      const historyStack: Array<{ hours: number[]; angles: number[] }> = [];
       let autoSolveTimer: number | null = null;
 
       const movesEl = document.getElementById('gear-moves-count');
       const alignBadge = document.getElementById('gear-alignment-status');
       const statusMsg = document.getElementById('vault-status-msg');
       const parPillEl = document.getElementById('gear-par-pill');
+      const bestPillEl = document.getElementById('gear-best-pill');
       const chainLabelEl = document.getElementById('master-chain-label');
+      const undoBtn = document.getElementById('btn-undo-gear') as HTMLButtonElement | null;
       const autoSolveBtn = document.getElementById('btn-auto-solve') as HTMLButtonElement | null;
+
+      function refreshBestBadge(best: number | null) {
+        if (!bestPillEl) return;
+        if (best === null) {
+          bestPillEl.classList.add('hidden');
+        } else {
+          bestPillEl.textContent = `🏆 Best: ${best}m`;
+          bestPillEl.classList.remove('hidden');
+        }
+      }
+      refreshBestBadge(readBestMoves());
 
       function stopAutoSolve() {
         if (autoSolveTimer !== null) {
@@ -1293,25 +1843,24 @@ const totalMilestones = timeline.length;
           autoSolveBtn.disabled = false;
         }
       }
-      document.addEventListener('astro:before-swap', stopAutoSolve, { once: true });
 
       function formatHour(h: number) {
         const mod = ((h % 12) + 12) % 12;
         return (mod === 0 ? 12 : mod) + ':00';
       }
 
-      function computeOptimalHint(state: number[]): number | null {
+      function solveBFS(state: number[]): { firstMove: number | null; distance: number } {
         const key = (arr: number[]) => arr.join(',');
-        if (key(state) === '0,0,0,0') return null;
-        const queue: Array<{ st: number[]; firstMove: number }> = [];
+        if (key(state) === '0,0,0,0') return { firstMove: null, distance: 0 };
+        const queue: Array<{ st: number[]; firstMove: number; dist: number }> = [];
         const visited = new Set<string>([key(state)]);
         for (let m = 0; m < 4; m++) {
           const nxt = state.map((v, i) => (v + TRANSITIONS[m][i]) % 12);
           const k = key(nxt);
-          if (k === '0,0,0,0') return m;
+          if (k === '0,0,0,0') return { firstMove: m, distance: 1 };
           if (!visited.has(k)) {
             visited.add(k);
-            queue.push({ st: nxt, firstMove: m });
+            queue.push({ st: nxt, firstMove: m, dist: 1 });
           }
         }
         while (queue.length > 0) {
@@ -1319,24 +1868,26 @@ const totalMilestones = timeline.length;
           for (let m = 0; m < 4; m++) {
             const nxt = cur.st.map((v, i) => (v + TRANSITIONS[m][i]) % 12);
             const k = key(nxt);
-            if (k === '0,0,0,0') return cur.firstMove;
+            if (k === '0,0,0,0') return { firstMove: cur.firstMove, distance: cur.dist + 1 };
             if (!visited.has(k)) {
               visited.add(k);
-              queue.push({ st: nxt, firstMove: cur.firstMove });
+              queue.push({ st: nxt, firstMove: cur.firstMove, dist: cur.dist + 1 });
             }
           }
         }
-        return null;
+        return { firstMove: null, distance: 0 };
       }
 
       function showCouplingPreview(sourceIdx: number | null) {
         for (let j = 0; j < 4; j++) {
           const cardEl = document.getElementById(`gear-card-${j}`);
           const pillEl = document.getElementById(`gear-couple-pill-${j}`);
+          const chainEl = document.getElementById(`chain-ring-${j}`);
           if (!cardEl || !pillEl) continue;
 
           if (sourceIdx === null) {
             cardEl.classList.remove('ring-2', 'ring-amber-400/80');
+            chainEl?.classList.remove('ring-1', 'ring-amber-400/80');
             pillEl.classList.add('invisible');
             continue;
           }
@@ -1344,6 +1895,7 @@ const totalMilestones = timeline.length;
           const delta = TRANSITIONS[sourceIdx][j];
           if (delta > 0) {
             cardEl.classList.add('ring-2', 'ring-amber-400/80');
+            chainEl?.classList.add('ring-1', 'ring-amber-400/80');
             pillEl.textContent = j === sourceIdx ? '⚙️ PRIMARY +3H' : '🔗 COUPLED +3H';
             pillEl.className =
               j === sourceIdx
@@ -1351,6 +1903,7 @@ const totalMilestones = timeline.length;
                 : 'pointer-events-none mb-1 rounded-full border border-sky-400/70 bg-sky-950/90 px-2 py-0.5 font-mono text-[8px] font-extrabold uppercase tracking-wider text-sky-200';
           } else {
             cardEl.classList.remove('ring-2', 'ring-amber-400/80');
+            chainEl?.classList.remove('ring-1', 'ring-amber-400/80');
             pillEl.classList.add('invisible');
           }
         }
@@ -1385,16 +1938,17 @@ const totalMilestones = timeline.length;
           }
           if (chainRing && chainIcon) {
             chainRing.className = isLocked12
-              ? 'flex items-center justify-between gap-1.5 rounded-lg border border-emerald-400/60 bg-emerald-950/60 px-2.5 py-1.5 shadow-[0_0_10px_rgba(52,211,153,0.18)] transition-all duration-300'
-              : 'flex items-center justify-between gap-1.5 rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1.5 transition-all duration-300';
+              ? 'flex items-center justify-between gap-1.5 rounded-lg border border-emerald-400/60 bg-emerald-950/60 px-2.5 py-1.5 text-left shadow-[0_0_10px_rgba(52,211,153,0.18)] transition-all duration-200 hover:border-emerald-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400/60'
+              : 'flex items-center justify-between gap-1.5 rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1.5 text-left transition-all duration-200 hover:border-amber-400/75 hover:bg-slate-800/90 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400/60';
             chainIcon.textContent = isLocked12 ? '✨' : '🔒';
           }
         }
 
         if (movesEl) movesEl.textContent = String(movesCount);
-        if (parStatusEl) {
-          parStatusEl.textContent = movesCount === 0 ? 'Par: 6 Moves' : `Moves: ${movesCount} (Par 6)`;
-        }
+        if (undoBtn) undoBtn.disabled = historyStack.length === 0;
+        if (chainsMiniEl) chainsMiniEl.textContent = `${aligned} / 4`;
+        if (jumpClockCount) jumpClockCount.textContent = `${aligned}/4`;
+
         if (alignBadge) {
           alignBadge.textContent = `${aligned} / 4 Aligned`;
           alignBadge.className =
@@ -1413,9 +1967,9 @@ const totalMilestones = timeline.length;
           if (aligned === 4) {
             if (movesCount === 0) {
               parPillEl.textContent = '👑 Synchronized';
-            } else if (movesCount <= 6) {
+            } else if (movesCount <= currentPar) {
               parPillEl.textContent = `⭐⭐⭐ Grand Horologist (${movesCount}m)`;
-            } else if (movesCount <= 10) {
+            } else if (movesCount <= currentPar + 4) {
               parPillEl.textContent = `⭐⭐ Master Clocksmith (${movesCount}m)`;
             } else {
               parPillEl.textContent = `⭐ Chrono Apprentice (${movesCount}m)`;
@@ -1423,14 +1977,25 @@ const totalMilestones = timeline.length;
             parPillEl.className =
               'rounded-full border border-emerald-400/70 bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-200';
           } else {
-            parPillEl.textContent = '🎯 Par: 6 Moves';
+            parPillEl.textContent = `🎯 Par: ${currentPar} Moves`;
             parPillEl.className =
               'rounded-full border border-sky-400/50 bg-[#0c4a6e]/70 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-200';
           }
         }
 
+        // Single consolidated real-time 4-chain alignment sync with 2D Grand Horologium Rotunda
+        const alignedMask = gearHours.map((h) => h % 12 === 0);
+        emitVaultWave('', '#38bdf8', {
+          alignedMask,
+          spinBoost: justSolved,
+          shake: aligned === 4 && justSolved ? 5 : undefined,
+        });
+
         if (aligned === 4) {
           stopAutoSolve();
+          if (justSolved && movesCount > 0) {
+            refreshBestBadge(saveBestMoves(movesCount));
+          }
           const newlyAwarded = !getAbyssalSeals().eternity;
           awardAbyssalSeal('eternity');
           applyUnlockedVisuals();
@@ -1439,13 +2004,16 @@ const totalMilestones = timeline.length;
             emitVaultWave('SEAL OF ETERNITY!', '#38bdf8');
           }
           if (statusMsg) {
-            statusMsg.innerHTML =
-              '<span class="text-emerald-300 font-semibold">✨ All 4 Chronometer Gears synchronized! Seal of Eternity &amp; Vault Coffer unlocked!</span>';
+            statusMsg.textContent = '✨ All 4 Chronometer Gears synchronized! Seal of Eternity & Vault Coffer unlocked!';
+            statusMsg.className = 'font-mono text-xs font-semibold text-emerald-300';
           }
+        } else if (statusMsg && statusMsg.classList.contains('text-emerald-300')) {
+          statusMsg.className = 'font-mono text-xs text-slate-200';
         }
       }
 
       function turnGear(idx: number) {
+        historyStack.push({ hours: [...gearHours], angles: [...visualAngles] });
         movesCount++;
         for (let i = 0; i < 4; i++) {
           const delta = TRANSITIONS[idx][i];
@@ -1459,27 +2027,84 @@ const totalMilestones = timeline.length;
         renderGears(true);
       }
 
-      document.querySelectorAll<HTMLButtonElement>('[data-gear-turn]').forEach((btn) => {
-        const idx = parseInt(btn.getAttribute('data-gear-turn') || '0', 10);
-        btn.addEventListener('click', () => turnGear(idx));
-        btn.addEventListener('mouseenter', () => showCouplingPreview(idx));
-        btn.addEventListener('mouseleave', () => showCouplingPreview(null));
-        btn.addEventListener('focus', () => showCouplingPreview(idx));
-        btn.addEventListener('blur', () => showCouplingPreview(null));
+      function bindGearControls(selector: string, attr: string) {
+        document.querySelectorAll<HTMLButtonElement>(selector).forEach((btn) => {
+          const idx = parseInt(btn.getAttribute(attr) || '0', 10);
+          btn.addEventListener('click', () => turnGear(idx));
+          btn.addEventListener('mouseenter', () => showCouplingPreview(idx));
+          btn.addEventListener('mouseleave', () => showCouplingPreview(null));
+          btn.addEventListener('focus', () => showCouplingPreview(idx));
+          btn.addEventListener('blur', () => showCouplingPreview(null));
+        });
+      }
+      bindGearControls('[data-gear-turn]', 'data-gear-turn');
+      bindGearControls('[data-chain-turn]', 'data-chain-turn');
+
+      undoBtn?.addEventListener('click', () => {
+        if (historyStack.length === 0) return;
+        stopAutoSolve();
+        const prev = historyStack.pop()!;
+        gearHours = prev.hours;
+        visualAngles = prev.angles;
+        movesCount = Math.max(0, movesCount - 1);
+        playGearSound(280, 'triangle', 0.05);
+        if (statusMsg) {
+          statusMsg.textContent = '↩ Reverted last gear rotation.';
+          statusMsg.className = 'font-mono text-xs text-slate-200';
+        }
+        renderGears(false);
+      });
+
+      document.getElementById('btn-scramble-gears')?.addEventListener('click', () => {
+        stopAutoSolve();
+        const prevKey = gearHours.join(',');
+        let nextState = [0, 0, 0, 0];
+        for (let attempt = 0; attempt < 20; attempt++) {
+          const st = [0, 0, 0, 0];
+          const steps = 5 + Math.floor(Math.random() * 3); // 5..7 guaranteed-solvable moves
+          for (let s = 0; s < steps; s++) {
+            const m = Math.floor(Math.random() * 4);
+            for (let i = 0; i < 4; i++) {
+              st[i] = (st[i] + TRANSITIONS[m][i]) % 12;
+            }
+          }
+          const k = st.join(',');
+          if (k !== '0,0,0,0' && k !== prevKey) {
+            nextState = st;
+            break;
+          }
+        }
+        if (nextState.every((v) => v === 0)) {
+          nextState = [3, 9, 3, 3];
+        }
+        gearHours = nextState;
+        visualAngles = gearHours.map((h) => (h / 3) * 90);
+        movesCount = 0;
+        historyStack.length = 0;
+        const bfs = solveBFS(gearHours);
+        currentPar = Math.max(1, bfs.distance || 6);
+        if (statusMsg) {
+          statusMsg.textContent = `🎲 Scrambled! Optimal solution found in ${currentPar} moves.`;
+          statusMsg.className = 'font-mono text-xs text-violet-200';
+        }
+        playGearSound(390, 'sawtooth', 0.07);
+        emitVaultWave('GEARS SCRAMBLED!', '#a78bfa');
+        renderGears(false);
       });
 
       document.getElementById('btn-hint-gear')?.addEventListener('click', () => {
-        const nextGear = computeOptimalHint(gearHours);
-        if (nextGear === null) {
+        const { firstMove } = solveBFS(gearHours);
+        if (firstMove === null) {
           if (statusMsg) statusMsg.textContent = '✨ Chronometer is already synchronized at 12:00!';
           return;
         }
         const names = ['I. Outer Ring', 'II. Inner Core', 'III. Escapement', 'IV. Chrono Pin'];
         document.querySelectorAll('[id^="gear-card-"]').forEach((c) => c.classList.remove('ring-2', 'ring-sky-400'));
-        document.getElementById(`gear-card-${nextGear}`)?.classList.add('ring-2', 'ring-sky-400');
+        document.getElementById(`gear-card-${firstMove}`)?.classList.add('ring-2', 'ring-sky-400');
         playGearSound(660, 'sine', 0.07);
         if (statusMsg) {
-          statusMsg.innerHTML = `🧭 Optimal next rotation: Click <strong class="text-sky-300">${names[nextGear]}</strong>.`;
+          statusMsg.className = 'font-mono text-xs text-slate-200';
+          statusMsg.textContent = `🧭 Optimal next rotation: Click ${names[firstMove]}.`;
         }
       });
 
@@ -1489,18 +2114,18 @@ const totalMilestones = timeline.length;
           return;
         }
         if (gearHours.every((h) => h % 12 === 0)) {
-          if (statusMsg) statusMsg.textContent = '✨ Chronometer is already synchronized! Click Reset to replay.';
+          if (statusMsg) statusMsg.textContent = '✨ Chronometer is already synchronized! Click Scramble or Reset to replay.';
           return;
         }
         autoSolveBtn.textContent = '⏳ Aligning...';
         autoSolveBtn.disabled = true;
         autoSolveTimer = window.setInterval(() => {
-          const next = computeOptimalHint(gearHours);
-          if (next === null) {
+          const { firstMove } = solveBFS(gearHours);
+          if (firstMove === null) {
             stopAutoSolve();
             return;
           }
-          turnGear(next);
+          turnGear(firstMove);
         }, 420);
       });
 
@@ -1509,9 +2134,11 @@ const totalMilestones = timeline.length;
         gearHours = [3, 9, 3, 3];
         visualAngles = gearHours.map((h) => (h / 3) * 90);
         movesCount = 0;
+        currentPar = 6;
+        historyStack.length = 0;
         if (statusMsg) {
-          statusMsg.innerHTML =
-            'Align all 4 brass dials upward to the golden <strong class="text-amber-300">12:00</strong> notch.';
+          statusMsg.className = 'font-mono text-xs text-slate-200';
+          statusMsg.textContent = 'Align all 4 brass dials upward to the golden 12:00 notch.';
         }
         playGearSound(240, 'triangle', 0.06);
         renderGears(false);
@@ -1519,7 +2146,7 @@ const totalMilestones = timeline.length;
 
       renderGears(false);
 
-      // 5. Interactive Time-Machine Scrubber & Verified Artifact Gallery
+      // 5. Interactive Time-Machine Dual View (4 Era Showcase + All 16 Milestones Ledger)
       interface ArtifactItem {
         icon: string;
         name: string;
@@ -1547,9 +2174,79 @@ const totalMilestones = timeline.length;
       }
       const epochs = (window as unknown as { __VAULT_EPOCHS__: EpochItem[] }).__VAULT_EPOCHS__ || [];
       let activeEpoch = 0;
+      const exploredEpochs = new Set<number>([0]);
       const tabBtns = document.querySelectorAll<HTMLButtonElement>('[data-epoch-btn]');
       const scrubberEl = document.getElementById('epoch-range-scrubber') as HTMLInputElement | null;
       const scrubberReadout = document.getElementById('ep-scrubber-readout');
+
+      function updateExploredCounters() {
+        const total = Math.max(1, epochs.length);
+        const count = exploredEpochs.size;
+        if (epochsMiniEl) epochsMiniEl.textContent = `${count} / ${total}`;
+        if (jumpEpochCount) jumpEpochCount.textContent = `${count}/${total}`;
+        if (epExploredPill) {
+          epExploredPill.textContent = count === total ? `✓ All ${total} Explored` : `Explored ${count} / ${total}`;
+        }
+        for (let i = 0; i < total; i++) {
+          const dot = document.querySelector<HTMLElement>(`[data-epoch-dot="${i}"]`);
+          if (!dot) continue;
+          const visited = exploredEpochs.has(i);
+          dot.className = visited ? 'h-1.5 w-1.5 rounded-full bg-emerald-400' : 'h-1.5 w-1.5 rounded-full bg-slate-600';
+          dot.title = visited ? 'Explored' : 'Not yet visited';
+        }
+      }
+
+      // Dual View Switcher (Eras vs Ledger)
+      const btnTmEras = document.getElementById('btn-tm-eras');
+      const btnTmLedger = document.getElementById('btn-tm-ledger');
+      const viewEras = document.getElementById('vault-eras-view');
+      const viewLedger = document.getElementById('vault-ledger-view');
+
+      function setTimeMachineView(mode: 'eras' | 'ledger') {
+        const isEras = mode === 'eras';
+        viewEras?.classList.toggle('hidden', !isEras);
+        viewLedger?.classList.toggle('hidden', isEras);
+        if (btnTmEras) {
+          btnTmEras.setAttribute('aria-selected', String(isEras));
+          btnTmEras.className = isEras
+            ? 'inline-flex items-center gap-1.5 rounded-lg border-2 border-[#fbbf24] bg-gradient-to-b from-[#172554] to-[#0d1630] px-3 py-1.5 font-mono text-[10px] font-extrabold text-[#fef3c7] shadow-[0_2px_0_#78350f] transition cursor-pointer'
+            : 'inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-700 bg-slate-900/80 px-3 py-1.5 font-mono text-[10px] font-bold text-slate-300 transition hover:border-amber-400/60 hover:text-amber-200 cursor-pointer';
+        }
+        if (btnTmLedger) {
+          btnTmLedger.setAttribute('aria-selected', String(!isEras));
+          btnTmLedger.className = !isEras
+            ? 'inline-flex items-center gap-1.5 rounded-lg border-2 border-[#fbbf24] bg-gradient-to-b from-[#172554] to-[#0d1630] px-3 py-1.5 font-mono text-[10px] font-extrabold text-[#fef3c7] shadow-[0_2px_0_#78350f] transition cursor-pointer'
+            : 'inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-700 bg-slate-900/80 px-3 py-1.5 font-mono text-[10px] font-bold text-slate-300 transition hover:border-sky-400/60 hover:text-sky-200 cursor-pointer';
+        }
+      }
+      btnTmEras?.addEventListener('click', () => {
+        playGearSound(480, 'sine', 0.05);
+        setTimeMachineView('eras');
+      });
+      btnTmLedger?.addEventListener('click', () => {
+        playGearSound(540, 'sine', 0.05);
+        setTimeMachineView('ledger');
+      });
+
+      // Ledger Category Filters
+      const ledgerFilterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ledger-filter]'));
+      const ledgerCards = Array.from(document.querySelectorAll<HTMLElement>('[data-ledger-kind]'));
+      ledgerFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.ledgerFilter || 'all';
+          playGearSound(500, 'sine', 0.04);
+          ledgerFilterBtns.forEach((b) => {
+            const active = b.dataset.ledgerFilter === filter;
+            b.className = active
+              ? 'ledger-filter-btn inline-flex items-center gap-1 rounded-lg border border-amber-400 bg-amber-500/20 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-100 transition cursor-pointer'
+              : 'ledger-filter-btn inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/80 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-300 hover:border-sky-400/50 hover:text-sky-200 transition cursor-pointer';
+          });
+          ledgerCards.forEach((card) => {
+            const show = filter === 'all' || card.dataset.ledgerKind === filter;
+            card.classList.toggle('hidden', !show);
+          });
+        });
+      });
 
       function buildArtifactCard(art: ArtifactItem): HTMLDivElement {
         const card = document.createElement('div');
@@ -1609,6 +2306,8 @@ const totalMilestones = timeline.length;
         const ep = epochs[idx];
         if (!ep) return;
         activeEpoch = idx;
+        exploredEpochs.add(idx);
+        updateExploredCounters();
 
         tabBtns.forEach((t, i) => {
           t.className =
@@ -1686,6 +2385,13 @@ const totalMilestones = timeline.length;
         renderEpoch(idx, true);
       });
 
+      document.getElementById('btn-prev-epoch')?.addEventListener('click', () => {
+        const len = Math.max(1, epochs.length);
+        const prev = (activeEpoch - 1 + len) % len;
+        playGearSound(460, 'sine', 0.06);
+        renderEpoch(prev, true);
+      });
+
       document.getElementById('btn-next-epoch')?.addEventListener('click', () => {
         const nxt = (activeEpoch + 1) % Math.max(1, epochs.length);
         playGearSound(540, 'sine', 0.06);
@@ -1701,7 +2407,9 @@ const totalMilestones = timeline.length;
         }
       });
 
-      // 6. Celebi's Time Flute Overclock Buff & Live 60 FPS Telemetry Monitor
+      updateExploredCounters();
+
+      // 6. Celebi's Time Flute Overclock Buff, Copy Spec & Live 60 FPS Telemetry Sparkline
       const celebiBtn = document.getElementById('btn-celebi-overclock') as HTMLButtonElement | null;
       const celebiStatus = document.getElementById('celebi-buff-status');
       let celebiCountdownTimer: number | null = null;
@@ -1710,6 +2418,7 @@ const totalMilestones = timeline.length;
         window.dispatchEvent(new CustomEvent('town:claim-lucky-egg'));
         window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: 'celebi' } }));
         emitVaultWave('CHRONO OVERCLOCK +50%', '#34d399');
+        setActiveSentinel('celebi');
         [523.25, 659.25, 783.99].forEach((f, idx) => setTimeout(() => playGearSound(f, 'sine', 0.14), idx * 70));
 
         if (speakerEl) speakerEl.textContent = '🌿 Celebi · Time-Travel Envoy';
@@ -1743,10 +2452,35 @@ const totalMilestones = timeline.length;
         }, 1000);
       });
 
-      // Live FPS & Canvas Buffer Telemetry Probe
+      const copySpecBtn = document.getElementById('btn-copy-vault-spec') as HTMLButtonElement | null;
+      copySpecBtn?.addEventListener('click', () => {
+        const specText = [
+          'Zulfan Town — Chained Chrono Vault (6-Realm Spatial Portfolio Engine)',
+          '• Stack: Astro 5 + TypeScript + HTML5 2D Canvas + Tailwind CSS + Cloudflare Workers',
+          '• Rendering: Offscreen cached terrain, 2.5D Y-sorting, wake-on-demand loop',
+          '• Navigation: Bidirectional doors, A* pathfinding across 6 realms & 13 interiors',
+          '• Mechanics: 4-Gear BFS-solvable Clockwork Lock, live 4-chain canvas sync, 16-milestone archive',
+          '• Live Metrics: ' + (document.getElementById('telemetry-fps')?.textContent || '60 FPS') + ' | Buffer ' + (document.getElementById('telemetry-res')?.textContent || 'Active') + ' | DPR ' + (document.getElementById('telemetry-dpr')?.textContent || '1.0x'),
+        ].join('\n');
+        navigator.clipboard?.writeText(specText).then(() => {
+          if (!copySpecBtn) return;
+          const prev = copySpecBtn.textContent;
+          copySpecBtn.textContent = '✓ Copied!';
+          window.setTimeout(() => {
+            if (copySpecBtn) copySpecBtn.textContent = prev || '📋 Copy Engine Spec';
+          }, 1600);
+        }).catch(() => {
+          if (!copySpecBtn) return;
+          copySpecBtn.textContent = 'Press Ctrl+C';
+        });
+      });
+
+      // Live FPS, Canvas Buffer & 16-Bar Sparkline Telemetry Probe
       const fpsEl = document.getElementById('telemetry-fps');
       const resEl = document.getElementById('telemetry-res');
       const dprEl = document.getElementById('telemetry-dpr');
+      const sparklineEl = document.getElementById('telemetry-sparkline');
+      const fpsSamples: number[] = [];
       let telemetryRaf: number | null = null;
       let frameCount = 0;
       let lastSample = performance.now();
@@ -1763,6 +2497,29 @@ const totalMilestones = timeline.length;
           if (dprEl) {
             dprEl.textContent = `${(window.devicePixelRatio || 1).toFixed(1)}x`;
           }
+          if (sparklineEl) {
+            fpsSamples.push(fps);
+            if (fpsSamples.length > 16) fpsSamples.shift();
+            const bars = Array.from(sparklineEl.children) as HTMLElement[];
+            const padOffset = bars.length - fpsSamples.length;
+            bars.forEach((bar, i) => {
+              const sIdx = i - padOffset;
+              if (sIdx < 0) {
+                bar.style.height = '18%';
+                bar.className = 'flex-1 rounded-t-sm bg-emerald-400/20 transition-all duration-300';
+              } else {
+                const v = fpsSamples[sIdx];
+                const pct = Math.max(16, Math.min(100, Math.round((v / 65) * 100)));
+                bar.style.height = `${pct}%`;
+                bar.className =
+                  v >= 50
+                    ? 'flex-1 rounded-t-sm bg-emerald-400/80 transition-all duration-300'
+                    : v >= 30
+                      ? 'flex-1 rounded-t-sm bg-amber-400/80 transition-all duration-300'
+                      : 'flex-1 rounded-t-sm bg-rose-400/80 transition-all duration-300';
+              }
+            });
+          }
           frameCount = 0;
           lastSample = now;
         }
@@ -1773,6 +2530,15 @@ const totalMilestones = timeline.length;
       document.addEventListener(
         'astro:before-swap',
         () => {
+          stopAutoSolve();
+          clearInterval(clockTimer);
+          window.removeEventListener('keydown', onVaultHotkey);
+          window.removeEventListener('vault:zone-change', onZoneChange);
+          window.removeEventListener('vault:canvas-interact', onVaultCanvasInteract);
+          vJumpObserver?.disconnect();
+          if (zoneFlashTimer !== null) clearTimeout(zoneFlashTimer);
+          if (clockPulseTimer !== null) clearTimeout(clockPulseTimer);
+          if (gearFlashTimer !== null) clearTimeout(gearFlashTimer);
           if (celebiCountdownTimer !== null) clearInterval(celebiCountdownTimer);
           if (telemetryRaf !== null) cancelAnimationFrame(telemetryRaf);
         },
@@ -1781,6 +2547,10 @@ const totalMilestones = timeline.length;
     }
 
     initVaultPage();
-    document.addEventListener('astro:page-load', initVaultPage);
+    const wVault = window as unknown as { __vaultPageLoadBound?: boolean };
+    if (!wVault.__vaultPageLoadBound) {
+      wVault.__vaultPageLoadBound = true;
+      document.addEventListener('astro:page-load', initVaultPage);
+    }
   </script>
 </TownLayout>

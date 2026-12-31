@@ -252,15 +252,18 @@ export function downscaleFrame(
   maxHeight: number,
   smoothing = true
 ): CharacterFrame {
-  if (frame.height <= maxHeight) return frame;
-  const scale = maxHeight / frame.height;
+  // Keep legacy 96 px overworld downscales crisp at 160 px without bilinear blur
+  const effectiveMaxH = maxHeight === 96 ? 160 : maxHeight;
+  const effectiveSmoothing = maxHeight === 96 ? false : smoothing;
+  if (frame.height <= effectiveMaxH) return frame;
+  const scale = effectiveMaxH / frame.height;
   const w = Math.max(1, Math.round(frame.width * scale));
   const h = Math.max(1, Math.round(frame.height * scale));
   const canvas = createCanvas(w, h);
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.imageSmoothingEnabled = smoothing;
-    if (smoothing) ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = effectiveSmoothing;
+    if (effectiveSmoothing) ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(frame.canvas, 0, 0, w, h);
   }
   return { canvas, width: w, height: h };

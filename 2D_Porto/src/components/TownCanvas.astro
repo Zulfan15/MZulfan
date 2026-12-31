@@ -3,6 +3,7 @@ import { profile, featured, topSkills, places } from '../lib/profile';
 import type { TownData } from '../engine/types';
 import PokeSnapAndTourOverlay from './canvas/PokeSnapAndTourOverlay.astro';
 import TownEditorOverlay from './canvas/TownEditorOverlay.astro';
+import KingdomPixelIcon, { type KingdomPixelIconName } from './KingdomPixelIcon.astro';
 import { getCleanPlaceLabel } from '../engine/ui/xMenuHelpers';
 
 interface Props {
@@ -72,6 +73,8 @@ const dataPlaces = {
   'sky-chapel': { name: 'Radiant Sky Chapel', href: '/sky-castle/chapel' },
   'digi-celestia': { name: 'Celestia Imperial Citadel', href: '/digimon/celestia' },
   'digi-frostspire': { name: 'Frostspire Aurora Citadel', href: '/digimon/frostspire' },
+  'digi-obsidian': { name: 'Obsidian Dragon Citadel', href: '/digimon/obsidian' },
+  'digi-skywind': { name: 'Skywind Aether Citadel', href: '/digimon/skywind' },
 };
 
 const kingdomInteriorLabels: Record<
@@ -80,7 +83,13 @@ const kingdomInteriorLabels: Record<
     hudTitle: string;
     guideTitle: string;
     guideText: string;
-    items: Array<{ id: string; kind: 'npc' | 'building'; icon: string; text: string }>;
+    items: Array<{
+      id: string;
+      kind: 'npc' | 'building';
+      icon: string;
+      pixelIcon?: KingdomPixelIconName;
+      text: string;
+    }>;
   }
 > = {
   'kingdom-castle': {
@@ -101,18 +110,18 @@ const kingdomInteriorLabels: Record<
   },
   'kingdom-blacksmith': {
     hudTitle: '⚒️ Dragonflame Blacksmith',
-    guideTitle: 'DRAGONFLAME BLACKSMITH · ROYAL ARMORY',
-    guideText: 'Consult Master Smith Archaludon beside the hearth, strike the Royal Anvil, or meet Tyranitar & Cannondramon.',
+    guideTitle: 'GRAND ROYAL FOUNDRY · DRAGONFLAME BLACKSMITH',
+    guideText: 'Ascend past grated molten gold conduits to consult Master Smith Archaludon at the Blast Hearth, inspect Stack Armory & Bellows with Tyranitar, or hone blades beside Cannondramon.',
     items: [
-      { id: 'archaludon', kind: 'npc', icon: '⚒️', text: 'Archaludon' },
-      { id: 'dragon-hearth', kind: 'building', icon: '🔥', text: 'Blast Hearth' },
-      { id: 'armory-rack', kind: 'building', icon: '🗡️', text: 'Stack Armory' },
-      { id: 'quench-trough', kind: 'building', icon: '💧', text: 'Quench Bath' },
-      { id: 'tyranitar', kind: 'npc', icon: '🦖', text: 'Tyranitar' },
-      { id: 'cannondramon', kind: 'npc', icon: '🔩', text: 'Cannondramon' },
-      { id: 'master-anvil', kind: 'building', icon: '🔨', text: 'Royal Anvil' },
-      { id: 'smelting-bellows', kind: 'building', icon: '💨', text: 'Forge Bellows' },
-      { id: 'grindstone-bench', kind: 'building', icon: '🪨', text: 'Whetstone' },
+      { id: 'archaludon', kind: 'npc', icon: '⚒️', pixelIcon: 'guardian_steel', text: 'Archaludon' },
+      { id: 'dragon-hearth', kind: 'building', icon: '🔥', pixelIcon: 'hearth', text: 'Blast Hearth' },
+      { id: 'armory-rack', kind: 'building', icon: '🗡️', pixelIcon: 'sword', text: 'Stack Armory' },
+      { id: 'quench-trough', kind: 'building', icon: '💧', pixelIcon: 'quench', text: 'Quench Bath' },
+      { id: 'tyranitar', kind: 'npc', icon: '🦖', pixelIcon: 'guardian_crag', text: 'Tyranitar' },
+      { id: 'cannondramon', kind: 'npc', icon: '🔩', pixelIcon: 'guardian_cannon', text: 'Cannondramon' },
+      { id: 'master-anvil', kind: 'building', icon: '🔨', pixelIcon: 'anvil', text: 'Royal Anvil' },
+      { id: 'smelting-bellows', kind: 'building', icon: '💨', pixelIcon: 'bellows', text: 'Forge Bellows' },
+      { id: 'grindstone-bench', kind: 'building', icon: '🪨', pixelIcon: 'whetstone', text: 'Whetstone' },
     ],
   },
   'kingdom-tavern': {
@@ -133,18 +142,18 @@ const kingdomInteriorLabels: Record<
   },
   'kingdom-mage-tower': {
     hudTitle: '🔮 Astral Mage Sanctum',
-    guideTitle: 'ASTRAL MAGE SANCTUM · ARCANE OBSERVATORY',
-    guideText: 'Align celestial research constellations with Archmage Mewtwo and twin guardians Latias & Latios.',
+    guideTitle: 'GRAND ARCANE SANCTUM · ASTRAL OBSERVATORY',
+    guideText: 'Ascend the octagonal tower past glowing ley-lines to consult Archmage Mewtwo beneath the Brass Observatory, or explore Research Codex, Royal Alembic, Mana Prism & Celestial Orrery beside Latias & Latios.',
     items: [
-      { id: 'mewtwo', kind: 'npc', icon: '🔮', text: 'Mewtwo' },
-      { id: 'astral-telescope', kind: 'building', icon: '🔭', text: 'Observatory' },
-      { id: 'arcana-grimoire', kind: 'building', icon: '📖', text: 'Research Codex' },
-      { id: 'ley-crystal', kind: 'building', icon: '✨', text: 'Mana Prism' },
-      { id: 'latias', kind: 'npc', icon: '❤️', text: 'Latias' },
-      { id: 'latios', kind: 'npc', icon: '💙', text: 'Latios' },
-      { id: 'rune-circle', kind: 'building', icon: '🌟', text: 'Rune Nexus' },
-      { id: 'alchemy-alembic', kind: 'building', icon: '⚗️', text: 'Alembic' },
-      { id: 'star-orrery', kind: 'building', icon: '🌌', text: 'Orrery' },
+      { id: 'mewtwo', kind: 'npc', icon: '🔮', pixelIcon: 'guardian_mewtwo', text: 'Mewtwo' },
+      { id: 'astral-telescope', kind: 'building', icon: '🔭', pixelIcon: 'telescope', text: 'Observatory' },
+      { id: 'arcana-grimoire', kind: 'building', icon: '📖', pixelIcon: 'codex', text: 'Research Codex' },
+      { id: 'ley-crystal', kind: 'building', icon: '✨', pixelIcon: 'prism', text: 'Mana Prism' },
+      { id: 'latias', kind: 'npc', icon: '❤️', pixelIcon: 'guardian_latias', text: 'Latias' },
+      { id: 'latios', kind: 'npc', icon: '💙', pixelIcon: 'guardian_latios', text: 'Latios' },
+      { id: 'rune-circle', kind: 'building', icon: '🌟', pixelIcon: 'rune_nexus', text: 'Rune Nexus' },
+      { id: 'alchemy-alembic', kind: 'building', icon: '⚗️', pixelIcon: 'alembic', text: 'Royal Alembic' },
+      { id: 'star-orrery', kind: 'building', icon: '🌌', pixelIcon: 'orrery', text: 'Celestial Orrery' },
     ],
   },
   'kingdom-barracks': {
@@ -293,7 +302,7 @@ const kingdomInteriorLabels: Record<
   'sky-windmill': {
     hudTitle: '🌬️ Upper Cloud Windmill',
     guideTitle: 'UPPER CLOUD WINDMILL · AEROSCAN EDGE CV',
-    guideText: 'Calibrate the 4 Turbine Blades with Latios beside Vortexdramon & Varodurumon to lock TensorRT 10 FP16 latency below 2 ms/frame.',
+    guideText: 'Calibrate the 4 Turbine Blades with Latios beside Vortexdramon & Varodurumon to lock TensorRT 10 FP16 latency below 2 ms/frame, or step on EXIT (15, 24) to return to Sky Castle.',
     items: [
       { id: 'latios', kind: 'npc', icon: '💙', text: 'Latios' },
       { id: 'wind-shaft', kind: 'building', icon: '🌬️', text: 'Rotor Shaft' },
@@ -309,7 +318,7 @@ const kingdomInteriorLabels: Record<
   'sky-workshop': {
     hudTitle: '⚙️ Lower Sky-Dock Workshop',
     guideTitle: 'LOWER SKY-DOCK WORKSHOP · ROBOTICS & IOT',
-    guideText: 'Wire the 4-stage ESP32 & Robotics telemetry circuit with Reshiram alongside Plusiamon & Crossmon above the wooden sky-piers.',
+    guideText: 'Wire the 4-stage ESP32 & Robotics telemetry circuit with Reshiram alongside Plusiamon & Crossmon, or step on EXIT (15, 24) to return to Sky Castle.',
     items: [
       { id: 'reshiram', kind: 'npc', icon: '🔥', text: 'Reshiram' },
       { id: 'airship-rig', kind: 'building', icon: '⚙️', text: 'Thruster Rig' },
@@ -325,7 +334,7 @@ const kingdomInteriorLabels: Record<
   'sky-inn': {
     hudTitle: '🏠 Cloudhaven Timber Inn',
     guideTitle: 'CLOUDHAVEN TIMBER INN · MENTORING & COMMUNITY',
-    guideText: 'Serve the 3 Fellowship & Lab Mentoring orders beside Latias, Phoenixmon & Zhuqiaomon, or step on EXIT (7, 11) to return to Sky Castle.',
+    guideText: 'Serve the 3 Fellowship & Lab Mentoring orders beside Latias, Phoenixmon & Zhuqiaomon, or step on EXIT (15, 24) to return to Sky Castle.',
     items: [
       { id: 'latias', kind: 'npc', icon: '💖', text: 'Latias' },
       { id: 'hearth-fireplace', kind: 'building', icon: '🔥', text: 'Oak Hearth' },
@@ -400,6 +409,38 @@ const kingdomInteriorLabels: Record<
       { id: 'aurora-compass-altar', kind: 'building', icon: '🧭', text: 'Star-Compass' },
       { id: 'glacier-spring', kind: 'building', icon: '♨️', text: 'Glacier Spring' },
       { id: 'aurora-organ-rack', kind: 'building', icon: '❄️', text: 'Aurora Organ' },
+    ],
+  },
+  'digi-obsidian': {
+    hudTitle: '🔥 Obsidian Dragon Citadel',
+    guideTitle: 'OBSIDIAN DRAGON CITADEL · MOUNT INFINITY KEEP',
+    guideText: 'Ascend the crimson-gold runner to temper blades on the Dragon Anvil, consult the Volcanic Omen Stele, and battle BryweLudramon, Fanglongmon RM & RagnaLoardmon!',
+    items: [
+      { id: 'ragnaloardmon', kind: 'npc', icon: '🔥', text: 'RagnaLoardmon' },
+      { id: 'furnace-core-altar', kind: 'building', icon: '🌋', text: 'Furnace Altar' },
+      { id: 'ember-oath-stele', kind: 'building', icon: '🪨', text: 'Oath Stele' },
+      { id: 'obsidian-chronicle', kind: 'building', icon: '📜', text: '4-Seal Ledger' },
+      { id: 'bryweludramon', kind: 'npc', icon: '🛡️', text: 'BryweLudramon' },
+      { id: 'fanglongmon_rm', kind: 'npc', icon: '🐲', text: 'Fanglongmon RM' },
+      { id: 'dragon-crucible-altar', kind: 'building', icon: '🔥', text: 'Dragon Crucible' },
+      { id: 'magma-caldera-spring', kind: 'building', icon: '♨️', text: 'Magma Caldera' },
+      { id: 'dragon-anvil-forge', kind: 'building', icon: '⚒️', text: 'Dragon Anvil' },
+    ],
+  },
+  'digi-skywind': {
+    hudTitle: '🍃 Skywind Aether Citadel',
+    guideTitle: 'SKYWIND AETHER CITADEL · ZEPHYR HIGHLANDS PALACE',
+    guideText: 'Ascend the sapphire-gold runner to pluck the 4-String Aeolian Wind-Harp, consult the daily Cloud-Oracle, and battle Jesmon X, Jupitermon WM & Vortexdramon X!',
+    items: [
+      { id: 'vortexdramon_x', kind: 'npc', icon: '🍃', text: 'Vortexdramon X' },
+      { id: 'sky-oculus-altar', kind: 'building', icon: '✨', text: 'Oculus Altar' },
+      { id: 'aether-oracle-stele', kind: 'building', icon: '🌟', text: 'Oracle Stele' },
+      { id: 'skywind-chronicle', kind: 'building', icon: '📜', text: '4-Seal Ledger' },
+      { id: 'jesmon_x', kind: 'npc', icon: '⚔️', text: 'Jesmon X' },
+      { id: 'jupitermon_wm', kind: 'npc', icon: '⚡', text: 'Jupitermon WM' },
+      { id: 'wind-rose-altar', kind: 'building', icon: '🧭', text: 'Wind-Rose' },
+      { id: 'aether-fountain-spring', kind: 'building', icon: '⛲', text: 'Aether Spring' },
+      { id: 'aeolian-wind-harp', kind: 'building', icon: '🎻', text: 'Wind-Harp' },
     ],
   },
 };
@@ -715,6 +756,21 @@ const dataPlaceRooms = {
                 <button type="button" class="xmenu__seg" data-xmenu-weather="stars">STARS</button>
               </div>
             </div>
+          </div>
+
+          <div class="xmenu__studio-bar">
+            <button type="button" class="xmenu__studio-btn xmenu__studio-btn--main" id="xmenu-open-ride-studio" data-xmenu-studio-desc="RIDE STUDIO · Live 4-view Hero size & mount seat editor (Shift+R)">
+              <span class="xmenu__icon-box xmenu__icon-box--amber"><canvas width="24" height="24" data-menu-icon="cmd_ride" aria-hidden="true"></canvas></span>
+              <span class="xmenu__tile-body">
+                <span class="xmenu__tile-name">RIDE STUDIO</span>
+                <span class="xmenu__tile-meta" id="xmenu-ride-studio-sub">Hero 100% · Edit Ride</span>
+              </span>
+              <kbd class="xmenu__kbd">⇧R</kbd>
+            </button>
+            <button type="button" class="xmenu__studio-btn xmenu__studio-btn--saved" id="xmenu-open-ride-saved" data-xmenu-studio-desc="SAVED RIDES · View & manage all Digimon with saved ride presets">
+              <span class="xmenu__studio-count" id="xmenu-ride-saved-count">0</span>
+              <span class="xmenu__studio-cap">SAVED</span>
+            </button>
           </div>
 
           <div class="xmenu__grid xmenu__grid--compact">
@@ -1595,43 +1651,43 @@ const dataPlaceRooms = {
       </>
     ) : currentPlace === 'digimon' ? (
       <>
-        <button type="button" class="town-label town-label--portal" data-id="digi-return" aria-label="Return to Zulfan's Town">
+        <button type="button" class="town-label town-label--digi-gate" data-id="digi-return" aria-label="Return to Zulfan's Town">
           <span class="town-label__icon" aria-hidden="true">🔙</span>
           <span class="town-label__text">Back to Town</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="yggdrasil-world-tree" aria-label="Inspect World Tree Yggdrasil">
+        <button type="button" class="town-label town-label--digi-primary town-label--digi-yggdrasil" data-id="yggdrasil-world-tree" aria-label="Inspect World Tree Yggdrasil">
           <span class="town-label__icon" aria-hidden="true">🌳</span>
           <span class="town-label__text">Yggdrasil</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="celestia-citadel" aria-label="Inspect Celestia Imperial Citadel">
+        <button type="button" class="town-label town-label--digi-primary town-label--digi-celestia" data-id="celestia-citadel" aria-label="Inspect Celestia Imperial Citadel">
           <span class="town-label__icon" aria-hidden="true">🏯</span>
           <span class="town-label__text">Celestia Citadel</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="frost-citadel" aria-label="Inspect Frostspire Aurora Citadel">
+        <button type="button" class="town-label town-label--digi-primary town-label--digi-frostspire" data-id="frost-citadel" aria-label="Inspect Frostspire Aurora Citadel">
           <span class="town-label__icon" aria-hidden="true">❄️</span>
           <span class="town-label__text">Frostspire Citadel</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="inferno-citadel" aria-label="Inspect Obsidian Dragon Citadel">
+        <button type="button" class="town-label town-label--digi-primary town-label--digi-obsidian" data-id="inferno-citadel" aria-label="Inspect Obsidian Dragon Citadel">
           <span class="town-label__icon" aria-hidden="true">🌋</span>
           <span class="town-label__text">Obsidian Citadel</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="zephyr-citadel" aria-label="Inspect Skywind Aether Citadel">
+        <button type="button" class="town-label town-label--digi-primary town-label--digi-skywind" data-id="zephyr-citadel" aria-label="Inspect Skywind Aether Citadel">
           <span class="town-label__icon" aria-hidden="true">🍃</span>
           <span class="town-label__text">Skywind Citadel</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="digidex-console" aria-label="Inspect DigiDex Master Console">
+        <button type="button" class="town-label town-label--digi-interactive" data-id="digidex-console" aria-label="Inspect DigiDex Master Console">
           <span class="town-label__icon" aria-hidden="true">📟</span>
           <span class="town-label__text">DigiDex Console</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="kingdom-gate" aria-label="Enter Royal Kingdom Portal at (50, 94)">
+        <button type="button" class="town-label town-label--digi-gate" data-id="kingdom-gate" aria-label="Enter Royal Kingdom Portal at (50, 94)">
           <span class="town-label__icon" aria-hidden="true">🏰</span>
           <span class="town-label__text">Royal Kingdom</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="dark-castle-gate" aria-label="Enter Dark Castle Portal at (5, 50)">
+        <button type="button" class="town-label town-label--digi-gate" data-id="dark-castle-gate" aria-label="Enter Dark Castle Portal at (5, 50)">
           <span class="town-label__icon" aria-hidden="true">🌑</span>
           <span class="town-label__text">Dark Castle</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="sky-castle-gate" aria-label="Enter Sky Castle Portal at (94, 50)">
+        <button type="button" class="town-label town-label--digi-gate" data-id="sky-castle-gate" aria-label="Enter Sky Castle Portal at (94, 50)">
           <span class="town-label__icon" aria-hidden="true">☁️</span>
           <span class="town-label__text">Sky Castle</span>
         </button>
@@ -1645,30 +1701,181 @@ const dataPlaceRooms = {
         <button type="button" class="town-label town-label--building" data-id="sky_citadel" aria-label="Walk to White Marble Sky Citadel">
           <span class="town-label__icon" aria-hidden="true">👑</span>
           <span class="town-label__text">Sky Citadel</span>
+          <span class="sky-plume-tick" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="town-label town-label--portal" data-id="sky_crystal_plaza" aria-label="Inspect Celestial Crystal Fountain">
           <span class="town-label__icon" aria-hidden="true">💎</span>
           <span class="town-label__text">Crystal Plaza</span>
+          <span class="sky-plume-tick" aria-hidden="true">★</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="sky_windmills" aria-label="Walk to Upper Cloud Windmill">
           <span class="town-label__icon" aria-hidden="true">🌬️</span>
           <span class="town-label__text">Upper Windmill</span>
+          <span class="sky-plume-tick" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="sky_workshop" aria-label="Walk to Lower Sky-Dock Workshop">
           <span class="town-label__icon" aria-hidden="true">⚙️</span>
           <span class="town-label__text">Sky Workshop</span>
+          <span class="sky-plume-tick" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="sky_tavern" aria-label="Walk to Cloudhaven Timber Inn">
           <span class="town-label__icon" aria-hidden="true">🏠</span>
           <span class="town-label__text">Cloudhaven Inn</span>
+          <span class="sky-plume-tick" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="sky_observatory" aria-label="Walk to Golden Astral Observatory">
           <span class="town-label__icon" aria-hidden="true">🔭</span>
           <span class="town-label__text">Observatory</span>
+          <span class="sky-plume-tick" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="sky_chapel" aria-label="Walk to Radiant Sky Chapel">
           <span class="town-label__icon" aria-hidden="true">⛪</span>
           <span class="town-label__text">Sky Chapel</span>
+          <span class="sky-plume-tick" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="upper-pier-spyglass" aria-label="Inspect Sky-Pier Spyglass">
+          <span class="town-label__icon" aria-hidden="true">🔭</span>
+          <span class="town-label__text">Sky-Pier Spyglass</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="sky-berry-garden" aria-label="Inspect Sky-Berry Garden">
+          <span class="town-label__icon" aria-hidden="true">🌿</span>
+          <span class="town-label__text">Sky-Berry Garden</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="sakura-wishing-bench" aria-label="Inspect Sakura Wishing Bench">
+          <span class="town-label__icon" aria-hidden="true">🌸</span>
+          <span class="town-label__text">Wishing Bench</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="east-waterfall-overlook" aria-label="Inspect Cascade Overlook">
+          <span class="town-label__icon" aria-hidden="true">💧</span>
+          <span class="town-label__text">Cascade Overlook</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="west-fork-signpost" aria-label="Read West Crossroads Signpost">
+          <span class="town-label__icon" aria-hidden="true">🪧</span>
+          <span class="town-label__text">District Signpost</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="west-overlook-bench" aria-label="Sit and enjoy West Cloud Panorama">
+          <span class="town-label__icon" aria-hidden="true">🌅</span>
+          <span class="town-label__text">Enjoy the View</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="chapel-south-balcony" aria-label="Enjoy Sky Chapel Balcony Panorama">
+          <span class="town-label__icon" aria-hidden="true">☁️</span>
+          <span class="town-label__text">Enjoy the View</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-to-beacon" aria-label="Ride Aether Wind to Beacon Isle">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Wind → Beacon Isle</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-to-crystal" aria-label="Ride Starlight Wind to Crystal Islet">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Wind → Crystal Islet</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-from-beacon" aria-label="Return Wind to West Overlook">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Return Wind Pad</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-beacon-to-se" aria-label="Circuit Updraft II to SE Sakura Islet">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Circuit Pad II → SE</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-se-to-beacon" aria-label="Return Slipstream to Beacon Isle">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Return → Beacon Isle</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-se-to-crystal" aria-label="Circuit Updraft III to NE Crystal Islet">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Circuit Pad III → NE</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-from-crystal" aria-label="Return Wind to Observatory">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Return Wind Pad</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-crystal-to-se" aria-label="Reverse Slipstream to SE Sakura Islet">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Return → SE Sakura</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-crystal-to-arch" aria-label="Circuit Updraft IV to NW Arch Ruins Isle">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Circuit Pad IV → NW Arch</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-arch-to-crystal" aria-label="Return Stream to NE Crystal Islet">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Return → NE Crystal</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-arch-to-summit" aria-label="Final Updraft V to NW Grand Sakura Summit">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Circuit Pad V → Summit</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-summit-to-arch" aria-label="Return Draft to NW Arch Ruins Isle">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Return → NW Arch</span>
+        </button>
+        <button type="button" class="town-label town-label--portal" data-id="jump-summit-to-mainland" aria-label="Express Sky-Return to Upper Windmill">
+          <span class="town-label__icon" aria-hidden="true">🌪️</span>
+          <span class="town-label__text">Return → Windmill</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="beacon-isle-chest" aria-label="Open Beacon Isle Secret Chest">
+          <span class="town-label__icon" aria-hidden="true">🪙</span>
+          <span class="town-label__text">Secret Chest</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="crystal-isle-chest" aria-label="Open Amethyst Cache Chest">
+          <span class="town-label__icon" aria-hidden="true">💎</span>
+          <span class="town-label__text">Amethyst Cache</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="arch-lore-monument" aria-label="Read Ancient Marble Arch Stele">
+          <span class="town-label__icon" aria-hidden="true">🏛️</span>
+          <span class="town-label__text">Marble Arch Stele</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="summit-grand-chest" aria-label="Open Sovereign Summit Grand Chest">
+          <span class="town-label__icon" aria-hidden="true">🌸</span>
+          <span class="town-label__text">Summit Grand Chest</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="resonance-windmill-dial" aria-label="Tune Windmill Pitch Dial">
+          <span class="town-label__icon" aria-hidden="true">🎛️</span>
+          <span class="town-label__text">Pitch Dial (1/3)</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="resonance-workshop-core" aria-label="Energize Workshop Relay Core">
+          <span class="town-label__icon" aria-hidden="true">⚡</span>
+          <span class="town-label__text">Relay Core (2/3)</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="resonance-chapel-bell" aria-label="Ring Sanctuary Chime Bell">
+          <span class="town-label__icon" aria-hidden="true">🔔</span>
+          <span class="town-label__text">Chime Bell (3/3)</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="cloud-fishing-overlook" aria-label="Cast Cloud-Line from Overlook">
+          <span class="town-label__icon" aria-hidden="true">🎣</span>
+          <span class="town-label__text">Cast Cloud Line</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="cloud-fishing-chapel" aria-label="Fish in Sacred Reflection Basin">
+          <span class="town-label__icon" aria-hidden="true">🎣</span>
+          <span class="town-label__text">Basin Cloud-Fish</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="observatory-panorama" aria-label="Launch Observatory Panorama Tour">
+          <span class="town-label__icon" aria-hidden="true">📸</span>
+          <span class="town-label__text">Panorama Balcony</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="citadel-panorama" aria-label="Launch Citadel Forecourt Panorama">
+          <span class="town-label__icon" aria-hidden="true">📸</span>
+          <span class="town-label__text">Royal Panorama</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="visiting-sky-merchant" aria-label="Trade with Emerald Sky-Merchant">
+          <span class="town-label__icon" aria-hidden="true">⛵</span>
+          <span class="town-label__text">Sky-Merchant Skiff</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="plaza-booth-curio" aria-label="Visit Sky Curio Stall">
+          <span class="town-label__icon" aria-hidden="true">🏮</span>
+          <span class="town-label__text">Sky Curio Stall</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="plaza-booth-berry" aria-label="Trade Sky-Berries for Tea">
+          <span class="town-label__icon" aria-hidden="true">🫖</span>
+          <span class="town-label__text">Sky-Berry Tea</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="plaza-booth-rumor" aria-label="Read Cloud Rumors">
+          <span class="town-label__icon" aria-hidden="true">📜</span>
+          <span class="town-label__text">Cloud Rumors</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="plaza-booth-quest" aria-label="Inspect Sky-Scout Dispatch Board">
+          <span class="town-label__icon" aria-hidden="true">⭐</span>
+          <span class="town-label__text">Sky-Scout Board</span>
         </button>
       </>
     ) : currentPlace === 'dark-castle' ? (
@@ -1680,22 +1887,39 @@ const dataPlaceRooms = {
         <button type="button" class="town-label town-label--building" data-id="shadow-cathedral" aria-label="Walk to Shadow Cathedral">
           <span class="town-label__icon" aria-hidden="true">⛪</span>
           <span class="town-label__text">Shadow Cathedral</span>
+          <span class="dc-seal-tick" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="crimson-forge" aria-label="Walk to Crimson Reactor Forge">
           <span class="town-label__icon" aria-hidden="true">🔥</span>
           <span class="town-label__text">Crimson Forge</span>
+          <span class="dc-seal-tick" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="town-label town-label--portal" data-id="obsidian-obelisk" aria-label="Inspect Central Obsidian Obelisk">
           <span class="town-label__icon" aria-hidden="true">🔮</span>
           <span class="town-label__text">Obsidian Obelisk</span>
+          <span class="dc-seal-tick" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="blood-manor" aria-label="Walk to Demon Keep & Blood Manor">
           <span class="town-label__icon" aria-hidden="true">🏰</span>
           <span class="town-label__text">Blood Manor</span>
+          <span class="dc-seal-tick" aria-hidden="true">✓</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="chrono-vault" aria-label="Walk to Chained Chrono Vault">
           <span class="town-label__icon" aria-hidden="true">⏳</span>
           <span class="town-label__text">Chrono Vault</span>
+          <span class="dc-seal-tick" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="graveyard-epitaph-west" aria-label="Read Tomb of the Infinite Loop">
+          <span class="town-label__icon" aria-hidden="true">🪦</span>
+          <span class="town-label__text">Infinite Loop</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="graveyard-epitaph-east" aria-label="Read Crypt of the Phantom Null">
+          <span class="town-label__icon" aria-hidden="true">🪦</span>
+          <span class="town-label__text">Phantom Null</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="forge-yard-anvil" aria-label="Strike Magitech Field Anvil">
+          <span class="town-label__icon" aria-hidden="true">⚒️</span>
+          <span class="town-label__text">Field Anvil</span>
         </button>
       </>
     ) : currentPlace === 'dark-cathedral' ? (
@@ -1727,6 +1951,10 @@ const dataPlaceRooms = {
         <button type="button" class="town-label town-label--building" data-id="confession-shrine" aria-label="Spirit Cleanse Shrine">
           <span class="town-label__icon" aria-hidden="true">🕯️</span>
           <span class="town-label__text">Spirit Shrine</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="west-pews" aria-label="Carved Choir Pews">
+          <span class="town-label__icon" aria-hidden="true">🪑</span>
+          <span class="town-label__text">Choir Pews</span>
         </button>
         <button type="button" class="town-label town-label--building" data-id="east-pews" aria-label="Cathedral Bell Chimes">
           <span class="town-label__icon" aria-hidden="true">🔔</span>
@@ -1888,9 +2116,57 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">⚔️</span>
           <span class="town-label__text">Excalibur Shrine</span>
         </button>
-        <button type="button" class="town-label town-label--portal" data-id="harbour-gate" aria-label="Travel South to Harbour Town at (22, 59)">
+        <button type="button" class="town-label town-label--portal" data-id="harbour-gate" aria-label="Travel South to Harbour Town">
           <span class="town-label__icon" aria-hidden="true">⚓</span>
-          <span class="town-label__text">Harbour Town (22,59)</span>
+          <span class="town-label__text">Harbour Town</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="royal-notice-board" aria-label="Inspect Royal Notice Board">
+          <span class="town-label__icon" aria-hidden="true">📜</span>
+          <span class="town-label__text">Notice Board</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="signpost-plaza-north" aria-label="Read Imperial Plaza Signpost">
+          <span class="town-label__icon" aria-hidden="true">🪧</span>
+          <span class="town-label__text">Plaza Signpost</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="signpost-kings-avenue" aria-label="Read Kings Avenue Signpost">
+          <span class="town-label__icon" aria-hidden="true">🧭</span>
+          <span class="town-label__text">Avenue Signpost</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="west-canal-fishing-pier" aria-label="Fish at West Forge Pier">
+          <span class="town-label__icon" aria-hidden="true">🎣</span>
+          <span class="town-label__text">West Pier [F]</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="east-canal-fishing-pier" aria-label="Fish at East Tavern Pier">
+          <span class="town-label__icon" aria-hidden="true">🎣</span>
+          <span class="town-label__text">East Pier [F]</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="west-glade-chest" aria-label="Open Whispering Glade Chest">
+          <span class="town-label__icon" aria-hidden="true">🗝️</span>
+          <span class="town-label__text">Glade Chest</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="east-glade-chest" aria-label="Open Sunlit Oak Chest">
+          <span class="town-label__icon" aria-hidden="true">🗝️</span>
+          <span class="town-label__text">Oak Chest</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="castle-rose-chest" aria-label="Open Sovereign Rose Coffer">
+          <span class="town-label__icon" aria-hidden="true">💎</span>
+          <span class="town-label__text">Rose Coffer</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="chapel-cloister-chest" aria-label="Open Abbey Relic Coffer">
+          <span class="town-label__icon" aria-hidden="true">⛪</span>
+          <span class="town-label__text">Abbey Coffer</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="castle-rose-vista" aria-label="Enjoy Citadel Terrace Vista">
+          <span class="town-label__icon" aria-hidden="true">🌅</span>
+          <span class="town-label__text">Terrace Vista</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="west-canal-vista" aria-label="Sit at Canal Overlook Bench">
+          <span class="town-label__icon" aria-hidden="true">🪑</span>
+          <span class="town-label__text">Canal Overlook</span>
+        </button>
+        <button type="button" class="town-label town-label--poi" data-id="travelling-caravan-stand" aria-label="Inspect Travelling Caravan">
+          <span class="town-label__icon" aria-hidden="true">🚐</span>
+          <span class="town-label__text">Royal Caravan</span>
         </button>
       </>
     ) : activeKingdomInteriorMeta ? (
@@ -1898,11 +2174,18 @@ const dataPlaceRooms = {
         {activeKingdomInteriorMeta.items.map((item) => (
           <button
             type="button"
-            class={`town-label ${item.kind === 'npc' ? 'town-label--npc' : 'town-label--building'}`}
+            class={`town-label ${item.pixelIcon ? 'town-label--royal-plaque' : item.kind === 'npc' ? 'town-label--npc' : 'town-label--building'}`}
             data-id={item.id}
+            data-role={item.kind}
             aria-label={item.text}
           >
-            <span class="town-label__icon" aria-hidden="true">{item.icon}</span>
+            {item.pixelIcon ? (
+              <span class="town-label__icon town-label__icon--px" aria-hidden="true">
+                <KingdomPixelIcon name={item.pixelIcon} size={16} />
+              </span>
+            ) : (
+              <span class="town-label__icon" aria-hidden="true">{item.icon}</span>
+            )}
             <span class="town-label__text">{item.text}</span>
           </button>
         ))}
@@ -1936,7 +2219,7 @@ const dataPlaceRooms = {
       </>
     ) : (
       <>
-        <button type="button" class="town-label town-label--building" data-id="home" aria-label="Walk to Home & Studio">
+        <button type="button" class="town-label town-label--landmark" data-id="home" aria-label="Walk to Home & Studio">
           <span class="town-label__icon" aria-hidden="true">🏠</span>
           <span class="town-label__text">Home</span>
         </button>
@@ -1944,7 +2227,7 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🥚</span>
           <span class="town-label__text">Day Care</span>
         </button>
-        <button type="button" class="town-label town-label--building" data-id="dev" aria-label="Walk to Cascade Dojo">
+        <button type="button" class="town-label town-label--landmark" data-id="dev" aria-label="Walk to Cascade Dojo">
           <span class="town-label__icon" aria-hidden="true">🥋</span>
           <span class="town-label__text">Cascade Dojo</span>
         </button>
@@ -1968,7 +2251,7 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">🏪</span>
           <span class="town-label__text">Poké Mart</span>
         </button>
-        <button type="button" class="town-label town-label--fountain" data-id="fountain" aria-label="Look at the Town Fountain">
+        <button type="button" class="town-label town-label--poi" data-id="fountain" aria-label="Look at the Town Fountain">
           <span class="town-label__icon" aria-hidden="true">⛲</span>
           <span class="town-label__text">Fountain</span>
         </button>
@@ -2020,11 +2303,11 @@ const dataPlaceRooms = {
           <span class="town-label__icon" aria-hidden="true">⛩️</span>
           <span class="town-label__text">Torii Shrine</span>
         </button>
-        <button type="button" class="town-label town-label--statue" data-id="coronet-torii" aria-label="Visit East Coronet Vermilion Torii">
+        <button type="button" class="town-label town-label--landmark" data-id="coronet-torii" aria-label="Visit East Coronet Vermilion Torii">
           <span class="town-label__icon" aria-hidden="true">⛩️</span>
           <span class="town-label__text">Spear Torii</span>
         </button>
-        <button type="button" class="town-label town-label--statue" data-id="whirl-sanctum" aria-label="Visit Whirl Islands Silver Sanctum">
+        <button type="button" class="town-label town-label--landmark" data-id="whirl-sanctum" aria-label="Visit Whirl Islands Silver Sanctum">
           <span class="town-label__icon" aria-hidden="true">🌀</span>
           <span class="town-label__text">Whirl Isles</span>
         </button>
@@ -2134,6 +2417,7 @@ const dataPlaceRooms = {
   </div>
 
   <button class="town-pov-exit" type="button" data-pov-exit="">← Back to the room</button>
+  <button class="town-panorama-exit" type="button" data-sky-panorama-exit="">📸 Exit Panorama (Esc)</button>
 
   <div class="town-bubble" data-town-bubble="" role="status" hidden=""></div>
 
@@ -2141,7 +2425,7 @@ const dataPlaceRooms = {
     <button
       class="town-guide__toggle"
       type="button"
-      aria-expanded={currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' || currentPlace === 'digimon' || currentPlace === 'kingdom' || currentPlace === 'harbour' || currentPlace === 'sky-castle' || currentPlace === 'dark-castle' ? 'true' : 'false'}
+      aria-expanded="true"
       aria-controls="town-guide-card"
       data-town-guide-toggle=""
     >
@@ -2153,7 +2437,6 @@ const dataPlaceRooms = {
       id="town-guide-card"
       role="region"
       aria-labelledby="town-guide-title"
-      hidden={currentPlace === 'dev' || currentPlace === 'lab' || currentPlace === 'arcade' || currentPlace === 'reception' || currentPlace === 'mart' || currentPlace === 'tower' || currentPlace === 'cafe' || currentPlace === 'arena' || currentPlace === 'garden' || currentPlace === 'contest' || currentPlace === 'neighbour' || currentPlace === 'digimon' || currentPlace === 'kingdom' || currentPlace === 'harbour' || currentPlace === 'sky-castle' || currentPlace === 'dark-castle' ? undefined : ''}
       data-town-guide-card=""
     >
       <div class="town-guide__body">
@@ -2204,25 +2487,26 @@ const dataPlaceRooms = {
             : currentPlace === 'digimon'
             ? "Welcome to File Island · Digi-Sanctuary (100×100)! Explore File City Sanctuary & Mirror Lake, Mt. Infinity Volcano, Zephyr Highlands Wind Sanctuary, Freezeland Fjord, Native Forest & Yggdrasil Highland, and Royal Stone Causeway. Portals: Dark Castle West (5, 50), Sky Castle East (94, 50), Royal Kingdom South (50, 94), Town North (50, 4)."
             : currentPlace === 'kingdom'
-            ? "Welcome to the Royal Kingdom of Avalon (45×60)! Walk past the Grand Royal Castle via the twin flanking courtyards, explore all 7 landmarks, march south to (22, 59) to visit Harbour Town, or step onto the North Drawbridge to return to Digi-Sanctuary."
+            ? "Welcome to the Royal Kingdom of Avalon (100×100 Procedural Capital)! Explore the 3-tier stone capital from the Grand Royal Castle down to Excalibur Plaza, Jousting Arena, and Stained-Glass Abbey, march south through the Fortified Gatehouse at (50, 98) to visit Harbour Town, or cross the North Drawbridge at (50, 4) to return to Digi-Sanctuary."
             : currentPlace === 'harbour'
-            ? "Welcome to Harbour Town (45×60)! Climb the bluff stairs to the Old Port Lighthouse, explore the Customs Warehouse, rest at Harbourmaster Inn, stroll across the twin wooden piers beside the Royal Brigantine, or walk north to return to Royal Kingdom (22, 59)."
+            ? "Welcome to Harbour Town (45×60)! Climb the bluff stairs to the Old Port Lighthouse, explore the Customs Warehouse, rest at Harbourmaster Inn, stroll across the twin wooden piers beside the Royal Brigantine, or walk north to return to Royal Kingdom (50, 94)."
             : currentPlace === 'sky-castle'
-            ? "Welcome to Sky Castle (45×60)! Cross floating bridges between the White Marble Citadel, Crystal Plaza, Twin Cloud Windmills, Golden Astral Observatory, and Radiant Sky Chapel. Walk south down the Grand Sky-Bridge to return to Digi-Sanctuary (94, 50)."
+            ? "Welcome to Sky Castle (80×80 Procedural Floating Archipelago)! Cross brick & marble sky-bridges between the White Marble Citadel, Crystal Plaza, Upper Cloud Windmill, Airship Hangar Workshop, Cloudhaven Inn, Golden Observatory, and Radiant Sky Chapel — or loop the East Wing via the Observatory–Chapel bridge. Walk south to (40, 77) to return to Digi-Sanctuary."
             : currentPlace === 'dark-castle'
-            ? "Welcome to Dark Castle (45×64)! Cross the crystal light bridges above the molten chasm to explore the Shadow Cathedral, Crimson Reactor Forge, Obsidian Obelisk, Blood Manor, and Chained Chrono Vault. Step into the North Abyssal Vortex to return to Digi-Sanctuary at (5, 50)."
+            ? "Welcome to Dark Castle (50×50)! Cross the crystal light bridges above the molten chasm to explore the Shadow Cathedral, Crimson Reactor Forge, Obsidian Obelisk, Blood Manor, and Chained Chrono Vault. Step into the North Abyssal Vortex to return to Digi-Sanctuary at (5, 50)."
             : currentPlace === 'dark-cathedral'
-            ? "Welcome to the Shadow Cathedral (15×12)! Step forward along the amethyst carpet to play the Echo Organ Simon-Says Memory Puzzle, talk to Prism Necrozma & Gardevoir, or read The Obsidian Grimoire of engineering war stories."
+            ? "Welcome to the Shadow Cathedral (27×25 Grand Gothic Nave)! Ascend the cruciform aisle past carved pews to play the monumental Echo Organ with Lunala, Necrozma & Gardevoir."
             : currentPlace === 'dark-forge'
-            ? "Welcome to the Crimson Reactor Forge (15×12)! Adjust the 3 geothermal plasma sliders to stabilize the blazing Magma Core, consult Machinedramon, or strike the Tech Stack Anvil to forge system architectures."
+            ? "Welcome to the Crimson Reactor Forge (27×24 Suspended Catwalk Foundry)! Cross riveted steel catwalks above molten magma vats between the Smelting & Cooling Deck (Cryo Valves) and Control & Vault Deck (Telemetry & Relic Coffer), or confront Machinedramon beneath the colossal Magma Core."
             : currentPlace === 'dark-manor'
-            ? "Welcome to Demon Keep & Blood Manor (15×12)! March along the crimson runner to challenge Darkrai in a 4-round tactical debugging duel, train with Urshifu, or tour the Gallery of Cursed Bugs."
+            ? "Welcome to Demon Keep & Blood Manor (29×24)! Stroll from the Entry Foyer into the Grand Ballroom around the Blood Moon Duel Altar, explore the Cursed Gallery (West Wing) and Crimson Parlor (East Wing), or ascend the Grand Split Staircases to Darkrai’s elevated Mezzanine Throne."
             : currentPlace === 'dark-vault'
-            ? "Welcome to the Chained Chrono Vault (15×12)! Synchronize the 4 interlocking clockwork gears to shatter the temporal chains, commune with Dialga, or open the Portfolio Epoch Time-Capsule."
+            ? "Welcome to the Grand Horologium Rotunda (27×23)! Stroll past the 12-hour Astral Orrery, explore the West & East Glass Alcoves (Sun Foundry, Horologe, Crystal Loom & Vault Safe), ascend the curved staircase to Dialga's Chronometer Podium, and shatter all 4 physical Seal Chains."
             : "An interactive pixel-art town. Walk into buildings to explore projects, lab research, and dev logs. Inspect social runes or talk to the Digital Twin."}
         </p>
       </div>
       <button class="town-guide__close" type="button" aria-label="Hide room guide" data-town-guide-close="">×</button>
+      <div class="town-guide__timer" data-town-guide-timer="" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -2371,6 +2655,7 @@ const dataPlaceRooms = {
   import { TownEngine } from '../engine/TownEngine';
   import { sfx } from '../game/sfx';
   import { townConfig } from '../engine/townConfig';
+  import { getDigimonById } from '../engine/digimonCatalog';
   import { COMPANIONS_MAP } from '../engine/pokemonCompanions';
   import { gameStore } from '../game/store';
   import { getStoredActiveFollower } from '../game/storage';
@@ -2385,6 +2670,11 @@ const dataPlaceRooms = {
     formatXMenuTelemetry,
     type XMenuTabId,
   } from '../engine/ui/xMenuHelpers';
+  import {
+    getPlayerScale,
+    getSavedMountPresetEntries,
+    hasUnsavedMountPresetChanges,
+  } from '../engine/playerAppearanceConfig';
 
   let engine: TownEngine | null = null;
 
@@ -2534,6 +2824,9 @@ const dataPlaceRooms = {
       bubbleFullText = cleanText;
       bubbleTyping = true;
 
+      const box = document.createElement('div');
+      box.className = 'town-bubble__box';
+
       const speakerTag = document.createElement('strong');
       speakerTag.className = 'town-bubble__speaker';
       const roleMatch = /^(.+?)\s*\(([^)]+)\)$/.exec(cleanTitle);
@@ -2551,15 +2844,22 @@ const dataPlaceRooms = {
         nameSpan.textContent = cleanTitle;
         speakerTag.append(nameSpan);
       }
-      bubble.appendChild(speakerTag);
+      box.appendChild(speakerTag);
 
       const textWrap = document.createElement('div');
       textWrap.className = 'town-bubble__body';
+      const textStage = document.createElement('div');
+      textStage.className = 'town-bubble__text-stage';
+      const sizer = document.createElement('span');
+      sizer.className = 'town-bubble__text town-bubble__text--sizer';
+      sizer.setAttribute('aria-hidden', 'true');
+      sizer.textContent = cleanText;
       const span = document.createElement('span');
       span.className = 'town-bubble__text';
       span.textContent = '';
       bubbleTextEl = span;
-      textWrap.appendChild(span);
+      textStage.append(sizer, span);
+      textWrap.appendChild(textStage);
 
       const arrow = document.createElement('span');
       arrow.className = 'town-bubble__next';
@@ -2567,7 +2867,8 @@ const dataPlaceRooms = {
       arrow.textContent = '▼';
       bubbleArrowEl = arrow;
       textWrap.appendChild(arrow);
-      bubble.appendChild(textWrap);
+      box.appendChild(textWrap);
+      bubble.appendChild(box);
 
       const actionsList = Array.isArray(action) ? action : action ? [action] : [];
       bubble.dataset.hasActions = actionsList.length > 0 ? 'true' : 'false';
@@ -2712,6 +3013,7 @@ const dataPlaceRooms = {
       document.querySelector('[data-town]')?.removeAttribute('data-bubble-open');
       bubbleActionButtons = [];
       bubbleSelectedIdx = 0;
+      window.dispatchEvent(new CustomEvent('town:bubble-closed'));
     };
 
     // Keyboard handlers for Pokémon RPG dialogue box
@@ -2722,6 +3024,7 @@ const dataPlaceRooms = {
 
         if (e.key === 'Escape') {
           e.preventDefault();
+          e.stopPropagation();
           hideBubble();
           canvas.focus();
           return;
@@ -2737,6 +3040,7 @@ const dataPlaceRooms = {
             e.key === 'S'
           ) {
             e.preventDefault();
+            e.stopPropagation();
             bubbleSelectedIdx = (bubbleSelectedIdx + 1) % bubbleActionButtons.length;
             updateBubbleChoiceHighlight();
             sfx.blip();
@@ -2751,6 +3055,7 @@ const dataPlaceRooms = {
             e.key === 'W'
           ) {
             e.preventDefault();
+            e.stopPropagation();
             bubbleSelectedIdx = (bubbleSelectedIdx - 1 + bubbleActionButtons.length) % bubbleActionButtons.length;
             updateBubbleChoiceHighlight();
             sfx.blip();
@@ -2760,6 +3065,7 @@ const dataPlaceRooms = {
 
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
+          e.stopPropagation();
           if (bubbleTyping) {
             finishBubbleTyping();
             return;
@@ -2786,6 +3092,7 @@ const dataPlaceRooms = {
         showBubble(name, lines.join(' '));
       },
       onBubble: showBubble,
+      onCloseBubble: hideBubble,
       onNavigate: (route) => {
         if (route === '/town' || route === 'town') route = '/';
         if ((route === '/' || route.startsWith('/?from=digimon')) && spawnPlace !== 'town' && typeof sessionStorage !== 'undefined') {
@@ -2889,31 +3196,68 @@ const dataPlaceRooms = {
       });
     }
 
-    // Town Room Guide
+    // Town Room Guide (shown automatically on every map, auto-closes after 4 seconds)
     const guide = document.querySelector('[data-town-guide]') as HTMLElement | null;
     const guideToggle = document.querySelector('[data-town-guide-toggle]') as HTMLButtonElement | null;
     const guideCard = document.getElementById('town-guide-card');
     const guideClose = document.querySelector('[data-town-guide-close]');
 
     if (guide && guideToggle && guideCard) {
+      const GUIDE_AUTO_CLOSE_MS = 4000;
+      let guideAutoCloseTimer: number | null = null;
+
+      const clearGuideAutoClose = () => {
+        if (guideAutoCloseTimer !== null) {
+          window.clearTimeout(guideAutoCloseTimer);
+          guideAutoCloseTimer = null;
+        }
+        guideCard.classList.remove('is-auto-closing');
+      };
+
+      const closeGuide = () => {
+        clearGuideAutoClose();
+        guideToggle.setAttribute('aria-expanded', 'false');
+        guideCard.setAttribute('hidden', '');
+      };
+
+      const scheduleGuideAutoClose = () => {
+        clearGuideAutoClose();
+        void guideCard.offsetWidth;
+        guideCard.classList.add('is-auto-closing');
+        guideAutoCloseTimer = window.setTimeout(closeGuide, GUIDE_AUTO_CLOSE_MS);
+      };
+
       guide.removeAttribute('hidden');
+      guideToggle.setAttribute('aria-expanded', 'true');
+      guideCard.removeAttribute('hidden');
+
+      if (document.documentElement.dataset.title === 'on') {
+        window.addEventListener(
+          'town:title-closed',
+          () => {
+            if (!guideCard.hasAttribute('hidden')) {
+              scheduleGuideAutoClose();
+            }
+          },
+          { once: true }
+        );
+      } else {
+        scheduleGuideAutoClose();
+      }
 
       guideToggle.addEventListener('click', () => {
         const expanded = guideToggle.getAttribute('aria-expanded') === 'true';
         if (expanded) {
-          guideToggle.setAttribute('aria-expanded', 'false');
-          guideCard.setAttribute('hidden', '');
+          closeGuide();
         } else {
           guideToggle.setAttribute('aria-expanded', 'true');
           guideCard.removeAttribute('hidden');
           sfx.select();
+          scheduleGuideAutoClose();
         }
       });
 
-      guideClose?.addEventListener('click', () => {
-        guideToggle.setAttribute('aria-expanded', 'false');
-        guideCard.setAttribute('hidden', '');
-      });
+      guideClose?.addEventListener('click', closeGuide);
     }
 
     // Town HUD Action Buttons
@@ -3320,6 +3664,37 @@ const dataPlaceRooms = {
           moonChip.title = `${prof.label}: ${prof.perkSummary} (Click to cycle)`;
         }
       }
+      syncRideStudioShortcut();
+    };
+
+    const syncRideStudioShortcut = () => {
+      const pct = Math.round(getPlayerScale() * 100);
+      const count = getSavedMountPresetEntries().length;
+      const dirty = hasUnsavedMountPresetChanges();
+      const subEl = document.getElementById('xmenu-ride-studio-sub');
+      if (subEl) {
+        const activeMount = engine?.isRiding() && engine.activeFollower ? engine.activeFollower.name : null;
+        subEl.textContent = activeMount ? `${activeMount} · Edit` : `Hero ${pct}% · Edit Ride`;
+      }
+      const countEl = document.getElementById('xmenu-ride-saved-count');
+      if (countEl) {
+        countEl.textContent = `${count}${dirty ? '*' : ''}`;
+      }
+      document.getElementById('xmenu-open-ride-saved')?.classList.toggle('is-dirty', dirty);
+    };
+
+    const openRideStudio = (tab: 'saved' | 'all' = 'saved') => {
+      sfx.select();
+      closeBurgerMenu();
+      window.dispatchEvent(
+        new CustomEvent('ride-studio:open', {
+          detail: {
+            mountId: engine?.activeFollower?.id ?? null,
+            dir: engine?.playerDir ?? 'down',
+            tab,
+          },
+        })
+      );
     };
 
     const closeBurgerMenu = () => {
@@ -3485,6 +3860,26 @@ const dataPlaceRooms = {
       syncXMenuTelemetry();
       showToast(`${profile.label}: ${profile.perkSummary}`);
     });
+
+    document.querySelectorAll<HTMLElement>('[data-xmenu-studio-desc]').forEach((el) => {
+      el.addEventListener('mouseenter', () => {
+        const desc = el.getAttribute('data-xmenu-studio-desc');
+        if (desc && xmenuDescEl) xmenuDescEl.textContent = desc;
+      });
+    });
+
+    document.getElementById('xmenu-open-ride-studio')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openRideStudio(getSavedMountPresetEntries().length > 0 ? 'saved' : 'all');
+    });
+
+    document.getElementById('xmenu-open-ride-saved')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openRideStudio('saved');
+    });
+
+    window.addEventListener('player:appearance-changed', syncRideStudioShortcut);
+    window.addEventListener('town:pokeride-changed', syncRideStudioShortcut);
 
     gameStore.subscribe(() => {
       if (burgerDropdown && !burgerDropdown.classList.contains('hidden')) {
@@ -3830,8 +4225,9 @@ const dataPlaceRooms = {
     const burgerSkillSub = document.getElementById('burger-skill-sub');
 
     const updatePartnerUI = (followerId: string | null) => {
-      const isDismissed = !followerId || followerId === 'dismiss';
+      const isDismissed = !followerId || followerId === 'dismiss' || followerId === 'none';
       const companion = !isDismissed ? COMPANIONS_MAP[followerId] : null;
+      const digiCompanion = !isDismissed && !companion ? getDigimonById(followerId) : undefined;
 
       if (companion) {
         if (hudPartnerIcon) hudPartnerIcon.textContent = companion.icon;
@@ -3841,6 +4237,15 @@ const dataPlaceRooms = {
         if (btnCastPartnerSkill) {
           btnCastPartnerSkill.style.display = 'inline-flex';
           btnCastPartnerSkill.title = `Use ${companion.skillName} (${companion.name} / Press X)`;
+        }
+      } else if (digiCompanion) {
+        if (hudPartnerIcon) hudPartnerIcon.textContent = digiCompanion.iconEmoji;
+        if (hudPartnerLabel) hudPartnerLabel.textContent = digiCompanion.name;
+        if (burgerPartnerSub) burgerPartnerSub.textContent = digiCompanion.name;
+        if (burgerSkillSub) burgerSkillSub.textContent = digiCompanion.signatureMove;
+        if (btnCastPartnerSkill) {
+          btnCastPartnerSkill.style.display = 'inline-flex';
+          btnCastPartnerSkill.title = `Use ${digiCompanion.signatureMove} (${digiCompanion.name} / Press X)`;
         }
       } else {
         if (hudPartnerIcon) hudPartnerIcon.textContent = '🐾';
@@ -3875,7 +4280,10 @@ const dataPlaceRooms = {
         sfx.confirm();
         window.dispatchEvent(new CustomEvent('town:trigger-move', { detail: { pokemonId: cur } }));
         const companion = COMPANIONS_MAP[cur];
-        showToast(`⚡ ${companion ? companion.name : 'Pokémon'} unleashed ${companion ? companion.skillName : 'Visual Burst Skill'}!`);
+        const digiCompanion = !companion ? getDigimonById(cur) : undefined;
+        const name = companion?.name || digiCompanion?.name || 'Partner';
+        const skill = companion?.skillName || digiCompanion?.signatureMove || 'Visual Burst Skill';
+        showToast(`⚡ ${name} unleashed ${skill}!`);
       } else {
         sfx.select();
         showToast('🐾 Walking solo! Open the Poké-Partner Hub (P) to bring a companion!');
@@ -3901,6 +4309,10 @@ const dataPlaceRooms = {
     window.addEventListener('town:follower-changed', (e: Event) => {
       const fid = (e as CustomEvent).detail?.followerId ?? null;
       updatePartnerUI(fid);
+    });
+    window.addEventListener('digimon:companion-changed', (e: Event) => {
+      const cid = (e as CustomEvent).detail?.companionId ?? null;
+      updatePartnerUI(cid);
     });
 
     // ─── 🏇 Poké Ride Compact Draggable Controls ───
@@ -4143,7 +4555,7 @@ const dataPlaceRooms = {
           if (pokeRideHudBadge) {
             if (rideClass === 'sky') {
               pokeRideHudBadge.textContent = '✈️ Sky Soar';
-              pokeRideHudBadge.title = 'Sky Soar — Soar Across Water & Fences';
+              pokeRideHudBadge.title = 'Sky Soar — Soar Across Trees, Water & Obstacles';
               pokeRideHudBadge.className = 'pokeride-hud-badge pokeride-hud-badge--sky';
             } else if (rideClass === 'surf') {
               pokeRideHudBadge.textContent = '🌊 Aqua Surf';
@@ -4388,6 +4800,9 @@ const dataPlaceRooms = {
           switchXMenuTab(nextTab, true);
           return;
         }
+        if (e.target instanceof HTMLInputElement) {
+          return;
+        }
         const dirMap: Record<string, 'up' | 'down' | 'left' | 'right'> = {
           ArrowUp: 'up',
           w: 'up',
@@ -4442,6 +4857,9 @@ const dataPlaceRooms = {
           } else {
             castPartnerSkill();
           }
+        } else if ((e.key === 'r' || e.key === 'R') && e.shiftKey) {
+          e.preventDefault();
+          openRideStudio('saved');
         } else if (e.key === 'p' || e.key === 'P') {
           openPartnerHub();
         } else if (e.key === 'u' || e.key === 'U') {
@@ -4480,6 +4898,11 @@ const dataPlaceRooms = {
         sessionStorage.setItem('town:respawn', townConfig.getExitRespawnForPlace(spawnPlace));
       }
       navigateWithMapTransition('/');
+    });
+
+    const panoExit = document.querySelector('[data-sky-panorama-exit]');
+    panoExit?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('sky:stop-panorama'));
     });
 
     // Scoreboard event listener

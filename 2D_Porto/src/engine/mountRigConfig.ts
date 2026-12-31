@@ -1,19 +1,43 @@
 import type { DigimonCatalogEntry } from './digimonCatalog';
+import {
+  type DigimonDrawMetrics,
+  hasCustomDigimonScaleOverride,
+  resolveDigimonOverworldHeight,
+} from './digimonBodyScale';
 import { GENERATED_PILLION_IDS, GENERATED_SADDLE_IDS } from './generatedDigimonBridge';
+import { LIVE3D_PILLION_IDS, LIVE3D_SADDLE_IDS } from './live3dDigimonBridge';
+import {
+  getResolvedDirAdjustment,
+  rideDirToCardinal,
+  type RideDirKey,
+  type RidePositionConfig,
+} from './playerAppearanceConfig';
 
-export const DIGIMON_OVERWORLD_SCALE = 1.08;
-export const DIGIMON_MOUNT_SCALE = 1.27;
+export const DIGIMON_OVERWORLD_SCALE = 1.0;
+export const DIGIMON_MOUNT_SCALE = 1.2;
 export const DIGIMON_INTERIOR_SCALE = 0.92;
 
 /**
  * Computes a balanced mounted height multiplier: compact/tall mounts scale up prominently
- * to carry the rider, while heavy/giant/colossus Digimon taper so huge dragons & mechs
- * stay commanding without overflowing tight doorways or screen bounds.
+ * to carry the rider, custom-sized Digimon keep their full custom size with a gentle boost
+ * without shrinking back to default caps, and default heavy/giant Digimon taper cleanly.
+ * Accepts optional per-mount scale override (`1.0`..`1.6`) calibrated in Ride Studio.
  */
-export function getDigimonMountScale(entry: DigimonCatalogEntry): number {
-  const h = entry.overworldTargetHeight || 34;
-  const mult = h >= 54 ? 1.12 : h >= 47 ? 1.17 : 1.24;
-  const target = Math.min(68, Math.round(h * mult));
+export function getDigimonMountScale(
+  entry: DigimonCatalogEntry,
+  customMountScale?: number
+): number {
+  if (typeof customMountScale === 'number' && Number.isFinite(customMountScale)) {
+    return Math.round(Math.max(1.0, Math.min(1.6, customMountScale)) * 100) / 100;
+  }
+  const h = resolveDigimonOverworldHeight(entry.id, entry.overworldTargetHeight || 32);
+  if (hasCustomDigimonScaleOverride(entry.id)) {
+    const mult = h >= 58 ? 1.04 : h >= 48 ? 1.07 : h >= 38 ? 1.12 : 1.18;
+    const target = Math.max(h, Math.min(78, Math.round(h * mult)));
+    return target / h;
+  }
+  const mult = h >= 42 ? 1.12 : h >= 38 ? 1.16 : 1.22;
+  const target = Math.min(52, Math.round(h * mult));
   return target / h;
 }
 
@@ -93,6 +117,7 @@ const PILLION_DIGIMON_IDS = new Set([
   'shogun_alphamon',
   'beelzemon',
   'titamon_skull',
+  'titamon_skull_3d',
   'craniamon_enbarrmon',
   'sakuyamon_x',
   'fiery_biker_warrior',
@@ -151,69 +176,242 @@ const DEFAULT_FALLBACK_RIG: MountRigSpec = {
  */
 export function resolveMountRig(
   mountId: string,
-  digiMount?: DigimonCatalogEntry
+  digiMount?: DigimonCatalogEntry,
+  mountedMetrics?: DigimonDrawMetrics | null
 ): MountRigSpec {
   const fid = mountId.toLowerCase();
 
   if (digiMount) {
-    // Mirrors TownEngine.drawDigimonOverworldSprite height calculation at tapered mount scale (footY = coreY + 3)
-    const targetH = Math.max(
-      18,
-      Math.round((digiMount.overworldTargetHeight || 34) * getDigimonMountScale(digiMount))
-    );
+    // Mirrors TownEngine.drawDigimonOverworldSprite height calculation at mounted scale (footY = coreY + 3)
+    const baseH = resolveDigimonOverworldHeight(digiMount.id, digiMount.overworldTargetHeight || 32);
+    const targetH = Math.max(18, Math.round(baseH * getDigimonMountScale(digiMount)));
+    const refH = Math.max(18, Math.round(mountedMetrics?.coreTopOffset ?? targetH));
+    const refW = Math.max(14, Math.round(mountedMetrics?.coreDrawW ?? refH * 0.72));
 
     if (fid === 'gammamon') {
       return {
         posture: 'saddle',
-        down: { dx: 0, dy: Math.round(3 - targetH * 0.55) },
-        up: { dx: 0, dy: Math.round(3 - targetH * 0.55) },
-        right: { dx: -6, dy: Math.round(3 - targetH * 0.52) },
+        down: { dx: 0, dy: Math.round(3 - refH * 0.55) },
+        up: { dx: 0, dy: Math.round(3 - refH * 0.55) },
+        right: { dx: -Math.round(Math.max(6, Math.min(13, refW * 0.18))), dy: Math.round(3 - refH * 0.52) },
         seatShadowRx: 5.5,
       };
     }
 
-    if (PILLION_DIGIMON_IDS.has(fid) || GENERATED_PILLION_IDS.has(fid)) {
+    if (PILLION_DIGIMON_IDS.has(fid) || GENERATED_PILLION_IDS.has(fid) || LIVE3D_PILLION_IDS.has(fid)) {
       return {
         posture: 'pillion',
-        down: { dx: 0, dy: Math.round(3 - targetH * 0.66) },
-        up: { dx: 0, dy: Math.round(3 - targetH * 0.54) },
-        right: { dx: -7, dy: Math.round(3 - targetH * 0.58) },
+        down: { dx: 0, dy: Math.round(3 - refH * 0.66) },
+        up: { dx: 0, dy: Math.round(3 - refH * 0.54) },
+        right: { dx: -Math.round(Math.max(7, Math.min(15, refW * 0.22))), dy: Math.round(3 - refH * 0.58) },
         seatShadowRx: 4.5,
       };
     }
 
-    if (SADDLE_DIGIMON_IDS.has(fid) || GENERATED_SADDLE_IDS.has(fid)) {
-      const saddleY = Math.round(3 - targetH * 0.58);
+    if (SADDLE_DIGIMON_IDS.has(fid) || GENERATED_SADDLE_IDS.has(fid) || LIVE3D_SADDLE_IDS.has(fid)) {
+      const saddleY = Math.round(3 - refH * 0.58);
       return {
         posture: 'saddle',
         down: { dx: 0, dy: saddleY },
         up: { dx: 0, dy: saddleY - 1 },
-        right: { dx: -4, dy: saddleY },
+        right: { dx: -Math.round(Math.max(4, Math.min(10, refW * 0.14))), dy: saddleY },
         seatShadowRx: 5,
       };
     }
 
     if (AURA_DIGIMON_IDS.has(fid)) {
+      const auraDx = Math.round(Math.max(10, Math.min(20, refW * 0.36)));
+      const auraY = -Math.round(Math.max(14, Math.min(26, refH * 0.36)));
       return {
         posture: 'aura-platform',
         auraColor: '#38bdf8',
-        down: { dx: 10, dy: -14 },
-        up: { dx: -10, dy: -14 },
-        right: { dx: -12, dy: -14 },
+        down: { dx: auraDx, dy: auraY },
+        up: { dx: -auraDx, dy: auraY },
+        right: { dx: -(auraDx + 2), dy: auraY },
       };
     }
 
-    // Default for all humanoid/knight Digimon (Holloknightmon, Jesmon X, Gaspiritamon, WarGreymon, etc.):
+    // Default for all humanoid/knight Digimon (Holloknightmon, Jesmon X, Lancelomon, WarGreymon, etc.):
     // perch neatly on the upper shoulder just beside the helm.
-    const shoulderY = Math.round(3 - targetH * 0.67);
+    const shoulderY = Math.round(3 - refH * 0.68);
+    const shoulderDx = Math.round(Math.max(7, Math.min(18, refW * 0.30)));
+    const sideDx = -Math.round(Math.max(3, Math.min(9, refW * 0.13)));
     return {
       posture: 'shoulder',
-      down: { dx: 7, dy: shoulderY },
-      up: { dx: -7, dy: shoulderY },
-      right: { dx: -3, dy: shoulderY - 1 },
+      down: { dx: shoulderDx, dy: shoulderY },
+      up: { dx: -shoulderDx, dy: shoulderY },
+      right: { dx: sideDx, dy: shoulderY - 1 },
       seatShadowRx: 4.5,
     };
   }
 
   return POKEMON_MOUNT_RIGS[fid] ?? DEFAULT_FALLBACK_RIG;
+}
+
+export interface ResolvedRidePlacement {
+  dx: number;
+  dy: number;
+  posture: MountPosture;
+  drawRiderBehindMount: boolean;
+  riderScale?: number;
+  flipRider: boolean;
+  seatShadowRx?: number;
+  seatShadowRy?: number;
+  seatShadowVisible: boolean;
+}
+
+/**
+ * Applies user-customized ride seat preset, posture override, walk keyframes,
+ * X/Y fine pixel shift, and front/back layering on top of the species-calibrated mount rig.
+ */
+export function applyRidePositionOverride(
+  rig: MountRigSpec,
+  dir: RideDirKey,
+  override: RidePositionConfig,
+  digiMount?: DigimonCatalogEntry,
+  mountedMetrics?: DigimonDrawMetrics | null,
+  walkStepIndex?: number
+): ResolvedRidePlacement {
+  const cardinal = rideDirToCardinal(dir);
+  let refH: number;
+  let refW: number;
+  if (digiMount) {
+    const baseH = resolveDigimonOverworldHeight(digiMount.id, digiMount.overworldTargetHeight || 32);
+    const targetH = Math.max(18, Math.round(baseH * getDigimonMountScale(digiMount, override.mountScale)));
+    refH = Math.max(18, Math.round(mountedMetrics?.coreTopOffset ?? targetH));
+    refW = Math.max(14, Math.round(mountedMetrics?.coreDrawW ?? refH * 0.72));
+  } else {
+    refH = Math.max(24, Math.round((3 - rig.down.dy) / 0.62));
+    refW = Math.max(22, Math.round(refH * 0.75));
+  }
+
+  const shoulderY = Math.round(3 - refH * 0.68);
+  const shoulderDx = Math.round(Math.max(7, Math.min(18, refW * 0.30)));
+  const sideDx = Math.round(Math.max(3, Math.min(9, refW * 0.13)));
+  const saddleY = Math.round(3 - refH * 0.58);
+  const saddleSideDx = Math.round(Math.max(4, Math.min(10, refW * 0.14)));
+  const effectivePosture: MountPosture = override.postureOverride ?? rig.posture;
+  const backSideDx =
+    effectivePosture === 'pillion'
+      ? Math.round(Math.max(9, Math.min(20, refW * 0.28)))
+      : saddleSideDx;
+  const pillionY = Math.round(3 - refH * 0.58);
+  const topY = Math.round(3 - refH * 0.80);
+
+  let base: DirectionalOffset;
+  let posture: MountPosture = effectivePosture;
+  let defaultBehind = cardinal === 'down' && posture !== 'shoulder' && posture !== 'aura-platform';
+
+  if (override.preset === 'left') {
+    base =
+      cardinal === 'down'
+        ? { dx: -shoulderDx, dy: shoulderY }
+        : cardinal === 'up'
+          ? { dx: shoulderDx, dy: shoulderY }
+          : cardinal === 'right'
+            ? { dx: -sideDx, dy: shoulderY - 1 }
+            : { dx: sideDx, dy: shoulderY - 1 };
+    posture = override.postureOverride ?? 'shoulder';
+    defaultBehind = false;
+  } else if (override.preset === 'right') {
+    base =
+      cardinal === 'down'
+        ? { dx: shoulderDx, dy: shoulderY }
+        : cardinal === 'up'
+          ? { dx: -shoulderDx, dy: shoulderY }
+          : cardinal === 'right'
+            ? { dx: -sideDx, dy: shoulderY - 1 }
+            : { dx: sideDx, dy: shoulderY - 1 };
+    posture = override.postureOverride ?? 'shoulder';
+    defaultBehind = false;
+  } else if (override.preset === 'center') {
+    base = { dx: 0, dy: topY };
+    posture = override.postureOverride ?? 'saddle';
+    defaultBehind = false;
+  } else if (override.preset === 'back') {
+    base =
+      cardinal === 'down'
+        ? { dx: 0, dy: saddleY }
+        : cardinal === 'up'
+          ? { dx: 0, dy: saddleY - 1 }
+          : cardinal === 'right'
+            ? { dx: -backSideDx, dy: saddleY }
+            : { dx: backSideDx, dy: saddleY };
+    posture = override.postureOverride ?? 'saddle';
+    defaultBehind = cardinal === 'down';
+  } else if (override.postureOverride && override.postureOverride !== rig.posture) {
+    if (override.postureOverride === 'shoulder') {
+      base =
+        cardinal === 'down'
+          ? { dx: shoulderDx, dy: shoulderY }
+          : cardinal === 'up'
+            ? { dx: -shoulderDx, dy: shoulderY }
+            : cardinal === 'right'
+              ? { dx: -sideDx, dy: shoulderY - 1 }
+              : { dx: sideDx, dy: shoulderY - 1 };
+      defaultBehind = false;
+    } else if (override.postureOverride === 'pillion') {
+      base =
+        cardinal === 'down'
+          ? { dx: 0, dy: Math.round(3 - refH * 0.66) }
+          : cardinal === 'up'
+            ? { dx: 0, dy: pillionY }
+            : cardinal === 'right'
+              ? { dx: -backSideDx, dy: pillionY }
+              : { dx: backSideDx, dy: pillionY };
+      defaultBehind = cardinal === 'down';
+    } else if (override.postureOverride === 'aura-platform') {
+      const auraDx = Math.round(Math.max(10, Math.min(20, refW * 0.36)));
+      const auraY = -Math.round(Math.max(14, Math.min(26, refH * 0.36)));
+      base =
+        cardinal === 'down'
+          ? { dx: auraDx, dy: auraY }
+          : cardinal === 'up'
+            ? { dx: -auraDx, dy: auraY }
+            : cardinal === 'right'
+              ? { dx: -(auraDx + 2), dy: auraY }
+              : { dx: auraDx + 2, dy: auraY };
+      defaultBehind = false;
+    } else {
+      base =
+        cardinal === 'down'
+          ? { dx: 0, dy: saddleY }
+          : cardinal === 'up'
+            ? { dx: 0, dy: saddleY - 1 }
+            : cardinal === 'right'
+              ? { dx: -saddleSideDx, dy: saddleY }
+              : { dx: saddleSideDx, dy: saddleY };
+      defaultBehind = cardinal === 'down';
+    }
+  } else {
+    base =
+      cardinal === 'down'
+        ? rig.down
+        : cardinal === 'up'
+          ? rig.up
+          : cardinal === 'right'
+            ? rig.right
+            : rig.left ?? { dx: -rig.right.dx, dy: rig.right.dy };
+  }
+
+  const adj = getResolvedDirAdjustment(override, dir);
+  const drawRiderBehindMount =
+    adj.layer === 'front' ? false : adj.layer === 'back' ? true : defaultBehind;
+
+  const wk =
+    typeof walkStepIndex === 'number' && adj.walkKeys?.[walkStepIndex]
+      ? adj.walkKeys[walkStepIndex]
+      : null;
+
+  return {
+    dx: base.dx + adj.offsetX + (wk?.dx ?? 0),
+    dy: base.dy + adj.offsetY + (wk?.dy ?? 0),
+    posture,
+    drawRiderBehindMount,
+    riderScale: adj.riderScale ?? override.riderScale,
+    flipRider: adj.flipRider,
+    seatShadowRx: override.seatShadow?.rx ?? rig.seatShadowRx,
+    seatShadowRy: override.seatShadow?.ry ?? rig.seatShadowRy,
+    seatShadowVisible: override.seatShadow?.visible ?? true,
+  };
 }

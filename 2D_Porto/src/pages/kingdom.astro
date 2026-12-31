@@ -1,399 +1,545 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
 import WhereTo from '../components/WhereTo.astro';
-import { KINGDOM_ZONES } from '../engine/kingdomMap';
+import KingdomPixelIcon, { type KingdomPixelIconName } from '../components/KingdomPixelIcon.astro';
+import {
+  KINGDOM_BUILDING_DOORS,
+  KINGDOM_COLS,
+  KINGDOM_HARBOUR_GATE,
+  KINGDOM_LANDMARKS,
+  KINGDOM_RETURN_GATE,
+  KINGDOM_ROWS,
+  KINGDOM_STRUCTURES,
+} from '../engine/kingdomMap';
 import { ROYAL_CRESTS_META, type RoyalCrestKey } from '../engine/kingdomInteriorShared';
-import kingdomLayout from '../data/kingdomLayout.json';
 
-const crestList = Object.values(ROYAL_CRESTS_META);
+const allCrests = Object.values(ROYAL_CRESTS_META);
+const fmtRect = (r: { x: number; y: number; w: number; h: number }) =>
+  `X: ${r.x}..${r.x + r.w - 1}, Y: ${r.y}..${r.y + r.h - 1}`;
 
-interface LandmarkCard {
+const CREST_ICON_MAP: Record<RoyalCrestKey, KingdomPixelIconName> = {
+  sovereignty: 'crown',
+  steel: 'anvil',
+  fellowship: 'mug',
+  arcana: 'wand',
+  valor: 'shield',
+  grace: 'chapel',
+  chivalry: 'lance',
+};
+
+interface KingdomSanctumEntry {
   id: string;
-  icon: string;
-  badge: string;
+  icon: KingdomPixelIconName;
+  district: string;
   title: string;
-  coords: string;
-  accent: string;
-  badgeClass: string;
   desc: string;
-  interiorHref?: string;
-  crestKey?: RoyalCrestKey;
-  guardians?: string;
+  guardians: string;
+  accentHex: string;
+  enterHref: string;
+  crestKey: RoyalCrestKey;
+  portrait: {
+    src: string;
+    sheetW: number;
+    sheetH: number;
+    fw: number;
+    fh: number;
+    cx: number;
+    cy: number;
+    scale: number;
+  };
 }
 
-const landmarkCards: LandmarkCard[] = [
+const kingdomSanctums: ReadonlyArray<KingdomSanctumEntry> = [
   {
     id: 'royal_castle',
-    icon: '👑',
-    badge: 'NORTH CITADEL · KEEP',
+    icon: 'crown',
+    district: 'NORTH CITADEL · TIER 3',
     title: 'Grand Royal Castle',
-    coords: 'X: 17..27, Y: 10..19',
-    accent: 'border-[#fbbf24] bg-[#1f160c] text-[#fef3c7]',
-    badgeClass: 'border-[#f59e0b] bg-[#451a03] text-[#fde68a]',
-    desc: 'Twin-turret sovereign fortress housing the Grand Throne Hall, Education Charter, and Solgaleo’s Royal Audience.',
-    interiorHref: '/kingdom/castle',
-    crestKey: 'sovereignty',
+    desc: 'Twin-spired sovereign limestone keep housing the Grand Throne Hall and Solgaleo’s Royal Audience.',
     guardians: 'Solgaleo · Omnimon · Gallantmon',
+    accentHex: '#B45309',
+    enterHref: '/kingdom/castle',
+    crestKey: 'sovereignty',
+    portrait: {
+      src: '/assets/pokemon/solgaleo/Idle-Anim.png',
+      sheetW: 384,
+      sheetH: 576,
+      fw: 48,
+      fh: 72,
+      cx: 24,
+      cy: 30,
+      scale: 0.78,
+    },
   },
   {
     id: 'blacksmith_forge',
-    icon: '⚒️',
-    badge: 'WEST WARD · ARMORY',
+    icon: 'anvil',
+    district: 'NORTHWEST WARD · TIER 2',
     title: 'Royal Blacksmith & Forge',
-    coords: 'X: 5..12, Y: 13..18',
-    accent: 'border-[#ea580c] bg-[#24130c] text-[#fed7aa]',
-    badgeClass: 'border-[#fb923c] bg-[#431407] text-[#fdba74]',
-    desc: 'Blazing dragonflame armory showcasing the full Technical Arsenal alongside Archaludon’s Anvil Tempering trial.',
-    interiorHref: '/kingdom/blacksmith',
-    crestKey: 'steel',
+    desc: 'Canal waterwheel foundry tempering blades alongside Archaludon’s Anvil Tempering trial.',
     guardians: 'Archaludon · Tyranitar · Cannondramon',
+    accentHex: '#C2410C',
+    enterHref: '/kingdom/blacksmith',
+    crestKey: 'steel',
+    portrait: {
+      src: '/assets/pokemon/archaludon/Idle-Anim.png',
+      sheetW: 400,
+      sheetH: 512,
+      fw: 40,
+      fh: 64,
+      cx: 20,
+      cy: 28,
+      scale: 0.85,
+    },
   },
   {
     id: 'medieval_tavern',
-    icon: '🍺',
-    badge: 'EAST WARD · INN',
+    icon: 'mug',
+    district: 'NORTHEAST WARD · TIER 2',
     title: 'The Golden Griffin Tavern',
-    coords: 'X: 32..40, Y: 12..19',
-    accent: 'border-[#d97706] bg-[#20160b] text-[#fde68a]',
-    badgeClass: 'border-[#f59e0b] bg-[#451a03] text-[#fcd34d]',
-    desc: 'Warm oak guild hall displaying Launched Missions on the Quest Board, plus Snorlax’s Royal Stew Overdrive feast.',
-    interiorHref: '/kingdom/tavern',
-    crestKey: 'fellowship',
+    desc: 'Half-timbered guild hall displaying Launched Missions alongside Snorlax’s Feast trial.',
     guardians: 'Empoleon · Snorlax · Samurott',
-  },
-  {
-    id: 'excalibur_shrine',
-    icon: '⚔️',
-    badge: 'CENTER · EXCALIBUR PLAZA',
-    title: 'Excalibur Sword Shrine',
-    coords: 'X: 19..25, Y: 27..30',
-    accent: 'border-[#facc15] bg-[#1c190c] text-[#fef9c3]',
-    badgeClass: 'border-[#eab308] bg-[#422006] text-[#fde047]',
-    desc: 'Octagonal royal stone plinth in the Grand Central Plaza. Collect all 7 Royal Crests to draw Excalibur and earn Knight of Avalon.',
+    accentHex: '#D97706',
+    enterHref: '/kingdom/tavern',
+    crestKey: 'fellowship',
+    portrait: {
+      src: '/assets/pokemon/empoleon/Idle-Anim.png',
+      sheetW: 128,
+      sheetH: 448,
+      fw: 32,
+      fh: 56,
+      cx: 16,
+      cy: 24,
+      scale: 0.96,
+    },
   },
   {
     id: 'mage_tower',
-    icon: '🔮',
-    badge: 'WEST WARD · ARCANE',
-    title: 'Arcane Mage Observatory',
-    coords: 'X: 5..10, Y: 25..34',
-    accent: 'border-[#818cf8] bg-[#121127] text-[#e0e7ff]',
-    badgeClass: 'border-[#6366f1] bg-[#1e1b4b] text-[#c7d2fe]',
-    desc: 'Sapphire starlit spire containing AI/ML & Computer Vision research scrolls and Mewtwo’s 5-Rune Constellation Trial.',
-    interiorHref: '/kingdom/mage-tower',
-    crestKey: 'arcana',
+    icon: 'wand',
+    district: 'WEST HILL · TIER 2',
+    title: 'Astral Mage Sanctum',
+    desc: 'Indigo-spired observatory guarding AI/ML research scrolls and Mewtwo’s Constellation Trial.',
     guardians: 'Mewtwo · Latias · Latios',
+    accentHex: '#6D28D9',
+    enterHref: '/kingdom/mage-tower',
+    crestKey: 'arcana',
+    portrait: {
+      src: '/assets/pokemon/mewtwo/Idle-Anim.png',
+      sheetW: 256,
+      sheetH: 512,
+      fw: 32,
+      fh: 64,
+      cx: 16,
+      cy: 24,
+      scale: 0.92,
+    },
   },
   {
     id: 'knights_barracks',
-    icon: '🛡️',
-    badge: 'EAST WARD · GARRISON',
-    title: 'Knights’ Garrison & Barracks',
-    coords: 'X: 33..40, Y: 25..30',
-    accent: 'border-[#94a3b8] bg-[#141923] text-[#f1f5f9]',
-    badgeClass: 'border-[#64748b] bg-[#1e293b] text-[#cbd5e1]',
-    desc: 'Vanguard stronghold chronicling 6 Lab & Industry Campaigns, Honors Ledger, and Lucario’s 15-second Archery Drill.',
-    interiorHref: '/kingdom/barracks',
-    crestKey: 'valor',
+    icon: 'shield',
+    district: 'EAST GARRISON · TIER 2',
+    title: 'Knights’ Order Barracks',
+    desc: 'Fortified sand garrison yard logging Lab & Industry Campaigns and Lucario’s Archery Drill.',
     guardians: 'Lucario · Kentaurosmon · Salamence',
+    accentHex: '#334155',
+    enterHref: '/kingdom/barracks',
+    crestKey: 'valor',
+    portrait: {
+      src: '/assets/pokemon/lucario/Idle-Anim.png',
+      sheetW: 192,
+      sheetH: 448,
+      fw: 32,
+      fh: 56,
+      cx: 16,
+      cy: 24,
+      scale: 0.98,
+    },
   },
   {
     id: 'jousting_arena',
-    icon: '🐎',
-    badge: 'SOUTHWEST · LISTS',
-    title: 'Royal Tournament & Jousting Arena',
-    coords: 'X: 5..17, Y: 39..49',
-    accent: 'border-[#ef4444] bg-[#250f12] text-[#fee2e2]',
-    badgeClass: 'border-[#dc2626] bg-[#450a0a] text-[#fca5a5]',
-    desc: 'Limestone stone-castle colosseum enclosing a Central Golden Sand Tilting Pit, Engine Telemetry, and Koraidon’s Lance Clash.',
-    interiorHref: '/kingdom/jousting',
+    icon: 'lance',
+    district: 'SOUTHWEST LISTS · TIER 1',
+    title: 'Royal Jousting Arena',
+    desc: 'Grand tilting pavilion featuring live mounted knights, telemetry, and Koraidon’s Clash.',
+    guardians: 'Koraidon · BlackWarGreymon · Imperialdramon',
+    accentHex: '#9E1B24',
+    enterHref: '/kingdom/jousting',
     crestKey: 'chivalry',
-    guardians: 'Koraidon · BlackWarGreymon · Imperialdramon FM',
+    portrait: {
+      src: '/assets/pokemon/koraidon/Idle-Anim.png',
+      sheetW: 384,
+      sheetH: 704,
+      fw: 64,
+      fh: 88,
+      cx: 32,
+      cy: 34,
+      scale: 0.65,
+    },
   },
   {
     id: 'royal_chapel',
-    icon: '⛪',
-    badge: 'SOUTHEAST · CATHEDRAL',
-    title: 'Royal Chapel & Belltower',
-    coords: 'X: 29..38, Y: 39..49',
-    accent: 'border-[#38bdf8] bg-[#0d1926] text-[#e0f2fe]',
-    badgeClass: 'border-[#0284c7] bg-[#082f49] text-[#bae6fd]',
-    desc: 'Sunlit Gothic abbey featuring Core Engineering Principles, Envoy Contacts, and Lugia’s 3-Round Cathedral Bell Hymn.',
-    interiorHref: '/kingdom/chapel',
-    crestKey: 'grace',
+    icon: 'chapel',
+    district: 'SOUTHEAST ABBEY · TIER 1',
+    title: 'Saint Avalon Abbey',
+    desc: 'Sunlit Gothic chapel housing Engineering Principles, Contacts, and Lugia’s Bell Hymn.',
     guardians: 'Lugia · Seraphimon · GuardiAngemon',
+    accentHex: '#1D4ED8',
+    enterHref: '/kingdom/chapel',
+    crestKey: 'grace',
+    portrait: {
+      src: '/assets/pokemon/lugia/Idle-Anim.png',
+      sheetW: 144,
+      sheetH: 768,
+      fw: 72,
+      fh: 96,
+      cx: 36,
+      cy: 36,
+      scale: 0.62,
+    },
+  },
+];
+
+const devTelemetryRows = [
+  {
+    name: 'Excalibur Shrine',
+    rect: `${fmtRect(KINGDOM_STRUCTURES.excalibur_shrine)} · Plaza (34..65, 41..62)`,
+    door: 'Central Stone Plinth',
+  },
+  {
+    name: 'Royal Castle',
+    rect: fmtRect(KINGDOM_STRUCTURES.royal_castle),
+    door: `Door (${KINGDOM_BUILDING_DOORS.castle.xs.join(',')}, ${KINGDOM_BUILDING_DOORS.castle.y})`,
+  },
+  {
+    name: 'Blacksmith',
+    rect: fmtRect(KINGDOM_STRUCTURES.blacksmith_forge),
+    door: `Door (${KINGDOM_BUILDING_DOORS.blacksmith.xs.join(',')}, ${KINGDOM_BUILDING_DOORS.blacksmith.y})`,
+  },
+  {
+    name: 'Griffin Tavern',
+    rect: fmtRect(KINGDOM_STRUCTURES.medieval_tavern),
+    door: `Door (${KINGDOM_BUILDING_DOORS.tavern.xs.join(',')}, ${KINGDOM_BUILDING_DOORS.tavern.y})`,
+  },
+  {
+    name: 'Mage Tower',
+    rect: fmtRect(KINGDOM_STRUCTURES.mage_tower),
+    door: `Door (${KINGDOM_BUILDING_DOORS['mage-tower'].xs.join(',')}, ${KINGDOM_BUILDING_DOORS['mage-tower'].y})`,
+  },
+  {
+    name: 'Barracks',
+    rect: fmtRect(KINGDOM_STRUCTURES.knights_barracks),
+    door: `Door (${KINGDOM_BUILDING_DOORS.barracks.xs.join(',')}, ${KINGDOM_BUILDING_DOORS.barracks.y})`,
+  },
+  {
+    name: 'Jousting Arena',
+    rect: fmtRect(KINGDOM_STRUCTURES.jousting_arena),
+    door: `Door (${KINGDOM_BUILDING_DOORS.jousting.xs.join(',')}, ${KINGDOM_BUILDING_DOORS.jousting.y})`,
+  },
+  {
+    name: 'Royal Chapel',
+    rect: fmtRect(KINGDOM_STRUCTURES.royal_chapel),
+    door: `Door (${KINGDOM_BUILDING_DOORS.chapel.xs.join(',')}, ${KINGDOM_BUILDING_DOORS.chapel.y})`,
   },
 ];
 ---
 
 <TownLayout
-  title="Royal Kingdom of Avalon — Medieval Citadel | Muhammad Zulfan"
-  description="Explore the Royal Kingdom of Avalon (45×60 tiles): a handcrafted medieval citadel featuring 7 enterable heraldic interiors, 7 Royal Crests, and the Excalibur Shrine Finale."
+  title="Royal Kingdom of Avalon — Medieval Capital | Avalon RPG"
+  description="Explore the Royal Kingdom of Avalon (100x100 tiles): 7 Grand Sanctums, Royal Crests, Excalibur Shrine, Secret Postern Glades, Canal Fishing, and Dynamic Capital Events."
   place="kingdom"
 >
-  <div class="space-y-6 pb-10">
-    <!-- Hero Banner -->
-    <section
-      class="relative overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-br from-[#141016] via-[#21181c] to-[#111827] p-5 text-[#fef3c7] shadow-[0_8px_0_#451a03,0_16px_32px_rgba(180,83,9,0.28)]"
-    >
-      <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#dc2626] via-[#fbbf24] to-[#dc2626]"></div>
-
-      <div class="relative z-10 space-y-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#fbbf24] bg-[#451a03]/90 px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#fde68a]">
-            <span>🏰</span> MEDIEVAL KINGDOM · 7 INTERIORS
-          </span>
-          <span class="inline-flex items-center gap-1 rounded-full border-2 border-[#dc2626] bg-[#450a0a]/90 px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fecaca]">
-            PORTAL LINK: DIGI-SANCTUARY (50, 94)
-          </span>
-          <span
-            id="kingdom-hero-crest-badge"
-            class="inline-flex items-center gap-1 rounded-full border-2 border-[#eab308] bg-[#422006]/90 px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fef08a]"
-          >
-            🏆 0 / 7 ROYAL CRESTS
-          </span>
+  <div class="kdm-guide pb-8">
+    <!-- ═══════════════ SECTION A: AREA ENTRY PLAQUE & ROYAL CONTROLS ═══════════════ -->
+    <section class="kdm-rpg-box" aria-labelledby="kdm-hero-title">
+      <div class="kdm-rpg-header">
+        <div class="kdm-rpg-header__left">
+          <KingdomPixelIcon name="crown" size={18} />
+          <span class="kdm-area-tag">AREA 04</span>
+          <h1 id="kdm-hero-title" class="kdm-rpg-header__title">ROYAL KINGDOM OF AVALON</h1>
         </div>
+        <button
+          type="button"
+          id="kdm-dev-open"
+          class="kdm-dev-trigger"
+          title="Dev & Editor Tools"
+          aria-haspopup="dialog"
+          aria-controls="kdm-dev-modal"
+        >
+          <KingdomPixelIcon name="wrench" size={13} />
+          <span>DEV</span>
+        </button>
+      </div>
 
-        <h1 class="font-['Press_Start_2P',monospace] text-base leading-snug text-[#fef3c7] drop-shadow-[0_2px_0_#451a03] sm:text-lg">
-          👑 ROYAL KINGDOM OF AVALON
-        </h1>
-
-        <p class="max-w-2xl text-xs leading-relaxed text-[#e7e5e4] sm:text-sm">
-          Welcome beyond the Ancient Stone Archway at <code class="rounded bg-[#0f172a] px-1.5 py-0.5 text-[#fde047]">(50, 94)</code>!
-          Explore a full <strong class="text-[#fde047]">45 × 60 tile</strong> medieval fortress with
-          <strong class="text-[#fde68a]">7 Grand Enterable Sanctums</strong>, unite all <strong class="text-[#fca5a5]">7 Royal Crests</strong>
-          across each guardian trial, and draw <strong class="text-[#fef08a]">Excalibur</strong> at the central plaza.
+      <div class="kdm-rpg-body">
+        <p class="kdm-lore-text">
+          Step across North Triumphal Gatehouse into Avalon’s three-tier stone capital. Master the seven heraldic trials, uncover secret wall postern glades, fish along the canals, and draw Excalibur from the central shrine.
         </p>
 
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button
-            type="button"
-            data-kingdom-action="editor"
-            class="btn btn-sm border-2 border-[#fbbf24] bg-[#451a03] font-pixel text-[10px] text-[#fef3c7] hover:bg-[#78350f]"
-          >
-            🛠️ Town Editor 6.0 (E)
-          </button>
+        <div class="kdm-action-row">
           <button
             type="button"
             data-kingdom-walk="excalibur_shrine"
-            class="btn btn-sm border-2 border-[#f59e0b] bg-[#292524] font-pixel text-[10px] text-[#fde68a] hover:bg-[#44403c]"
+            class="kdm-btn kdm-btn--primary"
           >
-            ⚔️ Walk to Excalibur Shrine
+            <KingdomPixelIcon name="sword" size={14} />
+            <span>Walk to Excalibur Shrine</span>
           </button>
-          <a
-            href="/kingdom/castle"
-            class="btn btn-sm border-2 border-[#eab308] bg-[#422006] font-pixel text-[10px] text-[#fef08a] hover:bg-[#713f12]"
-          >
-            👑 Enter Throne Hall
-          </a>
-          <a
-            href="/harbour"
-            class="btn btn-sm border-2 border-[#06b6d4] bg-[#083344] font-pixel text-[10px] text-[#cffafe] hover:bg-[#0e7490]"
-          >
-            ⚓ Harbour Town Exit
+          <a href="/harbour" class="kdm-btn kdm-btn--secondary">
+            <KingdomPixelIcon name="harbour" size={14} />
+            <span>Harbour Town</span>
           </a>
           <a
             href="/digimon?from=kingdom"
             onclick="sessionStorage.setItem('digimon:respawn', '50,92,up')"
-            class="btn btn-sm border-2 border-[#0284c7] bg-[#082f49] font-pixel text-[10px] text-[#e0f2fe] hover:bg-[#0369a1]"
+            class="kdm-btn kdm-btn--secondary"
           >
-            🌀 Digi-Sanctuary
+            <KingdomPixelIcon name="portal" size={14} />
+            <span>Digi-Sanctuary</span>
           </a>
         </div>
+
+        <!-- Recessed RPG Switch Console: Capital Time & Royal Events -->
+        <div class="kdm-console">
+          <div class="kdm-console__row">
+            <span class="kdm-console__label">ROYAL TIME</span>
+            <div class="kdm-switch-group" role="group" aria-label="Kingdom lighting atmosphere">
+              <button type="button" data-kingdom-time="day" class="kdm-switch">
+                <KingdomPixelIcon name="sun" size={14} />
+                <span>Sunlit Day</span>
+              </button>
+              <button type="button" data-kingdom-time="golden" class="kdm-switch">
+                <KingdomPixelIcon name="sunset" size={14} />
+                <span>Golden Hour</span>
+              </button>
+              <button type="button" data-kingdom-time="night" class="kdm-switch">
+                <KingdomPixelIcon name="moon" size={14} />
+                <span>Torchlight Night</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="kdm-console__row kdm-console__row--divided">
+            <span class="kdm-console__label">EVENTS</span>
+            <div class="kdm-switch-group" role="group" aria-label="Dynamic Royal Kingdom events">
+              <button type="button" data-kingdom-event="jousting" class="kdm-switch">
+                <KingdomPixelIcon name="lance" size={14} />
+                <span>Jousting</span>
+              </button>
+              <button type="button" data-kingdom-event="parade" class="kdm-switch">
+                <KingdomPixelIcon name="parade" size={14} />
+                <span>Parade</span>
+              </button>
+              <button type="button" data-kingdom-event="caravan" class="kdm-switch">
+                <KingdomPixelIcon name="wagon" size={14} />
+                <span>Caravan</span>
+              </button>
+            </div>
+            <div class="kdm-console__meta">
+              <span id="kdm-event-status" class="kdm-status-tag">PEACEFUL CAPITAL</span>
+              <button type="button" id="kdm-aura-btn" hidden class="kdm-switch kdm-switch--aura">
+                <KingdomPixelIcon name="aura" size={14} />
+                <span id="kdm-aura-label">Aura: ON</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outdoor Exploration Tracker Chips -->
+        <div class="kdm-stats-strip" aria-label="Capital Exploration Progress">
+          <div class="kdm-stat-chip">
+            <KingdomPixelIcon name="chest" size={14} />
+            <span class="kdm-stat-chip__name">Chests</span>
+            <strong id="kdm-stat-chests">0/4</strong>
+          </div>
+          <div class="kdm-stat-chip">
+            <KingdomPixelIcon name="glade" size={14} />
+            <span class="kdm-stat-chip__name">Glades</span>
+            <strong id="kdm-stat-glades">0/2</strong>
+          </div>
+          <div class="kdm-stat-chip">
+            <KingdomPixelIcon name="fish" size={14} />
+            <span class="kdm-stat-chip__name">Canal Fish</span>
+            <strong id="kdm-stat-fish">0/6</strong>
+          </div>
+          <div class="kdm-stat-chip">
+            <KingdomPixelIcon name="scroll" size={14} />
+            <span class="kdm-stat-chip__name">Notices</span>
+            <strong id="kdm-stat-notices">0/3</strong>
+          </div>
+          <div class="kdm-stat-chip">
+            <KingdomPixelIcon name="vista" size={14} />
+            <span class="kdm-stat-chip__name">Vistas</span>
+            <strong id="kdm-stat-vistas">0/2</strong>
+          </div>
+          <div id="kdm-stat-medals-chip" class="kdm-stat-chip kdm-stat-chip--medal">
+            <KingdomPixelIcon name="medal" size={14} />
+            <span class="kdm-stat-chip__name">Medals</span>
+            <strong id="kdm-stat-medals">0</strong>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Citadel Telemetry Strip -->
-    <section class="card border-2 border-[#44403c] bg-[#181416] p-4 text-[#f5f5f4]">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-pixel text-xs uppercase tracking-wide text-[#fbbf24]">
-          📜 Citadel Cartography &amp; Layout Status
-        </h2>
-        <span class="rounded border border-[#fbbf24]/40 bg-[#451a03] px-2 py-0.5 font-mono text-[10px] text-[#fde68a]">
-          Save Target: src/data/kingdomLayout.json
-        </span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-lg border border-[#44403c] bg-[#1c1917] p-2.5">
-          <div class="font-mono text-[10px] text-[#a8a29e]">MAP DIMENSIONS</div>
-          <div class="font-pixel text-xs text-[#fde68a]">45 × 60 Tiles</div>
-        </div>
-        <div class="rounded-lg border border-[#44403c] bg-[#1c1917] p-2.5">
-          <div class="font-mono text-[10px] text-[#a8a29e]">ENTRY / RETURN</div>
-          <div class="font-pixel text-xs text-[#67e8f9]">Spawn (22, 8)</div>
-        </div>
-        <div class="rounded-lg border border-[#44403c] bg-[#1c1917] p-2.5">
-          <div class="font-mono text-[10px] text-[#a8a29e]">SANCTUMS &amp; CUSTOM</div>
-          <div class="font-pixel text-xs text-[#86efac]">
-            7 Interiors + {kingdomLayout.buildings.length}
-          </div>
-        </div>
-        <div class="rounded-lg border border-[#44403c] bg-[#1c1917] p-2.5">
-          <div class="font-mono text-[10px] text-[#a8a29e]">CITADEL WARDS</div>
-          <div class="font-pixel text-xs text-[#fca5a5]">
-            {Object.keys(KINGDOM_ZONES).length} Zones
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7 Royal Crests & Excalibur Shrine Finale -->
-    <section
-      id="kingdom-excalibur-finale"
-      class="relative overflow-hidden rounded-2xl border-[3px] border-[#eab308] bg-gradient-to-br from-[#1b150d] via-[#261a10] to-[#111827] p-5 text-[#fef3c7] shadow-[0_6px_0_#422006]"
-    >
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <span class="inline-flex items-center gap-1.5 rounded border border-[#fbbf24] bg-[#451a03] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fde68a]">
-            ⚔️ SOVEREIGN QUEST FINALE · EXCALIBUR SHRINE
-          </span>
-          <h2 class="mt-2 font-pixel text-sm text-[#fef08a]">
-            The 7 Royal Crests of Avalon
+    <!-- ═══════════════ SECTION B: ROYAL CREST CASE · AWAKENING OF EXCALIBUR ═══════════════ -->
+    <section id="kingdom-excalibur-finale" class="kdm-rpg-box" aria-labelledby="kdm-case-title">
+      <div class="kdm-rpg-header">
+        <div class="kdm-rpg-header__left">
+          <KingdomPixelIcon name="sword" size={16} />
+          <h2 id="kdm-case-title" class="kdm-rpg-header__title">
+            ROYAL CREST CASE &middot; AWAKENING OF EXCALIBUR
           </h2>
-          <p class="mt-1 max-w-2xl text-xs leading-relaxed text-[#e7e5e4]">
-            Enter all 7 kingdom buildings and complete each guardian’s trial to forge the 7 Royal Crests.
-            Once 7 / 7 are united, draw <strong class="text-[#fde047]">Excalibur</strong> from the stone plinth for the title
-            <strong class="text-[#fde68a]">Knight of Avalon</strong> and an Overdrive Speed Blessing.
-          </p>
         </div>
-
-        <div class="rounded-xl border-2 border-[#fbbf24]/60 bg-[#0f172a]/85 px-3.5 py-2 text-right">
-          <div class="font-mono text-[10px] text-[#cbd5e1]">CREST PROGRESS</div>
-          <div id="excalibur-crest-count" class="font-pixel text-base text-[#fde047]">0 / 7</div>
-        </div>
+        <span id="excalibur-crest-count" class="kdm-counter-pill">0 / 7 CRESTS</span>
       </div>
 
-      <!-- Progress Bar -->
-      <div class="mt-3 h-3 w-full overflow-hidden rounded-full border border-[#78350f] bg-[#0f172a]">
-        <div
-          id="excalibur-crest-bar"
-          class="h-full bg-gradient-to-r from-[#d97706] via-[#fbbf24] to-[#fde047] transition-all duration-500"
-          style="width: 0%"
-        ></div>
-      </div>
+      <div class="kdm-rpg-body">
+        <div class="kdm-meter" role="progressbar" aria-valuemin={0} aria-valuemax={7} aria-valuenow={0} id="excalibur-crest-meter">
+          {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
+            <span class="kdm-meter__seg" data-crest-seg={idx}></span>
+          ))}
+        </div>
 
-      <!-- 7 Crests Grid -->
-      <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-        {crestList.map((crest) => (
-          <a
-            href={crest.route}
-            data-crest-card={crest.key}
-            class="group flex flex-col justify-between rounded-xl border-2 border-[#44403c] bg-[#141115]/95 p-3 transition-all hover:-translate-y-0.5 hover:border-[#fbbf24]"
-          >
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-base" aria-hidden="true">{crest.icon}</span>
-                <span
-                  data-crest-status={crest.key}
-                  class="rounded border border-[#57534e] bg-[#292524] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#a8a29e]"
-                >
-                  🔒 SEALED
-                </span>
+        <div class="kdm-crest-grid">
+          {allCrests.map((crest) => (
+            <a
+              href={crest.route}
+              data-crest-card={crest.key}
+              data-unlocked="0"
+              class="kdm-crest-socket"
+              title={`${crest.name} — ${crest.sanctum}`}
+            >
+              <div class="kdm-crest-socket__icon">
+                <KingdomPixelIcon name={CREST_ICON_MAP[crest.key]} size={22} />
               </div>
-              <div class="mt-1.5 font-pixel text-[10px] leading-snug text-[#fef3c7]">{crest.name}</div>
-              <div class="mt-0.5 font-mono text-[10px] font-semibold text-[#fbbf24]">{crest.sanctum}</div>
-              <p class="mt-1 text-[11px] leading-snug text-[#d6d3d1]">{crest.trial}</p>
-            </div>
-            <div class="mt-2 font-mono text-[10px] font-bold text-[#fde047] group-hover:underline">
-              Enter Sanctum →
-            </div>
-          </a>
-        ))}
+              <div class="kdm-crest-socket__name">{crest.name.replace(/^Crest of /, '')}</div>
+              <div data-crest-status={crest.key} class="kdm-crest-socket__state">
+                SEALED
+              </div>
+            </a>
+          ))}
+        </div>
 
-        <!-- Knight of Avalon Finale Card (8th slot in 4-col grid) -->
-        <div
-          id="excalibur-knighthood-panel"
-          class="flex flex-col justify-between rounded-xl border-2 border-[#ca8a04] bg-[#1c1509] p-3"
-        >
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-base" aria-hidden="true">⚔️</span>
-              <span
-                id="excalibur-title-pill"
-                class="rounded border border-[#78350f] bg-[#451a03] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#fcd34d]"
-              >
-                STONE BOUND
-              </span>
+        <div id="excalibur-knighthood-panel" class="kdm-finale-strip">
+          <div class="kdm-finale-strip__copy">
+            <div class="kdm-finale-strip__head">
+              <span id="excalibur-title-pill" class="kdm-badge kdm-badge--muted">STONE BOUND</span>
+              <strong>Excalibur Shrine Finale</strong>
             </div>
-            <div class="mt-1.5 font-pixel text-[10px] leading-snug text-[#fef08a]">
-              Excalibur Finale
-            </div>
-            <p id="excalibur-status-hint" class="mt-1 text-[11px] leading-snug text-[#e7e5e4]">
-              Unite all 7 Crests to break the stone seal and awaken the sovereign blade.
+            <p id="excalibur-status-hint" class="kdm-case-note">
+              Unite all 7 Royal Crests across the capital sanctums, then draw Excalibur from the central shrine to claim Knight of Avalon.
             </p>
           </div>
-
           <button
             id="btn-draw-excalibur"
             type="button"
             disabled
-            class="btn btn-sm mt-2.5 w-full border-2 border-[#fbbf24] bg-[#78350f] font-pixel text-[9px] text-[#fef3c7] hover:bg-[#b45309] disabled:cursor-not-allowed disabled:opacity-45"
+            class="kdm-btn kdm-btn--primary"
           >
-            🔒 Need 7/7 Crests
+            <KingdomPixelIcon name="sword" size={14} />
+            <span id="btn-draw-excalibur-label">Need 7/7 Crests</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Royal Chronicle Directory -->
-    <section class="space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-pixel text-xs uppercase tracking-wider text-[#fbbf24]">
-          🗺️ Royal Landmarks — Walk Outside or Enter Any Sanctum
-        </h2>
-        <span class="font-mono text-[10px] text-[#a8a29e]">
-          Walk up to a building door (or click Enter Interior) to explore inside
-        </span>
+    <!-- ═══════════════ SECTION C: ROYAL ATLAS (EXCALIBUR SHRINE + 7 SANCTUMS) ═══════════════ -->
+    <section class="kdm-atlas-section" aria-labelledby="kdm-atlas-title">
+      <div class="kdm-section-bar">
+        <div class="kdm-section-bar__left">
+          <KingdomPixelIcon name="atlas" size={16} />
+          <h2 id="kdm-atlas-title" class="kdm-section-bar__title">
+            ROYAL ATLAS &middot; CAPITAL LANDMARKS
+          </h2>
+        </div>
+        <span class="kdm-section-bar__sub">7 ENTERABLE SANCTUMS + SHRINE</span>
       </div>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {landmarkCards.map((card) => (
-          <article
-            class={`flex flex-col justify-between rounded-xl border-2 p-3.5 transition-all ${card.accent}`}
-          >
-            <div>
-              <div class="mb-1.5 flex items-center justify-between gap-2">
-                <span class={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${card.badgeClass}`}>
-                  {card.badge}
+      <!-- Featured Centerpiece Banner: Excalibur Sword Shrine -->
+      <article class="kdm-plaza-banner">
+        <div class="kdm-plaza-banner__strip"></div>
+        <div class="kdm-plaza-banner__content">
+          <div class="kdm-plaza-emblem">
+            <KingdomPixelIcon name="sword" size={28} />
+          </div>
+          <div class="kdm-plaza-banner__info">
+            <div class="kdm-plaza-banner__meta">
+              <span class="kdm-district-tag">CENTER &middot; EXCALIBUR PLAZA</span>
+              <span id="kdm-atlas-excalibur-status" class="kdm-badge kdm-badge--muted">STONE BOUND (0/7)</span>
+            </div>
+            <h3 class="kdm-card-title">Excalibur Crystal Shrine</h3>
+            <p class="kdm-card-desc">
+              Octagonal limestone dais surrounded by four guild stalls, Royal Notice Board bounties, and the sacred blade pedestal.
+            </p>
+          </div>
+          <div class="kdm-plaza-banner__actions">
+            <button
+              type="button"
+              data-kingdom-walk="excalibur_shrine"
+              class="kdm-btn kdm-btn--primary"
+            >
+              <KingdomPixelIcon name="walk" size={14} />
+              <span>Walk</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Responsive 2-Column Grid of All 7 Enterable Royal Sanctums -->
+      <div class="kdm-atlas-grid">
+        {kingdomSanctums.map((card) => (
+          <article class="kdm-building-card" style={`--district-accent: ${card.accentHex}`}>
+            <div class="kdm-building-card__strip"></div>
+            <div class="kdm-building-card__inner">
+              <div class="kdm-building-card__meta">
+                <span class="kdm-district-tag">{card.district}</span>
+                <span class="kdm-badge kdm-badge--muted" data-atlas-crest={card.crestKey}>
+                  <span data-atlas-lock><KingdomPixelIcon name="lock" size={11} /></span>
+                  <span data-atlas-check hidden><KingdomPixelIcon name="check" size={11} /></span>
+                  <span data-atlas-text>SEALED</span>
                 </span>
-                <code class="font-mono text-[9px] opacity-80">{card.coords}</code>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-lg" aria-hidden="true">{card.icon}</span>
-                <h3 class="font-pixel text-[11px] leading-snug">{card.title}</h3>
-              </div>
-              <p class="mt-1.5 text-[11px] leading-relaxed opacity-90">{card.desc}</p>
-              {card.guardians && (
-                <div class="mt-1.5 font-mono text-[10px] opacity-80">
-                  🛡️ Guardians: <span class="font-semibold">{card.guardians}</span>
+
+              <div class="kdm-building-card__main">
+                <div class="kdm-guardian-box" aria-hidden="true">
+                  <img
+                    src={card.portrait.src}
+                    alt=""
+                    width={card.portrait.sheetW}
+                    height={card.portrait.sheetH}
+                    loading="lazy"
+                    class="kdm-portrait-img"
+                    style={`width:${card.portrait.sheetW}px;height:${card.portrait.sheetH}px;clip-path:inset(0px ${card.portrait.sheetW - card.portrait.fw}px ${card.portrait.sheetH - card.portrait.fh}px 0px);transform:translate(${Math.round(24 - card.portrait.cx * card.portrait.scale)}px,${Math.round(24 - card.portrait.cy * card.portrait.scale)}px) scale(${card.portrait.scale});`}
+                  />
                 </div>
-              )}
+                <div class="kdm-building-card__copy">
+                  <div class="kdm-building-card__heading">
+                    <KingdomPixelIcon name={card.icon} size={16} />
+                    <h3 class="kdm-card-title">{card.title}</h3>
+                  </div>
+                  <p class="kdm-card-desc">{card.desc}</p>
+                  <p class="kdm-card-guardians">
+                    <strong>GUARDIANS:</strong> {card.guardians}
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div class="mt-3 flex flex-wrap gap-2">
+            <div class="kdm-building-card__footer">
               <button
                 type="button"
                 data-kingdom-walk={card.id}
-                class="btn btn-xs border border-current/40 bg-black/30 font-mono text-[10px] hover:bg-black/50"
+                class="kdm-btn kdm-btn--secondary kdm-btn--compact"
               >
-                🚶 Walk There
+                <KingdomPixelIcon name="walk" size={13} />
+                <span>Walk</span>
               </button>
-              {card.interiorHref ? (
-                <a
-                  href={card.interiorHref}
-                  class="btn btn-xs border border-[#fbbf24]/70 bg-[#451a03]/80 font-mono text-[10px] font-bold text-[#fef08a] hover:bg-[#78350f]"
-                >
-                  🚪 Enter Interior →
-                </a>
-              ) : (
-                <a
-                  href="#kingdom-excalibur-finale"
-                  class="btn btn-xs border border-[#fbbf24]/70 bg-[#451a03]/80 font-mono text-[10px] font-bold text-[#fef08a] hover:bg-[#78350f]"
-                >
-                  ⚔️ Excalibur Trial
-                </a>
-              )}
+              <a
+                href={card.enterHref}
+                class="kdm-btn kdm-btn--primary kdm-btn--compact"
+              >
+                <KingdomPixelIcon name="door" size={13} />
+                <span>Enter Sanctum</span>
+              </a>
             </div>
           </article>
         ))}
@@ -401,103 +547,727 @@ const landmarkCards: LandmarkCard[] = [
     </section>
 
     <WhereTo currentPath="/kingdom" />
+
+    <!-- ═══════════════ HIDDEN DEV / EDITOR TOOLS MODAL ═══════════════ -->
+    <dialog id="kdm-dev-modal" class="kdm-dev-dialog" aria-labelledby="kdm-dev-title">
+      <div class="kdm-rpg-header">
+        <div class="kdm-rpg-header__left">
+          <KingdomPixelIcon name="wrench" size={15} />
+          <h2 id="kdm-dev-title" class="kdm-rpg-header__title">DEV / EDITOR TOOLS</h2>
+        </div>
+        <button type="button" id="kdm-dev-close" class="kdm-dev-close" aria-label="Close Dev Tools">
+          X
+        </button>
+      </div>
+      <div class="kdm-dev-dialog__body">
+        <div class="kdm-dev-toolbar">
+          <button type="button" data-kingdom-action="editor" class="kdm-btn kdm-btn--primary">
+            <KingdomPixelIcon name="wrench" size={14} />
+            <span>Open Town Editor 6.0 (E)</span>
+          </button>
+          <span class="kdm-dev-file">Save Target: <code>src/data/kingdomLayout.json</code></span>
+        </div>
+
+        <div class="kdm-dev-grid">
+          <div class="kdm-dev-stat">
+            <span>DIMENSIONS</span>
+            <strong>{KINGDOM_COLS} &times; {KINGDOM_ROWS} Tiles</strong>
+          </div>
+          <div class="kdm-dev-stat">
+            <span>NORTH / SOUTH GATES</span>
+            <strong>N ({KINGDOM_RETURN_GATE.xMin}..{KINGDOM_RETURN_GATE.xMax}, {KINGDOM_RETURN_GATE.yMin}..{KINGDOM_RETURN_GATE.yMax}) &middot; S ({KINGDOM_HARBOUR_GATE.gatehouseXMin}..{KINGDOM_HARBOUR_GATE.gatehouseXMax}, {KINGDOM_HARBOUR_GATE.gatehouseYMin}..{KINGDOM_HARBOUR_GATE.gatehouseYMax})</strong>
+          </div>
+          <div class="kdm-dev-stat">
+            <span>PORTAL ENTRY</span>
+            <strong>Digi-Sanctuary (50, 94)</strong>
+          </div>
+          <div class="kdm-dev-stat">
+            <span>MONUMENTS</span>
+            <strong>{KINGDOM_LANDMARKS.length} Landmarks</strong>
+          </div>
+        </div>
+
+        <div class="kdm-dev-table">
+          <div class="kdm-dev-table__head">FOOTPRINT &amp; DOOR COORDINATES</div>
+          {devTelemetryRows.map((row) => (
+            <div class="kdm-dev-table__row">
+              <strong>{row.name}</strong>
+              <span>{row.rect} &middot; {row.door}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </dialog>
   </div>
+
+  <style>
+    .kdm-guide {
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      color: #1A1F36;
+    }
+
+    .kdm-rpg-box {
+      background: #FFFDF5;
+      border: 3px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 4px 4px 0 #1A1F36;
+    }
+
+    .kdm-rpg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #1B2A4A;
+      color: #FFFDF5;
+      border-bottom: 3px solid #1A1F36;
+      box-shadow: inset 0 3px 0 #D4A037;
+    }
+
+    .kdm-rpg-header__left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .kdm-rpg-header__title {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      color: #FFFDF5;
+    }
+
+    .kdm-area-tag {
+      padding: 2px 6px;
+      background: #9E1B24;
+      color: #FDE047;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .kdm-dev-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      background: #F5EFE0;
+      color: #1A1F36;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 2px 2px 0 #0B1324;
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .kdm-dev-trigger:hover { background: #FEF3C7; }
+    .kdm-dev-trigger:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #0B1324; }
+
+    .kdm-rpg-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kdm-lore-text {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #27304A;
+    }
+
+    .kdm-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kdm-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 2px 2px 0 #1A1F36;
+      font-family: var(--font-pixel, monospace);
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.06s steps(2), background-color 0.1s;
+    }
+    .kdm-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+    .kdm-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .kdm-btn--primary { background: #1B2A4A; color: #F7D774; }
+    .kdm-btn--primary:hover:not(:disabled) { background: #263B66; color: #FFFDF5; }
+    .kdm-btn--secondary { background: #F5EFE0; color: #1A1F36; }
+    .kdm-btn--secondary:hover { background: #EAE0C8; }
+    .kdm-btn--compact { flex: 1 1 auto; padding: 6px 8px; font-size: 9px; }
+
+    .kdm-console {
+      background: #F5EFE0;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: inset 2px 2px 0 #DDD3BA;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kdm-console__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .kdm-console__row--divided { padding-top: 8px; border-top: 2px dashed #CBBFA3; }
+    .kdm-console__label {
+      min-width: 78px;
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #4A141C;
+    }
+    .kdm-switch-group, .kdm-console__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .kdm-console__meta { margin-left: auto; }
+
+    .kdm-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      background: #FFFDF5;
+      color: #1A1F36;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 2px 2px 0 #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kdm-switch:hover { background: #FEF9C3; }
+    .kdm-switch:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #1A1F36; }
+    .kdm-switch.is-active { background: #9E1B24; color: #FDE047; }
+    .kdm-switch--aura.is-active { background: #D4A037; color: #1A1F36; }
+
+    .kdm-status-tag {
+      padding: 3px 7px;
+      background: #E8E0CB;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .kdm-status-tag.is-live { background: #FEF3C7; color: #92400E; }
+
+    .kdm-stats-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+    .kdm-stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      background: #F5EFE0;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+    }
+    .kdm-stat-chip__name { color: #475569; font-weight: 700; }
+    .kdm-stat-chip strong { color: #1B2A4A; font-weight: 800; }
+    .kdm-stat-chip--medal { background: #FEF3C7; }
+
+    .kdm-counter-pill {
+      padding: 3px 8px;
+      background: #9E1B24;
+      color: #FDE047;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-pixel, monospace);
+      font-size: 9.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .kdm-meter {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      background: #1A1F36;
+    }
+    .kdm-meter__seg { height: 8px; background: #334155; }
+    .kdm-meter__seg[data-filled="1"] { background: #D4A037; box-shadow: inset 0 2px 0 #FDE047; }
+
+    .kdm-crest-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .kdm-crest-socket {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 8px 4px;
+      background: #EFE7D3;
+      border: 2px solid #1A1F36;
+      box-shadow: inset 2px 2px 0 #D8CEB6;
+      text-decoration: none;
+      color: inherit;
+    }
+    .kdm-crest-socket:hover { background: #FEF3C7; }
+    .kdm-crest-socket__icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      margin-bottom: 4px;
+      background: #DFD5BC;
+      border: 2px solid #64748B;
+    }
+    .kdm-crest-socket__name {
+      font-family: var(--font-pixel, monospace);
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.2;
+    }
+    .kdm-crest-socket__state {
+      margin-top: 3px;
+      padding: 1px 5px;
+      background: #D6CCB2;
+      color: #475569;
+      font-family: var(--font-mono, monospace);
+      font-size: 8.5px;
+      font-weight: 800;
+    }
+    .kdm-crest-socket[data-unlocked="1"] {
+      background: #FFFDF5;
+      box-shadow: 2px 2px 0 #1A1F36, inset 0 0 0 2px #F7D774;
+    }
+    .kdm-crest-socket[data-unlocked="1"] .kdm-crest-socket__icon {
+      background: #9E1B24;
+      border-color: #D4A037;
+    }
+    .kdm-crest-socket[data-unlocked="1"] .kdm-crest-socket__name { color: #1A1F36; }
+    .kdm-crest-socket[data-unlocked="1"] .kdm-crest-socket__state {
+      background: #1B2A4A;
+      color: #FDE047;
+    }
+
+    .kdm-finale-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      background: #F5EFE0;
+      border: 2px solid #1A1F36;
+    }
+    .kdm-finale-strip.is-awakened {
+      background: #FEF3C7;
+      box-shadow: inset 0 0 0 2px #D4A037;
+    }
+    .kdm-finale-strip__copy { flex: 1 1 220px; min-width: 0; }
+    .kdm-finale-strip__head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-family: var(--font-pixel, monospace);
+      font-size: 10px;
+    }
+    .kdm-case-note {
+      margin: 0;
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #27304A;
+    }
+
+    .kdm-atlas-section { display: flex; flex-direction: column; gap: 12px; }
+    .kdm-section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #1B2A4A;
+      color: #FFFDF5;
+      border: 3px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 4px 4px 0 #1A1F36, inset 0 -3px 0 #D4A037;
+    }
+    .kdm-section-bar__left { display: flex; align-items: center; gap: 8px; }
+    .kdm-section-bar__title {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .kdm-section-bar__sub {
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #F7D774;
+    }
+
+    .kdm-plaza-banner {
+      background: #FFFDF5;
+      border: 3px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 4px 4px 0 #1A1F36;
+    }
+    .kdm-plaza-banner__strip {
+      height: 4px;
+      background: linear-gradient(90deg, #9E1B24 0%, #D4A037 50%, #1B2A4A 100%);
+      border-bottom: 2px solid #1A1F36;
+    }
+    .kdm-plaza-banner__content { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; }
+    .kdm-plaza-emblem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      background: #1B2A4A;
+      border: 2px solid #1A1F36;
+      box-shadow: inset 0 0 0 2px #D4A037, 2px 2px 0 #1A1F36;
+    }
+    .kdm-plaza-banner__info { flex: 1 1 220px; min-width: 0; }
+    .kdm-plaza-banner__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
+
+    .kdm-atlas-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .kdm-building-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #FFFDF5;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 3px 3px 0 #1A1F36;
+    }
+    .kdm-building-card__strip {
+      height: 4px;
+      background: var(--district-accent, #1B2A4A);
+      border-bottom: 2px solid #1A1F36;
+    }
+    .kdm-building-card__inner { padding: 10px 11px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .kdm-building-card__meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .kdm-district-tag {
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .kdm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 8.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .kdm-badge--muted { background: #EAE2CE; color: #475569; }
+    .kdm-badge--cleared { background: #9E1B24; color: #FDE047; }
+    .kdm-building-card__main { display: flex; align-items: flex-start; gap: 10px; }
+    .kdm-guardian-box {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #EFE7D3;
+      border: 2px solid #1A1F36;
+      box-shadow: inset 2px 2px 0 #D6C9AD;
+    }
+    .kdm-portrait-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      max-width: none !important;
+      transform-origin: 0 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+    }
+    .kdm-building-card__copy { min-width: 0; flex: 1; }
+    .kdm-building-card__heading { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .kdm-card-title {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #1A1F36;
+    }
+    .kdm-card-desc { margin: 0; font-size: 11.5px; line-height: 1.4; color: #334155; }
+    .kdm-card-guardians { margin: 4px 0 0; font-family: var(--font-mono, monospace); font-size: 9.5px; color: #1B2A4A; }
+    .kdm-building-card__footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      background: #F5EFE0;
+      border-top: 2px solid #1A1F36;
+    }
+
+    .kdm-dev-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(580px, calc(100vw - 24px));
+      background: #FFFDF5;
+      color: #1A1F36;
+      border: 3px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 6px 6px 0 #1A1F36;
+    }
+    .kdm-dev-dialog::backdrop { background: rgba(15, 23, 42, 0.65); }
+    .kdm-dev-close {
+      width: 26px;
+      height: 26px;
+      background: #FFFDF5;
+      color: #1A1F36;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-pixel, monospace);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kdm-dev-close:hover { background: #FECACA; }
+    .kdm-dev-dialog__body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .kdm-dev-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .kdm-dev-file { font-family: var(--font-mono, monospace); font-size: 10px; color: #475569; }
+    .kdm-dev-file code { background: #F5EFE0; border: 1px solid #CBBFA3; padding: 2px 5px; color: #1B2A4A; }
+    .kdm-dev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .kdm-dev-stat { padding: 6px 8px; background: #F5EFE0; border: 2px solid #1A1F36; display: flex; flex-direction: column; gap: 2px; }
+    .kdm-dev-stat span { font-family: var(--font-mono, monospace); font-size: 9px; color: #475569; font-weight: 700; }
+    .kdm-dev-stat strong { font-family: var(--font-mono, monospace); font-size: 10px; color: #1B2A4A; }
+    .kdm-dev-table { border: 2px solid #1A1F36; background: #FFFDF5; }
+    .kdm-dev-table__head {
+      padding: 5px 8px;
+      background: #1B2A4A;
+      color: #F7D774;
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      border-bottom: 2px solid #1A1F36;
+    }
+    .kdm-dev-table__row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-top: 1px solid #E2D9C2;
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+    }
+
+    @container (min-width: 500px) {
+      .kdm-atlas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @container (min-width: 540px) {
+      .kdm-crest-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
+    @container (max-width: 540px) {
+      .kdm-console__meta { margin-left: 0; }
+    }
+  </style>
 
   <script>
     import {
       ROYAL_CRESTS_META,
       awakenExcalibur,
       countRoyalCrests,
+      getKingdomTimeMode,
       getRoyalCrests,
       hasExcaliburAwakened,
+      setKingdomTimeMode,
+      type KingdomTimeMode,
       type RoyalCrestKey,
     } from '../engine/kingdomInteriorShared';
+    import { getKingdomWorldState, toggleSovereignAura } from '../engine/kingdom/kingdomWorldState';
+    import { kingdomEvents } from '../engine/kingdom/kingdomEvents';
 
-    function renderExcaliburProgress() {
+    function setText(id: string, text: string) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function syncKingdomWorldHud() {
+      const st = getKingdomWorldState();
+      const ev = kingdomEvents.getSnapshot();
+
+      setText('kdm-stat-chests', `${st.openedChests.length}/4`);
+      setText('kdm-stat-glades', `${st.discoveredGlades.length}/2`);
+      setText('kdm-stat-fish', `${st.canalFishCaught.length}/6`);
+      setText('kdm-stat-notices', `${st.noticesCompleted.length}/3`);
+      setText('kdm-stat-vistas', `${st.vistasEnjoyed.length}/2`);
+      setText('kdm-stat-medals', `${st.royalMedals}`);
+
+      const evEl = document.getElementById('kdm-event-status');
+      if (evEl) {
+        const active: string[] = [];
+        if (ev.joustingActive) active.push('GRAND JOUST');
+        if (ev.paradeActive) active.push('ROYAL PARADE');
+        if (ev.caravanActive) active.push('CARAVAN');
+        evEl.textContent = active.length > 0 ? active.join(' / ') : 'PEACEFUL CAPITAL';
+        evEl.classList.toggle('is-live', active.length > 0);
+      }
+
+      document.querySelector<HTMLButtonElement>('[data-kingdom-event="jousting"]')?.classList.toggle('is-active', ev.joustingActive);
+      document.querySelector<HTMLButtonElement>('[data-kingdom-event="parade"]')?.classList.toggle('is-active', ev.paradeActive);
+      document.querySelector<HTMLButtonElement>('[data-kingdom-event="caravan"]')?.classList.toggle('is-active', ev.caravanActive);
+
+      const auraBtn = document.getElementById('kdm-aura-btn') as HTMLButtonElement | null;
+      if (auraBtn) {
+        auraBtn.hidden = !st.sovereignAuraOwned;
+        auraBtn.classList.toggle('is-active', st.sovereignAuraOwned && st.sovereignAuraActive);
+        setText('kdm-aura-label', st.sovereignAuraActive ? 'Aura: ON' : 'Aura: OFF');
+      }
+
+      const activeMode = getKingdomTimeMode();
+      document.querySelectorAll<HTMLButtonElement>('[data-kingdom-time]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-kingdom-time') === activeMode);
+      });
+    }
+
+    function syncExcaliburCrests() {
       const crests = getRoyalCrests();
       const count = countRoyalCrests();
       const awakened = hasExcaliburAwakened();
       const keys = Object.keys(ROYAL_CRESTS_META) as RoyalCrestKey[];
 
-      const heroBadge = document.getElementById('kingdom-hero-crest-badge');
-      if (heroBadge) {
-        heroBadge.textContent = awakened
-          ? '👑 KNIGHT OF AVALON · 7/7'
-          : `🏆 ${count} / 7 ROYAL CRESTS`;
-      }
-
-      const countEl = document.getElementById('excalibur-crest-count');
-      if (countEl) countEl.textContent = `${count} / 7`;
-
-      const barEl = document.getElementById('excalibur-crest-bar');
-      if (barEl) barEl.style.width = `${Math.round((count / 7) * 100)}%`;
+      setText('excalibur-crest-count', awakened ? '7 / 7 · AWAKENED' : `${count} / 7 CRESTS`);
+      const meter = document.getElementById('excalibur-crest-meter');
+      if (meter) meter.setAttribute('aria-valuenow', String(count));
+      document.querySelectorAll<HTMLElement>('[data-crest-seg]').forEach((seg) => {
+        const idx = Number(seg.getAttribute('data-crest-seg') ?? '-1');
+        seg.setAttribute('data-filled', idx < count ? '1' : '0');
+      });
 
       const missing: string[] = [];
       for (const k of keys) {
         const unlocked = Boolean(crests[k]);
         const card = document.querySelector<HTMLElement>(`[data-crest-card="${k}"]`);
         const status = document.querySelector<HTMLElement>(`[data-crest-status="${k}"]`);
-        if (card) {
-          card.style.borderColor = unlocked ? ROYAL_CRESTS_META[k].color : '';
-          card.style.backgroundColor = unlocked ? 'rgba(69, 26, 3, 0.45)' : '';
-        }
-        if (status) {
-          status.textContent = unlocked ? '✓ UNLOCKED' : '🔒 SEALED';
-          status.className = unlocked
-            ? 'rounded border border-[#22c55e] bg-[#052e16] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#86efac]'
-            : 'rounded border border-[#57534e] bg-[#292524] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#a8a29e]';
-        }
+        if (card) card.setAttribute('data-unlocked', unlocked ? '1' : '0');
+        if (status) status.textContent = unlocked ? 'CLEARED' : 'SEALED';
         if (!unlocked) missing.push(ROYAL_CRESTS_META[k].sanctum);
+
+        const atlasBadge = document.querySelector<HTMLElement>(`[data-atlas-crest="${k}"]`);
+        if (atlasBadge) {
+          atlasBadge.classList.toggle('kdm-badge--cleared', unlocked);
+          atlasBadge.classList.toggle('kdm-badge--muted', !unlocked);
+          const lockIcon = atlasBadge.querySelector<HTMLElement>('[data-atlas-lock]');
+          const checkIcon = atlasBadge.querySelector<HTMLElement>('[data-atlas-check]');
+          const textEl = atlasBadge.querySelector<HTMLElement>('[data-atlas-text]');
+          if (lockIcon) lockIcon.hidden = unlocked;
+          if (checkIcon) checkIcon.hidden = !unlocked;
+          if (textEl) textEl.textContent = unlocked ? 'CLEARED' : 'SEALED';
+        }
+      }
+
+      const atlasPlaza = document.getElementById('kdm-atlas-excalibur-status');
+      if (atlasPlaza) {
+        atlasPlaza.classList.toggle('kdm-badge--cleared', awakened || count >= 7);
+        atlasPlaza.classList.toggle('kdm-badge--muted', !awakened && count < 7);
+        atlasPlaza.textContent = awakened ? 'AWAKENED' : count >= 7 ? 'READY TO DRAW (7/7)' : `STONE BOUND (${count}/7)`;
       }
 
       const titlePill = document.getElementById('excalibur-title-pill');
       const hintEl = document.getElementById('excalibur-status-hint');
       const drawBtn = document.getElementById('btn-draw-excalibur') as HTMLButtonElement | null;
+      const drawLbl = document.getElementById('btn-draw-excalibur-label');
       const panel = document.getElementById('excalibur-knighthood-panel');
 
       if (awakened) {
         if (titlePill) {
-          titlePill.textContent = '👑 KNIGHT OF AVALON';
-          titlePill.className =
-            'rounded border border-[#fbbf24] bg-[#78350f] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#fef08a]';
+          titlePill.textContent = 'KNIGHT OF AVALON';
+          titlePill.className = 'kdm-badge kdm-badge--cleared';
         }
         if (hintEl) {
-          hintEl.textContent =
-            'Excalibur shines in full glory! Click below anytime to renew your +50% Overdrive Sprint blessing.';
+          hintEl.textContent = 'Excalibur shines in sovereign glory! Click to renew your +50% Overdrive Sprint blessing anytime.';
         }
-        if (panel) {
-          panel.classList.add('border-[#fbbf24]', 'bg-gradient-to-br', 'from-[#422006]', 'to-[#1c1917]');
-        }
-        if (drawBtn) {
-          drawBtn.disabled = false;
-          drawBtn.textContent = '✨ Renew Excalibur Overdrive (+50% Speed)';
-        }
+        panel?.classList.add('is-awakened');
+        if (drawBtn) drawBtn.disabled = false;
+        if (drawLbl) drawLbl.textContent = 'Renew Overdrive';
       } else if (count >= 7) {
-        if (titlePill) titlePill.textContent = '⚡ SEAL BROKEN';
-        if (hintEl) {
-          hintEl.textContent =
-            'All 7 Royal Crests resonate as one! Draw Excalibur now to claim Knight of Avalon.';
+        if (titlePill) {
+          titlePill.textContent = 'SEAL BROKEN';
+          titlePill.className = 'kdm-badge kdm-badge--cleared';
         }
-        if (drawBtn) {
-          drawBtn.disabled = false;
-          drawBtn.textContent = '⚔️ Draw Excalibur from the Stone';
-        }
+        if (hintEl) hintEl.textContent = 'All 7 Royal Crests shine! Draw Excalibur now to claim Knight of Avalon.';
+        if (drawBtn) drawBtn.disabled = false;
+        if (drawLbl) drawLbl.textContent = 'Draw Excalibur';
       } else {
-        if (titlePill) titlePill.textContent = 'STONE BOUND';
-        if (hintEl) {
-          const preview = missing.slice(0, 3).join(', ');
-          const extra = missing.length > 3 ? ` +${missing.length - 3} more` : '';
-          hintEl.textContent = `Remaining sanctums: ${preview}${extra}.`;
+        if (titlePill) {
+          titlePill.textContent = 'STONE BOUND';
+          titlePill.className = 'kdm-badge kdm-badge--muted';
         }
-        if (drawBtn) {
-          drawBtn.disabled = true;
-          drawBtn.textContent = `🔒 Need ${7 - count} More Crest${7 - count === 1 ? '' : 's'}`;
-        }
+        const preview = missing.slice(0, 3).join(', ');
+        const extra = missing.length > 3 ? ` +${missing.length - 3} more` : '';
+        if (hintEl) hintEl.textContent = `Remaining sanctums: ${preview}${extra}.`;
+        if (drawBtn) drawBtn.disabled = true;
+        if (drawLbl) drawLbl.textContent = `Need ${7 - count} More Crest${7 - count === 1 ? '' : 's'}`;
       }
     }
 
     function wireKingdomPage() {
-      renderExcaliburProgress();
+      syncExcaliburCrests();
+      syncKingdomWorldHud();
+
+      document.querySelectorAll<HTMLButtonElement>('[data-kingdom-time]').forEach((btn) => {
+        if (btn.dataset.wired === '1') return;
+        btn.dataset.wired = '1';
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-kingdom-time') as KingdomTimeMode | null;
+          if (!mode) return;
+          setKingdomTimeMode(mode);
+          syncKingdomWorldHud();
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-kingdom-event]').forEach((btn) => {
+        if (btn.dataset.wired === '1') return;
+        btn.dataset.wired = '1';
+        btn.addEventListener('click', () => {
+          const evType = btn.getAttribute('data-kingdom-event');
+          if (!evType) return;
+          window.dispatchEvent(new CustomEvent('kingdom:trigger-event', { detail: { type: evType } }));
+        });
+      });
+
+      const auraBtn = document.getElementById('kdm-aura-btn');
+      if (auraBtn && auraBtn.dataset.wired !== '1') {
+        auraBtn.dataset.wired = '1';
+        auraBtn.addEventListener('click', () => {
+          toggleSovereignAura();
+          syncKingdomWorldHud();
+        });
+      }
 
       document.querySelectorAll<HTMLButtonElement>('[data-kingdom-walk]').forEach((btn) => {
         if (btn.dataset.wired === '1') return;
@@ -505,15 +1275,33 @@ const landmarkCards: LandmarkCard[] = [
         btn.addEventListener('click', () => {
           const targetId = btn.getAttribute('data-kingdom-walk');
           if (!targetId) return;
-          const labelBtn = document.querySelector<HTMLButtonElement>(`.town-label[data-id="${targetId}"]`);
-          labelBtn?.click();
+          document.querySelector<HTMLButtonElement>(`.town-label[data-id="${targetId}"]`)?.click();
         });
       });
+
+      const devDialog = document.getElementById('kdm-dev-modal') as HTMLDialogElement | null;
+      const devOpen = document.getElementById('kdm-dev-open');
+      const devClose = document.getElementById('kdm-dev-close');
+      if (devOpen && devOpen.dataset.wired !== '1') {
+        devOpen.dataset.wired = '1';
+        devOpen.addEventListener('click', () => devDialog?.showModal());
+      }
+      if (devClose && devClose.dataset.wired !== '1') {
+        devClose.dataset.wired = '1';
+        devClose.addEventListener('click', () => devDialog?.close());
+      }
+      if (devDialog && devDialog.dataset.wiredBackdrop !== '1') {
+        devDialog.dataset.wiredBackdrop = '1';
+        devDialog.addEventListener('click', (e) => {
+          if (e.target === devDialog) devDialog.close();
+        });
+      }
 
       document.querySelectorAll<HTMLButtonElement>('[data-kingdom-action="editor"]').forEach((btn) => {
         if (btn.dataset.wired === '1') return;
         btn.dataset.wired = '1';
         btn.addEventListener('click', () => {
+          devDialog?.close();
           window.dispatchEvent(new CustomEvent('town:toggle-editor'));
         });
       });
@@ -525,13 +1313,16 @@ const landmarkCards: LandmarkCard[] = [
           if (countRoyalCrests() < 7) return;
           awakenExcalibur();
           window.dispatchEvent(new CustomEvent('town:claim-lucky-egg'));
-          renderExcaliburProgress();
+          syncExcaliburCrests();
         });
       }
     }
 
-    window.addEventListener('kingdom:crest-updated', renderExcaliburProgress);
-    window.addEventListener('kingdom:excalibur-awakened', renderExcaliburProgress);
+    window.addEventListener('kingdom:crest-updated', syncExcaliburCrests);
+    window.addEventListener('kingdom:excalibur-awakened', syncExcaliburCrests);
+    window.addEventListener('kingdom:time-mode', syncKingdomWorldHud);
+    window.addEventListener('kingdom:world-updated', syncKingdomWorldHud);
+    window.addEventListener('kingdom:events-updated', syncKingdomWorldHud);
 
     wireKingdomPage();
     document.addEventListener('astro:page-load', wireKingdomPage);

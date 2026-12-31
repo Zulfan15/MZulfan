@@ -1,9 +1,12 @@
-import { unlockCitadelSeal, type DigiCitadelSealId } from './digiCitadelSeals';
+import { isCitadelSealUnlocked, unlockCitadelSeal, type DigiCitadelSealId } from './digiCitadelSeals';
 import type { BagItemKey } from '../../game/store';
 
 export type FrostspireBossId = 'fenriloogamon_tm' | 'gaspiritamon' | 'gracenovamon';
 export type FrostspireDivinationBuffKey = 'atk' | 'hp' | 'burst' | 'elixir' | 'crit';
 export type FrostspireCharmId = 'aurora_prism' | 'fenrir_fang' | 'gaspirit_aegis';
+export type FrostspireOrganTier = 3 | 4 | 5 | 6;
+export type FrostspireAuroraPhase = 'aurora' | 'blizzard' | 'solstice' | 'permafrost';
+export type FrostspireExpeditionId = 'frozen_fjord' | 'sw_islet_lighthouse' | 'polar_zenith_rift';
 
 export interface FrostspireDivinationDraw {
   date: string;
@@ -29,12 +32,14 @@ export interface FrostspireDailyTasks {
 
 export interface FrostspireSanctuaryState {
   organHarmonized: boolean;
+  masterworkOrganCleared: boolean;
   bestOrganScore: number;
   organsClearedTotal: number;
   bestOrganStreak: number;
   dailyOrganCount: number;
   dailyOrganDate: string | null;
   bossDefeated: Record<FrostspireBossId, boolean>;
+  bossBestTurns: Partial<Record<FrostspireBossId, number>>;
   bossWinsTotal: number;
   gauntletClears: number;
   frostShards: number;
@@ -46,6 +51,9 @@ export interface FrostspireSanctuaryState {
   runeWishes: FrostspireRuneWish[];
   dailyTasks: FrostspireDailyTasks;
   visitedCitadels: string[];
+  dailyExpeditionCount: number;
+  dailyExpeditionDate: string | null;
+  expeditionsCompletedTotal: number;
 }
 
 export interface FrostspireSentinelRank {
@@ -87,6 +95,105 @@ export interface FrostspirePilgrimageCitadel {
 
 const FROSTSPIRE_STORAGE_KEY = 'digi:frostspire-sanctuary-v1';
 export const FROSTSPIRE_DAILY_ORGAN_LIMIT = 4;
+export const FROSTSPIRE_DAILY_EXPEDITION_LIMIT = 3;
+
+export interface FrostspireAuroraPhaseSpec {
+  id: FrostspireAuroraPhase;
+  label: string;
+  shortLabel: string;
+  effectNote: string;
+  color: string;
+  bgTint: string;
+}
+
+export const FROSTSPIRE_AURORA_PHASES: ReadonlyArray<FrostspireAuroraPhaseSpec> = [
+  {
+    id: 'aurora',
+    label: 'AURORA BOREALIS',
+    shortLabel: 'BOREALIS',
+    effectNote: '+15% Burst Gain · +10% Crit',
+    color: '#38bdf8',
+    bgTint: '#0c4a6e',
+  },
+  {
+    id: 'blizzard',
+    label: 'POLAR BLIZZARD',
+    shortLabel: 'BLIZZARD',
+    effectNote: '+20% Boss ATK · +25% Break & Counter',
+    color: '#7dd3fc',
+    bgTint: '#1e3a8a',
+  },
+  {
+    id: 'solstice',
+    label: 'TWIN-STAR SOLSTICE',
+    shortLabel: 'SOLSTICE',
+    effectNote: '+20% Champion ATK · +15% Boss ATK',
+    color: '#fde047',
+    bgTint: '#581c87',
+  },
+  {
+    id: 'permafrost',
+    label: 'PERMAFROST CALM',
+    shortLabel: 'PERMAFROST',
+    effectNote: '-20% Incoming DMG · +25% Heal Power',
+    color: '#2dd4bf',
+    bgTint: '#0f766e',
+  },
+];
+
+export interface FrostspireExpeditionSpec {
+  id: FrostspireExpeditionId;
+  name: string;
+  regionTag: string;
+  iconKey: string;
+  bagKey: BagItemKey;
+  itemLabel: string;
+  rewardMoney: number;
+  rewardBp: number;
+  shardChance: number;
+  guaranteedShardIfSeal?: boolean;
+  desc: string;
+}
+
+export const FROSTSPIRE_EXPEDITIONS: ReadonlyArray<FrostspireExpeditionSpec> = [
+  {
+    id: 'frozen_fjord',
+    name: 'FROZEN FJORD WATCH',
+    regionTag: 'FREEZELAND COAST',
+    iconKey: 'ultraball',
+    bagKey: 'fresh_water',
+    itemLabel: 'Glacier Spring Water',
+    rewardMoney: 120,
+    rewardBp: 3,
+    shardChance: 0.35,
+    desc: 'Scout Freezeland’s frost cliffs for thermal spring flasks & Frost Shards.',
+  },
+  {
+    id: 'sw_islet_lighthouse',
+    name: 'SW AURORA ISLET (23,93)',
+    regionTag: 'OFFSHORE WARP ISLET',
+    iconKey: 'blue_shard',
+    bagKey: 'blue_shard',
+    itemLabel: 'Blue Shard',
+    rewardMoney: 150,
+    rewardBp: 4,
+    shardChance: 0.55,
+    desc: 'Survey the hidden Polar Warp Islet behind Frostspire for shimmering shards.',
+  },
+  {
+    id: 'polar_zenith_rift',
+    name: 'POLAR ZENITH OBSERVATORY',
+    regionTag: 'NW ASTRONOMY DOME',
+    iconKey: 'water_stone',
+    bagKey: 'water_stone',
+    itemLabel: 'Water Stone',
+    rewardMoney: 190,
+    rewardBp: 5,
+    shardChance: 0.8,
+    guaranteedShardIfSeal: true,
+    desc: 'Align the brass telescope to Freezeland’s zenith (guaranteed Frost Shard once Seal awakes!).',
+  },
+];
 
 const SEEDED_RUNE_WISHES: FrostspireRuneWish[] = [
   {
@@ -111,7 +218,7 @@ export const FROSTSPIRE_DIVINATION_POOL: ReadonlyArray<Omit<FrostspireDivination
   {
     id: 'permafrost-aegis',
     title: 'AEGIS · PERMAFROST BASTION',
-    buffLabel: '+25 Champion Max HP',
+    buffLabel: '+20% Champion Max HP',
     buffKey: 'hp',
   },
   {
@@ -281,6 +388,7 @@ function defaultFrostspireState(): FrostspireSanctuaryState {
   const today = todayKey();
   return {
     organHarmonized: false,
+    masterworkOrganCleared: false,
     bestOrganScore: 0,
     organsClearedTotal: 0,
     bestOrganStreak: 0,
@@ -291,6 +399,7 @@ function defaultFrostspireState(): FrostspireSanctuaryState {
       gaspiritamon: false,
       gracenovamon: false,
     },
+    bossBestTurns: {},
     bossWinsTotal: 0,
     gauntletClears: 0,
     frostShards: 0,
@@ -306,6 +415,9 @@ function defaultFrostspireState(): FrostspireSanctuaryState {
     runeWishes: [...SEEDED_RUNE_WISHES],
     dailyTasks: defaultDailyTasks(today),
     visitedCitadels: ['frost-citadel'],
+    dailyExpeditionCount: 0,
+    dailyExpeditionDate: today,
+    expeditionsCompletedTotal: 0,
   };
 }
 
@@ -350,9 +462,16 @@ export function loadFrostspireState(): FrostspireSanctuaryState {
         : defaultDailyTasks(today);
 
     const sameOrganDay = parsed.dailyOrganDate === today;
+    const sameExpDay = parsed.dailyExpeditionDate === today;
+    const bestTurns: Partial<Record<FrostspireBossId, number>> = {};
+    for (const k of ['fenriloogamon_tm', 'gaspiritamon', 'gracenovamon'] as const) {
+      const val = parsed.bossBestTurns?.[k];
+      if (typeof val === 'number' && val > 0) bestTurns[k] = val;
+    }
 
     return {
       organHarmonized: Boolean(parsed.organHarmonized),
+      masterworkOrganCleared: Boolean(parsed.masterworkOrganCleared),
       bestOrganScore: typeof parsed.bestOrganScore === 'number' ? parsed.bestOrganScore : 0,
       organsClearedTotal: typeof parsed.organsClearedTotal === 'number' ? parsed.organsClearedTotal : 0,
       bestOrganStreak: typeof parsed.bestOrganStreak === 'number' ? parsed.bestOrganStreak : 0,
@@ -363,6 +482,7 @@ export function loadFrostspireState(): FrostspireSanctuaryState {
         gaspiritamon: Boolean(parsed.bossDefeated?.gaspiritamon),
         gracenovamon: Boolean(parsed.bossDefeated?.gracenovamon),
       },
+      bossBestTurns: bestTurns,
       bossWinsTotal: typeof parsed.bossWinsTotal === 'number' ? parsed.bossWinsTotal : 0,
       gauntletClears: typeof parsed.gauntletClears === 'number' ? parsed.gauntletClears : 0,
       frostShards: typeof parsed.frostShards === 'number' ? parsed.frostShards : 0,
@@ -379,6 +499,9 @@ export function loadFrostspireState(): FrostspireSanctuaryState {
       runeWishes: wishes.length > 0 ? wishes : base.runeWishes,
       dailyTasks,
       visitedCitadels: visited,
+      dailyExpeditionCount: sameExpDay && typeof parsed.dailyExpeditionCount === 'number' ? parsed.dailyExpeditionCount : 0,
+      dailyExpeditionDate: today,
+      expeditionsCompletedTotal: typeof parsed.expeditionsCompletedTotal === 'number' ? parsed.expeditionsCompletedTotal : 0,
     };
   } catch {
     return base;
@@ -396,16 +519,28 @@ export function saveFrostspireState(state: FrostspireSanctuaryState): void {
   notifyFrostspireUpdated();
 }
 
+export function getFrostspireConvergenceCount(): number {
+  const seals: readonly DigiCitadelSealId[] = [
+    'inferno-citadel',
+    'zephyr-citadel',
+    'frost-citadel',
+    'celestia-citadel',
+  ];
+  return seals.filter((id) => isCitadelSealUnlocked(id)).length;
+}
+
 export function getFrostspireSentinelRank(state: FrostspireSanctuaryState): FrostspireSentinelRank {
   const charmCount = Object.values(state.ownedCharms).filter(Boolean).length;
   const bossCount = Object.values(state.bossDefeated).filter(Boolean).length;
   const points =
     (state.organHarmonized ? 2 : 0) +
+    (state.masterworkOrganCleared ? 2 : 0) +
     Math.min(4, state.organsClearedTotal) +
     bossCount * 2 +
     state.gauntletClears * 2 +
     charmCount +
     state.bondHearts +
+    Math.min(2, Math.floor(state.expeditionsCompletedTotal / 2)) +
     (state.runeWishes.length > SEEDED_RUNE_WISHES.length ? 1 : 0);
 
   const thresholds = [0, 3, 7, 12, 18];
@@ -427,7 +562,14 @@ export function getFrostspireSentinelRank(state: FrostspireSanctuaryState): Fros
 export function recordFrostspireOrganWin(
   tierNotes: number,
   streak: number
-): { state: FrostspireSanctuaryState; rewardedDaily: boolean; firstHarmony: boolean; shardEarned: boolean } {
+): {
+  state: FrostspireSanctuaryState;
+  rewardedDaily: boolean;
+  firstHarmony: boolean;
+  shardEarned: boolean;
+  shardsAwarded: number;
+  masterworkUnlocked: boolean;
+} {
   const state = loadFrostspireState();
   const today = todayKey();
   if (state.dailyOrganDate !== today) {
@@ -435,7 +577,11 @@ export function recordFrostspireOrganWin(
     state.dailyOrganDate = today;
   }
   const firstHarmony = !state.organHarmonized;
+  const masterworkUnlocked = tierNotes >= 6 && !state.masterworkOrganCleared;
   state.organHarmonized = true;
+  if (tierNotes >= 6) {
+    state.masterworkOrganCleared = true;
+  }
   state.bestOrganScore = Math.max(state.bestOrganScore, tierNotes);
   state.organsClearedTotal += 1;
   state.bestOrganStreak = Math.max(state.bestOrganStreak, streak);
@@ -445,22 +591,28 @@ export function recordFrostspireOrganWin(
   if (rewardedDaily) {
     state.dailyOrganCount += 1;
   }
-  const shardEarned = tierNotes >= 4 || firstHarmony;
+  const shardsAwarded = tierNotes >= 6 ? 2 : tierNotes >= 4 || firstHarmony ? 1 : 0;
+  const shardEarned = shardsAwarded > 0;
   if (shardEarned) {
-    state.frostShards += 1;
+    state.frostShards += shardsAwarded;
   }
   saveFrostspireState(state);
-  return { state, rewardedDaily, firstHarmony, shardEarned };
+  return { state, rewardedDaily, firstHarmony, shardEarned, shardsAwarded, masterworkUnlocked };
 }
 
 export function recordFrostspireBossWin(
   bossId: FrostspireBossId,
-  isFullGauntletClear = false
+  isFullGauntletClear = false,
+  turnsTaken?: number
 ): { state: FrostspireSanctuaryState; newlyAwakenedSeal: boolean; shardsAwarded: number } {
   const state = loadFrostspireState();
   state.bossDefeated[bossId] = true;
   state.bossWinsTotal += 1;
   state.dailyTasks.boss = true;
+  if (typeof turnsTaken === 'number' && turnsTaken > 0) {
+    const prev = state.bossBestTurns[bossId];
+    state.bossBestTurns[bossId] = prev ? Math.min(prev, turnsTaken) : turnsTaken;
+  }
 
   let shardsAwarded = bossId === 'gracenovamon' ? 2 : 1;
   if (isFullGauntletClear) {
@@ -479,6 +631,37 @@ export function recordFrostspireBossWin(
     newlyAwakenedSeal = unlockCitadelSeal('frost-citadel');
   }
   return { state, newlyAwakenedSeal, shardsAwarded };
+}
+
+export function dispatchFrostspireExpedition(id: FrostspireExpeditionId): {
+  ok: boolean;
+  reason?: 'limit' | 'invalid';
+  state: FrostspireSanctuaryState;
+  spec?: FrostspireExpeditionSpec;
+  shardEarned: boolean;
+} {
+  const spec = FROSTSPIRE_EXPEDITIONS.find((e) => e.id === id);
+  const state = loadFrostspireState();
+  if (!spec) return { ok: false, reason: 'invalid', state, shardEarned: false };
+  const today = todayKey();
+  if (state.dailyExpeditionDate !== today) {
+    state.dailyExpeditionCount = 0;
+    state.dailyExpeditionDate = today;
+  }
+  if (state.dailyExpeditionCount >= FROSTSPIRE_DAILY_EXPEDITION_LIMIT) {
+    return { ok: false, reason: 'limit', state, spec, shardEarned: false };
+  }
+  state.dailyExpeditionCount += 1;
+  state.expeditionsCompletedTotal += 1;
+  state.dailyTasks.divination = true;
+  const shardEarned = Boolean(
+    (spec.guaranteedShardIfSeal && isCitadelSealUnlocked('frost-citadel')) || Math.random() < spec.shardChance
+  );
+  if (shardEarned) {
+    state.frostShards += 1;
+  }
+  saveFrostspireState(state);
+  return { ok: true, state, spec, shardEarned };
 }
 
 export function drawFrostspireDivination(): {

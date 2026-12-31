@@ -1,3 +1,5 @@
+export type OrganTier = 3 | 4 | 5 | 6;
+
 export interface FrostspireChimeCanvasState {
   tierNotes: number;
   sealLit: boolean;
@@ -5,7 +7,7 @@ export interface FrostspireChimeCanvasState {
 
 export interface OrganProgressSnapshot {
   active: boolean;
-  tier: 3 | 4 | 5;
+  tier: OrganTier;
   score: number;
   combo: number;
   bestCombo: number;
@@ -13,12 +15,13 @@ export interface OrganProgressSnapshot {
   misses: number;
   total: number;
   accuracyPct: number;
+  isFever: boolean;
 }
 
 export interface OrganCompleteResult {
   cleared: boolean;
   grade: 'S' | 'A' | 'B' | 'C';
-  tier: 3 | 4 | 5;
+  tier: OrganTier;
   score: number;
   bestCombo: number;
   hits: number;
@@ -34,6 +37,7 @@ export interface OrganLaneHitResult {
   hits: number;
   total: number;
   accuracyPct: number;
+  isFever: boolean;
 }
 
 interface FallingNote {
@@ -71,8 +75,9 @@ export interface FrostspireChimeCanvasCallbacks {
 export interface FrostspireChimeCanvasController {
   updateState: (patch: Partial<FrostspireChimeCanvasState>) => void;
   setCallbacks: (cbs: FrostspireChimeCanvasCallbacks) => void;
-  startHymn: (tier: 3 | 4 | 5) => void;
+  startHymn: (tier: OrganTier) => void;
   pressLane: (laneIdx: number) => OrganLaneHitResult;
+  getLaneAtCanvasX: (canvasX: number) => number;
   triggerHarmonyBurst: (label: string, color?: string) => void;
   stepSimulation: (frames?: number) => void;
   setActive: (active: boolean) => void;
@@ -88,7 +93,7 @@ const PIPE_LANES = [
 ] as const;
 
 // Deterministic D Minor / Dorian Cathedral Organ Hymn Charts
-const HYMN_CHARTS: Record<3 | 4 | 5, { title: string; speed: number; interval: number; notes: readonly number[] }> = {
+export const HYMN_CHARTS: Record<OrganTier, { title: string; speed: number; interval: number; notes: readonly number[] }> = {
   // PRELUDE · 12 NOTES
   3: {
     title: 'PRELUDE IN D',
@@ -109,6 +114,13 @@ const HYMN_CHARTS: Record<3 | 4 | 5, { title: string; speed: number; interval: n
     speed: 1.75,
     interval: 26,
     notes: [0, 2, 4, 2, 1, 3, 4, 3, 2, 0, 1, 3, 4, 2, 3, 4, 1, 2, 3, 4, 3, 2, 1, 0],
+  },
+  // MASTERWORK · 30 NOTES
+  6: {
+    title: 'GRACENOVA SYMPHONY',
+    speed: 1.95,
+    interval: 21,
+    notes: [0, 2, 4, 3, 1, 2, 4, 2, 0, 1, 3, 4, 2, 3, 4, 1, 0, 2, 4, 3, 2, 1, 3, 4, 2, 4, 3, 2, 1, 0],
   },
 };
 
@@ -134,7 +146,7 @@ export function createFrostspireChimeCanvas(canvas: HTMLCanvasElement): Frostspi
 
   // Rhythm run state
   let hymnActive = false;
-  let hymnTier: 3 | 4 | 5 = 3;
+  let hymnTier: OrganTier = 3;
   let chartQueue: number[] = [];
   let framesToNextSpawn = 0;
   let nextNoteId = 1;
@@ -203,6 +215,7 @@ export function createFrostspireChimeCanvas(canvas: HTMLCanvasElement): Frostspi
       misses,
       total: totalNotes,
       accuracyPct: getAccuracyPct(),
+      isFever: combo >= 6,
     });
   };
 
@@ -378,21 +391,26 @@ export function createFrostspireChimeCanvas(canvas: HTMLCanvasElement): Frostspi
     ctx.fillStyle = '#475569';
     ctx.fillRect(4, 14, 10, H - 22);
     ctx.fillRect(W - 14, 14, 10, H - 22);
-    ctx.fillStyle = '#d97706';
+    const isFever = hymnActive && combo >= 6;
+    ctx.fillStyle = isFever ? '#fde047' : '#d97706';
     ctx.fillRect(14, 14, 2, H - 22);
     ctx.fillRect(W - 16, 14, 2, H - 22);
+    if (isFever) {
+      ctx.fillStyle = Math.floor(tick / 6) % 2 === 0 ? 'rgba(253, 224, 71, 0.20)' : 'rgba(167, 139, 250, 0.20)';
+      ctx.fillRect(16, 14, W - 32, 3);
+    }
 
     // Top Gothic Cornice & Mini Stained-Glass Aurora Rose Window
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, W, 14);
-    ctx.fillStyle = '#1e3a8a';
+    ctx.fillStyle = isFever ? '#4c1d95' : '#1e3a8a';
     ctx.fillRect(18, 2, W - 36, 9);
-    ctx.fillStyle = '#d97706';
+    ctx.fillStyle = isFever ? '#fde047' : '#d97706';
     ctx.fillRect(18, 11, W - 36, 2);
-    drawRoseWindowMini(W / 2, 23, hymnActive ? Math.min(100, combo * 10) : state.sealLit ? 90 : 25);
+    drawRoseWindowMini(W / 2, 23, hymnActive ? Math.min(100, combo * 12) : state.sealLit ? 90 : 25);
 
     // HUD Strip inside Top Cornice
-    const chartTitle = HYMN_CHARTS[(hymnTier || 3) as 3 | 4 | 5]?.title || 'AURORA ORGAN';
+    const chartTitle = HYMN_CHARTS[(hymnTier || 3) as OrganTier]?.title || 'AURORA ORGAN';
     drawText(
       hymnActive ? `${chartTitle} · ${hits}/${totalNotes}` : `${chartTitle} · FREE PLAY`,
       8,
@@ -403,13 +421,13 @@ export function createFrostspireChimeCanvas(canvas: HTMLCanvasElement): Frostspi
     );
     drawText(
       hymnActive
-        ? `ACC:${getAccuracyPct()}% · ${combo}x`
+        ? `ACC:${getAccuracyPct()}% · ${combo}x${isFever ? ' ★FEVER' : ''}`
         : state.sealLit
           ? 'ROSE WINDOW AWAKE'
-          : 'TAP KEYS 1-5',
+          : 'TAP PIPES OR 1-5',
       W - 8,
       2,
-      hymnActive ? '#86efac' : '#7dd3fc',
+      isFever ? '#fde047' : hymnActive ? '#86efac' : '#7dd3fc',
       'right',
       'bold 8px monospace'
     );
@@ -469,9 +487,9 @@ export function createFrostspireChimeCanvas(canvas: HTMLCanvasElement): Frostspi
     // 4. Golden Cathedral Resonance Hit-Bar & 5 Target Receptors
     ctx.fillStyle = '#090d1a';
     ctx.fillRect(20, HIT_Y - 3, W - 40, 7);
-    ctx.fillStyle = '#d97706';
+    ctx.fillStyle = isFever ? '#a855f7' : '#d97706';
     ctx.fillRect(22, HIT_Y - 2, W - 44, 5);
-    ctx.fillStyle = '#fde047';
+    ctx.fillStyle = isFever ? '#fef08a' : '#fde047';
     ctx.fillRect(24, HIT_Y - 1, W - 48, 2);
 
     for (const lane of PIPE_LANES) {
@@ -567,13 +585,31 @@ export function createFrostspireChimeCanvas(canvas: HTMLCanvasElement): Frostspi
     pressLane(laneIdx: number): OrganLaneHitResult {
       const lane = PIPE_LANES[laneIdx];
       if (!lane) {
-        return { judgment: 'miss', score, combo, bestCombo, hits, total: totalNotes, accuracyPct: getAccuracyPct() };
+        return {
+          judgment: 'miss',
+          score,
+          combo,
+          bestCombo,
+          hits,
+          total: totalNotes,
+          accuracyPct: getAccuracyPct(),
+          isFever: combo >= 6,
+        };
       }
       beamEnergy[laneIdx] = 1.0;
       spawnSparks(lane.x, HIT_Y, lane.color, 8);
 
       if (!hymnActive) {
-        return { judgment: 'free', score, combo, bestCombo, hits, total: totalNotes, accuracyPct: getAccuracyPct() };
+        return {
+          judgment: 'free',
+          score,
+          combo,
+          bestCombo,
+          hits,
+          total: totalNotes,
+          accuracyPct: getAccuracyPct(),
+          isFever: false,
+        };
       }
 
       let bestNote: FallingNote | null = null;
@@ -594,14 +630,16 @@ export function createFrostspireChimeCanvas(canvas: HTMLCanvasElement): Frostspi
         combo += 1;
         bestCombo = Math.max(bestCombo, combo);
         const isPerfect = bestDist <= 12;
-        const gain = Math.round((isPerfect ? 100 : 60) * (1 + Math.min(4, combo) * 0.1));
+        const isFever = combo >= 6;
+        const feverMul = isFever ? 1.25 : 1.0;
+        const gain = Math.round((isPerfect ? 100 : 60) * (1 + Math.min(4, combo) * 0.1) * feverMul);
         score += gain;
-        spawnSparks(lane.x, HIT_Y, isPerfect ? '#fde047' : '#7dd3fc', isPerfect ? 14 : 9);
+        spawnSparks(lane.x, HIT_Y, isFever ? '#fde047' : isPerfect ? '#fde047' : '#7dd3fc', isPerfect ? 14 : 9);
         popups.push({
           x: lane.x,
           y: HIT_Y - 16,
-          text: isPerfect ? 'PERFECT!' : 'GOOD!',
-          color: isPerfect ? '#fde047' : '#7dd3fc',
+          text: isFever && isPerfect ? 'FEVER!' : isPerfect ? 'PERFECT!' : 'GOOD!',
+          color: isFever ? '#fde047' : isPerfect ? '#fde047' : '#7dd3fc',
           age: 0,
           maxAge: 26,
         });
@@ -614,6 +652,7 @@ export function createFrostspireChimeCanvas(canvas: HTMLCanvasElement): Frostspi
           hits,
           total: totalNotes,
           accuracyPct: getAccuracyPct(),
+          isFever,
         };
       }
 
@@ -622,7 +661,29 @@ export function createFrostspireChimeCanvas(canvas: HTMLCanvasElement): Frostspi
         popups.push({ x: lane.x, y: HIT_Y - 14, text: 'EARLY', color: '#94a3b8', age: 0, maxAge: 20 });
         emitProgress();
       }
-      return { judgment: 'miss', score, combo, bestCombo, hits, total: totalNotes, accuracyPct: getAccuracyPct() };
+      return {
+        judgment: 'miss',
+        score,
+        combo,
+        bestCombo,
+        hits,
+        total: totalNotes,
+        accuracyPct: getAccuracyPct(),
+        isFever: false,
+      };
+    },
+    getLaneAtCanvasX(canvasX: number): number {
+      if (canvasX < 20 || canvasX > W - 20) return -1;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (const lane of PIPE_LANES) {
+        const d = Math.abs(canvasX - lane.x);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = lane.id;
+        }
+      }
+      return bestIdx;
     },
     triggerHarmonyBurst(label: string, color = '#7dd3fc') {
       callout = { text: label, color, until: tick + 95 };

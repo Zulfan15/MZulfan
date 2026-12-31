@@ -23,6 +23,8 @@ import { adaptHolloknightmonForPortfolio, HOLLOKNIGHTMON_PORTFOLIO_ENTRY } from 
 import { HOLLOKNIGHTMON_META } from './holloknightmon/holloknightmon.meta';
 import { adaptJesmonXForPortfolio, JESMON_X_PORTFOLIO_ENTRY } from './jesmon_x/adapters/portfolioDigimon';
 import { JESMON_X_META } from './jesmon_x/jesmon_x.meta';
+import { adaptJesmonX3dForPortfolio, JESMON_X_3D_PORTFOLIO_ENTRY } from './jesmon_x_3d/adapters/portfolioDigimon';
+import { JESMON_X_3D_META } from './jesmon_x_3d/jesmon_x_3d.meta';
 import { adaptJupitermonWmForPortfolio, JUPITERMON_WM_PORTFOLIO_ENTRY } from './jupitermon_wm/adapters/portfolioDigimon';
 import { JUPITERMON_WM_META } from './jupitermon_wm/jupitermon_wm.meta';
 import { adaptKaratiamonForPortfolio, KARATIAMON_PORTFOLIO_ENTRY } from './karatiamon/adapters/portfolioDigimon';
@@ -49,6 +51,8 @@ import { adaptShogunAlphamonForPortfolio, SHOGUN_ALPHAMON_PORTFOLIO_ENTRY } from
 import { SHOGUN_ALPHAMON_META } from './shogun_alphamon/shogun_alphamon.meta';
 import { adaptTitamonSkullForPortfolio, TITAMON_SKULL_PORTFOLIO_ENTRY } from './titamon_skull/adapters/portfolioDigimon';
 import { TITAMON_SKULL_META } from './titamon_skull/titamon_skull.meta';
+import { adaptTitamonSkull3dForPortfolio, TITAMON_SKULL_3D_PORTFOLIO_ENTRY } from './titamon_skull_3d/adapters/portfolioDigimon';
+import { TITAMON_SKULL_3D_META } from './titamon_skull_3d/titamon_skull_3d.meta';
 import { adaptVamdramonForPortfolio, VAMDRAMON_PORTFOLIO_ENTRY } from './vamdramon/adapters/portfolioDigimon';
 import { VAMDRAMON_META } from './vamdramon/vamdramon.meta';
 import { adaptVexatiamonBerserkerForPortfolio, VEXATIAMON_BERSERKER_PORTFOLIO_ENTRY } from './vexatiamon_berserker/adapters/portfolioDigimon';
@@ -73,6 +77,7 @@ export {
   GRACENOVAMON_PORTFOLIO_ENTRY,
   HOLLOKNIGHTMON_PORTFOLIO_ENTRY,
   JESMON_X_PORTFOLIO_ENTRY,
+  JESMON_X_3D_PORTFOLIO_ENTRY,
   JUPITERMON_WM_PORTFOLIO_ENTRY,
   KARATIAMON_PORTFOLIO_ENTRY,
   KENTAUROSMON_X_PORTFOLIO_ENTRY,
@@ -86,6 +91,7 @@ export {
   SAKUYAMON_X_PORTFOLIO_ENTRY,
   SHOGUN_ALPHAMON_PORTFOLIO_ENTRY,
   TITAMON_SKULL_PORTFOLIO_ENTRY,
+  TITAMON_SKULL_3D_PORTFOLIO_ENTRY,
   VAMDRAMON_PORTFOLIO_ENTRY,
   VEXATIAMON_BERSERKER_PORTFOLIO_ENTRY,
   VICTORYGROWLMON_PORTFOLIO_ENTRY,
@@ -106,6 +112,7 @@ export const ROSTER_PORTFOLIO_LOADERS: ReadonlyArray<readonly [string, CustomDig
   [GRACENOVAMON_META.id, adaptGraceNovamonForPortfolio],
   [HOLLOKNIGHTMON_META.id, adaptHolloknightmonForPortfolio],
   [JESMON_X_META.id, adaptJesmonXForPortfolio],
+  [JESMON_X_3D_META.id, adaptJesmonX3dForPortfolio],
   [JUPITERMON_WM_META.id, adaptJupitermonWmForPortfolio],
   [KARATIAMON_META.id, adaptKaratiamonForPortfolio],
   [KENTAUROSMON_X_META.id, adaptKentaurosmonXForPortfolio],
@@ -119,6 +126,7 @@ export const ROSTER_PORTFOLIO_LOADERS: ReadonlyArray<readonly [string, CustomDig
   [SAKUYAMON_X_META.id, adaptSakuyamonXForPortfolio],
   [SHOGUN_ALPHAMON_META.id, adaptShogunAlphamonForPortfolio],
   [TITAMON_SKULL_META.id, adaptTitamonSkullForPortfolio],
+  [TITAMON_SKULL_3D_META.id, adaptTitamonSkull3dForPortfolio],
   [VAMDRAMON_META.id, adaptVamdramonForPortfolio],
   [VEXATIAMON_BERSERKER_META.id, adaptVexatiamonBerserkerForPortfolio],
   [VICTORYGROWLMON_META.id, adaptVictoryGrowlmonForPortfolio],

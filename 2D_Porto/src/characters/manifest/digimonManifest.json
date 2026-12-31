@@ -253,7 +253,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -765,7 +765,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -1021,7 +1021,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -1533,7 +1533,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -1793,7 +1793,7 @@
       6
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -2049,7 +2049,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -2312,7 +2312,7 @@
       6
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -2568,7 +2568,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -3080,7 +3080,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -3336,7 +3336,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -3592,7 +3592,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -3848,7 +3848,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -4104,7 +4104,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -4620,7 +4620,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -4876,7 +4876,7 @@
       }
     ],
     "mountPosture": "saddle",
-    "rideClass": "surf"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -5388,7 +5388,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -5644,7 +5644,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -5900,7 +5900,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -6668,7 +6668,7 @@
       }
     ],
     "mountPosture": "saddle",
-    "rideClass": "surf"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -7180,7 +7180,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -8460,7 +8460,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -9236,7 +9236,7 @@
       5
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -9748,7 +9748,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -10772,7 +10772,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -11028,7 +11028,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -12056,7 +12056,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -12094,10 +12094,10 @@
       }
     },
     "chroma": {
-      "idle": "border-green-despill",
-      "walk": "border-green-despill",
+      "idle": "border-green",
+      "walk": "border-green",
       "battle": "border-green",
-      "icon": "border-green-despill"
+      "icon": "border-green"
     },
     "idleRects": {
       "N": {
@@ -12312,7 +12312,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "surf"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -12568,7 +12568,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -13080,7 +13080,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -13336,7 +13336,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -13592,7 +13592,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -13848,7 +13848,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -13886,10 +13886,10 @@
       }
     },
     "chroma": {
-      "idle": "border-green-despill",
-      "walk": "border-green-despill",
+      "idle": "border-green",
+      "walk": "border-green",
       "battle": "border-green",
-      "icon": "border-green-despill"
+      "icon": "border-green"
     },
     "idleRects": {
       "N": {
@@ -14360,7 +14360,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -14620,7 +14620,7 @@
       6
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {
@@ -14876,7 +14876,7 @@
       }
     ],
     "mountPosture": "shoulder",
-    "rideClass": "charge"
+    "rideClass": "sky"
   },
   {
     "meta": {

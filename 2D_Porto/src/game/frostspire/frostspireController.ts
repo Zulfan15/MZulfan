@@ -10,20 +10,29 @@ import {
   addFrostspireRuneWish,
   claimFrostspireDailyStamp,
   claimGraceNovaAuroraGift,
+  dispatchFrostspireExpedition,
   drawFrostspireDivination,
   forgeFrostspireCharm,
+  FROSTSPIRE_AURORA_PHASES,
+  FROSTSPIRE_DAILY_EXPEDITION_LIMIT,
   FROSTSPIRE_DAILY_ORGAN_LIMIT,
+  FROSTSPIRE_EXPEDITIONS,
   FROSTSPIRE_PILGRIMAGE_CITADELS,
   FROSTSPIRE_RELIC_CHARMS,
   FROSTSPIRE_SHOP_ITEMS,
+  getFrostspireConvergenceCount,
   getFrostspireSentinelRank,
   loadFrostspireState,
   offerFrostspireCrystal,
   recordFrostspireBossWin,
   recordFrostspireCitadelWarp,
   recordFrostspireOrganWin,
+  type FrostspireAuroraPhase,
   type FrostspireBossId,
   type FrostspireCharmId,
+  type FrostspireExpeditionId,
+  type FrostspireOrganTier,
+  type FrostspireSanctuaryState,
 } from '../../engine/digi/frostspireState';
 import { createFrostspireBattleCanvas } from './frostspireBattleCanvas';
 import { createFrostspireChimeCanvas } from './frostspireChimeCanvas';
@@ -83,14 +92,100 @@ const BOSS_SPECS: Record<FrostspireBossId, BossSpec> = {
   },
 };
 
-const CHAMPION_STATS: Record<string, { name: string; hp: number; atk: number; move: string; tag: string }> = {
-  omnimon: { name: 'Omnimon', hp: 230, atk: 44, move: 'Transcendent Sword', tag: 'LV.75 ROYAL' },
-  wargreymon: { name: 'WarGreymon', hp: 215, atk: 46, move: 'Terra Force', tag: 'LV.72 FLAME' },
-  gallantmon: { name: 'Gallantmon', hp: 225, atk: 43, move: 'Lightning Joust', tag: 'LV.73 LANCE' },
-  jesmon_x: { name: 'Jesmon X', hp: 210, atk: 48, move: 'OS Generics', tag: 'LV.76 KNIGHT' },
-  amaterasumon: { name: 'Amaterasumon', hp: 235, atk: 45, move: 'Dawn Radiance', tag: 'LV.76 SOLAR' },
-  vortexdramon_x: { name: 'Vortexdramon X', hp: 220, atk: 46, move: 'Tempest Vortex', tag: 'LV.75 WIND' },
+const CHAMPION_STATS: Record<
+  string,
+  { name: string; hp: number; atk: number; move: string; tag: string; elements: readonly string[] }
+> = {
+  omnimon: {
+    name: 'Omnimon',
+    hp: 230,
+    atk: 44,
+    move: 'Transcendent Sword',
+    tag: 'LV.75 ROYAL',
+    elements: ['steel', 'fire', 'ice'],
+  },
+  wargreymon: {
+    name: 'WarGreymon',
+    hp: 215,
+    atk: 46,
+    move: 'Terra Force',
+    tag: 'LV.72 FLAME',
+    elements: ['fire', 'dragon'],
+  },
+  gallantmon: {
+    name: 'Gallantmon',
+    hp: 225,
+    atk: 43,
+    move: 'Lightning Joust',
+    tag: 'LV.73 LANCE',
+    elements: ['fighting', 'steel', 'dragon'],
+  },
+  jesmon_x: {
+    name: 'Jesmon X',
+    hp: 210,
+    atk: 48,
+    move: 'OS Generics',
+    tag: 'LV.76 KNIGHT',
+    elements: ['steel', 'fighting', 'electric'],
+  },
+  amaterasumon: {
+    name: 'Amaterasumon',
+    hp: 235,
+    atk: 45,
+    move: 'Dawn Radiance',
+    tag: 'LV.76 SOLAR',
+    elements: ['fire', 'electric', 'psychic'],
+  },
+  vortexdramon_x: {
+    name: 'Vortexdramon X',
+    hp: 220,
+    atk: 46,
+    move: 'Tempest Vortex',
+    tag: 'LV.75 WIND',
+    elements: ['dragon', 'flying', 'electric'],
+  },
+  fenriloogamon_tm: {
+    name: 'Fenriloogamon TM',
+    hp: 235,
+    atk: 49,
+    move: 'Glacier Fang Sever',
+    tag: 'LV.77 FANG',
+    elements: ['dark', 'electric', 'ice'],
+  },
+  gracenovamon: {
+    name: 'GraceNovamon',
+    hp: 255,
+    atk: 51,
+    move: 'Dissolution of Solstice',
+    tag: 'LV.80 NOVA',
+    elements: ['dark', 'fire', 'rock'],
+  },
 };
+
+const GUARDIAN_TACTICAL_TIPS: Record<FrostspireBossId, string> = {
+  fenriloogamon_tm:
+    'TACTICAL TIP — FENRILOOGAMON TM: Weak to FIRE, FIGHTING & ELECTRIC (WarGreymon, Jesmon X, Vortexdramon X deal 2× WEAK bonus!). In Phase 2 (<=50% HP), it triggers Polar Blizzard (+25% Break/Counter) — break its charged Ult with [2] Cryo Break!',
+  gaspiritamon:
+    'TACTICAL TIP — GASPIRITAMON: Weak to FIRE, STEEL & DRAGON (Omnimon, Gallantmon, WarGreymon shine!). Heavy hammer Ults hit hard during Blizzard, so brace [3] Glacier Guard or shift to Permafrost Calm (-20% DMG) right before Ult turns!',
+  gracenovamon:
+    'TACTICAL TIP — GRACENOVAMON: Weak to DARK, FIRE & ROCK (WarGreymon & Amaterasumon excel!). At <=50% HP, Twin-Star Solstice ignites (+20% ATK for both sides). Stack +20% Organ ATK, +15% Rose Prism Charm & 100% Aurora Burst to finish cleanly!',
+};
+
+function getMatchedWeakness(fighterId: string, bossId: FrostspireBossId): string | null {
+  const champ = CHAMPION_STATS[fighterId];
+  const boss = BOSS_SPECS[bossId];
+  if (!champ || !boss) return null;
+  for (const el of champ.elements) {
+    if (boss.weaknesses.includes(el)) return el;
+  }
+  return null;
+}
+
+function isFighterUnlocked(id: string, state: FrostspireSanctuaryState, sealAwakened: boolean): boolean {
+  if (id === 'fenriloogamon_tm') return state.bossDefeated.fenriloogamon_tm;
+  if (id === 'gracenovamon') return sealAwakened;
+  return true;
+}
 
 const STATION_SPEAKER_COPY: Record<
   string,
@@ -155,7 +250,7 @@ const STATION_SPEAKER_COPY: Record<
 const PIPE_FREQS = [293.66, 349.23, 440.0, 523.25, 587.33];
 
 let organAudioCtx: AudioContext | null = null;
-function playOrganPipeNote(freq: number): void {
+function playOrganPipeNote(freq: number, isFever = false): void {
   try {
     const Ctor =
       window.AudioContext ||
@@ -170,7 +265,7 @@ function playOrganPipeNote(freq: number): void {
 
     const filter = organAudioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1450, now);
+    filter.frequency.setValueAtTime(isFever ? 1950 : 1450, now);
 
     const oscRoot = organAudioCtx.createOscillator();
     oscRoot.type = 'sawtooth';
@@ -181,7 +276,7 @@ function playOrganPipeNote(freq: number): void {
     oscOctave.frequency.setValueAtTime(freq * 2, now);
 
     const octaveGain = organAudioCtx.createGain();
-    octaveGain.gain.setValueAtTime(0.32, now);
+    octaveGain.gain.setValueAtTime(isFever ? 0.42 : 0.32, now);
 
     const master = organAudioCtx.createGain();
     master.gain.setValueAtTime(0.002, now);
@@ -193,6 +288,18 @@ function playOrganPipeNote(freq: number): void {
     octaveGain.connect(filter);
     filter.connect(master);
     master.connect(organAudioCtx.destination);
+
+    if (isFever) {
+      const oscFifth = organAudioCtx.createOscillator();
+      oscFifth.type = 'sine';
+      oscFifth.frequency.setValueAtTime(freq * 1.498, now);
+      const fifthGain = organAudioCtx.createGain();
+      fifthGain.gain.setValueAtTime(0.24, now);
+      oscFifth.connect(fifthGain);
+      fifthGain.connect(filter);
+      oscFifth.start(now);
+      oscFifth.stop(now + 0.46);
+    }
 
     oscRoot.start(now);
     oscOctave.start(now);
@@ -263,6 +370,8 @@ export function initFrostspirePage(): (() => void) | null {
   let selectedChallenge: ChallengeMode = 'gracenovamon';
   let activeSpeakerId = 'gracenovamon';
 
+  let battleSpeedFast = false;
+
   const battle = {
     active: false,
     gauntlet: false,
@@ -276,13 +385,18 @@ export function initFrostspirePage(): (() => void) | null {
     bHp: 270,
     bMaxHp: 270,
     bCharging: false,
+    bPhase: 1 as 1 | 2,
+    auroraPhase: 'aurora' as FrostspireAuroraPhase,
+    phaseShiftCooldown: 0,
+    swappedThisWave: false,
     busy: false,
   };
 
-  let organTierNotes: 3 | 4 | 5 = 3;
+  let organTierNotes: FrostspireOrganTier = 3;
   let organLiveScore = 0;
   let organLiveCombo = 0;
   let organLiveAcc = '--%';
+  let organLiveFever = false;
   let organHymnRunning = false;
 
   const setDialogue = (speaker: string, line: string, digiId = activeSpeakerId) => {
@@ -353,8 +467,31 @@ export function initFrostspirePage(): (() => void) | null {
       }
     }
 
+    const matchPill = document.getElementById('frz-weak-match-pill');
+    const matchedEl = getMatchedWeakness(selectedFighterId, spec.id);
+    if (matchPill) {
+      matchPill.hidden = !matchedEl;
+      if (matchedEl) matchPill.textContent = `2× WEAK: ${matchedEl.toUpperCase()}`;
+    }
+
+    const state = loadFrostspireState();
     root.querySelectorAll<HTMLButtonElement>('[data-frz-challenge]').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.getAttribute('data-frz-challenge') === selectedChallenge);
+      const ch = btn.getAttribute('data-frz-challenge');
+      btn.classList.toggle('is-active', ch === selectedChallenge);
+      const baseLabel =
+        ch === 'fenriloogamon_tm'
+          ? 'W1 FENRIR'
+          : ch === 'gaspiritamon'
+            ? 'W2 GASPIRIT'
+            : ch === 'gracenovamon'
+              ? 'GRACENOVA'
+              : '3-WAVE ★';
+      if (ch && ch !== 'gauntlet' && (ch === 'fenriloogamon_tm' || ch === 'gaspiritamon' || ch === 'gracenovamon')) {
+        const best = state.bossBestTurns[ch];
+        btn.textContent = best ? `${baseLabel} · ✓${best}T` : baseLabel;
+      } else {
+        btn.textContent = baseLabel;
+      }
     });
   };
 
@@ -366,15 +503,49 @@ export function initFrostspirePage(): (() => void) | null {
         : selectedChallenge;
     const bossSpec = BOSS_SPECS[focusBoss];
     const fighterSpec = CHAMPION_STATS[selectedFighterId] || CHAMPION_STATS.omnimon;
+    const state = loadFrostspireState();
+    const convMul = getFrostspireConvergenceCount() >= 4 ? 1.25 : 1.0;
+    const today = new Date().toISOString().slice(0, 10);
+    const activeDiv = state.divination?.date === today ? state.divination : null;
+    const previewMaxHp =
+      Math.round(fighterSpec.hp * convMul * (activeDiv?.buffKey === 'hp' ? 1.2 : 1.0)) +
+      (state.ownedCharms.gaspirit_aegis ? 35 : 0);
 
     battleCtrl?.setCombatants(selectedFighterId, bossSpec.id, isCitadelSealUnlocked('frost-citadel'));
+    battleCtrl?.setAuroraPhase(battle.auroraPhase);
+    battleCtrl?.setBossPhase(battle.bPhase);
     battleCtrl?.setBossCharging(battle.active && battle.bCharging);
+    battleCtrl?.setBattleActive(battle.active);
+
+    const vpEl = document.getElementById('frz-battle-viewport');
+    if (vpEl) vpEl.classList.toggle('is-clickable', !battle.active);
+
+    const phaseSpec = FROSTSPIRE_AURORA_PHASES.find((p) => p.id === battle.auroraPhase) || FROSTSPIRE_AURORA_PHASES[0];
+    const phaseBadge = document.getElementById('frz-aurora-phase-badge');
+    const phaseNote = document.getElementById('frz-aurora-phase-note');
+    const shiftBtn = document.getElementById('frz-shift-phase-btn') as HTMLButtonElement | null;
+    const speedBtn = document.getElementById('frz-speed-btn') as HTMLButtonElement | null;
+    if (phaseBadge) {
+      phaseBadge.textContent = phaseSpec.label;
+      phaseBadge.style.borderColor = phaseSpec.color;
+      phaseBadge.style.background = phaseSpec.bgTint;
+    }
+    if (phaseNote) phaseNote.textContent = phaseSpec.effectNote;
+    if (shiftBtn) {
+      shiftBtn.disabled = !battle.active || battle.busy || battle.phaseShiftCooldown > 0;
+      shiftBtn.textContent =
+        battle.phaseShiftCooldown > 0 ? `SHIFT (${battle.phaseShiftCooldown}T)` : 'SHIFT [Q]';
+    }
+    if (speedBtn) {
+      speedBtn.textContent = battleSpeedFast ? '2× SPD' : '1× SPD';
+      speedBtn.classList.toggle('is-active', battleSpeedFast);
+    }
 
     const sigMoveName = document.getElementById('frz-move-sig-name');
     if (sigMoveName) sigMoveName.textContent = fighterSpec.move.toUpperCase();
 
-    const pMax = battle.active ? battle.pMaxHp : fighterSpec.hp;
-    const pCur = battle.active ? battle.pHp : fighterSpec.hp;
+    const pMax = battle.active ? battle.pMaxHp : previewMaxHp;
+    const pCur = battle.active ? battle.pHp : previewMaxHp;
     const bMax = battle.active ? battle.bMaxHp : bossSpec.hp;
     const bCur = battle.active ? battle.bHp : bossSpec.hp;
 
@@ -387,6 +558,7 @@ export function initFrostspirePage(): (() => void) | null {
     const pBurstText = document.getElementById('frz-p-burst-text');
     const pBurstBar = document.getElementById('frz-p-burst-bar');
 
+    const bossPlate = document.getElementById('frz-boss-plate');
     const bName = document.getElementById('frz-b-name');
     const bHpText = document.getElementById('frz-b-hp-text');
     const bHpBar = document.getElementById('frz-b-hp-bar');
@@ -404,19 +576,30 @@ export function initFrostspirePage(): (() => void) | null {
     if (pBurstText) pBurstText.textContent = `${battle.pBurst}%`;
     if (pBurstBar) pBurstBar.style.width = `${battle.pBurst}%`;
 
+    if (bossPlate) bossPlate.classList.toggle('is-phase2', battle.active && battle.bPhase === 2);
     if (bName) bName.textContent = bossSpec.name;
     if (bHpText) bHpText.textContent = `${bCur}/${bMax}`;
     if (bHpBar) bHpBar.style.width = `${bPct}%`;
     if (bStatusText) {
-      bStatusText.textContent = battle.bCharging
-        ? 'CHARGING ULT!'
-        : battle.active
-          ? `WAVE ${battle.waveIdx + 1}/${battle.waves.length}`
-          : 'READY';
+      const wavePart = `WAVE ${battle.waveIdx + 1}/${battle.waves.length}`;
+      bStatusText.textContent = !battle.active
+        ? 'READY'
+        : battle.bCharging
+          ? battle.bPhase === 2
+            ? 'P2 CHARGING ULT!'
+            : 'CHARGING ULT!'
+          : battle.bPhase === 2
+            ? `P2 OVERDRIVE · ${wavePart}`
+            : wavePart;
     }
-    if (bChargeBar) bChargeBar.style.width = battle.bCharging ? '100%' : '20%';
+    if (bChargeBar) bChargeBar.style.width = battle.bCharging ? '100%' : battle.bPhase === 2 ? '55%' : '20%';
     if (turnPill) turnPill.textContent = battle.active ? `TURN ${battle.turn}` : 'READY';
     if (elixirSpan) elixirSpan.textContent = String(battle.elixirs);
+
+    const startBtn = document.getElementById('frz-battle-start-btn') as HTMLButtonElement | null;
+    if (startBtn) {
+      startBtn.textContent = battle.active ? 'RESTART CATHEDRAL TRIAL' : 'CHALLENGE CATHEDRAL TRIAL';
+    }
 
     const canAct = battle.active && !battle.busy;
     const setDisabled = (id: string, off: boolean) => {
@@ -655,10 +838,19 @@ export function initFrostspirePage(): (() => void) | null {
     const state = loadFrostspireState();
     const gState: GameState = gameStore.getState();
     const sealAwakened = isCitadelSealUnlocked('frost-citadel');
+    const convCount = getFrostspireConvergenceCount();
     const rank = getFrostspireSentinelRank(state);
     const defeatedCount = Object.values(state.bossDefeated).filter(Boolean).length;
     const charmCount = Object.values(state.ownedCharms).filter(Boolean).length;
     const today = new Date().toISOString().slice(0, 10);
+
+    // Unlockable Champion Guard Roster
+    root.querySelectorAll<HTMLButtonElement>('[data-frz-fighter]').forEach((btn) => {
+      const fid = btn.getAttribute('data-frz-fighter') || '';
+      const unlocked = isFighterUnlocked(fid, state, sealAwakened);
+      btn.classList.toggle('is-locked', !unlocked);
+      btn.classList.toggle('is-lead', fid === selectedFighterId);
+    });
 
     // Header Chips + 4-Citadel Seal Pips
     root.querySelectorAll<HTMLElement>('[data-frz-pip]').forEach((pip) => {
@@ -692,11 +884,13 @@ export function initFrostspirePage(): (() => void) | null {
     if (buffNote) {
       const buffs: string[] = [];
       if (state.organHarmonized) buffs.push('+20% Aurora Organ ATK');
+      if (state.masterworkOrganCleared) buffs.push('Masterwork (+35% Start Burst)');
       if (state.divination?.date === today) buffs.push(`Compass: ${state.divination.buffLabel}`);
       if (state.ownedCharms.aurora_prism) buffs.push('Rose Prism (+15% ATK)');
       if (state.ownedCharms.fenrir_fang) buffs.push('Fenrir Fang (+15% CRIT/+1 Elixir)');
       if (state.ownedCharms.gaspirit_aegis) buffs.push('Gaspirit Aegis (+35 HP)');
       if (state.bondHearts > 0) buffs.push(`Bond +${state.bondHearts * 3}% ATK`);
+      if (convCount >= 4) buffs.push('Grand Convergence (+25% HP/ATK)');
       buffNote.textContent =
         buffs.length > 0
           ? `ACTIVE SYNERGIES: ${buffs.join(' · ')}`
@@ -727,27 +921,39 @@ export function initFrostspirePage(): (() => void) | null {
             : 'CLAIM SOLSTICE GIFT (+1 SHARD, +1 RESTORE)';
     }
 
-    // Tab 2 Organ LCD
+    // Tab 2 Organ LCD & Tier 6 Masterwork Lock
     const orgToday = document.getElementById('frz-chime-today');
     if (orgToday) orgToday.textContent = `${state.dailyOrganCount}/${FROSTSPIRE_DAILY_ORGAN_LIMIT}`;
     const orgScoreEl = document.getElementById('frz-chime-score');
     if (orgScoreEl) orgScoreEl.textContent = String(organLiveScore);
     const orgStreakEl = document.getElementById('frz-chime-streak');
-    if (orgStreakEl) orgStreakEl.textContent = `${organLiveCombo}x`;
+    if (orgStreakEl) orgStreakEl.textContent = `${organLiveCombo}x${organLiveFever ? ' ★' : ''}`;
     const orgAccEl = document.getElementById('frz-chime-acc');
     if (orgAccEl) orgAccEl.textContent = organLiveAcc;
+    const tier6Btn = document.getElementById('frz-tier6-btn') as HTMLButtonElement | null;
+    if (tier6Btn) {
+      const tier6Unlocked = state.organHarmonized || rank.tier >= 2;
+      tier6Btn.disabled = !tier6Unlocked;
+      tier6Btn.textContent = tier6Unlocked ? 'GRACENOVA (30 · +2 SHARDS)' : 'GRACENOVA (LOCKED · HARMONIZE FIRST)';
+    }
     chimeCtrl?.updateState({
       tierNotes: organTierNotes,
       sealLit: sealAwakened,
     });
 
-    // Tab 3 Divination + Rune Wall + Pilgrimage
+    // Tab 3 Divination + Polar Expeditions + Convergence + Rune Wall + Pilgrimage
     const divSlip = document.getElementById('frz-divination-slip');
     const divBadge = document.getElementById('frz-divination-badge');
     const divStamp = document.getElementById('frz-divination-stamp');
-    if (divBadge) divBadge.textContent = state.divination?.date === today ? 'ACTIVE TODAY' : 'READY TO DRAW';
-    if (divStamp) divStamp.textContent = state.divination?.date === today ? 'STAR-COMPASS · BLESSED' : 'STAR-COMPASS · READY';
-    if (divSlip && state.divination?.date === today) {
+    const divBtn = document.getElementById('frz-draw-div-btn') as HTMLButtonElement | null;
+    const divDrawnToday = state.divination?.date === today;
+    if (divBadge) divBadge.textContent = divDrawnToday ? 'ACTIVE TODAY' : 'READY TO DRAW';
+    if (divStamp) divStamp.textContent = divDrawnToday ? 'STAR-COMPASS · BLESSED' : 'STAR-COMPASS · READY';
+    if (divBtn) {
+      divBtn.disabled = divDrawnToday;
+      divBtn.textContent = divDrawnToday ? 'COMPASS ALIGNED TODAY' : 'CONSULT STAR-COMPASS (+₽80)';
+    }
+    if (divSlip && state.divination && divDrawnToday) {
       divSlip.innerHTML = '';
       const h = document.createElement('div');
       h.style.cssText = 'font-family:var(--font-mono,monospace);font-size:0.74rem;font-weight:900;color:#1d4ed8;';
@@ -759,6 +965,32 @@ export function initFrostspirePage(): (() => void) | null {
       divSlip.appendChild(h);
       divSlip.appendChild(p);
     }
+
+    const expCountBadge = document.getElementById('frz-expedition-count');
+    if (expCountBadge) expCountBadge.textContent = `${state.dailyExpeditionCount}/${FROSTSPIRE_DAILY_EXPEDITION_LIMIT} TODAY`;
+    const expLimitReached = state.dailyExpeditionCount >= FROSTSPIRE_DAILY_EXPEDITION_LIMIT;
+    root.querySelectorAll<HTMLButtonElement>('[data-frz-expedition]').forEach((btn) => {
+      const expId = btn.getAttribute('data-frz-expedition') as FrostspireExpeditionId | null;
+      const spec = FROSTSPIRE_EXPEDITIONS.find((e) => e.id === expId);
+      btn.disabled = expLimitReached;
+      if (expLimitReached) {
+        btn.textContent = '3/3 DONE TODAY';
+      } else if (spec?.guaranteedShardIfSeal && sealAwakened) {
+        btn.textContent = 'DISPATCH (★SHARD)';
+      } else {
+        btn.textContent = 'DISPATCH';
+      }
+    });
+
+    const convNote = document.getElementById('frz-convergence-note');
+    if (convNote) {
+      convNote.classList.toggle('is-active', convCount >= 4);
+      convNote.textContent =
+        convCount >= 4
+          ? 'GRAND CONVERGENCE ACTIVE ★ +25% CHAMPION HP & ATK IN EVERY BOSS TRIAL!'
+          : `${convCount}/4 SEALS · AWAKEN ALL 4 FOR GRAND CONVERGENCE (+25% HP & ATK IN TRIALS)`;
+    }
+
     renderRuneBoard();
     renderPilgrimageGrid();
 
@@ -792,6 +1024,8 @@ export function initFrostspirePage(): (() => void) | null {
     setStat('frz-stat-bond', `${state.bondHearts}/5`);
     setStat('frz-stat-shards', String(state.frostShards));
     setStat('frz-stat-charms', `${charmCount}/3`);
+    setStat('frz-stat-expeditions', String(state.expeditionsCompletedTotal));
+    setStat('frz-stat-masterwork', state.masterworkOrganCleared ? 'CLEARED ★' : 'SEALED');
 
     const stampsRow = document.getElementById('frz-daily-stamps');
     if (stampsRow) {
@@ -822,11 +1056,13 @@ export function initFrostspirePage(): (() => void) | null {
       mileGrid.innerHTML = '';
       const miles: Array<[string, boolean]> = [
         ['HARMONIZE AURORA ORGAN', state.organHarmonized],
+        ['CLEAR MASTERWORK ORGAN', state.masterworkOrganCleared],
         ['DEFEAT FENRILOOGAMON TM', state.bossDefeated.fenriloogamon_tm],
         ['DEFEAT GASPIRITAMON', state.bossDefeated.gaspiritamon],
         ['AWAKEN FROSTSPIRE SEAL', sealAwakened],
         ['CLEAR 3-WAVE GAUNTLET', state.gauntletClears > 0],
         ['FORGE ALL 3 CHARMS', charmCount >= 3],
+        ['DISPATCH 3 EXPEDITIONS', state.expeditionsCompletedTotal >= 3],
       ];
       for (const [title, done] of miles) {
         const div = document.createElement('div');
@@ -835,6 +1071,16 @@ export function initFrostspirePage(): (() => void) | null {
         mileGrid.appendChild(div);
       }
     }
+
+    // Guardian Dossier status badges
+    root.querySelectorAll<HTMLElement>('[data-frz-dossier-status]').forEach((badge) => {
+      const gid = badge.getAttribute('data-frz-dossier-status') as FrostspireBossId | null;
+      if (!gid) return;
+      const done = state.bossDefeated[gid];
+      const best = state.bossBestTurns[gid];
+      badge.classList.toggle('is-conquered', done);
+      badge.textContent = done ? (best ? `CONQUERED ★ (${best}T)` : 'CONQUERED ★') : 'UNDEFEATED';
+    });
 
     renderChallengeBanner();
     syncBattleBars();
@@ -846,6 +1092,7 @@ export function initFrostspirePage(): (() => void) | null {
     const today = new Date().toISOString().slice(0, 10);
     const activeDiv = state.divination?.date === today ? state.divination : null;
     const hpMul = activeDiv?.buffKey === 'hp' ? 1.2 : 1.0;
+    const convMul = getFrostspireConvergenceCount() >= 4 ? 1.25 : 1.0;
     const aegisHp = state.ownedCharms.gaspirit_aegis ? 35 : 0;
 
     battle.active = true;
@@ -853,11 +1100,18 @@ export function initFrostspirePage(): (() => void) | null {
     battle.waves = mode === 'gauntlet' ? ['fenriloogamon_tm', 'gaspiritamon', 'gracenovamon'] : [mode];
     battle.waveIdx = 0;
     battle.turn = 1;
-    battle.pMaxHp = Math.round(base.hp * hpMul) + aegisHp;
+    battle.pMaxHp = Math.round(base.hp * hpMul * convMul) + aegisHp;
     battle.pHp = battle.pMaxHp;
-    battle.pBurst = activeDiv?.buffKey === 'burst' ? 35 : 0;
+    battle.pBurst = Math.min(
+      100,
+      (activeDiv?.buffKey === 'burst' ? 35 : 0) + (state.masterworkOrganCleared ? 35 : 0)
+    );
     battle.elixirs = 2 + (activeDiv?.buffKey === 'elixir' ? 1 : 0) + (state.ownedCharms.fenrir_fang ? 1 : 0);
     battle.bCharging = false;
+    battle.bPhase = 1;
+    battle.auroraPhase = 'aurora';
+    battle.phaseShiftCooldown = 0;
+    battle.swappedThisWave = false;
     battle.busy = false;
 
     const boss = BOSS_SPECS[battle.waves[0]];
@@ -868,35 +1122,43 @@ export function initFrostspirePage(): (() => void) | null {
     selectTab('sanctuary');
     triggerDigiWave('digi-frostspire', `VS ${boss.name}!`, '#38bdf8');
     setDialogue(boss.name, `Show me your Champion resolve beneath Frostspire, ${base.name}! En garde!`, boss.id);
-    appendLog(`Trial begun: ${base.name} vs ${boss.name} (${boss.hp} HP).`);
+    appendLog(`Trial begun: ${base.name} vs ${boss.name} (${boss.hp} HP · Sky: AURORA BOREALIS).`);
     syncAllUi();
   };
 
   const handleVictory = () => {
     const boss = BOSS_SPECS[battle.waves[battle.waveIdx]];
     const isFinal = battle.waveIdx >= battle.waves.length - 1;
-    const { newlyAwakenedSeal, shardsAwarded } = recordFrostspireBossWin(boss.id, battle.gauntlet && isFinal);
+    const { newlyAwakenedSeal, shardsAwarded } = recordFrostspireBossWin(
+      boss.id,
+      battle.gauntlet && isFinal,
+      battle.turn
+    );
 
     const moneyGain = boss.rewardMoney + (battle.gauntlet && isFinal ? 160 : 0);
     const bpGain = boss.rewardBp + (battle.gauntlet && isFinal ? 6 : 0);
     gameStore.addMoney(moneyGain);
     gameStore.addBp(bpGain);
     sfx.catchSuccess();
-    appendLog(`VICTORY! ${boss.name} defeated (+₽${moneyGain}, +${bpGain} BP, +${shardsAwarded} Frost Shards)!`);
+    appendLog(`VICTORY! ${boss.name} defeated in ${battle.turn}T (+₽${moneyGain}, +${bpGain} BP, +${shardsAwarded} Frost Shards)!`);
 
     if (!isFinal) {
       battle.waveIdx += 1;
       battle.turn = 1;
       battle.bCharging = false;
+      battle.bPhase = 1;
+      battle.swappedThisWave = false;
+      battle.busy = false;
       const nextBoss = BOSS_SPECS[battle.waves[battle.waveIdx]];
       battle.bMaxHp = nextBoss.hp;
       battle.bHp = nextBoss.hp;
-      battle.pHp = Math.min(battle.pMaxHp, battle.pHp + Math.round(battle.pMaxHp * 0.35));
-      battleCtrl?.triggerHeal('player', '+35% WAVE HEAL');
+      const waveHealMul = battle.auroraPhase === 'permafrost' ? 0.44 : 0.35;
+      battle.pHp = Math.min(battle.pMaxHp, battle.pHp + Math.round(battle.pMaxHp * waveHealMul));
+      battleCtrl?.triggerHeal('player', '+WAVE HEAL');
       triggerDigiWave('digi-frostspire', `WAVE ${battle.waveIdx + 1}: ${nextBoss.name}!`, '#7dd3fc');
       setDialogue(
         nextBoss.name,
-        `${boss.name}yielded—now endure Wave ${battle.waveIdx + 1} of Frostspire Aurora Trial!`,
+        `${boss.name} yielded—now endure Wave ${battle.waveIdx + 1} of Frostspire Aurora Trial!`,
         nextBoss.id
       );
       syncAllUi();
@@ -904,6 +1166,7 @@ export function initFrostspirePage(): (() => void) | null {
     }
 
     battle.active = false;
+    battle.bPhase = 1;
     battle.busy = false;
     triggerDigiWave(
       'digi-frostspire',
@@ -913,11 +1176,26 @@ export function initFrostspirePage(): (() => void) | null {
     setDialogue(
       boss.name,
       newlyAwakenedSeal
-        ? `Splendid! The Frostspire Elemental Seal blazes across the Rose Window (+${shardsAwarded} Frost Shards). Check the Polar Warp Circle (23, 71) outside!`
+        ? `Splendid! The Frostspire Elemental Seal blazes across the Rose Window (+${shardsAwarded} Frost Shards) & GraceNovamon joined your Champion roster! Check Polar Warp (23, 71) outside!`
         : `Well fought, Tamer! Claim +₽${moneyGain}, +${bpGain} BP & +${shardsAwarded} Frost Shards for the Relic Forge.`,
       boss.id
     );
     syncAllUi();
+  };
+
+  const shiftAuroraPhase = (manual = true) => {
+    if (!battle.active || battle.busy) return;
+    if (manual && battle.phaseShiftCooldown > 0) return;
+    const order: readonly FrostspireAuroraPhase[] = ['aurora', 'blizzard', 'solstice', 'permafrost'];
+    const curIdx = order.indexOf(battle.auroraPhase);
+    battle.auroraPhase = order[(curIdx + 1) % order.length];
+    if (manual) {
+      battle.phaseShiftCooldown = 2;
+      sfx.select();
+      const spec = FROSTSPIRE_AURORA_PHASES.find((p) => p.id === battle.auroraPhase);
+      appendLog(`Polar Sky shifted to ${spec?.label || battle.auroraPhase.toUpperCase()} (${spec?.effectNote || ''}).`);
+    }
+    syncBattleBars();
   };
 
   const performCombatAction = (action: 'strike' | 'break' | 'guard' | 'burst' | 'elixir') => {
@@ -930,22 +1208,31 @@ export function initFrostspirePage(): (() => void) | null {
     const activeDiv = state.divination?.date === today ? state.divination : null;
     const base = CHAMPION_STATS[selectedFighterId] || CHAMPION_STATS.omnimon;
     const boss = BOSS_SPECS[battle.waves[battle.waveIdx]];
+    const phase = battle.auroraPhase;
+    const convMul = getFrostspireConvergenceCount() >= 4 ? 1.25 : 1.0;
 
     const atkMul =
       (state.organHarmonized ? 1.2 : 1.0) *
       (activeDiv?.buffKey === 'atk' ? 1.15 : 1.0) *
       (state.ownedCharms.aurora_prism ? 1.15 : 1.0) *
-      (1 + state.bondHearts * 0.03);
+      (1 + state.bondHearts * 0.03) *
+      convMul *
+      (phase === 'solstice' ? 1.2 : 1.0);
     const critChance =
-      0.15 + (activeDiv?.buffKey === 'crit' ? 0.15 : 0) + (state.ownedCharms.fenrir_fang ? 0.15 : 0);
+      0.15 +
+      (activeDiv?.buffKey === 'crit' ? 0.15 : 0) +
+      (state.ownedCharms.fenrir_fang ? 0.15 : 0) +
+      (phase === 'aurora' ? 0.1 : 0);
     const isCrit = Math.random() < critChance;
     const critMul = isCrit ? 1.35 : 1.0;
+    const weakMatch = getMatchedWeakness(selectedFighterId, boss.id);
 
     let guarding = false;
     if (action === 'elixir') {
       if (battle.elixirs > 0) {
         battle.elixirs -= 1;
-        const heal = Math.round(battle.pMaxHp * 0.45);
+        const healFrac = phase === 'permafrost' ? 0.56 : 0.45;
+        const heal = Math.round(battle.pMaxHp * healFrac);
         battle.pHp = Math.min(battle.pMaxHp, battle.pHp + heal);
         sfx.heal();
         battleCtrl?.triggerHeal('player', `+${heal} HP`);
@@ -953,20 +1240,23 @@ export function initFrostspirePage(): (() => void) | null {
       }
     } else if (action === 'guard') {
       guarding = true;
-      const counterScale = state.ownedCharms.gaspirit_aegis ? 0.75 : 0.45;
+      const counterScale =
+        (state.ownedCharms.gaspirit_aegis ? 0.75 : 0.45) * (phase === 'blizzard' ? 1.25 : 1.0);
       const counter = Math.round(base.atk * counterScale * atkMul);
       battle.bHp = Math.max(0, battle.bHp - counter);
-      battle.pBurst = Math.min(100, battle.pBurst + 35);
+      const guardBurst = 35 + (phase === 'aurora' ? 5 : 0);
+      battle.pBurst = Math.min(100, battle.pBurst + guardBurst);
       sfx.select();
       battleCtrl?.triggerShield('player', `GUARD! -${counter}`);
-      appendLog(`Glacier Guard braced! Countered ${counter} dmg (+35% Burst).`);
+      appendLog(`Glacier Guard braced! Countered ${counter} dmg (+${guardBurst}% Burst).`);
     } else {
       let scale = 1.0;
       let moveLabel = base.move;
-      let burstGain = 25;
+      let burstGain = 25 + (phase === 'aurora' ? 5 : 0);
       let brokeCharge = false;
       let vfx: 'strike' | 'break' | 'burst' = 'strike';
       let color = '#38bdf8';
+      let superHit = false;
 
       if (action === 'break') {
         moveLabel = 'Cryo Break';
@@ -979,29 +1269,52 @@ export function initFrostspirePage(): (() => void) | null {
         } else {
           scale = 0.88;
         }
-        burstGain = 20;
+        if (phase === 'blizzard') scale *= 1.25;
+        burstGain = 20 + (phase === 'aurora' ? 5 : 0);
       } else if (action === 'burst' && battle.pBurst >= 100) {
         moveLabel = 'AURORA SOLSTICE BURST';
         vfx = 'burst';
         color = '#fde047';
-        scale = 2.15;
+        scale = 2.15 * (weakMatch ? 1.25 : 1.0);
+        superHit = Boolean(weakMatch);
         battle.pBurst = 0;
         burstGain = 0;
+      } else if (weakMatch) {
+        scale *= 1.25;
+        superHit = true;
+        color = '#fde047';
       }
 
       const dmg = Math.max(12, Math.round(base.atk * scale * atkMul * critMul));
       battle.bHp = Math.max(0, battle.bHp - dmg);
       battle.pBurst = Math.min(100, battle.pBurst + burstGain);
       sfx.confirm();
-      battleCtrl?.triggerAttack(
-        'player',
-        vfx,
-        brokeCharge ? `BREAK -${dmg}!` : isCrit ? `CRIT -${dmg}!` : `-${dmg}`,
-        color
-      );
+      const popText = brokeCharge
+        ? `BREAK -${dmg}!`
+        : superHit
+          ? `SUPER -${dmg}!`
+          : isCrit
+            ? `CRIT -${dmg}!`
+            : `-${dmg}`;
+      battleCtrl?.triggerAttack('player', vfx, popText, color);
       appendLog(
-        `${base.name} used ${moveLabel} for ${dmg} dmg${isCrit ? ' (CRIT!)' : ''}${brokeCharge ? ' (CANCELED BOSS ULT!)' : ''}!`
+        `${base.name} used ${moveLabel} for ${dmg} dmg${superHit ? ' (2× WEAK!)' : ''}${isCrit ? ' (CRIT!)' : ''}${brokeCharge ? ' (CANCELED BOSS ULT!)' : ''}!`
       );
+    }
+
+    // Boss Phase 2 Overdrive Trigger at <= 50% HP
+    let triggeredPhase2Now = false;
+    if (battle.bPhase === 1 && battle.bHp > 0 && battle.bHp <= Math.floor(battle.bMaxHp * 0.5)) {
+      battle.bPhase = 2;
+      triggeredPhase2Now = true;
+      battle.auroraPhase = boss.id === 'gracenovamon' ? 'solstice' : 'blizzard';
+      triggerDigiWave('digi-frostspire', `${boss.name} OVERDRIVE!`, '#a78bfa');
+      setDialogue(
+        boss.name,
+        `Enough holding back! Witness Frostspire Phase 2 Overdrive beneath the ${battle.auroraPhase.toUpperCase()} sky!`,
+        boss.id
+      );
+      appendLog(`ALERT: ${boss.name} entered PHASE 2 OVERDRIVE (+20% Boss ATK · Sky: ${battle.auroraPhase.toUpperCase()})!`);
     }
 
     syncBattleBars();
@@ -1010,35 +1323,52 @@ export function initFrostspirePage(): (() => void) | null {
       return;
     }
 
+    const responseDelay = battleSpeedFast ? 200 : 420;
     window.setTimeout(() => {
       if (!battle.active) return;
 
+      const bossPhaseMul = battle.bPhase === 2 ? 1.2 : 1.0;
+      const bossSkyMul =
+        battle.auroraPhase === 'blizzard'
+          ? 1.2
+          : battle.auroraPhase === 'solstice'
+            ? 1.15
+            : battle.auroraPhase === 'permafrost'
+              ? 0.8
+              : 1.0;
+
       if (battle.bCharging) {
-        const rawUlt = Math.round(boss.atk * 1.85);
-        const dmg = guarding ? Math.max(4, Math.round(rawUlt * (state.ownedCharms.gaspirit_aegis ? 0.2 : 0.3))) : rawUlt;
+        const rawUlt = Math.round(boss.atk * 1.85 * bossPhaseMul * bossSkyMul);
+        const dmg = guarding
+          ? Math.max(4, Math.round(rawUlt * (state.ownedCharms.gaspirit_aegis ? 0.2 : 0.3)))
+          : rawUlt;
         battle.pHp = Math.max(0, battle.pHp - dmg);
         battle.bCharging = false;
         sfx.select();
         battleCtrl?.triggerAttack('boss', 'boss_ult', guarding ? `BLOCK -${dmg}` : `ULT -${dmg}!`, '#38bdf8');
         appendLog(`${boss.name} unleashed ${boss.ult} for ${dmg} dmg${guarding ? ' (GUARDED!)' : ''}!`);
       } else {
-        const dmg = guarding ? Math.max(4, Math.round(boss.atk * 0.4)) : boss.atk;
+        const rawHit = Math.round(boss.atk * bossPhaseMul * bossSkyMul);
+        const dmg = guarding ? Math.max(4, Math.round(rawHit * 0.4)) : rawHit;
         battle.pHp = Math.max(0, battle.pHp - dmg);
         battleCtrl?.triggerAttack('boss', 'boss_hit', `-${dmg}`, '#a78bfa');
         appendLog(`${boss.name} used ${boss.move} for ${dmg} dmg.`);
 
         if (battle.turn % 2 === 0 && battle.bHp > 0) {
           battle.bCharging = true;
-          setDialogue(
-            boss.name,
-            `Gathering glacial energy for ${boss.ult}! Use Cryo Break or Glacier Guard!`,
-            boss.id
-          );
+          if (!triggeredPhase2Now) {
+            setDialogue(
+              boss.name,
+              `Gathering glacial energy for ${boss.ult}! Use Cryo Break or Glacier Guard!`,
+              boss.id
+            );
+          }
         }
       }
 
       if (battle.pHp <= 0) {
         battle.active = false;
+        battle.bPhase = 1;
         battle.busy = false;
         setDialogue(
           'FENRILOOGAMON TM',
@@ -1051,9 +1381,13 @@ export function initFrostspirePage(): (() => void) | null {
       }
 
       battle.turn += 1;
+      if (battle.phaseShiftCooldown > 0) battle.phaseShiftCooldown -= 1;
+      if (!triggeredPhase2Now && battle.turn % 2 === 1) {
+        shiftAuroraPhase(false);
+      }
       battle.busy = false;
       syncBattleBars();
-    }, 420);
+    }, responseDelay);
   };
 
   chimeCtrl?.setCallbacks({
@@ -1061,20 +1395,24 @@ export function initFrostspirePage(): (() => void) | null {
       organHymnRunning = snap.active;
       organLiveScore = snap.score;
       organLiveCombo = snap.combo;
+      organLiveFever = snap.isFever;
       organLiveAcc = snap.active || snap.hits + snap.misses > 0 ? `${snap.accuracyPct}%` : '--%';
       const orgScoreEl = document.getElementById('frz-chime-score');
       if (orgScoreEl) orgScoreEl.textContent = String(organLiveScore);
       const orgStreakEl = document.getElementById('frz-chime-streak');
-      if (orgStreakEl) orgStreakEl.textContent = `${organLiveCombo}x`;
+      if (orgStreakEl) orgStreakEl.textContent = `${organLiveCombo}x${organLiveFever ? ' ★' : ''}`;
       const orgAccEl = document.getElementById('frz-chime-acc');
       if (orgAccEl) orgAccEl.textContent = organLiveAcc;
       const prompt = document.getElementById('frz-chime-prompt');
       if (prompt && snap.active) {
-        prompt.textContent = `Hit falling aurora notes on the golden bar! Hits: ${snap.hits}/${snap.total} · Accuracy: ${snap.accuracyPct}%`;
+        prompt.textContent = snap.isFever
+          ? `AURORA FEVER ×1.25 ACTIVE! Hits: ${snap.hits}/${snap.total} · Accuracy: ${snap.accuracyPct}%`
+          : `Hit falling aurora notes on the golden bar! Hits: ${snap.hits}/${snap.total} · Accuracy: ${snap.accuracyPct}%`;
       }
     },
     onComplete(result) {
       organHymnRunning = false;
+      organLiveFever = false;
       organLiveScore = result.score;
       organLiveAcc = `${result.accuracyPct}%`;
       const prompt = document.getElementById('frz-chime-prompt');
@@ -1096,16 +1434,22 @@ export function initFrostspirePage(): (() => void) | null {
       }
       sfx.catchSuccess();
       chimeCtrl?.triggerHarmonyBurst(
-        res.shardEarned ? `GRADE ${result.grade} · +1 FROST SHARD!` : `GRADE ${result.grade} · HYMN CLEAR!`,
+        res.shardsAwarded > 1
+          ? `GRADE ${result.grade} · +${res.shardsAwarded} SHARDS!`
+          : res.shardEarned
+            ? `GRADE ${result.grade} · +1 FROST SHARD!`
+            : `GRADE ${result.grade} · HYMN CLEAR!`,
         '#fde047'
       );
       triggerDigiWave('digi-frostspire', 'CATHEDRAL HYMN CLEARED!', '#38bdf8');
       if (prompt) {
-        prompt.textContent = res.firstHarmony
-          ? `Grade ${result.grade} (${result.accuracyPct}%, ${result.bestCombo}x)! +20% Aurora Organ ATK unlocked, +₽100, +2 BP & +1 Frost Shard!`
-          : res.shardEarned
-            ? `Grade ${result.grade} (${result.accuracyPct}%)! +1 Frost Shard${res.rewardedDaily ? ', +₽100 & +2 BP' : ''}!`
-            : `Grade ${result.grade} (${result.accuracyPct}%)!${res.rewardedDaily ? ' +₽100 & +2 BP awarded!' : ' (Daily bounty cap reached!)'}`;
+        prompt.textContent = res.masterworkUnlocked
+          ? `MASTERWORK CLEAR (${result.grade}, ${result.accuracyPct}%)! +35% Starting Burst Gauge unlocked & +${res.shardsAwarded} Frost Shards!`
+          : res.firstHarmony
+            ? `Grade ${result.grade} (${result.accuracyPct}%, ${result.bestCombo}x)! +20% Aurora Organ ATK unlocked, +₽100, +2 BP & +${res.shardsAwarded} Frost Shards!`
+            : res.shardEarned
+              ? `Grade ${result.grade} (${result.accuracyPct}%)! +${res.shardsAwarded} Frost Shards${res.rewardedDaily ? ', +₽100 & +2 BP' : ''}!`
+              : `Grade ${result.grade} (${result.accuracyPct}%)!${res.rewardedDaily ? ' +₽100 & +2 BP awarded!' : ' (Daily bounty cap reached!)'}`;
       }
       setDialogue(
         'FENRILOOGAMON TM',
@@ -1118,16 +1462,28 @@ export function initFrostspirePage(): (() => void) | null {
 
   const startOrganHymn = () => {
     organHymnRunning = true;
+    organLiveFever = false;
     organLiveScore = 0;
     organLiveCombo = 0;
     organLiveAcc = '100%';
     sfx.select();
     const prompt = document.getElementById('frz-chime-prompt');
     if (prompt) {
-      prompt.textContent = 'Cathedral Hymn starting! Strike [1]-[5] or [A][S][D][F][G] as notes hit the golden bar!';
+      prompt.textContent = 'Cathedral Hymn starting! Tap pipes or strike [1]-[5] / [A]-[G] as notes hit the golden bar!';
     }
     chimeCtrl?.startHymn(organTierNotes);
     syncAllUi();
+  };
+
+  const triggerOrganPipe = (idx: number) => {
+    if (idx < 0 || idx > 4) return;
+    const res = chimeCtrl?.pressLane(idx);
+    playOrganPipeNote(PIPE_FREQS[idx], Boolean(res?.isFever));
+    const pad = root.querySelector<HTMLButtonElement>(`[data-frz-crystal="${idx}"]`);
+    if (pad) {
+      pad.classList.add('is-lit');
+      window.setTimeout(() => pad.classList.remove('is-lit'), 160);
+    }
   };
 
   const onTabClick = (ev: Event) => {
@@ -1144,12 +1500,47 @@ export function initFrostspirePage(): (() => void) | null {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-frz-fighter');
       if (!id) return;
+      const state = loadFrostspireState();
+      const sealAwakened = isCitadelSealUnlocked('frost-citadel');
+      if (!isFighterUnlocked(id, state, sealAwakened)) {
+        const req = btn.getAttribute('data-frz-unlock-req') || 'LOCKED';
+        sfx.blip();
+        setDialogue(
+          'CATHEDRAL ROSTER',
+          `That Guardian Fighter is locked (${req}). Clear the required Frostspire Trial objective to recruit them!`,
+          'fenriloogamon_tm'
+        );
+        return;
+      }
+
+      if (battle.active) {
+        if (battle.busy || id === selectedFighterId) return;
+        if (battle.swappedThisWave) {
+          sfx.blip();
+          appendLog('Tag-Switch already used this wave!');
+          return;
+        }
+        const prevRatio = battle.pHp / Math.max(1, battle.pMaxHp);
+        const newSpec = CHAMPION_STATS[id] || CHAMPION_STATS.omnimon;
+        const today = new Date().toISOString().slice(0, 10);
+        const activeDiv = state.divination?.date === today ? state.divination : null;
+        const hpMul = activeDiv?.buffKey === 'hp' ? 1.2 : 1.0;
+        const convMul = getFrostspireConvergenceCount() >= 4 ? 1.25 : 1.0;
+        const aegisHp = state.ownedCharms.gaspirit_aegis ? 35 : 0;
+        battle.pMaxHp = Math.round(newSpec.hp * hpMul * convMul) + aegisHp;
+        battle.pHp = Math.max(1, Math.round(battle.pMaxHp * prevRatio));
+        battle.swappedThisWave = true;
+        selectedFighterId = id;
+        sfx.select();
+        battleCtrl?.triggerHeal('player', `TAG: ${newSpec.name.toUpperCase()}`);
+        appendLog(`Tag-Switched to ${newSpec.name} (${battle.pHp}/${battle.pMaxHp} HP)!`);
+        syncAllUi();
+        return;
+      }
+
       selectedFighterId = id;
       sfx.select();
-      root.querySelectorAll<HTMLButtonElement>('[data-frz-fighter]').forEach((b) => {
-        b.classList.toggle('is-lead', b.getAttribute('data-frz-fighter') === id);
-      });
-      syncBattleBars();
+      syncAllUi();
     });
   });
 
@@ -1165,6 +1556,15 @@ export function initFrostspirePage(): (() => void) | null {
   });
 
   document.getElementById('frz-battle-start-btn')?.addEventListener('click', () => startBossBattle(selectedChallenge));
+  battleCanvasEl?.addEventListener('click', () => {
+    if (!battle.active) startBossBattle(selectedChallenge);
+  });
+  document.getElementById('frz-shift-phase-btn')?.addEventListener('click', () => shiftAuroraPhase(true));
+  document.getElementById('frz-speed-btn')?.addEventListener('click', () => {
+    battleSpeedFast = !battleSpeedFast;
+    sfx.select();
+    syncBattleBars();
+  });
 
   document.getElementById('frz-act-strike')?.addEventListener('click', () => performCombatAction('strike'));
   document.getElementById('frz-act-break')?.addEventListener('click', () => performCombatAction('break'));
@@ -1221,7 +1621,15 @@ export function initFrostspirePage(): (() => void) | null {
   root.querySelectorAll<HTMLButtonElement>('[data-frz-tier]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const parsed = Number(btn.getAttribute('data-frz-tier') || '3');
-      organTierNotes = parsed === 5 ? 5 : parsed === 4 ? 4 : 3;
+      if (parsed === 6) {
+        const st = loadFrostspireState();
+        const rnk = getFrostspireSentinelRank(st);
+        if (!st.organHarmonized && rnk.tier < 2) {
+          sfx.blip();
+          return;
+        }
+      }
+      organTierNotes = parsed === 6 ? 6 : parsed === 5 ? 5 : parsed === 4 ? 4 : 3;
       root.querySelectorAll<HTMLButtonElement>('[data-frz-tier]').forEach((b) => {
         b.classList.toggle('is-active', Number(b.getAttribute('data-frz-tier')) === organTierNotes);
       });
@@ -1235,10 +1643,66 @@ export function initFrostspirePage(): (() => void) | null {
   root.querySelectorAll<HTMLButtonElement>('[data-frz-crystal]').forEach((pad) => {
     pad.addEventListener('click', () => {
       const idx = Number(pad.getAttribute('data-frz-crystal'));
-      playOrganPipeNote(PIPE_FREQS[idx]);
-      chimeCtrl?.pressLane(idx);
-      pad.classList.add('is-lit');
-      window.setTimeout(() => pad.classList.remove('is-lit'), 160);
+      triggerOrganPipe(idx);
+    });
+  });
+
+  chimeCanvasEl?.addEventListener('click', (e) => {
+    if (!chimeCtrl) return;
+    const rect = chimeCanvasEl.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const canvasX = ((e.clientX - rect.left) / rect.width) * chimeCanvasEl.width;
+    const laneIdx = chimeCtrl.getLaneAtCanvasX(canvasX);
+    if (laneIdx >= 0) triggerOrganPipe(laneIdx);
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-frz-expedition]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const expId = btn.getAttribute('data-frz-expedition') as FrostspireExpeditionId | null;
+      if (!expId) return;
+      const res = dispatchFrostspireExpedition(expId);
+      if (!res.ok || !res.spec) {
+        sfx.blip();
+        setDialogue(
+          'NW ASTRONOMY DESK',
+          'All 3 daily Freezeland Polar Expeditions have been completed today! Check back tomorrow.',
+          'fenriloogamon_tm'
+        );
+        return;
+      }
+      gameStore.addMoney(res.spec.rewardMoney);
+      gameStore.addBp(res.spec.rewardBp);
+      gameStore.addBagItem(res.spec.bagKey, 1);
+      sfx.catchSuccess();
+      triggerDigiWave(
+        'digi-frostspire',
+        res.shardEarned ? `${res.spec.name} · +1 SHARD!` : `${res.spec.name} COMPLETE!`,
+        '#38bdf8'
+      );
+      setDialogue(
+        'FENRILOOGAMON TM',
+        `Polar Expedition to ${res.spec.name} succeeded! Earned +₽${res.spec.rewardMoney}, +${res.spec.rewardBp} BP, +1 ${res.spec.itemLabel}${res.shardEarned ? ' & +1 Frost Shard!' : '.'}`,
+        'fenriloogamon_tm'
+      );
+      syncAllUi();
+    });
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-frz-dossier-challenge]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const gid = btn.getAttribute('data-frz-dossier-challenge') as FrostspireBossId | null;
+      if (!gid) return;
+      selectedChallenge = gid;
+      startBossBattle(gid);
+    });
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-frz-dossier-tip]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const gid = btn.getAttribute('data-frz-dossier-tip') as FrostspireBossId | null;
+      if (!gid) return;
+      sfx.select();
+      setDialogue('SENTINEL TACTICAL LOG', GUARDIAN_TACTICAL_TIPS[gid], gid);
     });
   });
 
@@ -1372,7 +1836,7 @@ export function initFrostspirePage(): (() => void) | null {
       const mappedIdx = keyMap[e.key.toLowerCase()];
       if (mappedIdx !== undefined) {
         e.preventDefault();
-        root.querySelector<HTMLButtonElement>(`[data-frz-crystal="${mappedIdx}"]`)?.click();
+        triggerOrganPipe(mappedIdx);
         return;
       }
     }
@@ -1381,6 +1845,8 @@ export function initFrostspirePage(): (() => void) | null {
       else if (e.key === '2') performCombatAction('break');
       else if (e.key === '3') performCombatAction('guard');
       else if (e.key === '4' && battle.pBurst >= 100) performCombatAction('burst');
+      else if (e.key === '5' && battle.elixirs > 0 && battle.pHp < battle.pMaxHp) performCombatAction('elixir');
+      else if (e.key.toLowerCase() === 'q' && battle.phaseShiftCooldown === 0) shiftAuroraPhase(true);
     }
   };
 

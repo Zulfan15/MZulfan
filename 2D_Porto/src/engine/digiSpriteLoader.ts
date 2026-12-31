@@ -1,17 +1,32 @@
 import { ROSTER_PORTFOLIO_LOADERS } from '../characters/roster/registry';
-import { setDefaultSliceMaxWorkHeight, yieldToFrame } from '../characters/shared/sheetSlicer';
+import { TITAMON_SKULL_3D_ICON_RECT } from '../characters/roster/titamon_skull_3d/titamon_skull_3d.frames';
+import {
+  downscaleFrame,
+  frameToDataUrl,
+  loadImage,
+  setDefaultSliceMaxWorkHeight,
+  sliceFrames,
+  yieldToFrame,
+} from '../characters/shared/sheetSlicer';
+import {
+  computeDigimonDrawMetrics,
+  type DigimonDrawMetrics,
+} from './digimonBodyScale';
 import {
   getDigimonById,
   type DigimonCatalogEntry,
   type OverworldPoseMap,
   type SpriteBox,
 } from './digimonCatalog';
-import { GENERATED_DIGIMON_LOADERS } from './generatedDigimonBridge';
+import { GENERATED_DIGIMON_LOADERS, GENERATED_DIGIMON_SPECS } from './generatedDigimonBridge';
+import { LIVE3D_DIGIMON_LOADERS, LIVE3D_DIGIMON_SPECS } from './live3dDigimonBridge';
 
 export interface ProcessedSpriteFrame {
   canvas: HTMLCanvasElement;
   width: number;
   height: number;
+  coreBox?: { x: number; y: number; w: number; h: number };
+  sourceKind?: 'ds' | 'hd';
 }
 
 export type DigimonLoadTier = 'overworld' | 'full';
@@ -19,6 +34,10 @@ export type DigimonLoadTier = 'overworld' | 'full';
 export interface SlicedDigimonSprites {
   id: string;
   tier?: DigimonLoadTier;
+  sourceKind?: 'ds' | 'hd';
+  canonicalCoreHRatio?: number;
+  canonicalCoreWRatio?: number;
+  canonicalCoreTopRatio?: number;
   icon: ProcessedSpriteFrame | null;
   iconDataUrl: string | null;
   largeIdle: ProcessedSpriteFrame[];
@@ -39,9 +58,21 @@ export type CustomDigimonSpriteLoader = (tier?: DigimonLoadTier) => Promise<Slic
 const spriteCache = new Map<string, SlicedDigimonSprites>();
 const inflightRequests = new Map<string, Promise<SlicedDigimonSprites | null>>();
 const customLoaders = new Map<string, CustomDigimonSpriteLoader>();
+const generatedSpecById = new Map(GENERATED_DIGIMON_SPECS.map((s) => [s.meta.id, s]));
+const live3dSpecById = new Map(LIVE3D_DIGIMON_SPECS.map((s) => [s.meta.id, s]));
 const MAX_CONCURRENT_LOADS = 1;
 let activeLoads = 0;
 const loadQueue: Array<{ tier: DigimonLoadTier; run: () => Promise<void> }> = [];
+
+const iconCache = new Map<string, string>();
+const iconInflight = new Map<string, Promise<string | null>>();
+const iconListeners = new Map<string, Set<(url: string) => void>>();
+let activeIconLoads = 0;
+const iconQueue: Array<{
+  id: string;
+  shouldProceed?: () => boolean;
+  run: () => Promise<void>;
+}> = [];
 
 /** Returns the number of currently active + queued Digimon sprite slice jobs. */
 export function getPendingDigimonLoadCount(): number {
@@ -59,13 +90,41 @@ function drainLoadQueue() {
         activeLoads = Math.max(0, activeLoads - 1);
         if (loadQueue.length > 0) {
           void yieldToFrame().then(drainLoadQueue);
+        } else if (activeLoads === 0 && iconQueue.length > 0) {
+          void yieldToFrame().then(drainIconQueue);
         }
       });
   }
 }
 
-function enqueueLoad(tier: DigimonLoadTier, run: () => Promise<void>) {
-  if (tier === 'full') {
+function drainIconQueue() {
+  if (activeLoads > 0 || loadQueue.length > 0) return;
+  while (activeIconLoads < 1 && iconQueue.length > 0) {
+    const task = iconQueue.shift()!;
+    if (task.shouldProceed && !task.shouldProceed()) {
+      iconInflight.delete(task.id);
+      iconListeners.delete(task.id);
+      continue;
+    }
+    activeIconLoads++;
+    task
+      .run()
+      .catch(() => { })
+      .finally(() => {
+        activeIconLoads = Math.max(0, activeIconLoads - 1);
+        if (iconQueue.length > 0 && activeLoads === 0 && loadQueue.length === 0) {
+          void yieldToFrame().then(drainIconQueue);
+        }
+      });
+  }
+}
+
+function enqueueLoad(
+  tier: DigimonLoadTier,
+  run: () => Promise<void>,
+  priority: 'normal' | 'high' = 'normal'
+) {
+  if (tier === 'full' || priority === 'high') {
     loadQueue.unshift({ tier, run });
   } else {
     loadQueue.push({ tier, run });
@@ -86,18 +145,39 @@ for (const [rosterId, rosterLoader] of ROSTER_PORTFOLIO_LOADERS) {
 for (const [genId, genLoader] of GENERATED_DIGIMON_LOADERS) {
   registerCustomDigimonSource(genId, genLoader);
 }
+for (const [live3dId, live3dLoader] of LIVE3D_DIGIMON_LOADERS) {
+  registerCustomDigimonSource(live3dId, live3dLoader);
+}
 const listeners = new Map<string, Set<() => void>>();
 
-function notifyLoaded(id: string) {
-  const subs = listeners.get(id);
+function notifyIconLoaded(id: string, url: string | null) {
+  const subs = iconListeners.get(id);
   if (!subs) return;
-  listeners.delete(id);
+  iconListeners.delete(id);
+  if (!url) return;
   for (const cb of subs) {
     try {
-      cb();
+      cb(url);
     } catch {
       // Ignore callback errors
     }
+  }
+}
+
+function notifyLoaded(id: string) {
+  const subs = listeners.get(id);
+  if (subs) {
+    listeners.delete(id);
+    for (const cb of subs) {
+      try {
+        cb();
+      } catch {
+        // Ignore callback errors
+      }
+    }
+  }
+  if (iconListeners.has(id)) {
+    notifyIconLoaded(id, getDigimonIconSync(id));
   }
 }
 
@@ -1392,6 +1472,7 @@ function loadAndSliceEntry(
           const slicedHd = sliceHd8DirSheet(entry.id, ctx, img.width, img.height);
           if (slicedHd) {
             slicedHd.tier = 'full';
+            finalizeOverworldSprites(entry.id, slicedHd, 'hd');
             spriteCache.set(entry.id, slicedHd);
             notifyLoaded(entry.id);
             resolve(slicedHd);
@@ -1466,6 +1547,7 @@ function loadAndSliceEntry(
             overworld,
             loadedAt: performance.now(),
           };
+          finalizeOverworldSprites(entry.id, slicedOverworld, entry.sheetFormat === 'hd_8dir' ? 'hd' : 'ds');
 
           spriteCache.set(entry.id, slicedOverworld);
           notifyLoaded(entry.id);
@@ -1519,6 +1601,7 @@ function loadAndSliceEntry(
           overworld,
           loadedAt: performance.now(),
         };
+        finalizeOverworldSprites(entry.id, sliced, entry.sheetFormat === 'hd_8dir' ? 'hd' : 'ds');
 
         spriteCache.set(entry.id, sliced);
         notifyLoaded(entry.id);
@@ -1532,11 +1615,285 @@ function loadAndSliceEntry(
   });
 }
 
+function frameToCrispIconDataUrl(frame: ProcessedSpriteFrame): string | null {
+  try {
+    const maxDim = 40;
+    const scale = Math.min(1, maxDim / Math.max(1, frame.width, frame.height));
+    if (scale >= 0.999) {
+      return frame.canvas.toDataURL();
+    }
+    const cw = Math.max(1, Math.round(frame.width * scale));
+    const ch = Math.max(1, Math.round(frame.height * scale));
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(frame.canvas, 0, 0, cw, ch);
+    return c.toDataURL();
+  } catch {
+    return null;
+  }
+}
+
+function deriveIconDataUrlFromSprites(id: string, sprites: SlicedDigimonSprites): string | null {
+  const cachedIcon = iconCache.get(id);
+  if (cachedIcon) return cachedIcon;
+  if (sprites.iconDataUrl) {
+    iconCache.set(id, sprites.iconDataUrl);
+    return sprites.iconDataUrl;
+  }
+
+  let picked: ProcessedSpriteFrame | null = sprites.icon;
+  if (!picked && sprites.overworld.length > 0) {
+    const entry = getDigimonById(id);
+    const pose = entry?.overworldPoseMap;
+    const frontIdx = pose?.idle?.front?.[0] ?? pose?.front?.[0] ?? 0;
+    picked = sprites.overworld[frontIdx] ?? sprites.overworld[0] ?? null;
+  }
+  if (!picked && sprites.largeIdle.length > 0) {
+    picked = sprites.largeIdle[0];
+  }
+  if (!picked) return null;
+
+  const url = frameToCrispIconDataUrl(picked);
+  if (url) {
+    iconCache.set(id, url);
+    sprites.iconDataUrl = url;
+  }
+  return url;
+}
+
 /**
  * Synchronously retrieves cached Digimon sprites if already sliced, or null if not yet loaded.
  */
 export function getDigimonSpritesSync(id: string): SlicedDigimonSprites | null {
   return spriteCache.get(id) || null;
+}
+
+/**
+ * Synchronously returns a cached or derived 40px Digimon icon data URL without network work.
+ */
+export function getDigimonIconSync(id: string): string | null {
+  const cachedIcon = iconCache.get(id);
+  if (cachedIcon) return cachedIcon;
+  const cachedSprites = spriteCache.get(id);
+  if (cachedSprites) {
+    return deriveIconDataUrlFromSprites(id, cachedSprites);
+  }
+  return null;
+}
+
+async function loadIconOnly(id: string): Promise<string | null> {
+  const already = getDigimonIconSync(id);
+  if (already) return already;
+  if (typeof window === 'undefined') return null;
+
+  try {
+    // Path A: Generated 3-sheet Digimon — fetch & slice ONLY iconRect from idle.webp
+    const genSpec = generatedSpecById.get(id);
+    if (genSpec) {
+      const idleUrl = `${genSpec.assetBase.replace(/\/+$/, '')}/${genSpec.files.idle}`;
+      const idleImg = await loadImage(idleUrl);
+      const [rawIcon = null] = sliceFrames(idleImg, [genSpec.iconRect], {
+        chroma: genSpec.chroma.icon,
+        trim: 'tight',
+        maxWorkHeight: 72,
+      });
+      const icon = rawIcon ? downscaleFrame(rawIcon, 40, false) : null;
+      const url = frameToDataUrl(icon);
+      if (url) iconCache.set(id, url);
+      return url;
+    }
+
+    // Path A2: Live 3D dual-sheet Digimon — fetch & slice ONLY iconRect with transparent alpha preserved
+    const live3dSpec = live3dSpecById.get(id);
+    if (live3dSpec) {
+      const idleUrl = `${live3dSpec.assetBase.replace(/\/+$/, '')}/${live3dSpec.files.idle}`;
+      const idleImg = await loadImage(idleUrl);
+      const [rawIcon = null] = sliceFrames(idleImg, [live3dSpec.iconRect], {
+        chroma: 'none',
+        trim: 'tight',
+        maxWorkHeight: 0,
+      });
+      const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+      const url = frameToDataUrl(icon);
+      if (url) iconCache.set(id, url);
+      return url;
+    }
+
+    const entry = getDigimonById(id);
+    const customLoader = customLoaders.get(id);
+
+    // Path A3: Titamon + SkullBaluchimon (3D Live) — fast alpha-preserving bust crop
+    if (id === 'titamon_skull_3d' && entry?.spriteSheetUrl) {
+      const idleImg = await loadImage(entry.spriteSheetUrl);
+      const [rawIcon = null] = sliceFrames(idleImg, [TITAMON_SKULL_3D_ICON_RECT], {
+        chroma: 'none',
+        trim: 'tight',
+        maxWorkHeight: 0,
+      });
+      const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;
+      const url = frameToDataUrl(icon);
+      if (url) iconCache.set(id, url);
+      return url;
+    }
+
+    // Path B: Manual 3-sheet module with idle.webp — slice ONLY South cell (Row 1 Col 0)
+    if (
+      customLoader &&
+      entry?.spriteSheetUrl?.endsWith('/idle.webp') &&
+      entry.renderStyle !== 'smooth'
+    ) {
+      const idleImg = await loadImage(entry.spriteSheetUrl);
+      const halfH = Math.max(1, Math.floor(idleImg.height / 2));
+      const cellW = Math.max(1, Math.floor(idleImg.width / 4));
+      const southRect = { x: 0, y: halfH, w: cellW, h: idleImg.height - halfH };
+      const [rawIcon = null] = sliceFrames(idleImg, [southRect], {
+        chroma: 'border-green-despill',
+        trim: 'tight',
+        maxWorkHeight: 72,
+      });
+      const icon = rawIcon ? downscaleFrame(rawIcon, 40, false) : null;
+      const url = frameToDataUrl(icon);
+      if (url) iconCache.set(id, url);
+      return url;
+    }
+
+    // Path C: Classic DS & pre-baked Digimon_HD sheets — slice ONLY iconBox (or first fallback frame)
+    if (!customLoader && entry) {
+      const img = await loadImage(entry.spriteSheetUrl);
+      const fullCanvas = document.createElement('canvas');
+      fullCanvas.width = img.width;
+      fullCanvas.height = img.height;
+      const ctx = fullCanvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0);
+
+      if (entry.sheetFormat === 'hd_8dir' && !entry.iconBox && !entry.overworldBoxes?.length) {
+        const slicedHd = sliceHd8DirSheet(entry.id, ctx, img.width, img.height);
+        if (slicedHd) {
+          slicedHd.tier = 'full';
+          finalizeOverworldSprites(entry.id, slicedHd, 'hd');
+          spriteCache.set(entry.id, slicedHd);
+          notifyLoaded(entry.id);
+          return deriveIconDataUrlFromSprites(entry.id, slicedHd);
+        }
+      }
+
+      const cornerData = ctx.getImageData(0, 0, 1, 1).data;
+      const outerBg: RgbaColor = {
+        r: cornerData[0],
+        g: cornerData[1],
+        b: cornerData[2],
+        a: cornerData[3],
+      };
+      const isJpg =
+        /\.jpe?g(?:$|\?)/i.test(entry.spriteSheetUrl) ||
+        hasLossyOuterPadding(ctx, img.width, img.height, outerBg);
+
+      let box = entry.iconBox;
+      let hasExplicitIconBox = Boolean(box);
+      if (!box) {
+        const detected = autoDetectBoxes(ctx, img.width, img.height);
+        if (detected.iconBox) {
+          box = detected.iconBox;
+          hasExplicitIconBox = true;
+        } else {
+          box = detected.overworldBoxes[0] || detected.largeIdleBoxes[0];
+        }
+      }
+      if (!box) return null;
+
+      const cleaned = sliceAndCleanBox(
+        ctx,
+        img.width,
+        img.height,
+        box,
+        outerBg,
+        hasExplicitIconBox,
+        undefined,
+        isJpg
+      );
+      if (!cleaned) return null;
+      const url = frameToCrispIconDataUrl(cleaned);
+      if (url) iconCache.set(id, url);
+      return url;
+    }
+
+    // Path D: Remaining 4 single-sheet custom modules
+    if (customLoader) {
+      setDefaultSliceMaxWorkHeight(160);
+      let res: SlicedDigimonSprites | null = null;
+      try {
+        res = await customLoader('overworld');
+      } finally {
+        setDefaultSliceMaxWorkHeight(240);
+      }
+      if (res) {
+        const existing = spriteCache.get(id);
+        if (!existing || existing.tier === 'overworld') {
+          res.tier = res.tier ?? 'overworld';
+          finalizeOverworldSprites(id, res, 'hd');
+          spriteCache.set(id, res);
+          notifyLoaded(id);
+        }
+        return deriveIconDataUrlFromSprites(id, spriteCache.get(id) ?? res);
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Lightweight lazy loader for roster thumbnails. Slices only the mugshot icon box (or single South pose)
+ * and yields to any full/overworld mount/inspect jobs, skipping offscreen cancelled requests automatically.
+ */
+export function requestDigimonIcon(
+  id: string,
+  onReady?: (url: string) => void,
+  shouldProceed?: () => boolean
+): string | null {
+  const readyUrl = getDigimonIconSync(id);
+  if (readyUrl) return readyUrl;
+
+  if (onReady) {
+    let subs = iconListeners.get(id);
+    if (!subs) {
+      subs = new Set();
+      iconListeners.set(id, subs);
+    }
+    subs.add(onReady);
+  }
+
+  const spriteAlreadyLoading =
+    inflightRequests.has(`${id}:full`) || inflightRequests.has(`${id}:overworld`);
+  if (!spriteAlreadyLoading && !iconInflight.has(id)) {
+    let resolveIcon!: (u: string | null) => void;
+    const req = new Promise<string | null>((resolve) => {
+      resolveIcon = resolve;
+    }).finally(() => {
+      iconInflight.delete(id);
+    });
+    iconInflight.set(id, req);
+
+    iconQueue.push({
+      id,
+      shouldProceed,
+      run: async () => {
+        const url = await loadIconOnly(id);
+        notifyIconLoaded(id, url);
+        resolveIcon(url);
+      },
+    });
+    drainIconQueue();
+  }
+
+  return null;
 }
 
 /**
@@ -1548,7 +1905,8 @@ export function getDigimonSpritesSync(id: string): SlicedDigimonSprites | null {
 export function requestDigimonSprites(
   id: string,
   onReady?: () => void,
-  tier: DigimonLoadTier = 'full'
+  tier: DigimonLoadTier = 'full',
+  priority: 'normal' | 'high' = 'normal'
 ): SlicedDigimonSprites | null {
   const cached = spriteCache.get(id);
   const needsUpgrade = cached?.tier === 'overworld' && tier === 'full';
@@ -1581,38 +1939,43 @@ export function requestDigimonSprites(
     });
     inflightRequests.set(reqKey, req);
 
-    enqueueLoad(tier, async () => {
-      let res: SlicedDigimonSprites | null = null;
-      try {
-        if (customLoader) {
-          setDefaultSliceMaxWorkHeight(tier === 'overworld' ? 144 : 240);
-          try {
-            res = await customLoader(tier);
-          } finally {
-            setDefaultSliceMaxWorkHeight(240);
-          }
-          if (res) {
-            const existing = spriteCache.get(id);
-            if (tier === 'full' || !existing || existing.tier === 'overworld') {
-              res.tier = res.tier ?? tier;
-              spriteCache.set(id, res);
-              notifyLoaded(id);
-            } else {
-              res = existing;
+    enqueueLoad(
+      tier,
+      async () => {
+        let res: SlicedDigimonSprites | null = null;
+        try {
+          if (customLoader) {
+            setDefaultSliceMaxWorkHeight(tier === 'overworld' ? 160 : 240);
+            try {
+              res = await customLoader(tier);
+            } finally {
+              setDefaultSliceMaxWorkHeight(240);
+            }
+            if (res) {
+              const existing = spriteCache.get(id);
+              if (tier === 'full' || !existing || existing.tier === 'overworld') {
+                res.tier = res.tier ?? tier;
+                finalizeOverworldSprites(id, res, 'hd');
+                spriteCache.set(id, res);
+                notifyLoaded(id);
+              } else {
+                res = existing;
+              }
+            }
+          } else {
+            const entry = getDigimonById(id);
+            if (entry) {
+              res = await loadAndSliceEntry(entry, tier);
             }
           }
-        } else {
-          const entry = getDigimonById(id);
-          if (entry) {
-            res = await loadAndSliceEntry(entry, tier);
-          }
+        } catch {
+          res = null;
+        } finally {
+          resolvePromise(res);
         }
-      } catch {
-        res = null;
-      } finally {
-        resolvePromise(res);
-      }
-    });
+      },
+      priority
+    );
   }
 
   return cached ?? null;
@@ -1649,77 +2012,144 @@ function inferOverworldPoseMap(frameCount: number): OverworldPoseMap {
   };
 }
 
+export type DigimonCompassDir = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
+
 /**
- * Selects the animated overworld frame and horizontal flip flag based on map orientation (N/S/W/E).
+ * Returns true if the catalog Digimon owns native 8-directional idle/walk sprites.
+ */
+export function supportsTrue8Dir(entry?: DigimonCatalogEntry): boolean {
+  if (!entry) return false;
+  if (entry.sheetFormat === 'hd_8dir') return true;
+  if (entry.spriteSheetUrl?.endsWith('/idle.webp')) return true;
+  const pose = entry.overworldPoseMap;
+  if (!pose) return false;
+  return Boolean(
+    (pose.back?.[0] === 24 && pose.front?.[0] === 8) ||
+      (pose.back?.[0] === 0 && pose.front?.[0] === 4)
+  );
+}
+
+/**
+ * Selects the animated overworld frame and horizontal flip flag based on 4-way or 8-way compass orientation.
  */
 export function selectDigimonOverworldFrame(
   entry: DigimonCatalogEntry,
   sprites: SlicedDigimonSprites,
-  orientation: 'N' | 'S' | 'E' | 'W' = 'S',
+  orientation: DigimonCompassDir = 'S',
   tick: number,
   inAction = false,
-  isWalking = false
+  isWalking = false,
+  fixedStepIndex?: number
 ): { frame: ProcessedSpriteFrame | null; flipX: boolean } {
   const frames = sprites.overworld;
   if (!frames.length) {
     return {
       frame: sprites.largeIdle[0] || null,
-      flipX: orientation === 'E',
+      flipX: orientation === 'E' || orientation === 'NE' || orientation === 'SE',
     };
   }
 
   const pose = entry.overworldPoseMap || inferOverworldPoseMap(frames.length);
   const stepDiv = isWalking ? 10 : 28;
+  const pickIdx = (pool: number[], div: number): number => {
+    if (!pool.length) return 0;
+    if (fixedStepIndex !== undefined && Number.isFinite(fixedStepIndex)) {
+      const m = Math.floor(fixedStepIndex) % pool.length;
+      return pool[m < 0 ? m + pool.length : m];
+    }
+    return pool[Math.floor(tick / div) % pool.length];
+  };
 
   if (inAction && pose.action && pose.action.length > 0) {
-    const idx = pose.action[Math.floor(tick / 12) % pose.action.length];
+    const idx = pickIdx(pose.action, 12);
     return {
       frame: frames[idx] || frames[0],
       flipX: orientation === 'E' && pose.nativeFacing === 'left',
     };
   }
 
+  // Handle diagonal orientations when native 8-dir frames exist
+  if (
+    orientation === 'NE' ||
+    orientation === 'SE' ||
+    orientation === 'SW' ||
+    orientation === 'NW'
+  ) {
+    // Pattern A: 3-sheet 8-directional character ([0..7] idle, [8..39] walk)
+    if (frames.length >= 40 && pose.idle?.front?.[0] === 0 && pose.back?.[0] === 24) {
+      const diagIdle: Record<'SW' | 'NW' | 'NE' | 'SE', number> = { SW: 1, NW: 3, NE: 5, SE: 7 };
+      const diagWalk: Record<'SW' | 'NW' | 'NE' | 'SE', number[]> = {
+        SW: [12, 13, 14, 15],
+        NW: [20, 21, 22, 23],
+        NE: [28, 29, 30, 31],
+        SE: [36, 37, 38, 39],
+      };
+      const idx = isWalking ? pickIdx(diagWalk[orientation], 9) : diagIdle[orientation];
+      const f = frames[idx];
+      if (f && f.width > 1 && f.height > 1) {
+        return { frame: f, flipX: false };
+      }
+    }
+    // Pattern B: HD 8-dir single sheet (N=0, NE=1, E=2, SE=3, S=4, SW=5, W=6, NW=7)
+    if (frames.length >= 8 && pose.back?.[0] === 0 && pose.front?.[0] === 4) {
+      const hdMap: Record<'NE' | 'SE' | 'SW' | 'NW', number> = { NE: 1, SE: 3, SW: 5, NW: 7 };
+      const f = frames[hdMap[orientation]];
+      if (f && f.width > 1 && f.height > 1) {
+        return { frame: f, flipX: false };
+      }
+    }
+    // Fallback to cardinal E / W
+    orientation = orientation === 'NE' || orientation === 'SE' ? 'E' : 'W';
+  }
+
   if (orientation === 'N') {
     if (!isWalking && pose.idle?.back?.length) {
-      const idx = pose.idle.back[Math.floor(tick / stepDiv) % pose.idle.back.length];
+      const idleDiv = pose.idle.back.length >= 8 ? 8 : stepDiv;
+      const idx = pickIdx(pose.idle.back, idleDiv);
       return { frame: frames[idx] || frames[0], flipX: false };
     }
     const pool = pose.back.length ? pose.back : [0];
-    const idx = pool[Math.floor(tick / stepDiv) % pool.length];
+    const div = pool.length >= 8 ? (isWalking ? 6 : 8) : stepDiv;
+    const idx = pickIdx(pool, div);
     return { frame: frames[idx] || frames[0], flipX: false };
   }
 
   if (orientation === 'E') {
     if (!isWalking && pose.idle?.east?.length) {
-      const idx = pose.idle.east[Math.floor(tick / 24) % pose.idle.east.length];
+      const idleDiv = pose.idle.east.length >= 8 ? 8 : 24;
+      const idx = pickIdx(pose.idle.east, idleDiv);
       return { frame: frames[idx] || frames[0], flipX: false };
     }
     if (pose.east && pose.east.length > 0) {
-      const idx = pose.east[Math.floor(tick / (isWalking ? 9 : 24)) % pose.east.length];
+      const div = pose.east.length >= 8 ? (isWalking ? 6 : 8) : isWalking ? 9 : 24;
+      const idx = pickIdx(pose.east, div);
       return { frame: frames[idx] || frames[0], flipX: false };
     }
     const pool = pose.side.length ? pose.side : pose.front;
-    const idx = pool[Math.floor(tick / (isWalking ? 9 : 24)) % pool.length];
+    const idx = pickIdx(pool, isWalking ? 9 : 24);
     return { frame: frames[idx] || frames[0], flipX: pose.nativeFacing === 'left' };
   }
 
   if (orientation === 'W') {
     if (!isWalking && pose.idle?.west?.length) {
-      const idx = pose.idle.west[Math.floor(tick / 24) % pose.idle.west.length];
+      const idleDiv = pose.idle.west.length >= 8 ? 8 : 24;
+      const idx = pickIdx(pose.idle.west, idleDiv);
       return { frame: frames[idx] || frames[0], flipX: false };
     }
     if (pose.west && pose.west.length > 0) {
-      const idx = pose.west[Math.floor(tick / (isWalking ? 9 : 24)) % pose.west.length];
+      const div = pose.west.length >= 8 ? (isWalking ? 6 : 8) : isWalking ? 9 : 24;
+      const idx = pickIdx(pose.west, div);
       return { frame: frames[idx] || frames[0], flipX: false };
     }
     const pool = pose.side.length ? pose.side : pose.front;
-    const idx = pool[Math.floor(tick / (isWalking ? 9 : 24)) % pool.length];
+    const idx = pickIdx(pool, isWalking ? 9 : 24);
     return { frame: frames[idx] || frames[0], flipX: pose.nativeFacing === 'right' };
   }
 
   // South / Front walk or idle animation
   if (!isWalking && pose.idle?.front?.length) {
-    const idx = pose.idle.front[Math.floor(tick / 34) % pose.idle.front.length];
+    const idleDiv = pose.idle.front.length >= 8 ? 8 : 34;
+    const idx = pickIdx(pose.idle.front, idleDiv);
     return { frame: frames[idx] || frames[0], flipX: false };
   }
   const hasExplicitEastWest = Boolean(pose.east?.length || pose.west?.length);
@@ -1731,8 +2161,211 @@ export function selectDigimonOverworldFrame(
       : pose.front.length
         ? pose.front
         : [3];
-  const idx = pool[Math.floor(tick / (isWalking ? 10 : 34)) % pool.length];
+  const div = pool.length >= 8 ? (isWalking ? 6 : 8) : isWalking ? 10 : 34;
+  const idx = pickIdx(pool, div);
   return { frame: frames[idx] || frames[0], flipX: false };
+}
+
+function computeCorePixelBox(
+  canvas: HTMLCanvasElement,
+  w: number,
+  h: number
+): { x: number; y: number; w: number; h: number } | undefined {
+  if (w <= 1 || h <= 1 || typeof document === 'undefined') return undefined;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return undefined;
+  const d = ctx.getImageData(0, 0, w, h).data;
+  const rowCounts = new Int32Array(h);
+  const colCounts = new Int32Array(w);
+  let maxRow = 0;
+  let maxCol = 0;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (d[(y * w + x) * 4 + 3] >= 200) {
+        rowCounts[y]++;
+        colCounts[x]++;
+        if (rowCounts[y] > maxRow) maxRow = rowCounts[y];
+        if (colCounts[x] > maxCol) maxCol = colCounts[x];
+      }
+    }
+  }
+
+  if (maxRow === 0 || maxCol === 0) return undefined;
+  const rowThresh = Math.max(2, Math.floor(maxRow * 0.14));
+  const colThresh = Math.max(2, Math.floor(maxCol * 0.14));
+
+  let y0 = 0;
+  while (y0 < h - 1 && rowCounts[y0] < rowThresh) y0++;
+  let y1 = h - 1;
+  while (y1 > y0 && rowCounts[y1] < rowThresh) y1--;
+
+  let x0 = 0;
+  while (x0 < w - 1 && colCounts[x0] < colThresh) x0++;
+  let x1 = w - 1;
+  while (x1 > x0 && colCounts[x1] < colThresh) x1--;
+
+  let cw = x1 - x0 + 1;
+  let ch = y1 - y0 + 1;
+  const minW = Math.round(w * 0.45);
+  const minH = Math.round(h * 0.6);
+  if (cw < minW) {
+    const padX = Math.floor((minW - cw) / 2);
+    x0 = Math.max(0, x0 - padX);
+    x1 = Math.min(w - 1, x0 + minW - 1);
+    cw = x1 - x0 + 1;
+  }
+  if (ch < minH) {
+    y0 = Math.max(0, y1 - minH + 1);
+    ch = y1 - y0 + 1;
+  }
+  return { x: x0, y: y0, w: Math.max(1, cw), h: Math.max(1, ch) };
+}
+
+function finalizeOverworldSprites(
+  entryId: string,
+  sprites: SlicedDigimonSprites,
+  sourceKind: 'ds' | 'hd'
+): void {
+  sprites.sourceKind = sourceKind;
+  const entry = getDigimonById(entryId);
+  const frames = sprites.overworld;
+  const fallbackPoolIdx = frames.length >= 12 ? 0 : Math.min(3, Math.max(0, frames.length - 1));
+  const refIdx =
+    entry?.overworldPoseMap?.idle?.front?.[0] ??
+    entry?.overworldPoseMap?.front?.[0] ??
+    fallbackPoolIdx;
+  const candidate = frames[refIdx];
+  const refFrame =
+    candidate && candidate.width > 1 && candidate.height > 1
+      ? candidate
+      : frames.find((f) => f.width > 1 && f.height > 1) ?? sprites.largeIdle[0];
+
+  if (refFrame && refFrame.width > 1 && refFrame.height > 1) {
+    const core = computeCorePixelBox(refFrame.canvas, refFrame.width, refFrame.height);
+    if (core) {
+      refFrame.coreBox = core;
+      sprites.canonicalCoreHRatio = Math.max(0.6, Math.min(1.0, core.h / refFrame.height));
+      sprites.canonicalCoreWRatio = Math.max(0.45, Math.min(1.0, core.w / refFrame.width));
+      sprites.canonicalCoreTopRatio = Math.max(0, Math.min(0.45, core.y / refFrame.height));
+    } else {
+      sprites.canonicalCoreHRatio = 1.0;
+      sprites.canonicalCoreWRatio = 1.0;
+      sprites.canonicalCoreTopRatio = 0;
+    }
+  }
+
+  for (const f of frames) {
+    if (!f || f.width <= 1 || f.height <= 1) continue;
+    f.sourceKind = sourceKind;
+  }
+}
+
+/**
+ * Resolves unified overworld draw bounds, core silhouette metrics, and shadow ellipse radii
+ * for any Digimon frame across overworld, interiors, companions, mounts, and Town Editor.
+ */
+export function resolveDigimonFrameMetrics(
+  entry: DigimonCatalogEntry,
+  sprites: SlicedDigimonSprites | null | undefined,
+  frame: ProcessedSpriteFrame | null | undefined,
+  scaleMultiplier = 1,
+  allowDsUpscale = false
+): DigimonDrawMetrics {
+  const sourceKind: 'ds' | 'hd' =
+    frame?.sourceKind ??
+    sprites?.sourceKind ??
+    (entry.sheetFormat === 'hd_8dir' || (frame?.height ?? 0) >= 85 ? 'hd' : 'ds');
+  return computeDigimonDrawMetrics({
+    id: entry.id,
+    frameW: frame?.width ?? 32,
+    frameH: frame?.height ?? 32,
+    coreHRatio: sprites?.canonicalCoreHRatio,
+    coreWRatio: sprites?.canonicalCoreWRatio,
+    coreTopRatio: sprites?.canonicalCoreTopRatio,
+    sourceKind,
+    scaleMultiplier,
+    allowDsUpscale,
+  });
+}
+
+export interface DrawNormalizedDigimonOptions {
+  centerX: number;
+  footY: number;
+  flipX: boolean;
+  scaleMultiplier?: number;
+  allowDsUpscale?: boolean;
+  debugOverlay?: boolean;
+}
+
+/**
+ * Unified Digimon renderer shared by /digimon overworld, Citadel interiors, companions,
+ * mounts, and Town Editor preview. Uses high-res crisp frames with nearest-neighbor scaling
+ * (`imageSmoothingEnabled = false`) so sprites stay razor-sharp at every camera zoom level.
+ */
+export function drawNormalizedDigimonSprite(
+  ctx: CanvasRenderingContext2D,
+  entry: DigimonCatalogEntry,
+  sprites: SlicedDigimonSprites,
+  frame: ProcessedSpriteFrame,
+  opts: DrawNormalizedDigimonOptions
+): DigimonDrawMetrics {
+  const metrics = resolveDigimonFrameMetrics(
+    entry,
+    sprites,
+    frame,
+    opts.scaleMultiplier ?? 1,
+    opts.allowDsUpscale ?? false
+  );
+  const rx = Math.round(opts.centerX);
+  const ry = Math.round(opts.footY);
+  const leftX = -Math.round(metrics.drawW / 2);
+
+  ctx.save();
+  if (opts.flipX) {
+    ctx.translate(rx, ry);
+    ctx.scale(-1, 1);
+  } else {
+    ctx.translate(rx, ry);
+  }
+
+  if (entry.renderStyle === 'smooth') {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+  } else {
+    ctx.imageSmoothingEnabled = false;
+  }
+  ctx.drawImage(frame.canvas, leftX, -metrics.drawH, metrics.drawW, metrics.drawH);
+  ctx.restore();
+
+  if (opts.debugOverlay) {
+    ctx.save();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 2]);
+    ctx.strokeRect(rx + leftX, ry - metrics.drawH, metrics.drawW, metrics.drawH);
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = '#22d3ee';
+    ctx.strokeRect(
+      rx - Math.round(metrics.coreDrawW / 2),
+      ry - metrics.coreTopOffset,
+      metrics.coreDrawW,
+      metrics.coreDrawH
+    );
+
+    ctx.font = 'bold 7px monospace';
+    ctx.textAlign = 'center';
+    const label = `${entry.id} ${metrics.sizeClass} ${metrics.drawW}x${metrics.drawH} x${metrics.scale.toFixed(2)}`;
+    const tw = Math.ceil(ctx.measureText(label).width) + 6;
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+    ctx.fillRect(rx - Math.round(tw / 2), ry - metrics.drawH - 12, tw, 10);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillText(label, rx, ry - metrics.drawH - 4);
+    ctx.restore();
+  }
+
+  return metrics;
 }
 
 export function clearDigimonSpriteCache() {

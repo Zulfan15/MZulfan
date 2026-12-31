@@ -2,6 +2,9 @@ import { type TownEngine } from '../../TownEngine';
 import { sfx } from '../../../game/sfx';
 
 export function triggerPendingTargetHelper(engine: TownEngine, id: string): void {
+    if (engine.promptWorldPortalById(id)) {
+      return;
+    }
     if (id.startsWith('route_trainer:') || id.startsWith('dive:') || id.startsWith('beachcomb:')) {
       engine.interactFacing(id);
       return;

@@ -22,18 +22,26 @@ export const STORAGE_KEYS = {
 export function getStoredActiveFollower(): string | null {
   if (typeof window === 'undefined') return null;
   try {
+    const isSentinel = (val: string | null) => !val || val === 'none' || val === 'dismiss';
     const primary = localStorage.getItem(STORAGE_KEYS.ACTIVE_FOLLOWER);
-    if (primary) {
+    if (!isSentinel(primary)) {
       if (localStorage.getItem(STORAGE_KEYS.ACTIVE_FOLLOWER_LEGACY)) {
         localStorage.removeItem(STORAGE_KEYS.ACTIVE_FOLLOWER_LEGACY);
       }
       return primary;
     }
     const legacy = localStorage.getItem(STORAGE_KEYS.ACTIVE_FOLLOWER_LEGACY);
-    if (legacy) {
-      localStorage.setItem(STORAGE_KEYS.ACTIVE_FOLLOWER, legacy);
-      localStorage.removeItem(STORAGE_KEYS.ACTIVE_FOLLOWER_LEGACY);
+    if (!isSentinel(legacy)) {
+      setStoredActiveFollower(legacy);
       return legacy;
+    }
+    const digi = localStorage.getItem(STORAGE_KEYS.DIGI_COMPANION);
+    if (!isSentinel(digi)) {
+      setStoredActiveFollower(digi);
+      return digi;
+    }
+    if (digi === 'none' || digi === 'dismiss') {
+      localStorage.removeItem(STORAGE_KEYS.DIGI_COMPANION);
     }
   } catch {
     // ignore storage errors
@@ -44,10 +52,14 @@ export function getStoredActiveFollower(): string | null {
 export function setStoredActiveFollower(followerId: string | null): void {
   if (typeof window === 'undefined') return;
   try {
-    if (followerId) {
-      localStorage.setItem(STORAGE_KEYS.ACTIVE_FOLLOWER, followerId);
+    const clean =
+      followerId && followerId !== 'none' && followerId !== 'dismiss' ? followerId.trim() : null;
+    if (clean) {
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_FOLLOWER, clean);
+      localStorage.setItem(STORAGE_KEYS.DIGI_COMPANION, clean);
     } else {
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_FOLLOWER);
+      localStorage.removeItem(STORAGE_KEYS.DIGI_COMPANION);
     }
     localStorage.removeItem(STORAGE_KEYS.ACTIVE_FOLLOWER_LEGACY);
   } catch {

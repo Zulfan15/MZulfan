@@ -113,8 +113,8 @@ const initialCat = detectActiveCategory(currentPath);
           return (
             <a
               href={p.route}
-              class={`flex items-center gap-2 px-2.5 py-1.5 rounded border-2 border-ink font-pixel text-[9px] transition-all no-underline ${
-                active ? 'bg-ball text-paper border-ink shadow-sm' : 'bg-paper text-ink hover:bg-cream hover:-translate-y-px'
+              class={`wt-link flex items-center gap-2 px-2.5 py-1.5 rounded border-2 border-ink font-pixel text-[9px] transition-all no-underline ${
+                active ? 'wt-link--active bg-ball text-paper border-ink shadow-sm' : 'bg-paper text-ink hover:bg-cream hover:-translate-y-px'
               }`}
             >
               <span aria-hidden="true">{p.icon}</span>
@@ -174,6 +174,131 @@ const initialCat = detectActiveCategory(currentPath);
     color: #fde047;
     opacity: 0.95;
   }
+
+  /* ── Dark Castle & Ward Interiors dark-surface adaptation ── */
+  :global(html[data-place^="dark-"]) .wt-nav {
+    border-top-color: rgba(180, 83, 9, 0.35);
+  }
+  :global(html[data-place^="dark-"]) .wt-nav .eyebrow {
+    color: #fda4af;
+  }
+  :global(html[data-place^="dark-"]) .wt-tab {
+    background: #18070e;
+    color: #e2e8f0;
+    border-color: #4c1d2e;
+    box-shadow: 0 2px 0 #080205;
+  }
+  :global(html[data-place^="dark-"]) .wt-tab:hover {
+    background: #290c17;
+    border-color: #d97706;
+    color: #fef3c7;
+  }
+  :global(html[data-place^="dark-"]) .wt-tab.is-active {
+    background: #450a0a;
+    color: #fde68a;
+    border-color: #fbbf24;
+    box-shadow: 0 1px 0 #78350f;
+  }
+  :global(html[data-place^="dark-"]) .wt-link {
+    background: #14050b !important;
+    color: #e2e8f0 !important;
+    border-color: #4a1929 !important;
+  }
+  :global(html[data-place^="dark-"]) .wt-link:hover {
+    background: #240a14 !important;
+    border-color: #f59e0b !important;
+    color: #fef3c7 !important;
+  }
+  :global(html[data-place^="dark-"]) .wt-link.wt-link--active {
+    background: linear-gradient(180deg, #991b1b, #6b111b) !important;
+    color: #fef3c7 !important;
+    border-color: #fbbf24 !important;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.32) !important;
+  }
+
+  /* ── Radiant Sky Chapel Royal Sapphire & Gold adaptation ── */
+  :global(html[data-place="sky-chapel"]) .wt-nav {
+    border-top-color: rgba(59, 130, 246, 0.32);
+  }
+  :global(html[data-place="sky-chapel"]) .wt-nav .eyebrow {
+    color: #fde047;
+  }
+  :global(html[data-place="sky-chapel"]) .wt-tab {
+    background: #09152e;
+    color: #dbeafe;
+    border-color: #2563eb;
+    box-shadow: 0 2px 0 #040917;
+  }
+  :global(html[data-place="sky-chapel"]) .wt-tab:hover {
+    background: #132854;
+    border-color: #f5c84c;
+    color: #fef9c3;
+  }
+  :global(html[data-place="sky-chapel"]) .wt-tab.is-active {
+    background: #172554;
+    color: #fde047;
+    border-color: #f5c84c;
+    box-shadow: 0 1px 0 #9a6510;
+  }
+  :global(html[data-place="sky-chapel"]) .wt-link {
+    background: #09152e !important;
+    color: #dbeafe !important;
+    border-color: #1e3a8a !important;
+  }
+  :global(html[data-place="sky-chapel"]) .wt-link:hover {
+    background: #132854 !important;
+    border-color: #f5c84c !important;
+    color: #fef9c3 !important;
+  }
+  :global(html[data-place="sky-chapel"]) .wt-link.wt-link--active {
+    background: linear-gradient(180deg, #1d4ed8, #172554) !important;
+    color: #fde047 !important;
+    border-color: #f5c84c !important;
+    box-shadow: 0 0 12px rgba(245, 200, 76, 0.28) !important;
+  }
+
+  /* Other 5 Sky Castle Sanctums Dark Navigation Matching */
+  :global(html[data-place="sky-citadel"]) .wt-nav,
+  :global(html[data-place="sky-windmill"]) .wt-nav,
+  :global(html[data-place="sky-workshop"]) .wt-nav,
+  :global(html[data-place="sky-inn"]) .wt-nav,
+  :global(html[data-place="sky-observatory"]) .wt-nav {
+    border-top-color: rgba(255, 255, 255, 0.14);
+  }
+  :global(html[data-place="sky-citadel"]) .wt-title,
+  :global(html[data-place="sky-citadel"]) .wt-tab,
+  :global(html[data-place="sky-citadel"]) .wt-link {
+    --wt-accent: #f5c84c;
+  }
+  :global(html[data-place="sky-citadel"]) .wt-title { color: #93c5fd; }
+  :global(html[data-place="sky-citadel"]) .wt-tab { background: #091838; color: #dbeafe; border-color: #1e3a8a; box-shadow: 0 2px 0 #020617; }
+  :global(html[data-place="sky-citadel"]) .wt-tab.is-active { background: #172554; color: #fde047; border-color: #f5c84c; }
+  :global(html[data-place="sky-citadel"]) .wt-link { background: #07122b !important; color: #e0f2fe !important; border-color: #1e3a8a !important; }
+  :global(html[data-place="sky-citadel"]) .wt-link.wt-link--active { background: linear-gradient(180deg, #1d4ed8, #172554) !important; color: #fde047 !important; border-color: #f5c84c !important; }
+
+  :global(html[data-place="sky-windmill"]) .wt-title { color: #7dd3fc; }
+  :global(html[data-place="sky-windmill"]) .wt-tab { background: #0d1d2e; color: #bae6fd; border-color: #1e4268; box-shadow: 0 2px 0 #040912; }
+  :global(html[data-place="sky-windmill"]) .wt-tab.is-active { background: #16324f; color: #fde68a; border-color: #fbbf24; }
+  :global(html[data-place="sky-windmill"]) .wt-link { background: #0a1624 !important; color: #e2e8f0 !important; border-color: #1e4268 !important; }
+  :global(html[data-place="sky-windmill"]) .wt-link.wt-link--active { background: linear-gradient(180deg, #0369a1, #0c4a6e) !important; color: #fde68a !important; border-color: #fbbf24 !important; }
+
+  :global(html[data-place="sky-workshop"]) .wt-title { color: #67e8f9; }
+  :global(html[data-place="sky-workshop"]) .wt-tab { background: #0c1b22; color: #a5f3fc; border-color: #1b3d4a; box-shadow: 0 2px 0 #030709; }
+  :global(html[data-place="sky-workshop"]) .wt-tab.is-active { background: #153440; color: #67e8f9; border-color: #f59e0b; }
+  :global(html[data-place="sky-workshop"]) .wt-link { background: #091318 !important; color: #cffafe !important; border-color: #1b3d4a !important; }
+  :global(html[data-place="sky-workshop"]) .wt-link.wt-link--active { background: linear-gradient(180deg, #0e7490, #153440) !important; color: #fef3c7 !important; border-color: #f59e0b !important; }
+
+  :global(html[data-place="sky-inn"]) .wt-title { color: #fcd34d; }
+  :global(html[data-place="sky-inn"]) .wt-tab { background: #23120c; color: #fde68a; border-color: #5c311f; box-shadow: 0 2px 0 #090402; }
+  :global(html[data-place="sky-inn"]) .wt-tab.is-active { background: #3d2115; color: #fcd34d; border-color: #f59e0b; }
+  :global(html[data-place="sky-inn"]) .wt-link { background: #180e0a !important; color: #fef3c7 !important; border-color: #452719 !important; }
+  :global(html[data-place="sky-inn"]) .wt-link.wt-link--active { background: linear-gradient(180deg, #b45309, #78350f) !important; color: #fffbeb !important; border-color: #fde68a !important; }
+
+  :global(html[data-place="sky-observatory"]) .wt-title { color: #ddd6fe; }
+  :global(html[data-place="sky-observatory"]) .wt-tab { background: #121633; color: #ddd6fe; border-color: #313a73; box-shadow: 0 2px 0 #03040c; }
+  :global(html[data-place="sky-observatory"]) .wt-tab.is-active { background: #1f2554; color: #f5c84c; border-color: #c084fc; }
+  :global(html[data-place="sky-observatory"]) .wt-link { background: #0a0d22 !important; color: #ede9fe !important; border-color: #272e5c !important; }
+  :global(html[data-place="sky-observatory"]) .wt-link.wt-link--active { background: linear-gradient(180deg, #6d28d9, #3b0764) !important; color: #f5c84c !important; border-color: #c084fc !important; }
 </style>
 
 <script>

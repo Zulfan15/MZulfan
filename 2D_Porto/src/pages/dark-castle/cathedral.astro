@@ -27,7 +27,7 @@ const warStories = [
       'Engineered probabilistic early recomputation (XFetch jitter), Redis Lua singleflight mutex locks, and FOR UPDATE transactional fallbacks so only one worker refreshes cold keys.',
     pattern: 'Redis Lua Mutex · XFetch Early Refresh',
     waveText: 'TALE I: CACHE GUARDED!',
-    waveColor: '#fb7185',
+    waveColor: '#e879f9',
   },
   {
     id: 'opencv-leak',
@@ -75,16 +75,79 @@ const warStories = [
     waveColor: '#34d399',
   },
 ];
+
+const organPipes = [
+  {
+    idx: 0,
+    key: '1',
+    name: 'Amethyst',
+    note: 'C4',
+    freq432: '256.9 Hz',
+    freq440: '261.6 Hz',
+    border: 'border-[#c084fc]/85',
+    bg: 'from-[#2e0c52] to-[#170629]',
+    shadow: 'shadow-[0_4px_0_#19052e]',
+    text: 'text-[#f5d0fe]',
+    sub: 'text-[#c084fc]',
+    pipeColor: 'from-[#e9d5ff] via-[#a855f7] to-[#581c87]',
+    pipeH: 'h-10',
+  },
+  {
+    idx: 1,
+    key: '2',
+    name: 'Rose-Magenta',
+    note: 'E4',
+    freq432: '323.6 Hz',
+    freq440: '329.6 Hz',
+    border: 'border-[#e879f9]/85',
+    bg: 'from-[#4a0e4e] to-[#230529]',
+    shadow: 'shadow-[0_4px_0_#210424]',
+    text: 'text-[#fae8ff]',
+    sub: 'text-[#e879f9]',
+    pipeColor: 'from-[#f5d0fe] via-[#d946ef] to-[#701a75]',
+    pipeH: 'h-8',
+  },
+  {
+    idx: 2,
+    key: '3',
+    name: 'Lunar Gold',
+    note: 'G4',
+    freq432: '384.9 Hz',
+    freq440: '392.0 Hz',
+    border: 'border-[#fbbf24]/85',
+    bg: 'from-[#452408] to-[#211004]',
+    shadow: 'shadow-[0_4px_0_#1c0d02]',
+    text: 'text-[#fef3c7]',
+    sub: 'text-[#fde047]',
+    pipeColor: 'from-[#fef08a] via-[#f59e0b] to-[#92400e]',
+    pipeH: 'h-7',
+  },
+  {
+    idx: 3,
+    key: '4',
+    name: 'Abyss Cyan',
+    note: 'C5',
+    freq432: '513.7 Hz',
+    freq440: '523.3 Hz',
+    border: 'border-[#38bdf8]/85',
+    bg: 'from-[#083358] to-[#051a30]',
+    shadow: 'shadow-[0_4px_0_#041526]',
+    text: 'text-[#e0f2fe]',
+    sub: 'text-[#7dd3fc]',
+    pipeColor: 'from-[#e0f2fe] via-[#38bdf8] to-[#075985]',
+    pipeH: 'h-5',
+  },
+];
 ---
 
 <TownLayout
-  title="Shadow Cathedral — Obsidian Scriptorium | Muhammad Zulfan"
+  title="Shadow Cathedral — Grand Gothic Nave | Muhammad Zulfan"
   description="Enter the Shadow Cathedral: solve the 3-round Echo Pipe Organ WebAudio puzzle with Lunala, Necrozma & Gardevoir, and explore The Obsidian Grimoire of Production War Stories."
   place="dark-cathedral"
 >
-  <article class="cathedral-page space-y-6 pb-10 text-[#f3e8ff]">
-    <!-- 1. IMPERIAL SCRIPTORIUM MARQUEE BANNER (AMETHYST VELVET & CATHEDRAL GOLD) -->
-    <header class="relative overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#190930] via-[#240e44] to-[#0c0519] p-5 text-[#f3e8ff] shadow-[0_10px_0_#2e1065,0_18px_36px_rgba(0,0,0,0.65)]">
+  <article class="cathedral-page space-y-5 pb-10 text-[#f3e8ff]">
+    <!-- 1. IMPERIAL SCRIPTORIUM MARQUEE BANNER (MIDNIGHT AMETHYST, LUNAR SILVER & GOLD) -->
+    <header class="relative overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#16082b] via-[#200c3d] to-[#0b0417] p-4 text-[#f3e8ff] shadow-[0_10px_0_#2e1065,0_18px_36px_rgba(0,0,0,0.65)]">
       <!-- Top & Bottom Repeating Amethyst-Gold Fretwork Trim -->
       <div
         class="pointer-events-none absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(90deg,#fbbf24_0px,#fbbf24_12px,#6b21a8_12px,#6b21a8_24px)] opacity-90"
@@ -95,16 +158,16 @@ const warStories = [
       >
       </div>
 
-      <!-- Radial Cathedral Stained-Glass Glows -->
+      <!-- Radial Cathedral Stained-Glass Ambient Glows -->
       <div class="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-purple-500/20 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-pink-500/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-sky-500/15 blur-3xl"></div>
 
-      <!-- Top Telemetry Ribbon -->
-      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/25 pb-3 pt-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#fbbf24]/80 bg-[#1e0a3b]/95 px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#fde68a] shadow-sm">
+      <!-- Top Telemetry Ribbon (single back button lives in sticky navbar) -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/25 pb-2.5 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#fbbf24]/80 bg-[#1a0836]/95 px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#fde68a] shadow-sm">
             <span id="cathedral-live-dot" class="h-2 w-2 rounded-full bg-purple-400 animate-pulse"></span>
-            NW WARD · OBSIDIAN SCRIPTORIUM
+            NW WARD · GRAND GOTHIC NAVE
           </span>
           <span
             id="cathedral-seal-badge"
@@ -113,243 +176,282 @@ const warStories = [
             🔒 SEAL OF ECHOES: LOCKED
           </span>
           <span
+            id="cathedral-zone-pill"
+            class="inline-flex items-center gap-1 rounded-full border border-sky-400/45 bg-[#0f172a]/90 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-sky-200 transition-colors"
+          >
+            📍 Entry Narthex
+          </span>
+          <span
             id="cathedral-master-badge"
             class="hidden items-center gap-1 rounded-full border-2 border-[#fde047] bg-gradient-to-r from-[#7e22ce] to-[#d97706] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fffbeb] shadow"
           >
             👑 GRAND CANTOR
           </span>
         </div>
-
-        <div class="flex items-center gap-2">
-          <a
-            href="/dark-castle?from=cathedral"
-            onclick="sessionStorage.setItem('dark-castle:respawn', '9,21,down')"
-            class="inline-flex items-center gap-1 rounded-lg border-2 border-[#7e22ce] bg-[#1e0c3a] px-2.5 py-1 font-mono text-[10px] font-bold text-[#fde68a] transition hover:border-[#fbbf24] hover:bg-[#3b0764]"
-          >
-            ← Dark Castle
-          </a>
-        </div>
       </div>
 
-      <!-- Title & Cathedral Harmonic Telemetry Tablet -->
-      <div class="relative z-10 mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div class="space-y-2">
-          <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#c084fc]">
+      <!-- Title & Harmonic Telemetry Tablet (container-query driven) -->
+      <div class="cath-hero-grid relative z-10 mt-3 gap-3.5 items-start">
+        <div class="space-y-1.5 min-w-0">
+          <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#c084fc]">
             DARK CASTLE · AMETHYST ECHO BASILICA &amp; ARCHIVE
           </p>
-          <h1 id="panel-title" class="font-pixel text-base sm:text-lg leading-snug text-[#fef3c7] drop-shadow-[0_2px_0_#3b0764] flex items-center gap-2.5">
+          <h1 id="panel-title" class="font-pixel text-base sm:text-lg leading-snug text-[#fef3c7] drop-shadow-[0_2px_0_#3b0764] flex items-center gap-2">
             <span>⛪</span>
             <span>SHADOW CATHEDRAL</span>
           </h1>
-          <p class="max-w-xl text-xs sm:text-sm leading-relaxed text-[#e9d5ff]/90">
-            Bathed in amethyst stained-glass light. Echo <strong class="text-[#fde047]">3 WebAudio Pipe Melodies</strong> on the Grand Organ to claim the
-            <strong class="text-emerald-300">Seal of Echoes</strong>, or open <strong class="text-white">The Obsidian Grimoire</strong>.
+          <p class="max-w-xl text-xs sm:text-[13px] leading-relaxed text-[#e9d5ff]/90">
+            Bathed in violet-silver stained-glass light. Echo{' '}<strong class="text-[#fde047]">3 WebAudio Pipe Melodies</strong>{' '}on the Grand Organ to claim the{' '}<strong class="text-emerald-300">Seal of Echoes</strong>, or open{' '}<strong class="text-white">The Obsidian Grimoire</strong>.
           </p>
         </div>
 
-        <!-- Cathedral Harmonic Telemetry Tablet -->
-        <div class="flex shrink-0 flex-col items-end rounded-xl border-2 border-[#fbbf24]/80 bg-[#0d051a]/95 px-4 py-2.5 shadow-inner">
+        <!-- Harmonic Telemetry Tablet -->
+        <div class="flex shrink-0 flex-col items-end rounded-xl border-2 border-[#fbbf24]/80 bg-[#0d051a]/95 px-3.5 py-2 shadow-inner">
           <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-[#fcd34d]">
             🎵 HARMONIC TELEMETRY
           </span>
           <div class="mt-1 flex items-baseline gap-2">
-            <span id="cathedral-stage-readout" class="font-['Press_Start_2P',monospace] text-sm sm:text-base text-[#c084fc] drop-shadow-[0_2px_0_#2e1065]">
+            <span id="cathedral-stage-readout" class="font-['Press_Start_2P',monospace] text-sm sm:text-base text-[#c084fc] drop-shadow-[0_2px_0_#2e1065] transition-all duration-200">
               0 / 3
             </span>
-            <span id="cathedral-tune-pill" class="rounded border border-purple-400/50 bg-[#2e1065]/90 px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#e9d5ff]">
+            <button
+              type="button"
+              id="cathedral-tune-pill"
+              title="Click to toggle 432 Hz / 440 Hz tuning"
+              class="rounded border border-purple-400/60 bg-[#2e1065]/90 px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#e9d5ff] transition hover:border-amber-300 hover:text-amber-200 cursor-pointer"
+            >
               432Hz
-            </span>
+            </button>
           </div>
-          <div class="mt-1.5 flex items-center gap-2 font-mono text-[10px] text-[#e2e8f0]">
-            <span>Abyssal Seals: <strong id="cathedral-abyssal-count" class="text-[#fde047]">0 / 4</strong></span>
+          <div class="mt-1.5 flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 font-mono text-[10px] text-[#e2e8f0]">
+            <span>Seals: <strong id="cathedral-abyssal-count" class="text-[#fde047]">0 / 4</strong></span>
             <span>·</span>
-            <span class="text-purple-300">{warStories.length} War Tales</span>
+            <span>Tales: <strong id="cathedral-tales-mini" class="text-purple-300">1 / 4</strong></span>
           </div>
         </div>
       </div>
 
-      <!-- Tri-Cantor Interactive Dialogue Strip (Lunala, Necrozma & Gardevoir) -->
-      <div class="relative z-10 mt-4 rounded-xl border-2 border-[#b45309]/60 bg-[#0e051d]/90 p-3.5 backdrop-blur-sm shadow-inner">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <div class="flex shrink-0 items-center gap-1.5">
+      <!-- Tri-Cantor Interactive Dialogue Strip with Labeled Selector Pills -->
+      <div class="relative z-10 mt-3 rounded-xl border-2 border-[#b45309]/60 bg-[#0d051b]/90 p-3 backdrop-blur-sm shadow-inner">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-purple-400/20">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Cathedral cantors">
             <button
               type="button"
+              data-cantor-chip="lunala"
               data-cath-walk="lunala"
               data-speaker="🌙 Lunala · Choir Matriarch"
               data-quote="Through moonlight harmonics, chaotic production incidents settle into calm systems. Complete all 3 melodies on the Grand Pipe Organ!"
               data-fx-text="MOONGEIST ECHO!"
               data-fx-color="#fde047"
-              class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-purple-400/70 bg-purple-500/20 text-xl shadow-[0_2px_0_#3b0764] transition hover:-translate-y-0.5 hover:bg-purple-500/30 cursor-pointer"
+              class="cantor-pill inline-flex items-center gap-1.5 rounded-lg border-2 border-amber-400 bg-amber-500/20 px-2.5 py-1 font-mono text-[10px] font-extrabold text-amber-100 ring-2 ring-amber-400/55 shadow-[0_2px_0_#78350f] transition hover:-translate-y-0.5 cursor-pointer"
               title="Walk to Lunala in 2D Canvas"
             >
-              🌙
+              <span>🌙</span><span>Lunala</span>
             </button>
             <button
               type="button"
+              data-cantor-chip="necrozma"
               data-cath-walk="necrozma"
               data-speaker="💠 Prism Necrozma · Nocturne Keeper"
-              data-quote="Listen through the prism! Memorize each sequence on Amethyst, Crimson, Gold, and Abyss Cyan pipes—or test Free-Play Jam mode!"
+              data-quote="Listen through the prism! Memorize each sequence across Amethyst, Rose-Magenta, Lunar Gold, and Abyss Cyan pipes—or try Free-Play Jam mode!"
               data-fx-text="PRISM NOCTURNE!"
-              data-fx-color="#c084fc"
-              class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-fuchsia-400/70 bg-fuchsia-500/20 text-xl shadow-[0_2px_0_#4a044e] transition hover:-translate-y-0.5 hover:bg-fuchsia-500/30 cursor-pointer"
+              data-fx-color="#38bdf8"
+              class="cantor-pill inline-flex items-center gap-1.5 rounded-lg border-2 border-sky-500/55 bg-sky-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-200 shadow-[0_2px_0_#0c4a6e] transition hover:-translate-y-0.5 hover:bg-sky-500/25 cursor-pointer"
               title="Walk to Prism Necrozma in 2D Canvas"
             >
-              💠
+              <span>💠</span><span>Necrozma</span>
             </button>
             <button
               type="button"
+              data-cantor-chip="gardevoir"
               data-cath-walk="gardevoir"
               data-speaker="✨ Cantor Gardevoir · Keeper of Lore"
               data-quote="Inside The Obsidian Grimoire rest four war stories of real SEV-1 production outages, native memory leaks, and 60fps rescues."
               data-fx-text="GRIMOIRE LORE!"
-              data-fx-color="#f59e0b"
-              class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-amber-400/70 bg-amber-500/20 text-xl shadow-[0_2px_0_#78350f] transition hover:-translate-y-0.5 hover:bg-amber-500/30 cursor-pointer"
+              data-fx-color="#c084fc"
+              class="cantor-pill inline-flex items-center gap-1.5 rounded-lg border-2 border-purple-500/55 bg-purple-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-purple-200 shadow-[0_2px_0_#3b0764] transition hover:-translate-y-0.5 hover:bg-purple-500/25 cursor-pointer"
               title="Walk to Cantor Gardevoir in 2D Canvas"
             >
-              ✨
+              <span>✨</span><span>Gardevoir</span>
             </button>
           </div>
+          <span class="font-mono text-[9px] uppercase tracking-wider text-amber-300/75">
+            Click cantor or station to walk in 2D
+          </span>
+        </div>
 
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="cathedral-speaker" class="font-mono text-[11px] font-black uppercase tracking-wider text-[#c084fc]">
-                🌙 Lunala · Choir Matriarch
-              </span>
-              <span class="font-mono text-[9px] uppercase tracking-wider text-amber-300/80">
-                Click Cantor or Station Card to Walk in 2D
-              </span>
-            </div>
-            <p id="cathedral-dialogue" class="mt-1 text-xs leading-relaxed text-[#e9d5ff] italic">
-              “Through moonlight harmonics, chaotic production logs sing in order. Synchronize all 3 rounds on the Grand Pipe Organ or study Zulfan’s battlefield chronicles!”
-            </p>
-          </div>
+        <div class="mt-2 min-w-0">
+          <span id="cathedral-speaker" class="font-mono text-[11px] font-black uppercase tracking-wider text-[#fde047]">
+            🌙 Lunala · Choir Matriarch
+          </span>
+          <p id="cathedral-dialogue" class="mt-0.5 text-xs leading-relaxed text-[#e9d5ff] italic">
+            “Through moonlight harmonics, chaotic production logs sing in order. Synchronize all 3 rounds on the Grand Pipe Organ or study Zulfan’s battlefield chronicles!”
+          </p>
         </div>
       </div>
 
-      <!-- 6 Tactile Quick-Walk Medal Cards (4+2 Grid) -->
-      <div class="relative z-10 mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <!-- 6 Dark-Surface Cruciform Interior Stations (Safe [5]-[0] hotkeys — [1]-[4] reserved for Organ Pipes, zero WASD conflict!) -->
+      <div class="cath-stations-grid relative z-10 mt-3 gap-2">
         <button
           type="button"
-          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#3b0764] via-[#260744] to-[#140424] px-3 py-2 text-left text-[#fef3c7] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#4c1d95] hover:border-[#fde047] active:translate-y-0.5 cursor-pointer"
           data-walk="pipe-organ"
           data-scroll-to="cathedral-echo-puzzle"
-          data-key="o"
+          data-key="5"
           data-speaker="🎹 Grand Echo Pipe Organ"
-          data-quote="Strike the 4 tuned cathedral chimes in order across 3 rounds to awaken the Seal of Echoes!"
+          data-quote="Strike the 4 tuned cathedral pipes in order across 3 rounds to awaken the Seal of Echoes!"
           data-fx-text="PIPE ORGAN RESONANCE!"
           data-fx-color="#c084fc"
         >
           <span class="text-base">🎹</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Echo Organ</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">Audio Puzzle [O]</div>
+            <div class="truncate text-[10px] font-semibold text-amber-300/90">Choir Apse [5]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#9333ea] bg-gradient-to-b from-[#f3e8ff] to-[#e9d5ff] px-3 py-2 text-left text-[#3b0764] shadow-[0_3px_0_#581c87] transition hover:-translate-y-0.5 hover:from-[#faf5ff] hover:to-[#f3e8ff] active:translate-y-0.5 cursor-pointer"
-          data-walk="necrozma"
-          data-scroll-to="cathedral-echo-puzzle"
-          data-key="n"
-          data-speaker="💠 Prism Necrozma · West Plinth"
-          data-quote="Refract each note cleanly! Ready to test your auditory recall against the 4 crystal pipes?"
-          data-fx-text="PRISM NECROZMA!"
-          data-fx-color="#a855f7"
-        >
-          <span class="text-base">💠</span>
-          <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">Prism Necrozma</div>
-            <div class="truncate text-[10px] font-semibold text-[#6b21a8]">West Plinth [N]</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
-          data-walk="gardevoir"
-          data-scroll-to="cathedral-grimoire"
-          data-key="g"
-          data-speaker="✨ Cantor Gardevoir · East Plinth"
-          data-quote="Turn the pages of The Obsidian Grimoire to inspect real outages and their architectural fixes."
-          data-fx-text="CANTOR GARDEVOIR!"
-          data-fx-color="#fbbf24"
-        >
-          <span class="text-base">✨</span>
-          <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">Gardevoir Lore</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">East Plinth [G]</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-purple-500/60 bg-gradient-to-b from-[#17092d] to-[#0d041b] px-3 py-2 text-left text-[#f3e8ff] shadow-[0_3px_0_#070210] transition hover:-translate-y-0.5 hover:border-purple-400 hover:bg-[#240d45] active:translate-y-0.5 cursor-pointer"
           data-walk="war-stories-grimoire"
           data-scroll-to="cathedral-grimoire"
-          data-key="w"
-          data-speaker="📖 The Obsidian Grimoire (NW)"
+          data-key="6"
+          data-speaker="📖 The Obsidian Grimoire"
           data-quote="Illuminated post-mortem chronicles: Redis herds, OpenCV leaks, Canvas loops & AI state machines."
           data-fx-text="GRIMOIRE OPENED!"
           data-fx-color="#38bdf8"
         >
           <span class="text-base">📖</span>
           <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">War Grimoire</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">NW Scriptorium [W]</div>
+            <div class="truncate font-mono text-[11px] font-black uppercase">Obsidian Grimoire</div>
+            <div class="truncate text-[10px] font-semibold text-purple-300/90">West Transept [6]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#0284c7] bg-gradient-to-b from-[#e0f2fe] to-[#bae6fd] px-3 py-2 text-left text-[#0c4a6e] shadow-[0_3px_0_#075985] transition hover:-translate-y-0.5 hover:from-[#f0f9ff] hover:to-[#e0f2fe] active:translate-y-0.5 cursor-pointer"
+          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-sky-500/60 bg-gradient-to-b from-[#17092d] to-[#0d041b] px-3 py-2 text-left text-[#f3e8ff] shadow-[0_3px_0_#070210] transition hover:-translate-y-0.5 hover:border-sky-400 hover:bg-[#1e123c] active:translate-y-0.5 cursor-pointer"
           data-walk="confession-shrine"
           data-scroll-to="cathedral-relic-section"
-          data-key="s"
-          data-speaker="🕯️ Spirit Cleanse Shrine (NE)"
-          data-quote="Receive Spirit Cleanse at the NE Shrine to run +50% faster across every realm!"
+          data-key="7"
+          data-speaker="🕯️ Spirit Cleanse Shrine"
+          data-quote="Receive Spirit Cleanse at the East Reliquary Shrine to glide +50% faster across every realm!"
           data-fx-text="SPIRIT CLEANSED!"
           data-fx-color="#38bdf8"
         >
-          <span class="text-base">✨</span>
+          <span class="text-base">🕯️</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Spirit Shrine</div>
-            <div class="truncate text-[10px] font-semibold text-[#0369a1]">NE Blessing [S]</div>
+            <div class="truncate text-[10px] font-semibold text-sky-300/90">East Transept [7]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-fuchsia-500/60 bg-gradient-to-b from-[#17092d] to-[#0d041b] px-3 py-2 text-left text-[#f3e8ff] shadow-[0_3px_0_#070210] transition hover:-translate-y-0.5 hover:border-fuchsia-400 hover:bg-[#2a0c3c] active:translate-y-0.5 cursor-pointer"
           data-walk="stained-rose"
           data-scroll-to="cathedral-relic-section"
-          data-key="r"
+          data-rose-chord="1"
+          data-key="8"
           data-speaker="🔮 Harmonic Rose Altar"
-          data-quote="Inspect the Zero-Asset WebAudio Synth Blueprint & Abyssal Seal Tracker below!"
+          data-quote="An 8-petal stained-glass mandala projecting moonlight across the central Crossing. Inspect the WebAudio Blueprint below!"
           data-fx-text="ROSE ALTAR!"
-          data-fx-color="#f43f5e"
+          data-fx-color="#e879f9"
         >
           <span class="text-base">🔮</span>
           <div class="min-w-0">
-            <div class="truncate font-mono text-[11px] font-black uppercase">Echo Relics</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">Rose Coffer [R]</div>
+            <div class="truncate font-mono text-[11px] font-black uppercase">Rose Altar</div>
+            <div class="truncate text-[10px] font-semibold text-fuchsia-300/90">Rose Crossing [8]</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-amber-500/60 bg-gradient-to-b from-[#17092d] to-[#0d041b] px-3 py-2 text-left text-[#f3e8ff] shadow-[0_3px_0_#070210] transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-[#261436] active:translate-y-0.5 cursor-pointer"
+          data-walk="east-pews"
+          data-chimes="1"
+          data-key="9"
+          data-speaker="🔔 Hanging Gothic Bell Chimes"
+          data-quote="Five tubular brass-and-silver chimes resonate across the transept vaults in pure harmonic cadence."
+          data-fx-text="CHIMES RINGING!"
+          data-fx-color="#fde047"
+        >
+          <span class="text-base">🔔</span>
+          <div class="min-w-0">
+            <div class="truncate font-mono text-[11px] font-black uppercase">Bell Chimes</div>
+            <div class="truncate text-[10px] font-semibold text-amber-300/90">SE Transept [9]</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="cath-station-btn group flex items-center gap-2 rounded-xl border-2 border-slate-500/60 bg-gradient-to-b from-[#17092d] to-[#0d041b] px-3 py-2 text-left text-[#f3e8ff] shadow-[0_3px_0_#070210] transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-[#211338] active:translate-y-0.5 cursor-pointer"
+          data-walk="west-pews"
+          data-key="0"
+          data-speaker="🪑 Carved Cathedral Choir Pews"
+          data-quote="Six symmetrical dark-oak rows inlaid with velvet cushions and 432 Hz amethyst hymnals flanking the Nave."
+          data-fx-text="NAVE HYMNAL!"
+          data-fx-color="#c084fc"
+        >
+          <span class="text-base">🪑</span>
+          <div class="min-w-0">
+            <div class="truncate font-mono text-[11px] font-black uppercase">Choir Pews</div>
+            <div class="truncate text-[10px] font-semibold text-slate-300">South Nave [0]</div>
           </div>
         </button>
       </div>
     </header>
 
-    <!-- 2. ECHOES OF THE CATHEDRAL 2.0 (WEBAUDIO HARMONIC ORGAN PUZZLE) -->
+    <!-- Sticky Scroll-Spy Quick-Jump Bar with Live Counters -->
+    <nav
+      aria-label="Cathedral section shortcuts"
+      class="sticky top-2 z-20 flex flex-wrap gap-1 rounded-xl border border-purple-400/40 bg-[#0d051a]/92 p-1.5 backdrop-blur-md shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
+    >
+      <button
+        type="button"
+        data-cath-jump="cathedral-echo-puzzle"
+        class="cath-jump-btn inline-flex items-center gap-1.5 rounded-lg border border-amber-400/70 bg-gradient-to-b from-[#3b0764] to-[#1e0a3b] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] transition cursor-pointer"
+      >
+        <span>🎹</span><span>Echo Organ</span>
+        <span id="jump-organ-count" class="rounded bg-purple-400/20 px-1 py-px text-[9px] text-purple-100">0/3</span>
+      </button>
+      <button
+        type="button"
+        data-cath-jump="cathedral-grimoire"
+        class="cath-jump-btn inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-slate-300 transition hover:border-purple-400/45 hover:bg-[#1e0a3b] hover:text-purple-100 cursor-pointer"
+      >
+        <span>📖</span><span>Grimoire</span>
+        <span id="jump-grimoire-count" class="rounded bg-purple-500/20 px-1 py-px text-[9px] text-purple-200">1/4</span>
+      </button>
+      <button
+        type="button"
+        data-cath-jump="cathedral-relic-section"
+        class="cath-jump-btn inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-slate-300 transition hover:border-sky-400/45 hover:bg-[#0d1c3d] hover:text-sky-200 cursor-pointer"
+      >
+        <span>🟣</span><span>Relics</span>
+        <span id="jump-relic-count" class="rounded bg-emerald-500/20 px-1 py-px text-[9px] text-emerald-200">0/4</span>
+      </button>
+      <button
+        type="button"
+        data-cath-jump="cathedral-areas-nav"
+        class="cath-jump-btn inline-flex items-center gap-1 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-slate-300 transition hover:border-amber-400/45 hover:bg-[#1e0c2b] hover:text-amber-200 cursor-pointer"
+      >
+        <span>🗺️</span><span>Areas</span>
+      </button>
+    </nav>
+
+    <!-- 2. ECHOES OF THE CATHEDRAL 2.0 (MULTI-TIMBRE WEBAUDIO ORGAN) -->
     <section
       id="cathedral-echo-puzzle"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#150826] via-[#10061e] to-[#080312] shadow-[0_8px_0_#2e1065,0_14px_28px_rgba(0,0,0,0.55)]"
+      class="scroll-mt-14 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#150826] via-[#10061e] to-[#080312] shadow-[0_8px_0_#2e1065,0_14px_28px_rgba(0,0,0,0.55)]"
     >
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#6b21a8] bg-gradient-to-r from-[#2e1065] via-[#4c1d95] to-[#2e1065] px-5 py-3.5 text-[#fef3c7]">
-        <div class="flex items-center gap-2.5">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#fbbf24] bg-[#2e1065] text-lg shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 border-b-[3px] border-[#6b21a8] bg-gradient-to-r from-[#2e1065] via-[#4c1d95] to-[#2e1065] px-4 py-3 text-[#fef3c7]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#fbbf24] bg-[#2e1065] text-lg shadow">
             🎹
           </span>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
               <h2 class="font-pixel text-[11px] sm:text-xs uppercase tracking-wider text-[#fef08a]">
                 Echoes of the Cathedral 2.0
               </h2>
@@ -368,20 +470,75 @@ const warStories = [
 
         <span
           id="organ-round-tracker"
-          class="rounded-lg border-2 border-[#fbbf24]/70 bg-[#1e0a3b] px-3 py-1 font-mono text-[11px] font-bold text-[#fde68a]"
+          class="shrink-0 rounded-lg border-2 border-[#fbbf24]/70 bg-[#1e0a3b] px-2.5 py-1 font-mono text-[11px] font-bold text-[#fde68a]"
         >
           Round 1 / 3
         </span>
       </div>
 
-      <div class="p-5 space-y-4">
-        <!-- 3-Stage Rose Window Resonance Strip -->
-        <div class="rounded-xl border border-purple-500/25 bg-[#090314]/90 px-4 py-3 shadow-inner">
-          <div class="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-purple-300">
-            <span>🟣 Rose Window Harmonic Resonance</span>
-            <span id="organ-step-progress" class="text-amber-300">Ready to listen</span>
+      <div class="p-4 space-y-3.5">
+        <!-- Instrument Synth Toolbar (3 Voices + Tuning + Tempo) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-500/25 bg-[#090314]/90 px-3 py-2">
+          <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Organ voice selector">
+            <button
+              type="button"
+              data-organ-voice="organ"
+              class="voice-btn rounded-lg border border-amber-400/80 bg-purple-900/70 px-2 py-1 font-mono text-[10px] font-bold text-amber-100 transition cursor-pointer"
+            >
+              ⛪ Pipe Organ
+            </button>
+            <button
+              type="button"
+              data-organ-voice="chimes"
+              class="voice-btn rounded-lg border border-purple-800/70 bg-[#140724] px-2 py-1 font-mono text-[10px] font-bold text-purple-200 transition hover:border-purple-400/60 cursor-pointer"
+            >
+              🔔 Crystal Chimes
+            </button>
+            <button
+              type="button"
+              data-organ-voice="harp"
+              class="voice-btn rounded-lg border border-purple-800/70 bg-[#140724] px-2 py-1 font-mono text-[10px] font-bold text-purple-200 transition hover:border-purple-400/60 cursor-pointer"
+            >
+              🌙 Lunar Harp
+            </button>
           </div>
-          <div class="grid grid-cols-3 gap-2">
+
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="btn-toggle-tuning"
+              class="rounded-lg border border-purple-500/50 bg-[#19082e] px-2 py-1 font-mono text-[10px] font-bold text-purple-200 transition hover:border-amber-400/70 hover:text-amber-200 cursor-pointer"
+            >
+              🎚️ 432 Hz
+            </button>
+            <button
+              type="button"
+              id="btn-toggle-tempo"
+              class="rounded-lg border border-sky-500/45 bg-[#0f172a] px-2 py-1 font-mono text-[10px] font-bold text-sky-200 transition hover:border-sky-300 cursor-pointer"
+            >
+              ⏱️ Normal
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Stage Rose Window Resonance Strip + Live 12-Bar Harmonic Equalizer -->
+        <div class="rounded-xl border border-purple-500/25 bg-[#090314]/90 px-3.5 py-2.5 shadow-inner space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-purple-300">
+            <span>🟣 Rose Window Harmonic Resonance</span>
+            <div class="flex items-center gap-2">
+              <div id="organ-step-dots" class="flex items-center gap-1" aria-label="Melody step dots"></div>
+              <span id="organ-step-progress" class="text-amber-300 normal-case">Ready to listen</span>
+            </div>
+          </div>
+
+          <!-- 12-bar live harmonic equalizer -->
+          <div id="organ-eq-bars" class="flex h-6 items-end gap-1 px-0.5" aria-hidden="true">
+            {Array.from({ length: 12 }).map(() => (
+              <div class="flex-1 rounded-t-sm bg-purple-400/35 transition-all duration-150" style="height: 22%;"></div>
+            ))}
+          </div>
+
+          <div class="cath-stages-grid gap-2">
             {[
               { idx: 1, title: 'STAGE I', sub: '3 Chime Notes' },
               { idx: 2, title: 'STAGE II', sub: '4 Chime Notes' },
@@ -401,83 +558,61 @@ const warStories = [
           </div>
         </div>
 
-        <!-- 4 Tactile Pipe Organ Keys -->
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <button
-            type="button"
-            data-organ-note="0"
-            class="organ-key group rounded-xl border-2 border-[#c084fc] bg-gradient-to-b from-[#3b0764] to-[#240440] p-4 text-center shadow-[0_4px_0_#1e0436] transition-all hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50 cursor-pointer"
-          >
-            <div class="flex items-center justify-between font-mono text-[9px] text-purple-300">
-              <span>PIPE I</span>
-              <span class="rounded bg-black/35 px-1">[1]</span>
-            </div>
-            <div class="mt-1 text-2xl">🟣</div>
-            <div class="mt-1 font-pixel text-[11px] font-bold text-[#f5d0fe]">Amethyst</div>
-            <div class="font-mono text-[9px] text-[#c084fc]">261.6 Hz (C4)</div>
-          </button>
+        <!-- 4 Tactile Organ Pipe Keys (2x2 in 50:50 split, 4x1 in READ) -->
+        <div class="cath-pipes-grid gap-2.5">
+          {organPipes.map((pipe) => (
+            <button
+              type="button"
+              data-organ-note={pipe.idx}
+              class={`organ-key group flex flex-col justify-between rounded-xl border-2 ${pipe.border} bg-gradient-to-b ${pipe.bg} p-3 text-center ${pipe.shadow} transition-all hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5 disabled:opacity-50 cursor-pointer`}
+            >
+              <div class="flex w-full items-center justify-between font-mono text-[9px] text-slate-300">
+                <span>PIPE {pipe.idx + 1}</span>
+                <span class="rounded bg-black/40 px-1 text-amber-200">[{pipe.key}]</span>
+              </div>
 
-          <button
-            type="button"
-            data-organ-note="1"
-            class="organ-key group rounded-xl border-2 border-[#f43f5e] bg-gradient-to-b from-[#6b122b] to-[#420718] p-4 text-center shadow-[0_4px_0_#2b030e] transition-all hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50 cursor-pointer"
-          >
-            <div class="flex items-center justify-between font-mono text-[9px] text-rose-300">
-              <span>PIPE II</span>
-              <span class="rounded bg-black/35 px-1">[2]</span>
-            </div>
-            <div class="mt-1 text-2xl">🔴</div>
-            <div class="mt-1 font-pixel text-[11px] font-bold text-[#fecdd3]">Crimson</div>
-            <div class="font-mono text-[9px] text-[#fb7185]">329.6 Hz (E4)</div>
-          </button>
+              <!-- Miniature vertical cathedral organ pipe graphic -->
+              <div class="my-2 flex h-12 items-end justify-center gap-1" aria-hidden="true">
+                <div class={`w-2 ${pipe.pipeH} rounded-t-sm bg-gradient-to-r ${pipe.pipeColor} opacity-65`}></div>
+                <div class={`w-3.5 h-11 rounded-t-sm bg-gradient-to-r ${pipe.pipeColor} shadow-[0_0_10px_rgba(192,132,252,0.28)] border border-white/20`}></div>
+                <div class={`w-2 ${pipe.pipeH} rounded-t-sm bg-gradient-to-r ${pipe.pipeColor} opacity-65`}></div>
+              </div>
 
-          <button
-            type="button"
-            data-organ-note="2"
-            class="organ-key group rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#78350f] to-[#451a03] p-4 text-center shadow-[0_4px_0_#270f02] transition-all hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50 cursor-pointer"
-          >
-            <div class="flex items-center justify-between font-mono text-[9px] text-amber-300">
-              <span>PIPE III</span>
-              <span class="rounded bg-black/35 px-1">[3]</span>
-            </div>
-            <div class="mt-1 text-2xl">🟡</div>
-            <div class="mt-1 font-pixel text-[11px] font-bold text-[#fef3c7]">Gold</div>
-            <div class="font-mono text-[9px] text-[#fde047]">392.0 Hz (G4)</div>
-          </button>
-
-          <button
-            type="button"
-            data-organ-note="3"
-            class="organ-key group rounded-xl border-2 border-[#38bdf8] bg-gradient-to-b from-[#075985] to-[#082f49] p-4 text-center shadow-[0_4px_0_#041d2e] transition-all hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50 cursor-pointer"
-          >
-            <div class="flex items-center justify-between font-mono text-[9px] text-sky-300">
-              <span>PIPE IV</span>
-              <span class="rounded bg-black/35 px-1">[4]</span>
-            </div>
-            <div class="mt-1 text-2xl">🔵</div>
-            <div class="mt-1 font-pixel text-[11px] font-bold text-[#e0f2fe]">Abyss Cyan</div>
-            <div class="font-mono text-[9px] text-[#7dd3fc]">523.3 Hz (C5)</div>
-          </button>
+              <div>
+                <div class={`font-pixel text-[11px] font-bold ${pipe.text}`}>{pipe.name}</div>
+                <div id={`pipe-freq-${pipe.idx}`} class={`font-mono text-[9px] mt-0.5 ${pipe.sub}`}>
+                  {pipe.freq432} ({pipe.note})
+                </div>
+              </div>
+            </button>
+          ))}
         </div>
 
-        <!-- Tactile Control Strip -->
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-purple-500/25 bg-[#090314] px-4 py-3">
+        <!-- Dark-Surface Control Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-purple-500/25 bg-[#090314] px-3.5 py-2.5">
           <div id="organ-status-msg" class="min-w-0 flex-1 font-mono text-xs text-[#d8b4fe]">
-            Press <strong class="text-amber-300">Start Echo Trial</strong> to hear the first pipe sequence—or jam freely on the keys!
+            Press Start Echo Trial to hear the first pipe sequence—or jam freely on keys 1–4!
           </div>
 
-          <div class="flex shrink-0 flex-wrap items-center gap-2">
+          <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              id="btn-demo-nocturne"
+              class="rounded-lg border border-fuchsia-400/55 bg-fuchsia-950/45 px-2.5 py-1 font-mono text-[10px] font-bold text-fuchsia-200 transition hover:border-fuchsia-300 hover:bg-fuchsia-900/55 active:translate-y-0.5 cursor-pointer"
+            >
+              🎶 Play Nocturne
+            </button>
             <button
               type="button"
               id="btn-replay-organ"
-              class="rounded-lg border-2 border-purple-400/60 bg-purple-500/15 px-3 py-1 font-mono text-[10px] font-bold text-purple-200 shadow-[0_2px_0_#2e1065] transition hover:bg-purple-500/25 active:translate-y-0.5 cursor-pointer"
+              class="rounded-lg border border-purple-400/60 bg-purple-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-purple-200 transition hover:bg-purple-500/25 active:translate-y-0.5 cursor-pointer"
             >
               🔊 Replay
             </button>
             <button
               type="button"
               id="btn-start-organ-game"
-              class="rounded-lg border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-1 font-mono text-[10px] font-black text-[#451a03] shadow-[0_2px_0_#78350f] transition hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+              class="rounded-lg border-2 border-[#fbbf24] bg-gradient-to-b from-[#581c87] to-[#2e1065] px-3 py-1 font-mono text-[10px] font-black text-[#fef3c7] shadow-[0_2px_0_#78350f] transition hover:from-[#6b21a8] hover:border-[#fde047] active:translate-y-0.5 cursor-pointer"
             >
               ▶️ Start Echo Trial
             </button>
@@ -489,14 +624,14 @@ const warStories = [
     <!-- 3. THE OBSIDIAN GRIMOIRE 2.0 (ILLUMINATED WAR STORIES INSPECTOR) -->
     <section
       id="cathedral-grimoire"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#150826] via-[#10061e] to-[#080312] shadow-[0_8px_0_#2e1065,0_14px_28px_rgba(0,0,0,0.55)]"
+      class="scroll-mt-14 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#150826] via-[#10061e] to-[#080312] shadow-[0_8px_0_#2e1065,0_14px_28px_rgba(0,0,0,0.55)]"
     >
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#6b21a8] bg-gradient-to-r from-[#1e1b4b] via-[#3b0764] to-[#1e1b4b] px-5 py-3.5 text-[#fef3c7]">
-        <div class="flex items-center gap-2.5">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#c084fc] bg-[#240b42] text-lg shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#6b21a8] bg-gradient-to-r from-[#1e1b4b] via-[#3b0764] to-[#1e1b4b] px-4 py-3 text-[#fef3c7]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#c084fc] bg-[#240b42] text-lg shadow">
             📖
           </span>
-          <div>
+          <div class="min-w-0">
             <h2 class="font-pixel text-[11px] sm:text-xs uppercase tracking-wider text-purple-200">
               The Obsidian Grimoire 2.0 · War Stories
             </h2>
@@ -505,14 +640,17 @@ const warStories = [
             </p>
           </div>
         </div>
-        <span class="rounded-full border border-purple-400/50 bg-[#2e1065] px-2.5 py-0.5 font-mono text-[10px] font-bold text-purple-200">
-          4 Illuminated Tales
+        <span
+          id="grimoire-read-pill"
+          class="shrink-0 rounded-full border border-emerald-400/50 bg-emerald-950/70 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-200"
+        >
+          Read 1 / 4
         </span>
       </div>
 
-      <div class="p-5 space-y-4">
-        <!-- 4 Chapter Selector Tabs -->
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div class="p-4 space-y-3.5">
+        <!-- 4 Chapter Selector Tabs with Visited Dots -->
+        <div class="cath-tales-grid gap-2">
           {warStories.map((tale, i) => (
             <button
               type="button"
@@ -523,9 +661,17 @@ const warStories = [
                   : 'border-purple-900/60 bg-[#120624] text-slate-300 hover:border-purple-500/70'
               }`}
             >
-              <div class="flex items-center gap-1.5">
-                <span class="text-base">{tale.icon}</span>
-                <span class="font-mono text-[9px] font-extrabold uppercase text-amber-300">TALE 0{i + 1}</span>
+              <div class="flex w-full items-center justify-between gap-1">
+                <div class="flex items-center gap-1">
+                  <span class="text-sm">{tale.icon}</span>
+                  <span class="font-mono text-[9px] font-extrabold uppercase text-amber-300">TALE 0{i + 1}</span>
+                </div>
+                <span
+                  data-tale-dot={i}
+                  class={`h-1.5 w-1.5 rounded-full ${i === 0 ? 'bg-emerald-400' : 'bg-slate-600'}`}
+                  title={i === 0 ? 'Read' : 'Unread'}
+                >
+                </span>
               </div>
               <span class="mt-1 text-[11px] font-bold line-clamp-1">{tale.title}</span>
             </button>
@@ -533,7 +679,7 @@ const warStories = [
         </div>
 
         <!-- Illuminated Tome Active Page -->
-        <div class="rounded-xl border-2 border-purple-700/50 bg-[#090312] p-4 sm:p-5 space-y-3.5">
+        <div class="rounded-xl border-2 border-purple-700/50 bg-[#090312] p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="grimoire-chapter" class="rounded border border-purple-400/50 bg-purple-950/75 px-2 py-0.5 font-mono text-[9px] font-bold text-purple-200">
               {warStories[0].chapter}
@@ -544,7 +690,7 @@ const warStories = [
           </div>
 
           <div>
-            <div class="font-mono text-[10px] font-bold text-rose-300" id="grimoire-severity">
+            <div class="font-mono text-[10px] font-bold text-fuchsia-300" id="grimoire-severity">
               {warStories[0].severity}
             </div>
             <h3 id="grimoire-title" class="mt-0.5 text-base font-bold text-white">
@@ -552,10 +698,10 @@ const warStories = [
             </h3>
           </div>
 
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
-            <div class="rounded-xl border border-rose-500/30 bg-rose-950/15 p-3">
-              <div class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-rose-300">
-                🔥 Root Cause Crisis
+          <div class="cath-compare-grid gap-3 text-xs">
+            <div class="rounded-xl border border-fuchsia-500/30 bg-fuchsia-950/15 p-3">
+              <div class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-fuchsia-300">
+                ⚡ Root Cause Crisis
               </div>
               <p id="grimoire-root" class="mt-1.5 leading-relaxed text-[#f3e8ff]/90">
                 {warStories[0].rootCause}
@@ -575,18 +721,32 @@ const warStories = [
             <span id="grimoire-pattern" class="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[10px] text-sky-300">
               Pattern: {warStories[0].pattern}
             </span>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                id="btn-copy-tale"
+                class="rounded-lg border border-emerald-400/50 bg-emerald-950/45 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-200 transition hover:bg-emerald-900/60 cursor-pointer"
+              >
+                📋 Copy Post-Mortem
+              </button>
               <button
                 type="button"
                 id="btn-walk-grimoire"
-                class="font-mono text-[10px] font-bold text-amber-300 underline hover:text-amber-200 cursor-pointer"
+                class="rounded-lg border border-purple-400/50 bg-purple-950/50 px-2.5 py-1 font-mono text-[10px] font-bold text-purple-200 transition hover:border-amber-300 hover:text-amber-200 cursor-pointer"
               >
-                Walk to Grimoire in 2D →
+                2D →
+              </button>
+              <button
+                type="button"
+                id="btn-prev-grimoire"
+                class="rounded-lg border border-slate-600 bg-slate-900 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-200 transition hover:border-amber-400/70 hover:text-amber-200 cursor-pointer"
+              >
+                ← Prev
               </button>
               <button
                 type="button"
                 id="btn-next-grimoire"
-                class="rounded-lg border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-1 font-mono text-[10px] font-black text-[#451a03] shadow-[0_2px_0_#78350f] transition hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+                class="rounded-lg border-2 border-amber-400/75 bg-gradient-to-b from-[#3b0764] to-[#1e0a3b] px-3 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] shadow-[0_2px_0_#78350f] transition hover:border-[#fde047] hover:from-[#4c1d95] cursor-pointer"
               >
                 Next Tale →
               </button>
@@ -599,14 +759,14 @@ const warStories = [
     <!-- 4. SPIRIT CLEANSE SHRINE, ECHOES BLUEPRINT & 4 ABYSSAL SEALS -->
     <section
       id="cathedral-relic-section"
-      class="scroll-mt-6 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#150826] via-[#10061e] to-[#080312] shadow-[0_8px_0_#2e1065,0_14px_28px_rgba(0,0,0,0.55)]"
+      class="scroll-mt-14 overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#150826] via-[#10061e] to-[#080312] shadow-[0_8px_0_#2e1065,0_14px_28px_rgba(0,0,0,0.55)]"
     >
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#6b21a8] bg-gradient-to-r from-[#064e3b]/80 via-[#2e1065] to-[#064e3b]/80 px-5 py-3.5 text-[#fef3c7]">
-        <div class="flex items-center gap-2.5">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#c084fc] bg-[#1e0a3b] text-lg shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#6b21a8] bg-gradient-to-r from-[#064e3b]/80 via-[#2e1065] to-[#064e3b]/80 px-4 py-3 text-[#fef3c7]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#c084fc] bg-[#1e0a3b] text-lg shadow">
             🟣
           </span>
-          <div>
+          <div class="min-w-0">
             <h2 class="font-pixel text-[11px] sm:text-xs uppercase tracking-wider text-purple-200">
               Scriptorium Relics &amp; Spirit Shrine
             </h2>
@@ -617,15 +777,15 @@ const warStories = [
         </div>
         <span
           id="cathedral-coffer-pill"
-          class="rounded-full border-2 border-purple-400/60 bg-purple-950/75 px-2.5 py-0.5 font-mono text-[10px] font-bold text-purple-200"
+          class="shrink-0 rounded-full border-2 border-purple-400/60 bg-purple-950/75 px-2.5 py-0.5 font-mono text-[10px] font-bold text-purple-200"
         >
           🔒 Sealed
         </span>
       </div>
 
-      <div class="p-5 space-y-4">
+      <div class="p-4 space-y-4">
         <!-- RELIC I: CONFESSION SHRINE SPIRIT CLEANSE (+50% SPEED) -->
-        <div class="rounded-xl border-2 border-sky-400/40 bg-gradient-to-r from-[#0c4a6e]/40 via-[#190930] to-[#0c4a6e]/40 p-4 shadow-inner">
+        <div class="rounded-xl border-2 border-sky-400/40 bg-gradient-to-r from-[#0c4a6e]/40 via-[#190930] to-[#0c4a6e]/40 p-3.5 shadow-inner">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-start gap-3">
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-sky-400/70 bg-sky-500/20 text-xl">
@@ -644,7 +804,7 @@ const warStories = [
                   </span>
                 </div>
                 <p class="mt-1 text-xs text-slate-200">
-                  Kneel at the NE Spirit Shrine to purge cognitive burnout and boost movement speed <strong class="text-sky-300">+50% for 25 seconds</strong>!
+                  Kneel at the East Spirit Shrine to purge cognitive burnout and boost movement speed{' '}<strong class="text-sky-300">+50% for 25 seconds</strong>!
                 </p>
               </div>
             </div>
@@ -652,7 +812,7 @@ const warStories = [
             <button
               type="button"
               id="btn-shrine-cleanse"
-              class="shrink-0 rounded-xl border-2 border-[#0284c7] bg-gradient-to-b from-[#e0f2fe] to-[#bae6fd] px-3.5 py-2 font-mono text-[10px] font-black text-[#0c4a6e] shadow-[0_3px_0_#075985] transition hover:from-[#f0f9ff] hover:to-[#e0f2fe] active:translate-y-0.5 cursor-pointer"
+              class="shrink-0 rounded-xl border-2 border-sky-400/80 bg-gradient-to-b from-[#075985] to-[#082f49] px-3.5 py-2 font-mono text-[10px] font-black text-sky-100 shadow-[0_3px_0_#041a2b] transition hover:from-[#0369a1] hover:border-sky-300 active:translate-y-0.5 cursor-pointer"
             >
               ✨ Cleanse Spirit (+50%)
             </button>
@@ -666,30 +826,69 @@ const warStories = [
             Relic II · Rose Window Audio Engine Blueprint (Locked)
           </h3>
           <p class="mt-1 text-xs text-slate-300">
-            Complete all 3 rounds of <strong class="text-amber-300">Echoes of the Cathedral 2.0</strong> above to claim the <strong class="text-emerald-300">Seal of Echoes</strong> &amp; unseal the blueprint.
+            Complete all 3 rounds of{' '}<strong class="text-amber-300">Echoes of the Cathedral 2.0</strong>{' '}above to claim the{' '}<strong class="text-emerald-300">Seal of Echoes</strong>{' '}&amp; unseal the blueprint.
           </p>
           <button
             type="button"
             id="btn-scroll-organ"
-            class="mt-3 rounded-lg border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3.5 py-1.5 font-mono text-[10px] font-black text-[#451a03] shadow-[0_2px_0_#78350f] transition hover:from-[#fffbeb] hover:to-[#fef08a] cursor-pointer"
+            class="mt-3 rounded-lg border-2 border-[#fbbf24] bg-gradient-to-b from-[#581c87] to-[#2e1065] px-3.5 py-1.5 font-mono text-[10px] font-black text-[#fef3c7] shadow-[0_2px_0_#78350f] transition hover:from-[#6b21a8] hover:border-[#fde047] cursor-pointer"
           >
             ↑ Play Echo Organ
           </button>
         </div>
 
-        <div id="cathedral-coffer-unlocked" class="hidden space-y-3 rounded-xl border-2 border-emerald-400/60 bg-gradient-to-b from-[#064e3b]/30 to-[#0e051d] p-4 shadow-[0_0_24px_rgba(16,185,129,0.12)]">
+        <div id="cathedral-coffer-unlocked" class="hidden space-y-3.5 rounded-xl border-2 border-emerald-400/60 bg-gradient-to-b from-[#064e3b]/30 to-[#0e051d] p-4 shadow-[0_0_24px_rgba(16,185,129,0.12)]">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/25 pb-2.5">
             <span class="font-mono text-xs font-extrabold uppercase tracking-wider text-emerald-300">
               🟣 RELIC II UNSEALED: Zero-Dependency WebAudio Synth Engine
             </span>
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="rounded-lg border border-sky-400/50 bg-sky-950/60 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-200 hover:bg-sky-900"
-            >
-              Inspect Source on GitHub ↗
-            </a>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                id="btn-copy-synth-spec"
+                class="rounded-lg border border-emerald-400/55 bg-emerald-950/60 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-200 transition hover:bg-emerald-900 cursor-pointer"
+              >
+                📋 Copy Synth Spec
+              </button>
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-lg border border-sky-400/50 bg-sky-950/60 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-200 hover:bg-sky-900"
+              >
+                Inspect Source on GitHub ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- 3-Button Live Chord Tester -->
+          <div class="rounded-lg border border-purple-500/30 bg-[#070210] p-3 space-y-2">
+            <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-purple-300">
+              🎼 Live Harmonic Chord Tester
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-synth-chord="nocturne"
+                class="rounded-lg border border-purple-400/60 bg-purple-950/60 px-2.5 py-1 font-mono text-[10px] font-bold text-purple-100 transition hover:border-amber-300 hover:bg-purple-900 cursor-pointer"
+              >
+                🌙 C Minor Nocturne
+              </button>
+              <button
+                type="button"
+                data-synth-chord="fifth"
+                class="rounded-lg border border-fuchsia-400/60 bg-fuchsia-950/60 px-2.5 py-1 font-mono text-[10px] font-bold text-fuchsia-100 transition hover:border-amber-300 hover:bg-fuchsia-900 cursor-pointer"
+              >
+                💠 Amethyst Fifth
+              </button>
+              <button
+                type="button"
+                data-synth-chord="octave"
+                class="rounded-lg border border-sky-400/60 bg-sky-950/60 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-100 transition hover:border-amber-300 hover:bg-sky-900 cursor-pointer"
+              >
+                ✨ Celestial Octave
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 text-[11px]">
@@ -706,14 +905,14 @@ const warStories = [
             <div class="rounded-lg border border-amber-500/25 bg-black/45 p-2.5">
               <div class="font-mono text-[10px] font-bold text-amber-400">ACOUSTIC SYNC</div>
               <div class="mt-0.5 font-semibold text-white">Canvas Shockwave Coupling</div>
-              <div class="mt-0.5 text-slate-300">Organ chimes dispatch radial violet wave pulses across the 2D Sunken Choir Nave.</div>
+              <div class="mt-0.5 text-slate-300">Organ chimes dispatch radial violet wave pulses across the 2D Grand Gothic Nave &amp; Choir Apse.</div>
             </div>
           </div>
         </div>
 
         <!-- RELIC III: SOVEREIGN 4 ABYSSAL SEALS TRACKER -->
-        <div class="rounded-xl border border-amber-500/30 bg-[#0b0417]/90 p-4">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="rounded-xl border border-amber-500/30 bg-[#0b0417]/90 p-3.5">
+          <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-mono text-xs font-extrabold uppercase tracking-wider text-amber-300">
                 📜 Relic III · Sovereign Abyssal Seals Tracker
@@ -733,16 +932,28 @@ const warStories = [
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {sanctumCards.map((sc) => {
               const meta = ABYSSAL_SEALS_META[sc.key];
+              const isHere = sc.key === 'echoes';
               return (
                 <a
                   href={sc.href}
                   data-cath-seal-card={sc.key}
-                  class="flex items-center justify-between gap-2 rounded-xl border border-purple-900/50 bg-[#150826] px-3 py-2.5 transition hover:border-amber-400/70 hover:bg-[#210c3d]"
+                  class={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition ${
+                    isHere
+                      ? 'border-amber-400/75 bg-gradient-to-r from-[#3b0764]/75 via-[#1c0933] to-[#150826] shadow-[inset_0_1px_0_rgba(254,240,138,0.2)]'
+                      : 'border-purple-900/50 bg-[#150826] hover:border-amber-400/70 hover:bg-[#210c3d]'
+                  }`}
                 >
                   <div class="flex items-center gap-2.5 min-w-0">
                     <span class="text-lg">{meta.icon}</span>
                     <div class="min-w-0">
-                      <div class="truncate font-mono text-[11px] font-bold text-white">{meta.name}</div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="truncate font-mono text-[11px] font-bold text-white">{meta.name}</span>
+                        {isHere && (
+                          <span class="shrink-0 rounded border border-purple-300/60 bg-purple-950/90 px-1 py-px font-mono text-[8px] font-extrabold uppercase text-purple-100">
+                            HERE
+                          </span>
+                        )}
+                      </div>
                       <div class="truncate text-[10px] text-slate-400">{sc.label}</div>
                     </div>
                   </div>
@@ -760,65 +971,269 @@ const warStories = [
       </div>
     </section>
 
-    <WhereTo currentPath="/dark-castle" />
+    <div id="cathedral-areas-nav" class="scroll-mt-14">
+      <WhereTo currentPath="/dark-castle/cathedral" />
+    </div>
   </article>
-
-  <script define:vars={{ warStories }}>
-    window.__CATHEDRAL_WAR_STORIES__ = warStories;
-  </script>
 
   <script>
     import { awardAbyssalSeal, countAbyssalSeals, getAbyssalSeals } from '../../engine/darkInteriorShared';
 
-    function emitCathedralWave(text: string, color: string) {
-      window.dispatchEvent(new CustomEvent('town:cathedral-fx', { detail: { text, color } }));
+    let sharedCathAudioCtx: AudioContext | null = null;
+    function getCathAudioCtx(): AudioContext | null {
+      try {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedCathAudioCtx || sharedCathAudioCtx.state === 'closed') {
+          sharedCathAudioCtx = new AudioCtx();
+        }
+        if (sharedCathAudioCtx.state === 'suspended') {
+          sharedCathAudioCtx.resume().catch(() => {});
+        }
+        return sharedCathAudioCtx;
+      } catch {
+        return null;
+      }
+    }
+
+    function emitCathedralWave(
+      text: string,
+      color: string,
+      extra?: { stage?: number; shake?: number }
+    ) {
+      window.dispatchEvent(new CustomEvent('town:cathedral-fx', { detail: { text, color, ...extra } }));
     }
 
     function initCathedralPage() {
-      // 1. Canvas Quick-Walk & Tri-Cantor Dialogue
+      const root = document.querySelector<HTMLElement>('.cathedral-page');
+      if (!root || root.dataset.cathedralBound === '1') return;
+      root.dataset.cathedralBound = '1';
+
       const speakerEl = document.getElementById('cathedral-speaker');
       const dialogueEl = document.getElementById('cathedral-dialogue');
+      const zonePillEl = document.getElementById('cathedral-zone-pill');
+      const tunePillEl = document.getElementById('cathedral-tune-pill');
 
-      let audioCtx: AudioContext | null = null;
-      const FREQS = [261.63, 329.63, 392.0, 523.25]; // C4, E4, G4, C5
-      const NOTE_COLORS = ['#c084fc', '#fb7185', '#fbbf24', '#38bdf8'];
-      const NOTE_LABELS = ['AMETHYST C4', 'CRIMSON E4', 'GOLD G4', 'CYAN C5'];
+      // Instrument State
+      let voiceMode: 'organ' | 'chimes' | 'harp' = 'organ';
+      let is432 = true;
+      let isSlowTempo = false;
+      const NOTE_NAMES = ['C4', 'E4', 'G4', 'C5'];
+      const NOTE_COLORS = ['#c084fc', '#e879f9', '#fbbf24', '#38bdf8'];
+      const NOTE_LABELS = ['AMETHYST C4', 'ROSE E4', 'LUNAR GOLD G4', 'ABYSS CYAN C5'];
+      const FREQS_440 = [261.63, 329.63, 392.0, 523.25];
+      const FREQS_432 = [256.87, 323.63, 384.87, 513.74];
+      const currentFreqs = () => (is432 ? FREQS_432 : FREQS_440);
 
-      function playOrganTone(freq: number, durationMs = 340, type: OscillatorType = 'sine') {
+      // Equalizer Visualizer Helper
+      const eqBarsEl = document.getElementById('organ-eq-bars');
+      let eqDecayTimer: number | null = null;
+      function pulseEqualizer(noteIdx: number) {
+        if (!eqBarsEl) return;
+        const bars = Array.from(eqBarsEl.children) as HTMLElement[];
+        const center = 1.5 + noteIdx * 2.8;
+        bars.forEach((bar, i) => {
+          const dist = Math.abs(i - center);
+          const pct = Math.max(20, Math.min(100, Math.round(98 - dist * 16 + Math.random() * 14)));
+          bar.style.height = `${pct}%`;
+          bar.style.backgroundColor = NOTE_COLORS[noteIdx] || '#c084fc';
+        });
+        if (eqDecayTimer !== null) clearTimeout(eqDecayTimer);
+        eqDecayTimer = window.setTimeout(() => {
+          bars.forEach((bar) => {
+            bar.style.height = '22%';
+            bar.style.backgroundColor = 'rgba(192,132,252,0.35)';
+          });
+        }, 320);
+      }
+
+      // Multi-Harmonic WebAudio Synthesizer (Pipe Organ / Crystal Chimes / Lunar Harp)
+      function playOrganTone(freq: number, durationMs = 360, voiceOverride?: 'organ' | 'chimes' | 'harp') {
+        const ctx = getCathAudioCtx();
+        if (!ctx) return;
+        const mode = voiceOverride || voiceMode;
+        const dur = durationMs / 1000;
+        const now = ctx.currentTime;
         try {
-          if (!audioCtx) {
-            audioCtx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+          const master = ctx.createGain();
+          master.connect(ctx.destination);
+
+          if (mode === 'chimes') {
+            const o1 = ctx.createOscillator();
+            const o2 = ctx.createOscillator();
+            o1.type = 'sine';
+            o2.type = 'triangle';
+            o1.frequency.setValueAtTime(freq, now);
+            o2.frequency.setValueAtTime(freq * 2.756, now); // metallic bell partial
+            const g2 = ctx.createGain();
+            g2.gain.setValueAtTime(0.06, now);
+            g2.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.7);
+            o1.connect(master);
+            o2.connect(g2);
+            g2.connect(master);
+            master.gain.setValueAtTime(0.001, now);
+            master.gain.linearRampToValueAtTime(0.16, now + 0.008);
+            master.gain.exponentialRampToValueAtTime(0.001, now + dur * 1.4);
+            o1.start(now); o2.start(now);
+            o1.stop(now + dur * 1.45); o2.stop(now + dur * 0.8);
+          } else if (mode === 'harp') {
+            const o1 = ctx.createOscillator();
+            o1.type = 'triangle';
+            o1.frequency.setValueAtTime(freq, now);
+            o1.connect(master);
+            master.gain.setValueAtTime(0.001, now);
+            master.gain.linearRampToValueAtTime(0.19, now + 0.012);
+            master.gain.exponentialRampToValueAtTime(0.001, now + dur * 1.25);
+            o1.start(now);
+            o1.stop(now + dur * 1.3);
+          } else {
+            // Cathedral Pipe Organ (fundamental triangle + octave sine chorus)
+            const o1 = ctx.createOscillator();
+            const o2 = ctx.createOscillator();
+            o1.type = 'triangle';
+            o2.type = 'sine';
+            o1.frequency.setValueAtTime(freq, now);
+            o2.frequency.setValueAtTime(freq * 2, now);
+            const g2 = ctx.createGain();
+            g2.gain.setValueAtTime(0.08, now);
+            o1.connect(master);
+            o2.connect(g2);
+            g2.connect(master);
+            master.gain.setValueAtTime(0.001, now);
+            master.gain.linearRampToValueAtTime(0.16, now + 0.045);
+            master.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            o1.start(now); o2.start(now);
+            o1.stop(now + dur + 0.02); o2.stop(now + dur + 0.02);
           }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + durationMs / 1000);
         } catch {
-          // Ignore autoplay restrictions
+          // Ignore autoplay limits
         }
       }
+
+      function playChimeCascade() {
+        const fs = currentFreqs();
+        [fs[0], fs[1], fs[2], fs[3], fs[2]].forEach((f, i) => {
+          window.setTimeout(() => {
+            playOrganTone(f, 420, 'chimes');
+            pulseEqualizer(i % 4);
+          }, i * 110);
+        });
+      }
+
+      function playChord(kind: 'nocturne' | 'fifth' | 'octave') {
+        const fs = currentFreqs();
+        const scale = is432 ? 432 / 440 : 1;
+        const notes =
+          kind === 'nocturne'
+            ? [261.63 * scale, 311.13 * scale, 392.0 * scale] // C minor
+            : kind === 'fifth'
+              ? [fs[0], fs[2], fs[3]]
+              : [fs[0], fs[0] * 1.5, fs[3]];
+        notes.forEach((f, i) => {
+          window.setTimeout(() => {
+            playOrganTone(f, 650, voiceMode);
+            pulseEqualizer(i % 4);
+          }, i * 45);
+        });
+      }
+
+      function refreshTuningUI() {
+        const freqs = currentFreqs();
+        const label = is432 ? '432 Hz' : '440 Hz';
+        const btn = document.getElementById('btn-toggle-tuning');
+        if (btn) btn.textContent = `🎚️ ${label}`;
+        if (tunePillEl) tunePillEl.textContent = is432 ? '432Hz' : '440Hz';
+        freqs.forEach((f, i) => {
+          const el = document.getElementById(`pipe-freq-${i}`);
+          if (el) el.textContent = `${f.toFixed(1)} Hz (${NOTE_NAMES[i]})`;
+        });
+      }
+      const toggleTuning = () => {
+        is432 = !is432;
+        refreshTuningUI();
+        playOrganTone(currentFreqs()[2], 220);
+        pulseEqualizer(2);
+      };
+      document.getElementById('btn-toggle-tuning')?.addEventListener('click', toggleTuning);
+      tunePillEl?.addEventListener('click', toggleTuning);
+
+      const tempoBtn = document.getElementById('btn-toggle-tempo');
+      tempoBtn?.addEventListener('click', () => {
+        isSlowTempo = !isSlowTempo;
+        if (tempoBtn) tempoBtn.textContent = isSlowTempo ? '🐢 Slow 0.7×' : '⏱️ Normal';
+        playOrganTone(currentFreqs()[0], 140);
+      });
+
+      const voiceBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-organ-voice]'));
+      voiceBtns.forEach((vb) => {
+        vb.addEventListener('click', () => {
+          const v = (vb.dataset.organVoice as 'organ' | 'chimes' | 'harp') || 'organ';
+          voiceMode = v;
+          voiceBtns.forEach((b) => {
+            const active = b.dataset.organVoice === v;
+            b.className = active
+              ? 'voice-btn rounded-lg border border-amber-400/80 bg-purple-900/70 px-2 py-1 font-mono text-[10px] font-bold text-amber-100 transition cursor-pointer'
+              : 'voice-btn rounded-lg border border-purple-800/70 bg-[#140724] px-2 py-1 font-mono text-[10px] font-bold text-purple-200 transition hover:border-purple-400/60 cursor-pointer';
+          });
+          playOrganTone(currentFreqs()[2], 260, v);
+          pulseEqualizer(2);
+        });
+      });
+
+      // Live Zone Change Event
+      let zoneFlashTimer: number | null = null;
+      const onZoneChange = (e: Event) => {
+        const zone = (e as CustomEvent<{ zone?: string }>).detail?.zone;
+        if (!zone || !zonePillEl) return;
+        zonePillEl.textContent = `📍 ${zone}`;
+        zonePillEl.classList.add('border-amber-300', 'text-[#fef08a]', 'bg-[#2e1065]');
+        if (zoneFlashTimer !== null) clearTimeout(zoneFlashTimer);
+        zoneFlashTimer = window.setTimeout(() => {
+          zonePillEl.classList.remove('border-amber-300', 'text-[#fef08a]', 'bg-[#2e1065]');
+        }, 900);
+      };
+      window.addEventListener('cathedral:zone-change', onZoneChange);
+
+      // Active Cantor Pill Highlight
+      const cantorPills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cantor-chip]'));
+      const setActiveCantor = (id: string) => {
+        const ringMap: Record<string, string[]> = {
+          lunala: ['border-amber-400', 'bg-amber-500/20', 'ring-2', 'ring-amber-400/55'],
+          necrozma: ['border-sky-400', 'bg-sky-500/25', 'ring-2', 'ring-sky-400/55'],
+          gardevoir: ['border-purple-400', 'bg-purple-500/25', 'ring-2', 'ring-purple-400/55'],
+        };
+        cantorPills.forEach((pill) => {
+          const pid = pill.dataset.cantorChip || '';
+          const classes = ringMap[pid] || [];
+          if (pid === id) pill.classList.add(...classes);
+          else pill.classList.remove(...classes);
+        });
+      };
+
+      const flashStationCard = (walkId: string) => {
+        const btn = document.querySelector<HTMLButtonElement>(`.cath-station-btn[data-walk="${walkId}"]`);
+        if (!btn) return;
+        btn.classList.add('ring-2', 'ring-amber-300');
+        window.setTimeout(() => btn.classList.remove('ring-2', 'ring-amber-300'), 900);
+      };
 
       const activateCathStation = (btn: HTMLButtonElement) => {
         const id = btn.dataset.cathWalk || btn.dataset.walk;
         const scrollTo = btn.dataset.scrollTo;
+        if (btn.dataset.cantorChip) setActiveCantor(btn.dataset.cantorChip);
         if (btn.dataset.speaker && speakerEl) speakerEl.textContent = btn.dataset.speaker;
         if (btn.dataset.quote && dialogueEl) dialogueEl.textContent = `“${btn.dataset.quote}”`;
+        if (btn.dataset.chimes === '1') {
+          playChimeCascade();
+        } else if (btn.dataset.roseChord === '1') {
+          playChord('nocturne');
+        } else if (id) {
+          playOrganTone(currentFreqs()[2], 140);
+          pulseEqualizer(2);
+        }
         if (id) {
-          playOrganTone(440, 140, 'triangle');
           window.dispatchEvent(new CustomEvent('town:locate', { detail: { id } }));
-          if (btn.dataset.fxText) {
-            emitCathedralWave(btn.dataset.fxText, btn.dataset.fxColor || '#c084fc');
-          }
+          if (btn.dataset.fxText) emitCathedralWave(btn.dataset.fxText, btn.dataset.fxColor || '#c084fc');
         }
         if (scrollTo) {
           document.getElementById(scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -829,15 +1244,89 @@ const warStories = [
         btn.addEventListener('click', () => activateCathStation(btn));
       });
 
+      // 2-Way Canvas -> Panel Sync
+      const onCathCanvasInteract = (e: Event) => {
+        const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+        if (!id) return;
+        const map: Record<string, { s: string; q: string }> = {
+          lunala: { s: '🌙 Lunala · Choir Matriarch', q: 'Complete all 3 melodies on the Grand Pipe Organ to awaken the Seal of Echoes!' },
+          necrozma: { s: '💠 Prism Necrozma · Nocturne Keeper', q: 'Memorize each sequence across Amethyst, Rose-Magenta, Lunar Gold & Abyss Cyan.' },
+          gardevoir: { s: '✨ Cantor Gardevoir · Keeper of Lore', q: 'Explore all four illuminated war stories inside The Obsidian Grimoire below!' },
+          'pipe-organ': { s: '🎹 Grand Echo Pipe Organ', q: 'Try the Pipe Organ, Crystal Chimes, or Lunar Harp synth voices in the panel!' },
+          'war-stories-grimoire': { s: '📖 The Obsidian Grimoire', q: 'Read SEV-1 post-mortems and copy architectural takeaways below.' },
+          'confession-shrine': { s: '🕯️ Spirit Cleanse Shrine', q: 'Claim the +50% Speed Spirit Cleanse buff in the Relics section!' },
+          'stained-rose': { s: '🔮 Harmonic Rose Altar', q: 'Eight stained-glass petals resonate beneath the crossing. Listen to the chords!' },
+          'east-pews': { s: '🔔 Hanging Gothic Bell Chimes', q: 'Five swaying brass-and-silver tubes sing across the East Transept!' },
+          'west-pews': { s: '🪑 Carved Cathedral Choir Pews', q: 'Inlaid with velvet cushions and 432 Hz amethyst hymnals.' },
+        };
+        const hit = map[id];
+        if (hit) {
+          if (speakerEl) speakerEl.textContent = hit.s;
+          if (dialogueEl) dialogueEl.textContent = `“${hit.q}”`;
+        }
+        if (id === 'lunala' || id === 'necrozma' || id === 'gardevoir') setActiveCantor(id);
+        if (id === 'east-pews') playChimeCascade();
+        if (id === 'stained-rose') playChord('nocturne');
+        flashStationCard(id);
+      };
+      window.addEventListener('cathedral:canvas-interact', onCathCanvasInteract);
+
+      // Sticky Scroll-Spy Quick-Jump Bar
+      const jumpBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cath-jump]'));
+      const setActiveJump = (targetId: string) => {
+        jumpBtns.forEach((jb) => {
+          const active = jb.dataset.cathJump === targetId;
+          jb.classList.toggle('border-amber-400/70', active);
+          jb.classList.toggle('bg-gradient-to-b', active);
+          jb.classList.toggle('from-[#3b0764]', active);
+          jb.classList.toggle('to-[#1e0a3b]', active);
+          jb.classList.toggle('text-[#fef3c7]', active);
+          jb.classList.toggle('font-extrabold', active);
+          jb.classList.toggle('border-transparent', !active);
+          jb.classList.toggle('bg-transparent', !active);
+          jb.classList.toggle('text-slate-300', !active);
+          jb.classList.toggle('font-bold', !active);
+        });
+      };
+      jumpBtns.forEach((jb) => {
+        jb.addEventListener('click', () => {
+          const tid = jb.dataset.cathJump;
+          if (!tid) return;
+          playOrganTone(currentFreqs()[1], 110);
+          setActiveJump(tid);
+          document.getElementById(tid)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+      const jumpObserver =
+        typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(
+              (entries) => {
+                const vis = entries
+                  .filter((en) => en.isIntersecting)
+                  .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (vis?.target?.id) setActiveJump(vis.target.id);
+              },
+              { threshold: [0.15, 0.4], rootMargin: '-12% 0px -45% 0px' }
+            )
+          : null;
+      if (jumpObserver) {
+        ['cathedral-echo-puzzle', 'cathedral-grimoire', 'cathedral-relic-section', 'cathedral-areas-nav'].forEach((sid) => {
+          const el = document.getElementById(sid);
+          if (el) jumpObserver.observe(el);
+        });
+      }
+
       document.getElementById('btn-scroll-organ')?.addEventListener('click', () => {
         document.getElementById('cathedral-echo-puzzle')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
-      // 2. Seal Synchronization & Sovereign Tracker
+      // 2. Seal Synchronization & Counters
       const sealBadge = document.getElementById('cathedral-seal-badge');
       const masterBadge = document.getElementById('cathedral-master-badge');
       const liveDot = document.getElementById('cathedral-live-dot');
       const stageReadout = document.getElementById('cathedral-stage-readout');
+      const jumpOrganCount = document.getElementById('jump-organ-count');
+      const jumpRelicCount = document.getElementById('jump-relic-count');
       const cofferLocked = document.getElementById('cathedral-coffer-locked');
       const cofferUnlocked = document.getElementById('cathedral-coffer-unlocked');
       const cofferPill = document.getElementById('cathedral-coffer-pill');
@@ -849,6 +1338,7 @@ const warStories = [
         const abyssalCountEl = document.getElementById('cathedral-abyssal-count');
         const obeliskPill = document.getElementById('cathedral-obelisk-pill');
         if (abyssalCountEl) abyssalCountEl.textContent = `${total} / 4`;
+        if (jumpRelicCount) jumpRelicCount.textContent = `${total}/4`;
         if (obeliskPill) {
           obeliskPill.textContent = total === 4 ? '🌌 Obelisk Awakened (4/4)' : `${total} / 4 Seals`;
           obeliskPill.className =
@@ -871,12 +1361,13 @@ const warStories = [
       }
 
       function markOrganStagesCleared(clearedCount: number) {
+        if (jumpOrganCount) jumpOrganCount.textContent = `${Math.min(3, clearedCount)}/3`;
         if (stageReadout) {
-          stageReadout.textContent = clearedCount >= 3 ? 'AWAKENED' : `${clearedCount} / 3`;
+          stageReadout.textContent = clearedCount >= 3 ? '3 / 3' : `${clearedCount} / 3`;
           stageReadout.className =
             clearedCount >= 3
-              ? "font-['Press_Start_2P',monospace] text-xs sm:text-sm text-emerald-300"
-              : "font-['Press_Start_2P',monospace] text-sm sm:text-base text-[#c084fc]";
+              ? "font-['Press_Start_2P',monospace] text-sm sm:text-base text-emerald-300 drop-shadow-[0_2px_0_#064e3b]"
+              : "font-['Press_Start_2P',monospace] text-sm sm:text-base text-[#c084fc] drop-shadow-[0_2px_0_#2e1065]";
         }
         [1, 2, 3].forEach((idx) => {
           const box = document.getElementById(`organ-stage-${idx}`);
@@ -908,7 +1399,7 @@ const warStories = [
         if (cofferPill) {
           cofferPill.textContent = '🔓 Unsealed';
           cofferPill.className =
-            'rounded-full border border-emerald-500/50 bg-emerald-950/70 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300';
+            'shrink-0 rounded-full border border-emerald-500/50 bg-emerald-950/70 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300';
         }
         if (cofferSub) {
           cofferSub.textContent = 'Seal of Echoes awakened! Zero-Asset WebAudio Synth Blueprint ready.';
@@ -917,11 +1408,9 @@ const warStories = [
       }
 
       refreshCathedralSeals();
-      if (getAbyssalSeals().echoes) {
-        applyEchoesUnlockedUI();
-      }
+      if (getAbyssalSeals().echoes) applyEchoesUnlockedUI();
 
-      // 3. Echoes of the Cathedral 2.0 (Memory Puzzle + Free-Play Jam Mode)
+      // 3. Echoes of the Cathedral 2.0 Game Loop
       let round = 1;
       const MAX_ROUNDS = 3;
       let sequence: number[] = [];
@@ -933,20 +1422,34 @@ const warStories = [
       const roundTracker = document.getElementById('organ-round-tracker');
       const statusMsg = document.getElementById('organ-status-msg');
       const stepProgress = document.getElementById('organ-step-progress');
+      const stepDotsEl = document.getElementById('organ-step-dots');
       const modePill = document.getElementById('organ-mode-pill');
       const startBtn = document.getElementById('btn-start-organ-game');
       const replayBtn = document.getElementById('btn-replay-organ');
       const organKeys = document.querySelectorAll<HTMLButtonElement>('[data-organ-note]');
 
+      function renderStepDots(total: number, filled: number) {
+        if (!stepDotsEl) return;
+        const dots: HTMLElement[] = [];
+        for (let i = 0; i < total; i++) {
+          const d = document.createElement('span');
+          d.className =
+            i < filled
+              ? 'h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]'
+              : 'h-2 w-2 rounded-full bg-purple-900 border border-purple-500/50';
+          dots.push(d);
+        }
+        stepDotsEl.replaceChildren(...dots);
+      }
+
       function flashKey(noteIdx: number, withWave = false) {
         const btn = document.querySelector<HTMLButtonElement>(`[data-organ-note="${noteIdx}"]`);
         if (!btn) return;
         btn.classList.add('ring-4', 'ring-amber-300', 'brightness-125', 'scale-[1.03]');
-        playOrganTone(FREQS[noteIdx], 380);
-        if (withWave) {
-          emitCathedralWave(NOTE_LABELS[noteIdx], NOTE_COLORS[noteIdx]);
-        }
-        setTimeout(() => {
+        playOrganTone(currentFreqs()[noteIdx], 380);
+        pulseEqualizer(noteIdx);
+        if (withWave) emitCathedralWave(NOTE_LABELS[noteIdx], NOTE_COLORS[noteIdx]);
+        window.setTimeout(() => {
           btn.classList.remove('ring-4', 'ring-amber-300', 'brightness-125', 'scale-[1.03]');
         }, 280);
       }
@@ -954,16 +1457,20 @@ const warStories = [
       async function playSequence() {
         isPlayingSequence = true;
         organKeys.forEach((k) => (k.disabled = true));
-        if (statusMsg) statusMsg.textContent = `Listen closely to Round ${round} melody (${sequence.length} notes)...`;
+        const gapMs = isSlowTempo ? 790 : 560;
+        renderStepDots(sequence.length, 0);
+        if (statusMsg) {
+          statusMsg.className = 'min-w-0 flex-1 font-mono text-xs text-[#d8b4fe]';
+          statusMsg.textContent = `Listen closely to Round ${round} melody (${sequence.length} notes)...`;
+        }
         if (stepProgress) stepProgress.textContent = `Playing ${sequence.length} notes...`;
 
-        await new Promise((r) => setTimeout(r, 450));
+        await new Promise((r) => setTimeout(r, 420));
         for (let i = 0; i < sequence.length; i++) {
           if (cancelled) return;
           flashKey(sequence[i], true);
-          await new Promise((r) => setTimeout(r, 560));
+          await new Promise((r) => setTimeout(r, gapMs));
         }
-
         if (cancelled) return;
         isPlayingSequence = false;
         playerStep = 0;
@@ -983,9 +1490,7 @@ const warStories = [
         }
         sequence = [];
         const length = round + 2; // 3, 4, 5 notes
-        for (let i = 0; i < length; i++) {
-          sequence.push(Math.floor(Math.random() * 4));
-        }
+        for (let i = 0; i < length; i++) sequence.push(Math.floor(Math.random() * 4));
         playSequence();
       }
 
@@ -1002,6 +1507,27 @@ const warStories = [
         playSequence();
       });
 
+      // Play Nocturne Demo Arpeggio
+      document.getElementById('btn-demo-nocturne')?.addEventListener('click', async () => {
+        if (isPlayingSequence) return;
+        isPlayingSequence = true;
+        organKeys.forEach((k) => (k.disabled = true));
+        const melody = [0, 1, 2, 3, 2, 0];
+        if (statusMsg) {
+          statusMsg.className = 'min-w-0 flex-1 font-mono text-xs text-fuchsia-200';
+          statusMsg.textContent = '🎶 Playing Cathedral Nocturne arpeggio...';
+        }
+        for (let i = 0; i < melody.length; i++) {
+          if (cancelled) return;
+          flashKey(melody[i], true);
+          await new Promise((r) => setTimeout(r, isSlowTempo ? 520 : 340));
+        }
+        if (cancelled) return;
+        isPlayingSequence = false;
+        organKeys.forEach((k) => (k.disabled = false));
+        if (statusMsg) statusMsg.textContent = 'Press Start Echo Trial to begin the 3-stage challenge, or jam freely!';
+      });
+
       function handleNotePress(note: number) {
         if (isPlayingSequence) return;
         flashKey(note, true);
@@ -1013,42 +1539,41 @@ const warStories = [
 
         if (note === sequence[playerStep]) {
           playerStep++;
+          renderStepDots(sequence.length, playerStep);
           if (stepProgress) stepProgress.textContent = `Step ${playerStep} / ${sequence.length}`;
           if (playerStep === sequence.length) {
             markOrganStagesCleared(round);
+            emitCathedralWave(`STAGE ${round} HARMONIZED!`, '#c084fc', { stage: round });
             if (round < MAX_ROUNDS) {
-              if (statusMsg) {
-                statusMsg.textContent = `✨ Harmonic match! Advancing to Round ${round + 1}...`;
-              }
-              setTimeout(() => {
+              if (statusMsg) statusMsg.textContent = `✨ Harmonic match! Advancing to Round ${round + 1}...`;
+              window.setTimeout(() => {
                 if (!cancelled) startRound(round + 1);
               }, 850);
             } else {
               trialActive = false;
               awardAbyssalSeal('echoes');
               applyEchoesUnlockedUI();
-              FREQS.forEach((f, i) => setTimeout(() => playOrganTone(f, 450), i * 95));
-              emitCathedralWave('SEAL OF ECHOES!', '#c084fc');
+              currentFreqs().forEach((f, i) => window.setTimeout(() => playOrganTone(f, 480), i * 95));
+              emitCathedralWave('SEAL OF ECHOES!', '#c084fc', { stage: 3, shake: 4 });
               if (modePill) {
                 modePill.textContent = '👑 Awakening Complete';
                 modePill.className =
                   'rounded-full border border-emerald-400/70 bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-200';
               }
               if (statusMsg) {
-                statusMsg.innerHTML =
-                  '<span class="text-emerald-300 font-bold">🎉 SEAL OF ECHOES AWAKENED! Rose Window Blueprint unlocked below!</span>';
+                statusMsg.className = 'min-w-0 flex-1 font-mono text-xs font-bold text-emerald-300';
+                statusMsg.textContent = '🎉 SEAL OF ECHOES AWAKENED! Rose Window Synth Blueprint unlocked below!';
               }
               if (stepProgress) stepProgress.textContent = 'All 3 Stages Cleared!';
             }
           }
         } else {
           playerStep = 0;
-          playOrganTone(165, 220, 'sawtooth');
-          emitCathedralWave('DISCORDANT NOTE!', '#ef4444');
-          if (statusMsg) {
-            statusMsg.textContent = `❌ Discordant chime on Round ${round}! Replaying melody — listen again!`;
-          }
-          setTimeout(() => {
+          renderStepDots(sequence.length, 0);
+          playOrganTone(165, 220, 'harp');
+          emitCathedralWave('DISCORDANT NOTE!', '#e879f9');
+          if (statusMsg) statusMsg.textContent = `Discordant chime on Round ${round}! Replaying melody — listen again!`;
+          window.setTimeout(() => {
             if (!cancelled && trialActive) playSequence();
           }, 750);
         }
@@ -1056,12 +1581,12 @@ const warStories = [
 
       organKeys.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const note = parseInt(btn.getAttribute('data-organ-note') || '0', 10);
-          handleNotePress(note);
+          handleNotePress(parseInt(btn.getAttribute('data-organ-note') || '0', 10));
         });
       });
 
       const onCathHotkey = (e: KeyboardEvent) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
         if (e.key >= '1' && e.key <= '4') {
@@ -1069,39 +1594,108 @@ const warStories = [
           handleNotePress(parseInt(e.key, 10) - 1);
           return;
         }
-        const k = e.key.toLowerCase();
-        const matched = document.querySelector<HTMLButtonElement>(`.cath-station-btn[data-key="${k}"]`);
-        if (matched) {
-          e.preventDefault();
-          activateCathStation(matched);
+        if (['5', '6', '7', '8', '9', '0'].includes(e.key)) {
+          const matched = document.querySelector<HTMLButtonElement>(`.cath-station-btn[data-key="${e.key}"]`);
+          if (matched) {
+            e.preventDefault();
+            activateCathStation(matched);
+          }
         }
       };
       window.addEventListener('keydown', onCathHotkey);
 
-      // 4. The Obsidian Grimoire 2.0 Interactive Stepper
-      interface WarTale {
-        id: string;
-        chapter: string;
-        icon: string;
-        title: string;
-        severity: string;
-        metric: string;
-        rootCause: string;
-        solution: string;
-        pattern: string;
-        waveText: string;
-        waveColor: string;
-      }
-      const tales = (window as unknown as { __CATHEDRAL_WAR_STORIES__: WarTale[] }).__CATHEDRAL_WAR_STORIES__ || [];
+      // 4. The Obsidian Grimoire 2.0 Interactive Stepper + Exploration Tracker + Copy
+      const taleNodes = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-grimoire-tab]'));
+      const talesData = [
+        {
+          id: 'redis-herd',
+          chapter: 'CHAPTER I · DISTRIBUTED SYSTEMS',
+          icon: '⚡',
+          title: 'The 3 AM Redis Thundering Herd',
+          severity: 'SEV-1 CACHE STAMPEDE',
+          metric: '25,000 RPS → Protected',
+          rootCause:
+            'Synchronized TTL expiry on high-demand donation feeds caused 25,000 concurrent edge requests to bypass Redis simultaneously and saturate primary PostgreSQL connections.',
+          solution:
+            'Engineered probabilistic early recomputation (XFetch jitter), Redis Lua singleflight mutex locks, and FOR UPDATE transactional fallbacks so only one worker refreshes cold keys.',
+          pattern: 'Redis Lua Mutex · XFetch Early Refresh',
+          waveText: 'TALE I: CACHE GUARDED!',
+          waveColor: '#e879f9',
+        },
+        {
+          id: 'opencv-leak',
+          chapter: 'CHAPTER II · COMPUTER VISION',
+          icon: '👁️',
+          title: 'The Ghost in the Frame Buffer',
+          severity: 'NATIVE C++ HEAP LEAK',
+          metric: '1.8 GB → 42 MB Stable RAM',
+          rootCause:
+            'Continuous 60 FPS video ingestion in edge Python pipelines retained native C-allocated OpenCV frame buffers inside exception retry scopes, leading to OOM kills after 4 hours.',
+          solution:
+            'Isolated frame processing inside deterministic context managers, eliminated redundant host-to-device tensor copies via TensorRT FP16 pre-allocated buffers, and verified zero drift over 72h.',
+          pattern: 'TensorRT Pinned Buffers · Deterministic RAII',
+          waveText: 'TALE II: MEMORY PURIFIED!',
+          waveColor: '#38bdf8',
+        },
+        {
+          id: 'canvas-loop',
+          chapter: 'CHAPTER III · 2D CANVAS ENGINE',
+          icon: '🎮',
+          title: 'Taming the 60 FPS Render Loop',
+          severity: 'GPU FRAME BUDGET EXCEEDED',
+          metric: '54,000 Lines → 1 Static Blit',
+          rootCause:
+            'Procedural rendering of thousands of stone bevels, fences, and shadows every 16ms overheated mobile devices even when the player stood motionless exploring panels.',
+          solution:
+            'Split terrain onto offscreen backing canvases drawn once per map load, layered lightweight animated overlays on top, and introduced a Wake-on-Demand sleep governor.',
+          pattern: 'Offscreen Terrain Cache · Sleep-on-Idle',
+          waveText: 'TALE III: 60 FPS LOCKED!',
+          waveColor: '#fbbf24',
+        },
+        {
+          id: 'agent-spiral',
+          chapter: 'CHAPTER IV · AI AGENTS & WORKFLOWS',
+          icon: '🧠',
+          title: 'The Infinite Tool Reflection Spiral',
+          severity: 'AGENT LOOP DIVERGENCE',
+          metric: 'Zero Runaway Recursion',
+          rootCause:
+            'Autonomous verification agents evaluating recursive AST tool schemas occasionally entered circular self-critique loops when schemas returned ambiguous null states.',
+          solution:
+            'Designed strict bounded execution budgets, deterministic state-machine transitions, Zod-validated structured outputs, and retrieval-grounded YAML knowledge boundaries.',
+          pattern: 'Bounded State Machine · Zod Schemas',
+          waveText: 'TALE IV: AGENTS ALIGNED!',
+          waveColor: '#34d399',
+        },
+      ];
       let activeTale = 0;
-      const grimoireTabs = document.querySelectorAll<HTMLButtonElement>('[data-grimoire-tab]');
+      const readTales = new Set<number>([0]);
+      const readPillEl = document.getElementById('grimoire-read-pill');
+      const talesMiniEl = document.getElementById('cathedral-tales-mini');
+      const jumpGrimCount = document.getElementById('jump-grimoire-count');
+
+      function updateReadCounters() {
+        const count = readTales.size;
+        if (readPillEl) readPillEl.textContent = count === 4 ? '✓ All 4 Read' : `Read ${count} / 4`;
+        if (talesMiniEl) talesMiniEl.textContent = `${count} / 4`;
+        if (jumpGrimCount) jumpGrimCount.textContent = `${count}/4`;
+        for (let i = 0; i < 4; i++) {
+          const dot = document.querySelector<HTMLElement>(`[data-tale-dot="${i}"]`);
+          if (!dot) continue;
+          const seen = readTales.has(i);
+          dot.className = seen ? 'h-1.5 w-1.5 rounded-full bg-emerald-400' : 'h-1.5 w-1.5 rounded-full bg-slate-600';
+          dot.title = seen ? 'Read' : 'Unread';
+        }
+      }
 
       function renderTale(idx: number, withWave = false) {
-        const t = tales[idx];
+        const t = talesData[idx];
         if (!t) return;
         activeTale = idx;
+        readTales.add(idx);
+        updateReadCounters();
 
-        grimoireTabs.forEach((tab, i) => {
+        taleNodes.forEach((tab, i) => {
           tab.className =
             i === idx
               ? 'grimoire-tab flex flex-col items-start rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#3b0764] to-[#21043b] p-2.5 text-left text-[#fef3c7] shadow-[0_3px_0_#78350f] transition cursor-pointer'
@@ -1124,34 +1718,62 @@ const warStories = [
         if (so) so.textContent = t.solution;
         if (pt) pt.textContent = `Pattern: ${t.pattern}`;
 
-        if (withWave) {
-          emitCathedralWave(t.waveText, t.waveColor);
-        }
+        if (withWave) emitCathedralWave(t.waveText, t.waveColor);
       }
 
-      grimoireTabs.forEach((tab) => {
+      taleNodes.forEach((tab) => {
         tab.addEventListener('click', () => {
           const idx = parseInt(tab.getAttribute('data-grimoire-tab') || '0', 10);
-          playOrganTone(FREQS[idx % 4], 180);
+          playOrganTone(currentFreqs()[idx % 4], 180);
+          pulseEqualizer(idx % 4);
           renderTale(idx, true);
         });
       });
 
+      document.getElementById('btn-prev-grimoire')?.addEventListener('click', () => {
+        const prev = (activeTale - 1 + talesData.length) % talesData.length;
+        playOrganTone(currentFreqs()[prev % 4], 170);
+        renderTale(prev, true);
+      });
+
       document.getElementById('btn-next-grimoire')?.addEventListener('click', () => {
-        const nxt = (activeTale + 1) % Math.max(1, tales.length);
-        playOrganTone(FREQS[nxt % 4], 180);
+        const nxt = (activeTale + 1) % talesData.length;
+        playOrganTone(currentFreqs()[nxt % 4], 170);
         renderTale(nxt, true);
       });
 
       document.getElementById('btn-walk-grimoire')?.addEventListener('click', () => {
-        const t = tales[activeTale];
-        playOrganTone(523.25, 160);
+        const t = talesData[activeTale];
+        playOrganTone(currentFreqs()[3], 150);
         window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: 'war-stories-grimoire' } }));
         if (t) emitCathedralWave(t.waveText, t.waveColor);
       });
 
-      // 5. Confession Shrine Spirit Cleanse (+50% Speed Overclock Buff)
-      const shrineBtn = document.getElementById('btn-shrine-cleanse');
+      const copyTaleBtn = document.getElementById('btn-copy-tale') as HTMLButtonElement | null;
+      copyTaleBtn?.addEventListener('click', () => {
+        const t = talesData[activeTale];
+        if (!t) return;
+        const text = [
+          `${t.icon} ${t.title} (${t.severity})`,
+          `Impact: ${t.metric}`,
+          `Root Cause: ${t.rootCause}`,
+          `Countermeasure: ${t.solution}`,
+          `Pattern: ${t.pattern}`,
+        ].join('\n');
+        navigator.clipboard?.writeText(text).then(() => {
+          if (!copyTaleBtn) return;
+          const prev = copyTaleBtn.textContent;
+          copyTaleBtn.textContent = '✓ Copied!';
+          window.setTimeout(() => {
+            if (copyTaleBtn) copyTaleBtn.textContent = prev || '📋 Copy Post-Mortem';
+          }, 1500);
+        }).catch(() => {
+          if (copyTaleBtn) copyTaleBtn.textContent = 'Press Ctrl+C';
+        });
+      });
+
+      // 5. Relic I Spirit Cleanse, Live Chord Tester & Copy Synth Spec
+      const shrineBtn = document.getElementById('btn-shrine-cleanse') as HTMLButtonElement | null;
       const shrineStatus = document.getElementById('shrine-buff-status');
       let shrineTimer: number | null = null;
 
@@ -1159,9 +1781,9 @@ const warStories = [
         window.dispatchEvent(new CustomEvent('town:claim-lucky-egg'));
         window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: 'confession-shrine' } }));
         emitCathedralWave('SPIRIT CLEANSED +50% SPD', '#38bdf8');
-        [523.25, 659.25, 783.99].forEach((f, idx) => setTimeout(() => playOrganTone(f, 220), idx * 75));
+        currentFreqs().slice(0, 3).forEach((f, idx) => window.setTimeout(() => playOrganTone(f, 240, 'chimes'), idx * 80));
 
-        if (speakerEl) speakerEl.textContent = '🕯️ Spirit Cleanse Shrine (NE)';
+        if (speakerEl) speakerEl.textContent = '🕯️ Spirit Cleanse Shrine (East Transept)';
         if (dialogueEl) {
           dialogueEl.textContent =
             '“Spirit purified! You glide +50% faster across Shadow Cathedral and every Dark Castle realm for 25 seconds.”';
@@ -1192,18 +1814,129 @@ const warStories = [
         }, 1000);
       });
 
+      document.querySelectorAll<HTMLButtonElement>('[data-synth-chord]').forEach((cb) => {
+        cb.addEventListener('click', () => {
+          const kind = (cb.dataset.synthChord as 'nocturne' | 'fifth' | 'octave') || 'nocturne';
+          playChord(kind);
+          emitCathedralWave(`${kind.toUpperCase()} CHORD!`, '#c084fc');
+        });
+      });
+
+      const copySynthBtn = document.getElementById('btn-copy-synth-spec') as HTMLButtonElement | null;
+      copySynthBtn?.addEventListener('click', () => {
+        const spec = [
+          'Shadow Cathedral — Zero-Asset WebAudio Synth Blueprint',
+          '• Assets: 0 KB audio files (100% live OscillatorNode + GainNode synthesis)',
+          '• Voices: Pipe Organ (triangle + octave sine), Crystal Chimes (2.756x bell partial), Lunar Harp (plucked triangle)',
+          '• Tuning: Switchable 432 Hz Nocturne / 440 Hz Concert Pitch + Slow 0.7x tempo',
+          '• Sync: Dispatches radial harmonic shockwaves & 2D Pipe Organ channel glow across 27x25 Grand Gothic Nave',
+        ].join('\n');
+        navigator.clipboard?.writeText(spec).then(() => {
+          if (!copySynthBtn) return;
+          const prev = copySynthBtn.textContent;
+          copySynthBtn.textContent = '✓ Copied!';
+          window.setTimeout(() => {
+            if (copySynthBtn) copySynthBtn.textContent = prev || '📋 Copy Synth Spec';
+          }, 1500);
+        }).catch(() => {
+          if (copySynthBtn) copySynthBtn.textContent = 'Press Ctrl+C';
+        });
+      });
+
       document.addEventListener(
         'astro:before-swap',
         () => {
           cancelled = true;
           if (shrineTimer !== null) clearInterval(shrineTimer);
+          if (zoneFlashTimer !== null) clearTimeout(zoneFlashTimer);
+          if (eqDecayTimer !== null) clearTimeout(eqDecayTimer);
+          jumpObserver?.disconnect();
           window.removeEventListener('keydown', onCathHotkey);
+          window.removeEventListener('cathedral:zone-change', onZoneChange);
+          window.removeEventListener('cathedral:canvas-interact', onCathCanvasInteract);
         },
         { once: true }
       );
     }
 
     initCathedralPage();
-    document.addEventListener('astro:page-load', initCathedralPage);
+    const wCath = window as unknown as { __cathedralPageLoadBound?: boolean };
+    if (!wCath.__cathedralPageLoadBound) {
+      wCath.__cathedralPageLoadBound = true;
+      document.addEventListener('astro:page-load', initCathedralPage);
+    }
   </script>
+
+  <style>
+    .cathedral-page {
+      container-type: inline-size;
+      container-name: cathedral-panel;
+    }
+
+    .cath-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .cath-stations-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cath-stages-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .cath-pipes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cath-tales-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cath-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @container cathedral-panel (min-width: 360px) {
+      .cath-stages-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @container cathedral-panel (min-width: 500px) {
+      .cath-stations-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @container cathedral-panel (min-width: 520px) {
+      .cath-compare-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container cathedral-panel (min-width: 540px) {
+      .cath-tales-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @container cathedral-panel (min-width: 600px) {
+      .cath-hero-grid {
+        grid-template-columns: 1fr auto;
+      }
+    }
+
+    @container cathedral-panel (min-width: 740px) {
+      .cath-pipes-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  </style>
 </TownLayout>

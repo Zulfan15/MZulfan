@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-22T16:43:28.130Z",
+  "overrides": {
+    "lancelomon": {
+      "sizeClass": "giant_colossus",
+      "targetHeight": 50
+    },
+    "hypernovamon": {
+      "sizeClass": "giant_colossus",
+      "targetHeight": 48
+    },
+    "omnimon": {
+      "sizeClass": "winged_knight",
+      "targetHeight": 36
+    },
+    "brahmon": {
+      "sizeClass": "winged_knight",
+      "targetHeight": 36
+    },
+    "athenamon": {
+      "sizeClass": "giant_colossus",
+      "targetHeight": 45
+    },
+    "aurelianmon": {
+      "sizeClass": "giant_colossus",
+      "targetHeight": 45
+    },
+    "auroramon": {
+      "sizeClass": "giant_colossus",
+      "targetHeight": 45
+    },
+    "ganeshamon": {
+      "sizeClass": "giant_colossus",
+      "targetHeight": 53
+    },
+    "aphelionmon": {
+      "sizeClass": "giant_colossus",
+      "targetHeight": 45
+    },
+    "jesmon_x_3d": {
+      "sizeClass": "giant_colossus",
+      "targetHeight": 45
+    },
+    "shinegreymon_3d": {
+      "sizeClass": "giant_colossus",
+      "targetHeight": 45
+    }
+  }
+}

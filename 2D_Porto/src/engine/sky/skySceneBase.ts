@@ -402,9 +402,14 @@ export function drawSkyGuardians(
   }
 }
 
-export function renderSkyWaves(ctx: CanvasRenderingContext2D, sceneId: string): void {
-  const cx = 7.5 * TILE_SIZE;
-  const cy = 6.5 * TILE_SIZE;
+export function renderSkyWaves(
+  ctx: CanvasRenderingContext2D,
+  sceneId: string,
+  centerTileX = 7.5,
+  centerTileY = 6.5,
+): void {
+  const cx = centerTileX * TILE_SIZE;
+  const cy = centerTileY * TILE_SIZE;
   ctx.save();
   for (let i = activeSkyWaves.length - 1; i >= 0; i--) {
     const wave = activeSkyWaves[i];

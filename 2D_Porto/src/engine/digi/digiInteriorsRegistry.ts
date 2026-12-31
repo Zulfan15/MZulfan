@@ -18,9 +18,29 @@ import {
   renderFrostspireOverhead,
   renderFrostspireScene,
 } from './frostspireScene';
+import {
+  OBSIDIAN_COLLISION,
+  OBSIDIAN_COLS,
+  OBSIDIAN_FRAME_BG,
+  OBSIDIAN_PROPS,
+  OBSIDIAN_ROWS,
+  OBSIDIAN_SPAWN,
+  renderObsidianOverhead,
+  renderObsidianScene,
+} from './obsidianScene';
+import {
+  SKYWIND_COLLISION,
+  SKYWIND_COLS,
+  SKYWIND_FRAME_BG,
+  SKYWIND_PROPS,
+  SKYWIND_ROWS,
+  SKYWIND_SPAWN,
+  renderSkywindOverhead,
+  renderSkywindScene,
+} from './skywindScene';
 import type { DigiInteriorProp } from './digiInteriorShared';
 
-export type DigiInteriorSceneId = 'digi-celestia' | 'digi-frostspire';
+export type DigiInteriorSceneId = 'digi-celestia' | 'digi-frostspire' | 'digi-obsidian' | 'digi-skywind';
 
 export interface DigiInteriorConfig {
   id: DigiInteriorSceneId;
@@ -113,6 +133,74 @@ const REGISTRY: Record<DigiInteriorSceneId, DigiInteriorConfig> = {
       'aurora-rune-wall': { x: 5, y: 22, w: 3, h: 2, lift: 0.4 },
       'frostspire-chronicle': { x: 9, y: 24, w: 3, h: 2, lift: 0.4 },
       'aurora-organ-rack': { x: 23, y: 22, w: 3, h: 2, lift: 0.4 },
+    },
+  },
+  'digi-obsidian': {
+    id: 'digi-obsidian',
+    cols: OBSIDIAN_COLS,
+    rows: OBSIDIAN_ROWS,
+    scrolling: true,
+    proximityLabels: true,
+    labelRadiusTiles: 2.8,
+    frameBg: OBSIDIAN_FRAME_BG,
+    spawn: OBSIDIAN_SPAWN,
+    exitTile: { x: 15, y: 27 },
+    collision: OBSIDIAN_COLLISION,
+    props: OBSIDIAN_PROPS,
+    render: renderObsidianScene,
+    renderOverhead: renderObsidianOverhead,
+    exitRespawn: '22,35,down',
+    exitRoute: '/digimon?from=obsidian',
+    waveColor: '#f97316',
+    digimonPreloads: ['ragnaloardmon', 'bryweludramon', 'fanglongmon_rm'],
+    title: 'Obsidian Dragon Citadel',
+    icon: '🔥',
+    guideText:
+      'Explore the 31×28 Volcanic Basalt Keep of Obsidian Dragon Citadel! Stroll from the Foundry Narthex past the Twin Magma Canals & Dragon Bastions, ascend the Basalt-Gold Staircase to RagnaLoardmon’s Terrace, and battle BryweLudramon, Fanglongmon RM & RagnaLoardmon.',
+    labels: {
+      'furnace-core-altar': { x: 14, y: 2, w: 3, h: 1, lift: -0.1 },
+      ragnaloardmon: { x: 15, y: 6, w: 1, h: 1, lift: -0.15 },
+      'dragon-crucible-altar': { x: 15, y: 16, w: 1, h: 1, lift: -0.45 },
+      bryweludramon: { x: 3, y: 14, w: 1, h: 1, lift: 1.8 },
+      fanglongmon_rm: { x: 27, y: 14, w: 1, h: 1, lift: 1.8 },
+      'magma-caldera-spring': { x: 6, y: 17, w: 3, h: 1, lift: -0.1 },
+      'ember-oath-stele': { x: 5, y: 22, w: 3, h: 2, lift: 0.4 },
+      'obsidian-chronicle': { x: 9, y: 24, w: 3, h: 2, lift: 0.4 },
+      'dragon-anvil-forge': { x: 23, y: 22, w: 3, h: 2, lift: 0.4 },
+    },
+  },
+  'digi-skywind': {
+    id: 'digi-skywind',
+    cols: SKYWIND_COLS,
+    rows: SKYWIND_ROWS,
+    scrolling: true,
+    proximityLabels: true,
+    labelRadiusTiles: 2.8,
+    frameBg: SKYWIND_FRAME_BG,
+    spawn: SKYWIND_SPAWN,
+    exitTile: { x: 15, y: 27 },
+    collision: SKYWIND_COLLISION,
+    props: SKYWIND_PROPS,
+    render: renderSkywindScene,
+    renderOverhead: renderSkywindOverhead,
+    exitRespawn: '78,34,down',
+    exitRoute: '/digimon?from=skywind',
+    waveColor: '#38bdf8',
+    digimonPreloads: ['vortexdramon_x', 'jesmon_x', 'jupitermon_wm'],
+    title: 'Skywind Aether Citadel',
+    icon: '🍃',
+    guideText:
+      'Explore the 31×28 Grand Celestial Marble Palace of Skywind Aether Citadel! Stroll from the Portico Foyer past the Twin Azure Mirror Canals & Colonnade Wings, ascend the White-Marble Staircase to Vortexdramon X’s Terrace, and battle Jesmon X, Jupitermon WM & Vortexdramon X.',
+    labels: {
+      'sky-oculus-altar': { x: 14, y: 2, w: 3, h: 1, lift: -0.1 },
+      vortexdramon_x: { x: 15, y: 6, w: 1, h: 1, lift: -0.15 },
+      'wind-rose-altar': { x: 15, y: 16, w: 1, h: 1, lift: -0.45 },
+      jesmon_x: { x: 3, y: 14, w: 1, h: 1, lift: 1.8 },
+      jupitermon_wm: { x: 27, y: 14, w: 1, h: 1, lift: 1.8 },
+      'aether-fountain-spring': { x: 6, y: 17, w: 3, h: 1, lift: -0.1 },
+      'aether-oracle-stele': { x: 5, y: 22, w: 3, h: 2, lift: 0.4 },
+      'skywind-chronicle': { x: 9, y: 24, w: 3, h: 2, lift: 0.4 },
+      'aeolian-wind-harp': { x: 23, y: 22, w: 3, h: 2, lift: 0.4 },
     },
   },
 };

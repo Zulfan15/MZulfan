@@ -5,6 +5,10 @@ import {
   DIGI_RETURN_GATE,
   DIGI_SKY_CASTLE_GATE,
 } from './digiMap';
+import {
+  SKY_CASTLE_BUILDING_DOORS,
+  SKY_CASTLE_RETURN_GATE,
+} from './skyCastleMap';
 import type { Dir } from './types';
 
 function isNearDigiPortalGate(tx: number, ty: number): boolean {
@@ -14,6 +18,23 @@ function isNearDigiPortalGate(tx: number, ty: number): boolean {
     (tx >= DIGI_DARK_CASTLE_GATE.xMin && tx <= DIGI_DARK_CASTLE_GATE.xMax + 1 && ty >= DIGI_DARK_CASTLE_GATE.yMin && ty <= DIGI_DARK_CASTLE_GATE.yMax) ||
     (tx >= DIGI_SKY_CASTLE_GATE.xMin - 1 && tx <= DIGI_SKY_CASTLE_GATE.xMax && ty >= DIGI_SKY_CASTLE_GATE.yMin && ty <= DIGI_SKY_CASTLE_GATE.yMax)
   );
+}
+
+function isNearSkyProtectedTile(tx: number, ty: number): boolean {
+  if (
+    tx >= SKY_CASTLE_RETURN_GATE.xMin &&
+    tx <= SKY_CASTLE_RETURN_GATE.xMax &&
+    ty >= SKY_CASTLE_RETURN_GATE.yMin - 1 &&
+    ty <= SKY_CASTLE_RETURN_GATE.yMax
+  ) {
+    return true;
+  }
+  for (const door of Object.values(SKY_CASTLE_BUILDING_DOORS)) {
+    if (door.xs.some((dx) => dx === tx) && (ty === door.y || ty === door.y + 1)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export interface PatrolState {
@@ -183,15 +204,21 @@ export class DigimonPatrolController {
       for (const cand of shuffled) {
         const nx = st.x + cand.dx;
         const ny = st.y + cand.dy;
-        if (Math.abs(nx - b.x) > 2 || Math.abs(ny - b.y) > 2) continue;
+        const patrolRadius =
+          scene === 'sky-castle' && (b.id.includes('_plaza_') || b.id.includes('bridge_guard')) ? 3 : 2;
+        if (Math.abs(nx - b.x) > patrolRadius || Math.abs(ny - b.y) > patrolRadius) continue;
 
         let footprintClear = true;
         for (let oy = 0; oy < bh && footprintClear; oy++) {
           for (let ox = 0; ox < bw && footprintClear; ox++) {
             const tx = nx + ox;
             const ty = ny + oy;
-            // Avoid blocking any portal entry/exit pad on /digimon
+            // Avoid blocking any portal entry/exit pad or sanctuary doorway
             if (scene === 'digimon' && isNearDigiPortalGate(tx, ty)) {
+              footprintClear = false;
+              break;
+            }
+            if (scene === 'sky-castle' && isNearSkyProtectedTile(tx, ty)) {
               footprintClear = false;
               break;
             }

@@ -1,318 +1,652 @@
 ---
 import TownLayout from '../../layouts/TownLayout.astro';
 import WhereTo from '../../components/WhereTo.astro';
-import { profile, launches, fmtRange } from '../../lib/profile';
+import ChapelPixelIcon, { type ChapelPixelIconName } from '../../components/ChapelPixelIcon.astro';
 import { SKY_PLUMES_META } from '../../engine/skyInteriorShared';
+import { SKY_CASTLE_BUILDING_DOORS } from '../../engine/skyCastleMap';
 
+const exitRespawn = `${SKY_CASTLE_BUILDING_DOORS.windmill.spawn.x},${SKY_CASTLE_BUILDING_DOORS.windmill.spawn.y},${SKY_CASTLE_BUILDING_DOORS.windmill.spawn.dir}`;
 const allPlumes = Object.values(SKY_PLUMES_META);
-const aeroProject = launches.find((m) => m.id === 'aeroscan');
-const inceptionProject = launches.find((m) => m.id === 'inceptionv3');
 
-const windmillStations = [
+interface WindGuardianTab {
+  propId: string;
+  shortName: string;
+  kind: 'pmd' | 'digimon';
+  spriteId: 'latios' | 'vortexdramon' | 'varodurumon';
+  accentHex: string;
+  speaker: string;
+  quote: string;
+  fxText: string;
+}
+
+const windGuardians: ReadonlyArray<WindGuardianTab> = [
+  {
+    propId: 'latios',
+    shortName: 'Latios',
+    kind: 'pmd',
+    spriteId: 'latios',
+    accentHex: '#38BDF8',
+    speaker: 'Latios · Jetstream Interceptor',
+    quote:
+      'Step onto the upper millhouse balcony! Rotate all 4 Windmill Turbine Blades below until every rotor reads 0° OPTIMAL to claim the Plume of Gale.',
+    fxText: 'LUSTER PURGE SLIPSTREAM!',
+  },
+  {
+    propId: 'vortexdramon',
+    shortName: 'Vortexdramon',
+    kind: 'digimon',
+    spriteId: 'vortexdramon',
+    accentHex: '#34D399',
+    speaker: 'Vortexdramon · Wing Guard',
+    quote:
+      'My emerald wings slice straight across West Island squalls. Claim our Zephyr Tailwind Blessing below for +5m movement speed!',
+    fxText: 'EMERALD GALE VORTEX!',
+  },
+  {
+    propId: 'varodurumon',
+    shortName: 'Varodurumon',
+    kind: 'digimon',
+    spriteId: 'varodurumon',
+    accentHex: '#FBBF24',
+    speaker: 'Varodurumon · Six-Wing Sage',
+    quote:
+      'When your party moves smoothly in the jetstream, challenge Latios in battle at the Rotor Dais below.',
+    fxText: 'SIX-WING PURITY',
+  },
+];
+
+interface WindStationSpec {
+  key: string;
+  propId: string;
+  icon: ChapelPixelIconName;
+  title: string;
+  sub: string;
+  scrollTarget: string;
+  speaker: string;
+  quote: string;
+  fxText: string;
+  fxColor: string;
+}
+
+const windStations: ReadonlyArray<WindStationSpec> = [
   {
     key: '1',
-    propId: 'latios',
-    icon: '💙',
-    name: 'Latios · Jet Navigator',
-    scrollTarget: 'windmill-trial',
-    speaker: 'Latios · Jetstream Navigator',
+    propId: 'wind-shaft',
+    icon: 'blade',
+    title: 'Oak Rotor Shaft',
+    sub: 'Main Bevel Gear',
+    scrollTarget: 'windmill-lore',
+    speaker: 'Oak Rotor Gear Shaft',
     quote:
-      'Stratospheric winds carry 15 aircraft silhouettes below! Tune all 4 Turbine Blades down to 1.8 ms TensorRT FP16 latency to claim the Plume of Gale.',
-    fxText: 'LUSTER PURGE TAILWIND!',
+      'Hand-carved ironwood cogs transmit gale pressure straight down into the lower cedar storage chamber.',
+    fxText: 'ROTOR SHAFT TURNING',
     fxColor: '#fbbf24',
   },
   {
     key: '2',
-    propId: 'aeroscan-radar',
-    icon: '🛩️',
-    name: 'AeroScan Vision Scope',
-    scrollTarget: 'windmill-aeroscan',
-    speaker: 'AeroScan YOLOv11s Scope',
+    propId: 'turbine-dial',
+    icon: 'gear',
+    title: 'Pitch Wind-Compass',
+    sub: 'Tune 4 Blades',
+    scrollTarget: 'windmill-trial',
+    speaker: 'Pitch Dial Wind-Compass',
     quote:
-      'Custom YOLOv11s trained across ~8,400 curated aerial images from 12 GB PASCAL VOC manifests — reaching up to 87.9% mAP@50 on B-52.',
-    fxText: 'AERIAL RADAR LOCKED',
+      'Turn each canvas-and-brass sail blade in the panel below until all four lock cleanly at 0° OPTIMAL.',
+    fxText: 'WIND COMPASS ALIGNED',
     fxColor: '#38bdf8',
   },
   {
     key: '3',
-    propId: 'tensorrt-bench',
-    icon: '⚡',
-    name: 'ONNX → TensorRT Rig',
-    scrollTarget: 'windmill-aeroscan',
-    speaker: 'TensorRT 10 FP16 Forge',
+    propId: 'aeroscan-radar',
+    icon: 'telescope',
+    title: 'Horizon Wind-Scope',
+    sub: 'Sky Patrol',
+    scrollTarget: 'windmill-lore',
+    speaker: 'Horizon Wind-Scope',
     quote:
-      'Compiled into a compact 22.1 MB FP16 engine clocking ~1.8 ms per frame (>500 FPS raw inference) with live Streamlit webcam telemetry.',
-    fxText: '500+ FPS FP16 ENGINE!',
-    fxColor: '#34d399',
+      'The rotating brass dome tracks inbound airships, storm fronts, and drifting Golden Gust clouds.',
+    fxText: 'HORIZON SWEEP ACTIVE',
+    fxColor: '#38bdf8',
   },
   {
     key: '4',
     propId: 'vortexdramon',
-    icon: '🌪️',
-    name: 'Vortexdramon',
-    scrollTarget: 'windmill-aeroscan',
-    speaker: 'Vortexdramon · Jetstream Guardian',
+    icon: 'heart',
+    title: 'Tailwind Blessing',
+    sub: 'Heal & Swiftness',
+    scrollTarget: 'windmill-altar',
+    speaker: 'Vortexdramon · Wing Guard',
     quote:
-      'Pure jetstream throughput ensures webcam & drone surveillance frames stream through TensorRT without frame drops!',
-    fxText: 'JETSTREAM TUNED!',
-    fxColor: '#7dd3fc',
+      'Receive our Zephyr Tailwind Blessing below to restore 100% Party HP and dash faster across Sky Castle!',
+    fxText: 'TAILWIND INFUSED',
+    fxColor: '#4ade80',
   },
   {
     key: '5',
     propId: 'varodurumon',
-    icon: '🕊️',
-    name: 'Varodurumon',
-    scrollTarget: 'windmill-trial',
-    speaker: 'Varodurumon · Six-Wing Scout',
+    icon: 'sword',
+    title: 'Latios Duel',
+    sub: 'Lv. 55 Boss',
+    scrollTarget: 'windmill-altar',
+    speaker: 'Latios · Jetstream Interceptor',
     quote:
-      'Six radiant wings audit every deterministic 80 / 15 / 5 dataset split before training takes flight.',
-    fxText: 'SIX-WING AUDIT CLEAR',
-    fxColor: '#fde047',
+      'Step forth onto the gale floor and race your moves against Avalon’s fastest Dragon!',
+    fxText: 'INTERCEPTOR READY!',
+    fxColor: '#38bdf8',
+  },
+  {
+    key: '6',
+    propId: 'anemometer',
+    icon: 'shrine',
+    title: 'Jet Anemometer',
+    sub: '6-Plume Tracker',
+    scrollTarget: 'windmill-plumes-ledger',
+    speaker: 'Jet Anemometer Bench',
+    quote:
+      'Measures barometer lift across all six Sky Castle realms toward awakening Crystal Plaza.',
+    fxText: 'BAROMETER STEADY',
+    fxColor: '#fbbf24',
   },
 ];
 
-const blades = [
-  { id: 0, label: 'Blade N · VOC → YOLO Split', targetPitch: 0, defaultPitch: 90, detail: 'Deterministic 80/15/5 split across ~8,400 images' },
-  { id: 1, label: 'Blade E · YOLOv11s Backbone', targetPitch: 0, defaultPitch: 180, detail: '15 military aircraft classes · up to 87.9% mAP@50' },
-  { id: 2, label: 'Blade S · ONNX Graph Fuse', targetPitch: 0, defaultPitch: 270, detail: 'PyTorch 2.6 weights exported cleanly to ONNX' },
-  { id: 3, label: 'Blade W · TensorRT FP16', targetPitch: 0, defaultPitch: 90, detail: '22.1 MB engine · ~1.8 ms/frame on RTX 4060' },
+const bladesMeta = [
+  { id: 0, code: 'ROTOR E', label: 'East Cedar Sail', defaultAngle: 90 },
+  { id: 1, code: 'ROTOR S', label: 'South Brass Sail', defaultAngle: 180 },
+  { id: 2, code: 'ROTOR W', label: 'West Gale Sail', defaultAngle: 270 },
+  { id: 3, code: 'ROTOR N', label: 'North Summit Sail', defaultAngle: 90 },
+];
+
+const windmillLore = [
+  {
+    icon: 'blade' as ChapelPixelIconName,
+    tag: 'FIRST LOG',
+    title: 'Harvesting the Western Jetstream',
+    detail:
+      'Built atop West Island’s highest limestone ridge, Upper Windmill turns forty-knot trade winds into steady currents across the piers.',
+    accent: '#38BDF8',
+  },
+  {
+    icon: 'spark' as ChapelPixelIconName,
+    tag: 'SECOND LOG',
+    title: 'Golden Gust Phenomenon',
+    detail:
+      'When all four turbine sails match at 0°, shimmering golden pollen sweeps from Upper Mill straight through Crystal Plaza.',
+    accent: '#FBBF24',
+  },
+  {
+    icon: 'crate' as ChapelPixelIconName,
+    tag: 'THIRD LOG',
+    title: 'Rigging for Airships',
+    detail:
+      'Sturdy cedar sails stitched in this loft supply spare canvas and pulleys for Reshiram’s drydock just down the southern ridge.',
+    accent: '#34D399',
+  },
 ];
 ---
 
 <TownLayout
-  title="Upper Cloud Windmill — AeroScan Edge CV & TensorRT Forge | Sky Castle"
-  description="Enter Upper Cloud Windmill (15×12) in Sky Castle Avalon: tune the 4 TensorRT Turbine Blades with Latios, Vortexdramon & Varodurumon to unlock the Plume of Gale."
+  title="Upper Cloud Windmill — Jetstream Loft | Sky Castle"
+  description="Enter Upper Cloud Windmill in Sky Castle Avalon: tune all 4 Turbine Sails with Latios, Vortexdramon & Varodurumon, claim the Tailwind Blessing, and battle Latios."
   place="sky-windmill"
 >
   <article
-    class="windmill-page space-y-6 pb-10 text-[#fef3c7]"
-    data-summary-text={`${profile.person.name} Edge Computer Vision & TensorRT Benchmarks — Upper Cloud Windmill guarded by Latios, Vortexdramon & Varodurumon.`}
+    class="windmill-page pb-8"
+    data-exit-respawn={exitRespawn}
+    data-summary-text="Upper Cloud Windmill in Sky Castle Avalon — tune the 4 Turbine Blades for the Plume of Gale, receive Zephyr Tailwind blessings, and duel Latios."
   >
-    <!-- 1. WINDMILL TURBINE TOWER BANNER -->
-    <header class="relative overflow-hidden rounded-2xl border-[3px] border-[#f59e0b] bg-gradient-to-b from-[#23190c] via-[#352512] to-[#1e150a] p-5 shadow-[0_8px_0_#92400e,0_18px_36px_rgba(217,119,6,0.28)]">
-      <div
-        class="pointer-events-none absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(90deg,#f59e0b_0px,#f59e0b_14px,#fef3c7_14px,#fef3c7_28px,#22c55e_28px,#22c55e_42px)]"
-        aria-hidden="true"
-      />
-      <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
-        <div class="space-y-2 max-w-2xl">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded border border-[#f59e0b] bg-[#451a03] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#fde68a]">
-              🌬️ WEST ISLAND · UPPER MILL (15×12)
-            </span>
-            <span
-              id="windmill-plume-status-pill"
-              class="rounded border border-[#64748b] bg-[#1c1917] px-2 py-0.5 font-mono text-[10px] font-bold text-[#d6d3d1]"
-            >
-              🪶 Plume of Gale: UNCLAIMED
-            </span>
+    <!-- CHAMBER I: MILLHOUSE HEADER & GUARDIANS -->
+    <header class="wm-chamber">
+      <div class="wm-cornice" aria-hidden="true"></div>
+      <div class="wm-chamber__top">
+        <div class="wm-chamber__titlegroup">
+          <div class="wm-eyebrow-row">
+            <ChapelPixelIcon name="blade" size={18} />
+            <span class="wm-eyebrow">WEST ISLAND &middot; SKY-SLATE MILLHOUSE LOFT</span>
           </div>
-          <h1 class="font-pixel text-base sm:text-lg leading-snug text-[#fffbeb]">
-            Upper Cloud Windmill — AeroScan Edge CV & TensorRT Forge
-          </h1>
-          <p class="text-xs sm:text-[13px] leading-relaxed text-[#fde68a]">
-            High-altitude gusts spin oak gears that power real-time aerial vision. Alongside{' '}
-            <strong class="text-[#7dd3fc]">Latios</strong>,{' '}
-            <strong class="text-[#34d399]">Vortexdramon</strong>, and{' '}
-            <strong class="text-[#fef08a]">Varodurumon</strong>, calibrate the 4 turbine pitches to sub-2 ms inference!
-          </p>
+          <h1 class="wm-h1">Upper Cloud Windmill</h1>
         </div>
-
-        <div class="flex flex-col items-end gap-2">
-          <a
-            id="windmill-exit-btn"
-            href="/sky-castle?from=windmill"
-            data-respawn="8,25,down"
-            class="inline-flex items-center gap-2 rounded-lg border-2 border-[#f59e0b] bg-[#78350f] px-3.5 py-2 font-pixel text-[10px] text-[#fffbeb] shadow-[0_3px_0_#451a03] transition hover:-translate-y-0.5 hover:bg-[#b45309]"
-          >
-            ⬅️ Exit to Sky Castle (Esc)
-          </a>
-          <span class="font-mono text-[10px] text-[#fcd34d]">
-            Or walk out via Door (7, 11) → West Island
-          </span>
-        </div>
+        <span id="windmill-plume-status-pill" class="wm-seal wm-seal--locked">
+          PLUME OF GALE: LOCKED
+        </span>
       </div>
 
-      <!-- Live Dialogue Box -->
-      <div class="mt-4 rounded-xl border-2 border-[#d97706]/60 bg-[#140e07]/90 p-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <span id="windmill-speaker" class="font-pixel text-[10px] text-[#fde047]">
-            Latios · Jetstream Navigator
-          </span>
-          <span class="font-mono text-[10px] text-[#fcd34d]">
-            Shortcuts: [1–5] Walk to Station · [Esc] Exit
-          </span>
-        </div>
-        <p id="windmill-dialogue" class="text-xs leading-relaxed text-[#fef3c7]">
-          “Inspect the Vision Scope and TensorRT Rig inside the mill, or click the 4 Turbine Blades below until every rotor reads 0° OPTIMAL!”
+      <div class="wm-chamber__body">
+        <p class="wm-intro">
+          Cedar beams hum with high-altitude gusts above the western sky-pier. Join{' '}
+          <strong class="text-[#7DD3FC]">Latios</strong>,{' '}
+          <strong class="text-[#6EE7B7]">Vortexdramon</strong>, and{' '}
+          <strong class="text-[#FDE68A]">Varodurumon</strong> to lock all 4 turbine sails at <strong class="text-[#FFFDF5]">0&deg; OPTIMAL</strong> or race the Jetstream Interceptor in battle!
         </p>
-      </div>
 
-      <!-- Station Shortcuts -->
-      <div class="mt-3 flex flex-wrap gap-2">
-        {windmillStations.map((st) => (
-          <button
-            type="button"
-            class="windmill-station-btn inline-flex items-center gap-1.5 rounded-lg border border-[#f59e0b]/50 bg-[#3a2711] px-2.5 py-1.5 text-[11px] font-semibold text-[#fef3c7] transition hover:border-[#fde047] hover:bg-[#4d3417] cursor-pointer"
-            data-hotkey={st.key}
-            data-windmill-walk={st.propId}
-            data-scroll-to={st.scrollTarget}
-            data-speaker={st.speaker}
-            data-quote={st.quote}
-            data-fx-text={st.fxText}
-            data-fx-color={st.fxColor}
-          >
-            <span class="rounded bg-[#92400e] px-1 font-mono text-[9px] text-[#fde047]">{st.key}</span>
-            <span>{st.icon}</span>
-            <span>{st.name}</span>
-          </button>
-        ))}
+        <div class="wm-council-box">
+          <div class="wm-portraits" role="tablist" aria-label="Windmill Guardians">
+            {windGuardians.map((g, idx) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                class={`wm-portrait-tab ${idx === 0 ? 'is-speaking' : ''}`}
+                data-windmill-walk={g.propId}
+                data-speaker={g.speaker}
+                data-quote={g.quote}
+                data-fx-text={g.fxText}
+                data-fx-color={g.accentHex}
+              >
+                <div class="wm-portrait-frame">
+                  {g.kind === 'pmd' ? (
+                    <div class="wm-pmd-portrait" style="width:44px;height:44px;">
+                      <img
+                        src="/assets/pokemon/latios/Idle-Anim.png"
+                        alt={g.shortName}
+                        style="width:384px;height:640px;max-width:none;image-rendering:pixelated;position:absolute;top:0;left:0;clip-path:inset(0px 320px 560px 0px);transform-origin:0 0;transform:translate(-2px, 0px) scale(0.74);"
+                      />
+                    </div>
+                  ) : (
+                    <div class="wm-digi-portrait" style="width:44px;height:44px;">
+                      <canvas
+                        width="44"
+                        height="44"
+                        data-sky-digi={g.spriteId}
+                        class="wm-digi-canvas"
+                        aria-label={g.shortName}
+                      />
+                      <span class="sky-digi-fallback" aria-hidden="true">
+                        <ChapelPixelIcon name="blade" size={22} />
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <span class="wm-portrait-label">{g.shortName}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="wm-dialogue-well">
+            <div class="wm-dialogue-well__head">
+              <span id="windmill-speaker" class="wm-speaker-plate">
+                Latios &middot; Jetstream Interceptor
+              </span>
+              <span class="wm-walk-hint">CLICK GUARDIAN OR STATION</span>
+            </div>
+            <p id="windmill-dialogue" class="wm-dialogue-quote">
+              &ldquo;{windGuardians[0].quote}&rdquo;
+            </p>
+          </div>
+        </div>
+
+        <div class="wm-station-grid" role="navigation" aria-label="Windmill stations">
+          {windStations.map((st) => (
+            <button
+              type="button"
+              class="wm-station-btn"
+              data-hotkey={st.key}
+              data-windmill-walk={st.propId}
+              data-scroll-to={st.scrollTarget}
+              data-speaker={st.speaker}
+              data-quote={st.quote}
+              data-fx-text={st.fxText}
+              data-fx-color={st.fxColor}
+            >
+              <span class="wm-station-btn__icon">
+                <ChapelPixelIcon name={st.icon} size={15} />
+              </span>
+              <span class="wm-station-btn__text">
+                <strong>{st.title}</strong>
+                <span>{st.sub}</span>
+              </span>
+              <kbd class="wm-kbd">[{st.key}]</kbd>
+            </button>
+          ))}
+        </div>
+
+        <div class="wm-hotkey-foot">
+          [1&ndash;6] Walk to Windmill Station &middot; [Esc] Exit to Sky Castle
+        </div>
       </div>
     </header>
 
-    <!-- 2. INTERACTIVE GUARDIAN TRIAL: 4-BLADE TENSORRT TURBINE -->
-    <section
-      id="windmill-trial"
-      class="rounded-2xl border-2 border-[#22c55e] bg-gradient-to-br from-[#121f17] via-[#15281c] to-[#0c1912] p-5 shadow-lg"
-    >
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <span class="inline-flex items-center rounded border border-[#22c55e] bg-[#052e16] px-2 py-0.5 font-mono text-[10px] font-bold text-[#86efac]">
-            💙 LATIOS’ JETSTREAM TRIAL · TURBINE BLADE CALIBRATION
-          </span>
-          <h2 class="mt-2 font-pixel text-sm text-[#dcfce7]">
-            Lock All 4 Windmill Rotor Blades to 0° Optimal Flow
-          </h2>
-          <p class="mt-1 text-xs text-[#bbf7d0]">
-            Click each rotor card (+90° per click) until all 4 stages align at <code class="rounded bg-[#052e16] px-1 text-[#fde047]">0° OPTIMAL</code> to unlock the{' '}
-            <strong class="text-[#fde047]">Plume of Gale (2/6)</strong>.
-          </p>
+    <!-- CHAMBER II: 4-BLADE TURBINE PITCH TRIAL -->
+    <section id="windmill-trial" class="wm-chamber" aria-labelledby="windmill-trial-title">
+      <div class="wm-chamber__top wm-chamber__top--amber">
+        <div class="wm-chamber__titlegroup">
+          <div class="wm-eyebrow-row">
+            <ChapelPixelIcon name="gear" size={16} />
+            <span class="wm-eyebrow">LATIOS&rsquo; JETSTREAM TRIAL &middot; PITCH TUNING</span>
+          </div>
+          <h2 id="windmill-trial-title" class="wm-h2">Calibrate the 4 Turbine Blades</h2>
         </div>
-        <button
-          id="btn-windmill-reset"
-          type="button"
-          class="rounded border border-[#334155] bg-[#1e293b] px-2.5 py-1 font-mono text-[10px] text-[#e2e8f0] hover:border-[#22c55e] cursor-pointer"
-        >
-          ↺ Reset Rotors
-        </button>
-      </div>
 
-      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {blades.map((b) => (
-          <button
-            type="button"
-            data-blade-idx={b.id}
-            data-default-pitch={b.defaultPitch}
-            class="windmill-blade-btn text-left rounded-xl border-2 border-[#166534] bg-[#0b1b12] p-3.5 transition hover:border-[#4ade80] hover:-translate-y-0.5 cursor-pointer"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[10px] font-bold text-[#86efac]">ROTOR #{b.id + 1}</span>
-              <span
-                data-blade-angle={b.id}
-                class="rounded border border-[#92400e] bg-[#451a03] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#fde68a]"
-              >
-                {b.defaultPitch}°
-              </span>
-            </div>
-            <h3 class="mt-2 font-pixel text-[10px] leading-snug text-[#f0fdf4]">{b.label}</h3>
-            <p class="mt-1.5 text-[11px] leading-relaxed text-[#bbf7d0]">{b.detail}</p>
+        <div class="wm-trial-actions">
+          <span class="wm-score-chip">
+            OPTIMAL <strong id="windmill-optimal-count">0 / 4</strong>
+          </span>
+          <button id="btn-windmill-reset" type="button" class="wm-ctrl-btn">
+            <ChapelPixelIcon name="reset" size={13} />
+            <span>SCRAMBLE PITCH</span>
           </button>
-        ))}
-      </div>
-
-      <div
-        id="windmill-trial-banner"
-        class="mt-4 rounded-xl border border-[#166534] bg-[#07140d] px-4 py-3 text-xs text-[#86efac]"
-      >
-        Rotor Telemetry: <strong id="windmill-aligned-count" class="text-[#fde047]">0 / 4</strong> Blades at 0° — Est. Pipeline Latency: <strong id="windmill-latency" class="text-[#fca5a5]">12.4 ms/frame</strong>
-      </div>
-    </section>
-
-    <!-- 3. AEROSCAN & EDGE CV SHOWCASE -->
-    <section
-      id="windmill-aeroscan"
-      class="rounded-2xl border-2 border-[#f59e0b]/70 bg-[#22170a] p-5 space-y-4"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#fbbf24]">
-            🛩️ AEROSCAN BENCHMARKS & COMPUTER VISION RIGS
-          </span>
-          <h2 class="mt-1 font-pixel text-sm text-[#fffbeb]">
-            Aerial Detection, ONNX Export & TensorRT Acceleration
-          </h2>
         </div>
-        <span class="font-mono text-[10px] text-[#fde68a]">RTX 4060 · FP16 Compile</span>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {[aeroProject, inceptionProject].filter((p): p is NonNullable<typeof p> => Boolean(p)).map((proj) => (
-          <div class="rounded-xl border border-[#b45309] bg-[#2e1e0c] p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="rounded border border-[#f59e0b]/50 bg-[#451a03] px-1.5 py-0.5 font-mono text-[9px] text-[#fde68a]">
-                {proj.org}
-              </span>
-              <span class="font-mono text-[10px] text-[#fcd34d]">{fmtRange(proj.start, proj.end)}</span>
-            </div>
-            <h3 class="font-pixel text-[11px] text-[#fffbeb]">{proj.title}</h3>
-            {proj.objective && <p class="text-[11px] font-medium text-[#fde68a]">{proj.objective}</p>}
-            <p class="text-xs leading-relaxed text-[#fef3c7]/90">{proj.summary}</p>
-            <ul class="space-y-1 text-[11px] text-[#fde68a]">
-              {proj.results.map((h) => (
-                <li class="flex items-start gap-1.5">
-                  <span class="text-[#4ade80]">▸</span>
-                  <span>{h}</span>
-                </li>
-              ))}
-            </ul>
-            <div class="flex flex-wrap gap-1 border-t border-[#78350f] pt-2.5">
-              {proj.payload.map((t) => (
-                <span class="rounded bg-[#1c1106] px-1.5 py-0.5 font-mono text-[9px] text-[#fcd34d]">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
+      <div class="wm-chamber__body">
+        <div class="wm-blade-grid">
+          {bladesMeta.map((b) => (
+            <button type="button" data-blade-idx={b.id} class="wm-blade-card">
+              <div class="wm-blade-card__head">
+                <span class="wm-blade-card__code">{b.code}</span>
+                <span data-blade-badge={b.id} class="wm-state-badge">{b.defaultAngle}&deg;</span>
+              </div>
+              <div class="wm-blade-card__dial">
+                <span data-blade-angle={b.id} class="wm-angle-readout">{b.defaultAngle}&deg;</span>
+                <span class="wm-angle-sub">CLICK TO ROTATE +90&deg;</span>
+              </div>
+              <h3 class="wm-blade-card__title">{b.label}</h3>
+            </button>
+          ))}
+        </div>
+
+        <div id="windmill-trial-banner" class="wm-trial-ribbon">
+          Rotor Alignment: <strong class="text-[#FDE047]">0 / 4</strong> Sails at 0&deg; OPTIMAL &mdash; Wind Draft: <strong class="text-[#7DD3FC]">Turbulent Crosswind</strong>
+        </div>
       </div>
     </section>
 
-    <!-- 4. SIX CELESTIAL PLUMES LEDGER -->
-    <section
-      id="windmill-plumes-ledger"
-      class="rounded-2xl border-2 border-[#f59e0b]/60 bg-[#181108] p-5 space-y-3"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="font-pixel text-xs text-[#fffbeb]">🪶 Celestial Plumes Ledger</span>
-        <span id="windmill-plumes-count" class="font-mono text-xs font-bold text-[#fde047]">
-          0 / 6 Plumes Collected
-        </span>
-      </div>
-      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {allPlumes.map((plume) => (
-          <div
-            data-plume-card={plume.key}
-            class="rounded-xl border border-[#78350f] bg-[#24190c] p-3"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-pixel text-[10px] text-[#fffbeb]">
-                {plume.icon} {plume.name}
-              </span>
-              <span
-                data-plume-badge={plume.key}
-                class="rounded border border-[#44403c] bg-[#1c1917] px-1.5 py-0.5 font-mono text-[9px] text-[#a8a29e]"
-              >
-                LOCKED
-              </span>
-            </div>
-            <p class="mt-1 text-[10px] text-[#fcd34d]">{plume.sanctum}</p>
+    <!-- CHAMBER III: TAILWIND BLESSING & LATIOS DUEL -->
+    <section id="windmill-altar" class="wm-chamber" aria-labelledby="windmill-altar-title">
+      <div class="wm-chamber__top">
+        <div class="wm-chamber__titlegroup">
+          <div class="wm-eyebrow-row">
+            <ChapelPixelIcon name="sword" size={16} />
+            <span class="wm-eyebrow">JETSTREAM BLESSING &amp; INTERCEPTOR BATTLE</span>
           </div>
-        ))}
+          <h2 id="windmill-altar-title" class="wm-h2">Tailwind Shrine &amp; Latios Boss Duel</h2>
+        </div>
+        <span id="windmill-duel-badge" class="wm-counter-badge">UNBEATEN</span>
+      </div>
+
+      <div class="wm-chamber__body">
+        <div class="wm-split-grid">
+          <div class="wm-subpane">
+            <div class="wm-pane-kicker">
+              <ChapelPixelIcon name="heart" size={13} />
+              <span>VORTEXDRAMON&rsquo;S TAILWIND GRACE</span>
+            </div>
+            <h3 class="wm-subhead">Restore Party &amp; Gain Tailwind Speed</h3>
+            <p class="wm-copy">
+              Breathe the crisp alpine gale to restore <strong class="text-[#FFFDF5]">100% Party HP</strong>, activate <strong class="text-[#FDE047]">+5m Tailwind Speed Boost</strong>, and pocket <strong class="text-[#7DD3FC]">2&times; Oran Berry</strong>.
+            </p>
+            <div class="wm-btn-row">
+              <button id="btn-windmill-heal" type="button" class="wm-btn wm-btn--accent">
+                <ChapelPixelIcon name="blade" size={13} />
+                <span id="windmill-heal-label">Receive Tailwind</span>
+              </button>
+            </div>
+            <p id="windmill-bless-status" class="wm-meta-line">Ready &mdash; free Zephyr blessing (60s recharge).</p>
+          </div>
+
+          <div class="wm-subpane">
+            <div class="wm-pane-kicker wm-pane-kicker--amber">
+              <ChapelPixelIcon name="sword" size={13} />
+              <span>SKY DUEL &middot; LV. 55 LATIOS</span>
+            </div>
+            <h3 class="wm-subhead">Latios &middot; Jetstream Interceptor</h3>
+            <p class="wm-copy">
+              Dragon / Psychic &middot; 245 HP &middot; Moves: <strong class="text-[#FFFDF5]">Luster Purge, Dragon Pulse, Aeroblast, Psychic</strong>.
+            </p>
+            <p class="wm-meta-line">
+              Reward: <strong class="text-[#FDE047]">2,600 &#8381;</strong> &middot; +580 XP &middot; First-clear <strong class="text-[#7DD3FC]">2&times; Hyper Potion</strong>
+            </p>
+            <div class="wm-btn-row">
+              <button id="btn-windmill-duel" type="button" class="wm-btn wm-btn--amber">
+                <ChapelPixelIcon name="sword" size={13} />
+                <span>Challenge Latios</span>
+              </button>
+            </div>
+            <p id="windmill-duel-status" class="wm-copy">Step onto the loft planks when your team is ready to race the gale!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAMBER IV: MILLHOUSE LOGS -->
+    <section id="windmill-lore" class="wm-chamber" aria-labelledby="windmill-lore-title">
+      <div class="wm-chamber__top">
+        <div class="wm-chamber__titlegroup">
+          <div class="wm-eyebrow-row">
+            <ChapelPixelIcon name="book" size={16} />
+            <span class="wm-eyebrow">CHRONICLES OF THE WESTERN GALE</span>
+          </div>
+          <h2 id="windmill-lore-title" class="wm-h2">Upper Millhouse Logs</h2>
+        </div>
+      </div>
+
+      <div class="wm-chamber__body">
+        <div class="wm-lore-grid">
+          {windmillLore.map((c) => (
+            <div class="wm-lore-tablet" style={`--tablet-accent: ${c.accent}`}>
+              <div class="wm-lore-tablet__top">
+                <ChapelPixelIcon name={c.icon} size={14} />
+                <span>{c.tag}</span>
+              </div>
+              <h3>{c.title}</h3>
+              <p>{c.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAMBER V: SIX CELESTIAL PLUMES RELIQUARY -->
+    <section id="windmill-plumes-ledger" class="wm-chamber" aria-labelledby="windmill-reliquary-title">
+      <div class="wm-chamber__top">
+        <div class="wm-chamber__titlegroup">
+          <div class="wm-eyebrow-row">
+            <ChapelPixelIcon name="shrine" size={16} />
+            <span class="wm-eyebrow">SANCTUARY RELIQUARY &middot; SIX CELESTIAL PLUMES</span>
+          </div>
+          <h2 id="windmill-reliquary-title" class="wm-h2">Avalon Awakening Progress</h2>
+        </div>
+        <span id="windmill-plumes-count" class="wm-counter-badge">0 / 6 PLUMES</span>
+      </div>
+
+      <div class="wm-chamber__body">
+        <div id="windmill-reliquary-meter" class="wm-meter" role="progressbar" aria-valuemin={0} aria-valuemax={6} aria-valuenow={0}>
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <span class="wm-meter__pane" data-reliquary-seg={idx}></span>
+          ))}
+        </div>
+
+        <div class="wm-reliquary-grid">
+          {allPlumes.map((plume) => (
+            <a href={plume.route} data-plume-card={plume.key} data-unlocked="0" class="wm-reliquary-slot">
+              <div class="wm-reliquary-slot__top">
+                <span class="wm-reliquary-slot__icon">
+                  <ChapelPixelIcon name="plume" size={16} />
+                </span>
+                <span class="wm-reliquary-slot__name">{plume.name}</span>
+                <span data-plume-badge={plume.key} class="wm-reliquary-badge">LOCKED</span>
+              </div>
+              <div class="wm-reliquary-slot__sanctum">{plume.sanctum}</div>
+              <p class="wm-reliquary-slot__trial">{plume.trial}</p>
+            </a>
+          ))}
+        </div>
+
+        <div id="windmill-fountain-cta" hidden class="wm-awakened-cta">
+          <span>
+            <strong>6 / 6 Celestial Plumes Complete!</strong> Return to Crystal Plaza and touch the Azure Crystal Fountain to awaken Sky Castle Avalon.
+          </span>
+          <a href="/sky-castle?from=windmill" class="wm-btn wm-btn--amber">
+            <ChapelPixelIcon name="spark" size={13} />
+            <span>Return to Crystal Plaza</span>
+            <ChapelPixelIcon name="arrow-up-right" size={11} />
+          </a>
+        </div>
       </div>
     </section>
 
     <WhereTo currentPath="/sky-castle/windmill" />
   </article>
+
+  <style>
+    .windmill-page { container-type: inline-size; display: flex; flex-direction: column; gap: 16px; color: #e2e8f0; }
+    .wm-chamber {
+      background: #0d1d2e; border: 3px solid #1e4268; border-radius: 2px;
+      box-shadow: inset 0 0 0 2px #050c14, 4px 4px 0 #02060a; overflow: hidden;
+    }
+    .wm-cornice {
+      height: 6px;
+      background: repeating-linear-gradient(90deg, #38bdf8 0 12px, #fef3c7 12px 24px, #fbbf24 24px 36px);
+      border-bottom: 2px solid #050c14;
+    }
+    .wm-chamber__top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: #122840; border-bottom: 2px solid #1e4268; box-shadow: inset 0 -2px 0 #050c14;
+    }
+    .wm-chamber__top--amber { border-bottom-color: #fbbf24; }
+    .wm-chamber__titlegroup { display: flex; flex-direction: column; gap: 2px; }
+    .wm-eyebrow-row { display: flex; align-items: center; gap: 7px; }
+    .wm-eyebrow { font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: #7dd3fc; }
+    .wm-h1, .wm-h2 { margin: 0; font-family: var(--font-pixel, 'Silkscreen', monospace); color: #fffdf5; line-height: 1.15; }
+    .wm-h1 { font-size: clamp(18px, 3cqw, 24px); }
+    .wm-h2 { font-size: clamp(14px, 2.2cqw, 17px); }
+    .wm-chamber__body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .wm-intro { margin: 0; font-size: 13px; line-height: 1.55; color: #cbd5e1; }
+
+    .wm-seal, .wm-counter-badge, .wm-score-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 2px;
+      font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 10px; font-weight: 700; border: 2px solid;
+    }
+    .wm-seal--locked { background: #091524; border-color: #38bdf8; color: #7dd3fc; }
+    .wm-seal--awarded { background: #422006; border-color: #fbbf24; color: #fef08a; }
+    .wm-counter-badge, .wm-score-chip { background: #08121f; border-color: #fbbf24; color: #fde68a; }
+
+    .wm-council-box {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 10px;
+      background: #08131f; border: 2px solid #0284c7; border-radius: 2px; box-shadow: inset 0 0 0 2px #03080f;
+    }
+    .wm-portraits { display: flex; gap: 8px; }
+    .wm-portrait-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 7px;
+      background: #0f243b; border: 2px solid #1e4268; border-radius: 2px; color: #93c5fd; cursor: pointer;
+    }
+    .wm-portrait-tab:hover, .wm-portrait-tab.is-speaking { border-color: #fbbf24; background: #163654; color: #fef08a; }
+    .wm-portrait-frame {
+      position: relative; width: 44px; height: 44px; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0369a1, #08131f 82%);
+      border: 2px solid #38bdf8; border-radius: 2px; display: flex; align-items: center; justify-content: center;
+    }
+    .wm-pmd-portrait, .wm-digi-portrait { position: relative; overflow: hidden; flex-shrink: 0; }
+    .wm-digi-canvas { width: 44px; height: 44px; image-rendering: pixelated; display: block; }
+    .sky-digi-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .wm-portrait-label { font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .wm-dialogue-well { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+    .wm-dialogue-well__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .wm-speaker-plate { font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 11px; font-weight: 700; color: #fde68a; }
+    .wm-walk-hint { font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 8.5px; color: #7dd3fc; opacity: 0.85; }
+    .wm-dialogue-quote { margin: 0; font-size: 13px; line-height: 1.48; color: #f8fafc; }
+
+    .wm-station-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .wm-station-btn {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      background: #10243a; border: 2px solid #0284c7; border-radius: 2px; color: #e2e8f0;
+      text-align: left; cursor: pointer; box-shadow: 2px 2px 0 #02060a;
+    }
+    .wm-station-btn:hover { border-color: #fbbf24; background: #163654; }
+    .wm-station-btn__icon {
+      width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+      background: #08121f; border: 1.5px solid #38bdf8; border-radius: 2px; flex-shrink: 0;
+    }
+    .wm-station-btn__text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .wm-station-btn__text strong { font-size: 11.5px; font-weight: 700; color: #fffdf5; line-height: 1.2; }
+    .wm-station-btn__text span { font-size: 10px; color: #93c5fd; line-height: 1.25; }
+    .wm-kbd { padding: 2px 5px; background: #050c14; border: 1px solid #38bdf8; border-radius: 2px; font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9px; color: #fde68a; }
+    .wm-hotkey-foot { text-align: center; font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9.5px; color: #93c5fd; }
+
+    .wm-trial-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .wm-ctrl-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+      background: #0a1826; border: 2px solid #38bdf8; border-radius: 2px; color: #e2e8f0;
+      font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9.5px; font-weight: 700; cursor: pointer;
+    }
+    .wm-ctrl-btn:hover { border-color: #fbbf24; color: #fde68a; }
+
+    .wm-blade-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .wm-blade-card {
+      display: flex; flex-direction: column; gap: 8px; padding: 10px; text-align: left;
+      background: #081421; border: 2px solid #1e4268; border-radius: 2px; color: #e2e8f0; cursor: pointer;
+      box-shadow: 3px 3px 0 #02060a;
+    }
+    .wm-blade-card:hover { border-color: #fbbf24; }
+    .wm-blade-card.is-optimal { border-color: #22c55e; background: #072219; }
+    .wm-blade-card__head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .wm-blade-card__code { font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9.5px; font-weight: 700; color: #fde68a; }
+    .wm-state-badge {
+      padding: 2px 6px; border: 1.5px solid #b45309; border-radius: 2px; background: #291605; color: #fde68a;
+      font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 8.5px; font-weight: 700;
+    }
+    .wm-state-badge.is-optimal { border-color: #22c55e; background: #052e16; color: #86efac; }
+    .wm-blade-card__dial {
+      padding: 10px 6px; background: #050c14; border: 2px solid #16304d; border-radius: 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .wm-angle-readout { font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 16px; font-weight: 700; color: #7dd3fc; }
+    .wm-blade-card.is-optimal .wm-angle-readout { color: #86efac; }
+    .wm-angle-sub { font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 8px; color: #94a3b8; }
+    .wm-blade-card__title { margin: 0; font-size: 12px; font-weight: 700; color: #fffdf5; }
+
+    .wm-trial-ribbon { padding: 10px 12px; background: #08121f; border: 2px solid #1e4268; border-radius: 2px; font-size: 12.5px; color: #bae6fd; }
+    .wm-trial-ribbon.is-awakened { border-color: #22c55e; background: #052e16; color: #bbf7d0; }
+
+    .wm-split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .wm-subpane { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #081421; border: 2px solid #1e4268; border-radius: 2px; }
+    .wm-pane-kicker { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9.5px; font-weight: 700; color: #7dd3fc; }
+    .wm-pane-kicker--amber { color: #fbbf24; }
+    .wm-subhead { margin: 0; font-size: 14px; font-weight: 700; color: #fffdf5; }
+    .wm-copy { margin: 0; font-size: 12.5px; line-height: 1.5; color: #cbd5e1; }
+    .wm-meta-line { margin: 0; font-size: 11.5px; color: #93c5fd; }
+    .wm-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .wm-btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
+      border: 2px solid; border-radius: 2px; cursor: pointer;
+      font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 10.5px; font-weight: 700;
+      text-decoration: none; box-shadow: 2px 2px 0 #02060a;
+    }
+    .wm-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .wm-btn--accent { background: #0369a1; border-color: #38bdf8; color: #fffdf5; }
+    .wm-btn--accent:hover:not(:disabled) { background: #0284c7; border-color: #fbbf24; }
+    .wm-btn--amber { background: #b45309; border-color: #fbbf24; color: #fffbeb; }
+    .wm-btn--amber:hover:not(:disabled) { background: #d97706; border-color: #fef08a; }
+
+    .wm-lore-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .wm-lore-tablet {
+      display: flex; flex-direction: column; gap: 6px; padding: 12px;
+      background: #081421; border: 2px solid #1e4268; border-top: 4px solid var(--tablet-accent, #fbbf24); border-radius: 2px;
+    }
+    .wm-lore-tablet__top { display: flex; align-items: center; gap: 6px; font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9px; font-weight: 700; color: #fde68a; }
+    .wm-lore-tablet h3 { margin: 0; font-size: 13px; font-weight: 700; color: #fffdf5; }
+    .wm-lore-tablet p { margin: 0; font-size: 12px; line-height: 1.5; color: #cbd5e1; }
+
+    .wm-meter { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 6px; background: #050c14; border: 2px solid #1e4268; border-radius: 2px; }
+    .wm-meter__pane { height: 10px; background: #0f243b; border: 1px solid #1e4268; border-radius: 1px; }
+    .wm-meter__pane[data-filled="1"] { background: linear-gradient(180deg, #fde68a, #d97706); border-color: #fef3c7; }
+    .wm-reliquary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .wm-reliquary-slot { display: flex; flex-direction: column; gap: 5px; padding: 10px; background: #081421; border: 2px solid #1e4268; border-radius: 2px; text-decoration: none; color: #cbd5e1; }
+    .wm-reliquary-slot[data-unlocked="1"] { border-color: #fbbf24; background: #122840; }
+    .wm-reliquary-slot__top { display: flex; align-items: center; gap: 6px; }
+    .wm-reliquary-slot__icon { color: #64748b; display: inline-flex; }
+    .wm-reliquary-slot[data-unlocked="1"] .wm-reliquary-slot__icon { color: #fde68a; }
+    .wm-reliquary-slot__name { flex: 1; font-size: 11.5px; font-weight: 700; color: #fffdf5; }
+    .wm-reliquary-badge { padding: 2px 5px; border: 1px solid #334155; border-radius: 2px; background: #050c14; font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 8.5px; color: #94a3b8; }
+    .wm-reliquary-slot[data-unlocked="1"] .wm-reliquary-badge { border-color: #22c55e; background: #052e16; color: #86efac; }
+    .wm-reliquary-slot__sanctum { font-size: 10.5px; font-weight: 700; color: #7dd3fc; }
+    .wm-reliquary-slot__trial { margin: 0; font-size: 11px; line-height: 1.4; color: #94a3b8; }
+    .wm-awakened-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; background: #052e16; border: 2px solid #22c55e; border-radius: 2px; font-size: 12.5px; color: #dcfce7; }
+
+    @container (max-width: 680px) {
+      .wm-council-box { grid-template-columns: minmax(0, 1fr); }
+      .wm-station-grid, .wm-blade-grid, .wm-lore-grid, .wm-reliquary-grid, .wm-split-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
 
   <script>
     import {
@@ -322,10 +656,28 @@ const blades = [
       getSkyPlumes,
       type SkyPlumeKey,
     } from '../../engine/skyInteriorShared';
+    import {
+      claimSkySanctumBlessing,
+      getSkyBlessingCooldownSec,
+      hydrateSkyDigimonPortraits,
+      isSkyGuardianDefeated,
+      launchSkyGuardianDuel,
+    } from '../../engine/skyCastle/skySanctumRpg';
 
     const bladeAngles = [90, 180, 270, 90];
 
-    function triggerWindFx(text: string, color = '#fbbf24') {
+    const WINDMILL_EXTRA_DIALOGUES: Record<string, { speaker: string; quote: string }> = {
+      'tensorrt-bench': {
+        speaker: 'Sky-Forge Coil Rack',
+        quote: 'Crystal capacitor columns balance lightning-pure kinetic gale energy for West Island’s turbine sails.',
+      },
+      'dataset-crates': {
+        speaker: 'Millhouse Sail & Cargo Crates',
+        quote: 'Sturdy cedar chests holding spare brass counterweights, storm canvas, and mooring ropes.',
+      },
+    };
+
+    function triggerWindFx(text: string, color = '#38bdf8') {
       window.dispatchEvent(new CustomEvent('town:sky-fx', { detail: { text, color } }));
     }
 
@@ -336,74 +688,110 @@ const blades = [
       if (qt) qt.textContent = `“${quote}”`;
     }
 
+    function highlightWindGuardian(propId: string) {
+      document.querySelectorAll<HTMLButtonElement>('.wm-portrait-tab').forEach((tab) => {
+        const on = tab.getAttribute('data-windmill-walk') === propId;
+        tab.classList.toggle('is-speaking', on);
+        tab.setAttribute('aria-selected', String(on));
+      });
+    }
+
     function syncWindmillPlumesUi() {
       const plumes = getSkyPlumes();
       const total = countSkyPlumes();
       const pill = document.getElementById('windmill-plume-status-pill');
       const countEl = document.getElementById('windmill-plumes-count');
-      if (countEl) countEl.textContent = `${total} / 6 Plumes Collected`;
+      const meter = document.getElementById('windmill-reliquary-meter');
+      const cta = document.getElementById('windmill-fountain-cta');
+
+      if (countEl) countEl.textContent = `${total} / 6 PLUMES`;
+      if (meter) meter.setAttribute('aria-valuenow', String(total));
+      document.querySelectorAll<HTMLElement>('[data-reliquary-seg]').forEach((seg, idx) => {
+        seg.setAttribute('data-filled', idx < total ? '1' : '0');
+      });
+      if (cta) cta.hidden = total < 6;
 
       if (pill) {
-        if (plumes.gale) {
-          pill.textContent = '🌬️ Plume of Gale: AWARDED';
-          pill.className =
-            'rounded border border-[#4ade80] bg-[#052e16] px-2 py-0.5 font-mono text-[10px] font-bold text-[#86efac]';
-        } else {
-          pill.textContent = '🪶 Plume of Gale: UNCLAIMED';
-          pill.className =
-            'rounded border border-[#64748b] bg-[#1c1917] px-2 py-0.5 font-mono text-[10px] font-bold text-[#d6d3d1]';
-        }
+        pill.textContent = plumes.gale ? 'PLUME OF GALE: AWARDED' : 'PLUME OF GALE: LOCKED';
+        pill.className = plumes.gale ? 'wm-seal wm-seal--awarded' : 'wm-seal wm-seal--locked';
       }
 
       (Object.keys(SKY_PLUMES_META) as SkyPlumeKey[]).forEach((key) => {
         const badge = document.querySelector<HTMLElement>(`[data-plume-badge="${key}"]`);
+        const card = document.querySelector<HTMLElement>(`[data-plume-card="${key}"]`);
         const unlocked = Boolean(plumes[key]);
-        if (badge) {
-          badge.textContent = unlocked ? 'EARNED' : 'LOCKED';
-          badge.className = unlocked
-            ? 'rounded border border-[#22c55e] bg-[#052e16] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#86efac]'
-            : 'rounded border border-[#44403c] bg-[#1c1917] px-1.5 py-0.5 font-mono text-[9px] text-[#a8a29e]';
-        }
+        if (badge) badge.textContent = unlocked ? 'EARNED' : 'LOCKED';
+        if (card) card.setAttribute('data-unlocked', unlocked ? '1' : '0');
       });
+    }
+
+    function syncWindmillRpgUi() {
+      const badge = document.getElementById('windmill-duel-badge');
+      const status = document.getElementById('windmill-duel-status');
+      const healBtn = document.getElementById('btn-windmill-heal') as HTMLButtonElement | null;
+      const healLbl = document.getElementById('windmill-heal-label');
+      const blessStatus = document.getElementById('windmill-bless-status');
+
+      const beaten = isSkyGuardianDefeated('gale');
+      if (badge) {
+        badge.textContent = beaten ? 'HONORED' : 'UNBEATEN';
+        badge.style.borderColor = beaten ? '#4ADE80' : '#FBBF24';
+        badge.style.color = beaten ? '#86EFAC' : '#FDE68A';
+      }
+      if (status && beaten) {
+        status.textContent = 'Latios salutes your speed! Rematches grant 2,600 Pokédollars, +580 XP & 1x Sitrus Berry.';
+      }
+
+      const cd = getSkyBlessingCooldownSec('gale');
+      if (healBtn && healLbl && blessStatus) {
+        if (cd > 0) {
+          healLbl.textContent = `Recharging (${cd}s)`;
+          healBtn.disabled = true;
+          blessStatus.textContent = `Zephyr shrine gathering wind — ready in ${cd}s.`;
+        } else {
+          healLbl.textContent = 'Receive Tailwind';
+          healBtn.disabled = false;
+          blessStatus.textContent = 'Ready — 100% Party HP + 5m Tailwind Speed + 2x Oran Berry.';
+        }
+      }
     }
 
     function renderBladesUi() {
       let aligned = 0;
+      const drafts = ['Turbulent Crosswind', 'Unsteady Buffeting', 'Steady Trade Gust', 'Rising Tailwind', 'Golden Jetstream Smooth'];
+
       bladeAngles.forEach((deg, idx) => {
-        const badge = document.querySelector<HTMLElement>(`[data-blade-angle="${idx}"]`);
-        const card = document.querySelector<HTMLButtonElement>(`[data-blade-idx="${idx}"]`);
         const ok = deg === 0;
         if (ok) aligned += 1;
+        const badge = document.querySelector<HTMLElement>(`[data-blade-badge="${idx}"]`);
+        const readout = document.querySelector<HTMLElement>(`[data-blade-angle="${idx}"]`);
+        const card = document.querySelector<HTMLButtonElement>(`[data-blade-idx="${idx}"]`);
+
         if (badge) {
-          badge.textContent = ok ? '0° OPTIMAL ✓' : `${deg}°`;
-          badge.className = ok
-            ? 'rounded border border-[#22c55e] bg-[#052e16] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#86efac]'
-            : 'rounded border border-[#92400e] bg-[#451a03] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#fde68a]';
+          badge.textContent = ok ? 'OPTIMAL' : `${deg}°`;
+          badge.classList.toggle('is-optimal', ok);
         }
-        if (card) {
-          card.style.borderColor = ok ? '#22c55e' : '#166534';
-        }
+        if (readout) readout.textContent = `${deg}°`;
+        if (card) card.classList.toggle('is-optimal', ok);
       });
 
+      const countEl = document.getElementById('windmill-optimal-count');
+      if (countEl) countEl.textContent = `${aligned} / 4`;
+
       const banner = document.getElementById('windmill-trial-banner');
-      const latencies = ['12.4 ms/frame', '8.2 ms/frame', '4.7 ms/frame', '2.5 ms/frame', '~1.8 ms/frame (>500 FPS)'];
       if (banner) {
+        banner.classList.toggle('is-awakened', aligned === 4);
         if (aligned === 4) {
-          awardSkyPlume('gale');
-          banner.className =
-            'mt-4 rounded-xl border border-[#22c55e] bg-[#052e16]/80 px-4 py-3 text-xs text-[#bbf7d0]';
-          banner.innerHTML =
-            '🌬️ <strong>4 / 4 Blades Optimal (~1.8 ms/frame)!</strong> Latios grants the <strong class="text-[#fde047]">Plume of Gale</strong>.';
-          triggerWindFx('🌬️ PLUME OF GALE UNLOCKED!', '#fde047');
-          setWindDialogue(
-            'Latios · Jetstream Navigator',
-            'Over 500 FPS at sub-2 ms! Take the Plume of Gale and return to Sky Castle.',
-          );
-          syncWindmillPlumesUi();
+          const already = getSkyPlumes().gale;
+          if (!already) {
+            awardSkyPlume('gale');
+            triggerWindFx('PLUME OF GALE UNLOCKED!', '#fde047');
+            setWindDialogue('Latios · Jetstream Interceptor', 'Clean Golden Jetstream alignment! Take the Plume of Gale with honor.');
+            syncWindmillPlumesUi();
+          }
+          banner.innerHTML = '<strong>All 4 Turbine Sails Locked at 0&deg;!</strong> Latios awards the <strong class="text-[#FDE047]">Plume of Gale</strong>.';
         } else {
-          banner.className =
-            'mt-4 rounded-xl border border-[#166534] bg-[#07140d] px-4 py-3 text-xs text-[#86efac]';
-          banner.innerHTML = `Rotor Telemetry: <strong class="text-[#fde047]">${aligned} / 4</strong> Blades at 0° — Est. Pipeline Latency: <strong class="text-[#fca5a5]">${latencies[aligned]}</strong>`;
+          banner.innerHTML = `Rotor Alignment: <strong class="text-[#FDE047]">${aligned} / 4</strong> Sails at 0&deg; OPTIMAL &mdash; Wind Draft: <strong class="text-[#7DD3FC]">${drafts[aligned]}</strong>`;
         }
       }
     }
@@ -411,23 +799,14 @@ const blades = [
     function wireWindmillPage() {
       if (!document.querySelector('.windmill-page')) return;
 
+      hydrateSkyDigimonPortraits();
+
       if (getSkyPlumes().gale) {
-        bladeAngles[0] = 0;
-        bladeAngles[1] = 0;
-        bladeAngles[2] = 0;
-        bladeAngles[3] = 0;
+        bladeAngles.fill(0);
       }
       renderBladesUi();
       syncWindmillPlumesUi();
-
-      const exitBtn = document.getElementById('windmill-exit-btn') as HTMLAnchorElement | null;
-      if (exitBtn && exitBtn.dataset.wired !== '1') {
-        exitBtn.dataset.wired = '1';
-        exitBtn.addEventListener('click', () => {
-          const respawn = exitBtn.getAttribute('data-respawn');
-          if (respawn) sessionStorage.setItem('sky-castle:respawn', respawn);
-        });
-      }
+      syncWindmillRpgUi();
 
       document.querySelectorAll<HTMLButtonElement>('[data-windmill-walk]').forEach((btn) => {
         if (btn.dataset.wired === '1') return;
@@ -442,12 +821,11 @@ const blades = [
 
           if (propId) {
             document.querySelector<HTMLButtonElement>(`.town-label[data-id="${propId}"]`)?.click();
+            highlightWindGuardian(propId);
           }
           if (speaker && quote) setWindDialogue(speaker, quote);
           if (fxText) triggerWindFx(fxText, fxColor || '#fbbf24');
-          if (scrollTo) {
-            document.getElementById(scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
+          if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       });
 
@@ -458,11 +836,7 @@ const blades = [
           const idx = Number(btn.getAttribute('data-blade-idx'));
           if (Number.isNaN(idx)) return;
           bladeAngles[idx] = (bladeAngles[idx] + 90) % 360;
-          if (bladeAngles[idx] === 0) {
-            triggerWindFx(`ROTOR #${idx + 1} OPTIMAL!`, '#4ade80');
-          } else {
-            triggerWindFx(`ROTOR #${idx + 1}: ${bladeAngles[idx]}°`, '#fbbf24');
-          }
+          triggerWindFx(bladeAngles[idx] === 0 ? `ROTOR #${idx + 1} OPTIMAL!` : `ROTOR #${idx + 1}: ${bladeAngles[idx]}°`, bladeAngles[idx] === 0 ? '#4ade80' : '#fbbf24');
           renderBladesUi();
         });
       });
@@ -476,7 +850,43 @@ const blades = [
           bladeAngles[2] = 270;
           bladeAngles[3] = 90;
           renderBladesUi();
-          triggerWindFx('ROTORS RESET', '#94a3b8');
+          triggerWindFx('ROTORS SCRAMBLED', '#94a3b8');
+        });
+      }
+
+      const healBtn = document.getElementById('btn-windmill-heal');
+      if (healBtn && healBtn.dataset.wired !== '1') {
+        healBtn.dataset.wired = '1';
+        healBtn.addEventListener('click', () => {
+          const res = claimSkySanctumBlessing('gale');
+          if (!res.ok) {
+            syncWindmillRpgUi();
+            return;
+          }
+          triggerWindFx('ZEPHYR TAILWIND GRANTED!', '#4ade80');
+          setWindDialogue('Vortexdramon · Wing Guard', `${res.blessingTitle}: ${res.rewardLabel} bestowed upon your party!`);
+          syncWindmillRpgUi();
+        });
+      }
+
+      const duelBtn = document.getElementById('btn-windmill-duel');
+      if (duelBtn && duelBtn.dataset.wired !== '1') {
+        duelBtn.dataset.wired = '1';
+        duelBtn.addEventListener('click', () => {
+          const launched = launchSkyGuardianDuel({
+            plumeKey: 'gale',
+            waveText: 'LATIOS OUTRACED IN BATTLE!',
+            onVictory: ({ firstClear, giftLabel }) => {
+              setWindDialogue('Latios · Jetstream Interceptor', firstClear ? `Sharp reflexes! First-clear Prize: ${giftLabel}!` : `What speed! Claimed ${giftLabel}.`);
+              syncWindmillRpgUi();
+            },
+            onDefeat: () => {
+              setWindDialogue('Varodurumon · Windmill', 'Six radiant wings restored your party at 100% HP inside the loft.');
+            },
+          });
+          if (!launched) {
+            setWindDialogue('Latios · Jetstream Interceptor', 'You need at least one Pokémon in your party to race the jetstream!');
+          }
         });
       }
     }
@@ -487,33 +897,27 @@ const blades = [
       const propId = ce.detail?.id;
       if (!propId) return;
       const station = document.querySelector<HTMLButtonElement>(`[data-windmill-walk="${propId}"]`);
-      const speaker = station?.getAttribute('data-speaker');
-      const quote = station?.getAttribute('data-quote');
+      const speaker = station?.getAttribute('data-speaker') || WINDMILL_EXTRA_DIALOGUES[propId]?.speaker;
+      const quote = station?.getAttribute('data-quote') || WINDMILL_EXTRA_DIALOGUES[propId]?.quote;
       if (speaker && quote) setWindDialogue(speaker, quote);
+      highlightWindGuardian(propId);
     }
 
     function handleWindKey(e: KeyboardEvent) {
-      if (!document.querySelector('.windmill-page')) return;
-      if (
-        document.activeElement instanceof HTMLInputElement ||
-        document.activeElement instanceof HTMLTextAreaElement ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.altKey
-      ) {
-        return;
-      }
+      const pageEl = document.querySelector<HTMLElement>('.windmill-page');
+      if (!pageEl) return;
+      if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'Escape') {
-        (document.getElementById('windmill-exit-btn') as HTMLAnchorElement | null)?.click();
+        const respawn = pageEl.getAttribute('data-exit-respawn');
+        if (respawn) sessionStorage.setItem('sky-castle:respawn', respawn);
+        window.location.href = '/sky-castle?from=windmill';
         return;
       }
-      const matched = document.querySelector<HTMLButtonElement>(
-        `.windmill-station-btn[data-hotkey="${e.key.toLowerCase()}"]`,
-      );
-      matched?.click();
+      document.querySelector<HTMLButtonElement>(`.wm-station-btn[data-hotkey="${e.key.toLowerCase()}"]`)?.click();
     }
 
     window.addEventListener('sky:plume-updated', syncWindmillPlumesUi);
+    window.addEventListener('sky:rpg:changed', syncWindmillRpgUi);
     window.addEventListener('town:sky-prop-interact', handleWindSceneEvent);
     window.addEventListener('keydown', handleWindKey);
 

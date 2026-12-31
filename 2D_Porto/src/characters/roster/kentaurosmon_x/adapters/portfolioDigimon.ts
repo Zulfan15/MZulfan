@@ -1,5 +1,6 @@
 import type { DigimonCatalogEntry, OverworldPoseMap } from '../../../../engine/digimonCatalog';
 import type { DigimonLoadTier, SlicedDigimonSprites } from '../../../../engine/digiSpriteLoader';
+import { buildThreeSheetBattleShowcase } from '../../../shared/portfolioBattleFrames';
 import { loadKentaurosmonX } from '../kentaurosmon_x.loader';
 import { KENTAUROSMON_X_META } from '../kentaurosmon_x.meta';
 
@@ -45,20 +46,23 @@ export async function adaptKentaurosmonXForPortfolio(
 
     // DigiDex Battle Idle showcases the South HD idle from `idle.webp`,
     // while Signature Attack unleashes Bifrost Aurora Charge [4] -> Odin's Breath Beam [5] from `battle.webp`.
-    const largeIdle = idleLarge[0] ? [idleLarge[0]] : hd.slice(0, 1);
-    const largeAttack =
-      battleLarge.length >= 6
-        ? [battleLarge[4], battleLarge[5], battleLarge[2], battleLarge[3]]
-        : battleLarge.slice(0, 4);
     const overworld = [...idle, ...walk, ...battle];
+    const { largeIdle, largeAttack } = buildThreeSheetBattleShowcase({
+      idleLarge,
+      walk,
+      battle,
+      battleLarge,
+      hd,
+      overworld,
+    });
 
     return {
       id: KENTAUROSMON_X_META.id,
       tier,
       icon: set.icon,
       iconDataUrl: set.iconDataUrl,
-      largeIdle: largeIdle.length > 0 ? largeIdle : overworld.slice(0, 1),
-      largeAttack: largeAttack.length > 0 ? largeAttack : battle.slice(0, 2),
+      largeIdle,
+      largeAttack,
       overworld,
       loadedAt: set.loadedAt,
     };

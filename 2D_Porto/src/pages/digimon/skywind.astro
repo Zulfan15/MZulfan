@@ -1,0 +1,1489 @@
+---
+import TownLayout from '../../layouts/TownLayout.astro';
+import { getDigimonById } from '../../engine/digimonCatalog';
+import { SKYWIND_ORACLE_POOL } from '../../engine/digi/skywindState';
+
+const guardianIds = ['jesmon_x', 'jupitermon_wm', 'vortexdramon_x'] as const;
+const guardianMeta = guardianIds
+  .map((id) => getDigimonById(id))
+  .filter((d): d is NonNullable<typeof d> => Boolean(d));
+
+const fighterChoices = [
+  { id: 'omnimon', name: 'OMNIMON', tag: 'ROYAL', hp: 230, atk: 44, elem: 'royal', passive: 'ROYAL BLADE' },
+  { id: 'gracenovamon', name: 'GRACENOVAMON', tag: 'ICE/SUN', hp: 240, atk: 46, elem: 'aurora', passive: 'AURORA RAY' },
+  { id: 'amaterasumon', name: 'AMATERASUMON', tag: 'FIRE/SUN', hp: 235, atk: 45, elem: 'solar', passive: 'DAWN FLARE' },
+  { id: 'ragnaloardmon', name: 'RAGNALOARDMON', tag: 'ROCK/DRG', hp: 245, atk: 46, elem: 'forge', passive: 'ARMOR SMASH' },
+  { id: 'sakuyamon_x', name: 'SAKUYAMON X', tag: 'ELEC/FOX', hp: 215, atk: 47, elem: 'miko', passive: 'IZUNA BOLT' },
+  { id: 'fenriloogamon_tm', name: 'FENRILOOGAMON', tag: 'DARK/THN', hp: 225, atk: 48, elem: 'fang', passive: 'CRIT FANG' },
+  { id: 'jesmon_x', name: 'JESMON X', tag: 'ELEC/OS', hp: 235, atk: 48, elem: 'jesmon', passive: 'OS REFLECT' },
+  { id: 'vortexdramon_x', name: 'VORTEXDRAMON X', tag: 'ICE/GALE', hp: 250, atk: 50, elem: 'vortex', passive: 'TAILWIND +' },
+];
+---
+
+<TownLayout
+  place="digi-skywind"
+  title="Skywind Aether Citadel · Boss Trial & Aeolian Wind-Harp — Zulfan's Town"
+  description="Grand Ivory-Marble & Royal Sapphire Sky Palace inside Zephyr Highlands' Skywind Aether Citadel: harmonize the Live 2D Aeolian Wind-Harp, consult Cloud-Oracles, craft Aether Relic Charms, and battle Jesmon X, Jupitermon WM & Vortexdramon X!"
+>
+  <div class="pkm-ds pkm-ds--blue pb-6" id="skywind-root">
+    <!-- ═══════════════ 1. CELESTIAL POKÉGEAR PALACE HEADER ═══════════════ -->
+    <header class="pkm-header sky-ds-header">
+      <div class="pkm-header__brand">
+        <span class="pkm-item-icon-box sky-emblem-box" aria-hidden="true">
+          <canvas width="24" height="24" data-item-icon="dawn_stone" style="width:24px;height:24px;image-rendering:pixelated;"></canvas>
+        </span>
+        <div>
+          <h1 id="panel-title" class="pkm-header__title" tabindex="-1">Skywind Aether Citadel</h1>
+          <span class="pkm-header__sub">ZEPHYR HIGHLANDS · AEOLIAN WIND-HARP · CLOUD-ORACLE · BOSS TRIAL</span>
+        </div>
+      </div>
+
+      <div class="pkm-header__stats">
+        <span class="sky-seal-cluster" id="sky-header-seals" title="File Island 4-Citadel Seals">
+          <span class="sky-seal-pip" data-sky-pip="inferno-citadel">OBS</span>
+          <span class="sky-seal-pip" data-sky-pip="zephyr-citadel">SKY</span>
+          <span class="sky-seal-pip" data-sky-pip="frost-citadel">FRZ</span>
+          <span class="sky-seal-pip" data-sky-pip="celestia-citadel">CEL</span>
+        </span>
+        <span class="pkm-stat-chip pkm-chip--gold">
+          <span class="pkm-stat-chip__label">SEAL</span>
+          <span id="sky-chip-seal-val">SEALED</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">RANK</span>
+          <span id="sky-chip-rank-val">BREEZE PILGRIM</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">SHARDS</span>
+          <span id="sky-chip-shards-val">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">BP</span>
+          <span id="sky-chip-bp-val">0</span>
+        </span>
+        <span class="pkm-stat-chip">
+          <span class="pkm-stat-chip__label">₽</span>
+          <span id="sky-chip-wallet-val">₽0</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ 2. AUTHENTIC 5-TAB NINTENDO DS DECK ═══════════════ -->
+    <div class="pkm-ds-deck" id="skywind-deck">
+      <nav class="pkm-tabs" role="tablist" aria-label="Skywind Aether Citadel Menu">
+        <button type="button" role="tab" class="pkm-tab is-active" data-sky-tab="sanctuary" aria-selected="true">
+          <canvas width="24" height="24" data-item-icon="dawn_stone" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Trial</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sky-tab="harp" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="soothe_bell" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Harp</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sky-tab="oracle" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="town_map" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Oracle</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sky-tab="relics" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="quickball" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Relics</span>
+        </button>
+        <button type="button" role="tab" class="pkm-tab" data-sky-tab="license" aria-selected="false">
+          <canvas width="24" height="24" data-item-icon="mart_stamp" style="width:15px;height:15px;image-rendering:pixelated;" aria-hidden="true"></canvas>
+          <span>Archon</span>
+        </button>
+      </nav>
+
+      <div class="pkm-screen sky-ds-screen">
+        <!-- ─────────── TAB 1: BOSS TRIAL ARENA & SOVEREIGN BOND ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sky-pane="sanctuary" id="sky-pane-sanctuary">
+          <div class="pkm-gc-lcd">
+            <span>SEAL: <strong id="sky-lcd-seal">DORMANT</strong></span>
+            <span>BOND ♥: <strong id="sky-lcd-bond">0/5</strong></span>
+            <span>ORACLE: <strong id="sky-lcd-oracle">READY</strong></span>
+            <span>WINS: <strong id="sky-lcd-wins">0/3</strong></span>
+          </div>
+
+          <div class="sky-vs-panel">
+            <div class="sky-vs-banner">
+              <div class="sky-vs-portrait-frame">
+                <canvas id="sky-vs-boss-portrait" width="44" height="44" class="sky-pixel-portrait"></canvas>
+              </div>
+              <div class="sky-vs-meta">
+                <div class="sky-vs-kicker" id="sky-vs-kicker">VS SKY SOVEREIGN · FINAL TRIAL</div>
+                <div class="sky-vs-name" id="sky-vs-name">VORTEXDRAMON X</div>
+                <div class="sky-vs-weak" id="sky-vs-weak"></div>
+              </div>
+              <div class="sky-tier-switch" role="group" aria-label="Skywind Boss Trial Mode">
+                <button type="button" class="sky-tier-btn" data-sky-challenge="jesmon_x">W1 JESMON X</button>
+                <button type="button" class="sky-tier-btn" data-sky-challenge="jupitermon_wm">W2 JUPITER</button>
+                <button type="button" class="sky-tier-btn is-active" data-sky-challenge="vortexdramon_x">VORTEX X</button>
+                <button type="button" class="sky-tier-btn" data-sky-challenge="gauntlet">3-WAVE ★</button>
+              </div>
+            </div>
+
+            <!-- Live Wind Current Tactical Strip & 2D Celestial Colonnade Battle Viewport (360x166) -->
+            <div class="sky-battle-stage">
+              <div class="sky-wind-banner" id="sky-wind-banner">
+                <span class="sky-wind-pill" id="sky-wind-pill">WIND · TAILWIND SURGE</span>
+                <span class="sky-wind-desc" id="sky-wind-desc">+20% Champion ATK · +10% extra Burst per strike</span>
+                <div class="sky-wind-tools">
+                  <span class="sky-wind-turn" id="sky-wind-shift-countdown">SHIFT: 2T</span>
+                  <button type="button" id="sky-shift-wind-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                    SHIFT WIND [W]
+                  </button>
+                  <button type="button" id="sky-speed-toggle-btn" class="pkm-btn pkm-btn--sm" style="background:#1e3a8a;color:#e0f2fe;border-color:#38bdf8;">
+                    1× SPD
+                  </button>
+                </div>
+              </div>
+
+              <div class="sky-battle-huds">
+                <div class="sky-hud-plate">
+                  <div class="sky-hud-row">
+                    <span id="sky-p-name" class="sky-hud-name">OMNIMON</span>
+                    <span id="sky-p-hp-text" class="sky-hud-hpnum">230/230</span>
+                  </div>
+                  <div class="sky-hp-track"><div id="sky-p-hp-bar" class="sky-hp-fill" style="width:100%"></div></div>
+                  <div class="sky-hud-sub">
+                    <span>BURST</span>
+                    <span id="sky-p-burst-text">0%</span>
+                  </div>
+                  <div class="sky-burst-track"><div id="sky-p-burst-bar" class="sky-burst-fill" style="width:0%"></div></div>
+                </div>
+
+                <div class="sky-hud-plate is-boss">
+                  <div class="sky-hud-row">
+                    <span id="sky-b-name" class="sky-hud-name">VORTEXDRAMON X</span>
+                    <span id="sky-b-hp-text" class="sky-hud-hpnum">285/285</span>
+                  </div>
+                  <div class="sky-hp-track"><div id="sky-b-hp-bar" class="sky-hp-fill is-boss" style="width:100%"></div></div>
+                  <div class="sky-hud-sub">
+                    <span id="sky-b-status-text">READY</span>
+                    <span id="sky-turn-pill">READY</span>
+                  </div>
+                  <div class="sky-burst-track"><div id="sky-b-charge-bar" class="sky-charge-fill" style="width:20%"></div></div>
+                </div>
+              </div>
+
+              <div class="sky-battle-viewport" id="sky-battle-viewport" title="Click Arena to start Boss Trial">
+                <canvas id="sky-battle-canvas" width="360" height="166" class="sky-battle-canvas"></canvas>
+              </div>
+
+              <div class="sky-command-grid">
+                <button type="button" id="sky-act-strike" class="pkm-btn pkm-btn--sm pkm-btn--blue sky-move-card" disabled>
+                  <span class="sky-move-name" id="sky-move-sig-name">TRANSCENDENT SWORD</span>
+                  <span class="sky-move-tag">[1] SIGNATURE · ATK</span>
+                </button>
+                <button type="button" id="sky-act-break" class="pkm-btn pkm-btn--sm pkm-btn--gold sky-move-card" disabled>
+                  <span class="sky-move-name">GALE BREAK</span>
+                  <span class="sky-move-tag">[2] SHATTER CHARGE</span>
+                </button>
+                <button type="button" id="sky-act-guard" class="pkm-btn pkm-btn--sm pkm-btn--teal sky-move-card" disabled>
+                  <span class="sky-move-name">AETHER GUARD</span>
+                  <span class="sky-move-tag">[3] -60% DMG · +BURST</span>
+                </button>
+                <button type="button" id="sky-act-burst" class="pkm-btn pkm-btn--sm pkm-btn--red sky-move-card" disabled>
+                  <span class="sky-move-name">WIND BURST</span>
+                  <span class="sky-move-tag">[4] ULTIMATE · 100%</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="sky-quest-bar">
+              <div id="sky-battle-buff-note" class="sky-mono-note" style="font-weight:700;color:#1e40af;">
+                Harmonize the Aeolian Wind-Harp (+20% ATK), draw a Cloud-Oracle, or craft Relic Charms!
+              </div>
+              <div class="sky-btn-row">
+                <button type="button" id="sky-battle-start-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                  CHALLENGE PALACE TRIAL
+                </button>
+                <button type="button" id="sky-act-elixir" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  AETHER ELIXIR (<span id="sky-elixir-count">2</span>) [E]
+                </button>
+              </div>
+              <div id="sky-battle-log" class="sky-combat-log">
+                Vortexdramon X, Jesmon X &amp; Jupitermon WM stand watch across Skywind Aether Citadel.
+              </div>
+            </div>
+          </div>
+
+          <!-- Champion Fighter Selector & Aether Mirror Spring Heal -->
+          <div class="pkm-win space-y-2" style="background:#eff6ff;border-color:#1d4ed8;">
+            <div class="sky-win-head">
+              <span class="sky-win-title" id="sky-fighter-help">CHAMPION LEAD · TAP TO SET (SWITCH FREE ONCE/WAVE!)</span>
+              <button type="button" id="sky-heal-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                AETHER SPRING HEAL 100%
+              </button>
+            </div>
+            <div class="sky-fighter-grid">
+              {fighterChoices.map((f, idx) => (
+                <button
+                  type="button"
+                  data-sky-fighter={f.id}
+                  class={`sky-fighter-capsule ${idx === 0 ? 'is-lead' : ''}`}
+                >
+                  <span class="sky-fighter-sprite-wrap">
+                    <canvas width="36" height="36" class="sky-fighter-sprite" data-sky-fighter-portrait={f.id}></canvas>
+                  </span>
+                  <span class="sky-fighter-meta">
+                    <span class="sky-fighter-name">{f.name}</span>
+                    <span class="sky-fighter-subrow">
+                      <span class={`sky-fighter-type is-${f.elem}`}>{f.tag}</span>
+                      <span class="sky-fighter-stats">HP {f.hp} · ATK {f.atk}</span>
+                    </span>
+                    <span class="sky-fighter-passive">{f.passive}</span>
+                  </span>
+                  <span class="sky-super-badge" hidden>2× WEAK</span>
+                  <span class="sky-lock-badge" hidden>LOCKED</span>
+                  <span class="sky-lead-badge">LEAD</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Sovereign Bond Card -->
+          <div class="sky-bond-card">
+            <div class="sky-bond-portrait-wrap">
+              <canvas id="sky-bond-portrait" width="44" height="44" class="sky-pixel-portrait"></canvas>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="sky-win-title">VORTEXDRAMON X · SKY SOVEREIGN</span>
+                <span id="sky-bond-hearts" class="sky-hearts">○○○○○</span>
+                <span class="pkm-stock-pill">LV.3: AETHER SHARD GIFT</span>
+              </div>
+              <div class="sky-mono-note">
+                Offer a Wind Plume daily for +₽150, +3 BP, Bond +1, &amp; unlock Vortexdramon X’s daily Tempest Gift!
+              </div>
+              <div class="sky-btn-row" style="margin-top:5px;">
+                <button type="button" id="sky-offer-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                  OFFER WIND PLUME (+₽150, +3 BP)
+                </button>
+                <button type="button" id="sky-gift-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                  TEMPEST GIFT
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 2: LIVE 2D AEOLIAN CELESTIAL WIND-HARP ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sky-pane="harp" id="sky-pane-harp" hidden>
+          <div class="pkm-gc-lcd">
+            <span>RECITALS: <strong id="sky-harp-today">0/4</strong></span>
+            <span>ACCURACY: <strong id="sky-harp-acc">0%</strong></span>
+            <span>STREAK: <strong id="sky-harp-streak">0x</strong></span>
+            <span>NOTES: <strong id="sky-harp-notes">0/8</strong></span>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#eff6ff;border-color:#1d4ed8;">
+            <div class="sky-win-head">
+              <span class="sky-win-title">SELECT CELESTIAL HARP SONG</span>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <button type="button" class="pkm-filter-btn is-active" data-sky-song="1">MORNING BREEZE (8)</button>
+                <button type="button" class="pkm-filter-btn" data-sky-song="2">SKYWARD CHORALE (12 · +SHARD)</button>
+                <button type="button" class="pkm-filter-btn" data-sky-song="3">TEMPEST SYMPHONY (16 · +SHARD)</button>
+                <button type="button" class="pkm-filter-btn" data-sky-song="4">SOVEREIGN OVERDRIVE (20 · +2 SHARDS)</button>
+              </div>
+            </div>
+            <div class="sky-mono-note" style="color:#334155;">
+              Press <strong>PLAY [SPACE]</strong>, then pluck strings <strong>[1]..[4] / [A S D F]</strong> (or click directly on strings) as notes cross the <strong>Gold Ring</strong>! Hit <strong>5x+ Streak</strong> for <strong>FEVER ×1.25</strong>!
+            </div>
+          </div>
+
+          <div class="sky-harp-stage">
+            <div class="sky-harp-viewport" id="sky-harp-viewport" title="Click directly on strings to pluck!">
+              <canvas id="sky-harp-canvas" width="360" height="148" class="sky-harp-canvas"></canvas>
+            </div>
+            <div class="sky-harp-keys" role="group" aria-label="Aeolian Harp Strings">
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--teal" data-sky-string="0">[1/A] ZEPHYR · D4</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-sky-string="1">[2/S] AETHER · G4</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-sky-string="2">[3/D] STRATOS · A4</button>
+              <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-sky-string="3">[4/F] TEMPEST · D5</button>
+            </div>
+            <p id="sky-harp-prompt" class="sky-harp-prompt">
+              Free Harp active — pluck strings [1]-[4] / [A S D F] or press PLAY SONG [SPACE]!
+            </p>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="sky-harp-start-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold">
+                PLAY MORNING BREEZE [SPACE]
+              </button>
+              <button type="button" id="sky-harp-preview-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                PREVIEW MELODY
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 3: CLOUD-ORACLE, 4-CITADEL WARPS & VOW STELE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sky-pane="oracle" id="sky-pane-oracle" hidden>
+          <div class="pkm-win space-y-2" style="background:#eff6ff;border-color:#1e40af;">
+            <div class="sky-win-head">
+              <span class="sky-win-title" style="color:#1e3a8a;">DAILY SKYWIND CLOUD-ORACLE</span>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span id="sky-oracle-stamp" class="sky-oracle-stamp">ORACLE · READY</span>
+                <span id="sky-oracle-badge" class="pkm-stock-pill">READY TO DRAW</span>
+              </div>
+            </div>
+            <div id="sky-oracle-slip" class="sky-oracle-slip">
+              <div style="font-family:var(--font-mono,monospace);font-size:0.71rem;font-weight:900;color:#1e3a8a;">
+                CONSULT THE WIND-VANE ORACLE
+              </div>
+              <p class="sky-mono-note" style="margin:4px 0 0;color:#475569;">
+                Draw once per day for an active Boss Arena buff (+₽80, +2 BP &amp; +1 Heart Scale)!
+              </p>
+            </div>
+            <div class="sky-btn-row">
+              <button type="button" id="sky-draw-oracle-btn" class="pkm-btn pkm-btn--sm pkm-btn--blue">
+                DRAW CLOUD-ORACLE (+₽80)
+              </button>
+            </div>
+            <div class="sky-oracle-pool">
+              {SKYWIND_ORACLE_POOL.map((d) => (
+                <div class="sky-oracle-pool-row">
+                  <span>{d.title}</span>
+                  <strong>{d.buffLabel}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#eff6ff;border-color:#1d4ed8;">
+            <div class="sky-win-head">
+              <span class="sky-win-title" style="color:#1e3a8a;">NW OBSERVATORY · SKY-WIND EXPEDITION DISPATCH</span>
+              <span id="sky-expedition-count-pill" class="pkm-stock-pill">0/3 DAILY DISPATCHES</span>
+            </div>
+            <div class="sky-mono-note" style="color:#334155;">
+              Dispatch Wind-Riders from Skywind’s NW Astral Observatory to gather highland ₽, BP, rare supplies, and bonus Aether Shards!
+            </div>
+            <div id="sky-expedition-grid" class="sky-expedition-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="sky-win-head">
+              <span class="sky-win-title">FILE ISLAND 4-CITADEL PILGRIMAGE WARPS</span>
+              <span id="sky-pilgrim-badge" class="pkm-stock-pill">0/4 SEALS AWAKENED</span>
+            </div>
+            <div id="sky-convergence-banner" class="sky-convergence-banner">
+              <strong>4-CITADEL CONVERGENCE:</strong> Awaken all 4 Island Seals (OBS · SKY · FRZ · CEL) for <strong>+25% ALL TRIAL STATS</strong>!
+            </div>
+            <div id="sky-pilgrimage-grid" class="sky-pilgrimage-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-2" style="background:#f8fafc;border-color:#1d4ed8;">
+            <div class="sky-win-title" style="color:#1e3a8a;">IVORY COMPASS PALADIN VOW STELE</div>
+            <form id="sky-vow-form" class="sky-vow-form">
+              <input
+                type="text"
+                id="sky-vow-input"
+                maxlength={80}
+                placeholder="Inscribe a Skywind Paladin vow onto the Ivory Stele (max 80 chars)..."
+                class="sky-vow-input"
+              />
+              <button type="submit" class="pkm-btn pkm-btn--sm pkm-btn--blue">INSCRIBE VOW</button>
+            </form>
+            <div id="sky-vow-list" class="sky-vow-grid"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 4: COLONNADE PROVISIONS SHOP & AETHER RELIC ALTAR ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sky-pane="relics" id="sky-pane-relics" hidden>
+          <div class="pkm-win space-y-1.5">
+            <div class="sky-win-head">
+              <span class="sky-win-title">COLONNADE PROVISIONS &amp; CELESTIAL STONES</span>
+              <span id="sky-discount-pill" class="pkm-stock-pill">0% ARCHON DISCOUNT</span>
+            </div>
+            <div id="sky-shop-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#eff6ff;border-color:#1d4ed8;">
+            <div class="sky-win-head">
+              <span class="sky-win-title">SKYWIND AETHER SHARD RELIC ALTAR</span>
+              <span id="sky-shards-pill" class="pkm-stock-pill">0 AETHER SHARDS</span>
+            </div>
+            <div id="sky-charm-forge-list" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ─────────── TAB 5: SKYWIND ARCHON LICENSE & GUARDIAN CHRONICLE ─────────── -->
+        <section class="pkm-pane space-y-2.5" data-sky-pane="license" id="sky-pane-license" hidden>
+          <div class="sky-license-card">
+            <div class="sky-license-top">
+              <div style="min-width:0;flex:1;">
+                <div class="sky-license-kicker">FILE ISLAND REGISTRY · SKYWIND PALACE</div>
+                <div class="sky-license-rank-row">
+                  <span id="sky-rank-title" class="sky-rank-badge">BREEZE PILGRIM</span>
+                  <span id="sky-rank-discount-note" class="sky-mono-note" style="color:#bae6fd;font-weight:800;">0% PROVISIONER DISCOUNT</span>
+                </div>
+              </div>
+              <div class="sky-license-seal">
+                <canvas id="sky-license-portrait" width="44" height="44" class="sky-pixel-portrait"></canvas>
+                <span id="sky-rank-pts" class="sky-mono-note" style="font-weight:900;color:#fef08a;">0 / 3 PTS</span>
+              </div>
+            </div>
+            <div class="sky-progress-track">
+              <div id="sky-rank-fill" class="sky-progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="sky-stat-grid">
+              <div class="sky-stat-cell"><span>HARPS CLEARED</span><strong id="sky-stat-harps">0</strong></div>
+              <div class="sky-stat-cell"><span>BEST STREAK</span><strong id="sky-stat-streak">0x</strong></div>
+              <div class="sky-stat-cell"><span>BOSS WINS</span><strong id="sky-stat-wins">0</strong></div>
+              <div class="sky-stat-cell"><span>BOND HEARTS</span><strong id="sky-stat-bond">0/5</strong></div>
+              <div class="sky-stat-cell"><span>AETHER SHARDS</span><strong id="sky-stat-shards">0</strong></div>
+              <div class="sky-stat-cell"><span>CHARMS BLESSED</span><strong id="sky-stat-charms">0/3</strong></div>
+            </div>
+          </div>
+
+          <div class="pkm-win space-y-2">
+            <div class="sky-win-head">
+              <span class="sky-win-title">DAILY SKYWIND 3/3 STAMP CARD</span>
+              <button type="button" id="sky-claim-stamp-btn" class="pkm-btn pkm-btn--sm pkm-btn--gold" disabled>
+                CLAIM 0/3 STAMP (+₽300, +8 BP)
+              </button>
+            </div>
+            <div id="sky-daily-stamps" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5">
+            <div class="sky-win-title">SKYWIND CHRONICLE MILESTONES</div>
+            <div id="sky-milestones-grid" class="sky-milestones-grid"></div>
+          </div>
+
+          <div class="pkm-win space-y-1.5" style="background:#eff6ff;border-color:#1d4ed8;">
+            <div class="sky-win-title" style="color:#1e3a8a;">GUARDIAN DIGIMON DOSSIER</div>
+            <div class="sky-dossier-grid">
+              {guardianMeta.map((g) => (
+                <div class="sky-dossier-card">
+                  <div class="sky-dossier-top">
+                    <span class="sky-dossier-portrait-box">
+                      <canvas width="40" height="40" class="sky-pixel-portrait sky-dossier-portrait" data-sky-dossier-portrait={g.id}></canvas>
+                    </span>
+                    <div style="min-width:0;flex:1;">
+                      <div class="sky-dossier-name">{g.name.toUpperCase()}</div>
+                      <div class="sky-dossier-meta">{g.stage} · {g.attribute} · {g.signatureMove}</div>
+                    </div>
+                  </div>
+                  <div class="sky-dossier-status-row">
+                    <span class="sky-dossier-status-pill" data-sky-dossier-status={g.id}>UNDEFEATED</span>
+                    <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--blue" data-sky-dossier-challenge={g.id}>CHALLENGE</button>
+                    <button type="button" class="pkm-btn pkm-btn--sm pkm-btn--gold" data-sky-dossier-tip={g.id}>TACTICAL TIP</button>
+                  </div>
+                  <div class="sky-mono-note" style="margin-top:5px;color:#475569;">{g.lore}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ═══════════════ 3. GEN 4/5 DS DIALOGUE BOX WITH LIVE PORTRAIT ═══════════════ -->
+    <div class="pkm-dialog pkm-dialog--blue" aria-live="polite">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span class="sky-dlg-portrait-box" aria-hidden="true">
+          <canvas id="sky-speaker-portrait" width="44" height="44" class="sky-pixel-portrait"></canvas>
+        </span>
+        <div class="sky-dlg-copy">
+          <strong id="sky-dialogue-speaker" class="sky-dlg-speaker">VORTEXDRAMON X: </strong>
+          <span id="sky-dialogue-text">Welcome inside Skywind Aether Citadel!</span>
+        </div>
+      </div>
+      <span class="pkm-dialog__caret" aria-hidden="true">▼</span>
+    </div>
+
+    <!-- ═══════════════ 4. POKÉGEAR QUICK-WALK & ROUTE BAR ═══════════════ -->
+    <div class="pkm-footer-nav" aria-label="Skywind Aether Citadel Quick Navigation">
+      <button type="button" class="pkm-btn pkm-btn--sm" data-sky-walk="vortexdramon_x">Vortexdramon X</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-sky-walk="sky-oculus-altar">Oculus Altar</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-sky-walk="jesmon_x">Jesmon X</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-sky-walk="jupitermon_wm">Jupitermon WM</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-sky-walk="wind-rose-altar">Wind-Rose</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-sky-walk="aeolian-wind-harp">Wind-Harp</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-sky-walk="aether-oracle-stele">Oracle Stele</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-sky-walk="aether-fountain-spring">Aether Spring</button>
+      <button type="button" class="pkm-btn pkm-btn--sm" data-sky-walk="skywind-chronicle">Chronicle</button>
+      <a id="sky-exit-btn" href="/digimon?from=skywind" class="pkm-btn pkm-btn--sm pkm-btn--blue">← File Island</a>
+      <a href="/reception" class="pkm-btn pkm-btn--sm pkm-btn--teal">Poké Center</a>
+      <a href="/sky-castle/citadel" class="pkm-btn pkm-btn--sm pkm-btn--gold">Sky Citadel</a>
+    </div>
+  </div>
+</TownLayout>
+
+<style is:global>
+  #skywind-root .sky-ds-header {
+    background: linear-gradient(120deg, #0f1f44 0%, #1e40af 68%, #2563eb 68%, #38bdf8 100%);
+    border-bottom: 3px solid #222633;
+  }
+  #skywind-root .sky-emblem-box {
+    width: 32px;
+    height: 32px;
+    background: #fef9c3;
+    border: 2px solid #222633;
+  }
+  #skywind-root .sky-ds-screen {
+    background-color: #f8fbff;
+    background-image: radial-gradient(rgba(37, 99, 235, 0.08) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  #skywind-root .sky-win-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #skywind-root .sky-win-title {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #1e3a8a;
+  }
+  #skywind-root .sky-mono-note {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.64rem;
+    line-height: 1.4;
+    color: #1e293b;
+  }
+  #skywind-root .sky-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #skywind-root .sky-pixel-portrait {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #skywind-root .sky-dlg-portrait-box {
+    width: 48px;
+    height: 48px;
+    background: #0f1f44;
+    border: 2.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px #fbbf24;
+  }
+  #skywind-root .sky-dlg-copy {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #181425;
+    padding-right: 16px;
+  }
+  #skywind-root .sky-dlg-speaker {
+    color: #1e40af;
+    font-weight: 900;
+  }
+
+  /* 4-Citadel Seal Mini-Pips */
+  #skywind-root .sky-seal-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 5px;
+    background: #0f1f44;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #skywind-root .sky-seal-pip {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 2px;
+    background: #1e293b;
+    color: #94a3b8;
+    border: 1px solid #475569;
+  }
+  #skywind-root .sky-seal-pip[data-sky-pip='inferno-citadel'].is-lit {
+    background: #9a3412;
+    color: #fed7aa;
+    border-color: #f97316;
+  }
+  #skywind-root .sky-seal-pip[data-sky-pip='zephyr-citadel'].is-lit {
+    background: #1d4ed8;
+    color: #e0f2fe;
+    border-color: #fbbf24;
+  }
+  #skywind-root .sky-seal-pip[data-sky-pip='frost-citadel'].is-lit {
+    background: #0369a1;
+    color: #e0f2fe;
+    border-color: #38bdf8;
+  }
+  #skywind-root .sky-seal-pip[data-sky-pip='celestia-citadel'].is-lit {
+    background: #b45309;
+    color: #fef08a;
+    border-color: #fde047;
+  }
+
+  /* Champion Party Selector Capsules */
+  #skywind-root .sky-fighter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    #skywind-root .sky-fighter-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  #skywind-root .sky-fighter-capsule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 #bfdbfe;
+    transition: transform 0.08s ease;
+  }
+  #skywind-root .sky-fighter-capsule:hover {
+    transform: translateY(-1px);
+  }
+  #skywind-root .sky-fighter-capsule.is-lead {
+    background: #dbeafe;
+    border-color: #1d4ed8;
+    box-shadow: inset 0 -2px 0 #38bdf8;
+  }
+  #skywind-root .sky-fighter-sprite-wrap {
+    width: 38px;
+    height: 38px;
+    background: #0f1f44;
+    border: 1.5px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #skywind-root .sky-fighter-sprite {
+    width: 36px;
+    height: 36px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  #skywind-root .sky-fighter-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #skywind-root .sky-fighter-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.63rem;
+    font-weight: 900;
+    color: #0f1f44;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #skywind-root .sky-fighter-subrow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #skywind-root .sky-fighter-type {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: #ffffff;
+    background: #475569;
+  }
+  #skywind-root .sky-fighter-type.is-royal { background: #1d4ed8; }
+  #skywind-root .sky-fighter-type.is-aurora { background: #0284c7; }
+  #skywind-root .sky-fighter-type.is-solar { background: #b45309; }
+  #skywind-root .sky-fighter-type.is-forge { background: #b91c1c; }
+  #skywind-root .sky-fighter-type.is-miko { background: #db2777; }
+  #skywind-root .sky-fighter-type.is-fang { background: #4338ca; }
+  #skywind-root .sky-fighter-type.is-jesmon { background: #0f766e; }
+  #skywind-root .sky-fighter-type.is-vortex { background: #1e40af; }
+  #skywind-root .sky-fighter-passive {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.48rem;
+    font-weight: 800;
+    color: #1d4ed8;
+    letter-spacing: 0.02em;
+  }
+  #skywind-root .sky-fighter-capsule.is-locked {
+    opacity: 0.65;
+    background: #f1f5f9;
+    cursor: not-allowed;
+  }
+  #skywind-root .sky-super-badge,
+  #skywind-root .sky-lock-badge {
+    position: absolute;
+    bottom: -6px;
+    right: 4px;
+    padding: 1px 4px;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.46rem;
+    font-weight: 900;
+  }
+  #skywind-root .sky-super-badge {
+    background: #fef08a;
+    color: #92400e;
+  }
+  #skywind-root .sky-lock-badge {
+    background: #1e293b;
+    color: #cbd5e1;
+  }
+  #skywind-root .sky-fighter-stats {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  #skywind-root .sky-lead-badge {
+    display: none;
+    position: absolute;
+    top: -6px;
+    right: 4px;
+    padding: 1px 4px;
+    background: #1d4ed8;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.48rem;
+    font-weight: 900;
+    color: #fde047;
+  }
+  #skywind-root .sky-fighter-capsule.is-lead .sky-lead-badge {
+    display: inline-block;
+  }
+
+  #skywind-root .sky-move-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    text-align: left;
+    padding: 5px 7px;
+  }
+  #skywind-root .sky-move-name {
+    font-size: 0.62rem;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  #skywind-root .sky-move-tag {
+    font-size: 0.49rem;
+    font-weight: 800;
+    opacity: 0.88;
+    line-height: 1.1;
+  }
+
+  /* Pokémon DS VS Panel & Battle Viewport */
+  #skywind-root .sky-vs-panel {
+    background: #ffffff;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #skywind-root .sky-vs-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    background: linear-gradient(125deg, #0f1f44 0%, #1e40af 56%, #2563eb 56%, #0284c7 100%);
+    color: #ffffff;
+    border-bottom: 2.5px solid #222633;
+  }
+  #skywind-root .sky-vs-portrait-frame {
+    width: 48px;
+    height: 48px;
+    border: 2.5px solid #fbbf24;
+    border-radius: 4px;
+    background: #0f1f44;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #skywind-root .sky-vs-meta {
+    flex: 1;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #skywind-root .sky-vs-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 900;
+    color: #bae6fd;
+    letter-spacing: 0.06em;
+  }
+  #skywind-root .sky-vs-name {
+    font-family: var(--font-pixel, var(--font-mono, monospace));
+    font-size: 0.82rem;
+    font-weight: 900;
+    text-shadow: 2px 2px 0 #09142c;
+  }
+  #skywind-root .sky-vs-weak {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 800;
+    color: #fef9c3;
+  }
+  #skywind-root .sky-vs-weak .pkm-type {
+    min-width: 42px;
+    padding: 1px 4px;
+    font-size: 0.5rem;
+  }
+  #skywind-root .sky-tier-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #skywind-root .sky-tier-btn {
+    padding: 3px 6px;
+    background: rgba(15, 31, 68, 0.72);
+    border: 1.5px solid #fde047;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    font-weight: 900;
+    color: #fef9c3;
+    cursor: pointer;
+  }
+  #skywind-root .sky-tier-btn.is-active {
+    background: #fde047;
+    border-color: #222633;
+    color: #0f1f44;
+  }
+
+  #skywind-root .sky-battle-stage {
+    background: #0f1f44;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #skywind-root .sky-wind-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 5px 7px;
+    background: #172554;
+    border: 1.5px solid #38bdf8;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+  }
+  #skywind-root .sky-wind-pill {
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #0284c7;
+    color: #ffffff;
+    font-size: 0.54rem;
+    font-weight: 900;
+    border: 1px solid #bae6fd;
+  }
+  #skywind-root .sky-wind-desc {
+    flex: 1;
+    min-width: 140px;
+    font-size: 0.54rem;
+    font-weight: 700;
+    color: #e0f2fe;
+  }
+  #skywind-root .sky-wind-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #skywind-root .sky-wind-turn {
+    font-size: 0.52rem;
+    font-weight: 900;
+    color: #fde047;
+    padding: 0 3px;
+  }
+  #skywind-root .sky-battle-huds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #skywind-root .sky-hud-plate {
+    background: #fdfcf7;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    padding: 4px 7px;
+  }
+  #skywind-root .sky-hud-plate.is-boss {
+    background: #eff6ff;
+  }
+  #skywind-root .sky-hud-row,
+  #skywind-root .sky-hud-sub {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    font-weight: 900;
+    color: #0f1f44;
+  }
+  #skywind-root .sky-hud-sub {
+    font-size: 0.52rem;
+    color: #475569;
+    margin-top: 2px;
+  }
+  #skywind-root .sky-hp-track,
+  #skywind-root .sky-burst-track {
+    height: 6px;
+    background: #1e293b;
+    border: 1px solid #09142c;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  #skywind-root .sky-burst-track {
+    height: 4px;
+  }
+  #skywind-root .sky-hp-fill {
+    height: 100%;
+    background: #22c55e;
+    transition: width 0.2s ease;
+  }
+  #skywind-root .sky-hp-fill.is-boss {
+    background: #2563eb;
+  }
+  #skywind-root .sky-burst-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #fde047);
+    transition: width 0.2s ease;
+  }
+  #skywind-root .sky-charge-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1d4ed8, #fde047);
+    transition: width 0.2s ease;
+  }
+  #skywind-root .sky-battle-viewport {
+    border: 2px solid #222633;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #09142c;
+  }
+  #skywind-root .sky-battle-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #skywind-root .sky-command-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  @media (min-width: 640px) {
+    #skywind-root .sky-command-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  #skywind-root .sky-quest-bar {
+    padding: 7px 9px;
+    background: #eff6ff;
+    border-top: 2px solid #222633;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  #skywind-root .sky-combat-log {
+    max-height: 54px;
+    overflow-y: auto;
+    background: #0f1f44;
+    border: 1.5px solid #222633;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    line-height: 1.38;
+    color: #bae6fd;
+  }
+
+  /* Bond Card */
+  #skywind-root .sky-bond-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: #fdfcf7;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+  }
+  #skywind-root .sky-bond-portrait-wrap {
+    width: 48px;
+    height: 48px;
+    background: #0f1f44;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #skywind-root .sky-hearts {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #2563eb;
+    letter-spacing: 2px;
+  }
+
+  /* Tab 2: Aeolian Harp Stage */
+  #skywind-root .sky-harp-stage {
+    background: #0f1f44;
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #skywind-root .sky-harp-viewport {
+    border: 2px solid #fbbf24;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #09142c;
+  }
+  #skywind-root .sky-harp-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #skywind-root .sky-harp-keys {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  @media (min-width: 640px) {
+    #skywind-root .sky-harp-keys {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  #skywind-root .sky-harp-prompt {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #bae6fd;
+  }
+
+  /* Tab 3: Oracle, Vow Stele & Pilgrimage */
+  #skywind-root .sky-oracle-stamp {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #1e3a8a;
+    color: #fde047;
+    border: 1.5px solid #222633;
+  }
+  #skywind-root .sky-oracle-slip {
+    padding: 8px 10px;
+    background: #ffffff;
+    border: 2px dashed #1e40af;
+    border-radius: 4px;
+  }
+  #skywind-root .sky-oracle-pool {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 4px;
+  }
+  #skywind-root .sky-oracle-pool-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 6px;
+    background: #ffffff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    color: #334155;
+  }
+  #skywind-root .sky-oracle-pool-row strong {
+    color: #1d4ed8;
+  }
+  #skywind-root .sky-expedition-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 6px;
+  }
+  #skywind-root .sky-exp-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #bfdbfe;
+  }
+  #skywind-root .sky-convergence-banner {
+    padding: 6px 8px;
+    background: #eff6ff;
+    border: 2px dashed #1d4ed8;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    color: #1e3a8a;
+  }
+  #skywind-root .sky-convergence-banner.is-full {
+    background: linear-gradient(90deg, #fef9c3, #dbeafe);
+    border: 2px solid #d97706;
+    color: #0f1f44;
+  }
+  #skywind-root .sky-dossier-status-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  #skywind-root .sky-dossier-status-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 900;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: #e2e8f0;
+    color: #475569;
+    border: 1px solid #94a3b8;
+    margin-right: auto;
+  }
+  #skywind-root .sky-dossier-status-pill.is-done {
+    background: #fef9c3;
+    color: #92400e;
+    border-color: #d97706;
+  }
+  #skywind-root .sky-pilgrimage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 6px;
+  }
+  #skywind-root .sky-pilgrim-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    background: #eff6ff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #skywind-root .sky-pilgrim-card.is-unlocked {
+    background: #fef9c3;
+    border-color: #d97706;
+  }
+  #skywind-root .sky-vow-form {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #skywind-root .sky-vow-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 5px 8px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #skywind-root .sky-vow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 6px;
+  }
+  #skywind-root .sky-vow-plaque {
+    padding: 6px 8px;
+    background: #0f1f44;
+    border: 2px solid #fbbf24;
+    border-radius: 4px;
+    color: #e0f2fe;
+  }
+  #skywind-root .sky-vow-text {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.62rem;
+    line-height: 1.35;
+  }
+  #skywind-root .sky-vow-date {
+    margin-top: 3px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.52rem;
+    color: #fde047;
+    font-weight: 800;
+  }
+
+  /* Tab 4: Shop & Relic Altar */
+  #skywind-root .sky-shop-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 4px;
+  }
+  #skywind-root .sky-shop-row.is-owned {
+    background: #fef9c3;
+    border-color: #d97706;
+  }
+  #skywind-root .sky-shop-info {
+    flex: 1;
+    min-width: 0;
+  }
+  #skywind-root .sky-shop-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #0f1f44;
+  }
+  #skywind-root .sky-shop-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  #skywind-root .sky-bag-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 800;
+    padding: 2px 5px;
+    background: #dbeafe;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+    color: #1e3a8a;
+  }
+  #skywind-root .sky-price-del {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    text-decoration: line-through;
+    color: #64748b;
+  }
+  #skywind-root .sky-forged-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 900;
+    padding: 3px 6px;
+    background: #16a34a;
+    color: #ffffff;
+    border: 1.5px solid #222633;
+    border-radius: 3px;
+  }
+
+  /* Tab 5: Archon License, Stamps, Milestones & Dossier */
+  #skywind-root .sky-license-card {
+    background: linear-gradient(135deg, #0f1f44 0%, #1e3a8a 60%, #0284c7 100%);
+    border: 2.5px solid #222633;
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: #e0f2fe;
+    box-shadow: 0 2px 0 #222633;
+  }
+  #skywind-root .sky-license-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #skywind-root .sky-license-kicker {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.55rem;
+    font-weight: 800;
+    color: #bae6fd;
+    letter-spacing: 0.06em;
+  }
+  #skywind-root .sky-license-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+  }
+  #skywind-root .sky-rank-badge {
+    padding: 3px 7px;
+    border: 2px solid #fde047;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #ffffff;
+    background: #64748b;
+  }
+  #skywind-root .sky-license-seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  #skywind-root .sky-progress-track {
+    height: 8px;
+    background: #09142c;
+    border: 1.5px solid #fbbf24;
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  #skywind-root .sky-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #fde047);
+    transition: width 0.2s ease;
+  }
+  #skywind-root .sky-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #skywind-root .sky-stat-cell {
+    background: rgba(9, 20, 44, 0.55);
+    border: 1.5px solid #1d4ed8;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono, monospace);
+  }
+  #skywind-root .sky-stat-cell span {
+    font-size: 0.5rem;
+    color: #bae6fd;
+    font-weight: 800;
+  }
+  #skywind-root .sky-stat-cell strong {
+    font-size: 0.72rem;
+    color: #fde047;
+  }
+  #skywind-root .sky-stamp-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 900;
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 2px solid #222633;
+    background: #f1f5f9;
+    color: #475569;
+  }
+  #skywind-root .sky-stamp-pill.is-done {
+    background: #dbeafe;
+    border-color: #1d4ed8;
+    color: #1e3a8a;
+  }
+  #skywind-root .sky-milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 5px;
+  }
+  #skywind-root .sky-milestone {
+    padding: 5px 7px;
+    background: #f8fafc;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  #skywind-root .sky-milestone.is-done {
+    background: #fef9c3;
+    border-color: #d97706;
+    color: #92400e;
+  }
+  #skywind-root .sky-dossier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 6px;
+  }
+  #skywind-root .sky-dossier-card {
+    padding: 7px 8px;
+    background: #ffffff;
+    border: 2px solid #222633;
+    border-radius: 5px;
+    box-shadow: inset 0 -2px 0 #bfdbfe;
+  }
+  #skywind-root .sky-dossier-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #skywind-root .sky-dossier-portrait-box {
+    width: 44px;
+    height: 44px;
+    background: #0f1f44;
+    border: 2px solid #222633;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #skywind-root .sky-dossier-portrait {
+    width: 40px;
+    height: 40px;
+  }
+  #skywind-root .sky-dossier-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #1e3a8a;
+  }
+  #skywind-root .sky-dossier-meta {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 700;
+    color: #0284c7;
+  }
+</style>
+
+<script>
+  import { initSkywindPage } from '../../game/skywind/skywindController';
+
+  let skyCleanup: (() => void) | null = null;
+  let globalSkyBound = false;
+
+  function mountSkywind() {
+    skyCleanup?.();
+    skyCleanup = initSkywindPage();
+  }
+
+  if (!globalSkyBound) {
+    globalSkyBound = true;
+    document.addEventListener('astro:page-load', mountSkywind);
+    document.addEventListener('DOMContentLoaded', mountSkywind);
+    document.addEventListener('astro:before-swap', () => {
+      skyCleanup?.();
+      skyCleanup = null;
+    });
+  }
+  mountSkywind();
+</script>

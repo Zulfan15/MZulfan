@@ -1,5 +1,6 @@
 import type { DigimonCatalogEntry, OverworldPoseMap } from '../../../../engine/digimonCatalog';
 import type { DigimonLoadTier, SlicedDigimonSprites } from '../../../../engine/digiSpriteLoader';
+import { buildThreeSheetBattleShowcase } from '../../../shared/portfolioBattleFrames';
 import { loadVamdramon } from '../vamdramon.loader';
 import { VAMDRAMON_META } from '../vamdramon.meta';
 
@@ -45,20 +46,23 @@ export async function adaptVamdramonForPortfolio(
 
     // DigiDex Battle Idle showcases the South HD idle from `idle.webp`,
     // while Signature Attack unleashes Crimson Nocturne Flame-Lightning Aura [4] -> Inferno Breath Blast [5] from `battle.webp`.
-    const largeIdle = idleLarge[0] ? [idleLarge[0]] : hd.slice(0, 1);
-    const largeAttack =
-      battleLarge.length >= 6
-        ? [battleLarge[4], battleLarge[5], battleLarge[2], battleLarge[3]]
-        : battleLarge.slice(0, 4);
     const overworld = [...idle, ...walk, ...battle];
+    const { largeIdle, largeAttack } = buildThreeSheetBattleShowcase({
+      idleLarge,
+      walk,
+      battle,
+      battleLarge,
+      hd,
+      overworld,
+    });
 
     return {
       id: VAMDRAMON_META.id,
       tier,
       icon: set.icon,
       iconDataUrl: set.iconDataUrl,
-      largeIdle: largeIdle.length > 0 ? largeIdle : overworld.slice(0, 1),
-      largeAttack: largeAttack.length > 0 ? largeAttack : battle.slice(0, 2),
+      largeIdle,
+      largeAttack,
       overworld,
       loadedAt: set.loadedAt,
     };

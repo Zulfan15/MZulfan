@@ -61,8 +61,8 @@ function padToUniformBottomCenter(frames: CharacterFrame[]): CharacterFrame[] {
 /**
  * Loads and cleanly slices all 3 Karatiamon sprite sheets (`idle.webp`, `walk-cycle.webp`, `battle.webp`)
  * into a cached `CharacterSpriteSet`.
- * Uses `border-green-despill` so dark-outlined bright lime-green fur/claws/gem accents remain 100% intact
- * while enclosed wing holes and violet aura JPEG halos are stripped.
+ * Uses `border-green` so bright lime-green fur/claws/arms/feet and emerald gem accents remain 100% intact
+ * while enclosed wing holes and violet aura WebP halos are stripped.
  * Applies `isolateMainBody: true` only on battle frames [1] and [2] to clean overlapping X blade tips.
  */
 export async function loadKaratiamon(
@@ -93,7 +93,7 @@ export async function loadKaratiamon(
         continue;
       }
       const [sliced] = sliceFrames(idleImg, [KARATIAMON_IDLE_RECTS_BY_DIR[dir]], {
-        chroma: 'border-green-despill',
+        chroma: 'border-green',
         trim: 'tight',
       });
       rawIdleDirs.push(sliced ?? createEmptyFrame());
@@ -114,7 +114,7 @@ export async function loadKaratiamon(
       }
       const rects = steps.map((s) => walkCell(s.row, s.col));
       const frames = sliceFrames(walkImg, rects, {
-        chroma: 'border-green-despill',
+        chroma: 'border-green',
         trim: 'uniform',
       })
         .map((f) => downscaleFrame(f, 96, true))
@@ -142,7 +142,7 @@ export async function loadKaratiamon(
 
     const slicedBattle = KARATIAMON_BATTLE_RECTS.map((rect, idx) => {
       const [frame] = sliceFrames(battleImg, [rect], {
-        chroma: 'border-green-despill',
+        chroma: 'border-green',
         trim: 'tight',
         isolateMainBody: idx === 1 || idx === 2,
       });
@@ -154,7 +154,7 @@ export async function loadKaratiamon(
     await yieldToFrame();
 
     const [rawIcon = null] = sliceFrames(idleImg, [KARATIAMON_ICON_RECT], {
-      chroma: 'border-green-despill',
+      chroma: 'border-green',
       trim: 'tight',
     });
     const icon = rawIcon ? downscaleFrame(rawIcon, 64, true) : null;

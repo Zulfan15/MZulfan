@@ -1,404 +1,775 @@
 ---
 import TownLayout from '../../layouts/TownLayout.astro';
 import WhereTo from '../../components/WhereTo.astro';
-import { profile, launches, fmtMonth, fmtRange } from '../../lib/profile';
+import ChapelPixelIcon, { type ChapelPixelIconName } from '../../components/ChapelPixelIcon.astro';
 import { SKY_PLUMES_META } from '../../engine/skyInteriorShared';
+import { SKY_CASTLE_BUILDING_DOORS } from '../../engine/skyCastleMap';
 
+const exitRespawn = `${SKY_CASTLE_BUILDING_DOORS.citadel.spawn.x},${SKY_CASTLE_BUILDING_DOORS.citadel.spawn.y},${SKY_CASTLE_BUILDING_DOORS.citadel.spawn.dir}`;
 const allPlumes = Object.values(SKY_PLUMES_META);
-const featuredProjects = launches.filter((m) =>
-  ['aeroscan', 'foodlink', 'thesis-gambling-spam'].includes(m.id),
-);
 
-const citadelStations = [
+interface CitadelGuardianTab {
+  propId: string;
+  shortName: string;
+  name: string;
+  kind: 'pmd' | 'digimon';
+  spriteId: 'rayquaza' | 'imp_paladin' | 'valkyrimon';
+  accentHex: string;
+  speaker: string;
+  quote: string;
+  fxText: string;
+  fxColor: string;
+}
+
+const citadelGuardians: ReadonlyArray<CitadelGuardianTab> = [
   {
-    key: '1',
     propId: 'rayquaza',
-    icon: '🐉',
-    name: 'Rayquaza · Sky Sovereign',
-    scrollTarget: 'citadel-trial',
+    shortName: 'Rayquaza',
+    name: 'Rayquaza · Stratospheric Sovereign',
+    kind: 'pmd',
+    spriteId: 'rayquaza',
+    accentHex: '#F5C84C',
     speaker: 'Rayquaza · Stratospheric Sovereign',
     quote:
-      'From the highest cloud spire, every Edge AI, distributed backend, and Digital Twin system must harmonize! Synchronize the 3 Flagship Architecture Pillars below to earn the Plume of Sovereignty.',
-    fxText: 'DRAGON ASCENT RESONANCE!',
-    fxColor: '#38bdf8',
-  },
-  {
-    key: '2',
-    propId: 'sky-throne',
-    icon: '👑',
-    name: 'Marble Sky Throne',
-    scrollTarget: 'citadel-architecture',
-    speaker: 'Sovereign Throne · Executive Ledger',
-    quote:
-      'Command seat of Zulfan’s system design: TensorRT 10 real-time perception, PostgreSQL/Kafka high-integrity logistics, and 99.56% F1 hybrid NLP pipelines.',
-    fxText: 'SOVEREIGN ARCHIVE OPENED',
+      'High above the white marble ramparts, Avalon awaits worthy leaders. Synchronize all 3 Sovereign Pillars below to claim the Plume of Sovereignty!',
+    fxText: 'DRAGON ASCENT SOVEREIGNTY!',
     fxColor: '#fde047',
   },
   {
-    key: '3',
     propId: 'imp_paladin',
-    icon: '⚔️',
-    name: 'Imperialdramon PM',
-    scrollTarget: 'citadel-architecture',
-    speaker: 'Imperialdramon Paladin Mode',
+    shortName: 'Imp. Paladin',
+    name: 'Imperialdramon PM · Order Knight',
+    kind: 'digimon',
+    spriteId: 'imp_paladin',
+    accentHex: '#38BDF8',
+    speaker: 'Imperialdramon PM · Order Knight',
     quote:
-      'Founder-grade engineering demands strict concurrency locks, reproducible evaluation, and zero unverified claims!',
-    fxText: 'OMEGA BLADE VERIFIED!',
-    fxColor: '#bae6fd',
+      'Order of Sapphire honors disciplined order: ignite the three Sovereign Pillars from first sigil to third, or claim our Crown Oath Blessing below.',
+    fxText: 'OMNI BLADE OATH!',
+    fxColor: '#38bdf8',
   },
   {
-    key: '4',
     propId: 'valkyrimon',
-    icon: '🪽',
-    name: 'Valkyrimon · Sky Envoy',
-    scrollTarget: 'citadel-profile',
-    speaker: 'Valkyrimon · Envoy of Honor',
+    shortName: 'Valkyrimon',
+    name: 'Valkyrimon · Crimson Sentinel',
+    kind: 'digimon',
+    spriteId: 'valkyrimon',
+    accentHex: '#FB7185',
+    speaker: 'Valkyrimon · Crimson Sentinel',
     quote:
-      'ITENAS Informatics Engineering B.Sc. (GPA 3.49 / 4.00), HCIA-Security V4.0, and IDEA FEST 3 Bronze Medalist stand inscribed upon our sapphire banners.',
-    fxText: 'AUREOLE FEATHER SALUTE!',
-    fxColor: '#f9a8d4',
-  },
-  {
-    key: '5',
-    propId: 'firmament-orb',
-    icon: '🔮',
-    name: 'Celestial Firmament Orb',
-    scrollTarget: 'citadel-plumes-ledger',
-    speaker: 'Celestial Firmament Orb',
-    quote:
-      'Six Celestial Plumes across Avalon’s floating islands rekindle the Grand Sky Plaza Azure Crystal.',
-    fxText: '6 PLUMES RESONANCE SYNC',
-    fxColor: '#a78bfa',
+      'When your party stands tall at full strength, challenge Rayquaza at the Celestial Dais below for Crown Honor and Hyper Potions.',
+    fxText: 'VALKYRIE WING SALUTE!',
+    fxColor: '#fb7185',
   },
 ];
 
-const architecturePillars = [
+interface CitadelStationSpec {
+  key: string;
+  propId: string;
+  icon: ChapelPixelIconName;
+  title: string;
+  sub: string;
+  scrollTarget: string;
+  speaker: string;
+  quote: string;
+  fxText: string;
+  fxColor: string;
+}
+
+const citadelStations: ReadonlyArray<CitadelStationSpec> = [
   {
-    id: 'pillar-edge-cv',
+    key: '1',
+    propId: 'sky-throne',
+    icon: 'crown',
+    title: 'Marble Throne',
+    sub: 'High Seat',
+    scrollTarget: 'citadel-lore',
+    speaker: 'Marble Sky Throne',
+    quote:
+      'Carved from sunlit cirrus-marble, this throne overlooks the Crystal Plaza and unites the four corners of Avalon.',
+    fxText: 'THRONE RADIANCE!',
+    fxColor: '#fde047',
+  },
+  {
+    key: '2',
+    propId: 'firmament-orb',
+    icon: 'diamond',
+    title: 'Astrolabe Orb',
+    sub: 'Align 3 Pillars',
+    scrollTarget: 'citadel-trial',
+    speaker: 'Firmament Astrolabe Orb',
+    quote:
+      'Three concentric golden rings orbit the floating crystal. Synchronize Pillars 01, 02, and 03 below in sequence.',
+    fxText: 'ASTROLABE ORBIT LOCKED',
+    fxColor: '#38bdf8',
+  },
+  {
+    key: '3',
+    propId: 'arch-blueprint',
+    icon: 'scroll',
+    title: 'Star-Bridge Desk',
+    sub: 'Realm Treaties',
+    scrollTarget: 'citadel-lore',
+    speaker: 'Star-Bridge Astrolabe Desk',
+    quote:
+      'Engraved stone charts trace every marble sky-bridge linking the northern keep cleanly across the clouds.',
+    fxText: 'CHARTS ILLUMINATED',
+    fxColor: '#93c5fd',
+  },
+  {
+    key: '4',
+    propId: 'imp_paladin',
+    icon: 'sword',
+    title: 'Rayquaza Duel',
+    sub: 'Lv. 60 Boss',
+    scrollTarget: 'citadel-altar',
+    speaker: 'Imperialdramon PM · Order Knight',
+    quote:
+      'Draw strength at the Crown Oath Altar, then step forth to test your party against Rayquaza.',
+    fxText: 'CITADEL CHALLENGE READY!',
+    fxColor: '#fde047',
+  },
+  {
+    key: '5',
+    propId: 'twin-console',
+    icon: 'heart',
+    title: 'Crown Oath Altar',
+    sub: 'Heal & XP Surge',
+    scrollTarget: 'citadel-altar',
+    speaker: 'Aether Sovereign Reliquary',
+    quote:
+      'Touch the azure prism to heal your party to full vitality and gain +5 minutes of Sky XP Surge.',
+    fxText: 'SOVEREIGN PRISM CHARGED',
+    fxColor: '#38bdf8',
+  },
+  {
+    key: '6',
+    propId: 'envoy-banner',
+    icon: 'shrine',
+    title: 'Sky-Chart Monolith',
+    sub: '6-Plume Tracker',
+    scrollTarget: 'citadel-plumes-ledger',
+    speaker: 'Sky-Chart Monolith',
+    quote:
+      'Six slots mark the realms of Avalon. Gather all six plumes to awaken the Crystal Fountain below.',
+    fxText: 'SIX REALMS ATTUNED',
+    fxColor: '#f5c84c',
+  },
+];
+
+const sovereignPillars = [
+  {
     step: 1,
-    badge: 'PILLAR 01 · EDGE & REAL-TIME CV',
-    title: 'AeroScan YOLOv11s → ONNX → TensorRT 10',
-    metric: '~1.8 ms/frame · >500 FPS FP16',
-    desc: 'Raw 12 GB PASCAL VOC aerial imagery compiled into a compact 22.1 MB TensorRT engine across 15 military aircraft classes (up to 87.9% mAP@50 on B-52).',
-    stack: ['Python', 'PyTorch 2.6', 'ONNX', 'TensorRT 10', 'Streamlit'],
+    code: 'PILLAR 01',
+    icon: 'crown' as ChapelPixelIconName,
+    title: 'Sigil of High Marble',
+    spec: 'Order of Sapphire · First Seal',
+    desc: 'Stabilizes the northern cloud ramparts and opens the royal staircase beneath the Rose Window.',
   },
   {
-    id: 'pillar-distributed',
     step: 2,
-    badge: 'PILLAR 02 · HIGH-INTEGRITY BACKEND',
-    title: 'FoodLink Dual-Engine Logistics & Spatial Geo',
-    metric: 'ACID FOR UPDATE + Kafka Outbox',
-    desc: 'Combines PostgreSQL 16 + PostGIS GIST spatial radius queries, Redis 7 Lua mutexes, and Apache Kafka fan-out consumers to guarantee zero overselling under burst claims.',
-    stack: ['Next.js 16', 'TypeScript', 'PostgreSQL 16', 'PostGIS', 'Redis 7', 'Kafka'],
+    code: 'PILLAR 02',
+    icon: 'diamond' as ChapelPixelIconName,
+    title: 'Sigil of the Astrolabe',
+    spec: 'Floating Crystal · Second Seal',
+    desc: 'Aligns the three celestial rings hovering above the Citadel central cupola.',
   },
   {
-    id: 'pillar-nlp-twin',
     step: 3,
-    badge: 'PILLAR 03 · APPLIED NLP & DIGITAL TWIN',
-    title: 'Hybrid Anti-Spam RF (99.56% F1) & Multi-Site Ops',
-    metric: '1,000 TF-IDF Trigrams + 9 Signals',
-    desc: 'Thesis hybrid pipeline vetted by 10-fold stratified CV paired with PT Dwi Purwa Teknologi production Next.js + Express multi-site dashboards (54% faster status lookups).',
-    stack: ['Scikit-Learn', 'TF-IDF', 'SMOTE', 'Next.js', 'Express.js', 'Tailwind CSS'],
+    code: 'PILLAR 03',
+    icon: 'sword' as ChapelPixelIconName,
+    title: 'Sigil of Stratosphere',
+    spec: 'Dragon Ascent · Third Seal',
+    desc: 'Completes the triad with emerald lightning to unlock the Plume of Sovereignty.',
+  },
+];
+
+const citadelChronicles = [
+  {
+    icon: 'crown' as ChapelPixelIconName,
+    tag: 'FIRST CHRONICLE',
+    title: 'Founded Above the Cirrus Sea',
+    detail:
+      'Centuries before sky-ships sailed the western gale, knights of the Order of Sapphire raised twelve buttressed towers atop Avalon’s tallest spire.',
+    accent: '#F5C84C',
+  },
+  {
+    icon: 'sword' as ChapelPixelIconName,
+    tag: 'SECOND CHRONICLE',
+    title: 'Twin Orders of Guard',
+    detail:
+      'Imperialdramon Paladin Mode holds the western Azure Banner while Valkyrimon guards the eastern Crimson Wing, defending every throne approach.',
+    accent: '#38BDF8',
+  },
+  {
+    icon: 'book' as ChapelPixelIconName,
+    tag: 'THIRD CHRONICLE',
+    title: 'The Fountain Resonance',
+    detail:
+      'Only when all six Plumes shine in unity does the Crystal Fountain at the center plaza chime back to Rayquaza’s floating cupola.',
+    accent: '#60A5FA',
   },
 ];
 ---
 
 <TownLayout
-  title="White Marble Sky Citadel — Flagship Systems & Sovereign Trial | Sky Castle"
-  description="Enter the White Marble Sky Citadel (15×12) atop Sky Castle Avalon: consult Rayquaza, Imperialdramon PM & Valkyrimon to claim the Plume of Sovereignty."
+  title="White Marble Sky Citadel — High Keep of Avalon | Sky Castle"
+  description="Enter White Marble Sky Citadel in Sky Castle Avalon: stand beside Rayquaza, Imperialdramon PM & Valkyrimon, synchronize the 3 Sovereign Pillars, claim Crown Oath blessings, and battle Rayquaza."
   place="sky-citadel"
 >
   <article
-    class="citadel-page space-y-6 pb-10 text-[#e0f2fe]"
-    data-summary-text={`${profile.person.name} Flagship System Architecture & Executive Profile — White Marble Sky Citadel guarded by Rayquaza, Imperialdramon PM & Valkyrimon.`}
+    class="citadel-page pb-8"
+    data-exit-respawn={exitRespawn}
+    data-summary-text="White Marble Sky Citadel in Sky Castle Avalon — synchronize the 3 Sovereign Pillars, receive the Crown Oath Blessing, and challenge Rayquaza."
   >
-    <!-- 1. SOVEREIGN MARBLE CITADEL BANNER -->
-    <header class="relative overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-gradient-to-b from-[#07192d] via-[#0c2747] to-[#0a1e38] p-5 shadow-[0_8px_0_#0284c7,0_18px_36px_rgba(2,132,199,0.28)]">
-      <div
-        class="pointer-events-none absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(90deg,#38bdf8_0px,#38bdf8_14px,#f8fafc_14px,#f8fafc_28px,#eab308_28px,#eab308_42px)]"
-        aria-hidden="true"
-      />
-      <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
-        <div class="space-y-2 max-w-2xl">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded border border-[#38bdf8] bg-[#082f49] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#bae6fd]">
-              👑 SKY CASTLE AVALON · KEEP (15×12)
-            </span>
-            <span
-              id="citadel-plume-status-pill"
-              class="rounded border border-[#64748b] bg-[#0f172a] px-2 py-0.5 font-mono text-[10px] font-bold text-[#cbd5e1]"
-            >
-              🪶 Plume of Sovereignty: UNCLAIMED
-            </span>
+    <!-- CHAMBER I: CITADEL HEADER & GUARDIAN COUNCIL -->
+    <header class="sc-chamber">
+      <div class="sc-cornice" aria-hidden="true"></div>
+      <div class="sc-chamber__top">
+        <div class="sc-chamber__titlegroup">
+          <div class="sc-eyebrow-row">
+            <ChapelPixelIcon name="crown" size={18} />
+            <span class="sc-eyebrow">NORTH ISLAND &middot; SOVEREIGN BASILICA KEEP</span>
           </div>
-          <h1 class="font-pixel text-base sm:text-lg leading-snug text-[#f8fafc]">
-            White Marble Sky Citadel — Sovereign Architecture Hall
-          </h1>
-          <p class="text-xs sm:text-[13px] leading-relaxed text-[#bae6fd]">
-            High above the floating archipelago stands Avalon’s marble command keep. Walk up the crimson carpet to greet{' '}
-            <strong class="text-[#fde047]">Rayquaza</strong>,{' '}
-            <strong class="text-[#7dd3fc]">Imperialdramon Paladin Mode</strong>, and{' '}
-            <strong class="text-[#f9a8d4]">Valkyrimon</strong> — and review {profile.person.short_name}’s flagship engineering systems.
-          </p>
+          <h1 class="sc-h1">White Marble Sky Citadel</h1>
         </div>
-
-        <div class="flex flex-col items-end gap-2">
-          <a
-            id="citadel-exit-btn"
-            href="/sky-castle?from=citadel"
-            data-respawn="22,15,down"
-            class="inline-flex items-center gap-2 rounded-lg border-2 border-[#38bdf8] bg-[#0c4a6e] px-3.5 py-2 font-pixel text-[10px] text-[#f0f9ff] shadow-[0_3px_0_#0369a1] transition hover:-translate-y-0.5 hover:bg-[#0284c7]"
-          >
-            ⬅️ Exit to Sky Castle (Esc)
-          </a>
-          <span class="font-mono text-[10px] text-[#7dd3fc]">
-            Or step onto the bottom Golden Carpet Exit (7, 11)
-          </span>
-        </div>
+        <span id="citadel-plume-status-pill" class="sc-seal sc-seal--locked">
+          PLUME OF SOVEREIGNTY: LOCKED
+        </span>
       </div>
 
-      <!-- Live Guardian Dialogue Strip -->
-      <div class="mt-4 rounded-xl border-2 border-[#1d4ed8]/60 bg-[#051120]/90 p-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <span id="citadel-speaker" class="font-pixel text-[10px] text-[#fde047]">
-            Rayquaza · Stratospheric Sovereign
-          </span>
-          <span class="font-mono text-[10px] text-[#7dd3fc]">
-            Shortcuts: [1–5] Walk to Station · [Esc] Exit
-          </span>
-        </div>
-        <p id="citadel-dialogue" class="text-xs leading-relaxed text-[#e0f2fe]">
-          “Click any station below — or click a prop directly inside the marble keep — to inspect our flagship systems and unlock the Plume of Sovereignty!”
+      <div class="sc-chamber__body">
+        <p class="sc-intro">
+          Sunlit marble columns flank the crimson carpet toward Avalon&rsquo;s high throne. Stand beside{' '}
+          <strong class="text-[#FDE047]">Rayquaza</strong>,{' '}
+          <strong class="text-[#7DD3FC]">Imperialdramon PM</strong>, and{' '}
+          <strong class="text-[#FDA4AF]">Valkyrimon</strong> to synchronize the{' '}
+          <strong class="text-[#FFFDF5]">Three Sovereign Pillars</strong> or challenge the Stratospheric Sovereign in battle!
         </p>
-      </div>
 
-      <!-- Quick Walk Station Row -->
-      <div class="mt-3 flex flex-wrap gap-2">
-        {citadelStations.map((st) => (
-          <button
-            type="button"
-            class="citadel-station-btn inline-flex items-center gap-1.5 rounded-lg border border-[#38bdf8]/50 bg-[#0c2d52] px-2.5 py-1.5 text-[11px] font-semibold text-[#e0f2fe] transition hover:border-[#fde047] hover:bg-[#103b6b] cursor-pointer"
-            data-hotkey={st.key}
-            data-citadel-walk={st.propId}
-            data-scroll-to={st.scrollTarget}
-            data-speaker={st.speaker}
-            data-quote={st.quote}
-            data-fx-text={st.fxText}
-            data-fx-color={st.fxColor}
-          >
-            <span class="rounded bg-[#0284c7]/60 px-1 font-mono text-[9px] text-[#fef08a]">{st.key}</span>
-            <span>{st.icon}</span>
-            <span>{st.name}</span>
-          </button>
-        ))}
+        <div class="sc-council-box">
+          <div class="sc-portraits" role="tablist" aria-label="Citadel Guardians">
+            {citadelGuardians.map((g, idx) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                class={`sc-portrait-tab ${idx === 0 ? 'is-speaking' : ''}`}
+                data-citadel-walk={g.propId}
+                data-speaker={g.speaker}
+                data-quote={g.quote}
+                data-fx-text={g.fxText}
+                data-fx-color={g.accentHex}
+              >
+                <div class="sc-portrait-frame">
+                  {g.kind === 'pmd' ? (
+                    <div class="sc-pmd-portrait" style="width:44px;height:44px;">
+                      <img
+                        src="/assets/pokemon/rayquaza/Idle-Anim.png"
+                        alt={g.shortName}
+                        style="width:320px;height:960px;max-width:none;image-rendering:pixelated;position:absolute;top:0;left:0;clip-path:inset(0px 240px 840px 0px);transform-origin:0 0;transform:translate(-4px, -1px) scale(0.62);"
+                      />
+                    </div>
+                  ) : (
+                    <div class="sc-digi-portrait" style="width:44px;height:44px;">
+                      <canvas
+                        width="44"
+                        height="44"
+                        data-sky-digi={g.spriteId}
+                        class="sc-digi-canvas"
+                        aria-label={g.shortName}
+                      />
+                      <span class="sky-digi-fallback" aria-hidden="true">
+                        <ChapelPixelIcon name={g.spriteId === 'imp_paladin' ? 'sword' : 'shield'} size={22} />
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <span class="sc-portrait-label">{g.shortName}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="sc-dialogue-well">
+            <div class="sc-dialogue-well__head">
+              <span id="citadel-speaker" class="sc-speaker-plate">
+                Rayquaza &middot; Stratospheric Sovereign
+              </span>
+              <span class="sc-walk-hint">CLICK GUARDIAN OR STATION</span>
+            </div>
+            <p id="citadel-dialogue" class="sc-dialogue-quote">
+              &ldquo;{citadelGuardians[0].quote}&rdquo;
+            </p>
+          </div>
+        </div>
+
+        <div class="sc-station-grid" role="navigation" aria-label="Citadel stations">
+          {citadelStations.map((st) => (
+            <button
+              type="button"
+              class="sc-station-btn"
+              data-hotkey={st.key}
+              data-citadel-walk={st.propId}
+              data-scroll-to={st.scrollTarget}
+              data-speaker={st.speaker}
+              data-quote={st.quote}
+              data-fx-text={st.fxText}
+              data-fx-color={st.fxColor}
+            >
+              <span class="sc-station-btn__icon">
+                <ChapelPixelIcon name={st.icon} size={15} />
+              </span>
+              <span class="sc-station-btn__text">
+                <strong>{st.title}</strong>
+                <span>{st.sub}</span>
+              </span>
+              <kbd class="sc-kbd">[{st.key}]</kbd>
+            </button>
+          ))}
+        </div>
+
+        <div class="sc-hotkey-foot">
+          [1&ndash;6] Walk to Citadel Station &middot; [Esc] Exit to Sky Castle
+        </div>
       </div>
     </header>
 
-    <!-- 2. INTERACTIVE GUARDIAN TRIAL: PLUME OF SOVEREIGNTY -->
-    <section
-      id="citadel-trial"
-      class="rounded-2xl border-2 border-[#eab308] bg-gradient-to-br from-[#0f172a] via-[#13223e] to-[#0a172e] p-5 shadow-lg"
-    >
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <span class="inline-flex items-center rounded border border-[#eab308] bg-[#422006] px-2 py-0.5 font-mono text-[10px] font-bold text-[#fde047]">
-            🐉 RAYQUAZA’S SOVEREIGN TRIAL · PILLAR SYNCHRONIZATION
-          </span>
-          <h2 class="mt-2 font-pixel text-sm text-[#fef08a]">
-            Synchronize the 3 Flagship System Architecture Pillars
-          </h2>
-          <p class="mt-1 text-xs text-[#cbd5e1]">
-            Engage each engineering pillar in order (<strong class="text-[#38bdf8]">01 → 02 → 03</strong>) to harmonize the Celestial Firmament Orb and claim the{' '}
-            <strong class="text-[#fde047]">Plume of Sovereignty (1/6)</strong>.
-          </p>
+    <!-- CHAMBER II: SOVEREIGN PILLARS TRIAL -->
+    <section id="citadel-trial" class="sc-chamber" aria-labelledby="citadel-trial-title">
+      <div class="sc-chamber__top sc-chamber__top--gold">
+        <div class="sc-chamber__titlegroup">
+          <div class="sc-eyebrow-row">
+            <ChapelPixelIcon name="diamond" size={16} />
+            <span class="sc-eyebrow">RAYQUAZA&rsquo;S SANCTUM TRIAL &middot; SEQUENCE 01 &rarr; 03</span>
+          </div>
+          <h2 id="citadel-trial-title" class="sc-h2">Synchronize the Sovereign Pillars</h2>
         </div>
-        <button
-          id="btn-citadel-reset"
-          type="button"
-          class="rounded border border-[#475569] bg-[#1e293b] px-2.5 py-1 font-mono text-[10px] text-[#cbd5e1] hover:border-[#38bdf8] hover:text-white cursor-pointer"
-        >
-          ↺ Reset Alignment
-        </button>
-      </div>
 
-      <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-        {architecturePillars.map((p) => (
-          <button
-            type="button"
-            data-citadel-pillar={p.step}
-            class="citadel-pillar-btn group text-left rounded-xl border-2 border-[#1e40af] bg-[#0b1930] p-4 transition hover:border-[#38bdf8] hover:-translate-y-0.5 cursor-pointer"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-[9px] font-bold text-[#7dd3fc]">{p.badge}</span>
-              <span
-                data-pillar-state={p.step}
-                class="rounded border border-[#334155] bg-[#0f172a] px-1.5 py-0.5 font-mono text-[9px] text-[#94a3b8]"
-              >
-                STANDBY
-              </span>
-            </div>
-            <h3 class="mt-2 font-pixel text-[11px] leading-snug text-[#f8fafc]">{p.title}</h3>
-            <p class="mt-1 font-mono text-[10px] font-semibold text-[#fde047]">{p.metric}</p>
-            <p class="mt-2 text-[11px] leading-relaxed text-[#cbd5e1]">{p.desc}</p>
-            <div class="mt-3 flex flex-wrap gap-1">
-              {p.stack.map((tech) => (
-                <span class="rounded bg-[#172554] px-1.5 py-0.5 font-mono text-[9px] text-[#bae6fd]">
-                  {tech}
-                </span>
-              ))}
-            </div>
+        <div class="sc-trial-actions">
+          <span class="sc-score-chip">
+            SYNC <strong id="citadel-progress-count">0 / 3</strong>
+          </span>
+          <button id="btn-citadel-reset" type="button" class="sc-ctrl-btn">
+            <ChapelPixelIcon name="reset" size={13} />
+            <span>RESET PILLARS</span>
           </button>
-        ))}
-      </div>
-
-      <div
-        id="citadel-trial-banner"
-        class="mt-4 rounded-xl border border-[#1e3a8a] bg-[#071123] px-4 py-3 text-xs text-[#93c5fd]"
-      >
-        Alignment Progress: <strong id="citadel-progress-count" class="text-[#fde047]">0 / 3</strong> Pillars Synced — activate Pillar 01 first.
-      </div>
-    </section>
-
-    <!-- 3. EXECUTIVE FLAGSHIP PROJECTS SHOWCASE -->
-    <section
-      id="citadel-architecture"
-      class="rounded-2xl border-2 border-[#0284c7] bg-[#081a30] p-5 space-y-4"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
-            📐 BLUEPRINT TABLE · VERIFIED SYSTEM PORTFOLIO
-          </span>
-          <h2 class="mt-1 font-pixel text-sm text-[#f0f9ff]">
-            Flagship Production & AI Engineering Systems
-          </h2>
         </div>
-        <span class="font-mono text-[10px] text-[#7dd3fc]">
-          Source: profile.yaml · All metrics verbatim
-        </span>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {featuredProjects.map((proj) => (
-          <div class="flex flex-col justify-between rounded-xl border border-[#1d4ed8]/60 bg-[#0d2240] p-4">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="rounded border border-[#38bdf8]/40 bg-[#082f49] px-1.5 py-0.5 font-mono text-[9px] text-[#bae6fd]">
-                  {proj.org}
-                </span>
-                <span class="font-mono text-[10px] text-[#fde047]">{fmtRange(proj.start, proj.end)}</span>
+      <div class="sc-chamber__body">
+        <div class="sc-pillar-grid">
+          {sovereignPillars.map((p) => (
+            <button type="button" data-citadel-pillar={p.step} class="sc-pillar-card">
+              <div class="sc-pillar-card__head">
+                <span class="sc-pillar-card__code">{p.code}</span>
+                <span data-pillar-state={p.step} class="sc-state-badge">STANDBY</span>
               </div>
-              <h3 class="font-pixel text-[11px] leading-snug text-[#f8fafc]">{proj.title}</h3>
-              {proj.objective && <p class="text-[11px] font-medium text-[#7dd3fc]">{proj.objective}</p>}
-              <p class="text-[11px] leading-relaxed text-[#cbd5e1]">{proj.summary}</p>
-              <ul class="space-y-1 pt-1 text-[10px] text-[#bae6fd]">
-                {proj.results.slice(0, 3).map((hl) => (
-                  <li class="flex items-start gap-1.5">
-                    <span class="text-[#fde047]">▸</span>
-                    <span>{hl}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div class="mt-3 flex flex-wrap gap-1 border-t border-[#1e3a8a] pt-2.5">
-              {proj.payload.slice(0, 6).map((t) => (
-                <span class="rounded bg-[#0f172a] px-1.5 py-0.5 font-mono text-[9px] text-[#93c5fd]">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
+              <div class="sc-pillar-card__icon">
+                <ChapelPixelIcon name={p.icon} size={22} />
+              </div>
+              <h3 class="sc-pillar-card__title">{p.title}</h3>
+              <p class="sc-pillar-card__spec">{p.spec}</p>
+              <p class="sc-pillar-card__desc">{p.desc}</p>
+            </button>
+          ))}
+        </div>
+
+        <div id="citadel-trial-banner" class="sc-trial-ribbon">
+          Alignment Progress: <strong class="text-[#FDE047]">0 / 3</strong> Pillars Synced &mdash; ignite Pillar 01 first.
+        </div>
       </div>
     </section>
 
-    <!-- 4. SOVEREIGN PROFILE & HONORS SCROLL -->
-    <section
-      id="citadel-profile"
-      class="rounded-2xl border-2 border-[#a855f7]/60 bg-[#120d26] p-5 space-y-4"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#f9a8d4]">
-            🪽 VALKYRIMON’S BANNER OF HONOR
-          </span>
-          <h2 class="mt-1 font-pixel text-sm text-[#fdf4ff]">
-            Credentials, Research Thesis & Leadership
-          </h2>
+    <!-- CHAMBER III: CROWN OATH ALTAR & RAYQUAZA DUEL -->
+    <section id="citadel-altar" class="sc-chamber" aria-labelledby="citadel-altar-title">
+      <div class="sc-chamber__top">
+        <div class="sc-chamber__titlegroup">
+          <div class="sc-eyebrow-row">
+            <ChapelPixelIcon name="sword" size={16} />
+            <span class="sc-eyebrow">CITADEL BLESSING &amp; SOVEREIGN BOSS BATTLE</span>
+          </div>
+          <h2 id="citadel-altar-title" class="sc-h2">Crown Oath Altar &amp; Sky Sovereign Duel</h2>
         </div>
-        <span class="font-mono text-[10px] text-[#e9d5ff]">
-          {profile.person.location}
-        </span>
+        <span id="citadel-duel-badge" class="sc-counter-badge">UNBEATEN</span>
       </div>
 
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div class="rounded-xl border border-[#7e22ce]/60 bg-[#1d1136] p-3.5 space-y-1.5">
-          <div class="font-mono text-[9px] font-bold text-[#f0abfc]">🎓 ACADEMIC DEGREE</div>
-          <h3 class="font-pixel text-[11px] text-[#faf5ff]">
-            {profile.education[0]?.school}
-          </h3>
-          <p class="text-xs text-[#e9d5ff]">{profile.education[0]?.degree}</p>
-          {profile.education[0] && (
-            <p class="font-mono text-[10px] text-[#fde047]">
-              GPA {profile.education[0].gpa} · {fmtRange(profile.education[0].start, profile.education[0].end)}
+      <div class="sc-chamber__body">
+        <div class="sc-split-grid">
+          <div class="sc-subpane">
+            <div class="sc-pane-kicker">
+              <ChapelPixelIcon name="heart" size={13} />
+              <span>IMPERIALDRAMON&rsquo;S CROWN OATH</span>
+            </div>
+            <h3 class="sc-subhead">Restore Party &amp; Gain Sky XP Surge</h3>
+            <p class="sc-copy">
+              Kneel beside the Firmament Prism to restore <strong class="text-[#FFFDF5]">100% Party HP</strong>, receive <strong class="text-[#FDE047]">+5m Sky XP Surge</strong>, and claim <strong class="text-[#7DD3FC]">1&times; Moomoo Milk</strong>.
             </p>
-          )}
-        </div>
-
-        {profile.honors.map((honor) => (
-          <div class="rounded-xl border border-[#7e22ce]/60 bg-[#1d1136] p-3.5 space-y-1.5">
-            <div class="font-mono text-[9px] font-bold text-[#fde047]">🏅 {fmtMonth(honor.date)}</div>
-            <h3 class="font-pixel text-[11px] text-[#faf5ff]">{honor.title}</h3>
-            <p class="text-xs text-[#e9d5ff]">{honor.issuer}</p>
+            <div class="sc-btn-row">
+              <button id="btn-citadel-heal" type="button" class="sc-btn sc-btn--accent">
+                <ChapelPixelIcon name="crown" size={13} />
+                <span id="citadel-heal-label">Receive Crown Oath</span>
+              </button>
+            </div>
+            <p id="citadel-bless-status" class="sc-meta-line">Ready &mdash; free Citadel blessing (60s recharge).</p>
           </div>
-        ))}
+
+          <div class="sc-subpane">
+            <div class="sc-pane-kicker sc-pane-kicker--gold">
+              <ChapelPixelIcon name="sword" size={13} />
+              <span>SOVEREIGN DUEL &middot; LV. 60 RAYQUAZA</span>
+            </div>
+            <h3 class="sc-subhead">Rayquaza &middot; Sky Citadel Sovereign</h3>
+            <p class="sc-copy">
+              Dragon / Flying &middot; 280 HP &middot; Moves: <strong class="text-[#FFFDF5]">Dragon Ascent, Dragon Pulse, Hyper Beam, Calm Mind</strong>.
+            </p>
+            <p class="sc-meta-line">
+              Reward: <strong class="text-[#FDE047]">3,500 &#8381;</strong> &middot; +750 XP &middot; First-clear <strong class="text-[#7DD3FC]">2&times; Hyper Potion</strong>
+            </p>
+            <div class="sc-btn-row">
+              <button id="btn-citadel-duel" type="button" class="sc-btn sc-btn--gold">
+                <ChapelPixelIcon name="sword" size={13} />
+                <span>Challenge Rayquaza</span>
+              </button>
+            </div>
+            <p id="citadel-duel-status" class="sc-copy">Step before the High Throne when your team is prepared!</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 5. SIX CELESTIAL PLUMES LEDGER -->
-    <section
-      id="citadel-plumes-ledger"
-      class="rounded-2xl border-2 border-[#38bdf8]/70 bg-[#071527] p-5 space-y-3"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
-            🔮 GRAND SKY PLAZA AWAKENING
-          </span>
-          <h2 class="mt-1 font-pixel text-sm text-[#f0f9ff]">
-            6 Celestial Plumes of Avalon
-          </h2>
+    <!-- CHAMBER IV: CITADEL CHRONICLES -->
+    <section id="citadel-lore" class="sc-chamber" aria-labelledby="citadel-lore-title">
+      <div class="sc-chamber__top">
+        <div class="sc-chamber__titlegroup">
+          <div class="sc-eyebrow-row">
+            <ChapelPixelIcon name="book" size={16} />
+            <span class="sc-eyebrow">ARCHIVES OF THE HIGH CITADEL</span>
+          </div>
+          <h2 id="citadel-lore-title" class="sc-h2">Chronicles of Avalon Keep</h2>
         </div>
-        <span id="citadel-plumes-count" class="font-mono text-xs font-bold text-[#fde047]">
-          0 / 6 Plumes Collected
-        </span>
       </div>
 
-      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {allPlumes.map((plume) => (
-          <div
-            data-plume-card={plume.key}
-            class="rounded-xl border border-[#1e3a8a] bg-[#0b1f3a] p-3 transition"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-pixel text-[10px] text-[#f8fafc]">
-                {plume.icon} {plume.name}
-              </span>
-              <span
-                data-plume-badge={plume.key}
-                class="rounded border border-[#334155] bg-[#0f172a] px-1.5 py-0.5 font-mono text-[9px] text-[#94a3b8]"
-              >
-                LOCKED
-              </span>
+      <div class="sc-chamber__body">
+        <div class="sc-lore-grid">
+          {citadelChronicles.map((c) => (
+            <div class="sc-lore-tablet" style={`--tablet-accent: ${c.accent}`}>
+              <div class="sc-lore-tablet__top">
+                <ChapelPixelIcon name={c.icon} size={14} />
+                <span>{c.tag}</span>
+              </div>
+              <h3>{c.title}</h3>
+              <p>{c.detail}</p>
             </div>
-            <p class="mt-1 text-[10px] text-[#93c5fd]">{plume.sanctum}</p>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAMBER V: SIX CELESTIAL PLUMES RELIQUARY -->
+    <section id="citadel-plumes-ledger" class="sc-chamber" aria-labelledby="citadel-reliquary-title">
+      <div class="sc-chamber__top">
+        <div class="sc-chamber__titlegroup">
+          <div class="sc-eyebrow-row">
+            <ChapelPixelIcon name="shrine" size={16} />
+            <span class="sc-eyebrow">SANCTUARY RELIQUARY &middot; SIX CELESTIAL PLUMES</span>
           </div>
-        ))}
+          <h2 id="citadel-reliquary-title" class="sc-h2">Avalon Awakening Progress</h2>
+        </div>
+        <span id="citadel-plumes-count" class="sc-counter-badge">0 / 6 PLUMES</span>
+      </div>
+
+      <div class="sc-chamber__body">
+        <div
+          id="citadel-reliquary-meter"
+          class="sc-meter"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={6}
+          aria-valuenow={0}
+        >
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <span class="sc-meter__pane" data-reliquary-seg={idx}></span>
+          ))}
+        </div>
+
+        <div class="sc-reliquary-grid">
+          {allPlumes.map((plume) => (
+            <a href={plume.route} data-plume-card={plume.key} data-unlocked="0" class="sc-reliquary-slot">
+              <div class="sc-reliquary-slot__top">
+                <span class="sc-reliquary-slot__icon">
+                  <ChapelPixelIcon name="plume" size={16} />
+                </span>
+                <span class="sc-reliquary-slot__name">{plume.name}</span>
+                <span data-plume-badge={plume.key} class="sc-reliquary-badge">LOCKED</span>
+              </div>
+              <div class="sc-reliquary-slot__sanctum">{plume.sanctum}</div>
+              <p class="sc-reliquary-slot__trial">{plume.trial}</p>
+            </a>
+          ))}
+        </div>
+
+        <div id="citadel-fountain-cta" hidden class="sc-awakened-cta">
+          <span>
+            <strong>6 / 6 Celestial Plumes Complete!</strong> Return to Crystal Plaza and touch the Azure Crystal Fountain to awaken Sky Castle Avalon.
+          </span>
+          <a href="/sky-castle?from=citadel" class="sc-btn sc-btn--gold">
+            <ChapelPixelIcon name="spark" size={13} />
+            <span>Return to Crystal Plaza</span>
+            <ChapelPixelIcon name="arrow-up-right" size={11} />
+          </a>
+        </div>
       </div>
     </section>
 
     <WhereTo currentPath="/sky-castle/citadel" />
   </article>
+
+  <style>
+    .citadel-page {
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      color: #e0f2fe;
+    }
+    .sc-chamber {
+      background: #091533;
+      border: 3px solid #1e3a8a;
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 2px #040917, 4px 4px 0 #020510;
+      overflow: hidden;
+    }
+    .sc-cornice {
+      height: 6px;
+      background: repeating-linear-gradient(90deg, #38bdf8 0 12px, #f8fafc 12px 24px, #f5c84c 24px 36px);
+      border-bottom: 2px solid #040917;
+    }
+    .sc-chamber__top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #0c1d45;
+      border-bottom: 2px solid #1e3a8a;
+      box-shadow: inset 0 -2px 0 #040917;
+    }
+    .sc-chamber__top--gold { border-bottom-color: #f5c84c; }
+    .sc-chamber__titlegroup { display: flex; flex-direction: column; gap: 2px; }
+    .sc-eyebrow-row { display: flex; align-items: center; gap: 7px; }
+    .sc-eyebrow {
+      font-family: var(--font-pixel, 'Silkscreen', monospace);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+    }
+    .sc-h1, .sc-h2 {
+      margin: 0;
+      font-family: var(--font-pixel, 'Silkscreen', monospace);
+      color: #fffdf5;
+      line-height: 1.15;
+    }
+    .sc-h1 { font-size: clamp(18px, 3cqw, 24px); text-shadow: 0 2px 0 #020617; }
+    .sc-h2 { font-size: clamp(14px, 2.2cqw, 17px); }
+    .sc-chamber__body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .sc-intro { margin: 0; font-size: 13px; line-height: 1.55; color: #dbeafe; }
+
+    .sc-seal, .sc-counter-badge, .sc-score-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 2px;
+      font-family: var(--font-pixel, 'Silkscreen', monospace);
+      font-size: 10px; font-weight: 700; border: 2px solid;
+    }
+    .sc-seal--locked { background: #071026; border-color: #38bdf8; color: #7dd3fc; }
+    .sc-seal--awarded { background: #422006; border-color: #f5c84c; color: #fef08a; box-shadow: 0 0 10px rgba(245, 200, 76, 0.25); }
+    .sc-counter-badge, .sc-score-chip { background: #060f24; border-color: #f5c84c; color: #fde047; }
+
+    .sc-council-box {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 10px;
+      background: #060e24; border: 2px solid #2563eb; border-radius: 2px;
+      box-shadow: inset 0 0 0 2px #030712;
+    }
+    .sc-portraits { display: flex; gap: 8px; }
+    .sc-portrait-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 6px 7px; background: #0c1a3c; border: 2px solid #1e3a8a; border-radius: 2px;
+      color: #93c5fd; cursor: pointer; transition: transform 100ms ease, border-color 120ms ease;
+    }
+    .sc-portrait-tab:hover, .sc-portrait-tab.is-speaking {
+      border-color: #f5c84c; background: #172e63; color: #fef08a; transform: translateY(-1px);
+    }
+    .sc-portrait-frame {
+      position: relative; width: 44px; height: 44px; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #1d4ed8, #07122b 82%);
+      border: 2px solid #38bdf8; border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sc-pmd-portrait, .sc-digi-portrait { position: relative; overflow: hidden; flex-shrink: 0; }
+    .sc-digi-canvas { width: 44px; height: 44px; image-rendering: pixelated; display: block; }
+    .sky-digi-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .sc-portrait-label {
+      font-family: var(--font-pixel, 'Silkscreen', monospace);
+      font-size: 9px; font-weight: 700; white-space: nowrap;
+    }
+    .sc-dialogue-well { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+    .sc-dialogue-well__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .sc-speaker-plate {
+      font-family: var(--font-pixel, 'Silkscreen', monospace);
+      font-size: 11px; font-weight: 700; color: #fde047;
+    }
+    .sc-walk-hint {
+      font-family: var(--font-pixel, 'Silkscreen', monospace);
+      font-size: 8.5px; color: #7dd3fc; opacity: 0.85;
+    }
+    .sc-dialogue-quote { margin: 0; font-size: 13px; line-height: 1.48; color: #f8fafc; }
+
+    .sc-station-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .sc-station-btn {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      background: #0b193c; border: 2px solid #2563eb; border-radius: 2px;
+      color: #e0f2fe; text-align: left; cursor: pointer;
+      box-shadow: 2px 2px 0 #020510;
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    .sc-station-btn:hover { border-color: #f5c84c; background: #142a63; transform: translate(-1px, -1px); }
+    .sc-station-btn__icon {
+      width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+      background: #060f24; border: 1.5px solid #38bdf8; border-radius: 2px; flex-shrink: 0;
+    }
+    .sc-station-btn__text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .sc-station-btn__text strong { font-size: 11.5px; font-weight: 700; color: #fffdf5; line-height: 1.2; }
+    .sc-station-btn__text span { font-size: 10px; color: #93c5fd; line-height: 1.25; }
+    .sc-kbd {
+      padding: 2px 5px; background: #040917; border: 1px solid #38bdf8; border-radius: 2px;
+      font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9px; color: #fde047;
+    }
+    .sc-hotkey-foot {
+      text-align: center; font-family: var(--font-pixel, 'Silkscreen', monospace);
+      font-size: 9.5px; color: #93c5fd; padding-top: 2px;
+    }
+
+    .sc-trial-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .sc-ctrl-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+      background: #08132e; border: 2px solid #38bdf8; border-radius: 2px;
+      color: #e0f2fe; font-family: var(--font-pixel, 'Silkscreen', monospace);
+      font-size: 9.5px; font-weight: 700; cursor: pointer;
+    }
+    .sc-ctrl-btn:hover { border-color: #f5c84c; color: #fef08a; }
+
+    .sc-pillar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .sc-pillar-card {
+      display: flex; flex-direction: column; gap: 6px; padding: 12px; text-align: left;
+      background: #061029; border: 2px solid #1e40af; border-radius: 2px;
+      color: #e0f2fe; cursor: pointer; box-shadow: 3px 3px 0 #020510;
+      transition: transform 90ms ease, border-color 120ms ease;
+    }
+    .sc-pillar-card:hover { border-color: #f5c84c; transform: translate(-1px, -1px); }
+    .sc-pillar-card.is-done { border-color: #22c55e; background: #071e22; }
+    .sc-pillar-card.is-next { border-color: #f5c84c; box-shadow: 0 0 12px rgba(245, 200, 76, 0.2), 3px 3px 0 #020510; }
+    .sc-pillar-card__head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .sc-pillar-card__code { font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 10px; font-weight: 700; color: #fde047; }
+    .sc-state-badge {
+      padding: 2px 6px; border: 1.5px solid #334155; border-radius: 2px;
+      background: #040917; color: #94a3b8;
+      font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 8.5px; font-weight: 700;
+    }
+    .sc-state-badge.is-done { border-color: #22c55e; color: #86efac; background: #052e16; }
+    .sc-state-badge.is-next { border-color: #f5c84c; color: #fef08a; background: #422006; }
+    .sc-pillar-card__icon {
+      width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+      background: #0c1d45; border: 2px solid #2563eb; border-radius: 2px; margin: 2px 0;
+    }
+    .sc-pillar-card__title { margin: 0; font-size: 13px; font-weight: 700; color: #fffdf5; }
+    .sc-pillar-card__spec { margin: 0; font-size: 10.5px; font-weight: 700; color: #7dd3fc; }
+    .sc-pillar-card__desc { margin: 0; font-size: 11.5px; line-height: 1.45; color: #cbd5e1; }
+
+    .sc-trial-ribbon {
+      padding: 10px 12px; background: #060f24; border: 2px solid #1e3a8a; border-radius: 2px;
+      font-size: 12.5px; color: #bae6fd;
+    }
+    .sc-trial-ribbon.is-awakened { border-color: #22c55e; background: #052e16; color: #bbf7d0; }
+
+    .sc-split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .sc-subpane {
+      display: flex; flex-direction: column; gap: 8px; padding: 12px;
+      background: #061029; border: 2px solid #1e3a8a; border-radius: 2px;
+    }
+    .sc-pane-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-pixel, 'Silkscreen', monospace);
+      font-size: 9.5px; font-weight: 700; color: #7dd3fc;
+    }
+    .sc-pane-kicker--gold { color: #f5c84c; }
+    .sc-subhead { margin: 0; font-size: 14px; font-weight: 700; color: #fffdf5; }
+    .sc-copy { margin: 0; font-size: 12.5px; line-height: 1.5; color: #dbeafe; }
+    .sc-meta-line { margin: 0; font-size: 11.5px; color: #93c5fd; }
+    .sc-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .sc-btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
+      border: 2px solid; border-radius: 2px; cursor: pointer;
+      font-family: var(--font-pixel, 'Silkscreen', monospace);
+      font-size: 10.5px; font-weight: 700; text-decoration: none;
+      box-shadow: 2px 2px 0 #020510;
+    }
+    .sc-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .sc-btn--accent { background: #0369a1; border-color: #38bdf8; color: #fffdf5; }
+    .sc-btn--accent:hover:not(:disabled) { background: #0284c7; border-color: #f5c84c; }
+    .sc-btn--gold { background: #92400e; border-color: #f5c84c; color: #fef9c3; }
+    .sc-btn--gold:hover:not(:disabled) { background: #b45309; border-color: #fde047; }
+
+    .sc-lore-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .sc-lore-tablet {
+      display: flex; flex-direction: column; gap: 6px; padding: 12px;
+      background: #061029; border: 2px solid #1e3a8a; border-top: 4px solid var(--tablet-accent, #f5c84c);
+      border-radius: 2px;
+    }
+    .sc-lore-tablet__top {
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 9px; font-weight: 700; color: #fde047;
+    }
+    .sc-lore-tablet h3 { margin: 0; font-size: 13px; font-weight: 700; color: #fffdf5; }
+    .sc-lore-tablet p { margin: 0; font-size: 12px; line-height: 1.5; color: #cbd5e1; }
+
+    .sc-meter {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+      padding: 6px; background: #040917; border: 2px solid #1e3a8a; border-radius: 2px;
+    }
+    .sc-meter__pane { height: 10px; background: #0f1d3d; border: 1px solid #1e3a8a; border-radius: 1px; }
+    .sc-meter__pane[data-filled="1"] { background: linear-gradient(180deg, #fde047, #d97706); border-color: #fef08a; box-shadow: 0 0 8px rgba(245, 200, 76, 0.45); }
+    .sc-reliquary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .sc-reliquary-slot {
+      display: flex; flex-direction: column; gap: 5px; padding: 10px;
+      background: #060f24; border: 2px solid #1e3a8a; border-radius: 2px;
+      text-decoration: none; color: #cbd5e1;
+    }
+    .sc-reliquary-slot:hover { border-color: #38bdf8; }
+    .sc-reliquary-slot[data-unlocked="1"] { border-color: #f5c84c; background: #102042; color: #f8fafc; }
+    .sc-reliquary-slot__top { display: flex; align-items: center; gap: 6px; }
+    .sc-reliquary-slot__icon { color: #64748b; display: inline-flex; }
+    .sc-reliquary-slot[data-unlocked="1"] .sc-reliquary-slot__icon { color: #fde047; }
+    .sc-reliquary-slot__name { flex: 1; font-size: 11.5px; font-weight: 700; color: #fffdf5; }
+    .sc-reliquary-badge {
+      padding: 2px 5px; border: 1px solid #334155; border-radius: 2px; background: #040917;
+      font-family: var(--font-pixel, 'Silkscreen', monospace); font-size: 8.5px; color: #94a3b8;
+    }
+    .sc-reliquary-slot[data-unlocked="1"] .sc-reliquary-badge { border-color: #22c55e; background: #052e16; color: #86efac; }
+    .sc-reliquary-slot__sanctum { font-size: 10.5px; font-weight: 700; color: #7dd3fc; }
+    .sc-reliquary-slot__trial { margin: 0; font-size: 11px; line-height: 1.4; color: #94a3b8; }
+    .sc-awakened-cta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; background: #052e16; border: 2px solid #22c55e; border-radius: 2px; font-size: 12.5px; color: #dcfce7;
+    }
+
+    @container (max-width: 680px) {
+      .sc-council-box { grid-template-columns: minmax(0, 1fr); }
+      .sc-station-grid, .sc-pillar-grid, .sc-lore-grid, .sc-reliquary-grid, .sc-split-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
 
   <script>
     import {
@@ -408,8 +779,22 @@ const architecturePillars = [
       getSkyPlumes,
       type SkyPlumeKey,
     } from '../../engine/skyInteriorShared';
+    import {
+      claimSkySanctumBlessing,
+      getSkyBlessingCooldownSec,
+      hydrateSkyDigimonPortraits,
+      isSkyGuardianDefeated,
+      launchSkyGuardianDuel,
+    } from '../../engine/skyCastle/skySanctumRpg';
 
     const citadelUnlockedPillars = new Set<number>();
+
+    const CITADEL_EXTRA_DIALOGUES: Record<string, { speaker: string; quote: string }> = {
+      'flagship-ledger': {
+        speaker: 'Royal Charter Archive',
+        quote: 'Preserves the ancient Treaties of the Cloud-Sea, Citadel Knights, and Crystal Fountain resonance.',
+      },
+    };
 
     function triggerSkyFx(text: string, color = '#38bdf8') {
       window.dispatchEvent(new CustomEvent('town:sky-fx', { detail: { text, color } }));
@@ -422,39 +807,75 @@ const architecturePillars = [
       if (qt) qt.textContent = `“${quote}”`;
     }
 
+    function highlightCitadelGuardian(propId: string) {
+      document.querySelectorAll<HTMLButtonElement>('.sc-portrait-tab').forEach((tab) => {
+        const on = tab.getAttribute('data-citadel-walk') === propId;
+        tab.classList.toggle('is-speaking', on);
+        tab.setAttribute('aria-selected', String(on));
+      });
+    }
+
     function syncCitadelPlumesUi() {
       const plumes = getSkyPlumes();
       const total = countSkyPlumes();
       const pill = document.getElementById('citadel-plume-status-pill');
       const countEl = document.getElementById('citadel-plumes-count');
-      if (countEl) countEl.textContent = `${total} / 6 Plumes Collected`;
+      const meter = document.getElementById('citadel-reliquary-meter');
+      const cta = document.getElementById('citadel-fountain-cta');
+
+      if (countEl) countEl.textContent = `${total} / 6 PLUMES`;
+      if (meter) meter.setAttribute('aria-valuenow', String(total));
+      document.querySelectorAll<HTMLElement>('[data-reliquary-seg]').forEach((seg, idx) => {
+        seg.setAttribute('data-filled', idx < total ? '1' : '0');
+      });
+      if (cta) cta.hidden = total < 6;
 
       if (pill) {
-        if (plumes.sovereignty) {
-          pill.textContent = '👑 Plume of Sovereignty: AWARDED';
-          pill.className =
-            'rounded border border-[#fde047] bg-[#422006] px-2 py-0.5 font-mono text-[10px] font-bold text-[#fef08a]';
-        } else {
-          pill.textContent = '🪶 Plume of Sovereignty: UNCLAIMED';
-          pill.className =
-            'rounded border border-[#64748b] bg-[#0f172a] px-2 py-0.5 font-mono text-[10px] font-bold text-[#cbd5e1]';
-        }
+        pill.textContent = plumes.sovereignty
+          ? 'PLUME OF SOVEREIGNTY: AWARDED'
+          : 'PLUME OF SOVEREIGNTY: LOCKED';
+        pill.className = plumes.sovereignty ? 'sc-seal sc-seal--awarded' : 'sc-seal sc-seal--locked';
       }
 
       (Object.keys(SKY_PLUMES_META) as SkyPlumeKey[]).forEach((key) => {
         const badge = document.querySelector<HTMLElement>(`[data-plume-badge="${key}"]`);
         const card = document.querySelector<HTMLElement>(`[data-plume-card="${key}"]`);
         const unlocked = Boolean(plumes[key]);
-        if (badge) {
-          badge.textContent = unlocked ? 'EARNED' : 'LOCKED';
-          badge.className = unlocked
-            ? 'rounded border border-[#22c55e] bg-[#052e16] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#86efac]'
-            : 'rounded border border-[#334155] bg-[#0f172a] px-1.5 py-0.5 font-mono text-[9px] text-[#94a3b8]';
-        }
-        if (card) {
-          card.style.borderColor = unlocked ? '#38bdf8' : '#1e3a8a';
-        }
+        if (badge) badge.textContent = unlocked ? 'EARNED' : 'LOCKED';
+        if (card) card.setAttribute('data-unlocked', unlocked ? '1' : '0');
       });
+    }
+
+    function syncCitadelRpgUi() {
+      const badge = document.getElementById('citadel-duel-badge');
+      const status = document.getElementById('citadel-duel-status');
+      const healBtn = document.getElementById('btn-citadel-heal') as HTMLButtonElement | null;
+      const healLbl = document.getElementById('citadel-heal-label');
+      const blessStatus = document.getElementById('citadel-bless-status');
+
+      const beaten = isSkyGuardianDefeated('sovereignty');
+      if (badge) {
+        badge.textContent = beaten ? 'HONORED' : 'UNBEATEN';
+        badge.style.borderColor = beaten ? '#4ADE80' : '#F5C84C';
+        badge.style.color = beaten ? '#86EFAC' : '#FEF08A';
+      }
+      if (status && beaten) {
+        status.textContent =
+          'Rayquaza remembers your command! Rematches grant 3,500 Pokédollars, +750 XP & 1x Sitrus Berry.';
+      }
+
+      const cd = getSkyBlessingCooldownSec('sovereignty');
+      if (healBtn && healLbl && blessStatus) {
+        if (cd > 0) {
+          healLbl.textContent = `Recharging (${cd}s)`;
+          healBtn.disabled = true;
+          blessStatus.textContent = `Crown Oath recharging — ready again in ${cd}s.`;
+        } else {
+          healLbl.textContent = 'Receive Crown Oath';
+          healBtn.disabled = false;
+          blessStatus.textContent = 'Ready — 100% Party HP + 5m Sky XP Surge + 1x Moomoo Milk.';
+        }
+      }
     }
 
     function renderCitadelPillars() {
@@ -467,33 +888,31 @@ const architecturePillars = [
         const stateEl = document.querySelector<HTMLElement>(`[data-pillar-state="${step}"]`);
         const btn = document.querySelector<HTMLButtonElement>(`[data-citadel-pillar="${step}"]`);
         const active = citadelUnlockedPillars.has(step);
+        const isNext = !active && step === count + 1;
         if (stateEl) {
-          stateEl.textContent = active ? 'SYNCED ✓' : 'STANDBY';
-          stateEl.className = active
-            ? 'rounded border border-[#22c55e] bg-[#052e16] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#86efac]'
-            : 'rounded border border-[#334155] bg-[#0f172a] px-1.5 py-0.5 font-mono text-[9px] text-[#94a3b8]';
+          stateEl.textContent = active ? 'SYNCED' : isNext ? 'NEXT' : 'STANDBY';
+          stateEl.classList.toggle('is-done', active);
+          stateEl.classList.toggle('is-next', isNext);
         }
         if (btn) {
-          btn.style.borderColor = active ? '#22c55e' : '#1e40af';
+          btn.classList.toggle('is-done', active);
+          btn.classList.toggle('is-next', isNext);
         }
       });
 
       if (bannerEl) {
-        if (count === 3) {
-          bannerEl.className =
-            'mt-4 rounded-xl border border-[#22c55e] bg-[#052e16]/70 px-4 py-3 text-xs text-[#bbf7d0]';
-          bannerEl.innerHTML =
-            '👑 <strong>All 3 Architecture Pillars Synchronized!</strong> Rayquaza bestows the <strong class="text-[#fde047]">Plume of Sovereignty</strong>. Return to Grand Sky Plaza when 6/6 Plumes shine!';
-        } else {
-          bannerEl.className =
-            'mt-4 rounded-xl border border-[#1e3a8a] bg-[#071123] px-4 py-3 text-xs text-[#93c5fd]';
-          bannerEl.innerHTML = `Alignment Progress: <strong class="text-[#fde047]">${count} / 3</strong> Pillars Synced — activate Pillar 0${count + 1} next.`;
-        }
+        bannerEl.classList.toggle('is-awakened', count === 3);
+        bannerEl.innerHTML =
+          count === 3
+            ? '<strong>All 3 Sovereign Pillars Synchronized!</strong> Rayquaza bestows the <strong class="text-[#FDE047]">Plume of Sovereignty</strong>.'
+            : `Alignment Progress: <strong class="text-[#FDE047]">${count} / 3</strong> Pillars Synced &mdash; ignite Pillar 0${count + 1} next.`;
       }
     }
 
     function wireCitadelPage() {
       if (!document.querySelector('.citadel-page')) return;
+
+      hydrateSkyDigimonPortraits();
 
       if (getSkyPlumes().sovereignty) {
         citadelUnlockedPillars.add(1);
@@ -502,15 +921,7 @@ const architecturePillars = [
       }
       renderCitadelPillars();
       syncCitadelPlumesUi();
-
-      const exitBtn = document.getElementById('citadel-exit-btn') as HTMLAnchorElement | null;
-      if (exitBtn && exitBtn.dataset.wired !== '1') {
-        exitBtn.dataset.wired = '1';
-        exitBtn.addEventListener('click', () => {
-          const respawn = exitBtn.getAttribute('data-respawn');
-          if (respawn) sessionStorage.setItem('sky-castle:respawn', respawn);
-        });
-      }
+      syncCitadelRpgUi();
 
       document.querySelectorAll<HTMLButtonElement>('[data-citadel-walk]').forEach((btn) => {
         if (btn.dataset.wired === '1') return;
@@ -525,6 +936,7 @@ const architecturePillars = [
 
           if (propId) {
             document.querySelector<HTMLButtonElement>(`.town-label[data-id="${propId}"]`)?.click();
+            highlightCitadelGuardian(propId);
           }
           if (speaker && quote) setCitadelDialogue(speaker, quote);
           if (fxText) triggerSkyFx(fxText, fxColor || '#38bdf8');
@@ -543,14 +955,14 @@ const architecturePillars = [
           const expected = citadelUnlockedPillars.size + 1;
 
           if (citadelUnlockedPillars.has(step)) {
-            triggerSkyFx(`PILLAR 0${step} ALREADY LOCKED`, '#7dd3fc');
+            triggerSkyFx(`PILLAR 0${step} ACTIVE`, '#7dd3fc');
             return;
           }
           if (step !== expected) {
-            triggerSkyFx(`SYNC PILLAR 0${expected} FIRST!`, '#f87171');
+            triggerSkyFx(`IGNITE PILLAR 0${expected} FIRST!`, '#f87171');
             setCitadelDialogue(
-              'Imperialdramon Paladin Mode',
-              `Sequence discipline matters! Activate Pillar 0${expected} before Pillar 0${step}.`,
+              'Imperialdramon PM · Order Knight',
+              `Hold formation! Synchronize Pillar 0${expected} before Pillar 0${step}.`,
             );
             return;
           }
@@ -559,7 +971,7 @@ const architecturePillars = [
           renderCitadelPillars();
           if (citadelUnlockedPillars.size === 3) {
             awardSkyPlume('sovereignty');
-            triggerSkyFx('👑 PLUME OF SOVEREIGNTY UNLOCKED!', '#fde047');
+            triggerSkyFx('PLUME OF SOVEREIGNTY UNLOCKED!', '#fde047');
             setCitadelDialogue(
               'Rayquaza · Stratospheric Sovereign',
               'Magnificent synchronization! The Plume of Sovereignty now shines beside your Sky Castle crest.',
@@ -580,6 +992,56 @@ const architecturePillars = [
           triggerSkyFx('PILLAR ARRAY RESET', '#94a3b8');
         });
       }
+
+      const healBtn = document.getElementById('btn-citadel-heal');
+      if (healBtn && healBtn.dataset.wired !== '1') {
+        healBtn.dataset.wired = '1';
+        healBtn.addEventListener('click', () => {
+          const res = claimSkySanctumBlessing('sovereignty');
+          if (!res.ok) {
+            syncCitadelRpgUi();
+            return;
+          }
+          triggerSkyFx('CROWN OATH BLESSING!', '#38bdf8');
+          setCitadelDialogue(
+            'Imperialdramon PM · Crown Oath',
+            `${res.blessingTitle}: ${res.rewardLabel} bestowed upon your party!`,
+          );
+          syncCitadelRpgUi();
+        });
+      }
+
+      const duelBtn = document.getElementById('btn-citadel-duel');
+      if (duelBtn && duelBtn.dataset.wired !== '1') {
+        duelBtn.dataset.wired = '1';
+        duelBtn.addEventListener('click', () => {
+          const launched = launchSkyGuardianDuel({
+            plumeKey: 'sovereignty',
+            waveText: 'RAYQUAZA SOVEREIGN DEFEATED!',
+            onVictory: ({ firstClear, giftLabel }) => {
+              setCitadelDialogue(
+                'Rayquaza · Stratospheric Sovereign',
+                firstClear
+                  ? `Magnificent resolve! First-clear Sanctuary Prize: ${giftLabel}!`
+                  : `Another victory above the clouds! Claimed ${giftLabel}.`,
+              );
+              syncCitadelRpgUi();
+            },
+            onDefeat: () => {
+              setCitadelDialogue(
+                'Valkyrimon · Citadel',
+                'Your party was safely carried back to the Firmament Prism at 100% HP.',
+              );
+            },
+          });
+          if (!launched) {
+            setCitadelDialogue(
+              'Rayquaza · Stratospheric Sovereign',
+              'Bring at least one active Pokémon before challenging the High Throne!',
+            );
+          }
+        });
+      }
     }
 
     function handleCitadelSceneEvent(e: Event) {
@@ -588,13 +1050,15 @@ const architecturePillars = [
       const propId = ce.detail?.id;
       if (!propId) return;
       const station = document.querySelector<HTMLButtonElement>(`[data-citadel-walk="${propId}"]`);
-      const speaker = station?.getAttribute('data-speaker');
-      const quote = station?.getAttribute('data-quote');
+      const speaker = station?.getAttribute('data-speaker') || CITADEL_EXTRA_DIALOGUES[propId]?.speaker;
+      const quote = station?.getAttribute('data-quote') || CITADEL_EXTRA_DIALOGUES[propId]?.quote;
       if (speaker && quote) setCitadelDialogue(speaker, quote);
+      highlightCitadelGuardian(propId);
     }
 
     function handleCitadelKey(e: KeyboardEvent) {
-      if (!document.querySelector('.citadel-page')) return;
+      const pageEl = document.querySelector<HTMLElement>('.citadel-page');
+      if (!pageEl) return;
       if (
         document.activeElement instanceof HTMLInputElement ||
         document.activeElement instanceof HTMLTextAreaElement ||
@@ -605,16 +1069,19 @@ const architecturePillars = [
         return;
       }
       if (e.key === 'Escape') {
-        (document.getElementById('citadel-exit-btn') as HTMLAnchorElement | null)?.click();
+        const respawn = pageEl.getAttribute('data-exit-respawn');
+        if (respawn) sessionStorage.setItem('sky-castle:respawn', respawn);
+        window.location.href = '/sky-castle?from=citadel';
         return;
       }
       const matched = document.querySelector<HTMLButtonElement>(
-        `.citadel-station-btn[data-hotkey="${e.key.toLowerCase()}"]`,
+        `.sc-station-btn[data-hotkey="${e.key.toLowerCase()}"]`,
       );
       matched?.click();
     }
 
     window.addEventListener('sky:plume-updated', syncCitadelPlumesUi);
+    window.addEventListener('sky:rpg:changed', syncCitadelRpgUi);
     window.addEventListener('town:sky-prop-interact', handleCitadelSceneEvent);
     window.addEventListener('keydown', handleCitadelKey);
 

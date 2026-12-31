@@ -1,66 +1,65 @@
-import { TILE_SIZE } from './sprites';
-import { townConfig, type TileTypeKey } from './townConfig';
 import {
-    renderAllConnectedHedges,
+  renderDarkCastleEdgeVignette,
+  renderDarkCastleLiveFx,
+  renderDarkCastleOverheads,
+} from './darkCastle/darkCastleLiveFx';
+import {
+  drawDarkCastleForegroundFraming,
+  drawDarkCastleProps,
+  drawDarkCastleStructuresBase,
+} from './darkCastle/darkCastleStructures';
+import { preloadDarkCastleBuildingSprites } from './darkCastle/darkCastleBuildingSprites';
+import { drawDarkCastleTerrain } from './darkCastle/darkCastleTerrain';
+import { TILE_SIZE } from './sprites';
+import {
+  renderAllConnectedHedges,
   renderConfiguredBenchesAndLamps,
   renderConfiguredExtraEntities,
   renderConfiguredFlowerBeds,
   renderManicuredTownTrees,
   renderTileOverrideByKey,
 } from './townBackground';
-import { DARK_CASTLE_IMAGE_SRC } from './darkCastleMap';
+import { townConfig, type TileTypeKey } from './townConfig';
 import type { TownMap } from './types';
 
-let cachedCastleImg: HTMLImageElement | null = null;
-let cachedCastleLoaded = false;
+export {
+  renderDarkCastleEdgeVignette,
+  renderDarkCastleLiveFx,
+  renderDarkCastleOverheads,
+};
 
 /**
- * Renders the 45x64 (720x1024 px) Dark Castle map backed by the bespoke
- * pixel-art Dark Castle citadel artwork, plus any Town Editor overlays/entities.
+ * Renders the 50x50 (800x800 px) 16-bit pixel-art Dark Castle map:
+ * abyssal void chasm, molten caldera & fissure magma, 3D striated obsidian cliffs,
+ * forged anchor chains, glowing amethyst crystal bridges, 6 monumental 3/4 top-down
+ * landmarks (supporting optional custom transparent PNG sprites via manifest),
+ * foreground environmental framing, props, and optional Town Editor 6.0 overlays.
  */
 export function createDarkCastleBackgroundCanvas(
   map: TownMap,
   onImageReady?: () => void
 ): HTMLCanvasElement {
+  preloadDarkCastleBuildingSprites(onImageReady);
+
   const canvas = document.createElement('canvas');
   canvas.width = map.w * TILE_SIZE;
   canvas.height = map.h * TILE_SIZE;
   const ctx = canvas.getContext('2d')!;
-
-  // Fallback obsidian backdrop while image loads
-  ctx.fillStyle = '#090512';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  if (typeof Image !== 'undefined') {
-    if (!cachedCastleImg) {
-      cachedCastleImg = new Image();
-      cachedCastleImg.onload = () => {
-        cachedCastleLoaded = true;
-        onImageReady?.();
-      };
-      cachedCastleImg.src = DARK_CASTLE_IMAGE_SRC;
-    }
-
-    if (cachedCastleLoaded && cachedCastleImg.complete && cachedCastleImg.naturalWidth > 0) {
-      ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(cachedCastleImg, 0, 0, canvas.width, canvas.height);
-      ctx.restore();
-    } else if (onImageReady) {
-      const prevOnload = cachedCastleImg.onload;
-      cachedCastleImg.onload = (ev) => {
-        cachedCastleLoaded = true;
-        if (typeof prevOnload === 'function') {
-          prevOnload.call(cachedCastleImg!, ev);
-        }
-        onImageReady();
-      };
-    }
-  }
-
-  // Optional Town Editor floor overrides
   ctx.imageSmoothingEnabled = false;
+
+  // 1. Stratified void chasm, lava caldera/fissure, 3D cliffs, stone plazas, chains, bridges & dead trees
+  drawDarkCastleTerrain(ctx, map);
+
+  // 2. Six monumental Dark Castle structures (custom PNG when present, 3/4 procedural fallback otherwise)
+  drawDarkCastleStructuresBase(ctx);
+
+  // 2b. Foreground environmental framing hugging building shoulders (lanterns, crystals, roses, vault chains)
+  drawDarkCastleForegroundFraming(ctx);
+
+  // 3. Y-sorted props (braziers, runic spires, gargoyles, anvil, coal cart, tombstones)
+  drawDarkCastleProps(ctx);
+
+  // 4. Optional Town Editor 6.0 floor overrides & custom entities
   for (let y = 0; y < map.h; y++) {
     for (let x = 0; x < map.w; x++) {
       const override = townConfig.getTileOverride(x, y);
@@ -71,7 +70,6 @@ export function createDarkCastleBackgroundCanvas(
   }
 
   renderAllConnectedHedges(ctx, map.w, map.h);
-  // Fences omitted so no iron bar artifacts render over bespoke Dark Castle artwork
   renderConfiguredFlowerBeds(ctx);
   renderManicuredTownTrees(ctx, false);
   renderConfiguredBenchesAndLamps(ctx, false);

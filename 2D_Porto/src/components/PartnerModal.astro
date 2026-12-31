@@ -168,6 +168,7 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
 </dialog>
 
 <script>
+  import { getDigimonById } from '../engine/digimonCatalog';
   import { COMPANIONS_MAP } from '../engine/pokemonCompanions';
   import { getStoredActiveFollower } from '../game/storage';
 
@@ -198,11 +199,18 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
         if (badge) badge.classList.toggle('hidden', !isActive);
       });
 
+      const digiComp = followerId && !COMPANIONS_MAP[followerId] ? getDigimonById(followerId) : undefined;
       if (followerId && COMPANIONS_MAP[followerId]) {
         const comp = COMPANIONS_MAP[followerId];
         if (activeIcon) activeIcon.textContent = comp.icon;
         if (activeName) activeName.textContent = `${comp.name} (${comp.title})`;
         if (activeSkillLabel) activeSkillLabel.textContent = `Skill: ${comp.skillName} (X)`;
+        if (useActiveSkillBtn) useActiveSkillBtn.classList.remove('hidden');
+        if (btnToggleRide) btnToggleRide.classList.remove('hidden');
+      } else if (digiComp) {
+        if (activeIcon) activeIcon.textContent = digiComp.iconEmoji;
+        if (activeName) activeName.textContent = `${digiComp.name} (${digiComp.stage} · ${digiComp.attribute})`;
+        if (activeSkillLabel) activeSkillLabel.textContent = `Skill: ${digiComp.signatureMove} (X)`;
         if (useActiveSkillBtn) useActiveSkillBtn.classList.remove('hidden');
         if (btnToggleRide) btnToggleRide.classList.remove('hidden');
       } else {
@@ -302,6 +310,10 @@ import { COMPANIONS } from '../engine/pokemonCompanions';
       const custom = e as CustomEvent<{ follower: { id: string } | null }>;
       const fid = custom.detail?.follower?.id || null;
       updateModalActiveState(fid);
+    });
+    window.addEventListener('digimon:companion-changed', (e: Event) => {
+      const custom = e as CustomEvent<{ companionId?: string | null }>;
+      updateModalActiveState(custom.detail?.companionId ?? null);
     });
 
     // Poké Ride changed event

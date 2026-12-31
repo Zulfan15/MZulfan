@@ -25,12 +25,25 @@ function isMainOceanTile(map: TownMap, x: number, y: number): boolean {
   return true;
 }
 
+function isNeSkyDockTile(x: number, y: number): boolean {
+  return x >= 91 && x <= 94 && y >= 26 && y <= 28;
+}
+
+function isSeBeachPierTile(x: number, y: number): boolean {
+  // x = 86 is natural golden beach land; x = 87..90 juts over seBayCut water
+  return x >= 87 && x <= 90 && y >= 83 && y <= 84;
+}
+
+function isOverwaterPierTile(x: number, y: number): boolean {
+  return isNeSkyDockTile(x, y) || isSeBeachPierTile(x, y);
+}
+
 function isSwArcticSea(x: number, y: number): boolean {
-  return x <= 44 && y >= 55;
+  return x <= 43 && y >= 55;
 }
 
 function isSeTropicalSea(x: number, y: number): boolean {
-  return x >= 56 && y >= 56;
+  return x >= 57 && y >= 55;
 }
 
 function px(
@@ -45,14 +58,83 @@ function px(
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-function coastPaletteFor(x: number, y: number): { top: string; lip: string; cliff: string } {
+function coastPaletteFor(x: number, y: number): {
+  biome: 'flame' | 'aqua' | 'cyber' | 'holy' | 'city';
+  top: string;
+  lip: string;
+  cliff: string;
+  cliffDark: string;
+  foam: string;
+} {
   const cls = classifyDigiLandAt(x, y);
-  if (!cls) return { top: '#63b240', lip: '#488f2e', cliff: '#27612d' };
-  if (cls.isBeachSand) return { top: '#edd598', lip: '#d9b574', cliff: '#9c783e' };
-  if (cls.region === 'flame') return { top: '#4a2b20', lip: '#693d2e', cliff: '#2d1610' };
-  if (cls.region === 'cyber') return { top: '#67c79b', lip: '#a7f3d0', cliff: '#477a78' };
-  if (cls.region === 'aqua') return { top: '#e2f1fe', lip: '#bae6fd', cliff: '#38bdf8' };
-  return { top: '#63b240', lip: '#4d9632', cliff: '#27612d' };
+  if (!cls) {
+    return {
+      biome: 'city',
+      top: '#63b240',
+      lip: '#488f2e',
+      cliff: '#27612d',
+      cliffDark: '#173d1b',
+      foam: 'rgba(240, 249, 255, 0.72)',
+    };
+  }
+  if (cls.isBeachSand) {
+    return {
+      biome: 'holy',
+      top: '#f5dfa2',
+      lip: '#edd598',
+      cliff: '#c49a52',
+      cliffDark: '#8c6831',
+      foam: 'rgba(240, 253, 255, 0.80)',
+    };
+  }
+  if (cls.region === 'flame') {
+    return {
+      biome: 'flame',
+      top: '#4a2b20',
+      lip: '#693d2e',
+      cliff: '#2d1610',
+      cliffDark: '#140806',
+      foam: 'rgba(203, 213, 225, 0.56)',
+    };
+  }
+  if (cls.region === 'cyber') {
+    return {
+      biome: 'cyber',
+      top: '#f0fdfa',
+      lip: '#dbece8',
+      cliff: '#94a3b8',
+      cliffDark: '#475569',
+      foam: 'rgba(204, 251, 241, 0.74)',
+    };
+  }
+  if (cls.region === 'aqua') {
+    return {
+      biome: 'aqua',
+      top: '#e8f5ff',
+      lip: '#bae6fd',
+      cliff: '#38bdf8',
+      cliffDark: '#0c4a6e',
+      foam: 'rgba(240, 249, 255, 0.86)',
+    };
+  }
+  if (cls.region === 'holy') {
+    return {
+      biome: 'holy',
+      top: '#70bf48',
+      lip: '#edd598',
+      cliff: '#b3894c',
+      cliffDark: '#785626',
+      foam: 'rgba(240, 253, 255, 0.76)',
+    };
+  }
+  return {
+    biome: 'city',
+    top: '#63b240',
+    lip: '#4d9632',
+    cliff: '#27612d',
+    cliffDark: '#173d1b',
+    foam: 'rgba(240, 249, 255, 0.74)',
+  };
 }
 
 /**
@@ -75,7 +157,7 @@ export function drawDigiOceanAndCoast(ctx: CanvasRenderingContext2D, map: TownMa
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const idx = y * w + x;
-      if (!isMainOceanTile(map, x, y)) {
+      if (!isMainOceanTile(map, x, y) && !isOverwaterPierTile(x, y)) {
         distToLand[idx] = 0;
         queue[tail++] = idx;
       }
@@ -105,50 +187,84 @@ export function drawDigiOceanAndCoast(ctx: CanvasRenderingContext2D, map: TownMa
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (!isMainOceanTile(map, x, y)) continue;
+      const isDockUnder = isOverwaterPierTile(x, y);
+      if (!isMainOceanTile(map, x, y) && !isDockUnder) continue;
       const idx = y * w + x;
       const d = distToLand[idx];
       const px0 = x * TILE_SIZE;
       const py0 = y * TILE_SIZE;
-      const swell = Math.sin(x * 0.35 + y * 0.25) * 0.45;
-      const effD = d + swell;
 
       const isArctic = isSwArcticSea(x, y);
       const isTrop = isSeTropicalSea(x, y);
-      const isNwVolcanic = x <= 44 && y <= 46;
+      const isNwVolcanic = x <= 43 && y <= 46;
+      const isNeWind = x >= 57 && y <= 46;
 
       const shallowCol = isTrop
-        ? '#45d0d8'
+        ? '#3ec7c4'
         : isArctic
-          ? '#4ab9eb'
+          ? '#3b9cd1'
           : isNwVolcanic
-            ? '#2f9ad1'
-            : '#37a9e0';
-      const midCol = isTrop ? '#1e85bf' : isArctic ? '#2177b8' : '#1b6bad';
-      const deepCol = isArctic ? '#124c85' : '#0f4478';
+            ? '#1c4d66'
+            : isNeWind
+              ? '#3cb5c4'
+              : '#34a3d9';
+      const midCol = isTrop
+        ? '#1b7bb3'
+        : isArctic
+          ? '#1e66a3'
+          : isNwVolcanic
+            ? '#133b5c'
+            : isNeWind
+              ? '#1b719e'
+              : '#1b6bad';
+      const deepCol = isArctic ? '#113f73' : isNwVolcanic ? '#0d2e52' : isTrop ? '#0e4273' : '#0f4270';
 
-      if (effD <= 1.8) {
-        ctx.fillStyle = shallowCol;
-        ctx.fillRect(px0, py0, TILE_SIZE, TILE_SIZE);
-      } else if (effD <= 2.5) {
-        ctx.fillStyle = midCol;
-        ctx.fillRect(px0, py0, TILE_SIZE, TILE_SIZE);
-        ctx.fillStyle = shallowCol;
-        for (let sy = 0; sy < TILE_SIZE; sy += 2) {
-          for (let sx = (((py0 + sy) >> 1) & 1) * 2; sx < TILE_SIZE; sx += 4) {
-            ctx.fillRect(px0 + sx, py0 + sy, 2, 2);
-          }
-        }
-      } else if (effD <= 3.75) {
-        ctx.fillStyle = midCol;
-        ctx.fillRect(px0, py0, TILE_SIZE, TILE_SIZE);
-      } else if (effD <= 4.6) {
-        ctx.fillStyle = deepCol;
-        ctx.fillRect(px0, py0, TILE_SIZE, TILE_SIZE);
-        ctx.fillStyle = midCol;
-        for (let sy = 0; sy < TILE_SIZE; sy += 2) {
-          for (let sx = (((py0 + sy) >> 1) & 1) * 2; sx < TILE_SIZE; sx += 4) {
-            ctx.fillRect(px0 + sx, py0 + sy, 2, 2);
+      if (d <= 5) {
+        // Bilinear bathymetry with crisp 2x2px Bayer dither in transition bands
+        const dC = distToLand[idx];
+        const dE = x < w - 1 ? distToLand[idx + 1] : dC;
+        const dS = y < h - 1 ? distToLand[idx + w] : dC;
+        const dSE = x < w - 1 && y < h - 1 ? distToLand[idx + w + 1] : dC;
+        const bayer2 = [0.2, 0.7, 0.85, 0.4];
+        for (let sy = 0; sy < TILE_SIZE; sy += 4) {
+          const v = (sy + 2) / TILE_SIZE;
+          for (let sx = 0; sx < TILE_SIZE; sx += 4) {
+            const u = (sx + 2) / TILE_SIZE;
+            const dSub =
+              dC * (1 - u) * (1 - v) +
+              dE * u * (1 - v) +
+              dS * (1 - u) * v +
+              dSE * u * v;
+            const subSwell = Math.sin((x + u) * 0.42 + (y + v) * 0.31) * 0.36;
+            const effSub = dSub + subSwell;
+            if (effSub <= 1.85) {
+              ctx.fillStyle = shallowCol;
+              ctx.fillRect(px0 + sx, py0 + sy, 4, 4);
+            } else if (effSub <= 2.45) {
+              const t = (effSub - 1.85) / 0.6;
+              for (let subY = 0; subY < 2; subY++) {
+                for (let subX = 0; subX < 2; subX++) {
+                  const thr = bayer2[(subY << 1) | subX];
+                  ctx.fillStyle = t >= thr ? midCol : shallowCol;
+                  ctx.fillRect(px0 + sx + subX * 2, py0 + sy + subY * 2, 2, 2);
+                }
+              }
+            } else if (effSub <= 3.75) {
+              ctx.fillStyle = midCol;
+              ctx.fillRect(px0 + sx, py0 + sy, 4, 4);
+            } else if (effSub <= 4.45) {
+              const t = (effSub - 3.75) / 0.7;
+              for (let subY = 0; subY < 2; subY++) {
+                for (let subX = 0; subX < 2; subX++) {
+                  const thr = bayer2[(subY << 1) | subX];
+                  ctx.fillStyle = t >= thr ? deepCol : midCol;
+                  ctx.fillRect(px0 + sx + subX * 2, py0 + sy + subY * 2, 2, 2);
+                }
+              }
+            } else {
+              ctx.fillStyle = deepCol;
+              ctx.fillRect(px0 + sx, py0 + sy, 4, 4);
+            }
           }
         }
       } else {
@@ -156,91 +272,149 @@ export function drawDigiOceanAndCoast(ctx: CanvasRenderingContext2D, map: TownMa
         ctx.fillRect(px0, py0, TILE_SIZE, TILE_SIZE);
       }
 
+      if (isDockUnder) continue;
+
+      // Biome-distinct outer coastal shelf details breaking up uniform sea edges
+      const nearNeSkyDock = x >= 90 && x <= 96 && y >= 25 && y <= 29;
+      const nearSeBeachPier = x >= 86 && x <= 93 && y >= 82 && y <= 86;
+      if (d === 1) {
+        if (isNwVolcanic) {
+          px(ctx, px0 + ((x * 5) % 4), py0 + ((y * 3) % 5), 6, 4, '#1c0f0c');
+          px(ctx, px0 + 8, py0 + 7, 5, 4, '#381e17');
+        } else if (isArctic) {
+          px(ctx, px0 + 1, py0 + 2, 11, 3, '#bae6fd');
+          px(ctx, px0 + 3, py0 + 1, 7, 2, '#e0f2fe');
+        } else if (isTrop && !nearSeBeachPier) {
+          px(ctx, px0 + 2 + ((x * 3) % 4), py0 + 4, 7, 1, 'rgba(245, 223, 162, 0.30)');
+          px(ctx, px0 + 4 + ((y * 5) % 3), py0 + 5, 5, 1, 'rgba(253, 243, 215, 0.24)');
+        } else if (isNeWind && !nearNeSkyDock) {
+          px(ctx, px0 + 3, py0 + 4, 8, 1, 'rgba(240, 253, 250, 0.24)');
+          px(ctx, px0 + 2, py0 + 5, 10, 1, 'rgba(204, 251, 241, 0.20)');
+          px(ctx, px0 + 4, py0 + 6, 6, 1, 'rgba(240, 253, 250, 0.16)');
+        }
+      } else if (isNeWind && !nearNeSkyDock && d === 2 && hashTile(x * 7, y * 3) > 0.72) {
+        px(ctx, px0 + 3, py0 + 6, 8, 1, 'rgba(240, 253, 250, 0.20)');
+        px(ctx, px0 + 5, py0 + 7, 5, 1, 'rgba(204, 251, 241, 0.16)');
+      }
+
       const n = hashTile(x, y);
-      if (d <= 2 && n > 0.42) {
-        px(ctx, px0 + 2 + Math.floor((n * 19) % 6), py0 + 6, 6, 1, 'rgba(224, 247, 255, 0.36)');
-        if (n > 0.78) {
+      if (d <= 2 && n > 0.46) {
+        px(ctx, px0 + 2 + Math.floor((n * 19) % 6), py0 + 6, 5, 1, 'rgba(224, 247, 255, 0.34)');
+        if (n > 0.80) {
           px(
             ctx,
             px0 + 4,
             py0 + 11,
             4,
             2,
-            isTrop ? 'rgba(237, 213, 152, 0.34)' : 'rgba(56, 189, 248, 0.25)'
+            isTrop ? 'rgba(237, 213, 152, 0.32)' : 'rgba(56, 189, 248, 0.22)'
           );
         }
-      } else if (n > 0.87) {
-        px(ctx, px0 + 4, py0 + 7, 6, 1, 'rgba(186, 230, 253, 0.28)');
-        px(ctx, px0 + 6, py0 + 8, 2, 1, 'rgba(186, 230, 253, 0.28)');
-      } else if (n < 0.045) {
-        px(ctx, px0 + 7, py0 + 7, 2, 2, 'rgba(56, 189, 248, 0.18)');
+      } else if (n > 0.935) {
+        px(ctx, px0 + 5, py0 + 7, 5, 1, 'rgba(186, 230, 253, 0.16)');
+      } else if (n < 0.04) {
+        px(ctx, px0 + 7, py0 + 7, 2, 2, 'rgba(56, 189, 248, 0.16)');
       }
 
-      if (isArctic && ((d >= 2 && d <= 5 && hashTile(x * 3, y * 5) > 0.905) || (d > 5 && hashTile(x * 3, y * 5) > 0.972))) {
-        // Floating tabular ice floes grouped around Frostspire coast (sparse deep-sea scatter)
+      if (isArctic && ((d >= 2 && d <= 6 && hashTile(x * 3, y * 5) > 0.93) || (d > 6 && hashTile(x * 3, y * 5) > 0.978))) {
+        // Floating tabular ice floes & brash ice balanced around Frostspire coast
         px(ctx, px0 + 3, py0 + 10, 10, 2, '#0c4a6e');
         px(ctx, px0 + 3, py0 + 6, 10, 5, '#7dd3fc');
         px(ctx, px0 + 4, py0 + 5, 8, 4, '#e0f2fe');
         px(ctx, px0 + 5, py0 + 5, 5, 2, '#ffffff');
-      } else if (isNwVolcanic && d >= 2 && d <= 7 && hashTile(x * 5, y * 3) > 0.915) {
+      } else if (isNwVolcanic && ((d >= 2 && d <= 6 && hashTile(x * 5, y * 3) > 0.925) || (d > 6 && hashTile(x * 5, y * 3) > 0.978))) {
         // Jagged black basalt sea crags & geothermal steam foam around Obsidian Keep coast
-        px(ctx, px0 + 2, py0 + 10, 12, 3, 'rgba(224, 247, 255, 0.58)');
+        px(ctx, px0 + 2, py0 + 10, 12, 3, 'rgba(224, 247, 255, 0.56)');
         px(ctx, px0 + 3, py0 + 5, 10, 7, '#120806');
         px(ctx, px0 + 5, py0 + 3, 6, 6, '#2d1712');
         px(ctx, px0 + 7, py0 + 4, 3, 4, '#5e3326');
         if (hashTile(x * 9, y * 7) > 0.65) {
           px(ctx, px0 + 4, py0 + 1, 7, 2, 'rgba(241, 245, 249, 0.42)');
         }
-      } else if (x >= 56 && y <= 46 && d >= 2 && d <= 8) {
-        // Skywind wind-rippled eddies & translucent sky-cloud shadows across NE sea
+      } else if (x >= 54 && y <= 46 && d >= 2 && d <= 8 && !nearNeSkyDock) {
+        // Skywind wind-rippled eddies & soft translucent sky-cloud shadows across NE sea
         const nh = hashTile(x * 7, y * 11);
-        if (nh > 0.9) {
-          px(ctx, px0 + 2, py0 + 5, 11, 2, 'rgba(240, 253, 250, 0.48)');
-          px(ctx, px0 + 4, py0 + 8, 8, 1, 'rgba(153, 246, 228, 0.52)');
-          px(ctx, px0 + 6, py0 + 11, 6, 1, 'rgba(224, 247, 255, 0.42)');
-        } else if (nh < 0.16) {
-          px(ctx, px0 + 2, py0 + 4, 12, 7, 'rgba(15, 23, 42, 0.14)');
-          px(ctx, px0 + 4, py0 + 2, 8, 9, 'rgba(15, 23, 42, 0.10)');
+        if (nh > 0.915) {
+          px(ctx, px0 + 2, py0 + 5, 10, 1, 'rgba(240, 253, 250, 0.44)');
+          px(ctx, px0 + 4, py0 + 8, 7, 1, 'rgba(153, 246, 228, 0.46)');
+          px(ctx, px0 + 6, py0 + 11, 5, 1, 'rgba(224, 247, 255, 0.36)');
+        } else if (nh < 0.10) {
+          px(ctx, px0 + 4, py0 + 3, 8, 1, 'rgba(15, 23, 42, 0.08)');
+          px(ctx, px0 + 2, py0 + 4, 12, 5, 'rgba(15, 23, 42, 0.10)');
+          px(ctx, px0 + 4, py0 + 9, 8, 1, 'rgba(15, 23, 42, 0.08)');
         }
-      } else if (isTrop && d >= 1 && d <= 5) {
-        // Rich shallow tropical coral reefs & drifting sakura petals around Celestia cove
+      } else if (isTrop && d >= 1 && d <= 6) {
+        // Cohesive organic branching coral fans & sparse drifting petals near Celestia cove
         const th = hashTile(x * 11, y * 7);
-        if (th > 0.855) {
-          px(ctx, px0 + 3, py0 + 7, 5, 4, '#fb7185');
-          px(ctx, px0 + 8, py0 + 9, 4, 3, '#fde047');
-          px(ctx, px0 + 6, py0 + 5, 3, 3, '#34d399');
-        } else if (hashTile(x * 13, y * 5) > 0.87) {
-          px(ctx, px0 + 5, py0 + 6, 2, 2, '#fbcfe8');
-          px(ctx, px0 + 10, py0 + 10, 2, 1, '#f472b6');
+        if (d <= 3 && th > 0.915) {
+          px(ctx, px0 + 3, py0 + 8, 10, 4, 'rgba(12, 68, 94, 0.30)');
+          px(ctx, px0 + 5, py0 + 7, 6, 6, 'rgba(12, 68, 94, 0.26)');
+          // Branching staghorn rose coral
+          px(ctx, px0 + 4, py0 + 8, 4, 3, '#e11d48');
+          px(ctx, px0 + 3, py0 + 6, 2, 3, '#fb7185');
+          px(ctx, px0 + 6, py0 + 6, 2, 2, '#fb7185');
+          px(ctx, px0 + 3, py0 + 5, 1, 1, '#fda4af');
+          px(ctx, px0 + 7, py0 + 5, 1, 1, '#fda4af');
+          // Seafoam teal coral fan & polyp buds
+          px(ctx, px0 + 9, py0 + 9, 4, 3, '#0d9488');
+          px(ctx, px0 + 8, py0 + 8, 2, 2, '#2dd4bf');
+          px(ctx, px0 + 11, py0 + 7, 2, 2, '#5eead4');
+          px(ctx, px0 + 12, py0 + 6, 1, 1, '#99f6e4');
+          px(ctx, px0 + 5, py0 + 9, 1, 1, '#fde68a');
+          px(ctx, px0 + 10, py0 + 9, 1, 1, '#fde68a');
+        } else if (th < 0.075 && !nearSeBeachPier) {
+          px(ctx, px0 + 3, py0 + 8, 9, 2, 'rgba(237, 213, 152, 0.26)');
+          px(ctx, px0 + 5, py0 + 9, 5, 2, 'rgba(153, 246, 228, 0.30)');
+        } else if (x >= 80 && y >= 78 && hashTile(x * 13, y * 5) > 0.925) {
+          px(ctx, px0 + 6, py0 + 7, 2, 1, '#fbcfe8');
+          px(ctx, px0 + 9, py0 + 10, 2, 1, '#f9a8d4');
         }
       }
 
-      const landN = y > 0 && !isMainOceanTile(map, x, y - 1);
-      const landS = y < h - 1 && !isMainOceanTile(map, x, y + 1);
-      const landW = x > 0 && !isMainOceanTile(map, x - 1, y);
-      const landE = x < w - 1 && !isMainOceanTile(map, x + 1, y);
+      const isNaturalCoast = (nx: number, ny: number) =>
+        !isMainOceanTile(map, nx, ny) && !isOverwaterPierTile(nx, ny);
+      const landN = y > 0 && isNaturalCoast(x, y - 1);
+      const landS = y < h - 1 && isNaturalCoast(x, y + 1);
+      const landW = x > 0 && isNaturalCoast(x - 1, y);
+      const landE = x < w - 1 && isNaturalCoast(x + 1, y);
+      const notch = Math.floor(hashTile(x * 7, y * 13) * 3);
 
       if (landN) {
         const cp = coastPaletteFor(x, y - 1);
-        // Sculpted 8px 3D coastal cliff escarpment dropping into sunlit turquoise surf
+        // Sculpted 8px biome-tailored coastal cliff escarpment with micro-bevel teeth breaking 16px grid lines
         px(ctx, px0, py0, TILE_SIZE, 2, cp.lip);
         px(ctx, px0, py0 + 2, TILE_SIZE, 6, cp.cliff);
-        px(ctx, px0 + 2, py0 + 3, 4, 4, 'rgba(255, 255, 255, 0.14)');
-        px(ctx, px0 + 9, py0 + 3, 5, 5, 'rgba(0, 0, 0, 0.22)');
-        px(ctx, px0, py0 + 8, TILE_SIZE, 2, 'rgba(8, 47, 73, 0.42)');
-        px(ctx, px0 + ((x * 3) % 3), py0 + 10, 11, 1, 'rgba(240, 249, 255, 0.78)');
+        px(ctx, px0 + 1 + notch, py0 + 3, 5, 4, 'rgba(255, 255, 255, 0.16)');
+        px(ctx, px0 + 8 - notch, py0 + 3, 5, 5, cp.cliffDark);
+        if (cp.biome === 'aqua' && (x + y) % 2 === 0) {
+          px(ctx, px0 + 3 + notch, py0 + 8, 2, 2, '#bae6fd');
+          px(ctx, px0 + 10, py0 + 8, 2, 2, '#e0f2fe');
+        } else if (cp.biome === 'flame' && (x + y) % 3 === 0) {
+          px(ctx, px0 + 6, py0 + 4, 2, 4, '#ea580c');
+        } else if (cp.biome === 'cyber' && (x + y) % 2 === 0) {
+          px(ctx, px0 + 4, py0 + 3, 4, 2, '#5eead4');
+        } else if (cp.biome === 'holy') {
+          px(ctx, px0 + 2, py0 + 8, 12, 1, 'rgba(237, 213, 152, 0.48)');
+        }
+        px(ctx, px0, py0 + 8, TILE_SIZE, 2, 'rgba(8, 47, 73, 0.36)');
+        px(ctx, px0 + ((x * 3) % 3), py0 + 10 + (notch % 2), 11, 1, cp.foam);
       }
       if (landS) {
-        px(ctx, px0, py0 + TILE_SIZE - 2, TILE_SIZE, 2, 'rgba(8, 47, 73, 0.25)');
-        px(ctx, px0 + 2, py0 + TILE_SIZE - 3, 11, 1, 'rgba(240, 249, 255, 0.62)');
+        const cp = coastPaletteFor(x, y + 1);
+        px(ctx, px0, py0 + TILE_SIZE - 2, TILE_SIZE, 2, cp.cliffDark);
+        px(ctx, px0 + notch, py0 + TILE_SIZE - 3, 11, 1, cp.foam);
       }
       if (landW) {
-        px(ctx, px0, py0, 2, TILE_SIZE, 'rgba(8, 47, 73, 0.28)');
-        px(ctx, px0 + 2, py0 + 2, 1, 11, 'rgba(240, 249, 255, 0.56)');
+        const cp = coastPaletteFor(x - 1, y);
+        px(ctx, px0, py0, 2, TILE_SIZE, cp.cliff);
+        px(ctx, px0 + 1, py0 + 2 + notch, 1, 7, cp.cliffDark);
+        px(ctx, px0 + 2, py0 + 2 + (notch % 2), 1, 11, cp.foam);
       }
       if (landE) {
-        px(ctx, px0 + TILE_SIZE - 2, py0, 2, TILE_SIZE, 'rgba(8, 47, 73, 0.28)');
-        px(ctx, px0 + TILE_SIZE - 3, py0 + 2, 1, 11, 'rgba(240, 249, 255, 0.56)');
+        const cp = coastPaletteFor(x + 1, y);
+        px(ctx, px0 + TILE_SIZE - 2, py0, 2, TILE_SIZE, cp.cliff);
+        px(ctx, px0 + TILE_SIZE - 2, py0 + 4 + notch, 1, 6, cp.cliffDark);
+        px(ctx, px0 + TILE_SIZE - 3, py0 + 2 + (notch % 2), 1, 11, cp.foam);
       }
 
       // 4-Way Curved Diagonal Shoreline Fillets eliminating staircase bay corners!
@@ -279,6 +453,25 @@ export function drawDigiOceanAndCoast(ctx: CanvasRenderingContext2D, map: TownMa
       if (landN && landE) drawCoastCornerFillet(true, false, x + 1, y - 1);
       if (landS && landW) drawCoastCornerFillet(false, true, x - 1, y + 1);
       if (landS && landE) drawCoastCornerFillet(true, true, x + 1, y + 1);
+    }
+  }
+
+  // Soft quadrant atmospheric ocean gradient glows binding each island biome to surrounding waters
+  const atmoGlows: ReadonlyArray<{ cx: number; cy: number; rx: number; ry: number; col: string }> = [
+    { cx: 360, cy: 420, rx: 380, ry: 340, col: 'rgba(234, 88, 12, 0.032)' },
+    { cx: 1230, cy: 420, rx: 380, ry: 340, col: 'rgba(45, 212, 191, 0.028)' },
+    { cx: 370, cy: 1180, rx: 390, ry: 340, col: 'rgba(56, 189, 248, 0.030)' },
+    { cx: 370, cy: 1180, rx: 300, ry: 260, col: 'rgba(168, 85, 247, 0.018)' },
+    { cx: 1230, cy: 1180, rx: 380, ry: 340, col: 'rgba(251, 191, 36, 0.026)' },
+    { cx: 1230, cy: 1180, rx: 280, ry: 250, col: 'rgba(244, 114, 182, 0.014)' },
+  ];
+  for (const g of atmoGlows) {
+    ctx.fillStyle = g.col;
+    for (let ring = 5; ring >= 1; ring--) {
+      const f = ring / 5;
+      ctx.beginPath();
+      ctx.ellipse(g.cx, g.cy, Math.round(g.rx * f), Math.round(g.ry * f), 0, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
@@ -635,25 +828,66 @@ function drawOffshoreSeaStacksAndIslets(ctx: CanvasRenderingContext2D): void {
     px(ctx, cx - 7, cy + 10, 14, 3, '#ffffff');
   }
 
+  // Floating Sea-Lantern Ferry Channel linking Coral Bay Pier (91, 85) -> SE Sakura Islet (93.5, 91.5)
+  for (const [bx, by] of [
+    [91.2, 86.2],
+    [92.0, 87.6],
+    [92.8, 89.0],
+  ] as const) {
+    const lx = Math.round(bx * TILE_SIZE);
+    const ly = Math.round(by * TILE_SIZE);
+    px(ctx, lx - 3, ly + 1, 8, 4, 'rgba(240, 249, 255, 0.36)');
+    px(ctx, lx - 2, ly - 1, 6, 4, '#78350f');
+    px(ctx, lx - 1, ly - 3, 4, 3, '#f59e0b');
+    px(ctx, lx, ly - 3, 2, 2, '#fef08a');
+  }
+
   drawCornerIsletSteppingStones(ctx);
 }
 
 function drawCornerIsletSteppingStones(ctx: CanvasRenderingContext2D): void {
   const routes: ReadonlyArray<{
+    shore: [number, number];
     from: [number, number];
     to: [number, number];
     arcY: number;
     stone: string;
     hi: string;
     ring: string;
+    beaconCol: string;
+    drawMiniDock: boolean;
   }> = [
-    { from: [11, 14], to: [6, 8], arcY: -1.1, stone: '#2d1712', hi: '#8c4b39', ring: 'rgba(249, 115, 22, 0.4)' },
-    { from: [88, 14], to: [93.5, 8], arcY: -1.1, stone: '#94a3b8', hi: '#f8fafc', ring: 'rgba(94, 234, 212, 0.45)' },
-    { from: [11, 86], to: [6, 91.5], arcY: 1.1, stone: '#38bdf8', hi: '#f0f9ff', ring: 'rgba(224, 242, 254, 0.5)' },
-    { from: [88, 86], to: [93.5, 91.5], arcY: 1.1, stone: '#c4a664', hi: '#fdf3d7', ring: 'rgba(251, 191, 36, 0.42)' },
+    { shore: [13, 16], from: [11, 14], to: [6, 8], arcY: -1.1, stone: '#2d1712', hi: '#8c4b39', ring: 'rgba(249, 115, 22, 0.42)', beaconCol: '#f97316', drawMiniDock: true },
+    { shore: [86, 16], from: [88, 14], to: [93.5, 8], arcY: -1.1, stone: '#94a3b8', hi: '#f8fafc', ring: 'rgba(94, 234, 212, 0.48)', beaconCol: '#2dd4bf', drawMiniDock: true },
+    { shore: [13, 84], from: [11, 86], to: [6, 91.5], arcY: 1.1, stone: '#38bdf8', hi: '#f0f9ff', ring: 'rgba(224, 242, 254, 0.52)', beaconCol: '#67e8f9', drawMiniDock: true },
+    { shore: [88, 84], from: [88, 86], to: [93.5, 91.5], arcY: 1.1, stone: '#c4a664', hi: '#fdf3d7', ring: 'rgba(251, 191, 36, 0.42)', beaconCol: '#fde047', drawMiniDock: false },
   ];
 
   for (const r of routes) {
+    // Mini embarkation timber/stone jetty + gangway planks linking headland shore -> stepping stones
+    if (r.drawMiniDock) {
+      const sx = r.shore[0] * TILE_SIZE + 8;
+      const sy = r.shore[1] * TILE_SIZE + 8;
+      const dx = Math.round(r.from[0] * TILE_SIZE + 8);
+      const dy = Math.round(r.from[1] * TILE_SIZE + 8);
+      const steps = 6;
+      for (let p = 0; p <= steps; p++) {
+        const t = p / steps;
+        const px0 = Math.round(sx + (dx - sx) * t);
+        const py0 = Math.round(sy + (dy - sy) * t);
+        px(ctx, px0 - 5, py0 - 4, 10, 8, '#451a03');
+        px(ctx, px0 - 4, py0 - 3, 8, 6, p % 2 === 0 ? '#92400e' : '#b45309');
+      }
+      px(ctx, dx - 9, dy - 6, 18, 12, 'rgba(8, 22, 42, 0.35)');
+      px(ctx, dx - 8, dy - 5, 16, 10, '#451a03');
+      px(ctx, dx - 7, dy - 4, 14, 8, '#92400e');
+      px(ctx, dx - 6, dy - 3, 12, 6, r.hi);
+      // Lantern post marking the corner islet passage
+      px(ctx, dx - 1, dy - 11, 2, 7, '#1e293b');
+      px(ctx, dx - 2, dy - 14, 4, 4, r.beaconCol);
+      px(ctx, dx - 1, dy - 13, 2, 2, '#ffffff');
+    }
+
     for (let s = 1; s <= 5; s++) {
       const t = s / 6;
       const curve = Math.sin(t * Math.PI) * r.arcY;
@@ -787,6 +1021,33 @@ export function drawDigiCliffsAndStairs(
       } else if (reg === 'cyber') {
         px(ctx, px0 + 2, py0 + 8, 12, 2, '#0ea5e9');
       }
+    } else if (!hasN && !hasS) {
+      // Single-tile sculpted South-facing Citadel Plateau retaining cliff wall + ground shadow
+      px(ctx, px0, py0, TILE_SIZE, TILE_SIZE, pal.mid);
+      px(ctx, px0, py0, TILE_SIZE, 3, pal.lip);
+      px(ctx, px0, py0, TILE_SIZE, 2, pal.rim);
+      px(ctx, px0, py0 + 3, TILE_SIZE, 1, pal.outline);
+      px(ctx, px0 + 1, py0 + 4, 5, 10, pal.light);
+      px(ctx, px0 + 2, py0 + 4, 2, 7, pal.hl);
+      px(ctx, px0 + 6, py0 + 4, 2, 10, pal.dark);
+      px(ctx, px0 + 9, py0 + 4, 5, 10, pal.light);
+      px(ctx, px0 + 14, py0 + 4, 2, 10, pal.dark);
+      px(ctx, px0, py0 + 14, TILE_SIZE, 2, pal.outline);
+      px(ctx, px0, py0 + TILE_SIZE, TILE_SIZE, 4, 'rgba(0, 0, 0, 0.26)');
+
+      if (reg === 'holy' && (x + y) % 2 === 0) {
+        px(ctx, px0 + 3, py0 + 3, 3, 4, '#16a34a');
+        px(ctx, px0 + 11, py0 + 3, 2, 3, '#22c55e');
+      } else if (reg === 'flame' && (x + y) % 3 === 0) {
+        px(ctx, px0 + 6, py0 + 6, 2, 6, '#ea580c');
+      } else if (reg === 'aqua' && x % 2 === 0) {
+        px(ctx, px0 + 4, py0 + 13, 2, 3, '#e0f2fe');
+        px(ctx, px0 + 11, py0 + 13, 2, 2, '#bae6fd');
+      } else if (reg === 'cyber') {
+        px(ctx, px0 + 2, py0 + 2, 2, 1, '#fbbf24');
+        px(ctx, px0 + 12, py0 + 2, 2, 1, '#fbbf24');
+        px(ctx, px0 + 3, py0 + 8, 10, 2, '#14b8a6');
+      }
     } else {
       // Side flank ridges: render 1/2 turf terrace + 1/2 beveled rock slope so sides never look like brick walls!
       const isLeftSlope = !hasW || (hasE && (reg === 'holy' || reg === 'aqua'));
@@ -813,7 +1074,7 @@ export function drawDigiCliffsAndStairs(
       st.x0 < 40 && st.y0 < 45
         ? { frame: '#26140e', rail: '#8c4b39', step: '#6e4234', top: '#a86c57' }
         : st.x0 > 55 && st.y0 < 45
-          ? { frame: '#0f172a', rail: '#d97706', step: '#475569', top: '#94a3b8' }
+          ? { frame: '#0b3332', rail: '#fbbf24', step: '#64748b', top: '#cbd5e1' }
           : st.x0 < 40 && st.y0 > 50
             ? { frame: '#0c4a6e', rail: '#e0f2fe', step: '#bae6fd', top: '#ffffff' }
             : { frame: '#5c3a21', rail: '#e2d8c5', step: '#d6c6ae', top: '#faf6ec' };

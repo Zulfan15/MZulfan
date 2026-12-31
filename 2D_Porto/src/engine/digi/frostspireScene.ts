@@ -519,6 +519,17 @@ function drawCornerCutawayFrame(ctx: CanvasRenderingContext2D): void {
   ];
   for (const [cx, cy, cw, ch] of corners) {
     px(ctx, cx, cy, cw, ch, FROSTSPIRE_FRAME_BG);
+    // Faint Polar Aurora Mist & Crisp Starlight inside Navy Cutaway Corners
+    px(ctx, cx + 6, cy + 16, cw - 14, 4, 'rgba(45, 212, 191, 0.08)');
+    px(ctx, cx + 10, cy + 38, cw - 18, 4, 'rgba(167, 139, 250, 0.08)');
+    px(ctx, cx + 4, cy + ch - 28, cw - 12, 3, 'rgba(56, 189, 248, 0.08)');
+    for (let i = 0; i < 9; i++) {
+      const sx = cx + ((i * 19 + 7) % Math.max(8, cw - 10));
+      const sy = cy + ((i * 23 + 9) % Math.max(8, ch - 10));
+      const sz = i % 4 === 0 ? 2 : 1;
+      const col = i % 3 === 0 ? '#a78bfa' : i % 2 === 0 ? '#7dd3fc' : '#e0f2fe';
+      px(ctx, sx, sy, sz, sz, col);
+    }
   }
 
   drawGothicIceStoneWallSegment(ctx, 3 * TILE_SIZE, 0, TILE_SIZE, 9 * TILE_SIZE);
@@ -853,6 +864,36 @@ function buildFrostspireBackgroundCanvas(): HTMLCanvasElement {
   px(ctx, 9 * TILE_SIZE + 4, 3 * TILE_SIZE + 4, 13 * TILE_SIZE - 8, 4 * TILE_SIZE - 8, '#eef6ff');
   for (let gx = 9 * TILE_SIZE; gx < 22 * TILE_SIZE; gx += TILE_SIZE) {
     px(ctx, gx, 3 * TILE_SIZE, 1, 4 * TILE_SIZE, '#cbd5e1');
+  }
+  // High-Contrast Midnight-Indigo Polar Velvet Dais Rug & Golden Star-Compass Astral Circle behind GraceNovamon (13..17, 3..6)
+  {
+    const rugX = 13 * TILE_SIZE + 2;
+    const rugY = 3 * TILE_SIZE + 2;
+    const rugW = 5 * TILE_SIZE - 4;
+    const rugH = 4 * TILE_SIZE - 3;
+    px(ctx, rugX - 1, rugY - 1, rugW + 2, rugH + 2, '#090d1a');
+    px(ctx, rugX, rugY, rugW, rugH, '#d97706');
+    px(ctx, rugX + 1, rugY + 1, rugW - 2, rugH - 2, '#fde047');
+    px(ctx, rugX + 3, rugY + 3, rugW - 6, rugH - 6, '#172554');
+    px(ctx, rugX + 6, rugY + 6, rugW - 12, rugH - 12, '#1e3a8a');
+    const astralCx = Math.round(15.5 * TILE_SIZE);
+    const astralCy = Math.round(5.15 * TILE_SIZE);
+    drawPixelOval(ctx, astralCx, astralCy, 23, 18, '#0f172a');
+    drawPixelOval(ctx, astralCx, astralCy, 21, 16, '#d97706');
+    drawPixelOval(ctx, astralCx, astralCy, 19, 14, '#0c4a6e');
+    drawPixelOval(ctx, astralCx, astralCy, 14, 10, '#172554');
+    for (const [ox, oy] of [
+      [0, -15],
+      [0, 15],
+      [-20, 0],
+      [20, 0],
+      [-13, -10],
+      [13, -10],
+      [-13, 10],
+      [13, 10],
+    ] as const) {
+      px(ctx, astralCx + ox - 1, astralCy + oy - 1, 2, 2, '#fde047');
+    }
   }
   for (const rwx of [8, 22] as const) {
     px(ctx, rwx * TILE_SIZE + 2, 3 * TILE_SIZE, 12, 6 * TILE_SIZE, '#1e293b');
@@ -1284,9 +1325,22 @@ export function renderFrostspireScene(ctx: CanvasRenderingContext2D, tick: numbe
   const sealCelestia = isCitadelSealUnlocked('celestia-citadel');
   const bob = Math.round(Math.sin(tick * 0.08) * 1.5);
 
-  // 1. Live Aurora Rose Window Prismatic Core atop North Altar (15.5, 29px)
+  // 1. Live Aurora Rose Window Prismatic Core atop North Altar (15.5, 29px) & 4-Citadel Convergence Crown
   const mx = Math.round(15.5 * TILE_SIZE);
   const my = 29;
+  const convergenceAll4 = sealObsidian && sealSkywind && sealFrostspire && sealCelestia;
+  if (convergenceAll4) {
+    ctx.strokeStyle = `rgba(253, 224, 71, ${(0.48 + 0.18 * Math.sin(tick * 0.08)).toFixed(2)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(mx, my, 21 + Math.sin(tick * 0.06) * 1.4, 0, Math.PI * 2);
+    ctx.stroke();
+    const convColors = ['#f97316', '#2dd4bf', '#38bdf8', '#fde047'] as const;
+    for (let c = 0; c < 4; c++) {
+      const ca = tick * 0.03 + (c * Math.PI) / 2;
+      px(ctx, mx + Math.cos(ca) * 21 - 1, my + Math.sin(ca) * 21 - 1, 3, 3, convColors[c]);
+    }
+  }
   ctx.fillStyle = sealFrostspire ? 'rgba(253, 224, 71, 0.28)' : 'rgba(56, 189, 248, 0.22)';
   ctx.beginPath();
   ctx.arc(mx, my, 12 + Math.sin(tick * 0.06) * 1.5, 0, Math.PI * 2);
@@ -1360,11 +1414,24 @@ export function renderFrostspireScene(ctx: CanvasRenderingContext2D, tick: numbe
     px(ctx, mx0 + 8, my0 - 3, 3, 3, '#38bdf8');
   }
 
-  // 5. Thermal Glacier Spring Steam (West) & Shimmering Ice-Crystal Ripples (Both Basins)
+  // 5. Thermal Glacier Spring Steam (West), North Ice-Mist Cascades & Shimmering Ice-Crystal Ripples (Both Basins)
   for (const [cxBase, phase, isThermal] of [
     [7.5 * TILE_SIZE, 0, true],
     [23.5 * TILE_SIZE, 1.8, false],
   ] as const) {
+    // North Basin Cryo Ice-Mist Cascade & Shimmer
+    const casY = 11 * TILE_SIZE + 5;
+    for (let s = 0; s < 3; s++) {
+      const off = (tick * 0.35 + s * 4) % 9;
+      px(ctx, cxBase - 7 + s * 6, casY + off, 3, 2, 'rgba(224, 242, 254, 0.62)');
+    }
+    const topRp = (tick * 0.03 + phase * 0.15) % 1;
+    ctx.strokeStyle = `rgba(125, 211, 252, ${(0.45 * (1 - topRp)).toFixed(2)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cxBase, casY + 10, 3 + topRp * 6, 0, Math.PI * 2);
+    ctx.stroke();
+
     if (isThermal) {
       for (let st = 0; st < 4; st++) {
         const sy = 13 * TILE_SIZE + st * 26 - ((tick * 0.22 + st * 9) % 14);
@@ -1385,6 +1452,26 @@ export function renderFrostspireScene(ctx: CanvasRenderingContext2D, tick: numbe
     ctx.beginPath();
     ctx.arc(cxBase, 16.5 * TILE_SIZE, 3 + rp * 7, 0, Math.PI * 2);
     ctx.stroke();
+  }
+
+  // 5b. Live NW Polar Astronomy Chamber Glints & NE Nordic Armory Steel Sheens & SE Organ Floating Notes
+  {
+    const armAngle = tick * 0.06;
+    px(ctx, 6 * TILE_SIZE + 6 + Math.cos(armAngle) * 5, 5 * TILE_SIZE + 6 + Math.sin(armAngle) * 4, 2, 2, '#fde047');
+    if (Math.floor(tick / 14) % 3 === 0) {
+      px(ctx, 4 * TILE_SIZE + 12, 7 * TILE_SIZE + 4, 2, 2, '#ffffff');
+    }
+    if (Math.floor(tick / 12 + 1) % 3 === 0) {
+      px(ctx, 24 * TILE_SIZE + 15, 3 * TILE_SIZE + 5, 2, 2, '#e0f2fe');
+      px(ctx, 25 * TILE_SIZE + 7, 5 * TILE_SIZE + 7, 2, 2, '#7dd3fc');
+    }
+    const noteCols = ['#38bdf8', '#a78bfa', '#fde047'] as const;
+    for (let n = 0; n < 3; n++) {
+      const ny = 22 * TILE_SIZE + 2 - ((tick * 0.24 + n * 7) % 16);
+      const nx = 23 * TILE_SIZE + 10 + n * 11 + Math.round(Math.sin(tick * 0.05 + n) * 2);
+      px(ctx, nx, ny, 2, 2, noteCols[n]);
+      px(ctx, nx + 1, ny - 2, 1, 2, noteCols[n]);
+    }
   }
 
   // 6. Levitating Aurora Star-Prism & Orbiting Motes atop Open Dark Compass Plinth (15, 14)

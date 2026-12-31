@@ -97,9 +97,9 @@ export function drawHeroOverworld(
   const sx = COL_X[colIdx];
   const sy = ROW_Y[dir];
 
-  const destX = Math.round(x - 8 * scale);
-  const destY = Math.round(y - 14 * scale);
-  const destSize = Math.round(CELL_SIZE * scale);
+  const destSize = Math.max(12, Math.round(CELL_SIZE * scale));
+  const destX = Math.round(x + 8 - destSize / 2);
+  const destY = Math.round(y + 16 - 30 * scale);
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -113,7 +113,9 @@ export function drawHeroRider(
   dir: Dir,
   cx: number,
   seatY: number,
-  posture: MountPosture
+  posture: MountPosture,
+  scale = 1,
+  flipX = false
 ): boolean {
   const sheet = ensureHeroSpriteLoaded();
   if (!sheet) return false;
@@ -126,14 +128,18 @@ export function drawHeroRider(
   const isStanding = posture === 'aura-platform';
   const cropY = 2;
   const cropH = 28;
-  const dw = cropW;
-  const dh = cropH;
+  const dw = Math.max(8, Math.round(cropW * scale));
+  const dh = Math.max(12, Math.round(cropH * scale));
 
   const destX = Math.round(cx - dw / 2);
-  const destY = isStanding ? Math.round(seatY - dh + 1) : Math.round(seatY - 22);
+  const destY = isStanding ? Math.round(seatY - dh + scale) : Math.round(seatY - 22 * scale);
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
+  if (flipX) {
+    ctx.translate(Math.round(cx * 2), 0);
+    ctx.scale(-1, 1);
+  }
   ctx.drawImage(sheet, sxBase + cropX, syBase + cropY, cropW, cropH, destX, destY, dw, dh);
   ctx.restore();
   return true;

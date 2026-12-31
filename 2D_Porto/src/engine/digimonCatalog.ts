@@ -11,6 +11,7 @@ import {
   GRACENOVAMON_PORTFOLIO_ENTRY,
   HOLLOKNIGHTMON_PORTFOLIO_ENTRY,
   JESMON_X_PORTFOLIO_ENTRY,
+  JESMON_X_3D_PORTFOLIO_ENTRY,
   JUPITERMON_WM_PORTFOLIO_ENTRY,
   KARATIAMON_PORTFOLIO_ENTRY,
   KENTAUROSMON_X_PORTFOLIO_ENTRY,
@@ -24,6 +25,7 @@ import {
   SAKUYAMON_X_PORTFOLIO_ENTRY,
   SHOGUN_ALPHAMON_PORTFOLIO_ENTRY,
   TITAMON_SKULL_PORTFOLIO_ENTRY,
+  TITAMON_SKULL_3D_PORTFOLIO_ENTRY,
   VAMDRAMON_PORTFOLIO_ENTRY,
   VEXATIAMON_BERSERKER_PORTFOLIO_ENTRY,
   VICTORYGROWLMON_PORTFOLIO_ENTRY,
@@ -31,6 +33,7 @@ import {
   VORTEXDRAMON_X_PORTFOLIO_ENTRY,
 } from '../characters/roster/registry';
 import { GENERATED_DIGIMON_ENTRIES } from './generatedDigimonBridge';
+import { LIVE3D_DIGIMON_ENTRIES } from './live3dDigimonBridge';
 import { resolveDigimonOverworldHeight } from './digimonBodyScale';
 
 export interface SpriteBox {
@@ -79,6 +82,8 @@ export interface DigimonCatalogEntry {
   spriteSheetUrl: string;
   /** Layout parser preset ('ds' default classic DS spritesheets, 'hd_8dir' 8-directional sheets) */
   sheetFormat?: 'ds' | 'hd_8dir';
+  /** Canvas sampling filter ('pixel' nearest-neighbor default for pixel art, 'smooth' high-quality filter for HD 3D sprites) */
+  renderStyle?: 'pixel' | 'smooth';
   /** Target overworld height in world pixels (~32-36px fits 2x2 footprint cleanly) */
   overworldTargetHeight?: number;
   iconBox?: SpriteBox;
@@ -111,7 +116,10 @@ const digiSheetHdClean = (id: string) => `/assets/Digimon_HD/${encodeURIComponen
 
 const HD_CLEAN_SPRITE_BOXES = {
   iconBox: { x: 4, y: 4, w: 48, h: 48 },
-  largeIdleBoxes: [{ x: 4, y: 60, w: 220, h: 220 }],
+  largeIdleBoxes: [
+    { x: 4, y: 60, w: 220, h: 220 },
+    { x: 228, y: 60, w: 220, h: 220 },
+  ],
   largeAttackBoxes: [
     { x: 228, y: 60, w: 220, h: 220 },
     { x: 4, y: 60, w: 220, h: 220 },
@@ -1078,6 +1086,7 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
   VORTEXDRAMON_X_PORTFOLIO_ENTRY,
   FANGLONGMON_RM_PORTFOLIO_ENTRY,
   TITAMON_SKULL_PORTFOLIO_ENTRY,
+  TITAMON_SKULL_3D_PORTFOLIO_ENTRY,
   {
     id: 'shoutmon_ex6',
     name: 'Shoutmon EX6',
@@ -1134,6 +1143,7 @@ export const DIGIMON_CATALOG: DigimonCatalogEntry[] = [
   },
   // ── Digimoin 2.1 HD 8-Directional Collection (21 Digimon) ──────────────────
   JESMON_X_PORTFOLIO_ENTRY,
+  JESMON_X_3D_PORTFOLIO_ENTRY,
   FIVEDRAMON_PORTFOLIO_ENTRY,
   MAZAGAMON_PORTFOLIO_ENTRY,
   {
@@ -1217,7 +1227,20 @@ for (const genEntry of GENERATED_DIGIMON_ENTRIES) {
   }
 }
 
-// Apply calibrated 5-tier body proportions across all 138 catalog, roster, and manifest Digimon,
+// Append live 3D-animated alpha sprite-sheet showcase editions (#139+)
+if (!DIGIMON_CATALOG.some((d) => d.id === JESMON_X_3D_PORTFOLIO_ENTRY.id)) {
+  DIGIMON_CATALOG.push(JESMON_X_3D_PORTFOLIO_ENTRY);
+}
+if (!DIGIMON_CATALOG.some((d) => d.id === TITAMON_SKULL_3D_PORTFOLIO_ENTRY.id)) {
+  DIGIMON_CATALOG.push(TITAMON_SKULL_3D_PORTFOLIO_ENTRY);
+}
+for (const live3dEntry of LIVE3D_DIGIMON_ENTRIES) {
+  if (!DIGIMON_CATALOG.some((d) => d.id === live3dEntry.id)) {
+    DIGIMON_CATALOG.push(live3dEntry);
+  }
+}
+
+// Apply calibrated 5-tier body proportions across all catalog, roster, and manifest Digimon,
 // and bind pre-baked transparent DS-style grid sheets for remaining HD 8-dir Digimon.
 for (const entry of DIGIMON_CATALOG) {
   entry.overworldTargetHeight = resolveDigimonOverworldHeight(

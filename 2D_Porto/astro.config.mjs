@@ -238,6 +238,318 @@ function townEditorDevPlugin() {
           next();
         }
       });
+
+      // @ts-ignore
+      server.middlewares.use('/api/dev/save-digimon-scales', async (req, res, next) => {
+        if (req.method === 'POST') {
+          const hostHeader = String(req.headers.host || '').split(':')[0];
+          const originHeader = req.headers.origin ? String(req.headers.origin) : '';
+          let originAllowed = true;
+          if (originHeader) {
+            try {
+              const originHost = new URL(originHeader).hostname;
+              originAllowed = originHost === 'localhost' || originHost === '127.0.0.1';
+            } catch {
+              originAllowed = false;
+            }
+          }
+          if ((hostHeader !== 'localhost' && hostHeader !== '127.0.0.1') || !originAllowed) {
+            return sendJson(res, 403, { success: false, error: 'Forbidden: local dev access only.' });
+          }
+
+          try {
+            const data = await readJsonBody(req);
+            const rawOverrides = data?.overrides && typeof data.overrides === 'object' ? data.overrides : {};
+            const validClasses = new Set(['humanoid', 'winged_knight', 'heavy_beast', 'giant_colossus']);
+            /** @type {Record<string, { sizeClass: string; targetHeight: number }>} */
+            const sanitized = {};
+            for (const [id, spec] of Object.entries(rawOverrides)) {
+              const cleanId = String(id || '').trim();
+              if (!cleanId || !spec || typeof spec !== 'object') continue;
+              const rawH = Number(/** @type {any} */ (spec).targetHeight);
+              if (!Number.isFinite(rawH)) continue;
+              const clampedH = Math.max(22, Math.min(72, Math.round(rawH)));
+              const rawClass = String(/** @type {any} */ (spec).sizeClass || '');
+              const inferredClass =
+                clampedH <= 33
+                  ? 'humanoid'
+                  : clampedH <= 37
+                    ? 'winged_knight'
+                    : clampedH <= 41
+                      ? 'heavy_beast'
+                      : 'giant_colossus';
+              sanitized[cleanId] = {
+                sizeClass: validClasses.has(rawClass) ? rawClass : inferredClass,
+                targetHeight: clampedH,
+              };
+            }
+
+            const targetPath = fileURLToPath(new URL('./src/data/digimonScaleOverrides.json', import.meta.url));
+            await fs.mkdir(path.dirname(targetPath), { recursive: true });
+            const payload = {
+              version: 1,
+              updatedAt: new Date().toISOString(),
+              overrides: sanitized,
+            };
+            await fs.writeFile(targetPath, JSON.stringify(payload, null, 2) + '\n', 'utf-8');
+            const count = Object.keys(sanitized).length;
+            sendJson(res, 200, {
+              success: true,
+              count,
+              message: `Saved ${count} custom Digimon scale(s) to src/data/digimonScaleOverrides.json`,
+            });
+          } catch (err) {
+            sendJson(res, 500, { success: false, error: String(err) });
+          }
+        } else {
+          next();
+        }
+      });
+
+      // @ts-ignore
+      server.middlewares.use('/api/dev/save-mount-presets', async (req, res, next) => {
+        if (req.method === 'POST') {
+          const hostHeader = String(req.headers.host || '').split(':')[0];
+          const originHeader = String(req.headers.origin || '');
+          let originAllowed = true;
+          if (originHeader) {
+            try {
+              const originHost = new URL(originHeader).hostname;
+              originAllowed = originHost === 'localhost' || originHost === '127.0.0.1';
+            } catch {
+              originAllowed = false;
+            }
+          }
+          if ((hostHeader !== 'localhost' && hostHeader !== '127.0.0.1') || !originAllowed) {
+            return sendJson(res, 403, { success: false, error: 'Forbidden: local dev access only.' });
+          }
+
+          try {
+            const data = await readJsonBody(req);
+            const validPresets = new Set(['auto', 'left', 'center', 'right', 'back']);
+            const validLayers = new Set(['auto', 'front', 'back']);
+            const validPostures = new Set(['saddle', 'shoulder', 'pillion', 'aura-platform']);
+            const validDirs = ['down', 'up', 'left', 'right', 'ne', 'se', 'sw', 'nw'];
+            const clampScale = (v) => {
+              const n = Number(v);
+              if (!Number.isFinite(n)) return 1;
+              return Math.round(Math.max(0.6, Math.min(1.8, n)) * 100) / 100;
+            };
+            const clampMountScale = (v) => {
+              const n = Number(v);
+              if (!Number.isFinite(n)) return 1.2;
+              return Math.round(Math.max(1.0, Math.min(1.6, n)) * 100) / 100;
+            };
+            const clampOff = (v) => {
+              const n = Number(v);
+              if (!Number.isFinite(n)) return 0;
+              return Math.max(-48, Math.min(48, Math.round(n)));
+            };
+            const clampWalkDelta = (v) => {
+              const n = Number(v);
+              if (!Number.isFinite(n)) return 0;
+              return Math.max(-24, Math.min(24, Math.round(n)));
+            };
+            const sanitizePreset = (raw, allowExtras = true) => {
+              const src = raw && typeof raw === 'object' ? /** @type {Record<string, any>} */ (raw) : {};
+              /** @type {Record<string, any>} */
+              const out = {
+                ...(allowExtras ? { version: 2 } : {}),
+                preset: validPresets.has(src.preset) ? src.preset : 'auto',
+                offsetX: clampOff(src.offsetX),
+                offsetY: clampOff(src.offsetY),
+                layer: validLayers.has(src.layer) ? src.layer : 'auto',
+                mirrorSides: src.mirrorSides !== false,
+              };
+              if (allowExtras && src.riderScale !== undefined) {
+                out.riderScale = clampScale(src.riderScale);
+              }
+              if (allowExtras && validPostures.has(src.postureOverride)) {
+                out.postureOverride = src.postureOverride;
+              }
+              if (allowExtras && src.mountScale !== undefined) {
+                out.mountScale = clampMountScale(src.mountScale);
+              }
+              if (allowExtras && src.seatShadow && typeof src.seatShadow === 'object') {
+                const rx = Number(src.seatShadow.rx);
+                const ry = Number(src.seatShadow.ry);
+                out.seatShadow = {
+                  rx: Number.isFinite(rx) ? Math.max(2, Math.min(14, Math.round(rx * 10) / 10)) : 5,
+                  ry: Number.isFinite(ry) ? Math.max(1, Math.min(8, Math.round(ry * 10) / 10)) : 2.1,
+                  visible: src.seatShadow.visible !== false,
+                };
+              }
+              if (allowExtras && (src.status === 'verified' || src.status === 'draft')) {
+                out.status = src.status;
+              }
+              if (allowExtras && Array.isArray(src.tags) && src.tags.length > 0) {
+                out.tags = src.tags
+                  .map((t) => sanitizeDevText(t, 24).toLowerCase())
+                  .filter(Boolean)
+                  .slice(0, 8);
+              }
+              if (allowExtras && typeof src.updatedAt === 'number' && Number.isFinite(src.updatedAt)) {
+                out.updatedAt = src.updatedAt;
+              }
+              if (src.dirOverrides && typeof src.dirOverrides === 'object') {
+                /** @type {Record<string, any>} */
+                const dirs = {};
+                let hasDir = false;
+                for (const d of validDirs) {
+                  const dv = src.dirOverrides[d];
+                  if (!dv || typeof dv !== 'object') continue;
+                  /** @type {Record<string, any>} */
+                  const dirOut = {
+                    offsetX: clampOff(dv.offsetX),
+                    offsetY: clampOff(dv.offsetY),
+                    ...(validLayers.has(dv.layer) ? { layer: dv.layer } : {}),
+                  };
+                  if (allowExtras && typeof dv.riderScale === 'number' && Number.isFinite(dv.riderScale)) {
+                    dirOut.riderScale = clampScale(dv.riderScale);
+                  }
+                  if (allowExtras && dv.flipRider) {
+                    dirOut.flipRider = true;
+                  }
+                  if (allowExtras && Array.isArray(dv.walkKeys) && dv.walkKeys.length > 0) {
+                    const wks = dv.walkKeys.slice(0, 4).map((wk) => ({
+                      dx: clampWalkDelta(wk?.dx),
+                      dy: clampWalkDelta(wk?.dy),
+                    }));
+                    while (wks.length < 4) wks.push({ dx: 0, dy: 0 });
+                    if (wks.some((k) => k.dx !== 0 || k.dy !== 0)) {
+                      dirOut.walkKeys = wks;
+                    }
+                  }
+                  dirs[d] = dirOut;
+                  hasDir = true;
+                }
+                if (hasDir) out.dirOverrides = dirs;
+              }
+              return out;
+            };
+
+            const playerScale = clampScale(data?.playerScale);
+            const globalRidePosition = sanitizePreset(data?.globalRidePosition, false);
+            const rawMounts = data?.mounts && typeof data.mounts === 'object' ? data.mounts : {};
+            /** @type {Record<string, any>} */
+            const sanitizedMounts = {};
+            for (const key of Object.keys(rawMounts).sort()) {
+              const cleanKey = String(key || '').trim().toLowerCase();
+              if (!/^[a-z0-9_-]{1,64}$/.test(cleanKey)) continue;
+              sanitizedMounts[cleanKey] = sanitizePreset(rawMounts[key], true);
+            }
+
+            const targetPath = fileURLToPath(new URL('./src/data/mountRidePresets.json', import.meta.url));
+            await fs.mkdir(path.dirname(targetPath), { recursive: true });
+            const payload = {
+              version: 2,
+              updatedAt: new Date().toISOString(),
+              playerScale,
+              globalRidePosition,
+              mounts: sanitizedMounts,
+            };
+            await fs.writeFile(targetPath, JSON.stringify(payload, null, 2) + '\n', 'utf-8');
+            const count = Object.keys(sanitizedMounts).length;
+            sendJson(res, 200, {
+              success: true,
+              count,
+              message: `Saved ${count} mount ride preset(s) to src/data/mountRidePresets.json`,
+            });
+          } catch (err) {
+            sendJson(res, 500, { success: false, error: String(err) });
+          }
+        } else {
+          next();
+        }
+      });
+
+      // @ts-ignore
+      server.middlewares.use('/api/dev/save-ride-templates', async (req, res, next) => {
+        if (req.method === 'POST') {
+          const hostHeader = String(req.headers.host || '').split(':')[0];
+          const originHeader = String(req.headers.origin || '');
+          let originAllowed = true;
+          if (originHeader) {
+            try {
+              const originHost = new URL(originHeader).hostname;
+              originAllowed = originHost === 'localhost' || originHost === '127.0.0.1';
+            } catch {
+              originAllowed = false;
+            }
+          }
+          if ((hostHeader !== 'localhost' && hostHeader !== '127.0.0.1') || !originAllowed) {
+            return sendJson(res, 403, { success: false, error: 'Forbidden: local dev access only.' });
+          }
+
+          try {
+            const data = await readJsonBody(req);
+            const rawTemplates = Array.isArray(data?.templates) ? data.templates : [];
+            const validPostures = new Set(['saddle', 'shoulder', 'pillion', 'aura-platform']);
+            const validPresets = new Set(['auto', 'left', 'center', 'right', 'back']);
+            const validLayers = new Set(['auto', 'front', 'back']);
+            const validDirs = ['down', 'up', 'left', 'right', 'ne', 'se', 'sw', 'nw'];
+            const clampRel = (v) => {
+              const n = Number(v);
+              if (!Number.isFinite(n)) return 0;
+              return Math.round(Math.max(-1.5, Math.min(1.5, n)) * 1000) / 1000;
+            };
+            const sanitized = rawTemplates
+              .filter((t) => t && typeof t === 'object')
+              .slice(0, 64)
+              .map((t) => {
+                const dirs = {};
+                if (t.dirRel && typeof t.dirRel === 'object') {
+                  for (const d of validDirs) {
+                    const dv = t.dirRel[d];
+                    if (!dv || typeof dv !== 'object') continue;
+                    dirs[d] = {
+                      relX: clampRel(dv.relX),
+                      relY: clampRel(dv.relY),
+                      layer: validLayers.has(dv.layer) ? dv.layer : 'auto',
+                      ...(typeof dv.riderScale === 'number' && Number.isFinite(dv.riderScale)
+                        ? { riderScale: Math.round(Math.max(0.6, Math.min(1.8, dv.riderScale)) * 100) / 100 }
+                        : {}),
+                      ...(dv.flipRider ? { flipRider: true } : {}),
+                    };
+                  }
+                }
+                return {
+                  id: sanitizeDevText(t.id, 48).toLowerCase().replace(/[^a-z0-9_-]/g, '-') || `tpl-${Date.now()}`,
+                  name: sanitizeDevText(t.name, 40) || 'Custom Template',
+                  description: sanitizeDevText(t.description, 100) || '',
+                  builtin: Boolean(t.builtin),
+                  posture: validPostures.has(t.posture) ? t.posture : 'saddle',
+                  preset: validPresets.has(t.preset) ? t.preset : 'auto',
+                  mirrorSides: t.mirrorSides !== false,
+                  ...(typeof t.riderScale === 'number' && Number.isFinite(t.riderScale)
+                    ? { riderScale: Math.round(Math.max(0.6, Math.min(1.8, t.riderScale)) * 100) / 100 }
+                    : {}),
+                  ...(typeof t.mountScale === 'number' && Number.isFinite(t.mountScale)
+                    ? { mountScale: Math.round(Math.max(1.0, Math.min(1.6, t.mountScale)) * 100) / 100 }
+                    : {}),
+                  dirRel: dirs,
+                };
+              });
+
+            const targetPath = fileURLToPath(new URL('./src/data/rideTemplates.json', import.meta.url));
+            await fs.mkdir(path.dirname(targetPath), { recursive: true });
+            await fs.writeFile(
+              targetPath,
+              JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), templates: sanitized }, null, 2) + '\n',
+              'utf-8'
+            );
+            sendJson(res, 200, {
+              success: true,
+              count: sanitized.length,
+              message: `Saved ${sanitized.length} ride template(s) to src/data/rideTemplates.json`,
+            });
+          } catch (err) {
+            sendJson(res, 500, { success: false, error: String(err) });
+          }
+        } else {
+          next();
+        }
+      });
     }
   };
 }

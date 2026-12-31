@@ -167,7 +167,9 @@ export function parseListNameMd(mdContent: string): Map<string, ListNameEntry> {
     }
 
     if (/bersayap|sayap|naga|kuda|serigala|elang|kereta|singa|manticore|golem|gajah/i.test(description)) {
-      if (/bersayap|sayap|naga|elang|kereta|kosmik|bintang|galaksi|angin|badai/i.test(description)) {
+      if (/bersayap|sayap/i.test(description)) {
+        rideClass = 'sky';
+      } else if (/naga|elang|kereta|kosmik|bintang|galaksi|angin|badai/i.test(description)) {
         rideClass = rideClass === 'surf' ? 'surf' : 'sky';
       }
       if (/kuda|naga|serigala|singa|manticore|kereta|golem|gajah/i.test(description)) {
@@ -1117,10 +1119,10 @@ export async function detectOptimalChroma(filePath: string): Promise<ChromaMode>
       if (a < 20) continue;
 
       fgCount++;
-      // Bright yellow-lime lightning/plasma VFX or emerald interior armor/hilts
+      // Bright yellow-lime lightning/plasma VFX or emerald/lime/olive green interior armor, wings & skin
       const isYellowLimeVfx = r > 140 && g > 190 && g > b + 28 && g > r + 16;
-      const isEmeraldAccent = g > r + 24 && g > b + 20 && r + g + b < 560;
-      if (isYellowLimeVfx || isEmeraldAccent) {
+      const isGreenBodyAccent = g > r + 18 && g > b + 14 && (g >= 42 || r + g + b >= 88);
+      if (isYellowLimeVfx || isGreenBodyAccent) {
         protectedGreenVfxCount++;
       }
     }

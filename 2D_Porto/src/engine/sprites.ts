@@ -378,13 +378,13 @@ export function drawCharacter(
       // Oval ground shadow centered under character's feet
       ctx.fillStyle = 'rgba(28, 23, 38, 0.35)';
       ctx.beginPath();
-      ctx.ellipse(x + 8 * scale, y + 15 * scale, 6.5 * scale, 3.2 * scale, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + 8, y + 15, 6.5 * scale, 3.2 * scale, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
     const drawn = drawHeroOverworld(ctx, dir, stepFrame, x, y, scale);
     if (!drawn) {
-      drawPixelMatrix(ctx, matrix, ASH_PALETTE, x - 1 * scale, y - 4 * scale, scale, flip);
+      drawPixelMatrix(ctx, matrix, ASH_PALETTE, x + 8 - 9 * scale, y + 15 - 19 * scale, scale, flip);
     }
 
     if (palette.holo) {
@@ -476,11 +476,13 @@ export interface RiderRenderOptions {
   leanX?: number;
   leanY?: number;
   drawSeatShadow?: boolean;
+  seatShadowVisible?: boolean;
   seatShadowRx?: number;
   seatShadowRy?: number;
   seatShadowDy?: number;
   auraColor?: string;
   tick?: number;
+  flipX?: boolean;
 }
 
 /**
@@ -734,10 +736,11 @@ export function drawRiderCharacter(
   _stepFrame: number,
   targetCenterX: number,
   targetSeatY: number,
-  _scale = 1,
+  scale = 1,
   alpha = 1,
   options: RiderRenderOptions = {}
 ) {
+  const s = Math.max(0.5, Math.min(2.0, scale));
   const posture = options.posture ?? 'saddle';
   const leanX = options.leanX ?? 0;
   const leanY = options.leanY ?? 0;
@@ -745,16 +748,18 @@ export function drawRiderCharacter(
   const seatY = Math.round(targetSeatY + leanY);
 
   if (posture === 'aura-platform') {
-    drawAuraPlatformDisc(ctx, cx, seatY, options.auraColor ?? '#38bdf8', options.tick ?? 0);
-  } else if (options.drawSeatShadow !== false) {
+    if (options.seatShadowVisible !== false) {
+      drawAuraPlatformDisc(ctx, cx, seatY, options.auraColor ?? '#38bdf8', options.tick ?? 0);
+    }
+  } else if (options.drawSeatShadow !== false && options.seatShadowVisible !== false) {
     ctx.save();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
     ctx.beginPath();
     ctx.ellipse(
       cx,
       seatY + (options.seatShadowDy ?? 0),
-      options.seatShadowRx ?? 5,
-      options.seatShadowRy ?? 2.1,
+      (options.seatShadowRx ?? 5) * s,
+      (options.seatShadowRy ?? 2.1) * s,
       0,
       0,
       Math.PI * 2
@@ -763,7 +768,7 @@ export function drawRiderCharacter(
     ctx.restore();
   }
 
-  const flip = dir === 'left';
+  const flip = options.flipX ? !(dir === 'left') : dir === 'left';
   const spriteGroupKey =
     posture === 'aura-platform'
       ? 'hover'
@@ -781,16 +786,16 @@ export function drawRiderCharacter(
   }
 
   if (palette.isAsh) {
-    const drawn = drawHeroRider(ctx, dir, cx, seatY, posture);
+    const drawn = drawHeroRider(ctx, dir, cx, seatY, posture, s, Boolean(options.flipX));
     if (!drawn) {
       const key = `${spriteGroupKey}_${dirKey}` as keyof typeof ASH_RIDE_SPRITES;
       const matrix = ASH_RIDE_SPRITES[key];
       // Anchor torso horizontally (cols 0..9 torso for down/up, cols 5..12 torso when side-facing)
       // and place seat/boots flush onto `seatY`.
       const anchorOffsetX = dirKey === 'side' ? (flip ? -5 : -8) : -5;
-      const destX = cx + anchorOffsetX;
-      const destY = seatY - matrix.length + 1;
-      drawPixelMatrix(ctx, matrix, ASH_PALETTE, destX, destY, 1, flip);
+      const destX = cx + anchorOffsetX * s;
+      const destY = seatY - matrix.length * s + s;
+      drawPixelMatrix(ctx, matrix, ASH_PALETTE, destX, destY, s, flip);
     }
   } else {
     const pMap: Record<string, string> = {
@@ -806,9 +811,9 @@ export function drawRiderCharacter(
       ? `shoulder_${dirKey}`
       : `saddle_${dirKey}`) as keyof typeof CHAR_RIDE_SPRITES;
     const matrix = CHAR_RIDE_SPRITES[charKey];
-    const destX = cx - Math.floor(matrix[0].length / 2);
-    const destY = seatY - matrix.length + 1;
-    drawPixelMatrix(ctx, matrix, pMap, destX, destY, 1, flip);
+    const destX = cx - Math.floor((matrix[0].length * s) / 2);
+    const destY = seatY - matrix.length * s + s;
+    drawPixelMatrix(ctx, matrix, pMap, destX, destY, s, flip);
   }
 
   ctx.restore();

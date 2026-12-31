@@ -136,21 +136,17 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
             🔒 SEAL OF VALOR: LOCKED
           </span>
           <span
+            id="manor-zone-pill"
+            class="inline-flex items-center gap-1 rounded-full border border-amber-500/45 bg-[#1b060d]/90 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-200 transition-colors"
+          >
+            📍 Entry Foyer
+          </span>
+          <span
             id="manor-master-badge"
             class="hidden items-center gap-1 rounded-full border-2 border-[#fde047] bg-gradient-to-r from-[#b91c1c] to-[#d97706] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fffbeb] shadow"
           >
             👑 NIGHTMARE VANQUISHED
           </span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <a
-            href="/dark-castle?from=manor"
-            onclick="sessionStorage.setItem('dark-castle:respawn', '11,52,down')"
-            class="inline-flex items-center gap-1 rounded-lg border-2 border-[#991b1b] bg-[#2a0912] px-2.5 py-1 font-mono text-[10px] font-bold text-[#fde68a] transition hover:border-[#fbbf24] hover:bg-[#450a0a]"
-          >
-            ← Dark Castle
-          </a>
         </div>
       </div>
 
@@ -165,9 +161,7 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
             <span>DEMON KEEP &amp; BLOOD MANOR</span>
           </h1>
           <p class="max-w-xl text-xs sm:text-sm leading-relaxed text-[#fecaca]/90">
-            Guarded by perched stone gargoyles and rift sentinels. Outmaneuver
-            <strong class="text-[#fde047]">Darkrai · Sovereign of Nightmares</strong> across <strong class="text-white">4 System Crisis Rounds</strong> to claim the
-            <strong class="text-emerald-300">Seal of Valor</strong>, or inspect cursed code in the museum.
+            Guarded by perched stone gargoyles and rift sentinels. Outmaneuver{' '}<strong class="text-[#fde047]">Darkrai · Sovereign of Nightmares</strong>{' '}across{' '}<strong class="text-white">4 System Crisis Rounds</strong>{' '}to claim the{' '}<strong class="text-emerald-300">Seal of Valor</strong>, or inspect cursed code in the museum.
           </p>
         </div>
 
@@ -200,7 +194,7 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
               type="button"
               data-manor-walk="darkrai"
               data-speaker="🌑 Darkrai · Sovereign of Nightmares"
-              data-quote="My nightmare bugs feast on unguarded concurrency and stale caches. Step onto the sunken arena and survive all 4 architectural trials!"
+              data-quote="My nightmare bugs feast on unguarded concurrency and stale caches. Step onto the Blood-Moon Altar and survive all 4 architectural trials!"
               data-fx-text="DARK VOID CHALLENGE!"
               data-fx-color="#ef4444"
               class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-red-400/70 bg-red-500/20 text-xl shadow-[0_2px_0_#450a0a] transition hover:-translate-y-0.5 hover:bg-red-500/30 cursor-pointer"
@@ -244,20 +238,20 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
               </span>
             </div>
             <p id="manor-dialogue" class="mt-1 text-xs leading-relaxed text-[#fecaca] italic">
-              “My nightmare bugs feast on unguarded concurrency and stale caches. Step onto the sunken arena below or inspect the Cursed Bug Gallery to prepare for battle!”
+              “My nightmare bugs feast on unguarded concurrency and stale caches. Step onto the Blood-Moon Altar below or inspect the Cursed Bug Gallery to prepare for battle!”
             </p>
           </div>
         </div>
       </div>
 
-      <!-- 6 Tactile Quick-Walk Medal Cards (4+2 Grid) -->
+      <!-- 6 Tactile Dark-Surface Quick-Walk Cards (Safe [1]-[6] hotkeys — zero WASD conflicts) -->
       <div class="relative z-10 mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <button
           type="button"
-          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#5a0d1b] via-[#3a0711] to-[#200409] px-3 py-2 text-left text-[#fef3c7] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#701122] hover:border-[#fde047] active:translate-y-0.5 cursor-pointer"
           data-walk="darkrai"
           data-scroll-to="manor-shadow-duel"
-          data-key="d"
+          data-key="1"
           data-speaker="🌑 Darkrai · Nightmare Tribune"
           data-quote="Draw your architectural counter! Solve all 4 crisis rounds to break my Nightmare Shield."
           data-fx-text="DUEL INITIATED!"
@@ -266,16 +260,16 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           <span class="text-base">⚔️</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Duel Darkrai</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">Shadow Trial [D]</div>
+            <div class="truncate text-[10px] font-semibold text-amber-300/90">Shadow Trial [1]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#9333ea] bg-gradient-to-b from-[#f3e8ff] to-[#e9d5ff] px-3 py-2 text-left text-[#3b0764] shadow-[0_3px_0_#581c87] transition hover:-translate-y-0.5 hover:from-[#faf5ff] hover:to-[#f3e8ff] active:translate-y-0.5 cursor-pointer"
+          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-purple-500/60 bg-gradient-to-b from-[#1b070e] to-[#100307] px-3 py-2 text-left text-[#fef2f2] shadow-[0_3px_0_#070204] transition hover:-translate-y-0.5 hover:border-purple-400 hover:bg-[#270a14] active:translate-y-0.5 cursor-pointer"
           data-walk="giratina"
           data-scroll-to="manor-bug-gallery"
-          data-key="g"
+          data-key="2"
           data-speaker="🐉 Giratina · Distortion Rift Arbiter"
           data-quote="Behold the 4 production post-mortems sealed inside our Rift Museum!"
           data-fx-text="RIFT MUSEUM OPEN!"
@@ -284,16 +278,16 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           <span class="text-base">🐉</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Giratina Rift</div>
-            <div class="truncate text-[10px] font-semibold text-[#6b21a8]">West Plinth [G]</div>
+            <div class="truncate text-[10px] font-semibold text-purple-300/90">West Gallery [2]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-amber-500/55 bg-gradient-to-b from-[#1b070e] to-[#100307] px-3 py-2 text-left text-[#fef2f2] shadow-[0_3px_0_#070204] transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-[#270a14] active:translate-y-0.5 cursor-pointer"
           data-walk="urshifu"
           data-scroll-to="manor-relic-section"
-          data-key="u"
+          data-key="3"
           data-speaker="🥋 Urshifu · Manor Sentinel of Valor"
           data-quote="Focus your stance! Activate the +50% Speed Valor Ward anytime in the Relic Coffer."
           data-fx-text="URSHIFU VALOR WARD!"
@@ -302,17 +296,17 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           <span class="text-base">🥋</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Urshifu Ward</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">East Plinth [U]</div>
+            <div class="truncate text-[10px] font-semibold text-amber-300/90">East Parlor [3]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-rose-500/55 bg-gradient-to-b from-[#1b070e] to-[#100307] px-3 py-2 text-left text-[#fef2f2] shadow-[0_3px_0_#070204] transition hover:-translate-y-0.5 hover:border-rose-400 hover:bg-[#270a14] active:translate-y-0.5 cursor-pointer"
           data-walk="bug-gallery-1"
           data-scroll-to="manor-bug-gallery"
-          data-key="b"
-          data-speaker="🖼️ Cursed Bug Gallery (NW/NE)"
+          data-key="4"
+          data-speaker="🖼️ Cursed Bug Gallery (West & East Wings)"
           data-quote="Toggle between Cursed Code and Pure Production Fixes across 4 real incident studies."
           data-fx-text="CURSED EXHIBITS!"
           data-fx-color="#f87171"
@@ -320,34 +314,34 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           <span class="text-base">🖼️</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Bug Museum</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">4 Code Exhibits [B]</div>
+            <div class="truncate text-[10px] font-semibold text-rose-300/90">4 Code Exhibits [4]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#dc2626] bg-gradient-to-b from-[#fee2e2] to-[#fecaca] px-3 py-2 text-left text-[#7f1d1d] shadow-[0_3px_0_#7f1d1d] transition hover:-translate-y-0.5 hover:from-[#fef2f2] hover:to-[#fee2e2] active:translate-y-0.5 cursor-pointer"
+          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-orange-500/55 bg-gradient-to-b from-[#1b070e] to-[#100307] px-3 py-2 text-left text-[#fef2f2] shadow-[0_3px_0_#070204] transition hover:-translate-y-0.5 hover:border-orange-400 hover:bg-[#270a14] active:translate-y-0.5 cursor-pointer"
           data-walk="blood-fireplace"
           data-scroll-to="manor-shadow-duel"
-          data-key="f"
-          data-speaker="🔥 Crimson Abyssal Hearth"
-          data-quote="Blue-crimson flames warm the keep. Gather your resolve and return to the sunken duel arena!"
+          data-key="5"
+          data-speaker="🔥 Grand Crimson Hearth"
+          data-quote="Blue-crimson flames blaze beneath the mezzanine balcony. Warm here once per duel to restore +1 Resolve!"
           data-fx-text="ABYSSAL HEARTH FIRE!"
           data-fx-color="#f97316"
         >
           <span class="text-base">🔥</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Crimson Hearth</div>
-            <div class="truncate text-[10px] font-semibold text-[#991b1b]">SW Hearth [F]</div>
+            <div class="truncate text-[10px] font-semibold text-orange-300/90">Grand Hearth [5]</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-2 text-left text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:-translate-y-0.5 hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+          class="manor-station-btn group flex items-center gap-2 rounded-xl border-2 border-yellow-600/60 bg-gradient-to-b from-[#1b070e] to-[#100307] px-3 py-2 text-left text-[#fef2f2] shadow-[0_3px_0_#070204] transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-[#270a14] active:translate-y-0.5 cursor-pointer"
           data-walk="demon-crenellations"
           data-scroll-to="manor-relic-section"
-          data-key="v"
+          data-key="6"
           data-speaker="🦇 Gargoyle Perch & Valor Vault"
           data-quote="Inspect the sealed Incident Playbook & all 4 Dark Castle Abyssal Seals inside this coffer!"
           data-fx-text="GARGOYLE PERCH!"
@@ -356,11 +350,46 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           <span class="text-base">🦇</span>
           <div class="min-w-0">
             <div class="truncate font-mono text-[11px] font-black uppercase">Valor Vault</div>
-            <div class="truncate text-[10px] font-semibold text-[#78350f]">SE Coffer [V]</div>
+            <div class="truncate text-[10px] font-semibold text-amber-300/85">East Gargoyle [6]</div>
           </div>
         </button>
       </div>
     </header>
+
+    <!-- Sticky Scroll-Spy Quick-Jump Bar -->
+    <nav
+      aria-label="Manor section shortcuts"
+      class="sticky top-2 z-20 flex flex-wrap gap-1 rounded-xl border border-amber-500/40 bg-[#100307]/90 p-1.5 backdrop-blur-md shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
+    >
+      <button
+        type="button"
+        data-manor-jump="manor-shadow-duel"
+        class="manor-jump-btn inline-flex items-center gap-1 rounded-lg border border-amber-400/70 bg-gradient-to-b from-[#4a0b18] to-[#27060d] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] transition cursor-pointer"
+      >
+        <span>⚔️</span><span>Trial</span>
+      </button>
+      <button
+        type="button"
+        data-manor-jump="manor-bug-gallery"
+        class="manor-jump-btn inline-flex items-center gap-1 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-[#fecaca]/80 transition hover:border-purple-400/45 hover:bg-[#1e0a24] hover:text-purple-200 cursor-pointer"
+      >
+        <span>🖼️</span><span>Bug Museum</span>
+      </button>
+      <button
+        type="button"
+        data-manor-jump="manor-relic-section"
+        class="manor-jump-btn inline-flex items-center gap-1 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-[#fecaca]/80 transition hover:border-amber-400/45 hover:bg-[#240a0e] hover:text-amber-200 cursor-pointer"
+      >
+        <span>🏆</span><span>Relics</span>
+      </button>
+      <button
+        type="button"
+        data-manor-jump="manor-areas-nav"
+        class="manor-jump-btn inline-flex items-center gap-1 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-[#fecaca]/80 transition hover:border-red-400/45 hover:bg-[#20070e] hover:text-red-200 cursor-pointer"
+      >
+        <span>🗺️</span><span>Areas</span>
+      </button>
+    </nav>
 
     <!-- 2. SHADOW LOGIC TRIAL 2.0 VS DARKRAI (TACTICAL BOSS BATTLE) -->
     <section
@@ -444,15 +473,23 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           <p id="scenario-desc" class="text-xs leading-relaxed text-[#fecaca]/90"></p>
         </div>
 
-        <!-- 3 Tactical Counter Buttons -->
-        <div id="duel-options" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3"></div>
+        <!-- 3 Tactical Counter Buttons (Vertical 1-column stack for 50:50 readability) -->
+        <div id="duel-options" class="flex flex-col gap-2.5"></div>
 
         <!-- Combat Log & Tactile Controls -->
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/25 bg-[#0a0205] px-4 py-3">
           <div id="duel-feedback" class="min-w-0 flex-1 font-mono text-xs text-[#fecaca]">
             Select the sound production architecture above to shatter Darkrai’s first Nightmare Shield!
           </div>
-          <div class="flex shrink-0 items-center gap-2">
+          <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-hearth-heal"
+              class="hidden rounded-lg border-2 border-orange-500/70 bg-gradient-to-b from-[#431407] to-[#230905] px-2.5 py-1 font-mono text-[10px] font-bold text-orange-200 shadow-[0_2px_0_#2b0b04] transition hover:border-amber-400 hover:text-amber-100 active:translate-y-0.5 cursor-pointer"
+              title="Walk to the Grand Crimson Hearth to restore +1 Resolve (1× per duel)"
+            >
+              🔥 Hearth (+1)
+            </button>
             <button
               type="button"
               id="btn-duel-hint"
@@ -463,7 +500,7 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
             <button
               type="button"
               id="btn-challenge-darkrai"
-              class="rounded-lg border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3 py-1 font-mono text-[10px] font-black text-[#451a03] shadow-[0_2px_0_#78350f] transition hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+              class="hidden rounded-lg border border-red-500/45 bg-[#1b060d] px-3 py-1 font-mono text-[10px] font-bold text-red-200 transition hover:border-amber-400/70 hover:text-amber-200 active:translate-y-0.5 cursor-pointer"
             >
               ↺ Rematch
             </button>
@@ -491,8 +528,11 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
             </p>
           </div>
         </div>
-        <span class="rounded-full border border-purple-400/50 bg-[#1e0836] px-2.5 py-0.5 font-mono text-[10px] font-bold text-purple-200">
-          4 Case Studies
+        <span
+          id="bug-explored-pill"
+          class="rounded-full border border-purple-400/50 bg-[#1e0836] px-2.5 py-0.5 font-mono text-[10px] font-bold text-purple-200"
+        >
+          Explored 1 / 4
         </span>
       </div>
 
@@ -553,17 +593,26 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           </p>
 
           <div class="overflow-hidden rounded-xl border border-red-500/30 bg-[#050102]">
-            <div class="flex items-center justify-between border-b border-white/10 px-3 py-1.5 font-mono text-[10px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-1.5 font-mono text-[10px]">
               <span id="bug-code-caption" class="font-bold text-red-300">
                 SYMPTOM: {cursedBugs[0].symptom}
               </span>
-              <button
-                type="button"
-                id="btn-walk-exhibit"
-                class="text-amber-300 underline hover:text-amber-200 cursor-pointer"
-              >
-                Walk to Painting in 2D →
-              </button>
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  id="btn-copy-exhibit"
+                  class="rounded border border-slate-700 bg-slate-900/90 px-2 py-0.5 text-[9px] font-bold text-slate-200 transition hover:border-amber-400/70 hover:text-amber-200 cursor-pointer"
+                >
+                  📋 Copy Code
+                </button>
+                <button
+                  type="button"
+                  id="btn-walk-exhibit"
+                  class="text-amber-300 underline hover:text-amber-200 cursor-pointer"
+                >
+                  Walk to Painting in 2D →
+                </button>
+              </div>
             </div>
             <pre id="bug-code-pre" class="overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-red-200">{cursedBugs[0].cursedCode}</pre>
           </div>
@@ -627,7 +676,7 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
             <button
               type="button"
               id="btn-urshifu-ward"
-              class="shrink-0 rounded-xl border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3.5 py-2 font-mono text-[10px] font-black text-[#451a03] shadow-[0_3px_0_#78350f] transition hover:from-[#fffbeb] hover:to-[#fef08a] active:translate-y-0.5 cursor-pointer"
+              class="shrink-0 rounded-xl border-2 border-[#f59e0b] bg-gradient-to-b from-[#92400e] to-[#5c2508] px-3.5 py-2 font-mono text-[10px] font-black text-[#fef3c7] shadow-[0_3px_0_#3b1504] transition hover:from-[#b45309] hover:to-[#78350f] hover:border-[#fde047] active:translate-y-0.5 cursor-pointer"
             >
               🥋 Cast Valor Ward (+50%)
             </button>
@@ -646,7 +695,7 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           <button
             type="button"
             id="btn-scroll-duel"
-            class="mt-3 rounded-lg border-2 border-[#d97706] bg-gradient-to-b from-[#fef3c7] to-[#fde68a] px-3.5 py-1.5 font-mono text-[10px] font-black text-[#451a03] shadow-[0_2px_0_#78350f] transition hover:from-[#fffbeb] hover:to-[#fef08a] cursor-pointer"
+            class="mt-3 rounded-lg border-2 border-[#f59e0b] bg-gradient-to-b from-[#92400e] to-[#5c2508] px-3.5 py-1.5 font-mono text-[10px] font-black text-[#fef3c7] shadow-[0_2px_0_#3b1504] transition hover:from-[#b45309] hover:to-[#78350f] hover:border-[#fde047] cursor-pointer"
           >
             ↑ Challenge Darkrai
           </button>
@@ -735,7 +784,9 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
       </div>
     </section>
 
-    <WhereTo currentPath="/dark-castle" />
+    <div id="manor-areas-nav" class="scroll-mt-6">
+      <WhereTo currentPath="/dark-castle/manor" />
+    </div>
   </article>
 
   <script define:vars={{ cursedBugs }}>
@@ -745,11 +796,27 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
   <script>
     import { awardAbyssalSeal, countAbyssalSeals, getAbyssalSeals } from '../../engine/darkInteriorShared';
 
-    function playManorTone(freq: number, type: OscillatorType = 'triangle', dur = 0.09) {
+    let sharedAudioCtx: AudioContext | null = null;
+    function getAudioCtx(): AudioContext | null {
       try {
         const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      } catch {
+        return null;
+      }
+    }
+
+    function playManorTone(freq: number, type: OscillatorType = 'triangle', dur = 0.09) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
@@ -771,14 +838,28 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
       });
     }
 
-    function emitManorWave(text: string, color: string) {
-      window.dispatchEvent(new CustomEvent('town:manor-fx', { detail: { text, color } }));
+    function emitManorWave(
+      text: string,
+      color: string,
+      extra?: { shake?: number; shieldsBroken?: number }
+    ) {
+      window.dispatchEvent(
+        new CustomEvent('town:manor-fx', { detail: { text, color, ...extra } })
+      );
     }
 
+    const DUEL_META_KEY = 'dark_castle:manor_duel_v1';
+    const EXHIBITS_KEY = 'dark_castle:manor_exhibits_v1';
+
     function initManorPage() {
+      const root = document.querySelector<HTMLElement>('.manor-page');
+      if (!root || root.dataset.manorBound === '1') return;
+      root.dataset.manorBound = '1';
+
       // 1. Canvas Quick-Walk & Tri-Sentinel Dialogue
       const speakerEl = document.getElementById('manor-speaker');
       const dialogueEl = document.getElementById('manor-dialogue');
+      const zonePillEl = document.getElementById('manor-zone-pill');
 
       const activateManorStation = (btn: HTMLButtonElement) => {
         const id = btn.dataset.manorWalk || btn.dataset.walk;
@@ -802,9 +883,11 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
       });
 
       const onManorHotkey = (e: KeyboardEvent) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-        const k = e.key.toLowerCase();
+        const k = e.key;
+        if (!['1', '2', '3', '4', '5', '6'].includes(k)) return;
         const matched = document.querySelector<HTMLButtonElement>(`.manor-station-btn[data-key="${k}"]`);
         if (matched) {
           e.preventDefault();
@@ -812,13 +895,64 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
         }
       };
       window.addEventListener('keydown', onManorHotkey);
-      document.addEventListener('astro:before-swap', () => window.removeEventListener('keydown', onManorHotkey), {
-        once: true,
-      });
 
       document.getElementById('btn-scroll-duel')?.addEventListener('click', () => {
         document.getElementById('manor-shadow-duel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+
+      const jumpButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-manor-jump]'));
+      const setActiveJump = (targetId: string) => {
+        jumpButtons.forEach((jb) => {
+          const active = jb.dataset.manorJump === targetId;
+          jb.className = active
+            ? 'manor-jump-btn inline-flex items-center gap-1 rounded-lg border border-amber-400/70 bg-gradient-to-b from-[#4a0b18] to-[#27060d] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#fef3c7] transition cursor-pointer'
+            : 'manor-jump-btn inline-flex items-center gap-1 rounded-lg border border-transparent bg-transparent px-2.5 py-1 font-mono text-[10px] font-bold text-[#fecaca]/80 transition hover:border-amber-400/45 hover:bg-[#240a0e] hover:text-amber-200 cursor-pointer';
+        });
+      };
+      jumpButtons.forEach((jb) => {
+        jb.addEventListener('click', () => {
+          const targetId = jb.dataset.manorJump;
+          if (!targetId) return;
+          playManorTone(420, 'sine', 0.05);
+          setActiveJump(targetId);
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Scroll-spy active jump pill
+      const jumpSectionIds = ['manor-shadow-duel', 'manor-bug-gallery', 'manor-relic-section', 'manor-areas-nav'];
+      const jumpObserver =
+        typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(
+              (entries) => {
+                const visible = entries
+                  .filter((en) => en.isIntersecting)
+                  .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (visible?.target?.id) setActiveJump(visible.target.id);
+              },
+              { threshold: [0.15, 0.4], rootMargin: '-12% 0px -45% 0px' }
+            )
+          : null;
+      if (jumpObserver) {
+        jumpSectionIds.forEach((sid) => {
+          const el = document.getElementById(sid);
+          if (el) jumpObserver.observe(el);
+        });
+      }
+
+      // Live zone transition badge listener
+      let zoneFlashTimer: number | null = null;
+      const onZoneChange = (e: Event) => {
+        const zone = (e as CustomEvent<{ zone?: string }>).detail?.zone;
+        if (!zone || !zonePillEl) return;
+        zonePillEl.textContent = `📍 ${zone}`;
+        zonePillEl.classList.add('border-amber-300', 'text-[#fef08a]', 'bg-[#3b0c14]');
+        if (zoneFlashTimer !== null) clearTimeout(zoneFlashTimer);
+        zoneFlashTimer = window.setTimeout(() => {
+          zonePillEl.classList.remove('border-amber-300', 'text-[#fef08a]', 'bg-[#3b0c14]');
+        }, 900);
+      };
+      window.addEventListener('manor:zone-change', onZoneChange);
 
       // 2. Seal Synchronization & Sovereign Tracker
       const sealBadge = document.getElementById('manor-seal-badge');
@@ -958,6 +1092,7 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
       let playerResolve = 3;
       let mistakes = 0;
       let roundLocked = false;
+      let hearthUsedThisDuel = false;
       let duelTimer: number | null = null;
 
       const titleEl = document.getElementById('scenario-title');
@@ -969,6 +1104,7 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
       const playerHpEl = document.getElementById('player-hp-text');
       const roundEl = document.getElementById('duel-round');
       const accPill = document.getElementById('duel-accuracy-pill');
+      const hearthHealBtn = document.getElementById('btn-hearth-heal');
 
       function updateCombatBars() {
         if (darkraiHpEl) darkraiHpEl.textContent = `${darkraiShields} / 4 Shields`;
@@ -1014,7 +1150,45 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           accPill.className =
             'rounded-full border border-emerald-400/70 bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-200';
         }
+
+        if (hearthHealBtn) {
+          const canHeal = !hearthUsedThisDuel && playerResolve > 0 && playerResolve < 3 && darkraiShields > 0;
+          hearthHealBtn.classList.toggle('hidden', !canHeal);
+        }
+
+        const rematchBtn = document.getElementById('btn-challenge-darkrai');
+        if (rematchBtn) {
+          const showRematch = round > 0 || mistakes > 0 || darkraiShields < 4 || playerResolve < 3;
+          const isFinished = darkraiShields === 0 || playerResolve === 0;
+          rematchBtn.classList.toggle('hidden', !showRematch);
+          rematchBtn.className = isFinished
+            ? `${showRematch ? '' : 'hidden '}rounded-lg border-2 border-[#f59e0b] bg-gradient-to-b from-[#92400e] to-[#5c2508] px-3 py-1 font-mono text-[10px] font-black text-[#fef3c7] shadow-[0_2px_0_#3b1504] transition hover:from-[#b45309] hover:border-[#fde047] active:translate-y-0.5 cursor-pointer`
+            : `${showRematch ? '' : 'hidden '}rounded-lg border border-red-500/45 bg-[#1b060d] px-3 py-1 font-mono text-[10px] font-bold text-red-200 transition hover:border-amber-400/70 hover:text-amber-200 active:translate-y-0.5 cursor-pointer`;
+        }
       }
+
+      function tryHearthHeal(): boolean {
+        if (hearthUsedThisDuel || playerResolve <= 0 || playerResolve >= 3 || darkraiShields === 0) return false;
+        hearthUsedThisDuel = true;
+        playerResolve = Math.min(3, playerResolve + 1);
+        [392, 493.88, 587.33].forEach((f, idx) => setTimeout(() => playManorTone(f, 'sine', 0.14), idx * 75));
+        emitManorWave('HEARTH RESOLVE +1! 🔥', '#fb923c');
+        if (speakerEl) speakerEl.textContent = '🔥 Grand Crimson Hearth';
+        if (dialogueEl) {
+          dialogueEl.textContent = '“The blue-crimson hearth restores your focus (+1 Resolve). Return to the Blood-Moon Altar!”';
+        }
+        if (feedbackEl) {
+          feedbackEl.textContent = '🔥 Warmed by the Grand Crimson Hearth! +1 Architect Resolve restored (1/1 used this duel).';
+          feedbackEl.className = 'min-w-0 flex-1 font-mono text-xs text-orange-300 font-semibold';
+        }
+        updateCombatBars();
+        return true;
+      }
+
+      hearthHealBtn?.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('town:locate', { detail: { id: 'blood-fireplace' } }));
+        tryHearthHeal();
+      });
 
       function loadRound(rIdx: number) {
         round = rIdx;
@@ -1031,8 +1205,15 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className =
-              'duel-btn text-left rounded-xl border-2 border-red-900/70 bg-gradient-to-b from-[#240911] to-[#130409] p-3 text-xs text-[#fecaca] shadow-[0_3px_0_#2e070c] transition-all hover:border-amber-400/80 hover:-translate-y-0.5 cursor-pointer';
-            btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+              'duel-btn flex w-full items-start gap-3 text-left rounded-xl border-2 border-red-900/70 bg-gradient-to-b from-[#240911] to-[#130409] px-3.5 py-3 text-xs text-[#fecaca] shadow-[0_3px_0_#2e070c] transition-all hover:border-amber-400/80 hover:from-[#300b16] hover:-translate-y-0.5 cursor-pointer';
+            const badge = document.createElement('span');
+            badge.className =
+              'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-amber-500/50 bg-[#2e0914] font-mono text-[11px] font-black text-amber-300';
+            badge.textContent = String.fromCharCode(65 + idx);
+            const text = document.createElement('span');
+            text.className = 'min-w-0 flex-1 leading-relaxed pt-0.5';
+            text.textContent = opt;
+            btn.append(badge, text);
             btn.addEventListener('click', () => handleOptionClick(idx, btn));
             return btn;
           });
@@ -1050,6 +1231,8 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
         darkraiShields = 4;
         playerResolve = 3;
         mistakes = 0;
+        hearthUsedThisDuel = false;
+        emitManorWave('DUEL RESET!', '#fbbf24', { shieldsBroken: 0 });
         if (accPill) {
           accPill.textContent = '🎯 4-Round Trial';
           accPill.className =
@@ -1069,9 +1252,10 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
         if (chosenIdx === s.correct) {
           roundLocked = true;
           darkraiShields = Math.max(0, darkraiShields - 1);
+          const broken = 4 - darkraiShields;
           clickedBtn.classList.add('border-emerald-400', 'bg-emerald-950/60', 'text-emerald-200');
           playManorTone(620, 'triangle', 0.12);
-          emitManorWave(`SHIELD SHATTERED! (${4 - darkraiShields}/4)`, '#4ade80');
+          emitManorWave(`SHIELD SHATTERED! (${broken}/4)`, '#4ade80', { shieldsBroken: broken, shake: 3.5 });
           updateCombatBars();
 
           if (round + 1 < SCENARIOS.length) {
@@ -1087,10 +1271,18 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
               }
             }, 1250);
           } else {
+            try {
+              const prev = JSON.parse(localStorage.getItem(DUEL_META_KEY) || '{}');
+              const bestMistakes =
+                typeof prev.bestMistakes === 'number' ? Math.min(prev.bestMistakes, mistakes) : mistakes;
+              localStorage.setItem(DUEL_META_KEY, JSON.stringify({ bestMistakes }));
+            } catch {
+              // ignore storage errors
+            }
             awardAbyssalSeal('valor');
             applyValorUnlockedUI();
             playVictoryFanfare();
-            emitManorWave('SEAL OF VALOR!', '#fbbf24');
+            emitManorWave('SEAL OF VALOR!', '#fbbf24', { shieldsBroken: 4, shake: 5.5 });
             if (feedbackEl) {
               feedbackEl.textContent = `🏆 VICTORY! ${s.winNote} Darkrai confers the Seal of Valor!`;
               feedbackEl.className = 'min-w-0 flex-1 font-mono text-xs text-amber-300 font-bold';
@@ -1101,7 +1293,7 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
           playerResolve = Math.max(0, playerResolve - 1);
           clickedBtn.classList.add('border-red-500', 'opacity-65');
           playManorTone(190, 'sawtooth', 0.14);
-          emitManorWave('NIGHTMARE COUNTER!', '#ef4444');
+          emitManorWave('NIGHTMARE COUNTER!', '#ef4444', { shake: 4.5 });
           updateCombatBars();
 
           if (playerResolve === 0) {
@@ -1111,7 +1303,9 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
               feedbackEl.className = 'min-w-0 flex-1 font-mono text-xs text-red-400 font-bold';
             }
           } else if (feedbackEl) {
-            feedbackEl.textContent = '❌ Darkrai deflects! That approach triggers cascade failure (-1 Resolve). Try another counter!';
+            feedbackEl.textContent = !hearthUsedThisDuel
+              ? '❌ Darkrai deflects! (-1 Resolve). Tip: Warm at the Grand Crimson Hearth to restore +1 Resolve!'
+              : '❌ Darkrai deflects! That approach triggers cascade failure (-1 Resolve). Try another counter!';
             feedbackEl.className = 'min-w-0 flex-1 font-mono text-xs text-red-400';
           }
         }
@@ -1130,11 +1324,31 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
 
       document.getElementById('btn-challenge-darkrai')?.addEventListener('click', () => {
         playManorTone(440, 'triangle', 0.08);
-        emitManorWave('DUEL RESET!', '#fbbf24');
         resetDuel();
       });
 
-      loadRound(0);
+      // Hydrate duel UI cleanly when Seal of Valor is already unlocked (no 4/4 contradiction!)
+      if (getAbyssalSeals().valor) {
+        let bestMistakes = 0;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(DUEL_META_KEY) || '{}');
+          if (typeof parsed.bestMistakes === 'number') bestMistakes = parsed.bestMistakes;
+        } catch {
+          bestMistakes = 0;
+        }
+        loadRound(SCENARIOS.length - 1);
+        darkraiShields = 0;
+        roundLocked = true;
+        mistakes = bestMistakes;
+        emitManorWave('', '#4ade80', { shieldsBroken: 4 });
+        if (feedbackEl) {
+          feedbackEl.textContent = '🏆 Seal of Valor conferred! Click ↺ Rematch anytime to challenge Darkrai again.';
+          feedbackEl.className = 'min-w-0 flex-1 font-mono text-xs text-emerald-300 font-semibold';
+        }
+        updateCombatBars();
+      } else {
+        loadRound(0);
+      }
 
       // 4. Museum of Cursed Bugs Inspector (Cursed vs Pure Fix Toggle)
       interface BugExhibit {
@@ -1160,14 +1374,69 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
       const bugSummaryEl = document.getElementById('bug-summary');
       const bugPreEl = document.getElementById('bug-code-pre');
       const bugCaptionEl = document.getElementById('bug-code-caption');
+      const bugExploredPill = document.getElementById('bug-explored-pill');
+      const copyBtn = document.getElementById('btn-copy-exhibit');
       const btnCursed = document.getElementById('btn-mode-cursed');
       const btnPure = document.getElementById('btn-mode-pure');
+
+      const visitedExhibits = new Set<number>([0]);
+      try {
+        const saved = JSON.parse(localStorage.getItem(EXHIBITS_KEY) || '[]');
+        if (Array.isArray(saved)) saved.forEach((n) => typeof n === 'number' && visitedExhibits.add(n));
+      } catch {
+        // ignore storage errors
+      }
+
+      function updateExploredPill() {
+        if (!bugExploredPill) return;
+        const count = visitedExhibits.size;
+        const total = bugs.length || 4;
+        if (count >= total) {
+          bugExploredPill.textContent = `✨ ${count} / ${total} Autopsied`;
+          bugExploredPill.className =
+            'rounded-full border border-emerald-400/70 bg-emerald-950/80 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-200';
+        } else {
+          bugExploredPill.textContent = `Explored ${count} / ${total}`;
+        }
+      }
+
+      function renderDiffCode(code: string, mode: 'cursed' | 'pure') {
+        if (!bugPreEl) return;
+        const lines = code.split('\n');
+        const rows = lines.map((line) => {
+          const row = document.createElement('div');
+          row.className =
+            mode === 'cursed'
+              ? 'flex gap-2 px-1.5 rounded bg-red-500/[0.04]'
+              : 'flex gap-2 px-1.5 rounded bg-emerald-500/[0.05]';
+          const sign = document.createElement('span');
+          sign.className =
+            mode === 'cursed'
+              ? 'select-none font-bold text-red-400/80'
+              : 'select-none font-bold text-emerald-400/85';
+          sign.textContent = mode === 'cursed' ? '-' : '+';
+          const txt = document.createElement('span');
+          txt.className = mode === 'cursed' ? 'text-red-200' : 'text-emerald-200';
+          txt.textContent = line;
+          row.append(sign, txt);
+          return row;
+        });
+        bugPreEl.replaceChildren(...rows);
+      }
 
       function renderBugExhibit(idx: number, mode: 'cursed' | 'pure', withWave = false) {
         const b = bugs[idx];
         if (!b) return;
         activeBugIdx = idx;
         codeMode = mode;
+
+        visitedExhibits.add(idx);
+        try {
+          localStorage.setItem(EXHIBITS_KEY, JSON.stringify([...visitedExhibits]));
+        } catch {
+          // ignore
+        }
+        updateExploredPill();
 
         bugTabs.forEach((t, i) => {
           t.className =
@@ -1195,18 +1464,68 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
             mode === 'cursed' ? `SYMPTOM: ${b.symptom}` : `PURE PRODUCTION FIX · ${b.name.toUpperCase()}`;
           bugCaptionEl.className = mode === 'cursed' ? 'font-bold text-red-300' : 'font-bold text-emerald-300';
         }
-        if (bugPreEl) {
-          bugPreEl.textContent = mode === 'cursed' ? b.cursedCode : b.pureCode;
-          bugPreEl.className =
-            mode === 'cursed'
-              ? 'overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-red-200'
-              : 'overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-emerald-200';
-        }
+        renderDiffCode(mode === 'cursed' ? b.cursedCode : b.pureCode, mode);
 
         if (withWave) {
           emitManorWave(mode === 'pure' ? b.waveText : `EXHIBIT ${idx + 1}: CURSED!`, mode === 'pure' ? b.waveColor : '#ef4444');
         }
       }
+
+      // Render initial Exhibit 0 with diff styling & explored counter
+      if (bugs.length > 0) renderBugExhibit(0, 'cursed', false);
+
+      let copyTimer: number | null = null;
+      copyBtn?.addEventListener('click', () => {
+        const b = bugs[activeBugIdx];
+        if (!b) return;
+        const snippet = codeMode === 'cursed' ? b.cursedCode : b.pureCode;
+        navigator.clipboard?.writeText(snippet).catch(() => {});
+        playManorTone(680, 'sine', 0.06);
+        copyBtn.textContent = '✓ Copied!';
+        if (copyTimer !== null) clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          copyBtn.textContent = '📋 Copy Code';
+        }, 1400);
+      });
+
+      // 2-Way Canvas -> Panel Sync
+      const onCanvasInteract = (e: Event) => {
+        const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+        if (!id) return;
+        if (id === 'bug-gallery-1') {
+          renderBugExhibit(0, codeMode, false);
+          if (speakerEl) speakerEl.textContent = '🐉 Giratina · Distortion Rift Arbiter';
+          if (dialogueEl) dialogueEl.textContent = '“Exhibit I synced: The Floating-Point Phantom & IEEE 754 drift.”';
+        } else if (id === 'bug-gallery-2') {
+          renderBugExhibit(1, codeMode, false);
+          if (speakerEl) speakerEl.textContent = '🐉 Giratina · Distortion Rift Arbiter';
+          if (dialogueEl) dialogueEl.textContent = '“Exhibit II synced: The Render Loop Ouroboros & wake-on-demand fix.”';
+        } else if (id === 'blood-fireplace') {
+          if (!tryHearthHeal()) {
+            if (speakerEl) speakerEl.textContent = '🔥 Grand Crimson Hearth';
+            if (dialogueEl) {
+              dialogueEl.textContent = '“The hearth flames crackle warmly beneath the mezzanine balcony.”';
+            }
+          }
+        } else if (id === 'darkrai' || id === 'darkrai-throne' || id === 'crimson-altar') {
+          if (speakerEl) speakerEl.textContent = '🌑 Darkrai · Sovereign of Nightmares';
+          if (dialogueEl) {
+            dialogueEl.textContent =
+              darkraiShields === 0
+                ? '“You have broken my Nightmare Shield. Click ↺ Rematch anytime for another trial!”'
+                : '“Step onto the Blood-Moon Altar and break all 4 Nightmare Shields in the panel!”';
+          }
+        } else if (id === 'giratina') {
+          if (speakerEl) speakerEl.textContent = '🐉 Giratina · Distortion Rift Arbiter';
+          if (dialogueEl) dialogueEl.textContent = '“Inspect all 4 cursed production bugs in the museum below!”';
+        } else if (id === 'urshifu' || id === 'demon-crenellations') {
+          if (speakerEl) speakerEl.textContent = '🥋 Urshifu · Manor Sentinel of Valor';
+          if (dialogueEl) {
+            dialogueEl.textContent = '“Activate the +50% Speed Valor Ward or check your Abyssal Seals in the Relics section!”';
+          }
+        }
+      };
+      window.addEventListener('manor:canvas-interact', onCanvasInteract);
 
       bugTabs.forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -1276,14 +1595,24 @@ document.addEventListener('astro:before-swap', () => this.destroy(), { once: tru
       document.addEventListener(
         'astro:before-swap',
         () => {
+          window.removeEventListener('keydown', onManorHotkey);
+          window.removeEventListener('manor:canvas-interact', onCanvasInteract);
+          window.removeEventListener('manor:zone-change', onZoneChange);
+          jumpObserver?.disconnect();
           if (duelTimer !== null) clearTimeout(duelTimer);
           if (wardTimer !== null) clearInterval(wardTimer);
+          if (zoneFlashTimer !== null) clearTimeout(zoneFlashTimer);
+          if (copyTimer !== null) clearTimeout(copyTimer);
         },
         { once: true }
       );
     }
 
     initManorPage();
-    document.addEventListener('astro:page-load', initManorPage);
+    const wManor = window as unknown as { __manorPageLoadBound?: boolean };
+    if (!wManor.__manorPageLoadBound) {
+      wManor.__manorPageLoadBound = true;
+      document.addEventListener('astro:page-load', initManorPage);
+    }
   </script>
 </TownLayout>

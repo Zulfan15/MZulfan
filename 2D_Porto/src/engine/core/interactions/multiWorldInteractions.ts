@@ -8,7 +8,7 @@ import { triggerKingdomWave } from '../../kingdom/kingdomSceneBase';
 import { getHarbourInteriorConfig } from '../../harbour/harbourInteriorsRegistry';
 import { triggerHarbourWave } from '../../harbour/harbourSceneBase';
 import { CATHEDRAL_PROPS, triggerCathedralEchoWave } from '../../cathedralScene';
-import { FORGE_PROPS } from '../../forgeScene';
+import { FORGE_PROPS, triggerForgePlasmaWave } from '../../forgeScene';
 import { MANOR_PROPS, triggerManorShadowWave } from '../../manorScene';
 import { VAULT_PROPS, triggerVaultChronoWave } from '../../vaultScene';
 import { sfx } from '../../../game/sfx';
@@ -315,25 +315,25 @@ function runMultiWorld(engine: TownEngine, activeTarget: string | null): void {
             scrollTarget: 'manor-shadow-duel',
           },
           'bug-gallery-1': {
-            title: '🖼️ Gallery of Cursed Bugs (NW)',
+            title: '🖼️ Gallery of Cursed Bugs (Cursed Gallery · West Wing)',
             desc: 'Exhibit I: The Floating-Point Phantom & Cache Stampede Hydra—complete with Cursed vs. Pure Code inspections.',
             buttonLabel: '🖼️ Inspect Exhibits',
             scrollTarget: 'manor-bug-gallery',
           },
           'bug-gallery-2': {
-            title: '🖼️ The Render Ouroboros Exhibit (NE)',
+            title: '🖼️ The Render Ouroboros Exhibit (Crimson Parlor · East Wing)',
             desc: 'Exhibit II: Unconditional 60fps render loops and zombie DOM listener leaks, fixed with Wake-on-Demand Governors.',
             buttonLabel: '🖼️ Inspect Code Diff',
             scrollTarget: 'manor-bug-gallery',
           },
           'blood-fireplace': {
-            title: '🔥 Crimson Abyssal Hearth (SW)',
-            desc: 'Spectral blue-crimson flames crackle softly beside the sanctuary hearth, restoring resolve for night debugging.',
+            title: '🔥 Grand Crimson Hearth (Under Mezzanine)',
+            desc: 'Spectral blue-crimson flames crackle softly beneath the elevated mezzanine balcony, restoring resolve for night debugging.',
             buttonLabel: '⚔️ Resume Shadow Duel',
             scrollTarget: 'manor-shadow-duel',
           },
           'demon-crenellations': {
-            title: '🦇 Winged Gargoyle & Valor Safe (SE)',
+            title: '🦇 Winged Gargoyle & Valor Safe (East Parlor)',
             desc: 'A perched obsidian gargoyle guarding Darkrai’s Production Incident Runbook inside the sealed Valor vault.',
             buttonLabel: '🩸 Inspect Valor Relics',
             scrollTarget: 'manor-relic-section',
@@ -369,26 +369,26 @@ function runMultiWorld(engine: TownEngine, activeTarget: string | null): void {
             scrollTarget: 'vault-chronology-section',
           },
           'gear-pedestal-1': {
-            title: '⚙️ I. NW Sun-Gear Brass Foundry',
-            desc: 'Steam-driven outer bronze ring that advances Gear I (+3h) and drives Gear II (+3h) in unison.',
+            title: '⚙️ I. West Sun-Gear Brass Foundry',
+            desc: 'Three interlocking brass gears driving Outer Ring (I) and Inner Core (II) in unison.',
             buttonLabel: '⚙️ Turn Sun Gear',
             scrollTarget: 'vault-clockwork-section',
           },
           'gear-pedestal-2': {
-            title: '⏱️ II. NE Escapement Crystal Loom',
-            desc: 'Synchronizes Escapement crystal oscillators cleanly across the orthogonal vault channels toward 12:00.',
+            title: '⏱️ II. East Escapement Crystal Loom',
+            desc: 'Sapphire crystal loom weaving luminous temporal threads across the East Glass Alcove.',
             buttonLabel: '⚙️ Turn Escapement',
             scrollTarget: 'vault-clockwork-section',
           },
           'chrono-pendulum': {
-            title: '🔔 SW Chronicle Library & Horologe',
-            desc: 'Swings in sub-millisecond precision beside bound engineering journals, keeping temporal drift below 0.001ms.',
+            title: '🔔 West Grandfather Pendulum Horologe',
+            desc: 'Tall 2-tile brass-framed glass pendulum clock keeping temporal drift below 0.001ms.',
             buttonLabel: '📜 View Archives',
             scrollTarget: 'vault-chronology-section',
           },
           'temporal-coffer': {
-            title: '🔐 SE Imperial Adamant Vault Safe',
-            desc: 'Sealed by the 4-Gear Clockwork Lock. Unlock the Seal of Eternity to inspect Zulfan’s 2D Canvas Engine Blueprint & Time Relics!',
+            title: '🔐 East Imperial Adamant Vault Safe',
+            desc: 'Round brass bulkhead vault sealed by the 4-Gear Clockwork Lock. Unlock the Seal of Eternity to inspect Zulfan’s 2D Canvas Engine Blueprint!',
             buttonLabel: '🔓 Open Coffer',
             scrollTarget: 'vault-artifact-section',
           },
@@ -406,6 +406,9 @@ function runMultiWorld(engine: TownEngine, activeTarget: string | null): void {
                 : 'CHRONO RESONANCE!',
             waveColor
           );
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('vault:canvas-interact', { detail: { id: prop.id } }));
+          }
         } else if (engine.currentScene === 'dark-manor') {
           const waveColor =
             prop.id === 'giratina' ? '#a855f7' : prop.id === 'urshifu' ? '#fde047' : '#ef4444';
@@ -419,6 +422,9 @@ function runMultiWorld(engine: TownEngine, activeTarget: string | null): void {
                   : 'VALOR RESONANCE!',
             waveColor
           );
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('manor:canvas-interact', { detail: { id: prop.id } }));
+          }
         } else if (engine.currentScene === 'dark-cathedral') {
           const waveColor =
             prop.id === 'lunala' ? '#fde047' : prop.id === 'confession-shrine' ? '#38bdf8' : '#c084fc';
@@ -432,6 +438,31 @@ function runMultiWorld(engine: TownEngine, activeTarget: string | null): void {
                   : 'ECHO RESONANCE!',
             waveColor
           );
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('cathedral:canvas-interact', { detail: { id: prop.id } }));
+          }
+        } else if (engine.currentScene === 'dark-forge') {
+          const waveColor =
+            prop.id === 'coolant-valves' || prop.id === 'telemetry-terminal'
+              ? '#38bdf8'
+              : prop.id === 'plasma-batteries'
+                ? '#10b981'
+                : '#fb923c';
+          triggerForgePlasmaWave(
+            prop.id === 'machinedramon'
+              ? 'FOUNDRY OVERDRIVE!'
+              : prop.id === 'coolant-valves'
+                ? 'CRYO QUENCH!'
+                : prop.id === 'magma-core'
+                  ? 'REACTOR STABILIZED!'
+                  : prop.id === 'tech-anvil'
+                    ? 'STACK FORGED!'
+                    : 'THERMAL PULSE!',
+            waveColor
+          );
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('forge:canvas-interact', { detail: { id: prop.id } }));
+          }
         }
         if (item && engine.callbacks.onBubble) {
           engine.callbacks.onBubble(item.title, item.desc, [

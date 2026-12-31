@@ -152,8 +152,6 @@ export function createCelestiaBattleCanvas(canvas: HTMLCanvasElement): CelestiaB
 
     if ((isAtk || useChargePose) && sprites?.largeAttack?.length) {
       frame = sprites.largeAttack[Math.floor(tick / 7) % sprites.largeAttack.length];
-    } else if (!isAtk && sprites?.largeIdle?.length && sprites.largeIdle.length > 1) {
-      frame = sprites.largeIdle[Math.floor(tick / 14) % sprites.largeIdle.length];
     } else if (
       !isAtk &&
       entry?.overworldPoseMap &&
@@ -172,6 +170,8 @@ export function createCelestiaBattleCanvas(canvas: HTMLCanvasElement): CelestiaB
         frame = ow.frame;
         resolvedFlip = ow.flipX;
       }
+    } else if (!isAtk && sprites?.largeIdle?.length && sprites.largeIdle.length > 1) {
+      frame = sprites.largeIdle[Math.floor(tick / 14) % sprites.largeIdle.length];
     }
 
     if (!frame) {

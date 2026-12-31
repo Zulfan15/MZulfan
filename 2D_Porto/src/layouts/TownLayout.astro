@@ -13,6 +13,7 @@ import DeskModal from '../components/DeskModal.astro';
 import StudioBoothModal from '../components/StudioBoothModal.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import PartnerModal from '../components/PartnerModal.astro';
+import RideStudioModal from '../components/RideStudioModal.astro';
 import DigiDexModal from '../components/DigiDexModal.astro';
 import JobMatchModal from '../components/JobMatchModal.astro';
 import GuestbookModal from '../components/GuestbookModal.astro';
@@ -21,6 +22,7 @@ import StarterBriefcaseModal from '../components/StarterBriefcaseModal.astro';
 import HallOfFameModal from '../components/HallOfFameModal.astro';
 import TitleScreen from '../components/TitleScreen.astro';
 import MapTransition from '../components/MapTransition.astro';
+import ChapelPixelIcon from '../components/ChapelPixelIcon.astro';
 import { profile } from '../lib/profile';
 import { getPlaceMeta } from '../lib/placesRegistry';
 
@@ -154,7 +156,13 @@ const canonicalUrl = Astro.url.toString();
             aria-label={`Toggle the ${place === 'town' ? 'Pokétch DS' : placeMeta.name} panel`}
           >
             <span class="panel__tab-arrow" aria-hidden="true">◀</span>
-            <span aria-hidden="true">{place === 'town' ? '⌚' : placeMeta.icon}</span>
+            <span aria-hidden="true">
+              {place === 'sky-chapel' ? (
+                <ChapelPixelIcon name="rose-window" size={16} />
+              ) : (
+                place === 'town' ? '⌚' : placeMeta.icon
+              )}
+            </span>
           </button>
 
           <div class="panel__bar">
@@ -171,6 +179,11 @@ const canonicalUrl = Astro.url.toString();
                 <>
                   <span class="pkm-px-ball" style="width:18px;height:18px;"></span>
                   <span>POKéTCH DS · TRAINER HUB</span>
+                </>
+              ) : place === 'sky-chapel' ? (
+                <>
+                  <ChapelPixelIcon name="rose-window" size={16} />
+                  <span>{placeMeta.name}</span>
                 </>
               ) : (
                 `${placeMeta.icon} ${placeMeta.name}`
@@ -241,6 +254,7 @@ const canonicalUrl = Astro.url.toString();
     {place === 'about' && <StudioBoothModal />}
     <CommandPalette />
     <PartnerModal />
+    <RideStudioModal />
     <JobMatchModal />
     <GuestbookModal />
     <JukeboxModal />

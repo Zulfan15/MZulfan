@@ -19,194 +19,344 @@ const anvilPresets = [
   { id: 'cloudflare', core: 'rust-wasm', target: 'edge-worker', label: '⚡ Edge WASM Worker' },
   { id: 'portfolio-2d', core: 'ts-astro', target: 'canvas-engine', label: '🎮 60 FPS Pixel World' },
 ];
+
+const sparkBars = Array.from({ length: 16 }, (_, i) => i);
 ---
 
 <TownLayout
-  title="Crimson Reactor Forge — Magitech Foundry & Chaos Bench | Muhammad Zulfan"
+  title="Crimson Reactor Forge — Suspended Catwalk Foundry | Muhammad Zulfan"
   description="Enter the Crimson Reactor Forge inside Dark Castle: stabilize the Geothermal Magma Core for the Seal of Ember and forge production systems on the Tech Stack Anvil."
   place="dark-forge"
 >
-  <article class="forge-page space-y-6 pb-10 text-[#fff1f2]">
-    <!-- 1. IMPERIAL FOUNDRY MARQUEE BANNER (CRIMSON STEEL & GILDED BRASS) -->
-    <header class="relative overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#27090e] via-[#360d14] to-[#110407] p-5 text-[#fff1f2] shadow-[0_10px_0_#450a0a,0_18px_36px_rgba(0,0,0,0.68)]">
-      <!-- Top & Bottom Repeating Brass-Crimson Fretwork Trim -->
+  <article class="forge-page space-y-5 pb-10 text-[#fff1f2]">
+    <!-- 1. IMPERIAL MOLTEN-STEEL MARQUEE BANNER (CRIMSON STEEL, BRASS & CRYO CYAN) -->
+    <header class="relative overflow-hidden rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#23070c] via-[#320c12] to-[#0f0306] p-4 text-[#fff1f2] shadow-[0_10px_0_#450a0a,0_18px_36px_rgba(0,0,0,0.68)]">
+      <!-- Top & Bottom Repeating Crimson-Brass Fretwork Trim -->
       <div
         class="pointer-events-none absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(90deg,#fbbf24_0px,#fbbf24_12px,#dc2626_12px,#dc2626_24px)] opacity-90"
         aria-hidden="true"
       ></div>
       <div
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-2 bg-[repeating-linear-gradient(90deg,#dc2626_0px,#dc2626_12px,#fbbf24_12px,#fbbf24_24px)] opacity-90"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-[#7c2d12] via-[#fbbf24] to-[#0284c7]"
         aria-hidden="true"
       ></div>
 
-      <div class="relative z-10 mt-1 flex flex-wrap items-start justify-between gap-4">
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full border border-[#fbbf24]/50 bg-[#7c2d12]/80 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#fde68a]">
-              🌋 DARK CASTLE EAST SANCTUM · GEOTHERMAL FOUNDRY
+      <!-- Subtle Radial Ember & Cryo-Cyan Foundry Ambient Glows -->
+      <div class="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-orange-500/20 blur-3xl" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-sky-500/15 blur-3xl" aria-hidden="true"></div>
+
+      <!-- Single-Row Telemetry Ribbon (back button lives in sticky navbar) -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/25 pb-2.5 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#fbbf24]/80 bg-[#1a0609]/95 px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#fde68a] shadow-sm">
+            <span id="forge-live-dot" class="h-2 w-2 rounded-full bg-orange-400 animate-pulse"></span>
+            NE WARD · SUSPENDED CATWALK FOUNDRY
+          </span>
+          <span
+            id="forge-ember-pill"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[#fb923c]/50 bg-[#450a0a]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fed7aa]"
+          >
+            🔒 SEAL OF EMBER: LOCKED
+          </span>
+          <span
+            id="forge-zone-pill"
+            class="inline-flex items-center gap-1 rounded-full border border-sky-400/45 bg-[#081a28]/90 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-sky-200 transition-colors"
+          >
+            📍 South Airlock
+          </span>
+          <span
+            id="forge-master-badge"
+            class="hidden items-center gap-1 rounded-full border-2 border-[#fde047] bg-gradient-to-r from-[#b45309] to-[#dc2626] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fffbeb] shadow"
+          >
+            👑 MASTER ARTIFICER
+          </span>
+        </div>
+
+        <button
+          id="forge-audio-toggle"
+          type="button"
+          class="cursor-pointer rounded-full border border-[#b45309]/80 bg-[#1a0609]/95 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fde68a] transition hover:border-[#fbbf24] hover:bg-[#450a0a]"
+        >
+          🔊 FX: ON
+        </button>
+      </div>
+
+      <!-- Title & Compact Thermal Core Telemetry Tablet (container-query driven) -->
+      <div class="forge-hero-grid relative z-10 mt-3 items-start gap-3.5">
+        <div class="min-w-0 space-y-1.5">
+          <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#fdba74]">
+            DARK CASTLE · SUSPENDED CATWALK FOUNDRY &amp; THERMAL BENCH
+          </p>
+          <h1
+            id="panel-title"
+            class="font-pixel flex items-center gap-2 text-base leading-snug text-[#fef3c7] drop-shadow-[0_2px_0_#450a0a] sm:text-lg"
+          >
+            <span>🌋</span>
+            <span>CRIMSON REACTOR FORGE</span>
+          </h1>
+          <p class="max-w-xl text-xs leading-relaxed text-[#fecdd3] sm:text-[13px]">
+            Control the geothermal valves alongside{' '}<strong class="text-[#fde047]">Machinedramon</strong>,{' '}<strong class="text-[#fdba74]">Charizard</strong>, &amp;{' '}<strong class="text-[#fca5a5]">Groudon</strong>{' '}to claim the{' '}<strong class="text-[#fef08a]">Seal of Ember</strong>{' '}and forge production stacks at the{' '}<strong class="text-white">Tech Anvil</strong>.
+          </p>
+        </div>
+
+        <!-- Compact Thermal Core Telemetry Tablet -->
+        <div class="flex shrink-0 flex-col items-end rounded-xl border-2 border-[#fbbf24]/80 bg-[#0e0306]/95 px-3.5 py-2 shadow-inner">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-[#fcd34d]">
+            🌋 THERMAL CORE TELEMETRY
+          </span>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span
+              id="hero-load-readout"
+              class="font-['Press_Start_2P',monospace] text-sm text-[#fdba74] drop-shadow-[0_2px_0_#450a0a] transition-colors sm:text-base"
+            >
+              66%
             </span>
             <span
-              id="forge-ember-pill"
-              class="rounded-full border border-[#fb923c]/40 bg-[#450a0a]/80 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fed7aa]"
+              id="hero-load-state"
+              class="rounded border border-amber-500/50 bg-amber-950/90 px-1.5 py-0.5 font-mono text-[9px] font-extrabold uppercase text-amber-200"
             >
-              ⏳ Seal of Ember Unclaimed
+              UNDER
             </span>
           </div>
-          <h1 class="font-display text-2xl font-black tracking-tight text-[#fef3c7] drop-shadow-[0_2px_0_#450a0a] sm:text-3xl">
-            Crimson Reactor Forge
-          </h1>
-          <p class="max-w-2xl text-sm leading-relaxed text-[#fecdd3]">
-            Welcome to the castle's thermal engineering hub. Control the core valves alongside <strong class="text-[#fde047]">Machinedramon</strong>,
-            <strong class="text-[#fdba74]">Charizard</strong>, &amp; <strong class="text-[#fca5a5]">Groudon</strong> to forge the
-            <strong class="text-[#fef08a]">Seal of Ember</strong> and craft production architecture stacks at the Tech Anvil.
-          </p>
-        </div>
-
-        <!-- Live Reactor Telemetry Tablet & Citadel Exit -->
-        <div class="flex flex-col items-end gap-2">
-          <div class="grid grid-cols-3 gap-2 rounded-xl border-2 border-[#b45309]/80 bg-[#1a0609]/95 px-3 py-2 text-center font-mono shadow-inner">
-            <div>
-              <div class="text-[9px] font-bold uppercase tracking-wider text-[#fdba74]">CORE LOAD</div>
-              <div id="hero-load-readout" class="text-sm font-black text-[#fef08a]">64%</div>
-            </div>
-            <div>
-              <div class="text-[9px] font-bold uppercase tracking-wider text-[#fdba74]">FORGES</div>
-              <div id="hero-forges-count" class="text-sm font-black text-[#fed7aa]">0</div>
-            </div>
-            <div>
-              <div class="text-[9px] font-bold uppercase tracking-wider text-[#fdba74]">SEALS</div>
-              <div id="hero-seals-count" class="text-sm font-black text-[#fde047]">0/4</div>
-            </div>
+          <div class="mt-1.5 flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 font-mono text-[10px] text-[#e2e8f0]">
+            <span>Seals: <strong id="hero-seals-count" class="text-[#fde047]">0 / 4</strong></span>
+            <span>·</span>
+            <span>Forges: <strong id="hero-forges-count" class="text-[#fed7aa]">0</strong></span>
+            <span>·</span>
+            <span class="text-[#fdba74]/85">27×24 Foundry</span>
           </div>
+        </div>
+      </div>
 
-          <div class="flex flex-wrap items-center justify-end gap-2">
+      <!-- Tri-Guardian Interactive Dialogue Strip with Labeled Selector Pills -->
+      <div class="relative z-10 mt-3 rounded-xl border-2 border-[#b45309]/60 bg-[#140407]/90 p-3 shadow-inner backdrop-blur-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Foundry guardians">
             <button
-              id="forge-audio-toggle"
               type="button"
-              class="cursor-pointer rounded-lg border-2 border-[#b45309] bg-[#450a0a] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#fde68a] transition hover:bg-[#7c2d12]"
+              data-guardian-chip="machinedramon"
+              data-forge-walk="machinedramon"
+              data-speaker="🤖 Machinedramon · Thermal Foundry AI"
+              data-quote="REACTOR ALERT: Calibrate all 3 geothermal valves between 95%–100% for 5.0 seconds to lock down the Seal of Ember!"
+              data-fx-text="FOUNDRY OVERDRIVE!"
+              data-fx-color="#fbbf24"
+              class="guardian-pill inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-amber-400 bg-amber-500/20 px-2.5 py-1 font-mono text-[10px] font-extrabold text-amber-100 ring-2 ring-amber-400/55 shadow-[0_2px_0_#78350f] transition hover:-translate-y-0.5"
+              title="Walk to Machinedramon on North Reactor Gantry"
             >
-              🔊 Synth FX: ON
+              <span>🤖</span><span>Machinedramon</span>
             </button>
-            <a
-              id="forge-exit-btn"
-              href="/dark-castle?from=forge"
-              class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#fbbf24] bg-gradient-to-b from-[#d97706] to-[#92400e] px-3 py-1.5 font-mono text-xs font-extrabold text-[#fffbeb] shadow-[0_3px_0_#451a03] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0"
+            <button
+              type="button"
+              data-guardian-chip="charizard"
+              data-forge-walk="charizard"
+              data-speaker="🔥 Charizard · Smelting &amp; Cooling Deck"
+              data-quote="West deck balances fire and ice! Strike the Tech Anvil to forge blueprints, then flush the Cryo Valves before overheating."
+              data-fx-text="CRYO BALANCE!"
+              data-fx-color="#38bdf8"
+              class="guardian-pill inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-sky-500/55 bg-sky-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-200 shadow-[0_2px_0_#0c4a6e] transition hover:-translate-y-0.5 hover:bg-sky-500/25"
+              title="Walk to Charizard on West Deck"
             >
-              🚪 Exit to Citadel
-            </a>
+              <span>🔥</span><span>Charizard</span>
+            </button>
+            <button
+              type="button"
+              data-guardian-chip="groudon"
+              data-forge-walk="groudon"
+              data-speaker="🌋 Groudon · Control &amp; Vault Deck"
+              data-quote="Armored cables carry core telemetry to the East Deck. Claim the Seal of Ember to unlock the Masterwork Schematic inside the Relic Coffer!"
+              data-fx-text="TECTONIC SURGE!"
+              data-fx-color="#ef4444"
+              class="guardian-pill inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-red-500/55 bg-red-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-red-200 shadow-[0_2px_0_#7f1d1d] transition hover:-translate-y-0.5 hover:bg-red-500/25"
+              title="Walk to Groudon on East Deck"
+            >
+              <span>🌋</span><span>Groudon</span>
+            </button>
           </div>
+          <span class="font-mono text-[9px] uppercase tracking-wider text-amber-300/75">
+            Click guardian or station to walk in 2D
+          </span>
         </div>
-      </div>
 
-      <!-- Tri-Guardian Dialogue Strip -->
-      <div class="relative z-10 mt-4 flex items-center gap-3 rounded-xl border border-[#fb923c]/35 bg-[#190508]/85 px-3.5 py-2.5 text-xs">
-        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#f59e0b]/60 bg-[#450a0a] text-base">
-          🤖
-        </span>
-        <div class="min-w-0 flex-1">
-          <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#fbbf24]">
-            Machinedramon · Thermal Foundry AI
-          </div>
-          <p id="forge-guardian-quote" class="truncate text-[#fed7aa]">
-            "REACTOR ALERT: Lower &amp; balance all 3 valves between 95%–100% for 5 seconds to claim the Seal of Ember!"
+        <div class="mt-2 min-w-0">
+          <span id="forge-speaker" class="font-mono text-[11px] font-black uppercase tracking-wider text-[#fde047]">
+            🤖 Machinedramon · Thermal Foundry AI
+          </span>
+          <p id="forge-guardian-quote" class="mt-0.5 text-xs italic leading-relaxed text-[#fed7aa]">
+            “REACTOR ALERT: Calibrate all 3 geothermal valves between 95%–100% for 5.0 seconds to lock down the Seal of Ember!”
           </p>
         </div>
       </div>
 
-      <!-- 6 Tactile Quick-Walk Station Medal Cards + Keyboard Hotkeys -->
-      <nav aria-label="Quick walk forge stations" class="relative z-10 mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <!-- 6 Dark-Surface Foundry Station Cards (Safe [1]-[6] hotkeys — zero WASD hijack!) -->
+      <nav aria-label="Quick walk forge stations" class="forge-stations-grid relative z-10 mt-3 gap-2">
         <button
           type="button"
-          data-walk-to="magma-core"
-          class="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-[#b45309]/70 bg-[#2d0b11]/90 px-2.5 py-2 text-left transition hover:-translate-y-0.5 hover:border-[#fbbf24] hover:bg-[#45111a]"
+          class="forge-station-btn group flex cursor-pointer items-center gap-2 rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#7c2d12] via-[#451408] to-[#1f0804] px-3 py-2 text-left text-[#fef3c7] shadow-[0_3px_0_#451a03] transition hover:-translate-y-0.5 hover:border-[#fde047] hover:from-[#9a3412] active:translate-y-0.5"
+          data-walk="magma-core"
+          data-scroll-to="forge-reactor-game"
+          data-key="1"
+          data-speaker="🌋 Magma Core Reactor Vessel"
+          data-quote="Tune all 3 valves inside 95%–100% to stabilize the colossal reactor cylinder on the North Gantry!"
+          data-fx-text="MAGMA CORE!"
+          data-fx-color="#fb923c"
         >
-          <span class="flex items-center gap-2 text-xs font-bold text-[#fef3c7]">
-            <span>🌋</span>
-            <span>Magma Core</span>
-          </span>
-          <kbd class="rounded border border-[#fbbf24]/40 bg-[#1a0609] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#fde047]">R</kbd>
+          <span class="text-base">🌋</span>
+          <div class="min-w-0">
+            <div class="truncate font-mono text-[11px] font-black uppercase">Magma Core</div>
+            <div class="truncate text-[10px] font-semibold text-amber-300/90">North Gantry [1]</div>
+          </div>
         </button>
 
         <button
           type="button"
-          data-walk-to="tech-anvil"
-          class="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-[#b45309]/70 bg-[#2d0b11]/90 px-2.5 py-2 text-left transition hover:-translate-y-0.5 hover:border-[#fbbf24] hover:bg-[#45111a]"
+          class="forge-station-btn group flex cursor-pointer items-center gap-2 rounded-xl border-2 border-orange-500/60 bg-gradient-to-b from-[#230a0c] to-[#110406] px-3 py-2 text-left text-[#fff1f2] shadow-[0_3px_0_#070203] transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-[#361012] active:translate-y-0.5"
+          data-walk="forge-altar"
+          data-scroll-to="forge-reactor-game"
+          data-key="2"
+          data-speaker="⚙️ Central Turbine Pedestal"
+          data-quote="The octagonal turbine hub suspended above the magma basin accelerates automatically as core stability rises!"
+          data-fx-text="TURBINE SPIN!"
+          data-fx-color="#fbbf24"
         >
-          <span class="flex items-center gap-2 text-xs font-bold text-[#fef3c7]">
-            <span>🔨</span>
-            <span>Tech Anvil</span>
-          </span>
-          <kbd class="rounded border border-[#fbbf24]/40 bg-[#1a0609] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#fde047]">A</kbd>
+          <span class="text-base">⚙️</span>
+          <div class="min-w-0">
+            <div class="truncate font-mono text-[11px] font-black uppercase">Core Pedestal</div>
+            <div class="truncate text-[10px] font-semibold text-orange-300/90">Catwalk Hub [2]</div>
+          </div>
         </button>
 
         <button
           type="button"
-          data-walk-to="telemetry-terminal"
-          class="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-[#b45309]/70 bg-[#2d0b11]/90 px-2.5 py-2 text-left transition hover:-translate-y-0.5 hover:border-[#fbbf24] hover:bg-[#45111a]"
+          class="forge-station-btn group flex cursor-pointer items-center gap-2 rounded-xl border-2 border-amber-500/60 bg-gradient-to-b from-[#230a0c] to-[#110406] px-3 py-2 text-left text-[#fff1f2] shadow-[0_3px_0_#070203] transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-[#36140c] active:translate-y-0.5"
+          data-walk="tech-anvil"
+          data-scroll-to="forge-tech-anvil"
+          data-key="3"
+          data-speaker="🔨 Hydraulic Tech Anvil"
+          data-quote="Pair any Core Runtime with a Target Realm to forge production architecture specs with latency &amp; trade-offs!"
+          data-fx-text="ANVIL READY!"
+          data-fx-color="#fde047"
         >
-          <span class="flex items-center gap-2 text-xs font-bold text-[#fef3c7]">
-            <span>📊</span>
-            <span>Telemetry</span>
-          </span>
-          <kbd class="rounded border border-[#fbbf24]/40 bg-[#1a0609] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#fde047]">T</kbd>
+          <span class="text-base">🔨</span>
+          <div class="min-w-0">
+            <div class="truncate font-mono text-[11px] font-black uppercase">Tech Anvil</div>
+            <div class="truncate text-[10px] font-semibold text-amber-300/90">West Deck [3]</div>
+          </div>
         </button>
 
         <button
           type="button"
-          data-walk-to="charizard"
-          class="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-[#b45309]/70 bg-[#2d0b11]/90 px-2.5 py-2 text-left transition hover:-translate-y-0.5 hover:border-[#fbbf24] hover:bg-[#45111a]"
+          class="forge-station-btn group flex cursor-pointer items-center gap-2 rounded-xl border-2 border-sky-500/60 bg-gradient-to-b from-[#0b2234] to-[#06121d] px-3 py-2 text-left text-[#e0f2fe] shadow-[0_3px_0_#040b12] transition hover:-translate-y-0.5 hover:border-sky-300 hover:bg-[#103048] active:translate-y-0.5"
+          data-walk="coolant-valves"
+          data-scroll-to="forge-reactor-game"
+          data-key="4"
+          data-speaker="❄️ Cryo Coolant Valves"
+          data-quote="Twin pressurized nitrogen tanks pipe sub-zero coolant straight into the SW magma vat to quench thermal spikes."
+          data-fx-text="CRYO QUENCH!"
+          data-fx-color="#38bdf8"
         >
-          <span class="flex items-center gap-2 text-xs font-bold text-[#fef3c7]">
-            <span>🔥</span>
-            <span>Charizard</span>
-          </span>
-          <kbd class="rounded border border-[#fbbf24]/40 bg-[#1a0609] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#fde047]">C</kbd>
+          <span class="text-base">❄️</span>
+          <div class="min-w-0">
+            <div class="truncate font-mono text-[11px] font-black uppercase">Cryo Valves</div>
+            <div class="truncate text-[10px] font-semibold text-sky-300/90">West Cooling [4]</div>
+          </div>
         </button>
 
         <button
           type="button"
-          data-walk-to="coolant-valves"
-          class="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-[#b45309]/70 bg-[#2d0b11]/90 px-2.5 py-2 text-left transition hover:-translate-y-0.5 hover:border-[#fbbf24] hover:bg-[#45111a]"
+          class="forge-station-btn group flex cursor-pointer items-center gap-2 rounded-xl border-2 border-cyan-500/60 bg-gradient-to-b from-[#0b2230] to-[#06121a] px-3 py-2 text-left text-[#ecfeff] shadow-[0_3px_0_#040b10] transition hover:-translate-y-0.5 hover:border-cyan-300 hover:bg-[#103042] active:translate-y-0.5"
+          data-walk="telemetry-terminal"
+          data-scroll-to="forge-tech-anvil"
+          data-key="5"
+          data-speaker="📊 Telemetry CRT Console"
+          data-quote="Three industrial monitors track real-time p99 latency, throughput, and reactor flux straight off the East Deck cables."
+          data-fx-text="TELEMETRY SYNC!"
+          data-fx-color="#2dd4bf"
         >
-          <span class="flex items-center gap-2 text-xs font-bold text-[#fef3c7]">
-            <span>❄️</span>
-            <span>Cryo Valves</span>
-          </span>
-          <kbd class="rounded border border-[#fbbf24]/40 bg-[#1a0609] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#fde047]">V</kbd>
+          <span class="text-base">📊</span>
+          <div class="min-w-0">
+            <div class="truncate font-mono text-[11px] font-black uppercase">Telemetry</div>
+            <div class="truncate text-[10px] font-semibold text-cyan-300/90">East Control [5]</div>
+          </div>
         </button>
 
         <button
           type="button"
-          data-walk-to="plasma-batteries"
-          class="group flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 border-[#b45309]/70 bg-[#2d0b11]/90 px-2.5 py-2 text-left transition hover:-translate-y-0.5 hover:border-[#fbbf24] hover:bg-[#45111a]"
+          class="forge-station-btn group flex cursor-pointer items-center gap-2 rounded-xl border-2 border-emerald-500/60 bg-gradient-to-b from-[#09241b] to-[#04140f] px-3 py-2 text-left text-[#ecfdf5] shadow-[0_3px_0_#030c09] transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-[#0e3528] active:translate-y-0.5"
+          data-walk="plasma-batteries"
+          data-scroll-to="forge-relic-section"
+          data-key="6"
+          data-speaker="🔋 Armored Relic Coffer"
+          data-quote="Activate Geothermal Overdrive (+50% Speed) and inspect your 4 Dark Castle Sovereign Seals below!"
+          data-fx-text="VAULT COFFER!"
+          data-fx-color="#10b981"
         >
-          <span class="flex items-center gap-2 text-xs font-bold text-[#fef3c7]">
-            <span>🔋</span>
-            <span>Relic Coffer</span>
-          </span>
-          <kbd class="rounded border border-[#fbbf24]/40 bg-[#1a0609] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#fde047]">L</kbd>
+          <span class="text-base">🔋</span>
+          <div class="min-w-0">
+            <div class="truncate font-mono text-[11px] font-black uppercase">Relic Coffer</div>
+            <div class="truncate text-[10px] font-semibold text-emerald-300/90">East Vault [6]</div>
+          </div>
         </button>
       </nav>
     </header>
 
-    <!-- 2. MAGMA CORE LOAD-BALANCER 2.0 MINI-GAME -->
+    <!-- Quick-Jump Section Navigation Bar -->
+    <nav
+      aria-label="Forge section jump bar"
+      class="sticky top-2 z-20 flex flex-wrap items-center gap-1.5 rounded-xl border-2 border-[#b45309]/60 bg-[#120407]/95 p-1.5 shadow-[0_4px_14px_rgba(0,0,0,0.55)] backdrop-blur-md"
+    >
+      <a
+        href="#forge-reactor-game"
+        data-jump-link="forge-reactor-game"
+        class="forge-jump-pill is-active rounded-lg border border-amber-400/70 bg-amber-500/20 px-2.5 py-1 font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#fef3c7] transition hover:border-amber-300"
+      >
+        🔥 Reactor
+      </a>
+      <a
+        href="#forge-tech-anvil"
+        data-jump-link="forge-tech-anvil"
+        class="forge-jump-pill rounded-lg border border-transparent px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fdba74] transition hover:border-amber-500/40 hover:bg-[#2a0a0f]"
+      >
+        🔨 Tech Anvil
+      </a>
+      <a
+        href="#forge-relic-section"
+        data-jump-link="forge-relic-section"
+        class="forge-jump-pill rounded-lg border border-transparent px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fdba74] transition hover:border-amber-500/40 hover:bg-[#2a0a0f]"
+      >
+        🏆 Relics
+      </a>
+      <a
+        href="#forge-areas"
+        data-jump-link="forge-areas"
+        class="forge-jump-pill rounded-lg border border-transparent px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fdba74] transition hover:border-amber-500/40 hover:bg-[#2a0a0f]"
+      >
+        🗺️ Areas
+      </a>
+    </nav>
+
+    <!-- 2. TRIAL I: MAGMA CORE LOAD-BALANCER 2.0 MINI-GAME -->
     <section
       id="forge-reactor-game"
-      class="rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#23080d] to-[#120407] p-5 shadow-[0_8px_0_#450a0a,0_16px_28px_rgba(0,0,0,0.55)]"
+      class="scroll-mt-14 rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#23080d] to-[#120407] p-5 shadow-[0_8px_0_#450a0a,0_16px_28px_rgba(0,0,0,0.55)]"
     >
       <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#fbbf24]/25 pb-4">
-        <div>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#fdba74]">
-            TRIAL I · GEOTHERMAL LOAD-BALANCER 2.0
-          </span>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#fdba74]">
+              TRIAL I · GEOTHERMAL LOAD-BALANCER 2.0
+            </span>
+            <span
+              id="forge-surge-badge"
+              class="hidden rounded-full border border-fuchsia-400/70 bg-fuchsia-950/90 px-2 py-0.5 font-mono text-[9px] font-black uppercase tracking-wider text-fuchsia-200"
+            >
+              🔥 SURGE MASTER
+            </span>
+          </div>
           <h2 class="mt-1 font-display text-xl font-black text-[#fef3c7]">
             🔥 Magma Core Stabilizer Challenge
           </h2>
           <p class="mt-1 text-xs leading-relaxed text-[#fecdd3]">
-            Calibrate all three nonlinear valves to hold reactor output inside the
-            <strong class="text-[#86efac]">Optimal Zone (95% – 100%)</strong> for
-            <strong class="text-[#fde047]">5.0 consecutive seconds</strong> to claim the
-            <strong class="text-[#fb923c]">🔥 Seal of Ember</strong>.
+            Calibrate all three nonlinear valves to hold reactor output inside the{' '}<strong class="text-[#86efac]">Optimal Zone (95% – 100%)</strong>{' '}for{' '}<strong class="text-[#fde047]">5.0 consecutive seconds</strong>{' '}to claim the{' '}<strong class="text-[#fb923c]">🔥 Seal of Ember</strong>.
           </p>
         </div>
 
@@ -222,12 +372,20 @@ const anvilPresets = [
           </button>
           <button
             type="button"
-            data-preset-p="34"
-            data-preset-t="35"
+            data-preset-p="33"
+            data-preset-t="34"
             data-preset-c="30"
             class="forge-preset-btn cursor-pointer rounded-lg border border-[#fbbf24]/50 bg-[#78350f]/50 px-2.5 py-1 font-mono text-[10px] font-bold text-[#fde68a] transition hover:bg-[#78350f]"
           >
             ⚖️ Tune Near-Opt
+          </button>
+          <button
+            type="button"
+            id="forge-surge-toggle"
+            class="cursor-pointer rounded-lg border border-fuchsia-500/50 bg-[#2a0a2e]/70 px-2.5 py-1 font-mono text-[10px] font-bold text-fuchsia-200 transition hover:border-fuchsia-400 hover:bg-[#421048]"
+            title="Optional challenge: ±2% live geothermal drift every 900ms"
+          >
+            ⚡ Surge: OFF
           </button>
           <button
             type="button"
@@ -239,22 +397,28 @@ const anvilPresets = [
         </div>
       </div>
 
-      <!-- Visual Thermal Threshold Bar + Hold Timer HUD -->
+      <!-- Visual Thermal Threshold Bar + Live Oscilloscope Sparkline + Hold Timer HUD -->
       <div class="mt-4 rounded-xl border-2 border-[#b45309]/60 bg-[#0d0306] p-4 shadow-inner">
         <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-          <span class="font-bold text-[#fed7aa]">THERMAL FLUX OUTPUT</span>
-          <span id="reactor-readout" class="text-sm font-black text-[#fdba74]">64% · UNDERLOAD</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-[#fed7aa]">THERMAL FLUX OUTPUT</span>
+            <span id="reactor-temp-readout" class="rounded border border-orange-500/35 bg-[#1c080c] px-1.5 py-0.5 text-[10px] font-bold text-[#fdba74]">
+              910°C
+            </span>
+            <span id="reactor-mw-readout" class="rounded border border-sky-500/35 bg-[#081a28] px-1.5 py-0.5 text-[10px] font-bold text-[#7dd3fc]">
+              412 MW
+            </span>
+          </div>
+          <span id="reactor-readout" class="text-sm font-black text-[#fdba74]">66% · UNDERLOAD</span>
         </div>
 
         <!-- Bar with Green Sweet Spot Overlay (95%..100% mapped onto 0..120%) -->
         <div class="relative mt-2.5 h-6 overflow-hidden rounded-full border-2 border-[#451a03] bg-[#1c090e]">
-          <!-- Optimal Zone Marker: 95/120 = 79.16%, width = 5/120 = 4.17% (widened visually slightly with bracket guides) -->
           <div
             class="pointer-events-none absolute inset-y-0 z-10 border-x-2 border-[#4ade80] bg-[#22c55e]/25"
             style="left: 79.16%; width: 4.5%;"
             title="Optimal Band: 95% - 100%"
           ></div>
-          <!-- Overload Danger Marker: >100% -->
           <div
             class="pointer-events-none absolute inset-y-0 right-0 z-0 bg-[#ef4444]/15"
             style="width: 16.6%;"
@@ -262,7 +426,7 @@ const anvilPresets = [
           <div
             id="reactor-bar"
             class="relative z-20 h-full bg-gradient-to-r from-[#f59e0b] to-[#ea580c] transition-all duration-100"
-            style="width: 53%"
+            style="width: 55%"
           ></div>
         </div>
 
@@ -272,11 +436,27 @@ const anvilPresets = [
           <span class="font-bold text-[#f87171]">120% Meltdown!</span>
         </div>
 
+        <!-- 16-Bar Live Thermal Oscilloscope Sparkline -->
+        <div class="mt-3 rounded-lg border border-[#b45309]/35 bg-[#16060a] px-3 py-2">
+          <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-[#fdba74]/80">
+            <span>Thermal Oscilloscope · Live Flux History</span>
+            <span id="forge-spark-meta" class="text-[#fde68a]">Nominal</span>
+          </div>
+          <div id="forge-thermal-sparkline" class="mt-1.5 flex h-8 items-end gap-1" aria-hidden="true">
+            {sparkBars.map((idx) => (
+              <span
+                data-spark-bar={idx}
+                class="h-4 flex-1 rounded-t-sm bg-gradient-to-t from-[#ea580c] to-[#fbbf24] transition-all duration-150"
+              ></span>
+            ))}
+          </div>
+        </div>
+
         <!-- 5.0s Hold Lock Progress -->
         <div class="mt-3 rounded-lg border border-[#b45309]/40 bg-[#1b080d] p-2.5">
           <div class="flex items-center justify-between font-mono text-[11px]">
             <span class="font-bold text-[#fde68a]">CONTAINMENT LOCK TIMER</span>
-            <span id="reactor-lock-text" class="font-bold text-[#fed7aa]">Hold 5.0s in Green Zone</span>
+            <span id="reactor-lock-text" class="font-bold text-[#fed7aa]">Hold 5.0s in Green Zone (95% – 100%)</span>
           </div>
           <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-[#2e1017]">
             <div
@@ -287,12 +467,28 @@ const anvilPresets = [
         </div>
       </div>
 
-      <!-- 3 Sliders -->
-      <div class="mt-4 grid gap-3 sm:grid-cols-3">
-        <label class="block rounded-xl border border-[#fb923c]/30 bg-[#1b070c] p-3 transition hover:border-[#fbbf24]/60">
-          <div class="flex justify-between font-mono text-[11px] font-bold text-[#fed7aa]">
+      <!-- 3 Nonlinear Valves with Fine-Tune -1 / +1 Stepper Buttons -->
+      <div class="forge-valves-grid mt-4 gap-3">
+        <div class="rounded-xl border border-[#38bdf8]/30 bg-[#1b070c] p-3 transition hover:border-[#38bdf8]/70">
+          <div class="flex items-center justify-between font-mono text-[11px] font-bold text-[#bae6fd]">
             <span>❄️ Coolant Flush</span>
-            <span id="val-p" class="text-[#fde047]">25%</span>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                data-step-target="slider-p"
+                data-step="-1"
+                aria-label="Decrease Coolant Flush by 1"
+                class="h-5 w-5 cursor-pointer rounded border border-sky-400/50 bg-[#082f49] text-center text-[11px] font-black leading-none text-sky-100 transition hover:bg-sky-700"
+              >−</button>
+              <span id="val-p" class="min-w-[34px] text-center text-[#fde047]">25%</span>
+              <button
+                type="button"
+                data-step-target="slider-p"
+                data-step="1"
+                aria-label="Increase Coolant Flush by 1"
+                class="h-5 w-5 cursor-pointer rounded border border-sky-400/50 bg-[#082f49] text-center text-[11px] font-black leading-none text-sky-100 transition hover:bg-sky-700"
+              >+</button>
+            </div>
           </div>
           <input
             id="slider-p"
@@ -300,15 +496,31 @@ const anvilPresets = [
             min="0"
             max="100"
             value="25"
-            class="mt-2 w-full cursor-pointer accent-[#38bdf8]"
+            class="mt-2.5 w-full cursor-pointer accent-[#38bdf8]"
           />
-          <p class="mt-1 font-mono text-[10px] text-[#fca5a5]/70">Weight: 1.10× flux gain</p>
-        </label>
+          <p class="mt-1 font-mono text-[10px] text-[#7dd3fc]/80">Weight: 1.10× flux gain</p>
+        </div>
 
-        <label class="block rounded-xl border border-[#fb923c]/30 bg-[#1b070c] p-3 transition hover:border-[#fbbf24]/60">
-          <div class="flex justify-between font-mono text-[11px] font-bold text-[#fed7aa]">
-            <span>🧲 Magnetic Confinement</span>
-            <span id="val-t" class="text-[#fde047]">25%</span>
+        <div class="rounded-xl border border-[#fb923c]/30 bg-[#1b070c] p-3 transition hover:border-[#fb923c]/70">
+          <div class="flex items-center justify-between font-mono text-[11px] font-bold text-[#fed7aa]">
+            <span>🧲 Magnetic Coil</span>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                data-step-target="slider-t"
+                data-step="-1"
+                aria-label="Decrease Magnetic Confinement by 1"
+                class="h-5 w-5 cursor-pointer rounded border border-orange-400/50 bg-[#431407] text-center text-[11px] font-black leading-none text-orange-100 transition hover:bg-orange-800"
+              >−</button>
+              <span id="val-t" class="min-w-[34px] text-center text-[#fde047]">25%</span>
+              <button
+                type="button"
+                data-step-target="slider-t"
+                data-step="1"
+                aria-label="Increase Magnetic Confinement by 1"
+                class="h-5 w-5 cursor-pointer rounded border border-orange-400/50 bg-[#431407] text-center text-[11px] font-black leading-none text-orange-100 transition hover:bg-orange-800"
+              >+</button>
+            </div>
           </div>
           <input
             id="slider-t"
@@ -316,15 +528,31 @@ const anvilPresets = [
             min="0"
             max="100"
             value="25"
-            class="mt-2 w-full cursor-pointer accent-[#fb923c]"
+            class="mt-2.5 w-full cursor-pointer accent-[#fb923c]"
           />
-          <p class="mt-1 font-mono text-[10px] text-[#fca5a5]/70">Weight: 0.95× flux gain</p>
-        </label>
+          <p class="mt-1 font-mono text-[10px] text-[#fdba74]/80">Weight: 0.95× flux gain</p>
+        </div>
 
-        <label class="block rounded-xl border border-[#fb923c]/30 bg-[#1b070c] p-3 transition hover:border-[#fbbf24]/60">
-          <div class="flex justify-between font-mono text-[11px] font-bold text-[#fed7aa]">
+        <div class="rounded-xl border border-[#fbbf24]/30 bg-[#1b070c] p-3 transition hover:border-[#fbbf24]/70">
+          <div class="flex items-center justify-between font-mono text-[11px] font-bold text-[#fef3c7]">
             <span>⚙️ Dampening Rods</span>
-            <span id="val-c" class="text-[#fde047]">18%</span>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                data-step-target="slider-c"
+                data-step="-1"
+                aria-label="Decrease Dampening Rods by 1"
+                class="h-5 w-5 cursor-pointer rounded border border-amber-400/50 bg-[#451a03] text-center text-[11px] font-black leading-none text-amber-100 transition hover:bg-amber-800"
+              >−</button>
+              <span id="val-c" class="min-w-[34px] text-center text-[#fde047]">18%</span>
+              <button
+                type="button"
+                data-step-target="slider-c"
+                data-step="1"
+                aria-label="Increase Dampening Rods by 1"
+                class="h-5 w-5 cursor-pointer rounded border border-amber-400/50 bg-[#451a03] text-center text-[11px] font-black leading-none text-amber-100 transition hover:bg-amber-800"
+              >+</button>
+            </div>
           </div>
           <input
             id="slider-c"
@@ -332,10 +560,10 @@ const anvilPresets = [
             min="0"
             max="100"
             value="18"
-            class="mt-2 w-full cursor-pointer accent-[#fbbf24]"
+            class="mt-2.5 w-full cursor-pointer accent-[#fbbf24]"
           />
-          <p class="mt-1 font-mono text-[10px] text-[#fca5a5]/70">Weight: 0.80× flux gain</p>
-        </label>
+          <p class="mt-1 font-mono text-[10px] text-[#fde68a]/80">Weight: 0.80× flux gain</p>
+        </div>
       </div>
 
       <p id="forge-seal-status" class="mt-4 font-mono text-xs font-bold text-[#fed7aa]">
@@ -343,25 +571,32 @@ const anvilPresets = [
       </p>
     </section>
 
-    <!-- 3. THE TECH STACK ANVIL 2.0 (ARCHITECTURE & TELEMETRY MATRIX) -->
+    <!-- 3. TRIAL II: THE TECH STACK ANVIL 2.0 -->
     <section
       id="forge-tech-anvil"
-      class="rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#23080d] to-[#120407] p-5 shadow-[0_8px_0_#450a0a,0_16px_28px_rgba(0,0,0,0.55)]"
+      class="scroll-mt-14 rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#23080d] to-[#120407] p-5 shadow-[0_8px_0_#450a0a,0_16px_28px_rgba(0,0,0,0.55)]"
     >
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#fbbf24]/25 pb-4">
-        <div>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#fdba74]">
-            TRIAL II · ARCHITECTURE FORGE &amp; TELEMETRY BENCH
-          </span>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#fdba74]">
+              TRIAL II · ARCHITECTURE FORGE &amp; TELEMETRY BENCH
+            </span>
+            <span
+              id="anvil-flagship-progress"
+              class="rounded-full border border-amber-400/50 bg-[#451a03]/80 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#fde68a]"
+            >
+              0 / 4 Flagships Forged
+            </span>
+          </div>
           <h2 class="mt-1 font-display text-xl font-black text-[#fef3c7]">
             🔨 The Tech Stack Anvil 2.0
           </h2>
           <p class="mt-1 text-xs leading-relaxed text-[#fecdd3]">
-            Select a <strong class="text-[#fde047]">Core Engine</strong> and <strong class="text-[#fde047]">Target Realm</strong> pairing to forge a full system blueprint with p99 latency estimates and architectural trade-offs.
+            Select a{' '}<strong class="text-[#fde047]">Core Engine</strong>{' '}and{' '}<strong class="text-[#fde047]">Target Realm</strong>{' '}pairing to forge a full system blueprint with p99 latency estimates and architectural trade-offs.
           </p>
         </div>
 
-        <!-- Preset Production Chips -->
         <div class="flex flex-wrap gap-1.5">
           {anvilPresets.map((preset) => (
             <button
@@ -376,7 +611,7 @@ const anvilPresets = [
         </div>
       </div>
 
-      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <div class="forge-anvil-grid mt-4 gap-3">
         <label class="block rounded-xl border border-[#fb923c]/30 bg-[#1b070c] p-3">
           <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#fdba74]">
             ⚙️ Core Runtime / Engine
@@ -408,23 +643,30 @@ const anvilPresets = [
         </label>
       </div>
 
-      <div class="mt-4 flex flex-wrap items-center gap-3">
+      <div class="mt-4 flex flex-wrap items-center gap-2.5">
         <button
           id="anvil-forge-btn"
           type="button"
-          class="cursor-pointer rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#ea580c] to-[#9a3412] px-5 py-2.5 font-mono text-xs font-black uppercase tracking-wider text-[#fffbeb] shadow-[0_4px_0_#450a0a] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5"
+          class="cursor-pointer rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#ea580c] to-[#9a3412] px-4 py-2 font-mono text-xs font-black uppercase tracking-wider text-[#fffbeb] shadow-[0_4px_0_#450a0a] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5"
         >
-          🔨 Strike Anvil &amp; Forge Blueprint
+          🔨 Strike Anvil &amp; Forge
+        </button>
+        <button
+          id="btn-copy-anvil-spec"
+          type="button"
+          class="cursor-pointer rounded-xl border-2 border-cyan-500/50 bg-[#082234] px-3 py-2 font-mono text-[11px] font-bold text-cyan-200 transition hover:border-cyan-300 hover:bg-[#0d334c]"
+        >
+          📋 Copy Spec
         </button>
         <span id="anvil-feedback-toast" class="font-mono text-[11px] font-bold text-[#fde68a]">
-          Ready to forge — pick a preset or custom combination above.
+          Ready — pick a preset or custom pair above.
         </span>
       </div>
 
       <!-- Forged Telemetry & Trade-off Output Card -->
       <div id="anvil-output" class="mt-4 rounded-xl border-2 border-[#fbbf24]/50 bg-[#0d0306] p-4 shadow-inner">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#fbbf24]/20 pb-2.5">
-          <div>
+          <div class="min-w-0">
             <span id="anvil-badge" class="rounded bg-[#7c2d12] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#fde68a]">
               FORGED TELEMETRY SPEC
             </span>
@@ -435,40 +677,57 @@ const anvilPresets = [
           <a
             id="anvil-route-link"
             href="/dev"
-            class="rounded-lg border border-[#fb923c]/60 bg-[#450a0a] px-3 py-1 font-mono text-[11px] font-bold text-[#fde68a] transition hover:bg-[#7c2d12]"
+            class="shrink-0 rounded-lg border border-[#fb923c]/60 bg-[#450a0a] px-3 py-1 font-mono text-[11px] font-bold text-[#fde68a] transition hover:bg-[#7c2d12]"
           >
             Inspect in /dev →
           </a>
         </div>
 
-        <div class="mt-3 grid gap-2 sm:grid-cols-3 font-mono text-xs">
-          <div class="rounded-lg border border-[#fb923c]/25 bg-[#1b070c] px-3 py-2">
+        <div class="forge-metrics-grid mt-3 gap-2 font-mono text-xs">
+          <div class="rounded-lg border border-[#4ade80]/25 bg-[#1b070c] px-3 py-2">
             <div class="text-[9px] font-bold uppercase text-[#fdba74]">P99 LATENCY</div>
-            <div id="anvil-latency" class="mt-0.5 text-sm font-black text-[#4ade80]">4.2 ms</div>
+            <div id="anvil-latency" class="mt-0.5 text-sm font-black text-[#4ade80]">4.2 ms p99</div>
+            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#2e1017]">
+              <div id="anvil-latency-bar" class="h-full bg-[#4ade80] transition-all duration-300" style="width: 92%"></div>
+            </div>
           </div>
-          <div class="rounded-lg border border-[#fb923c]/25 bg-[#1b070c] px-3 py-2">
+          <div class="rounded-lg border border-[#fde047]/25 bg-[#1b070c] px-3 py-2">
             <div class="text-[9px] font-bold uppercase text-[#fdba74]">THROUGHPUT</div>
             <div id="anvil-throughput" class="mt-0.5 text-sm font-black text-[#fde047]">18,500 RPS</div>
+            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#2e1017]">
+              <div id="anvil-throughput-bar" class="h-full bg-[#fde047] transition-all duration-300" style="width: 88%"></div>
+            </div>
           </div>
-          <div class="rounded-lg border border-[#fb923c]/25 bg-[#1b070c] px-3 py-2">
+          <div class="rounded-lg border border-[#38bdf8]/25 bg-[#1b070c] px-3 py-2">
             <div class="text-[9px] font-bold uppercase text-[#fdba74]">MEMORY FOOTPRINT</div>
             <div id="anvil-memory" class="mt-0.5 text-sm font-black text-[#38bdf8]">2.8 MB RSS</div>
+            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#2e1017]">
+              <div id="anvil-memory-bar" class="h-full bg-[#38bdf8] transition-all duration-300" style="width: 95%"></div>
+            </div>
           </div>
         </div>
 
         <p id="anvil-desc" class="mt-3 text-xs leading-relaxed text-[#fecdd3]">
-          Combining Rust/WASM inside Cloudflare Workers delivers deterministic sandboxing without JVM or container cold starts — ideal for cryptographic validation and lightweight rule inference.
+          Runs Rust modules compiled to WASM right at the PoP closest to users for cryptographic validation, binary parsing, and instant rate-limiting.
         </p>
         <div class="mt-2.5 rounded-lg border border-[#fbbf24]/25 bg-[#19060b] px-3 py-2 font-mono text-[11px] text-[#fde68a]">
-          <strong>⚖️ Architectural Trade-Off:</strong> <span id="anvil-tradeoff">Strict memory limits (128 MB) &amp; no OS threads; offload heavy batch SQL workloads to a PostgreSQL queue.</span>
+          <strong>⚖️ Architectural Trade-Off:</strong>{' '}<span id="anvil-tradeoff">Strict memory cap (128 MB) &amp; no OS multithreading — offload heavy transactions to a dedicated PostgreSQL worker.</span>
+        </div>
+      </div>
+
+      <!-- Forged Stack History Strip -->
+      <div class="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+        <span class="uppercase tracking-wider text-[#fdba74]/75">History:</span>
+        <div id="anvil-history-strip" class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[#fca5a5]/60 italic">No blueprints forged yet in this session.</span>
         </div>
       </div>
     </section>
 
-    <!-- 4. FOUNDRY COFFER, OVERDRIVE BUFF & ABYSSAL SEALS TRACKER -->
+    <!-- 4. CHAMBER OF EMBERS: FOUNDRY COFFER, OVERDRIVE & 4 ABYSSAL SEALS -->
     <section
       id="forge-relic-section"
-      class="rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#23080d] to-[#120407] p-5 shadow-[0_8px_0_#450a0a,0_16px_28px_rgba(0,0,0,0.55)]"
+      class="scroll-mt-14 rounded-2xl border-[3px] border-[#b45309] bg-gradient-to-b from-[#23080d] to-[#120407] p-5 shadow-[0_8px_0_#450a0a,0_16px_28px_rgba(0,0,0,0.55)]"
     >
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#fbbf24]/25 pb-3">
         <div>
@@ -479,14 +738,14 @@ const anvilPresets = [
             🔋 Foundry Coffer &amp; 4 Abyssal Seals
           </h2>
         </div>
-        <span class="rounded-full border border-[#fbbf24]/40 bg-[#450a0a] px-3 py-1 font-mono text-[11px] font-bold text-[#fde68a]">
+        <span class="rounded-full border border-[#fbbf24]/40 bg-[#450a0a] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fde68a]">
           Refuel Speed &amp; Architecture Mastery
         </span>
       </div>
 
-      <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <div class="forge-relics-grid mt-4 gap-4">
         <!-- Relic I: Geothermal Overdrive +50% Sprint Buff -->
-        <div class="rounded-xl border-2 border-[#fbbf24]/50 bg-[#1a070c] p-4">
+        <div class="rounded-xl border-2 border-[#fbbf24]/45 bg-[#1a070c] p-4">
           <div class="flex items-start justify-between gap-2">
             <div>
               <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#fdba74]">
@@ -499,19 +758,25 @@ const anvilPresets = [
             <span class="text-2xl">🔋</span>
           </div>
           <p class="mt-2 text-xs leading-relaxed text-[#fecdd3]">
-            Channel plasma condenser energy straight to the explorer bot to boost movement speed across the Foundry and Dark Castle by <strong>+50%</strong> for 25 seconds.
+            Channel plasma condenser energy straight to the explorer bot to boost movement speed across the Foundry and Dark Castle by{' '}<strong>+50%</strong>{' '}for 25 seconds.
           </p>
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <button
               id="forge-overdrive-btn"
               type="button"
-              class="cursor-pointer rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#f59e0b] to-[#b45309] px-4 py-2 font-mono text-xs font-black text-[#1c070a] shadow-[0_3px_0_#451a03] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0"
+              class="cursor-pointer rounded-xl border-2 border-[#fbbf24] bg-gradient-to-b from-[#92400e] to-[#451a03] px-3.5 py-2 font-mono text-xs font-black text-[#fef3c7] shadow-[0_3px_0_#1c070a] transition hover:-translate-y-0.5 hover:border-[#fde047] hover:from-[#b45309] active:translate-y-0"
             >
-              ⚡ Activate Overdrive Buff
+              ⚡ Activate Overdrive
             </button>
             <span id="forge-overdrive-timer" class="font-mono text-xs font-bold text-[#fde68a]">
               Status: Ready
             </span>
+          </div>
+          <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#2e1017]">
+            <div
+              id="forge-overdrive-bar"
+              class="h-full w-0 bg-gradient-to-r from-[#fbbf24] to-[#f97316] transition-all duration-300"
+            ></div>
           </div>
         </div>
 
@@ -530,7 +795,7 @@ const anvilPresets = [
           </div>
 
           <div id="relic-blueprint-locked" class="mt-2 rounded-lg border border-[#ef4444]/35 bg-[#120407] p-3 text-xs text-[#fca5a5]">
-            Locked. Balance the <strong>Magma Core Stabilizer</strong> inside 95%–100% for 5 seconds to unlock the Zero-Copy Edge &amp; Outbox Relay production notes!
+            Locked. Balance the{' '}<strong>Magma Core Stabilizer</strong>{' '}inside 95%–100% for 5 seconds to unlock the Zero-Copy Edge &amp; Outbox Relay production notes!
           </div>
 
           <div id="relic-blueprint-unlocked" class="mt-2 hidden space-y-2 rounded-lg border border-[#4ade80]/40 bg-[#071f14] p-3 text-xs text-[#dcfce7]">
@@ -538,14 +803,21 @@ const anvilPresets = [
               ✅ SEAL OF EMBER CLAIMED · BLUEPRINT UNLOCKED
             </div>
             <p class="leading-relaxed">
-              <strong>AeroScan + FoodLink Foundry Standard:</strong> Decouple the inference hot path (FP16 TensorRT pre-allocated pinned buffers @ 45+ FPS) from stateful ACID mutations using a PostgreSQL transactional outbox + Redis idempotency lock.
+              <strong>AeroScan + FoodLink Foundry Standard:</strong>{' '}Decouple the inference hot path (FP16 TensorRT pre-allocated pinned buffers @ 45+ FPS) from stateful ACID mutations using a PostgreSQL transactional outbox + Redis idempotency lock.
             </p>
             <div class="flex flex-wrap gap-2 pt-1">
-              <a href="/lab" class="rounded border border-[#4ade80]/50 bg-[#064e3b] px-2.5 py-1 font-mono text-[10px] font-bold text-[#a7f3d0] hover:brightness-110">
+              <button
+                id="btn-copy-ember-blueprint"
+                type="button"
+                class="cursor-pointer rounded border border-emerald-400/60 bg-[#064e3b] px-2.5 py-1 font-mono text-[10px] font-bold text-[#a7f3d0] transition hover:brightness-110"
+              >
+                📋 Copy Blueprint
+              </button>
+              <a href="/lab" class="rounded border border-[#4ade80]/50 bg-[#053b2c] px-2.5 py-1 font-mono text-[10px] font-bold text-[#a7f3d0] hover:brightness-110">
                 🧪 Visit /lab →
               </a>
               <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="rounded border border-[#fbbf24]/50 bg-[#451a03] px-2.5 py-1 font-mono text-[10px] font-bold text-[#fde68a] hover:brightness-110">
-                💻 GitHub Repos →
+                💻 GitHub →
               </a>
             </div>
           </div>
@@ -562,17 +834,29 @@ const anvilPresets = [
             0 / 4 Abyssal Seals Claimed
           </span>
         </div>
-        <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="forge-seals-grid mt-3 gap-2">
           {sanctumCards.map((card) => {
             const meta = ABYSSAL_SEALS_META[card.key];
+            const isHere = card.key === 'ember';
             return (
               <a
                 href={card.href}
                 data-seal-card={card.key}
-                class="flex items-center justify-between gap-2 rounded-xl border border-[#fb923c]/30 bg-[#1e080d] px-3 py-2.5 text-xs transition hover:-translate-y-0.5 hover:border-[#fbbf24]"
+                class={`relative flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs transition hover:-translate-y-0.5 hover:border-[#fbbf24] ${
+                  isHere
+                    ? 'border-[#fbbf24] bg-[#2a0c0e] ring-1 ring-[#fbbf24]/45'
+                    : 'border-[#fb923c]/30 bg-[#1e080d]'
+                }`}
               >
                 <div class="min-w-0">
-                  <div class="font-bold text-[#fef3c7]">{meta.icon} {meta.name}</div>
+                  <div class="flex items-center gap-1.5 font-bold text-[#fef3c7]">
+                    <span>{meta.icon} {meta.name}</span>
+                    {isHere && (
+                      <span class="rounded bg-[#fbbf24] px-1 py-0.5 font-mono text-[8px] font-black leading-none text-[#1c070a]">
+                        HERE
+                      </span>
+                    )}
+                  </div>
                   <div class="truncate font-mono text-[10px] text-[#fdba74]/80">{card.label}</div>
                 </div>
                 <span data-seal-badge={card.key} class="shrink-0 font-mono text-[10px] font-bold text-[#fca5a5]">
@@ -585,7 +869,9 @@ const anvilPresets = [
       </div>
     </section>
 
-    <WhereTo currentPath="/dark-castle/forge" />
+    <div id="forge-areas" class="scroll-mt-14">
+      <WhereTo currentPath="/dark-castle/forge" />
+    </div>
   </article>
 </TownLayout>
 
@@ -625,8 +911,8 @@ const anvilPresets = [
     setTimeout(() => playForgeTone(880, 0.26, 'sine', 0.08), 110);
   }
 
-  function emitForgeWave(text: string, color = '#fb923c') {
-    window.dispatchEvent(new CustomEvent('town:forge-fx', { detail: { text, color } }));
+  function emitForgeFx(detail: { text?: string; color?: string; stability?: number; shake?: number }) {
+    window.dispatchEvent(new CustomEvent('town:forge-fx', { detail }));
   }
 
   function initForgePage() {
@@ -635,79 +921,208 @@ const anvilPresets = [
 
     let greenTimer: number | null = null;
     let overdriveTimer: number | null = null;
+    let surgeTimer: number | null = null;
+    let zoneFlashTimer: number | null = null;
+    let lastOverloadWarn = false;
+    let surgeEnabled = false;
+    let surgeCleared = false;
+    let forgeCount = 0;
 
-    // --- Exit Respawn Persistence ---
-    const exitBtn = document.getElementById('forge-exit-btn');
-    exitBtn?.addEventListener('click', () => {
+    // --- Exit Respawn Persistence via sticky navbar back link ---
+    const persistExit = () => {
       try {
-        sessionStorage.setItem('dark-castle:respawn', '33,25,down');
+        sessionStorage.setItem('dark-castle:respawn', '37,18,down');
       } catch {
         // ignore storage errors
       }
-    });
+    };
+    const navBack = document.querySelector('.panel__back');
+    navBack?.addEventListener('click', persistExit);
 
     // --- Audio Toggle ---
     const audioToggle = document.getElementById('forge-audio-toggle');
     audioToggle?.addEventListener('click', () => {
       forgeAudioEnabled = !forgeAudioEnabled;
-      audioToggle.textContent = forgeAudioEnabled ? '🔊 Synth FX: ON' : '🔇 Synth FX: MUTED';
+      audioToggle.textContent = forgeAudioEnabled ? '🔊 FX: ON' : '🔇 FX: OFF';
       if (forgeAudioEnabled) playForgeTone(523.25, 0.12, 'triangle', 0.1);
     });
 
-    // --- Quick-Walk Medals & Keyboard Hotkeys ---
+    // --- Live Zone Pill (synced to forgeScene.ts) ---
+    const zonePill = document.getElementById('forge-zone-pill');
+    const onZoneChange = (e: Event) => {
+      const zone = (e as CustomEvent<{ zone?: string }>).detail?.zone;
+      if (!zone || !zonePill) return;
+      zonePill.textContent = `📍 ${zone}`;
+      zonePill.classList.add('border-amber-300', 'text-amber-100');
+      if (zoneFlashTimer !== null) clearTimeout(zoneFlashTimer);
+      zoneFlashTimer = window.setTimeout(() => {
+        zonePill.classList.remove('border-amber-300', 'text-amber-100');
+      }, 900);
+    };
+    window.addEventListener('forge:zone-change', onZoneChange);
+
+    // --- Dialogue & Guardian Selector Pills ---
+    const speakerEl = document.getElementById('forge-speaker');
+    const guardianQuote = document.getElementById('forge-guardian-quote');
+
+    function setDialogue(speaker: string, quote: string) {
+      if (speakerEl) speakerEl.textContent = speaker;
+      if (guardianQuote) guardianQuote.textContent = `“${quote}”`;
+    }
+
+    function activateGuardianChip(id: string) {
+      document.querySelectorAll<HTMLElement>('[data-guardian-chip]').forEach((chip) => {
+        const active = chip.dataset.guardianChip === id;
+        chip.classList.toggle('ring-2', active);
+        chip.classList.toggle('ring-amber-400/55', active);
+      });
+    }
+
     const walkTo = (id: string) => {
       window.dispatchEvent(new CustomEvent('town:walk-to', { detail: { id } }));
-      playForgeTone(392, 0.08, 'sine', 0.07);
     };
 
-    document.querySelectorAll<HTMLElement>('[data-walk-to]').forEach((btn) => {
+    document.querySelectorAll<HTMLElement>('[data-guardian-chip]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const id = chip.dataset.guardianChip || '';
+        activateGuardianChip(id);
+        setDialogue(chip.dataset.speaker || '🤖 Machinedramon', chip.dataset.quote || '');
+        if (chip.dataset.forgeWalk) walkTo(chip.dataset.forgeWalk);
+        emitForgeFx({
+          text: chip.dataset.fxText || 'GUARDIAN READY!',
+          color: chip.dataset.fxColor || '#fbbf24',
+        });
+        playForgeTone(id === 'charizard' ? 440 : id === 'groudon' ? 293.66 : 392, 0.11, 'triangle', 0.09);
+      });
+    });
+
+    // --- Quick-Walk Station Cards & Safe Numeric Hotkeys [1]-[6] ---
+    const stationButtons = Array.from(document.querySelectorAll<HTMLElement>('.forge-station-btn'));
+    const stationMap = new Map<string, HTMLElement>();
+    stationButtons.forEach((btn) => {
+      if (btn.dataset.walk) stationMap.set(btn.dataset.walk, btn);
       btn.addEventListener('click', () => {
-        const id = btn.dataset.walkTo;
+        const id = btn.dataset.walk;
         if (id) walkTo(id);
+        if (btn.dataset.speaker) setDialogue(btn.dataset.speaker, btn.dataset.quote || '');
+        emitForgeFx({
+          text: btn.dataset.fxText || 'THERMAL PULSE!',
+          color: btn.dataset.fxColor || '#fb923c',
+        });
+        playForgeTone(392, 0.08, 'sine', 0.07);
+        const scrollTarget = btn.dataset.scrollTo;
+        if (scrollTarget) {
+          document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     });
 
     const hotkeyMap: Record<string, string> = {
-      r: 'magma-core',
-      a: 'tech-anvil',
-      t: 'telemetry-terminal',
-      c: 'charizard',
-      v: 'coolant-valves',
-      l: 'plasma-batteries',
+      '1': 'magma-core',
+      '2': 'forge-altar',
+      '3': 'tech-anvil',
+      '4': 'coolant-valves',
+      '5': 'telemetry-terminal',
+      '6': 'plasma-batteries',
     };
 
     const onForgeHotkey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const targetId = hotkeyMap[e.key.toLowerCase()];
-      if (targetId) {
-        walkTo(targetId);
-      }
+      const targetId = hotkeyMap[e.key];
+      if (!targetId) return;
+      const btn = stationMap.get(targetId);
+      btn?.click();
     };
     window.addEventListener('keydown', onForgeHotkey);
 
-    // --- Seal UI Hydration ---
+    // --- 2D Canvas Interaction Sync ---
+    const onCanvasInteract = (e: Event) => {
+      const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+      if (!id) return;
+      const gChip = document.querySelector<HTMLElement>(`[data-guardian-chip="${id}"]`);
+      if (gChip) {
+        activateGuardianChip(id);
+        setDialogue(gChip.dataset.speaker || id, gChip.dataset.quote || '');
+      }
+      const sBtn = stationMap.get(id);
+      if (sBtn) {
+        setDialogue(sBtn.dataset.speaker || id, sBtn.dataset.quote || '');
+        sBtn.classList.add('ring-2', 'ring-amber-300');
+        window.setTimeout(() => sBtn.classList.remove('ring-2', 'ring-amber-300'), 900);
+        const scrollTarget = sBtn.dataset.scrollTo;
+        if (scrollTarget) {
+          document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    };
+    window.addEventListener('forge:canvas-interact', onCanvasInteract);
+
+    // --- Quick-Jump Bar Active Highlight ---
+    const jumpLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-jump-link]'));
+    const setActiveJump = (id: string) => {
+      jumpLinks.forEach((a) => {
+        const active = a.dataset.jumpLink === id;
+        a.classList.toggle('border-amber-400/70', active);
+        a.classList.toggle('bg-amber-500/20', active);
+        a.classList.toggle('text-[#fef3c7]', active);
+        a.classList.toggle('border-transparent', !active);
+        a.classList.toggle('text-[#fdba74]', !active);
+      });
+    };
+    let jumpObserver: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window) {
+      jumpObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) setActiveJump(entry.target.id);
+          }
+        },
+        { rootMargin: '-25% 0px -60% 0px', threshold: 0.05 },
+      );
+      ['forge-reactor-game', 'forge-tech-anvil', 'forge-relic-section', 'forge-areas'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) jumpObserver?.observe(el);
+      });
+    }
+
+    // --- Seal & Master Artificer Badge UI ---
+    function refreshMasterBadge() {
+      const badge = document.getElementById('forge-master-badge');
+      if (!badge) return;
+      const unlocked = Boolean(getAbyssalSeals().ember) && forgeCount >= 1;
+      badge.classList.toggle('hidden', !unlocked);
+      badge.classList.toggle('inline-flex', unlocked);
+    }
+
     function refreshSealUI() {
       const seals = getAbyssalSeals();
       const count = countAbyssalSeals();
       const emberClaimed = Boolean(seals.ember);
 
       const emberPill = document.getElementById('forge-ember-pill');
+      const liveDot = document.getElementById('forge-live-dot');
       const heroSeals = document.getElementById('hero-seals-count');
       const summaryEl = document.getElementById('forge-seals-summary');
       const lockedBox = document.getElementById('relic-blueprint-locked');
       const unlockedBox = document.getElementById('relic-blueprint-unlocked');
       const lockIcon = document.getElementById('relic-blueprint-icon');
 
-      if (heroSeals) heroSeals.textContent = `${count}/4`;
+      if (heroSeals) heroSeals.textContent = `${count} / 4`;
       if (summaryEl) summaryEl.textContent = `${count} / 4 Abyssal Seals Claimed`;
 
+      if (liveDot) {
+        liveDot.className = emberClaimed
+          ? 'h-2 w-2 rounded-full bg-emerald-400 animate-pulse'
+          : 'h-2 w-2 rounded-full bg-orange-400 animate-pulse';
+      }
+
       if (emberPill) {
-        emberPill.textContent = emberClaimed ? '🔥 Seal of Ember Claimed' : '⏳ Seal of Ember Unclaimed';
+        emberPill.textContent = emberClaimed ? '✅ SEAL OF EMBER: CLAIMED' : '🔒 SEAL OF EMBER: LOCKED';
         emberPill.className = emberClaimed
-          ? 'rounded-full border border-[#4ade80]/60 bg-[#064e3b] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#a7f3d0]'
-          : 'rounded-full border border-[#fb923c]/40 bg-[#450a0a]/80 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fed7aa]';
+          ? 'inline-flex items-center gap-1.5 rounded-full border border-[#4ade80]/60 bg-[#064e3b] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#a7f3d0]'
+          : 'inline-flex items-center gap-1.5 rounded-full border border-[#fb923c]/50 bg-[#450a0a]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#fed7aa]';
       }
 
       if (emberClaimed) {
@@ -735,9 +1150,11 @@ const anvilPresets = [
           card.classList.add('border-[#4ade80]/50', 'bg-[#071f14]');
         }
       });
+
+      refreshMasterBadge();
     }
 
-    // --- TRIAL I: Magma Core Stabilizer 2.0 ---
+    // --- TRIAL I: Magma Core Stabilizer 2.0 + Thermal Oscilloscope + Surge Mode ---
     const sliderP = document.getElementById('slider-p') as HTMLInputElement | null;
     const sliderT = document.getElementById('slider-t') as HTMLInputElement | null;
     const sliderC = document.getElementById('slider-c') as HTMLInputElement | null;
@@ -745,16 +1162,45 @@ const anvilPresets = [
     const valT = document.getElementById('val-t');
     const valC = document.getElementById('val-c');
     const reactorReadout = document.getElementById('reactor-readout');
+    const reactorTemp = document.getElementById('reactor-temp-readout');
+    const reactorMw = document.getElementById('reactor-mw-readout');
     const heroLoadReadout = document.getElementById('hero-load-readout');
+    const heroLoadState = document.getElementById('hero-load-state');
     const reactorBar = document.getElementById('reactor-bar');
     const reactorLockText = document.getElementById('reactor-lock-text');
     const reactorLockBar = document.getElementById('reactor-lock-bar');
     const sealStatus = document.getElementById('forge-seal-status');
-    const guardianQuote = document.getElementById('forge-guardian-quote');
+    const sparkMeta = document.getElementById('forge-spark-meta');
+    const surgeToggle = document.getElementById('forge-surge-toggle');
+    const surgeBadge = document.getElementById('forge-surge-badge');
 
+    const sparkHistory: number[] = Array(16).fill(66);
+    const sparkEls = Array.from(document.querySelectorAll<HTMLElement>('[data-spark-bar]'));
     let greenElapsed = 0;
 
-    function evaluateReactor() {
+    function pushSpark(load: number) {
+      sparkHistory.shift();
+      sparkHistory.push(load);
+      sparkEls.forEach((bar, i) => {
+        const v = sparkHistory[i] ?? 0;
+        const hPct = Math.max(12, Math.min(100, Math.round((v / 120) * 100)));
+        bar.style.height = `${hPct}%`;
+        if (v >= 95 && v <= 100) {
+          bar.className = 'flex-1 rounded-t-sm bg-gradient-to-t from-[#16a34a] to-[#4ade80] transition-all duration-150';
+        } else if (v > 100) {
+          bar.className = 'flex-1 rounded-t-sm bg-gradient-to-t from-[#b91c1c] to-[#f87171] transition-all duration-150';
+        } else {
+          bar.className = 'flex-1 rounded-t-sm bg-gradient-to-t from-[#ea580c] to-[#fbbf24] transition-all duration-150';
+        }
+      });
+      if (sparkMeta) {
+        sparkMeta.textContent = load >= 95 && load <= 100 ? 'Locked Sweet Spot' : load > 100 ? 'Spike Detected' : 'Nominal';
+        sparkMeta.className =
+          load >= 95 && load <= 100 ? 'text-[#4ade80]' : load > 100 ? 'text-[#f87171]' : 'text-[#fde68a]';
+      }
+    }
+
+    function evaluateReactor(fromUser = false) {
       if (!sliderP || !sliderT || !sliderC || !reactorReadout || !reactorBar || !sealStatus) return;
       const p = Number(sliderP.value);
       const t = Number(sliderT.value);
@@ -767,13 +1213,35 @@ const anvilPresets = [
       const widthPct = Math.min(100, Math.round((totalLoad / 120) * 100));
       reactorBar.style.width = `${widthPct}%`;
       if (heroLoadReadout) heroLoadReadout.textContent = `${totalLoad}%`;
+      if (reactorTemp) reactorTemp.textContent = `${Math.round(420 + totalLoad * 7.4)}°C`;
+      if (reactorMw) reactorMw.textContent = `${Math.round(totalLoad * 6.2)} MW`;
+      pushSpark(totalLoad);
+
+      // Compute normalized stability [0..1] for live 2D Magma Core + turbine sync
+      const stability = getAbyssalSeals().ember
+        ? 1
+        : totalLoad >= 95 && totalLoad <= 100
+          ? 1
+          : Math.max(0.15, Math.min(0.95, 1 - Math.abs(97.5 - totalLoad) / 100));
+
+      if (totalLoad > 105 && !lastOverloadWarn && fromUser) {
+        emitForgeFx({ stability, shake: 1.5 });
+      } else {
+        emitForgeFx({ stability });
+      }
+      lastOverloadWarn = totalLoad > 105;
 
       if (totalLoad >= 95 && totalLoad <= 100) {
         reactorReadout.textContent = `${totalLoad}% · OPTIMAL RESONANCE`;
         reactorReadout.className = 'text-sm font-black text-[#4ade80]';
+        if (heroLoadReadout) heroLoadReadout.className = "font-['Press_Start_2P',monospace] text-sm text-[#4ade80] drop-shadow-[0_2px_0_#052e16] transition-colors sm:text-base";
+        if (heroLoadState) {
+          heroLoadState.textContent = 'OPT';
+          heroLoadState.className = 'rounded border border-emerald-400/60 bg-emerald-950/90 px-1.5 py-0.5 font-mono text-[9px] font-extrabold uppercase text-emerald-200';
+        }
         reactorBar.className = 'relative z-20 h-full bg-gradient-to-r from-[#22c55e] to-[#4ade80] transition-all duration-100';
-        if (guardianQuote) {
-          guardianQuote.textContent = '"PERFECT! Hold the molten resin inside the green zone for a full 5 seconds!"';
+        if (fromUser) {
+          setDialogue('🤖 Machinedramon · Thermal Foundry AI', 'PERFECT! Hold the molten core inside 95%–100% for 5.0 full seconds!');
         }
 
         if (greenTimer === null) {
@@ -790,7 +1258,11 @@ const anvilPresets = [
               if (greenTimer !== null) clearInterval(greenTimer);
               greenTimer = null;
               awardAbyssalSeal('ember');
-              emitForgeWave('SEAL OF EMBER CLAIMED!', '#4ade80');
+              if (surgeEnabled && !surgeCleared) {
+                surgeCleared = true;
+                surgeBadge?.classList.remove('hidden');
+              }
+              emitForgeFx({ text: 'SEAL OF EMBER CLAIMED!', color: '#4ade80', stability: 1, shake: 2.5 });
               playForgeTone(659.25, 0.16, 'triangle', 0.14);
               setTimeout(() => playForgeTone(880, 0.25, 'triangle', 0.14), 120);
               refreshSealUI();
@@ -812,19 +1284,67 @@ const anvilPresets = [
         if (totalLoad > 100) {
           reactorReadout.textContent = `${totalLoad}% · OVERLOAD WARNING!`;
           reactorReadout.className = 'text-sm font-black text-[#f87171]';
+          if (heroLoadReadout) heroLoadReadout.className = "font-['Press_Start_2P',monospace] text-sm text-[#f87171] drop-shadow-[0_2px_0_#450a0a] transition-colors sm:text-base";
+          if (heroLoadState) {
+            heroLoadState.textContent = 'HOT';
+            heroLoadState.className = 'rounded border border-red-400/60 bg-red-950/90 px-1.5 py-0.5 font-mono text-[9px] font-extrabold uppercase text-red-200';
+          }
           reactorBar.className = 'relative z-20 h-full bg-gradient-to-r from-[#ef4444] to-[#b91c1c] transition-all duration-100';
-          if (guardianQuote) {
-            guardianQuote.textContent = '"TOO HOT! Throttle down the valves before the Magma Core vessel melts down!"';
+          if (fromUser) {
+            setDialogue('🤖 Machinedramon · Thermal Foundry AI', 'TOO HOT! Throttle down the valves before the Magma Core vessel melts down!');
           }
         } else {
           reactorReadout.textContent = `${totalLoad}% · UNDERLOAD`;
           reactorReadout.className = 'text-sm font-black text-[#fdba74]';
+          if (heroLoadReadout) heroLoadReadout.className = "font-['Press_Start_2P',monospace] text-sm text-[#fdba74] drop-shadow-[0_2px_0_#450a0a] transition-colors sm:text-base";
+          if (heroLoadState) {
+            heroLoadState.textContent = 'UNDER';
+            heroLoadState.className = 'rounded border border-amber-500/50 bg-amber-950/90 px-1.5 py-0.5 font-mono text-[9px] font-extrabold uppercase text-amber-200';
+          }
           reactorBar.className = 'relative z-20 h-full bg-gradient-to-r from-[#f59e0b] to-[#ea580c] transition-all duration-100';
         }
       }
     }
 
-    [sliderP, sliderT, sliderC].forEach((s) => s?.addEventListener('input', evaluateReactor));
+    [sliderP, sliderT, sliderC].forEach((s) => s?.addEventListener('input', () => evaluateReactor(true)));
+
+    // Fine-tune -1 / +1 stepper buttons
+    document.querySelectorAll<HTMLElement>('[data-step-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.stepTarget;
+        const delta = Number(btn.dataset.step || 0);
+        const input = targetId ? (document.getElementById(targetId) as HTMLInputElement | null) : null;
+        if (!input) return;
+        const next = Math.max(0, Math.min(100, Number(input.value) + delta));
+        input.value = String(next);
+        playForgeTone(delta > 0 ? 480 : 340, 0.06, 'sine', 0.06);
+        evaluateReactor(true);
+      });
+    });
+
+    // Optional Surge Mode (±2% geothermal drift every 900ms)
+    surgeToggle?.addEventListener('click', () => {
+      surgeEnabled = !surgeEnabled;
+      surgeToggle.textContent = surgeEnabled ? '⚡ Surge: ON' : '⚡ Surge: OFF';
+      surgeToggle.classList.toggle('border-fuchsia-400', surgeEnabled);
+      surgeToggle.classList.toggle('bg-fuchsia-900/80', surgeEnabled);
+      if (surgeTimer !== null) {
+        clearInterval(surgeTimer);
+        surgeTimer = null;
+      }
+      if (surgeEnabled) {
+        playForgeTone(220, 0.14, 'sawtooth', 0.08);
+        emitForgeFx({ text: 'GEOTHERMAL SURGE ACTIVE!', color: '#e879f9', shake: 1.5 });
+        surgeTimer = window.setInterval(() => {
+          const sliders = [sliderP, sliderT, sliderC].filter((x): x is HTMLInputElement => Boolean(x));
+          const pick = sliders[Math.floor(Math.random() * sliders.length)];
+          if (!pick) return;
+          const drift = Math.random() < 0.5 ? -2 : 2;
+          pick.value = String(Math.max(0, Math.min(100, Number(pick.value) + drift)));
+          evaluateReactor(false);
+        }, 900);
+      }
+    });
 
     document.querySelectorAll<HTMLElement>('.forge-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -833,7 +1353,7 @@ const anvilPresets = [
         sliderT.value = btn.dataset.presetT || '25';
         sliderC.value = btn.dataset.presetC || '18';
         playForgeTone(440, 0.1, 'sine', 0.08);
-        evaluateReactor();
+        evaluateReactor(true);
       });
     });
 
@@ -842,23 +1362,27 @@ const anvilPresets = [
       sliderP.value = '25';
       sliderT.value = '25';
       sliderC.value = '18';
-      emitForgeWave('CRYO PURGE TRIGGERED!', '#38bdf8');
+      emitForgeFx({ text: 'CRYO PURGE TRIGGERED!', color: '#38bdf8', stability: 0.35, shake: 1.2 });
       playForgeTone(293.66, 0.16, 'sawtooth', 0.09);
-      evaluateReactor();
+      evaluateReactor(true);
     });
 
-    // --- TRIAL II: Tech Stack Anvil 2.0 ---
+    // --- TRIAL II: Tech Stack Anvil 2.0 (6 curated + smart derived metrics for all 16 pairs) ---
     interface BlueprintSpec {
       title: string;
       badge: string;
       latency: string;
+      latencyPct: number;
       throughput: string;
+      throughputPct: number;
       memory: string;
+      memoryPct: number;
       desc: string;
       tradeoff: string;
       routeHref: string;
       routeLabel: string;
       waveColor: string;
+      flagship?: boolean;
     }
 
     const blueprints: Record<string, BlueprintSpec> = {
@@ -866,53 +1390,162 @@ const anvilPresets = [
         title: 'Edge-Native Zero-Cold-Start Compute',
         badge: 'CLOUDFLARE WORKER · WASM',
         latency: '4.2 ms p99',
+        latencyPct: 92,
         throughput: '18,500 RPS',
+        throughputPct: 88,
         memory: '2.8 MB RSS',
+        memoryPct: 96,
         desc: 'Runs Rust modules compiled to WASM right at the PoP closest to users for cryptographic validation, binary parsing, and instant rate-limiting.',
         tradeoff: 'Strict memory cap (128 MB) & no OS multithreading — offload heavy transactions to a dedicated PostgreSQL worker.',
         routeHref: '/dev',
         routeLabel: 'Inspect Systems in /dev →',
         waveColor: '#fb923c',
+        flagship: true,
       },
       'python-tensorrt::jetson-edge': {
         title: 'AeroScan Real-Time Vision Telemetry Pipeline',
         badge: 'EDGE AI · YOLOv11 + TENSORRT',
         latency: '14.8 ms / frame',
+        latencyPct: 78,
         throughput: '45+ FPS Stream',
+        throughputPct: 84,
         memory: '42 MB Pinned',
+        memoryPct: 74,
         desc: 'YOLOv11 computer vision pipeline compiled to an FP16 TensorRT Engine with RAII pinned buffers for zero memory leaks over 72+ hours of continuous flight.',
         tradeoff: 'Engine plan files are bound to the target GPU architecture — separate builds required per Jetson/GPU model.',
         routeHref: '/lab',
         routeLabel: 'Test Live in /lab →',
         waveColor: '#38bdf8',
+        flagship: true,
       },
       'go-postgres::high-concurrency': {
         title: 'FoodLink Atomic Ledger & Transactional Outbox',
         badge: 'CONCURRENT BACKEND · ACID',
         latency: '9.4 ms p99',
+        latencyPct: 86,
         throughput: '14,200 RPS',
+        throughputPct: 82,
         memory: '64 MB Heap',
+        memoryPct: 68,
         desc: 'Pairs a goroutine worker pool with PostgreSQL SELECT FOR UPDATE & an outbox relay so concurrent food-claim requests avoid race conditions & double-spending.',
         tradeoff: 'Strict row locking reduces write throughput on a single hot record; shard queues with Redis Lua singleflight.',
         routeHref: '/tower',
         routeLabel: 'Open Command Tower →',
         waveColor: '#fde047',
+        flagship: true,
       },
       'ts-astro::canvas-engine': {
         title: '60 FPS Multi-Map Offscreen Canvas World',
         badge: 'FRONTEND ARCHITECTURE · ZERO BLOAT',
         latency: '< 1.8 ms / frame',
+        latencyPct: 97,
         throughput: '60 FPS Locked',
+        throughputPct: 96,
         memory: '18 MB GPU Cache',
+        memoryPct: 88,
         desc: 'Pre-renders static terrain layers onto an offscreen backing canvas once on map load, animating only sprites & lightweight particles with Sleep-on-Idle.',
         tradeoff: 'Requires synchronizing DOM button overlay coordinates when zoomed so keyboard accessibility stays intact.',
         routeHref: '/dev',
         routeLabel: 'View Portfolio Architecture →',
         waveColor: '#c084fc',
+        flagship: true,
+      },
+      'rust-wasm::high-concurrency': {
+        title: 'Deterministic Burst Gatekeeper & Token Bucket',
+        badge: 'HIGH-THROUGHPUT · LOCK-FREE EDGE',
+        latency: '3.1 ms p99',
+        latencyPct: 95,
+        throughput: '24,000 RPS',
+        throughputPct: 94,
+        memory: '6.4 MB RSS',
+        memoryPct: 92,
+        desc: 'Absorbs traffic spikes with lock-free atomic admission control and compact binary serialization before requests ever reach primary OLTP nodes.',
+        tradeoff: 'Requires durable idempotency store downstream so retries across PoPs remain strictly consistent.',
+        routeHref: '/dev',
+        routeLabel: 'Inspect Systems in /dev →',
+        waveColor: '#fbbf24',
+      },
+      'ts-astro::edge-worker': {
+        title: 'Static Islands + Edge Personalization Proxy',
+        badge: 'HYBRID SSR · GLOBAL CDN',
+        latency: '6.5 ms TTFB',
+        latencyPct: 90,
+        throughput: '21,000 RPS',
+        throughputPct: 91,
+        memory: '12 MB Isolate',
+        memoryPct: 90,
+        desc: 'Serves pre-built Astro HTML directly from CDN edge while streaming personalized AI prompts or telemetry via lightweight TypeScript Workers.',
+        tradeoff: 'Avoid heavy runtime bundling inside edge routes; push complex synthesis to build-time generators.',
+        routeHref: '/dev',
+        routeLabel: 'Explore Benchmarks in /dev →',
+        waveColor: '#2dd4bf',
       },
     };
 
-    let forgeCount = 0;
+    const coreStats: Record<string, { ms: number; rps: number; mb: number; label: string; trade: string; color: string }> = {
+      'rust-wasm': { ms: 4.5, rps: 19000, mb: 6, label: 'Rust/WASM', trade: 'Compact binary footprint with zero GC pauses, but stricter sandbox syscalls.', color: '#fb923c' },
+      'go-postgres': { ms: 9.8, rps: 13800, mb: 62, label: 'Go + PostgreSQL', trade: 'Strong ACID consistency and goroutine fan-out; watch connection pool saturation.', color: '#fde047' },
+      'python-tensorrt': { ms: 16.4, rps: 5400, mb: 140, label: 'Python + TensorRT', trade: 'Rich ML/CV acceleration; isolate native memory buffers from retry loops.', color: '#38bdf8' },
+      'ts-astro': { ms: 6.2, rps: 16200, mb: 24, label: 'TS + Astro Islands', trade: 'Instant hydration with tiny JS payloads; offload CPU-heavy work off main thread.', color: '#c084fc' },
+    };
+
+    const targetMult: Record<string, { ms: number; rps: number; mb: number; label: string; route: string }> = {
+      'edge-worker': { ms: 0.9, rps: 1.15, mb: 0.85, label: 'Cloudflare Edge', route: '/dev' },
+      'jetson-edge': { ms: 1.15, rps: 0.72, mb: 1.1, label: 'NVIDIA Edge GPU', route: '/lab' },
+      'high-concurrency': { ms: 1.22, rps: 1.05, mb: 1.25, label: 'Burst Queue', route: '/tower' },
+      'canvas-engine': { ms: 0.85, rps: 0.95, mb: 0.9, label: 'Browser Canvas', route: '/dev' },
+    };
+
+    function resolveBlueprint(core: string, target: string): BlueprintSpec {
+      const exactKey = `${core}::${target}`;
+      if (blueprints[exactKey]) return blueprints[exactKey];
+      const cs = coreStats[core] ?? coreStats['rust-wasm'];
+      const tm = targetMult[target] ?? targetMult['edge-worker'];
+      const ms = +(cs.ms * tm.ms).toFixed(1);
+      const rps = Math.round((cs.rps * tm.rps) / 100) * 100;
+      const mb = Math.max(2, Math.round(cs.mb * tm.mb));
+      return {
+        title: `${cs.label} × ${tm.label} Hybrid Stack`,
+        badge: 'DERIVED HYBRID TELEMETRY',
+        latency: `${ms} ms p99`,
+        latencyPct: Math.max(30, Math.min(96, Math.round(100 - ms * 3.1))),
+        throughput: `${rps.toLocaleString()} RPS`,
+        throughputPct: Math.max(30, Math.min(96, Math.round((rps / 24000) * 100))),
+        memory: `${mb} MB Steady`,
+        memoryPct: Math.max(28, Math.min(96, Math.round(100 - mb * 0.48))),
+        desc: `Pairs ${cs.label} execution semantics with the ${tm.label} deployment profile via typed contract boundaries, circuit breakers, and live telemetry probes.`,
+        tradeoff: cs.trade,
+        routeHref: tm.route,
+        routeLabel: `Explore in ${tm.route} →`,
+        waveColor: cs.color,
+      };
+    }
+
+    const forgedFlagships = new Set<string>();
+    const historyItems: Array<{ core: string; target: string; title: string }> = [];
+    let currentSpec: BlueprintSpec = blueprints['rust-wasm::edge-worker'];
+
+    function refreshHistoryUI() {
+      const strip = document.getElementById('anvil-history-strip');
+      if (!strip) return;
+      if (!historyItems.length) return;
+      strip.innerHTML = '';
+      historyItems.slice(0, 5).forEach((item) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'cursor-pointer rounded-md border border-amber-500/40 bg-[#240a0e] px-2 py-0.5 font-mono text-[10px] font-bold text-[#fde68a] transition hover:border-amber-300';
+        chip.textContent = item.title.split(' ').slice(0, 3).join(' ');
+        chip.title = item.title;
+        chip.addEventListener('click', () => {
+          const coreEl = document.getElementById('anvil-core') as HTMLSelectElement | null;
+          const targetEl = document.getElementById('anvil-target') as HTMLSelectElement | null;
+          if (coreEl) coreEl.value = item.core;
+          if (targetEl) targetEl.value = item.target;
+          renderAnvilBlueprint(false);
+        });
+        strip.appendChild(chip);
+      });
+    }
 
     function renderAnvilBlueprint(triggerFx: boolean) {
       const coreEl = document.getElementById('anvil-core') as HTMLSelectElement | null;
@@ -921,19 +1554,9 @@ const anvilPresets = [
 
       const core = coreEl.value;
       const target = targetEl.value;
-      const exactKey = `${core}::${target}`;
-      const spec: BlueprintSpec = blueprints[exactKey] ?? {
-        title: `Hybrid Forged Stack (${core.toUpperCase()} × ${target.toUpperCase()})`,
-        badge: 'CUSTOM HYBRID ARCHITECTURE',
-        latency: '11.5 ms p99',
-        throughput: '11,000 RPS',
-        memory: '48 MB Steady',
-        desc: `Combines the resilience of ${coreEl.options[coreEl.selectedIndex]?.text || core} with the ${targetEl.options[targetEl.selectedIndex]?.text || target} realm via explicit contract interfaces, telemetry metric guards, and a graceful circuit breaker.`,
-        tradeoff: 'Cross-domain pairings require strict OpenTelemetry tracing to isolate serialization bottlenecks.',
-        routeHref: '/dev',
-        routeLabel: 'Explore Benchmarks in /dev →',
-        waveColor: '#fbbf24',
-      };
+      const key = `${core}::${target}`;
+      const spec = resolveBlueprint(core, target);
+      currentSpec = spec;
 
       const setEl = (id: string, val: string) => {
         const el = document.getElementById(id);
@@ -947,6 +1570,13 @@ const anvilPresets = [
       setEl('anvil-desc', spec.desc);
       setEl('anvil-tradeoff', spec.tradeoff);
 
+      const latBar = document.getElementById('anvil-latency-bar');
+      const thrBar = document.getElementById('anvil-throughput-bar');
+      const memBar = document.getElementById('anvil-memory-bar');
+      if (latBar) latBar.style.width = `${spec.latencyPct}%`;
+      if (thrBar) thrBar.style.width = `${spec.throughputPct}%`;
+      if (memBar) memBar.style.width = `${spec.memoryPct}%`;
+
       const routeLink = document.getElementById('anvil-route-link') as HTMLAnchorElement | null;
       if (routeLink) {
         routeLink.href = spec.routeHref;
@@ -957,14 +1587,26 @@ const anvilPresets = [
         forgeCount += 1;
         const countEl = document.getElementById('hero-forges-count');
         if (countEl) countEl.textContent = String(forgeCount);
+        if (spec.flagship) forgedFlagships.add(key);
+        const flagEl = document.getElementById('anvil-flagship-progress');
+        if (flagEl) flagEl.textContent = `${forgedFlagships.size} / 4 Flagships Forged`;
+
+        const existingIdx = historyItems.findIndex((h) => h.core === core && h.target === target);
+        if (existingIdx >= 0) historyItems.splice(existingIdx, 1);
+        historyItems.unshift({ core, target, title: spec.title });
+        refreshHistoryUI();
+        refreshMasterBadge();
+
         const toast = document.getElementById('anvil-feedback-toast');
-        if (toast) toast.textContent = `🔥 Blueprint "${spec.title}" forged!`;
+        if (toast) toast.textContent = `🔥 Forged "${spec.title}"!`;
         playAnvilStrike();
-        emitForgeWave('STACK FORGED!', spec.waveColor);
+        emitForgeFx({ text: 'STACK FORGED!', color: spec.waveColor, shake: 2.2 });
       }
     }
 
     document.getElementById('anvil-forge-btn')?.addEventListener('click', () => renderAnvilBlueprint(true));
+    document.getElementById('anvil-core')?.addEventListener('change', () => renderAnvilBlueprint(false));
+    document.getElementById('anvil-target')?.addEventListener('change', () => renderAnvilBlueprint(false));
 
     document.querySelectorAll<HTMLElement>('.anvil-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -976,23 +1618,51 @@ const anvilPresets = [
       });
     });
 
-    // --- RELIC I: Geothermal Overdrive (+50% Speed Buff) ---
+    const copySpecBtn = document.getElementById('btn-copy-anvil-spec') as HTMLButtonElement | null;
+    copySpecBtn?.addEventListener('click', () => {
+      const adr = [
+        `ADR — ${currentSpec.title}`,
+        `Profile: ${currentSpec.badge}`,
+        `• Latency: ${currentSpec.latency}`,
+        `• Throughput: ${currentSpec.throughput}`,
+        `• Memory: ${currentSpec.memory}`,
+        `• Architecture: ${currentSpec.desc}`,
+        `• Trade-Off: ${currentSpec.tradeoff}`,
+      ].join('\n');
+      navigator.clipboard?.writeText(adr).then(() => {
+        if (!copySpecBtn) return;
+        const prev = copySpecBtn.textContent;
+        copySpecBtn.textContent = '✓ Copied!';
+        window.setTimeout(() => {
+          if (copySpecBtn) copySpecBtn.textContent = prev || '📋 Copy Spec';
+        }, 1500);
+      }).catch(() => {
+        if (copySpecBtn) copySpecBtn.textContent = 'Press Ctrl+C';
+      });
+    });
+
+    // --- RELIC I: Geothermal Overdrive (+50% Speed Buff) + Countdown Bar ---
     let overdriveLeft = 0;
+    const overdriveBar = document.getElementById('forge-overdrive-bar');
 
     document.getElementById('forge-overdrive-btn')?.addEventListener('click', () => {
       window.dispatchEvent(new CustomEvent('town:claim-lucky-egg'));
-      emitForgeWave('GEOTHERMAL OVERDRIVE +50%!', '#fbbf24');
+      emitForgeFx({ text: 'GEOTHERMAL OVERDRIVE +50%!', color: '#fbbf24' });
       playForgeTone(659.25, 0.14, 'triangle', 0.12);
       setTimeout(() => playForgeTone(987.77, 0.2, 'sine', 0.1), 90);
 
       overdriveLeft = 25;
       const timerLabel = document.getElementById('forge-overdrive-timer');
       if (timerLabel) timerLabel.textContent = `⚡ Active: ${overdriveLeft}s`;
+      if (overdriveBar) overdriveBar.style.width = '100%';
       if (overdriveTimer !== null) clearInterval(overdriveTimer);
       overdriveTimer = window.setInterval(() => {
         overdriveLeft -= 1;
         if (timerLabel) {
           timerLabel.textContent = overdriveLeft > 0 ? `⚡ Active: ${overdriveLeft}s` : 'Status: Ready';
+        }
+        if (overdriveBar) {
+          overdriveBar.style.width = `${Math.max(0, Math.round((overdriveLeft / 25) * 100))}%`;
         }
         if (overdriveLeft <= 0 && overdriveTimer !== null) {
           clearInterval(overdriveTimer);
@@ -1001,8 +1671,29 @@ const anvilPresets = [
       }, 1000);
     });
 
+    // --- RELIC II: Copy Blueprint ---
+    const copyBpBtn = document.getElementById('btn-copy-ember-blueprint') as HTMLButtonElement | null;
+    copyBpBtn?.addEventListener('click', () => {
+      const bp = [
+        'Ember Foundry Masterwork Schematic — AeroScan + FoodLink Standard',
+        '• Hot Path: FP16 TensorRT Engine with RAII pre-allocated pinned buffers @ 45+ FPS',
+        '• Mutation Path: PostgreSQL transactional outbox + Redis Lua idempotency mutex',
+        '• Result: Zero OOM drift over 72h & strict ACID safety under donation bursts',
+      ].join('\n');
+      navigator.clipboard?.writeText(bp).then(() => {
+        if (!copyBpBtn) return;
+        const prev = copyBpBtn.textContent;
+        copyBpBtn.textContent = '✓ Copied!';
+        window.setTimeout(() => {
+          if (copyBpBtn) copyBpBtn.textContent = prev || '📋 Copy Blueprint';
+        }, 1500);
+      }).catch(() => {
+        if (copyBpBtn) copyBpBtn.textContent = 'Press Ctrl+C';
+      });
+    });
+
     refreshSealUI();
-    evaluateReactor();
+    evaluateReactor(false);
     renderAnvilBlueprint(false);
 
     document.addEventListener(
@@ -1010,12 +1701,106 @@ const anvilPresets = [
       () => {
         if (greenTimer !== null) clearInterval(greenTimer);
         if (overdriveTimer !== null) clearInterval(overdriveTimer);
+        if (surgeTimer !== null) clearInterval(surgeTimer);
+        if (zoneFlashTimer !== null) clearTimeout(zoneFlashTimer);
+        jumpObserver?.disconnect();
+        navBack?.removeEventListener('click', persistExit);
         window.removeEventListener('keydown', onForgeHotkey);
+        window.removeEventListener('forge:zone-change', onZoneChange);
+        window.removeEventListener('forge:canvas-interact', onCanvasInteract);
       },
-      { once: true }
+      { once: true },
     );
   }
 
   initForgePage();
-  document.addEventListener('astro:page-load', initForgePage);
+  const wForge = window as unknown as { __forgePageLoadBound?: boolean };
+  if (!wForge.__forgePageLoadBound) {
+    wForge.__forgePageLoadBound = true;
+    document.addEventListener('astro:page-load', initForgePage);
+  }
 </script>
+
+<style>
+  .forge-page {
+    container-type: inline-size;
+    container-name: forge-panel;
+  }
+
+  .forge-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .forge-stations-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .forge-valves-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .forge-anvil-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .forge-metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .forge-relics-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .forge-seals-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container forge-panel (min-width: 460px) {
+    .forge-metrics-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container forge-panel (min-width: 480px) {
+    .forge-anvil-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container forge-panel (min-width: 500px) {
+    .forge-stations-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container forge-panel (min-width: 520px) {
+    .forge-valves-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container forge-panel (min-width: 540px) {
+    .forge-relics-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container forge-panel (min-width: 560px) {
+    .forge-seals-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @container forge-panel (min-width: 600px) {
+    .forge-hero-grid {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

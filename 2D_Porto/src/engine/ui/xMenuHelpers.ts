@@ -37,6 +37,8 @@ const CLEAN_PLACE_NAMES: Record<string, string> = {
   digimon: 'DIGI-SANCTUARY',
   'digi-celestia': 'CELESTIA CITADEL',
   'digi-frostspire': 'FROSTSPIRE CITADEL',
+  'digi-obsidian': 'OBSIDIAN CITADEL',
+  'digi-skywind': 'SKYWIND CITADEL',
   kingdom: 'ROYAL KINGDOM',
   harbour: 'HARBOUR TOWN',
   'sky-castle': 'SKY CASTLE',

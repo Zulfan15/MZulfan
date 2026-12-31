@@ -18,10 +18,15 @@ import {
   drawPalmTree,
   drawPokemonForestCanopyTree,
   drawRockBoulder,
-  drawSakuraCherryTree,
   drawWillowTree,
 } from '../townBackground';
 import { Tile, type TownMap } from '../types';
+import {
+  drawPortalAvenueArchOverheads,
+  PORTAL_GATEHOUSE_REPLACED_PIER_IDS,
+} from './digiPortalGatehouses';
+
+export { drawPortalAvenueArchOverheads };
 
 function pxRect(
   ctx: CanvasRenderingContext2D,
@@ -1824,18 +1829,19 @@ function drawDigiEggCradle(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): 
     pxRect(ctx, ex + 2, ey + 2, 1, 2, '#ffffff');
   }
 
-  // Rustic wooden nursery archway posts & pastel bunting canopy overhead
+  // Harmonized Japanese festival cloth pennants under slim jade-tile canopy crossbeam
   pxRect(ctx, x + 6, y + 4, 4, 24, '#78350f');
   pxRect(ctx, x + 7, y + 4, 2, 23, '#d97706');
   pxRect(ctx, x + w - 10, y + 4, 4, 24, '#78350f');
   pxRect(ctx, x + w - 9, y + 4, 2, 23, '#d97706');
-  pxRect(ctx, x + 6, y + 2, w - 12, 4, '#92400e');
-  pxRect(ctx, x + 8, y + 1, w - 16, 2, '#f59e0b');
-  // Festive pastel bunting flags & hanging star wind-mobile
-  const flagCols = ['#f472b6', '#38bdf8', '#fde047', '#4ade80', '#c084fc'];
+  pxRect(ctx, x + 4, y + 2, w - 8, 4, '#064e3b');
+  pxRect(ctx, x + 6, y + 1, w - 12, 2, '#14b8a6');
+  pxRect(ctx, x + 9, y + 1, w - 18, 1, '#99f6e4');
+  const flagCols = ['#f9a8d4', '#fde68a', '#99f6e4', '#fed7aa', '#bbf7d0'];
   for (let i = 0; i < 5; i++) {
-    pxRect(ctx, x + 13 + i * 8, y + 6, 5, 4, flagCols[i]);
-    pxRect(ctx, x + 14 + i * 8, y + 10, 3, 2, flagCols[i]);
+    pxRect(ctx, x + 13 + i * 8, y + 6, 5, 4, '#78350f');
+    pxRect(ctx, x + 14 + i * 8, y + 6, 3, 4, flagCols[i]);
+    pxRect(ctx, x + 14 + i * 8, y + 10, 3, 1, flagCols[i]);
   }
   pxRect(ctx, cx - 1, y + 6, 2, 6, '#fde047');
   // Cozy front nursery Crest plaque
@@ -1906,38 +1912,49 @@ function drawCoralShellShrine(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec
   const cx = x + w / 2;
 
   drawGroundShadow(ctx, cx, y + h - 2, w * 0.48, 7);
-  // Coral-sandstone mosaic floor terrace & woven turquoise-gold runner mat
-  pxRect(ctx, x + 6, y + 26, w - 12, 20, '#9a3412');
-  pxRect(ctx, x + 8, y + 27, w - 16, 17, '#fed7aa');
-  pxRect(ctx, x + 10, y + 29, w - 20, 13, '#fef3c7');
-  pxRect(ctx, cx - 10, y + 34, 20, 12, '#0284c7');
-  pxRect(ctx, cx - 8, y + 35, 16, 10, '#38bdf8');
-  pxRect(ctx, cx - 6, y + 37, 12, 6, '#fde047');
+  // 1. Weathered cedar coastal veranda deck & woven turquoise-gold reed mat (`y + 27..46`)
+  pxRect(ctx, x + 6, y + 27, w - 12, 19, '#3f1d0b');
+  pxRect(ctx, x + 8, y + 28, w - 16, 15, '#92400e');
+  pxRect(ctx, x + 10, y + 29, w - 20, 11, '#b45309');
+  pxRect(ctx, x + 11, y + 39, w - 22, 3, '#78350f');
+  pxRect(ctx, cx - 10, y + 35, 20, 11, '#0284c7');
+  pxRect(ctx, cx - 8, y + 36, 16, 9, '#38bdf8');
+  pxRect(ctx, cx - 6, y + 38, 12, 4, '#fde047');
 
-  // Giant Sculpted Spiral Conch Shell Archway curving gracefully over Tidal Pearl Altar
-  pxRect(ctx, x + 10, y + 14, w - 20, 18, '#831843');
-  pxRect(ctx, x + 12, y + 8, w - 24, 16, '#be185d');
-  pxRect(ctx, x + 15, y + 2, w - 30, 14, '#ec4899');
-  pxRect(ctx, x + 19, y - 3, w - 38, 10, '#f9a8d4');
-  pxRect(ctx, x + 23, y - 5, w - 46, 5, '#fdf2f8');
-  // Spiral shell gold flutes & pointed eastern conch spire
-  pxRect(ctx, x + 17, y + 5, 4, 8, '#fde047');
-  pxRect(ctx, x + 27, y + 1, 4, 8, '#fef08a');
-  pxRect(ctx, x + 37, y + 5, 4, 8, '#fde047');
-  pxRect(ctx, x + w - 12, y + 11, 8, 6, '#db2777');
-  pxRect(ctx, x + w - 7, y + 12, 6, 4, '#f9a8d4');
-  pxRect(ctx, x + w - 3, y + 13, 3, 2, '#fef08a');
-
-  // Open Coral Shell Vault housing the Luminous Aqua Tidal Pearl Basin
-  pxRect(ctx, cx - 11, y + 17, 22, 16, '#4c0519');
+  // 2. Warm dark-timber sanctuary alcove + flanking cedar columns housing Tidal Pearl clam shrine
+  pxRect(ctx, x + 11, y + 16, w - 22, 17, '#451a03');
+  pxRect(ctx, x + 13, y + 17, w - 26, 15, '#fef3c7');
+  pxRect(ctx, x + 14, y + 16, 3, 17, '#78350f');
+  pxRect(ctx, x + w - 17, y + 16, 3, 17, '#78350f');
+  pxRect(ctx, cx - 11, y + 18, 22, 15, '#0f172a');
   pxRect(ctx, cx - 9, y + 19, 18, 13, '#082f49');
-  pxRect(ctx, cx - 8, y + 25, 16, 6, '#0284c7');
-  pxRect(ctx, cx - 6, y + 26, 12, 4, '#38bdf8');
-  pxRect(ctx, cx - 4, y + 21, 8, 7, '#67e8f9');
-  pxRect(ctx, cx - 3, y + 22, 6, 5, '#e0f2fe');
-  pxRect(ctx, cx - 1, y + 23, 3, 3, '#ffffff');
+  // Carved giant clam shell & luminous Aqua Tidal Pearl
+  pxRect(ctx, cx - 8, y + 26, 16, 5, '#0284c7');
+  pxRect(ctx, cx - 6, y + 25, 12, 5, '#e2e8f0');
+  pxRect(ctx, cx - 5, y + 26, 10, 3, '#f9a8d4');
+  pxRect(ctx, cx - 4, y + 20, 8, 7, '#67e8f9');
+  pxRect(ctx, cx - 3, y + 21, 6, 5, '#e0f2fe');
+  pxRect(ctx, cx - 1, y + 22, 3, 3, '#ffffff');
 
-  // Flanking Carved Driftwood Tiki Torches (`x + 4, y + 16` & `x + w - 9, y + 16`)
+  // 3. Sweeping Jade-Teal Pagoda Pavilion Eaves (matching Celestia's roofs) + Coral Conch Finial
+  pxRect(ctx, x + 8, y + 13, w - 16, 5, '#042f2e');
+  pxRect(ctx, x + 10, y + 9, w - 20, 6, '#0f766e');
+  pxRect(ctx, x + 14, y + 6, w - 28, 5, '#14b8a6');
+  pxRect(ctx, x + 18, y + 4, w - 36, 3, '#5eead4');
+  // Upturned gold corner tips
+  pxRect(ctx, x + 7, y + 11, 4, 3, '#d97706');
+  pxRect(ctx, x + 8, y + 10, 2, 2, '#fde047');
+  pxRect(ctx, x + w - 11, y + 11, 4, 3, '#d97706');
+  pxRect(ctx, x + w - 10, y + 10, 2, 2, '#fde047');
+  // Crimson-gold noren valance & sculpted pearlescent coral conch finial overhead
+  pxRect(ctx, cx - 9, y + 16, 18, 3, '#991b1b');
+  pxRect(ctx, cx - 7, y + 17, 14, 1, '#fde047');
+  pxRect(ctx, cx - 8, y + 0, 16, 5, '#9d174d');
+  pxRect(ctx, cx - 6, y - 2, 12, 5, '#f472b6');
+  pxRect(ctx, cx - 4, y - 3, 8, 3, '#fbcfe8');
+  pxRect(ctx, cx - 1, y - 4, 3, 2, '#fef08a');
+
+  // 4. Flanking Carved Driftwood Tiki Torches (`x + 4, y + 16` & `x + w - 9, y + 16`)
   pxRect(ctx, x + 4, y + 22, 5, 19, '#78350f');
   pxRect(ctx, x + 5, y + 22, 3, 18, '#b45309');
   pxRect(ctx, x + 3, y + 20, 7, 4, '#451a03');
@@ -1950,7 +1967,7 @@ function drawCoralShellShrine(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec
   pxRect(ctx, x + w - 9, y + 16, 5, 5, '#ea580c');
   pxRect(ctx, x + w - 8, y + 17, 3, 3, '#fef08a');
 
-  // Starfish & tiny sea shell gems on sand beside gazebo
+  // Tropical starfish & sea shell gems on sand beside pavilion
   pxRect(ctx, x + 12, y + h - 5, 4, 3, '#f97316');
   pxRect(ctx, x + w - 15, y + h - 5, 3, 3, '#fbcfe8');
 }
@@ -1981,21 +1998,43 @@ function drawTrainingRing(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): v
   const y = m.y * TILE_SIZE;
   const w = m.w * TILE_SIZE;
   const h = m.h * TILE_SIZE;
+  const cx = Math.round(x + w / 2);
+  const cy = Math.round(y + h / 2);
 
-  pxRect(ctx, x + 2, y + 2, w - 4, h - 4, '#5c3a21');
-  pxRect(ctx, x + 5, y + 5, w - 10, h - 10, '#e2c786');
-  pxRect(ctx, x + 5, y + 5, w - 10, 2, '#f8fafc');
-  pxRect(ctx, x + 5, y + h - 7, w - 10, 2, '#f8fafc');
-  ctx.strokeStyle = '#ffffff';
+  // Yggdrasil Aether Holo-Sparring Dais (stepped alabaster & gilded bronze 3x3 sanctuary ring)
+  drawGroundShadow(ctx, cx, y + h - 1, 22, 6);
+  pxRect(ctx, x + 2, y + 3, w - 4, h - 4, '#1e293b');
+  pxRect(ctx, x + 3, y + 2, w - 6, h - 6, '#d97706');
+  pxRect(ctx, x + 5, y + 4, w - 10, h - 10, '#f8fafc');
+  // Inlaid Midnight-Sapphire Holo-Court & Glowing Cyan Concentric Ring
+  pxRect(ctx, x + 8, y + 7, w - 16, h - 16, '#082f49');
+  pxRect(ctx, x + 9, y + 8, w - 18, h - 18, '#0c4a6e');
+  ctx.strokeStyle = '#38bdf8';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.ellipse(x + w / 2, y + h / 2, w * 0.28, h * 0.26, 0, 0, Math.PI * 2);
+  ctx.arc(cx, cy - 1, Math.round(w * 0.27), 0, Math.PI * 2);
   ctx.stroke();
-  pxRect(ctx, x + 3, y + 3, 5, 5, '#dc2626');
-  pxRect(ctx, x + w - 8, y + 3, 5, 5, '#2563eb');
-  pxRect(ctx, x + 3, y + h - 8, 5, 5, '#2563eb');
-  pxRect(ctx, x + w - 8, y + h - 8, 5, 5, '#dc2626');
-  pxRect(ctx, x + w / 2 - 4, y + 6, 8, 6, '#b91c1c');
+  ctx.strokeStyle = '#bae6fd';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 1, Math.round(w * 0.16), 0, Math.PI * 2);
+  ctx.stroke();
+  // Central Golden Star Medallion
+  pxRect(ctx, cx - 3, cy - 4, 6, 6, '#b45309');
+  pxRect(ctx, cx - 2, cy - 3, 4, 4, '#fde047');
+  pxRect(ctx, cx - 1, cy - 2, 2, 2, '#ffffff');
+  // 4 Elemental Crystal Corner Bollards (NW Obsidian, NE Skywind, SW Frostspire, SE Celestia)
+  const cornerCols: ReadonlyArray<[number, number, string]> = [
+    [x + 4, y + 3, '#f97316'],
+    [x + w - 9, y + 3, '#14b8a6'],
+    [x + 4, y + h - 10, '#38bdf8'],
+    [x + w - 9, y + h - 10, '#f472b6'],
+  ];
+  for (const [bx, by, col] of cornerCols) {
+    pxRect(ctx, bx, by, 5, 6, '#1e293b');
+    pxRect(ctx, bx + 1, by + 1, 3, 4, '#d97706');
+    pxRect(ctx, bx + 1, by + 1, 3, 2, col);
+  }
 }
 
 function drawDigiFarmPlot(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): void {
@@ -2003,13 +2042,42 @@ function drawDigiFarmPlot(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): v
   const y = m.y * TILE_SIZE;
   const w = m.w * TILE_SIZE;
   const h = m.h * TILE_SIZE;
-  ctx.strokeStyle = '#78350f';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-  pxRect(ctx, x + w - 15, y + 4, 11, 13, '#1e3a8a');
-  pxRect(ctx, x + w - 13, y + 6, 7, 9, '#0284c7');
-  pxRect(ctx, x + w - 12, y + 7, 5, 2, '#7dd3fc');
-  pxRect(ctx, x + w - 17, y + 10, 3, 2, '#d97706');
+
+  // Yggdrasil Sacred Digi-Orchard Conservatory (3x3 gilded-oak & carved sandstone terrace)
+  drawGroundShadow(ctx, x + w / 2, y + h - 1, 22, 6);
+  pxRect(ctx, x + 2, y + 2, w - 4, h - 4, '#451a03');
+  pxRect(ctx, x + 3, y + 3, w - 6, h - 6, '#f5efe2');
+  pxRect(ctx, x + 5, y + 5, w - 10, h - 10, '#d97706');
+  pxRect(ctx, x + 6, y + 6, w - 12, h - 12, '#4a2e16');
+
+  // Symmetrical Raised Loam Soil Beds + Central Luminous Root-Water Irrigation Trench
+  pxRect(ctx, x + 8, y + 8, 12, h - 16, '#2d1a0d');
+  pxRect(ctx, x + 28, y + 8, 12, h - 16, '#2d1a0d');
+  pxRect(ctx, x + 21, y + 7, 6, h - 14, '#0369a1');
+  pxRect(ctx, x + 22, y + 8, 4, h - 16, '#38bdf8');
+  pxRect(ctx, x + 23, y + 10, 2, h - 20, '#bae6fd');
+
+  // Golden Digi-Apples, Ruby Digi-Meat Vines & Cyan Data-Berries in Orchard Beds
+  for (let row = 0; row < 3; row++) {
+    const py = y + 10 + row * 10;
+    // West Bed Crops
+    pxRect(ctx, x + 9, py + 2, 10, 5, '#15803d');
+    pxRect(ctx, x + 10, py + 1, 8, 3, '#22c55e');
+    pxRect(ctx, x + 11, py + 1, 3, 3, row === 1 ? '#e11d48' : '#fde047');
+    pxRect(ctx, x + 15, py + 2, 3, 3, row === 1 ? '#fb7185' : '#38bdf8');
+    // East Bed Crops (bottom half leaves space for Root-Water Cistern at top-right)
+    if (row > 0) {
+      pxRect(ctx, x + 29, py + 2, 10, 5, '#15803d');
+      pxRect(ctx, x + 30, py + 1, 8, 3, '#4ade80');
+      pxRect(ctx, x + 31, py + 1, 3, 3, '#fde047');
+      pxRect(ctx, x + 35, py + 2, 3, 3, '#f472b6');
+    }
+  }
+  // Alabaster-and-Gold Root Water Cistern at NE Corner of Orchard
+  pxRect(ctx, x + 29, y + 7, 11, 11, '#0f172a');
+  pxRect(ctx, x + 30, y + 8, 9, 9, '#f8fafc');
+  pxRect(ctx, x + 31, y + 9, 7, 7, '#0284c7');
+  pxRect(ctx, x + 32, y + 10, 5, 3, '#7dd3fc');
 }
 
 function drawMarbleColumn(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): void {
@@ -2025,10 +2093,280 @@ function drawPlazaPylon(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): voi
   const x = m.x * TILE_SIZE;
   const y = m.y * TILE_SIZE;
   const acc = m.accent || '#fbbf24';
-  pxRect(ctx, x + 4, y + 10, 8, 5, '#475569');
-  pxRect(ctx, x + 5, y + 3, 6, 8, '#f1f5f9');
-  pxRect(ctx, x + 6, y + 4, 4, 4, acc);
-  pxRect(ctx, x + 7, y + 1, 2, 2, '#fef08a');
+  // Sculpted Yggdrasil Elemental Seal Resonance Obelisk
+  drawGroundShadow(ctx, x + 8, y + 14, 6, 2);
+  pxRect(ctx, x + 3, y + 10, 10, 5, '#0f172a');
+  pxRect(ctx, x + 4, y + 11, 8, 3, '#d97706');
+  pxRect(ctx, x + 4, y + 2, 8, 9, '#1e293b');
+  pxRect(ctx, x + 5, y + 3, 6, 8, '#f8fafc');
+  // Golden cyber-root filigree collar & tall glowing elemental crystal prism
+  pxRect(ctx, x + 4, y + 7, 8, 2, '#d97706');
+  pxRect(ctx, x + 5, y - 3, 6, 9, '#0f172a');
+  pxRect(ctx, x + 6, y - 2, 4, 7, acc);
+  pxRect(ctx, x + 7, y - 4, 2, 2, '#fef08a');
+}
+
+/** Crisp 1px-stepped pixel-art ellipse for 3/4-perspective stone basins, crowns & contact shadows. */
+function fillFinePixelEllipse(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  col: string
+): void {
+  const iry = Math.max(1, Math.ceil(ry));
+  const rcx = Math.round(cx);
+  const rcy = Math.round(cy);
+  const invRySq = 1 / Math.max(0.25, ry * ry);
+  ctx.fillStyle = col;
+  for (let dy = -iry; dy <= iry; dy++) {
+    const t = 1 - dy * dy * invRySq;
+    if (t <= 0) continue;
+    const dx = Math.max(0, Math.round(rx * Math.sqrt(t)));
+    ctx.fillRect(rcx - dx, rcy + dy, dx * 2 + 1, 1);
+  }
+}
+
+/** 1px-stepped scalloped leaf cluster adding subtle organic foliage notches without geometric circles. */
+function fillFineScallopedLeafLobe(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  seed: number,
+  col: string,
+  bottomFlatten = 1.18
+): void {
+  const yTop = Math.round(cy - ry);
+  const yBot = Math.round(cy + ry / bottomFlatten);
+  ctx.fillStyle = col;
+  for (let y = yTop; y <= yBot; y++) {
+    const rawNy = (y - cy) / Math.max(0.5, ry);
+    const ny = rawNy < 0 ? rawNy : rawNy * bottomFlatten;
+    if (Math.abs(ny) >= 1) continue;
+    const span = Math.sqrt(1 - ny * ny);
+    const jitter = (seededHash(seed + y * 17) - 0.5) * 2.2;
+    const half = Math.max(1, Math.round(rx * span + jitter));
+    ctx.fillRect(Math.round(cx - half), y, half * 2, 1);
+  }
+}
+
+/** Shared 3/4-perspective carved sandstone & burnished-gold sanctuary basin pedestal. */
+function drawSanctuarySandstoneBasin(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  wallH = 4
+): void {
+  const rcx = Math.round(cx);
+  const rcy = Math.round(cy);
+
+  // Soft elliptical contact shadow
+  fillFinePixelEllipse(ctx, rcx, rcy + wallH, rx + 2, ry + 0.5, 'rgba(10, 30, 16, 0.28)');
+
+  // Outer warm umber-bronze outline stacked downward to form sculpted curved front wall
+  for (let dy = wallH; dy >= 0; dy--) {
+    fillFinePixelEllipse(ctx, rcx, rcy + dy, rx + 1, ry + 0.6, '#3b2514');
+  }
+
+  // Shaded curved front masonry wall (sunlit warm sandstone on left -> mid -> cool shadow on right)
+  for (let dy = wallH - 1; dy >= 1; dy--) {
+    fillFinePixelEllipse(ctx, rcx, rcy + dy, rx, ry, '#a89376');
+    const wallSpan = Math.round(rx * 0.45);
+    pxRect(ctx, rcx - rx + 2, rcy + ry + dy - 2, wallSpan, 1, '#cbbba0');
+    pxRect(ctx, rcx + 3, rcy + ry + dy - 2, Math.max(2, wallSpan - 2), 1, '#7d684f');
+  }
+  // Vertical masonry mortar seams & burnished-gold inlay keystone + glowing cyan crest gem
+  const wallY = Math.round(rcy + ry);
+  pxRect(ctx, rcx - 6, wallY, 1, Math.max(1, wallH - 1), '#7d684f');
+  pxRect(ctx, rcx + 6, wallY, 1, Math.max(1, wallH - 1), '#634f3b');
+  pxRect(ctx, rcx - 7, wallY + 1, 2, 2, '#b45309');
+  pxRect(ctx, rcx + 5, wallY + 1, 2, 2, '#b45309');
+  pxRect(ctx, rcx - 2, wallY, 4, 3, '#b45309');
+  pxRect(ctx, rcx - 1, wallY + 1, 2, 1, '#eab308');
+  pxRect(ctx, rcx - 1, wallY, 2, 1, '#67e8f9');
+  pxRect(ctx, rcx, wallY, 1, 1, '#fef08a');
+
+  // Beveled upper elliptical sandstone coping rim + gilded inner lip
+  fillFinePixelEllipse(ctx, rcx, rcy, rx, ry, '#dfd2ba');
+  fillFinePixelEllipse(ctx, rcx - 1, rcy - 0.6, rx - 1, ry - 0.6, '#f8f2e4');
+  fillFinePixelEllipse(ctx, rcx, rcy + 0.3, rx - 2.2, ry - 1.3, '#d97706');
+  fillFinePixelEllipse(ctx, rcx - 0.5, rcy - 0.2, rx - 2.6, ry - 1.6, '#f59e0b');
+}
+
+function drawYggdrasilSapling(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): void {
+  const x = m.x * TILE_SIZE;
+  const y = m.y * TILE_SIZE;
+  const cx = x + 16;
+  const by = y + 26;
+  const seed = m.x * 37 + m.y * 53;
+
+  // 1. Soft wildflower/clover tucking around the lower corners of the planter
+  pxRect(ctx, cx - 14, by + 2, 3, 2, '#2e6f27');
+  pxRect(ctx, cx - 13, by + 1, 2, 1, '#4ade80');
+  pxRect(ctx, cx + 11, by + 2, 3, 2, '#2e6f27');
+  pxRect(ctx, cx + 12, by + 1, 1, 1, '#fde047');
+
+  // 2. 3/4-Perspective Carved Sandstone & Burnished-Gold Elliptical Planter Basin
+  drawSanctuarySandstoneBasin(ctx, cx, by - 2, 14, 6.2, 4);
+
+  // Recessed mossy loam soil bed + subtle glowing sap root vein
+  fillFinePixelEllipse(ctx, cx, by - 2.5, 10.5, 4.2, '#17301b');
+  fillFinePixelEllipse(ctx, cx - 0.5, by - 2.8, 9.2, 3.4, '#234c24');
+  fillFinePixelEllipse(ctx, cx - 1.5, by - 3.2, 6.4, 2.2, '#386e2e');
+  pxRect(ctx, cx - 7, by - 4, 3, 1, '#65a30d');
+  pxRect(ctx, cx + 4, by - 3, 3, 1, '#65a30d');
+  pxRect(ctx, cx - 4, by - 2, 2, 1, '#67e8f9');
+  pxRect(ctx, cx + 2, by - 2, 2, 1, '#fde047');
+
+  // 3. Flared Gripping Roots + Miniature Braided Golden-Bronze Yggdrasil Trunk
+  // Shadowed gripping root spread across soil + 2 root tips curling over front sandstone lip
+  pxRect(ctx, cx - 8, by - 4, 16, 2, '#3b1c08');
+  pxRect(ctx, cx - 7, by - 5, 14, 2, '#7c3f14');
+  pxRect(ctx, cx - 6, by - 4, 4, 2, '#b86b20');
+  pxRect(ctx, cx + 2, by - 4, 4, 2, '#b86b20');
+  pxRect(ctx, cx - 5, by - 5, 3, 1, '#e5a93c');
+  pxRect(ctx, cx - 4, by - 2, 2, 3, '#7c3f14');
+  pxRect(ctx, cx - 4, by - 2, 1, 2, '#e5a93c');
+  pxRect(ctx, cx + 3, by - 2, 2, 3, '#7c3f14');
+  pxRect(ctx, cx + 3, by - 2, 1, 2, '#b86b20');
+
+  // Tapered twin-braided trunk (`by - 5` -> `by - 19`) + 3 cradling upper boughs
+  pxRect(ctx, cx - 4, by - 11, 8, 7, '#3b1c08');
+  pxRect(ctx, cx - 3, by - 18, 6, 13, '#7c3f14');
+  pxRect(ctx, cx - 2, by - 18, 4, 13, '#b86b20');
+  // Alternating diagonal helical gold weave & central sunlit sap glint
+  pxRect(ctx, cx - 2, by - 16, 2, 3, '#e5a93c');
+  pxRect(ctx, cx, by - 13, 2, 3, '#e5a93c');
+  pxRect(ctx, cx - 2, by - 10, 2, 3, '#e5a93c');
+  pxRect(ctx, cx, by - 7, 2, 3, '#e5a93c');
+  pxRect(ctx, cx - 2, by - 15, 1, 2, '#fef08a');
+  pxRect(ctx, cx, by - 11, 1, 2, '#67e8f9');
+  pxRect(ctx, cx - 1, by - 8, 1, 2, '#fef08a');
+  // Cradling boughs extending into canopy underside
+  pxRect(ctx, cx - 8, by - 19, 6, 2, '#3b1c08');
+  pxRect(ctx, cx - 7, by - 19, 5, 1, '#b86b20');
+  pxRect(ctx, cx + 2, by - 19, 6, 2, '#3b1c08');
+  pxRect(ctx, cx + 2, by - 19, 5, 1, '#7c3f14');
+
+  // 4. Multi-Tiered Scalloped Emerald Bonsai Crown (World Tree Yggdrasil palette)
+  // Deep cool pine-teal rear silhouette & underside foliage cradles
+  fillFineScallopedLeafLobe(ctx, cx - 9, by - 18, 8.5, 5.5, seed + 11, '#0b2e22');
+  fillFineScallopedLeafLobe(ctx, cx + 9, by - 18, 8.5, 5.5, seed + 23, '#0b2e22');
+  fillFineScallopedLeafLobe(ctx, cx, by - 21, 12.5, 7, seed + 31, '#0b2e22');
+  fillFineScallopedLeafLobe(ctx, cx - 5, by - 25, 9, 6, seed + 43, '#0b2e22');
+  fillFineScallopedLeafLobe(ctx, cx + 5, by - 24, 8.5, 5.5, seed + 59, '#0b2e22');
+  fillFineScallopedLeafLobe(ctx, cx, by - 29, 10, 6.5, seed + 71, '#0b2e22');
+
+  // Layered directional top-left lit sub-puffs
+  const puffs: ReadonlyArray<{ ox: number; oy: number; rx: number; ry: number; sd: number; hi: boolean }> = [
+    { ox: -9, oy: -19, rx: 7.5, ry: 4.8, sd: 101, hi: true },
+    { ox: 9, oy: -19, rx: 7.5, ry: 4.8, sd: 131, hi: false },
+    { ox: -5, oy: -25, rx: 8, ry: 5.2, sd: 167, hi: true },
+    { ox: 5, oy: -24, rx: 7.5, ry: 4.8, sd: 193, hi: false },
+    { ox: 0, oy: -29, rx: 9, ry: 5.8, sd: 223, hi: true },
+  ];
+  for (const p of puffs) {
+    const px0 = cx + p.ox;
+    const py0 = by + p.oy;
+    fillFineScallopedLeafLobe(ctx, px0, py0 + 1, p.rx, p.ry, seed + p.sd, '#134d35');
+    fillFineScallopedLeafLobe(ctx, px0 - 0.5, py0, p.rx * 0.88, p.ry * 0.84, seed + p.sd + 5, '#1f6a3f');
+    fillFineScallopedLeafLobe(ctx, px0 - 1, py0 - 0.8, p.rx * 0.72, p.ry * 0.68, seed + p.sd + 9, '#33853a');
+    if (p.hi) {
+      fillFineScallopedLeafLobe(ctx, px0 - 1.5, py0 - 1.6, p.rx * 0.54, p.ry * 0.5, seed + p.sd + 13, '#50a843');
+      fillFineScallopedLeafLobe(ctx, px0 - 2, py0 - 2.3, p.rx * 0.34, p.ry * 0.32, seed + p.sd + 17, '#7bd050');
+    } else {
+      fillFineScallopedLeafLobe(ctx, px0 - 1, py0 - 1.4, p.rx * 0.42, p.ry * 0.4, seed + p.sd + 13, '#50a843');
+    }
+  }
+
+  // Crisp top-left leaf crests & sunlit chartreuse clusters
+  for (const [lx, ly, col] of [
+    [-2, -33, '#aee864'],
+    [-5, -31, '#ddf994'],
+    [1, -31, '#7bd050'],
+    [-9, -27, '#aee864'],
+    [-7, -23, '#ddf994'],
+    [-12, -21, '#aee864'],
+    [4, -27, '#7bd050'],
+    [8, -21, '#aee864'],
+  ] as const) {
+    pxRect(ctx, cx + lx, by + ly, 2, 1, col);
+  }
+  pxRect(ctx, cx - 3, by - 34, 3, 1, '#fef9c3');
+
+  // Delicate hanging spirit-dew moss tendrils beneath outer boughs (1px crisp)
+  pxRect(ctx, cx - 12, by - 15, 1, 4, '#1f6a3f');
+  pxRect(ctx, cx - 12, by - 11, 1, 1, '#fef08a');
+  pxRect(ctx, cx + 4, by - 16, 1, 3, '#1f6a3f');
+  pxRect(ctx, cx + 4, by - 13, 1, 1, '#67e8f9');
+  pxRect(ctx, cx + 12, by - 15, 1, 4, '#1f6a3f');
+  pxRect(ctx, cx + 12, by - 11, 1, 1, '#fef08a');
+
+  // Fine 1-2px golden & crystal-cyan spirit blossoms nestled in canopy
+  pxRect(ctx, cx - 10, by - 21, 2, 1, '#fde047');
+  pxRect(ctx, cx - 10, by - 22, 1, 1, '#fef08a');
+  pxRect(ctx, cx - 2, by - 27, 2, 2, '#67e8f9');
+  pxRect(ctx, cx - 1, by - 27, 1, 1, '#ffffff');
+  pxRect(ctx, cx + 6, by - 23, 2, 1, '#fde047');
+  pxRect(ctx, cx + 10, by - 19, 2, 1, '#67e8f9');
+}
+
+function drawYggdrasilLanternPlanter(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): void {
+  const x = m.x * TILE_SIZE;
+  const y = m.y * TILE_SIZE;
+  const w = m.w * TILE_SIZE;
+  drawGroundShadow(ctx, x + w / 2, y + 14, 13, 3);
+  // Ivory-and-gold sandstone planter trough
+  pxRect(ctx, x + 2, y + 5, w - 4, 10, '#1e293b');
+  pxRect(ctx, x + 3, y + 6, w - 6, 8, '#f5efe2');
+  pxRect(ctx, x + 4, y + 11, w - 8, 2, '#d97706');
+  pxRect(ctx, x + 5, y + 4, w - 10, 6, '#15803d');
+  pxRect(ctx, x + 6, y + 5, w - 12, 4, '#22c55e');
+  // Radiant cyan, gold & sakura blossoms
+  pxRect(ctx, x + 8, y + 4, 3, 3, '#fde047');
+  pxRect(ctx, x + 15, y + 5, 3, 3, '#67e8f9');
+  pxRect(ctx, x + 21, y + 4, 3, 3, '#f472b6');
+  // Twin flanking miniature brass root lanterns
+  for (const lx of [x + 2, x + w - 6] as const) {
+    pxRect(ctx, lx, y + 1, 4, 9, '#0f172a');
+    pxRect(ctx, lx + 1, y + 2, 2, 6, '#b45309');
+    pxRect(ctx, lx + 1, y + 2, 2, 3, '#fef08a');
+  }
+}
+
+function drawSanctuaryLotusPool(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): void {
+  const x = m.x * TILE_SIZE;
+  const y = m.y * TILE_SIZE;
+  const cx = x + 16;
+  const cy = y + 18;
+
+  // 3/4-Perspective Carved Sandstone-and-Gold Sanctuary Pool Basin
+  drawSanctuarySandstoneBasin(ctx, cx, cy, 14, 7.6, 4);
+
+  // Layered Mirror Lake spring water with inner upper-rim shadow
+  fillFinePixelEllipse(ctx, cx, cy - 0.2, 10.6, 5.2, '#075985');
+  fillFinePixelEllipse(ctx, cx, cy + 0.3, 10.2, 4.7, '#0284c7');
+  fillFinePixelEllipse(ctx, cx - 0.5, cy + 0.4, 7.8, 3.4, '#0ea5e9');
+  fillFinePixelEllipse(ctx, cx - 1, cy + 0.5, 4.6, 2.0, '#38bdf8');
+  pxRect(ctx, cx - 6, cy + 3, 5, 1, '#bae6fd');
+  pxRect(ctx, cx - 4, cy - 3, 3, 1, '#7dd3fc');
+
+  // Notched emerald lily pads + multi-petal sakura-gold crystal lotus
+  fillFinePixelEllipse(ctx, cx - 5, cy - 1, 2.8, 1.5, '#15803d');
+  pxRect(ctx, cx - 7, cy - 2, 3, 1, '#4ade80');
+  fillFinePixelEllipse(ctx, cx + 4, cy + 1, 3.2, 1.7, '#15803d');
+  pxRect(ctx, cx + 2, cy + 1, 4, 1, '#22c55e');
+
+  // Crystal lotus flower
+  pxRect(ctx, cx + 3, cy - 1, 4, 3, '#db2777');
+  pxRect(ctx, cx + 2, cy, 6, 1, '#f472b6');
+  pxRect(ctx, cx + 3, cy - 2, 4, 1, '#fbcfe8');
+  pxRect(ctx, cx + 4, cy - 1, 2, 2, '#fef08a');
 }
 
 /**
@@ -2079,6 +2417,7 @@ export function drawDigiLandmarks(ctx: CanvasRenderingContext2D, map: TownMap): 
 
   const sorted = [...DIGI_MONUMENTS].sort((a, b) => a.y + a.h - (b.y + b.h));
   for (const m of sorted) {
+    if (PORTAL_GATEHOUSE_REPLACED_PIER_IDS.has(m.id)) continue;
     switch (m.kind) {
       case 'volcano_caldera':
         drawVolcanoPeak(ctx, m);
@@ -2257,11 +2596,7 @@ export function drawDigiLandmarks(ctx: CanvasRenderingContext2D, map: TownMap): 
         );
         break;
       case 'honeycomb_sakura':
-        if ((m.x + m.y) % 2 === 0) {
-          drawPokemonForestCanopyTree(ctx, m.x * TILE_SIZE - 3, m.y * TILE_SIZE - 8, true, 4);
-        } else {
-          drawSakuraCherryTree(ctx, m.x * TILE_SIZE + 4, m.y * TILE_SIZE + 2);
-        }
+        drawCelestiaSakuraTree(ctx, m.x * TILE_SIZE, m.y * TILE_SIZE, m.x * 41 + m.y * 67);
         break;
       case 'tropical_palm':
         drawPalmTree(ctx, m.x * TILE_SIZE - 2, m.y * TILE_SIZE - 4, (m.x + m.y) % 3);
@@ -2321,13 +2656,22 @@ export function drawDigiLandmarks(ctx: CanvasRenderingContext2D, map: TownMap): 
       case 'royal_guardian_statue':
         drawRoyalGuardianStatue(ctx, m);
         break;
+      case 'yggdrasil_sapling':
+        drawYggdrasilSapling(ctx, m);
+        break;
+      case 'yggdrasil_lantern_planter':
+        drawYggdrasilLanternPlanter(ctx, m);
+        break;
+      case 'sanctuary_lotus_pool':
+        drawSanctuaryLotusPool(ctx, m);
+        break;
       default:
         break;
     }
   }
 }
 
-/** Draws the 3x2 DigiDex Master Console docked inside Yggdrasil's southern root shrine. */
+/** Draws the 3x2 Yggdrasil Sovereign Root Core Terminal docked inside Yggdrasil's southern root shrine. */
 export function drawFileCityConsole(ctx: CanvasRenderingContext2D): void {
   const x = DIGI_PLAZA_CONSOLE.x * TILE_SIZE;
   const y = DIGI_PLAZA_CONSOLE.y * TILE_SIZE;
@@ -2335,21 +2679,29 @@ export function drawFileCityConsole(ctx: CanvasRenderingContext2D): void {
   const h = DIGI_PLAZA_CONSOLE.h * TILE_SIZE;
 
   drawGroundShadow(ctx, x + w / 2, y + h - 2, 26, 6);
-  // Carved Sandstone & Timber Root Shrine Pedestal
-  pxRect(ctx, x + 2, y + 4, w - 4, h - 6, '#78350f');
-  pxRect(ctx, x + 4, y + 6, w - 8, h - 10, '#f8fafc');
-  pxRect(ctx, x + 6, y + 8, w - 12, h - 13, '#082f49');
-  // Glowing holographic DigiDex monitor & keyboard deck
-  pxRect(ctx, x + 10, y + 10, w - 20, 12, '#0284c7');
-  pxRect(ctx, x + 13, y + 12, w - 26, 7, '#67e8f9');
-  pxRect(ctx, x + w / 2 - 4, y + 13, 8, 4, '#fef08a');
-  pxRect(ctx, x + 10, y + h - 9, w - 20, 4, '#334155');
-  pxRect(ctx, x + 12, y + h - 8, 10, 2, '#38bdf8');
-  // Twin golden root shrine lantern posts
-  pxRect(ctx, x + 3, y + 2, 5, 16, '#b45309');
-  pxRect(ctx, x + w - 8, y + 2, 5, 16, '#b45309');
-  pxRect(ctx, x + 4, y + 4, 3, 4, '#fde047');
-  pxRect(ctx, x + w - 7, y + 4, 3, 4, '#fde047');
+  // Carved Gilded-Bronze & Sandstone Cyber-Root Shrine Housing
+  pxRect(ctx, x + 2, y + 3, w - 4, h - 5, '#451a03');
+  pxRect(ctx, x + 3, y + 4, w - 6, h - 7, '#d97706');
+  pxRect(ctx, x + 5, y + 6, w - 10, h - 10, '#f5efe2');
+  pxRect(ctx, x + 7, y + 8, w - 14, h - 13, '#082f49');
+  // Dual Curved Holographic DigiDex Screen Panels
+  pxRect(ctx, x + 10, y + 9, w - 20, 12, '#0284c7');
+  pxRect(ctx, x + 12, y + 11, 10, 7, '#67e8f9');
+  pxRect(ctx, x + w - 22, y + 11, 10, 7, '#38bdf8');
+  pxRect(ctx, x + Math.round(w / 2) - 3, y + 12, 6, 5, '#fef08a');
+  // 4-Citadel Telemetry LED Deck
+  pxRect(ctx, x + 10, y + h - 9, w - 20, 4, '#0f172a');
+  pxRect(ctx, x + 13, y + h - 8, 3, 2, '#f97316');
+  pxRect(ctx, x + 19, y + h - 8, 3, 2, '#14b8a6');
+  pxRect(ctx, x + 25, y + h - 8, 3, 2, '#38bdf8');
+  pxRect(ctx, x + 31, y + h - 8, 3, 2, '#f472b6');
+  // Twin Golden Yggdrasil Root-Lantern Finials
+  pxRect(ctx, x + 2, y, 5, 19, '#78350f');
+  pxRect(ctx, x + w - 7, y, 5, 19, '#78350f');
+  pxRect(ctx, x + 3, y + 1, 3, 17, '#d97706');
+  pxRect(ctx, x + w - 6, y + 1, 3, 17, '#d97706');
+  pxRect(ctx, x + 3, y + 2, 3, 4, '#67e8f9');
+  pxRect(ctx, x + w - 6, y + 2, 3, 4, '#fef08a');
 }
 
 /** Draws a regional stone-and-holo Waystone sign. */
@@ -2383,7 +2735,10 @@ export function drawDarkCastlePortalArch(
   const h = 3 * TILE_SIZE; // 48
   const cx = x + w / 2;
 
-  // Deep obsidian threshold & gothic stepped apron
+  // Deep obsidian threshold, gothic stepped apron & directional SE grounding shadow
+  ctx.fillStyle = 'rgba(8, 4, 16, 0.34)';
+  ctx.fillRect(x - 1, y + h, w + 7, 7);
+  ctx.fillRect(x + w + 2, y + 6, 5, h - 5);
   drawGroundShadow(ctx, cx, y + h - 1, 25, 6);
   pxRect(ctx, x - 3, y + 1, w + 6, h - 1, '#09060d');
   pxRect(ctx, x - 1, y + 3, w + 2, h - 4, '#1b1128');
@@ -2442,6 +2797,10 @@ export function drawSkyCastleCloudPortal(
   const h = 3 * TILE_SIZE; // 48
   const cx = x + w / 2;
 
+  // Grounding directional SE shadow beneath white Sky Castle Cloud Portal over pale marble
+  ctx.fillStyle = 'rgba(12, 26, 46, 0.30)';
+  ctx.fillRect(x + 2, y + h - 1, w + 6, 7);
+  ctx.fillRect(x + w + 1, y + 4, 6, h - 4);
   drawGroundShadow(ctx, cx, y + h - 1, 25, 6);
   // Twin outward-sweeping Seraphic Feathered Wings (left & right flank)
   for (const dir of [-1, 1] as const) {
@@ -2782,10 +3141,16 @@ export function drawColossalCelestiaCitadelBase(ctx: CanvasRenderingContext2D): 
   const cx = (DIGI_CELESTIA_CITADEL.x + DIGI_CELESTIA_CITADEL.w / 2) * TILE_SIZE; // 1216px
   const baseY = (DIGI_CELESTIA_CITADEL.y + DIGI_CELESTIA_CITADEL.h) * TILE_SIZE; // 1280px
 
-  // 1. Soft Monumental Ground Shadow & Golden Sanctuary Aura
+  // 1. Directional SE Monumental Ground Shadow & Golden Sanctuary Aura
+  const pxL = cx - 178;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+  ctx.fillRect(pxL + 8, baseY + 10, 366, 14);
+  ctx.fillRect(pxL + 356, baseY - 68, 12, 84);
+  ctx.fillRect(cx - 42, baseY + 46, 106, 10);
+  ctx.fillRect(cx + 50, baseY - 4, 8, 54);
   ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
   ctx.beginPath();
-  ctx.ellipse(cx, baseY, 204, 42, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + 4, baseY + 2, 206, 42, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
   ctx.beginPath();
@@ -2797,7 +3162,6 @@ export function drawColossalCelestiaCitadelBase(ctx: CanvasRenderingContext2D): 
   ctx.fill();
 
   // 2. Warm Kyoto Weathered Mossy Granite & Sandstone-Ivory Citadel Terrace Plinth (`356 x 94px`)
-  const pxL = cx - 178;
   pxRect(ctx, pxL - 4, baseY - 76, 364, 92, '#292524');
   pxRect(ctx, pxL, baseY - 74, 356, 86, '#57534e');
   pxRect(ctx, pxL + 4, baseY - 72, 348, 74, '#d6d3d1');
@@ -3120,127 +3484,222 @@ const FROST_H = 448;
 let cachedFrostPalaceCanvas: HTMLCanvasElement | null = null;
 
 function drawAuroraSkyCurtain(ctx: CanvasRenderingContext2D, cx: number): void {
-  // Subtle translucent polar diamond prism rays behind spires (no harsh barcode stripes)
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-  ctx.beginPath();
-  ctx.ellipse(cx, 128, 124, 58, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(192, 132, 252, 0.14)';
-  ctx.beginPath();
-  ctx.ellipse(cx, 118, 86, 42, 0, 0, Math.PI * 2);
-  ctx.fill();
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2;
-    const dist = 54 + (i % 3) * 24;
-    const sx = Math.round(cx + Math.cos(a) * dist * 1.45);
-    const sy = Math.round(122 + Math.sin(a) * dist * 0.62);
-    pxRect(ctx, sx - 1, sy, 3, 1, i % 2 === 0 ? '#67e8f9' : '#e879f9');
-    pxRect(ctx, sx, sy - 1, 1, 3, '#ffffff');
+  // Smooth translucent Emerald-Teal & Violet Aurora Borealis sky ribbons behind upper spires (zero boxy stripes!)
+  const ribbons: Array<[number, number, number, number, number, string]> = [
+    [cx - 32, 86, 138, 22, -0.14, 'rgba(45, 212, 191, 0.14)'],
+    [cx + 38, 76, 126, 20, 0.16, 'rgba(139, 92, 246, 0.14)'],
+    [cx + 68, 92, 92, 16, 0.22, 'rgba(52, 211, 153, 0.16)'],
+    [cx - 72, 102, 88, 15, -0.2, 'rgba(167, 139, 250, 0.13)'],
+    [cx, 114, 152, 18, 0.04, 'rgba(56, 189, 248, 0.10)'],
+    [cx + 16, 68, 84, 12, 0.08, 'rgba(103, 232, 249, 0.13)'],
+  ];
+  for (const [rx, ry, rw, rh, rot, col] of ribbons) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(rx, ry, rw, rh, rot, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Subtle polar sky stars & ice-crystal sparkles behind upper spires
+  for (let i = 0; i < 20; i++) {
+    const sx = Math.round(cx - 150 + ((i * 53) % 300));
+    const sy = Math.round(54 + ((i * 31) % 94));
+    pxRect(ctx, sx, sy, 1, 1, i % 3 === 0 ? '#67e8f9' : '#ffffff');
+    if (i % 6 === 0) {
+      pxRect(ctx, sx - 1, sy, 3, 1, 'rgba(224, 242, 254, 0.65)');
+      pxRect(ctx, sx, sy - 1, 1, 3, 'rgba(224, 242, 254, 0.65)');
+    }
   }
 }
 
 /**
- * Draws a shingled crystal cathedral spire scanline-by-scanline with snowdrifts along the
- * sunlit edge, Gothic gilded ridge crockets, and varied crystalline eave icicles.
+ * Faceted Royal Sapphire & Ice-Lace Crystal Cathedral Spire (zero yellow gold!).
  */
 function drawFacetedIceSpire(
   ctx: CanvasRenderingContext2D,
   cx: number,
   yBase: number,
   halfW: number,
-  height: number
+  height: number,
+  withSnowflakeTip = false
 ): void {
   for (let dy = 0; dy <= height; dy++) {
-    const t = dy / Math.max(1, height); // 0 = base, 1 = needle tip
+    const t = dy / Math.max(1, height);
     const sy = Math.round(yBase - dy);
-    const curHalf = Math.max(1, Math.round(halfW * Math.pow(1 - t, 1.18)));
+    const curHalf = Math.max(1, Math.round(halfW * Math.pow(1 - t, 1.15)));
     const xL = Math.round(cx - curHalf);
     const xR = Math.round(cx + curHalf);
 
-    // Midnight sapphire silhouette edge + gilded gothic crockets every 14px
-    pxRect(ctx, xL - 1, sy, 1, 1, '#081c36');
-    pxRect(ctx, xR + 1, sy, 1, 1, '#0c2a4a');
-    if (dy > 6 && dy < height - 10 && dy % 14 === 0 && curHalf >= 6) {
-      pxRect(ctx, xL - 2, sy - 1, 2, 2, '#fbbf24');
-      pxRect(ctx, xR + 1, sy - 1, 2, 2, '#fef08a');
+    // Midnight-sapphire silhouette edge + frosted white ice-lace crockets (zero yellow!)
+    pxRect(ctx, xL - 1, sy, 1, 1, '#0b1d45');
+    pxRect(ctx, xR + 1, sy, 1, 1, '#0f2957');
+    if (dy > 6 && dy < height - 10 && dy % 13 === 0 && curHalf >= 5) {
+      pxRect(ctx, xL - 2, sy - 1, 2, 2, '#bae6fd');
+      pxRect(ctx, xR + 1, sy - 1, 2, 2, '#ffffff');
     }
 
-    // Horizontal slate-ice shingle course seam every 8px
-    const isCourse = dy > 2 && dy % 8 === 0;
-    const centerSplit = Math.round(cx - curHalf * 0.08);
+    const isCourse = dy > 2 && dy % 9 === 0;
+    const centerSplit = Math.round(cx - curHalf * 0.12);
     if (centerSplit > xL) {
-      ctx.fillStyle = isCourse ? '#082f49' : t > 0.72 ? '#38bdf8' : t > 0.35 ? '#0284c7' : '#0c3b66';
+      ctx.fillStyle = isCourse ? '#172554' : t > 0.74 ? '#38bdf8' : t > 0.38 ? '#1d4ed8' : '#1e3a8a';
       ctx.fillRect(xL, sy, centerSplit - xL, 1);
     }
-    // Inner bright vertical spine facet
-    ctx.fillStyle = isCourse ? '#7dd3fc' : t > 0.5 ? '#e0f2fe' : '#bae6fd';
-    ctx.fillRect(centerSplit, sy, Math.max(1, Math.round(curHalf * 0.34)), 1);
+    // Luminous glacier-cyan crystal spine facet
+    const spineW = Math.max(1, Math.round(curHalf * 0.36));
+    ctx.fillStyle = isCourse ? '#a78bfa' : t > 0.52 ? '#e0f2fe' : '#67e8f9';
+    ctx.fillRect(centerSplit, sy, spineW, 1);
 
-    // Sunlit right crystal facet with drifted snow highlights
-    const rightStart = centerSplit + Math.max(1, Math.round(curHalf * 0.34));
+    // Sunlit frosted-ice & crystal-white right facet
+    const rightStart = centerSplit + spineW;
     if (xR >= rightStart) {
-      ctx.fillStyle = isCourse ? '#93c5fd' : t > 0.55 || curHalf <= 5 ? '#ffffff' : '#bae6fd';
+      ctx.fillStyle = isCourse ? '#67e8f9' : t > 0.55 || curHalf <= 5 ? '#ffffff' : '#bae6fd';
       ctx.fillRect(rightStart, sy, xR - rightStart + 1, 1);
     }
+
+    // Star-glitter flecks inside crystal spire cones
+    if (dy > 5 && dy < height - 8 && curHalf >= 7 && (dy * 7 + Math.round(cx)) % 19 === 0) {
+      const gx = xL + ((dy * 13) % Math.max(2, curHalf * 2 - 2));
+      pxRect(ctx, gx, sy, 1, 1, '#ffffff');
+    }
   }
-  // Snow-frosted golden eave collar + varied icicles along spire base
-  pxRect(ctx, Math.round(cx - halfW - 3), yBase - 2, Math.round(halfW * 2 + 6), 4, '#0c2a4a');
-  pxRect(ctx, Math.round(cx - halfW - 1), yBase - 1, Math.round(halfW * 2 + 2), 2, '#fbbf24');
-  pxRect(ctx, Math.round(cx - halfW), yBase - 3, Math.round(halfW * 2), 2, '#ffffff');
-  for (let ix = Math.round(cx - halfW + 4); ix <= Math.round(cx + halfW - 4); ix += 8) {
-    pxRect(ctx, ix, yBase + 2, 2, ix % 16 === 0 ? 4 : 2, '#bae6fd');
+  // Frosted white-cyan crystalline lace collar & hanging icicles (zero yellow!)
+  pxRect(ctx, Math.round(cx - halfW - 3), yBase - 2, Math.round(halfW * 2 + 6), 4, '#0b1d45');
+  pxRect(ctx, Math.round(cx - halfW - 1), yBase - 2, Math.round(halfW * 2 + 2), 2, '#ffffff');
+  pxRect(ctx, Math.round(cx - halfW), yBase, Math.round(halfW * 2), 2, '#67e8f9');
+  for (let ix = Math.round(cx - halfW + 4); ix <= Math.round(cx + halfW - 4); ix += 7) {
+    pxRect(ctx, ix, yBase + 2, 2, ix % 14 === 0 ? 4 : 2, '#bae6fd');
+  }
+  if (withSnowflakeTip) {
+    drawSnowflakeStar(ctx, cx, yBase - height - 2, halfW >= 24 ? 8 : 5, '#ffffff', '#67e8f9');
   }
 }
 
-function drawGothicIceArchWindow(
+function drawSnowflakeStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  coreCol = '#ffffff',
+  rayCol = '#67e8f9'
+): void {
+  const r = Math.max(4, Math.round(radius));
+  const diag = Math.round(r * 0.68);
+  // Subtle dark sapphire halo behind star rays for readability against aurora sky
+  stampPixelDisk(ctx, cx, cy, Math.max(2, Math.floor(r * 0.35)), '#0b1d45');
+  // Cardinal crystalline spears
+  pxRect(ctx, cx - 1, cy - r, 2, r * 2 + 1, rayCol);
+  pxRect(ctx, cx - r, cy - 1, r * 2 + 1, 2, rayCol);
+  pxRect(ctx, cx, cy - r, 1, r * 2 + 1, coreCol);
+  pxRect(ctx, cx - r, cy, r * 2 + 1, 1, coreCol);
+  // Diagonal crystal rays + tiny side barbs for large stars
+  for (let d = 1; d <= diag; d++) {
+    pxRect(ctx, cx - d, cy - d, 1, 1, d > diag * 0.6 ? coreCol : rayCol);
+    pxRect(ctx, cx + d, cy - d, 1, 1, d > diag * 0.6 ? coreCol : rayCol);
+    pxRect(ctx, cx - d, cy + d, 1, 1, d > diag * 0.6 ? coreCol : rayCol);
+    pxRect(ctx, cx + d, cy + d, 1, 1, d > diag * 0.6 ? coreCol : rayCol);
+  }
+  if (r >= 9) {
+    const b = Math.round(r * 0.56);
+    for (const [bx, by] of [
+      [cx, cy - b],
+      [cx, cy + b],
+      [cx - b, cy],
+      [cx + b, cy],
+    ] as const) {
+      pxRect(ctx, bx - 2, by, 5, 1, coreCol);
+      pxRect(ctx, bx, by - 2, 1, 5, coreCol);
+    }
+  }
+  stampPixelDisk(ctx, cx, cy, r >= 12 ? 3 : 2, coreCol);
+}
+
+function drawPointedCrystalArch(
   ctx: CanvasRenderingContext2D,
   cx: number,
   yTop: number,
   w: number,
   h: number,
-  warmGlow: boolean
+  variant: 'cyan' | 'violet' | 'portal' = 'cyan'
 ): void {
-  const half = Math.floor(w / 2);
-  // Deep carved Gothic stone archivolt & trefoil peak
-  pxRect(ctx, cx - half - 2, yTop + 3, w + 4, h - 1, '#081c36');
-  pxRect(ctx, cx - half, yTop + 1, w, 4, '#0c2a4a');
-  pxRect(ctx, cx - 2, yTop - 2, 4, 4, '#081c36');
+  const half = Math.max(4, Math.floor(w / 2));
+  const archH = Math.min(Math.floor(h * 0.44), half + 4);
+  const bodyTop = yTop + archH;
 
-  // Rich stained-glass multi-step vertical luminosity instead of flat yellow fill
-  const frameCol = warmGlow ? '#92400e' : '#0369a1';
-  const midCol = warmGlow ? '#f59e0b' : '#38bdf8';
-  const coreCol = warmGlow ? '#fef08a' : '#e0f2fe';
-  const hiCol = warmGlow ? '#fffbeb' : '#ffffff';
-
-  pxRect(ctx, cx - half, yTop + 4, w, h - 5, frameCol);
-  pxRect(ctx, cx - half + 1, yTop + 3, w - 2, h - 5, midCol);
-  pxRect(ctx, cx - half + 3, yTop + 2, Math.max(2, w - 6), h - 6, coreCol);
-  pxRect(ctx, cx - 1, yTop + 3, 2, Math.max(3, h - 10), hiCol);
-  if (!warmGlow && h > 16) {
-    pxRect(ctx, cx - half + 2, yTop + 5, Math.max(2, w - 4), 4, '#a855f7');
+  // Pointed Gothic ogival upper arch scanlines
+  for (let dy = 0; dy <= archH; dy++) {
+    const t = dy / Math.max(1, archH);
+    const rowW = Math.max(1, Math.round(half * Math.pow(t, 0.72)));
+    const ry = Math.round(yTop + dy);
+    pxRect(ctx, cx - rowW - 2, ry, rowW * 2 + 4, 1, '#0b1d45');
+    pxRect(ctx, cx - rowW - 1, ry, rowW * 2 + 2, 1, '#e0f2fe');
+    const glassCol =
+      variant === 'portal'
+        ? t < 0.45
+          ? '#67e8f9'
+          : '#38bdf8'
+        : variant === 'violet'
+          ? t < 0.45
+            ? '#c084fc'
+            : '#8b5cf6'
+          : t < 0.45
+            ? '#7dd3fc'
+            : '#0284c7';
+    if (rowW > 1) {
+      pxRect(ctx, cx - rowW + 1, ry, Math.max(1, rowW * 2 - 2), 1, glassCol);
+      pxRect(ctx, cx, ry, 1, 1, '#f0f9ff');
+    }
   }
-  // Leaded Gothic lancet mullions & snow-heaped stone window sill
-  pxRect(ctx, cx - half, yTop + Math.floor(h * 0.42), w, 1, '#0c2a4a');
-  pxRect(ctx, cx - half, yTop + Math.floor(h * 0.72), w, 1, '#0c2a4a');
-  pxRect(ctx, cx, yTop + 2, 1, h - 4, '#0c2a4a');
-  pxRect(ctx, cx - half - 2, yTop + h - 1, w + 4, 2, '#0c2a4a');
-  pxRect(ctx, cx - half - 1, yTop + h - 2, w + 2, 2, '#ffffff');
+
+  // Vertical crystal lancet body below arch springline
+  const bodyH = Math.max(4, h - archH);
+  pxRect(ctx, cx - half - 2, bodyTop, half * 2 + 4, bodyH + 1, '#0b1d45');
+  pxRect(ctx, cx - half - 1, bodyTop, half * 2 + 2, bodyH, '#e0f2fe');
+
+  if (variant === 'portal') {
+    pxRect(ctx, cx - half + 1, bodyTop, half * 2 - 2, bodyH - 1, '#0284c7');
+    pxRect(ctx, cx - half + 3, bodyTop + 1, Math.max(2, half * 2 - 6), bodyH - 4, '#38bdf8');
+    pxRect(ctx, cx - Math.max(2, Math.floor(half * 0.45)), bodyTop + 2, Math.max(4, Math.floor(half * 0.9)), bodyH - 8, '#a5f3fc');
+    pxRect(ctx, cx - 1, bodyTop + 4, 2, Math.max(4, bodyH - 14), '#ffffff');
+    // Delicate frost-fern tracery ribs inside portal fanlight
+    for (let fy = yTop + 6; fy < yTop + h - 8; fy += 10) {
+      pxRect(ctx, cx - Math.max(2, half - 3), fy, Math.max(4, (half - 3) * 2), 1, '#e0f2fe');
+    }
+  } else if (variant === 'violet') {
+    pxRect(ctx, cx - half + 1, bodyTop, half * 2 - 2, bodyH - 1, '#4c1d95');
+    pxRect(ctx, cx - half + 2, bodyTop + 1, Math.max(2, half * 2 - 4), Math.floor(bodyH * 0.55), '#8b5cf6');
+    pxRect(ctx, cx - half + 3, bodyTop + 2, Math.max(2, half * 2 - 6), Math.max(3, bodyH - 6), '#c084fc');
+    pxRect(ctx, cx - 1, bodyTop + 2, 2, Math.max(3, bodyH - 6), '#f5f3ff');
+  } else {
+    pxRect(ctx, cx - half + 1, bodyTop, half * 2 - 2, bodyH - 1, '#1d4ed8');
+    pxRect(ctx, cx - half + 2, bodyTop + 1, Math.max(2, half * 2 - 4), Math.floor(bodyH * 0.58), '#0284c7');
+    pxRect(ctx, cx - half + 3, bodyTop + 2, Math.max(2, half * 2 - 6), Math.max(3, bodyH - 6), '#67e8f9');
+    pxRect(ctx, cx - 1, bodyTop + 2, 2, Math.max(3, bodyH - 6), '#ffffff');
+  }
+
+  // Crisp frost-silver Gothic mullion & windowsill
+  pxRect(ctx, cx, yTop + 4, 1, h - 5, '#e0f2fe');
+  if (h >= 24) {
+    pxRect(ctx, cx - half + 1, yTop + Math.floor(h * 0.54), half * 2 - 2, 1, '#e0f2fe');
+  }
+  pxRect(ctx, cx - half - 2, yTop + h - 1, half * 2 + 4, 2, '#1e3a8a');
+  pxRect(ctx, cx - half - 1, yTop + h - 2, half * 2 + 2, 1, '#ffffff');
 }
 
-function drawAuroraRoseWindow(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
-  stampPixelDisk(ctx, cx, cy, r + 3, '#081c36');
-  stampPixelDisk(ctx, cx, cy, r + 1, '#94a3b8');
-  stampPixelDisk(ctx, cx, cy, r, '#0f3860');
-  stampPixelDisk(ctx, cx, cy, r - 3, '#38bdf8');
-  stampPixelDisk(ctx, cx, cy, r - 7, '#a855f7');
-  stampPixelDisk(ctx, cx, cy, r - 11, '#fde047');
-  stampPixelDisk(ctx, cx, cy, 4, '#ffffff');
-  // Crisp Gothic stone radial spokes & frost quatrefoils
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4;
-    for (let s = 4; s <= r; s += 2) {
-      pxRect(ctx, Math.round(cx + Math.cos(a) * s), Math.round(cy + Math.sin(a) * s), 1, 1, '#0c2a4a');
-    }
+function drawCrystalLanternSpire(ctx: CanvasRenderingContext2D, cx: number, baseY: number, h: number): void {
+  const lh = Math.max(10, Math.round(h));
+  const tipH = Math.round(lh * 0.38);
+  // Frosted pedestal base
+  pxRect(ctx, cx - 4, baseY - 3, 8, 4, '#0b1d45');
+  pxRect(ctx, cx - 3, baseY - 2, 6, 2, '#93c5fd');
+  // Glowing cyan-white prism body
+  pxRect(ctx, cx - 3, baseY - lh + tipH, 6, lh - tipH - 2, '#0b1d45');
+  pxRect(ctx, cx - 2, baseY - lh + tipH + 1, 4, lh - tipH - 4, '#38bdf8');
+  pxRect(ctx, cx - 1, baseY - lh + tipH + 2, 2, Math.max(2, lh - tipH - 6), '#ffffff');
+  // Pointed crystal lantern cap
+  for (let dy = 0; dy <= tipH; dy++) {
+    const hw = Math.max(1, Math.round(3 * (1 - dy / Math.max(1, tipH))));
+    const sy = Math.round(baseY - lh + tipH - dy);
+    pxRect(ctx, cx - hw - 1, sy, hw * 2 + 2, 1, '#0b1d45');
+    pxRect(ctx, cx - hw, sy, hw * 2, 1, dy > tipH * 0.5 ? '#ffffff' : '#67e8f9');
   }
 }
 
@@ -3251,184 +3710,185 @@ function drawGlacialWallPanel(
   halfW: number,
   wallH: number,
   winCount: number,
-  warmWins = true,
-  withWallSconces = false
+  preferViolet = false,
+  withCrystalLanterns = false
 ): void {
   const xL = Math.round(cx - halfW);
   const wTot = Math.round(halfW * 2);
 
-  // Sculpted cool frost-marble ashlar masonry chassis + deep eave shadow + blind gothic arcade
-  pxRect(ctx, xL - 1, yTop, wTot + 2, wallH, '#081c36');
-  pxRect(ctx, xL + 2, yTop + 2, wTot - 4, wallH - 4, '#93c5fd');
-  pxRect(ctx, xL + 4, yTop + 5, wTot - 8, wallH - 9, '#dbeafe');
-  pxRect(ctx, xL + 6, yTop + 8, wTot - 12, Math.max(8, wallH - 20), '#eff6ff');
-  // Subtle staggered ashlar stone courses & blind-arcade moldings
-  for (let gy = yTop + 14; gy < yTop + wallH - 16; gy += 12) {
-    pxRect(ctx, xL + 5, gy, wTot - 10, 1, '#bfdbfe');
+  // Translucent Sapphire-Cobalt & Frosted-Ice Crystal Cathedral Facade (zero yellow!)
+  pxRect(ctx, xL - 1, yTop, wTot + 2, wallH, '#0b1d45');
+  pxRect(ctx, xL + 2, yTop + 2, wTot - 4, wallH - 4, '#1e40af');
+  pxRect(ctx, xL + 4, yTop + 5, wTot - 8, wallH - 9, '#2563eb');
+  pxRect(ctx, xL + 6, yTop + 8, wTot - 12, Math.max(8, wallH - 18), '#60a5fa');
+  // Frosted pale-ice vertical crystal rib panels
+  for (let gx = xL + 14; gx < xL + wTot - 12; gx += 16) {
+    pxRect(ctx, gx, yTop + 6, 2, wallH - 14, '#bae6fd');
   }
-  for (let gx = xL + 16; gx < xL + wTot - 14; gx += 16) {
-    pxRect(ctx, gx, yTop + 6, 2, wallH - 18, '#bfdbfe');
-  }
-  if (wallH >= 56) {
-    pxRect(ctx, xL + 3, yTop + Math.floor(wallH * 0.44), wTot - 6, 4, '#0c2a4a');
-    pxRect(ctx, xL + 4, yTop + Math.floor(wallH * 0.44) + 1, wTot - 8, 2, '#0284c7');
-    pxRect(ctx, xL + 4, yTop + Math.floor(wallH * 0.44), wTot - 8, 1, '#fde047');
-  }
-  // Bottom sapphire glacier plinth wainscot
-  pxRect(ctx, xL + 2, yTop + wallH - 14, wTot - 4, 12, '#0369a1');
-  pxRect(ctx, xL + 4, yTop + wallH - 12, wTot - 8, 8, '#38bdf8');
-  pxRect(ctx, xL + 4, yTop + wallH - 14, wTot - 8, 2, '#fde047');
+  // Bottom sapphire-ice base wainscot bordered with frost silver
+  pxRect(ctx, xL + 2, yTop + wallH - 13, wTot - 4, 11, '#0c2a5a');
+  pxRect(ctx, xL + 4, yTop + wallH - 11, wTot - 8, 7, '#0284c7');
+  pxRect(ctx, xL + 4, yTop + wallH - 13, wTot - 8, 2, '#e0f2fe');
 
-  // Vertical crystal buttress ribs
+  // Vertical crystal buttress piers
   for (const dir of [-1, 1] as const) {
     const px = dir < 0 ? xL : xL + wTot - 6;
-    pxRect(ctx, px, yTop, 6, wallH, '#0c2a4a');
-    pxRect(ctx, px + 1, yTop + 1, 4, wallH - 2, '#0284c7');
-    pxRect(ctx, px + 2, yTop + 2, 2, wallH - 4, '#e0f2fe');
+    pxRect(ctx, px, yTop, 6, wallH, '#0b1d45');
+    pxRect(ctx, px + 1, yTop + 1, 4, wallH - 2, '#38bdf8');
+    pxRect(ctx, px + 2, yTop + 2, 2, wallH - 4, '#ffffff');
   }
 
-  // Thick snow-draped frosted cornice + deep eave shadow + varied hanging crystal icicles
-  pxRect(ctx, xL - 3, yTop - 3, wTot + 6, 6, '#0c2a4a');
+  // Frosted white snow & ice-lace cornice + hanging icicles
+  pxRect(ctx, xL - 3, yTop - 3, wTot + 6, 6, '#0b1d45');
   pxRect(ctx, xL - 2, yTop - 2, wTot + 4, 3, '#ffffff');
-  pxRect(ctx, xL + 2, yTop + 3, wTot - 4, 3, '#1e3a8a');
+  pxRect(ctx, xL + 2, yTop + 2, wTot - 4, 2, '#7dd3fc');
   for (let ix = xL + 2; ix < xL + wTot - 2; ix += 7) {
-    pxRect(ctx, ix, yTop + 5, 2, ix % 14 === 0 ? 4 : 2, '#bae6fd');
+    pxRect(ctx, ix, yTop + 4, 2, ix % 14 === 0 ? 4 : 2, '#bae6fd');
   }
 
-  // Gothic Lancet Arched Windows spaced cleanly across bays
-  if (winCount > 0) {
-    const usable = Math.max(16, wTot - 34);
+  // True Pointed Gothic Crystal Arches alternating cyan & iridescent violet, always centered!
+  if (winCount === 1) {
+    const wx = Math.round(cx);
+    const winW = Math.min(12, Math.max(8, wTot - 14));
+    const variant = preferViolet ? 'violet' : 'cyan';
+    drawPointedCrystalArch(ctx, wx, yTop + 8, winW, Math.max(18, wallH - 23), variant);
+  } else if (winCount > 1) {
+    const margin = Math.min(18, Math.max(10, Math.floor(wTot * 0.24)));
+    const usable = Math.max(8, wTot - margin * 2);
     for (let i = 0; i < winCount; i++) {
-      const frac = winCount === 1 ? 0.5 : i / (winCount - 1);
-      const wx = Math.round(xL + 17 + frac * usable);
-      drawGothicIceArchWindow(ctx, wx, yTop + 9, 14, Math.max(14, wallH - 25), warmWins);
+      const frac = i / (winCount - 1);
+      const wx = Math.round(xL + margin + frac * usable);
+      const variant = preferViolet || i % 2 === 1 ? 'violet' : 'cyan';
+      drawPointedCrystalArch(ctx, wx, yTop + 8, 12, Math.max(18, wallH - 23), variant);
     }
   }
 
-  // Optional warm amber frosted wall sconces flanking buttresses
-  if (withWallSconces) {
+  // Optional glowing cyan-white Crystal Lantern Spires flanking buttresses
+  if (withCrystalLanterns) {
     for (const dir of [-1, 1] as const) {
-      const sx = dir < 0 ? xL + 8 : xL + wTot - 11;
-      const sy = yTop + Math.floor(wallH * 0.58);
-      pxRect(ctx, sx, sy, 3, 5, '#0c2a4a');
-      pxRect(ctx, sx, sy + 1, 3, 3, '#fbbf24');
-      pxRect(ctx, sx + 1, sy + 1, 1, 2, '#ffffff');
+      const sx = dir < 0 ? xL + 9 : xL + wTot - 10;
+      const sy = yTop + wallH - 11;
+      drawCrystalLanternSpire(ctx, sx, sy, 14);
     }
   }
 }
 
 /**
- * Floor-layer glacial base of Colossal Frostspire Aurora Citadel (`worldY 1190..1342`):
- * carved Nordic frost-granite arched plinth (`356x94px`), banked snowdrifts, twin Mirror Ice Pools,
- * `96px` Grand Glacial Staircase with lantern finials, Twin Sculpted Ice-Wolf Guardian Statues,
- * and Gothic lower Nave wall spliced 1:1 at `1264px`.
+ * Floor-layer Crystal Ice-Palace plinth of Frostspire Aurora Citadel (`worldY 1190..1342`):
+ * sapphire-crystal arcade plinth (`356x88px`), starry dark-sapphire reflective Mirror Ice Pools,
+ * `96px` Grand Crystal-Ice Staircase flanked by glowing crystal spire lanterns, & lower Gothic crystal portal splice.
  */
 export function drawColossalFrostPalaceBase(ctx: CanvasRenderingContext2D): void {
   const cx = (DIGI_FROST_PALACE.x + DIGI_FROST_PALACE.w / 2) * TILE_SIZE; // 368px
   const baseY = (DIGI_FROST_PALACE.y + DIGI_FROST_PALACE.h) * TILE_SIZE; // 1296px
 
-  // 1. Polar Drop Shadow Ellipse + Cyan Aurora Runic Halo separating Frostspire from dark slate forecourt
+  // 1. Directional SE Polar Grounding Shadow + Translucent Cyan-Violet Aurora Halo
+  const pxL = cx - 178;
+  ctx.fillStyle = 'rgba(8, 22, 46, 0.34)';
+  ctx.fillRect(pxL + 8, baseY + 10, 366, 15);
+  ctx.fillRect(pxL + 356, baseY - 68, 12, 85);
+  ctx.fillRect(cx - 42, baseY + 46, 106, 10);
+  ctx.fillRect(cx + 50, baseY - 4, 8, 54);
   ctx.fillStyle = 'rgba(8, 22, 46, 0.38)';
   ctx.beginPath();
-  ctx.ellipse(cx, baseY + 6, 218, 52, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + 4, baseY + 8, 218, 52, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(8, 28, 54, 0.28)';
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
   ctx.beginPath();
-  ctx.ellipse(cx, baseY + 2, 198, 40, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(103, 232, 249, 0.14)';
-  ctx.beginPath();
-  ctx.ellipse(cx, baseY, 182, 34, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, baseY, 186, 36, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. Stepped Polar Frost-Granite & Sapphire Undercroft Plinth (`356 x 94px`)
-  const pxL = cx - 178;
-  pxRect(ctx, pxL - 4, baseY - 76, 364, 92, '#081c36');
-  pxRect(ctx, pxL, baseY - 74, 356, 86, '#0369a1');
-  pxRect(ctx, pxL + 4, baseY - 72, 348, 74, '#7dd3fc');
-  pxRect(ctx, pxL + 8, baseY - 69, 340, 62, '#dbeafe');
-  pxRect(ctx, pxL + 12, baseY - 66, 332, 48, '#eff6ff');
-  // Carved arched undercroft masonry & snowdrift pillows along retaining wall
-  for (let bx = pxL + 6; bx < pxL + 346; bx += 16) {
-    pxRect(ctx, bx, baseY - 8, 13, 14, '#0c2a4a');
-    pxRect(ctx, bx + 2, baseY - 6, 9, 10, '#1e3a8a');
-    pxRect(ctx, bx + 1, baseY - 8, 11, 3, '#38bdf8');
-    if (bx % 32 === 0) {
-      pxRect(ctx, bx + 2, baseY + 1, 10, 4, '#ffffff');
-    }
+  // 2. Carved Frost-Sapphire & Crystal Undercroft Arcade Plinth (`356 x 88px`)
+  pxRect(ctx, pxL - 4, baseY - 76, 364, 92, '#081736');
+  pxRect(ctx, pxL, baseY - 74, 356, 86, '#1e3a8a');
+  pxRect(ctx, pxL + 4, baseY - 72, 348, 74, '#38bdf8');
+  pxRect(ctx, pxL + 8, baseY - 69, 340, 62, '#bae6fd');
+  pxRect(ctx, pxL + 12, baseY - 66, 332, 48, '#e0f2fe');
+  for (let bx = pxL + 8; bx < pxL + 344; bx += 18) {
+    drawPointedCrystalArch(ctx, bx + 6, baseY - 11, 10, 14, bx % 36 === 0 ? 'violet' : 'cyan');
   }
-  // Frosted sapphire & silver balustrades along top rim
-  pxRect(ctx, pxL + 4, baseY - 12, 118, 4, '#0284c7');
-  pxRect(ctx, pxL + 5, baseY - 13, 116, 2, '#f0f9ff');
-  pxRect(ctx, cx + 56, baseY - 12, 118, 4, '#0284c7');
-  pxRect(ctx, cx + 57, baseY - 13, 116, 2, '#f0f9ff');
+  // Carved frosted-white gothic stair balustrades along outer terraces
+  pxRect(ctx, pxL + 4, baseY - 12, 118, 4, '#1e40af');
+  pxRect(ctx, pxL + 5, baseY - 13, 116, 2, '#ffffff');
+  pxRect(ctx, cx + 56, baseY - 12, 118, 4, '#1e40af');
+  pxRect(ctx, cx + 57, baseY - 13, 116, 2, '#ffffff');
 
-  // 3. Twin Inlaid Frozen Mirror Crystal Pools inside courtyard decks (`cx ± 126`)
+  // 3. Twin Deep-Sapphire Starry Reflective Crystal Mirror Pools (`cx ± 126`)
   for (const dir of [-1, 1] as const) {
     const kx = cx + dir * 126;
-    const ky = baseY - 12;
-    pxRect(ctx, kx - 26, ky - 8, 52, 18, '#0c2a4a');
+    const ky = baseY - 9;
+    pxRect(ctx, kx - 26, ky - 8, 52, 18, '#0b1d45');
     pxRect(ctx, kx - 24, ky - 6, 48, 14, '#e0f2fe');
-    pxRect(ctx, kx - 21, ky - 4, 42, 10, '#0284c7');
-    pxRect(ctx, kx - 18, ky - 3, 36, 7, '#67e8f9');
-    pxRect(ctx, kx - 8, ky - 1, 14, 2, '#ffffff');
-    pxRect(ctx, kx + 4, ky + 1, 6, 2, '#c084fc');
+    pxRect(ctx, kx - 21, ky - 4, 42, 10, '#0c1f4a');
+    pxRect(ctx, kx - 18, ky - 3, 36, 7, '#1d4ed8');
+    pxRect(ctx, kx - 12, ky - 1, 10, 1, '#67e8f9');
+    pxRect(ctx, kx + 4, ky + 1, 8, 1, '#c084fc');
+    pxRect(ctx, kx - 2, ky - 2, 2, 2, '#ffffff');
+    pxRect(ctx, kx + 10, ky - 1, 1, 1, '#ffffff');
   }
 
-  // 4. Sweeping 96px-Wide Grand Glacial-Marble Staircase descending south (`baseY - 6 .. baseY + 46`)
-  pxRect(ctx, cx - 50, baseY - 8, 100, 56, '#081c36');
+  // 4. Sweeping 96px-Wide Glistening Crystal-Ice Staircase descending south (`baseY - 6 .. baseY + 46`)
+  pxRect(ctx, cx - 50, baseY - 8, 100, 56, '#0b1d45');
   for (let s = 0; s < 6; s++) {
     const sy = baseY - 4 + s * 8;
     const sw = 92 + s * 2;
-    pxRect(ctx, cx - sw / 2, sy, sw, 6, s % 2 === 0 ? '#bae6fd' : '#e0f2fe');
+    pxRect(ctx, cx - sw / 2, sy, sw, 6, s % 2 === 0 ? '#93c5fd' : '#bae6fd');
     pxRect(ctx, cx - sw / 2, sy, sw, 2, '#ffffff');
-    pxRect(ctx, cx - sw / 2, sy + 6, sw, 2, '#0284c7');
+    pxRect(ctx, cx - sw / 2 + 12, sy + 1, sw - 24, 1, '#e0f2fe');
+    pxRect(ctx, cx - sw / 2, sy + 6, sw, 2, '#1e3a8a');
+    // Subtle cyan shimmer center trace (no yellow carpet!)
+    pxRect(ctx, cx - 10, sy + 3, 20, 2, '#67e8f9');
+    pxRect(ctx, cx - 2, sy + 3, 4, 1, '#ffffff');
   }
-  // Sapphire-ice stair rails capped with warm glowing crystal lantern finials
+  // Frosted white gothic staircase rails & pairs of Glowing Crystal Lantern Spires
   for (const dir of [-1, 1] as const) {
     const rx = dir < 0 ? cx - 49 : cx + 45;
-    pxRect(ctx, rx, baseY - 8, 4, 52, '#0c2a4a');
-    pxRect(ctx, rx + 1, baseY - 8, 2, 51, '#38bdf8');
-    pxRect(ctx, rx - 1, baseY + 39, 6, 6, '#0c2a4a');
-    pxRect(ctx, rx, baseY + 40, 4, 4, '#fbbf24');
-    pxRect(ctx, rx + 1, baseY + 41, 2, 2, '#ffffff');
+    pxRect(ctx, rx, baseY - 8, 4, 52, '#0b1d45');
+    pxRect(ctx, rx + 1, baseY - 8, 2, 51, '#e0f2fe');
+    drawCrystalLanternSpire(ctx, rx + 2, baseY + 44, 16);
+    drawCrystalLanternSpire(ctx, rx + 2, baseY + 12, 13);
   }
-  // Royal Sapphire & Gold Ceremonial Carpet Runner down staircase
-  pxRect(ctx, cx - 15, baseY - 6, 30, 52, '#082f49');
-  pxRect(ctx, cx - 12, baseY - 6, 24, 51, '#0284c7');
-  pxRect(ctx, cx - 4, baseY - 6, 8, 50, '#fef08a');
 
-  // Twin Sculpted Ice-Wolf Guardian Statues on frosted pedestals flanking stair mouth (`cx ± 58`)
+  // Twin Sculpted Ice-Wolf Crystal Statues flanking outer stair mouth (`cx ± 62`)
   for (const dir of [-1, 1] as const) {
-    const gx = cx + dir * 58;
+    const gx = cx + dir * 62;
     const gy = baseY + 38;
-    pxRect(ctx, gx - 8, gy, 16, 8, '#0c2a4a');
-    pxRect(ctx, gx - 7, gy + 1, 14, 5, '#7dd3fc');
-    pxRect(ctx, gx - 6, gy + 1, 12, 2, '#e0f2fe');
-    // Seated Ice-Wolf silhouette with icy ruff & glowing cyan eyes
-    pxRect(ctx, gx - 5, gy - 11, 10, 12, '#38bdf8');
-    pxRect(ctx, gx - 4, gy - 15, 8, 5, '#bae6fd');
-    pxRect(ctx, gx - 4, gy - 18, 2, 3, '#e0f2fe');
-    pxRect(ctx, gx + 2, gy - 18, 2, 3, '#e0f2fe');
-    pxRect(ctx, gx - 3, gy - 9, 6, 3, '#ffffff');
-    pxRect(ctx, gx + (dir < 0 ? 1 : -3), gy - 13, 2, 2, '#fef08a');
+    pxRect(ctx, gx - 8, gy, 16, 8, '#0b1d45');
+    pxRect(ctx, gx - 7, gy + 1, 14, 5, '#38bdf8');
+    pxRect(ctx, gx - 6, gy + 1, 12, 2, '#ffffff');
+    pxRect(ctx, gx - 5, gy - 11, 10, 12, '#67e8f9');
+    pxRect(ctx, gx - 4, gy - 15, 8, 5, '#e0f2fe');
+    pxRect(ctx, gx - 4, gy - 18, 2, 3, '#ffffff');
+    pxRect(ctx, gx + 2, gy - 18, 2, 3, '#ffffff');
+    pxRect(ctx, gx + (dir < 0 ? 1 : -3), gy - 13, 2, 2, '#a78bfa');
   }
 
-  // 5. Lower Cathedral Nave & Wing Tower Walls extending past splice `1264` down to plaza (`1294`)
-  drawGlacialWallPanel(ctx, cx, baseY - 42, 92, 40, 4, true, true);
-  pxRect(ctx, cx - 28, baseY - 40, 56, 38, '#081c36');
-  pxRect(ctx, cx - 24, baseY - 36, 48, 34, '#0c2a4a');
-  pxRect(ctx, cx - 14, baseY - 12, 28, 12, '#0284c7');
-  pxRect(ctx, cx - 10, baseY - 14, 20, 4, '#fef08a');
-  drawGlacialWallPanel(ctx, cx - 142, baseY - 40, 44, 38, 2, true);
-  drawGlacialWallPanel(ctx, cx + 142, baseY - 40, 44, 38, 2, true);
+  // 5. Clean Foundation Plinth Skirt seamlessly splicing overhead `baseY - 32` down to terrace (`baseY - 19`) & stairs (`baseY - 6`)
+  pxRect(ctx, pxL, baseY - 36, 356, 17, '#0b1d45');
+  pxRect(ctx, pxL + 3, baseY - 35, 350, 14, '#1e40af');
+  pxRect(ctx, pxL + 6, baseY - 34, 344, 11, '#2563eb');
+  pxRect(ctx, pxL + 6, baseY - 23, 344, 3, '#0c2a5a');
+  pxRect(ctx, pxL + 6, baseY - 20, 344, 2, '#e0f2fe');
+  // Grounded buttress pier bases aligning vertically with overhead piers (`cx ± 176, ±168, ±112, ±76, ±25`)
+  for (const offset of [-176, -168, -112, -76, -25, 21, 72, 108, 164, 172]) {
+    pxRect(ctx, cx + offset, baseY - 36, 4, 18, '#0b1d45');
+    pxRect(ctx, cx + offset + 1, baseY - 35, 2, 16, '#bae6fd');
+  }
+  // Recessed frosted crystal portal threshold leading straight onto top stair landing (`baseY - 6`)
+  pxRect(ctx, cx - 23, baseY - 36, 46, 31, '#0b1d45');
+  pxRect(ctx, cx - 21, baseY - 35, 42, 29, '#0284c7');
+  pxRect(ctx, cx - 18, baseY - 35, 36, 28, '#38bdf8');
+  pxRect(ctx, cx - 10, baseY - 35, 20, 27, '#a5f3fc');
+  pxRect(ctx, cx - 1, baseY - 35, 2, 26, '#ffffff');
+  pxRect(ctx, cx - 23, baseY - 7, 46, 3, '#e0f2fe');
 }
 
 /**
- * Cached 560x448px (35 x 28 tiles) Colossal Frostspire Aurora Citadel overhead canvas:
- * Ethereal Aurora Borealis ribbons, shingled diamond ice spires with icicles, twin Gothic Bell
- * Spires, Carved Gothic Gable Portal with Aurora Starburst Tympanum & fluted ice columns,
- * Aurora Stained-Glass Rose Window, and Balanced North Star Crown Spire.
+ * Cached 560x448px (35 x 28 tiles) Colossal Frostspire Aurora Crystal Ice-Palace overhead canvas:
+ * Soft translucent Aurora Borealis sky curtains, strictly ordered 7-spire fairytale crystal bays,
+ * frosted silver-lace lancet arches alternating glacier-cyan & orchid-violet glass without overlap,
+ * grand Snowflake-Gable Pointed Crystal Portal with glowing spire lanterns,
+ * and soaring central crown spire topped by a radiant 8-Pointed Snowflake Star!
  */
 export function getColossalFrostPalaceCanvas(): HTMLCanvasElement {
   if (cachedFrostPalaceCanvas) return cachedFrostPalaceCanvas;
@@ -3441,93 +3901,77 @@ export function getColossalFrostPalaceCanvas(): HTMLCanvasElement {
 
   const cx = FROST_W / 2; // 280px
 
-  // Layer 1: Polar Aurora Borealis Light Curtains gracefully arcing behind spires
+  // Layer 1: Smooth Translucent Aurora Borealis Sky Ribbons & Polar Stars
   drawAuroraSkyCurtain(ctx, cx);
 
-  // Layer 2: Sculpted Crystal Flying-Buttress Wing Shards hugging the Bell Towers inside plinth footprint
+  // Layer 2: Outer Wing Buttress Pavilions (`cx ± 178`, grounded flush at `y = 448`)
   for (const dir of [-1, 1] as const) {
-    const fx = cx + dir * 184;
-    pxRect(ctx, fx - 20, 428, 40, 22, '#0c2a4a');
-    pxRect(ctx, fx - 18, 430, 36, 16, '#7dd3fc');
-    drawFacetedIceSpire(ctx, fx, 430, 20, 114);
+    const fx = cx + dir * 178;
+    drawGlacialWallPanel(ctx, fx, 408, 16, 40, 1, true, false);
+    drawFacetedIceSpire(ctx, fx, 408, 16, 86, true);
   }
 
-  // Layer 3: Gothic Ice Flying Buttresses & Cloister Bridges linking Twin Bell Towers to Central Nave
+  // Layer 3: Inner Connecting Curtain Turrets (`cx ± 96`, grounded FULL height `y = 316..448` behind Corner Towers & Nave!)
   for (const dir of [-1, 1] as const) {
-    const bx0 = dir < 0 ? 156 : 332;
-    pxRect(ctx, bx0, 384, 72, 26, '#081c36');
-    pxRect(ctx, bx0 + 2, 388, 68, 18, '#0284c7');
-    pxRect(ctx, bx0 + 6, 391, 60, 10, '#e0f2fe');
-    for (let px = bx0 + 10; px < bx0 + 66; px += 12) {
-      pxRect(ctx, px, 390, 3, 12, '#0c2a4a');
+    const innerCx = cx + dir * 96;
+    drawGlacialWallPanel(ctx, innerCx, 316, 16, 132, 1, true, false);
+    drawFacetedIceSpire(ctx, innerCx, 316, 15, 76, true);
+  }
+
+  // Layer 4: Outer Corner Crystal Towers (`cx ± 140`, grounded at `y = 448`)
+  for (const dir of [-1, 1] as const) {
+    const towerCx = cx + dir * 140;
+    drawGlacialWallPanel(ctx, towerCx, 344, 30, 104, 2, true, false);
+    drawGlacialWallPanel(ctx, towerCx, 290, 24, 54, 2, false, false);
+    drawFacetedIceSpire(ctx, towerCx, 290, 28, 108, true);
+  }
+
+  // Connecting Mid-Center Clerestory Sanctuary Wall (`y = 260..336`) closing the gap behind Gable & beneath Upper Belfry
+  drawGlacialWallPanel(ctx, cx, 260, 46, 76, 0, false, false);
+  drawPointedCrystalArch(ctx, cx - 36, 270, 8, 40, 'cyan');
+  drawPointedCrystalArch(ctx, cx + 36, 270, 8, 40, 'cyan');
+
+  // Layer 5: Mid-Tier Flanking Towers (`cx ± 60`, symmetrical cyan glass seated cleanly onto Central Nave roof `y = 330..338`)
+  for (const dir of [-1, 1] as const) {
+    const mx = cx + dir * 60;
+    drawGlacialWallPanel(ctx, mx, 248, 14, 90, 1, false, false);
+    drawFacetedIceSpire(ctx, mx, 248, 16, 78, true);
+  }
+
+  // Layer 6: Upper Royal Crystal Belfry (`y = 174..262`, cleanly above Gable Crest `267`)
+  drawGlacialWallPanel(ctx, cx, 174, 46, 88, 0, false, false);
+  drawPointedCrystalArch(ctx, cx - 28, 182, 14, 54, 'violet');
+  drawPointedCrystalArch(ctx, cx, 180, 20, 56, 'cyan');
+  drawPointedCrystalArch(ctx, cx + 28, 182, 14, 54, 'violet');
+  drawFacetedIceSpire(ctx, cx - 32, 174, 11, 70, true);
+  drawFacetedIceSpire(ctx, cx + 32, 174, 11, 70, true);
+  drawFacetedIceSpire(ctx, cx, 174, 30, 102, false);
+  drawSnowflakeStar(ctx, cx, 62, 13, '#ffffff', '#67e8f9');
+
+  // Layer 7: Foreground Central Nave (`y = 330..448`), clean flanking violet lancets + Steeper Crystal Gable & Portal
+  drawGlacialWallPanel(ctx, cx, 330, 78, 118, 0, true, false);
+  drawPointedCrystalArch(ctx, cx - 58, 340, 14, 92, 'violet');
+  drawPointedCrystalArch(ctx, cx + 58, 340, 14, 92, 'violet');
+
+  // Steep Frosted-Lace Gothic Gable (`y = 270..338`, `halfW = 39`, nested cleanly below belfry cornice)
+  for (let row = 0; row <= 68; row++) {
+    const hw = Math.max(2, Math.round(row * 0.57));
+    const gy = 270 + row;
+    pxRect(ctx, cx - hw - 3, gy, hw * 2 + 6, 1, '#0b1d45');
+    pxRect(ctx, cx - hw - 1, gy, hw * 2 + 2, 1, row % 12 === 0 ? '#ffffff' : '#e0f2fe');
+    if (hw > 4) {
+      pxRect(ctx, cx - hw + 3, gy, Math.max(1, (hw - 3) * 2), 1, row % 2 === 0 ? '#1e3a8a' : '#2563eb');
     }
-    pxRect(ctx, bx0, 378, 72, 6, '#ffffff');
   }
+  drawSnowflakeStar(ctx, cx, 267, 8, '#ffffff', '#67e8f9');
 
-  // Twin Nordic Crystal Bell Towers (`cx ± 136` -> `144` & `416`)
-  for (const towerCx of [cx - 136, cx + 136]) {
-    drawGlacialWallPanel(ctx, towerCx, 360, 44, 102, 2, true, true);
-    drawGlacialWallPanel(ctx, towerCx, 304, 34, 56, 2, false);
-    drawFacetedIceSpire(ctx, towerCx, 304, 38, 110);
-    drawFacetedIceSpire(ctx, towerCx - 30, 360, 10, 48);
-    drawFacetedIceSpire(ctx, towerCx + 30, 360, 10, 48);
-  }
+  // Clean 2-Zone Pointed Crystal Portal with distinct frosted sill lintel (`290..362` + `366..448`)
+  drawPointedCrystalArch(ctx, cx, 290, 36, 72, 'portal');
+  drawPointedCrystalArch(ctx, cx, 366, 44, 82, 'portal');
 
-  // Layer 4: Colossal Central Sovereign Crystal Cathedral (`cx = 280`)
-  drawGlacialWallPanel(ctx, cx, 338, 92, 124, 4, true, true);
-
-  // Carved Pointed Gothic Gable Portal, Fluted Ice Columns, Aurora Starburst Tympanum & Twin Hearths
-  pxRect(ctx, cx - 34, 354, 68, 104, '#081c36');
-  pxRect(ctx, cx - 30, 358, 60, 100, '#0c2a4a');
-  // Pointed triangular Gothic pediment crowning doorway (`y = 338..358`)
-  for (let row = 0; row < 20; row++) {
-    const hw = Math.round(34 - row * 1.5);
-    pxRect(ctx, cx - hw, 356 - row, hw * 2, 1, row < 3 ? '#ffffff' : '#0284c7');
-  }
-  // Golden Aurora Starburst Tympanum emblem inside gable arch
-  stampPixelDisk(ctx, cx, 352, 8, '#082f49');
-  pxRect(ctx, cx - 5, 351, 10, 2, '#fde047');
-  pxRect(ctx, cx - 1, 347, 2, 10, '#fde047');
-  pxRect(ctx, cx - 3, 349, 6, 6, '#67e8f9');
-  pxRect(ctx, cx - 1, 351, 2, 2, '#ffffff');
-  // Carved fluted ice side-columns + warm twin sanctuary hearth braziers flanking threshold
-  for (const dir of [-1, 1] as const) {
-    const colX = cx + dir * 28;
-    pxRect(ctx, colX - 3, 360, 6, 94, '#38bdf8');
-    pxRect(ctx, colX - 1, 360, 2, 94, '#e0f2fe');
-    pxRect(ctx, colX - 4, 358, 8, 4, '#fbbf24');
-    const bx = cx + dir * 18;
-    pxRect(ctx, bx - 3, 434, 6, 12, '#0c2a4a');
-    pxRect(ctx, bx - 2, 429, 4, 6, '#f97316');
-    pxRect(ctx, bx - 1, 428, 2, 4, '#fef08a');
-  }
-
-  // Altar Pedestal & Glowing Polar Prism Core (`y = 388..424`)
-  pxRect(ctx, cx - 14, 434, 28, 18, '#0369a1');
-  pxRect(ctx, cx - 10, 430, 20, 6, '#bae6fd');
-  pxRect(ctx, cx - 10, 392, 20, 28, '#0284c7');
-  pxRect(ctx, cx - 7, 395, 14, 22, '#67e8f9');
-  pxRect(ctx, cx - 4, 398, 8, 14, '#e879f9');
-  pxRect(ctx, cx - 2, 400, 4, 9, '#ffffff');
-
-  // Flanking Turret Pinnacles framing the Upper Rose-Window Hall (`y = 244..338`)
-  drawGlacialWallPanel(ctx, cx, 244, 72, 94, 2, false);
-  drawFacetedIceSpire(ctx, cx - 72, 246, 13, 66);
-  drawFacetedIceSpire(ctx, cx + 72, 246, 13, 66);
-  drawAuroraRoseWindow(ctx, cx, 290, 21);
-
-  // Upper Crystal Lantern Belfry (`y = 174..244`) + 2 Crown Pinnacles
-  drawGlacialWallPanel(ctx, cx, 174, 46, 70, 3, false);
-  drawFacetedIceSpire(ctx, cx - 48, 176, 11, 52);
-  drawFacetedIceSpire(ctx, cx + 48, 176, 11, 52);
-
-  // Balanced Central Diamond Cathedral Crown Spire (`y = 78..176`, clearing northern bay water!)
-  drawFacetedIceSpire(ctx, cx, 176, 46, 98);
-  // 4-Pointed Polar North Star Beacon Crystal orb at `cx, 76`
-  pxRect(ctx, cx - 5, 71, 10, 10, '#0284c7');
-  pxRect(ctx, cx - 3, 73, 6, 6, '#e0f2fe');
-  pxRect(ctx, cx - 1, 66, 2, 20, '#ffffff');
-  pxRect(ctx, cx - 8, 75, 16, 2, '#fef08a');
+  // Grounded Crystal Lantern Spires flanking portal (`cx ± 29`, well inside `cx ± 51` lancets)
+  drawCrystalLanternSpire(ctx, cx - 29, 446, 22);
+  drawCrystalLanternSpire(ctx, cx + 29, 446, 22);
 
   cachedFrostPalaceCanvas = c;
   return c;
@@ -3632,105 +4076,221 @@ const INFERNO_H = 448;
 let cachedInfernoCitadelCanvas: HTMLCanvasElement | null = null;
 
 function drawVolcanicSkyGlow(ctx: CanvasRenderingContext2D, cx: number): void {
-  // Soft translucent amber/crimson volcanic heat aura (strictly inside worldX < 512px)
-  ctx.fillStyle = 'rgba(234, 88, 12, 0.16)';
+  // Focused fiery backlight & Inferno Moon glow behind upper spires (zero wide flat ellipses over ocean)
+  for (const [gx, gy, rx, ry, col] of [
+    [cx, 198, 74, 44, 'rgba(220, 38, 38, 0.22)'],
+    [cx, 166, 56, 36, 'rgba(249, 115, 22, 0.24)'],
+    [cx, 128, 42, 30, 'rgba(251, 146, 60, 0.20)'],
+    [cx, 72, 34, 28, 'rgba(254, 240, 138, 0.18)'],
+  ] as const) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Blazing Full Inferno Moon centered behind the soaring central spire (`cx, 72`)
+  ctx.fillStyle = 'rgba(249, 115, 22, 0.28)';
   ctx.beginPath();
-  ctx.ellipse(cx, 128, 110, 56, 0, 0, Math.PI * 2);
+  ctx.arc(cx, 72, 23, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(251, 146, 60, 0.13)';
-  ctx.beginPath();
-  ctx.ellipse(cx, 118, 76, 40, 0, 0, Math.PI * 2);
-  ctx.fill();
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2;
-    const dist = 48 + (i % 3) * 20;
-    const sx = Math.round(cx + Math.cos(a) * dist * 1.25);
-    const sy = Math.round(122 + Math.sin(a) * dist * 0.62);
-    pxRect(ctx, sx - 1, sy, 3, 1, i % 2 === 0 ? '#f97316' : '#dc2626');
-    pxRect(ctx, sx, sy - 1, 1, 3, '#fef08a');
+  stampPixelDisk(ctx, cx, 72, 16, '#f97316');
+  stampPixelDisk(ctx, cx, 72, 13, '#facc15');
+  stampPixelDisk(ctx, cx, 72, 9, '#fef08a');
+  pxRect(ctx, cx - 5, 65, 6, 4, '#fffbeb');
+  pxRect(ctx, cx + 3, 73, 5, 4, '#ea580c');
+  pxRect(ctx, cx - 7, 74, 4, 3, '#f59e0b');
+
+  // Fine drifting fire embers framing cathedral spires
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const dist = 36 + (i % 4) * 20;
+    const sx = Math.round(cx + Math.cos(a) * dist * 1.18);
+    const sy = Math.round(118 + Math.sin(a) * dist * 0.58);
+    pxRect(ctx, sx, sy, i % 3 === 0 ? 2 : 1, 1, i % 2 === 0 ? '#f97316' : '#fde047');
+    if (i % 5 === 0) {
+      pxRect(ctx, sx, sy - 1, 1, 2, '#fffbeb');
+    }
   }
 }
 
 /**
- * Layered obsidian dragon-scale conical spire with glowing magma crevices under scale courses,
- * gilded bronze ridge crockets, and forged armor bands.
+ * Heavy basalt crenellated fortress parapet (square merlons, magma firing slots, & corbel teeth).
  */
-function drawObsidianSpire(
+function drawObsidianBattlementCrown(
   ctx: CanvasRenderingContext2D,
   cx: number,
-  yBase: number,
+  yTop: number,
   halfW: number,
-  height: number,
-  magmaVeins: boolean
+  merlonW = 7,
+  merlonH = 7,
+  magmaSlots = true
 ): void {
-  for (let dy = 0; dy <= height; dy++) {
-    const t = dy / Math.max(1, height);
-    const sy = Math.round(yBase - dy);
-    const curHalf = Math.max(1, Math.round(halfW * Math.pow(1 - t, 1.12)));
-    const xL = Math.round(cx - curHalf);
-    const xR = Math.round(cx + curHalf);
-
-    pxRect(ctx, xL - 1, sy, 1, 1, '#090606');
-    pxRect(ctx, xR + 1, sy, 1, 1, '#120806');
-    if (dy > 6 && dy < height - 10 && dy % 14 === 0 && curHalf >= 6) {
-      pxRect(ctx, xL - 2, sy - 1, 2, 2, '#b45309');
-      pxRect(ctx, xR + 1, sy - 1, 2, 2, '#f59e0b');
+  const xL = Math.round(cx - halfW - 2);
+  const wTot = Math.round(halfW * 2 + 4);
+  // Cantilevered stone corbel ledger beneath battlement deck
+  pxRect(ctx, xL - 1, yTop, wTot + 2, 5, '#050304');
+  pxRect(ctx, xL, yTop + 1, wTot, 2, magmaSlots ? '#b45309' : '#57362e');
+  for (let cxTick = xL + 2; cxTick < xL + wTot - 3; cxTick += 8) {
+    pxRect(ctx, cxTick, yTop + 3, 4, 3, '#050304');
+    pxRect(ctx, cxTick + 1, yTop + 3, 2, 2, '#362124');
+  }
+  // Alternating heavy rectangular obsidian merlons & glowing ember embrasures
+  const stride = merlonW + 4;
+  for (let mx = xL; mx <= xL + wTot - merlonW; mx += stride) {
+    pxRect(ctx, mx - 1, yTop - merlonH - 1, merlonW + 2, merlonH + 2, '#050304');
+    pxRect(ctx, mx, yTop - merlonH, merlonW, merlonH, '#2d1c20');
+    pxRect(ctx, mx + 1, yTop - merlonH + 1, Math.max(1, merlonW - 2), 2, '#57362e');
+    if (magmaSlots) {
+      pxRect(ctx, mx + 1, yTop - merlonH, Math.max(1, merlonW - 2), 1, '#f59e0b');
     }
-
-    const isScaleCourse = dy > 2 && dy % 7 === 0;
-    const centerSplit = Math.round(cx - curHalf * 0.06);
-    if (centerSplit > xL) {
-      ctx.fillStyle = isScaleCourse ? (magmaVeins && dy % 14 === 0 ? '#ea580c' : '#090606') : t > 0.72 ? '#38231e' : '#1b1110';
-      ctx.fillRect(xL, sy, centerSplit - xL, 1);
-    }
-
-    // Center spine & bronze-lit right facet
-    const ridgeW = Math.max(1, Math.round(curHalf * 0.32));
-    ctx.fillStyle = isScaleCourse ? '#78350f' : t > 0.55 ? '#57362e' : '#38231e';
-    ctx.fillRect(centerSplit, sy, ridgeW, 1);
-
-    const rightStart = centerSplit + ridgeW;
-    if (xR >= rightStart) {
-      ctx.fillStyle = isScaleCourse ? '#92400e' : t > 0.65 ? '#b45309' : '#6e3e31';
-      ctx.fillRect(rightStart, sy, xR - rightStart + 1, 1);
-    }
-
-    if (dy > 6 && dy < height - 8 && dy % 18 < 2 && curHalf > 6) {
-      ctx.fillStyle = '#d97706';
-      ctx.fillRect(xL + 1, sy, Math.max(2, xR - xL - 1), 1);
-    }
-
-    // Subtle forked molten glow cracks along dragon-scale facets
-    if (magmaVeins && curHalf >= 9 && dy > 4 && dy < height - 12 && dy % 3 === 0) {
-      const forkL = Math.round(cx - curHalf * 0.42 + Math.sin(dy * 0.2) * 2);
-      pxRect(ctx, forkL, sy, 2, 1, dy % 6 === 0 ? '#fef08a' : '#f97316');
+    const slotX = mx + merlonW + 1;
+    if (magmaSlots && slotX + 2 < xL + wTot) {
+      pxRect(ctx, slotX, yTop - 3, 3, 3, '#9a3412');
+      pxRect(ctx, slotX + 1, yTop - 2, 1, 2, '#facc15');
     }
   }
-  // Forged-bronze spiked collar molding at spire base
-  pxRect(ctx, Math.round(cx - halfW - 3), yBase - 2, Math.round(halfW * 2 + 6), 4, '#090606');
-  pxRect(ctx, Math.round(cx - halfW - 1), yBase - 1, Math.round(halfW * 2 + 2), 2, '#f59e0b');
 }
 
-function drawObsidianFurnaceSlit(
+/**
+ * Chamfered-trapezoid & flat-lintel volcanic fortress opening with forged-iron bars or portcullis grate.
+ */
+function drawObsidianFortressWindow(
   ctx: CanvasRenderingContext2D,
   cx: number,
   yTop: number,
   w: number,
-  h: number
+  h: number,
+  variant: 'portcullis' | 'furnace' | 'slit'
 ): void {
-  const half = Math.floor(w / 2);
-  // Deep recessed arched furnace embrasure crossed by forged black iron bars
-  pxRect(ctx, cx - half - 2, yTop + 3, w + 4, h - 1, '#090606');
-  pxRect(ctx, cx - half, yTop + 1, w, 4, '#120806');
-  pxRect(ctx, cx - half, yTop + 3, w, h - 4, '#991b1b');
-  pxRect(ctx, cx - half + 1, yTop + 2, w - 2, h - 5, '#ea580c');
-  pxRect(ctx, cx - half + 3, yTop + 3, Math.max(2, w - 6), Math.max(4, h - 8), '#f97316');
-  pxRect(ctx, cx - 1, yTop + 5, 2, Math.max(3, h - 11), '#fef08a');
-  // Forged-iron defensive grate bars across furnace opening
-  pxRect(ctx, cx - half, yTop + Math.floor(h * 0.42), w, 2, '#120806');
-  pxRect(ctx, cx - half, yTop + Math.floor(h * 0.7), w, 2, '#120806');
-  pxRect(ctx, cx, yTop + 2, 1, h - 4, '#120806');
-  pxRect(ctx, cx - half - 1, yTop + h - 1, w + 2, 2, '#92400e');
+  const half = Math.max(3, Math.floor(w / 2));
+  const bevelH = variant === 'portcullis' ? 14 : Math.min(8, Math.round(h * 0.22));
+  const bodyTop = yTop + bevelH;
+
+  // Angular chamfered trapezoid stone lintel (NO pointed Gothic church curve!)
+  for (let dy = 0; dy <= bevelH; dy++) {
+    const t = dy / Math.max(1, bevelH);
+    const ry = yTop + dy;
+    const minW = variant === 'portcullis' ? Math.max(10, Math.round(half * 0.56)) : Math.max(2, Math.round(half * 0.48));
+    const rowW = Math.round(minW + (half - minW) * t);
+
+    pxRect(ctx, cx - rowW - 3, ry, rowW * 2 + 6, 1, '#050304');
+    pxRect(ctx, cx - rowW - 1, ry, rowW * 2 + 2, 1, variant === 'portcullis' ? '#b45309' : '#451a03');
+    if (rowW > 2) {
+      pxRect(
+        ctx,
+        cx - rowW + 1,
+        ry,
+        Math.max(1, rowW * 2 - 2),
+        1,
+        variant === 'portcullis' ? '#7c2d12' : variant === 'furnace' ? '#c2410c' : '#991b1b'
+      );
+    }
+  }
+
+  const bodyH = Math.max(5, h - bevelH);
+  pxRect(ctx, cx - half - 3, bodyTop, half * 2 + 6, bodyH + 1, '#050304');
+  pxRect(ctx, cx - half - 1, bodyTop, half * 2 + 2, bodyH, variant === 'portcullis' ? '#92400e' : '#451a03');
+
+  if (variant === 'portcullis') {
+    // Deep armored obsidian keep recess funneling into incandescent magma hall + raised iron portcullis
+    pxRect(ctx, cx - half + 1, bodyTop, half * 2 - 2, bodyH - 1, '#120b0d');
+    pxRect(ctx, cx - half + 5, bodyTop + 1, Math.max(4, half * 2 - 10), bodyH - 2, '#450a0a');
+    pxRect(ctx, cx - half + 9, bodyTop + 2, Math.max(4, half * 2 - 18), bodyH - 3, '#c2410c');
+    const glowW = Math.max(5, Math.floor(half * 0.46));
+    pxRect(ctx, cx - glowW, bodyTop + 4, glowW * 2, bodyH - 5, '#f97316');
+    pxRect(ctx, cx - Math.max(3, Math.floor(glowW * 0.65)), bodyTop + 7, Math.max(6, Math.floor(glowW * 1.3)), bodyH - 8, '#facc15');
+    pxRect(ctx, cx - 3, bodyTop + 10, 6, Math.max(6, bodyH - 12), '#fffbeb');
+    // Heavy raised forged-iron portcullis grate along upper 40% of gatehouse throat
+    const grateH = Math.round(bodyH * 0.38);
+    for (let gx = cx - half + 6; gx <= cx + half - 6; gx += 7) {
+      pxRect(ctx, gx, bodyTop, 2, grateH, '#090607');
+      pxRect(ctx, gx, bodyTop + grateH - 2, 2, 3, '#94a3b8');
+    }
+    for (let gy = bodyTop + 6; gy < bodyTop + grateH; gy += 8) {
+      pxRect(ctx, cx - half + 5, gy, half * 2 - 10, 2, '#1e1b2e');
+      pxRect(ctx, cx - half + 5, gy, half * 2 - 10, 1, '#64748b');
+    }
+  } else {
+    // Iron-grated fortress furnace bay / arrow-slit glowing with molten foundry light
+    pxRect(ctx, cx - half + 1, bodyTop, half * 2 - 2, bodyH - 1, '#7f1d1d');
+    pxRect(ctx, cx - half + 2, bodyTop + 1, Math.max(2, half * 2 - 4), Math.max(3, bodyH - 3), '#ea580c');
+    pxRect(ctx, cx - Math.max(1, half - 3), bodyTop + 3, Math.max(2, (half - 3) * 2), Math.max(2, bodyH - 7), '#facc15');
+    if (half >= 4) {
+      pxRect(ctx, cx - 1, bodyTop + 4, 2, Math.max(2, bodyH - 9), '#fffbeb');
+    }
+    // Vertical & horizontal forged-iron prison/fortress bars
+    for (let gx = cx - half + 4; gx <= cx + half - 4; gx += 5) {
+      pxRect(ctx, gx, yTop + 4, 1, h - 5, '#090607');
+    }
+    if (h >= 22) {
+      pxRect(ctx, cx - half + 1, yTop + Math.floor(h * 0.52), half * 2 - 2, 2, '#1c1110');
+    }
+  }
+
+  pxRect(ctx, cx - half - 3, yTop + h - 1, half * 2 + 6, 2, '#050304');
+  pxRect(ctx, cx - half - 1, yTop + h - 2, half * 2 + 2, 1, '#b45309');
+}
+
+function drawObsidianLavaChannel(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  yTop: number,
+  height: number
+): void {
+  pxRect(ctx, cx - 5, yTop, 10, height, '#050304');
+  pxRect(ctx, cx - 4, yTop, 8, height, '#450a0a');
+  pxRect(ctx, cx - 3, yTop + 1, 6, height - 1, '#ea580c');
+  pxRect(ctx, cx - 2, yTop + 2, 4, height - 2, '#f97316');
+  for (let sy = yTop + 3; sy < yTop + height - 2; sy += 7) {
+    pxRect(ctx, cx - 1, sy, 2, 4, '#fef08a');
+  }
+}
+
+function drawObsidianBrazier(ctx: CanvasRenderingContext2D, cx: number, baseY: number, scale = 1): void {
+  const wPed = Math.round(10 * scale);
+  const halfP = Math.floor(wPed / 2);
+  // Sculpted obsidian cauldron pedestal + bowl
+  pxRect(ctx, cx - halfP - 1, baseY - 7, wPed + 2, 8, '#050304');
+  pxRect(ctx, cx - halfP, baseY - 6, wPed, 6, '#211518');
+  pxRect(ctx, cx - halfP - 2, baseY - 11, wPed + 4, 5, '#050304');
+  pxRect(ctx, cx - halfP - 1, baseY - 10, wPed + 2, 3, '#362124');
+  pxRect(ctx, cx - halfP - 1, baseY - 11, wPed + 2, 1, '#b45309');
+  // Layered roaring golden-orange flame
+  pxRect(ctx, cx - halfP, baseY - 16, wPed, 5, '#dc2626');
+  pxRect(ctx, cx - halfP + 1, baseY - 19, Math.max(4, wPed - 2), 8, '#f97316');
+  pxRect(ctx, cx - 2, baseY - 22, 4, 10, '#facc15');
+  pxRect(ctx, cx - 1, baseY - 20, 2, 7, '#fffbeb');
+}
+
+function drawCrimsonSwagDrapery(
+  ctx: CanvasRenderingContext2D,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  droop: number
+): void {
+  const steps = Math.max(12, Math.round(Math.abs(x1 - x0) / 2));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const x = Math.round(x0 + (x1 - x0) * t);
+    const sag = Math.sin(t * Math.PI) * droop;
+    const y = Math.round(y0 + (y1 - y0) * t + sag);
+    pxRect(ctx, x - 1, y - 1, 3, 6, '#450a0a');
+    pxRect(ctx, x, y, 2, 4, '#991b1b');
+    pxRect(ctx, x, y + 1, 2, 2, '#dc2626');
+    if (i % 6 === 0) {
+      pxRect(ctx, x, y + 1, 1, 1, '#f87171');
+    }
+  }
+  const kx = Math.abs(y1) > Math.abs(y0) ? x1 : x0;
+  const ky = Math.abs(y1) > Math.abs(y0) ? y1 : y0;
+  pxRect(ctx, kx - 3, ky - 2, 6, 6, '#450a0a');
+  pxRect(ctx, kx - 2, ky - 1, 4, 4, '#b91c1c');
+  pxRect(ctx, kx - 1, ky, 2, 2, '#f59e0b');
+  pxRect(ctx, kx - 2, ky + 4, 3, 12, '#7f1d1d');
+  pxRect(ctx, kx - 1, ky + 4, 1, 11, '#dc2626');
 }
 
 function drawObsidianWallPanel(
@@ -3739,215 +4299,178 @@ function drawObsidianWallPanel(
   yTop: number,
   halfW: number,
   wallH: number,
-  slitCount: number,
-  banners: boolean,
-  withWallTorches = false
+  archCount: number,
+  variant: 'furnace' | 'slit' = 'slit',
+  withBattlements = true
 ): void {
   const xL = Math.round(cx - halfW);
   const wTot = Math.round(halfW * 2);
 
-  // Dark charcoal-obsidian ashlar keep masonry (richer stone contrast than flat brown)
-  pxRect(ctx, xL - 1, yTop, wTot + 2, wallH, '#090606');
-  pxRect(ctx, xL + 2, yTop + 2, wTot - 4, wallH - 4, '#241716');
-  pxRect(ctx, xL + 4, yTop + 5, wTot - 8, wallH - 9, '#33201e');
-  pxRect(ctx, xL + 6, yTop + 8, wTot - 12, Math.max(8, wallH - 20), '#422925');
-  for (let gy = yTop + 14; gy < yTop + wallH - 16; gy += 12) {
-    pxRect(ctx, xL + 5, gy, wTot - 10, 1, '#1c1110');
+  // Heavy square basalt bastion masonry with riveted bronze-iron horizontal strapping bands
+  pxRect(ctx, xL - 1, yTop, wTot + 2, wallH, '#050304');
+  pxRect(ctx, xL + 2, yTop + 2, wTot - 4, wallH - 4, '#120b0d');
+  pxRect(ctx, xL + 4, yTop + 5, wTot - 8, wallH - 9, '#211518');
+  pxRect(ctx, xL + 6, yTop + 8, wTot - 12, Math.max(8, wallH - 20), '#2d1c20');
+  for (let gy = yTop + 14; gy < yTop + wallH - 16; gy += 16) {
+    pxRect(ctx, xL + 4, gy, wTot - 8, 2, '#090607');
+    pxRect(ctx, xL + 5, gy + 2, wTot - 10, 1, '#57362e');
   }
-  for (let gx = xL + 16; gx < xL + wTot - 14; gx += 16) {
-    pxRect(ctx, gx, yTop + 6, 2, wallH - 18, '#1c1110');
+  for (let gx = xL + 14; gx < xL + wTot - 12; gx += 14) {
+    pxRect(ctx, gx, yTop + 6, 2, wallH - 18, '#120b0d');
   }
-  if (wallH >= 56) {
-    pxRect(ctx, xL + 3, yTop + Math.floor(wallH * 0.46), wTot - 6, 4, '#78350f');
-    pxRect(ctx, xL + 4, yTop + Math.floor(wallH * 0.46) + 1, wTot - 8, 2, '#f59e0b');
-  }
-  // Bottom molten-bronze armored plinth wainscot
-  pxRect(ctx, xL + 2, yTop + wallH - 14, wTot - 4, 12, '#1c100d');
-  pxRect(ctx, xL + 4, yTop + wallH - 12, wTot - 8, 8, '#57362e');
-  pxRect(ctx, xL + 4, yTop + wallH - 14, wTot - 8, 2, '#d97706');
+  // Bottom molten-bronze trim plinth wainscot
+  pxRect(ctx, xL + 2, yTop + wallH - 13, wTot - 4, 11, '#090607');
+  pxRect(ctx, xL + 4, yTop + wallH - 11, wTot - 8, 7, '#211518');
+  pxRect(ctx, xL + 4, yTop + wallH - 13, wTot - 8, 2, '#92400e');
 
-  // Heavy obsidian corner buttress ribs with bronze rivets
+  // Corner battered fortress pilasters
   for (const dir of [-1, 1] as const) {
     const px = dir < 0 ? xL : xL + wTot - 6;
-    pxRect(ctx, px, yTop, 6, wallH, '#090606');
-    pxRect(ctx, px + 1, yTop + 1, 4, wallH - 2, '#422925');
-    pxRect(ctx, px + 2, yTop + 2, 2, wallH - 4, '#d97706');
+    pxRect(ctx, px, yTop, 6, wallH, '#050304');
+    pxRect(ctx, px + 1, yTop + 1, 4, wallH - 2, '#362124');
+    pxRect(ctx, px + 2, yTop + 2, 2, wallH - 4, '#b45309');
   }
 
-  // Iron crenellations along upper battlement cornice + deep eave shadow
-  pxRect(ctx, xL - 3, yTop - 3, wTot + 6, 5, '#090606');
-  pxRect(ctx, xL - 2, yTop - 2, wTot + 4, 3, '#d97706');
-  pxRect(ctx, xL + 2, yTop + 2, wTot - 4, 3, '#090606');
-  for (let cxTick = xL; cxTick < xL + wTot - 4; cxTick += 10) {
-    pxRect(ctx, cxTick, yTop - 6, 5, 4, '#090606');
-    pxRect(ctx, cxTick + 1, yTop - 5, 3, 3, '#57362e');
+  if (withBattlements) {
+    drawObsidianBattlementCrown(ctx, cx, yTop, halfW, halfW >= 40 ? 9 : 7, 7, true);
   }
 
-  // Iron-grated furnace slits
-  if (slitCount > 0) {
-    const usable = Math.max(16, wTot - 34);
-    for (let i = 0; i < slitCount; i++) {
-      const frac = slitCount === 1 ? 0.5 : i / (slitCount - 1);
-      const wx = Math.round(xL + 17 + frac * usable);
-      drawObsidianFurnaceSlit(ctx, wx, yTop + 9, 12, Math.max(14, wallH - 25));
-    }
-  }
-
-  // Hanging crimson & gold dragon war banners
-  if (banners && wTot >= 64) {
-    for (const bx of [xL + 10, xL + wTot - 18]) {
-      pxRect(ctx, bx, yTop + 5, 8, Math.min(28, wallH - 16), '#450a0a');
-      pxRect(ctx, bx + 1, yTop + 6, 6, Math.min(24, wallH - 20), '#b91c1c');
-      pxRect(ctx, bx + 3, yTop + 8, 2, Math.min(18, wallH - 24), '#fde047');
-    }
-  }
-
-  // Optional glowing wall torch brackets flanking Keep facade
-  if (withWallTorches) {
-    for (const dir of [-1, 1] as const) {
-      const tx = dir < 0 ? xL + 8 : xL + wTot - 11;
-      const ty = yTop + Math.floor(wallH * 0.58);
-      pxRect(ctx, tx, ty, 3, 5, '#090606');
-      pxRect(ctx, tx, ty - 2, 3, 4, '#f97316');
-      pxRect(ctx, tx + 1, ty - 2, 1, 3, '#fef08a');
-    }
-  }
-}
-
-function drawDragonCrestWheel(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
-  stampPixelDisk(ctx, cx, cy, r + 3, '#090606');
-  stampPixelDisk(ctx, cx, cy, r + 1, '#92400e');
-  stampPixelDisk(ctx, cx, cy, r, '#7f1d1d');
-  stampPixelDisk(ctx, cx, cy, r - 3, '#ea580c');
-  stampPixelDisk(ctx, cx, cy, r - 7, '#f59e0b');
-  stampPixelDisk(ctx, cx, cy, r - 11, '#fef08a');
-  stampPixelDisk(ctx, cx, cy, 4, '#ffffff');
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4;
-    for (let s = 4; s <= r; s += 2) {
-      pxRect(ctx, Math.round(cx + Math.cos(a) * s), Math.round(cy + Math.sin(a) * s), 1, 1, '#78350f');
-    }
-  }
-}
-
-function drawDragonCrownHorns(ctx: CanvasRenderingContext2D, cx: number, yBase: number): void {
-  for (const dir of [-1, 1] as const) {
-    // Sculpted forged-bronze shoulder pauldron anchoring horn base
-    const px = cx + dir * 42;
-    pxRect(ctx, px - 6, yBase - 5, 12, 10, '#120806');
-    pxRect(ctx, px - 5, yBase - 4, 10, 8, '#b45309');
-    pxRect(ctx, px - 3, yBase - 3, 6, 4, '#fbbf24');
-    const steps = 30;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const hx = Math.round(cx + dir * (44 + t * 44));
-      const hy = Math.round(yBase - Math.pow(t, 1.32) * 52);
-      const rad = Math.max(1, Math.round(7 * (1 - t * 0.76)));
-      pxRect(ctx, hx - rad - 1, hy - rad - 1, rad * 2 + 2, rad * 2 + 2, '#090606');
-      pxRect(ctx, hx - rad, hy - rad, rad * 2, rad * 2, t > 0.72 ? '#fef08a' : i % 4 === 0 ? '#f59e0b' : '#b45309');
-      pxRect(ctx, hx - Math.max(1, rad - 2), hy - Math.max(1, rad - 2), Math.max(1, rad), Math.max(1, rad), '#fbbf24');
+  // Strictly centered iron-barred furnace bays / fortress arrow-slits
+  if (archCount === 1) {
+    const wx = Math.round(cx);
+    const winW = Math.min(14, Math.max(8, wTot - 14));
+    drawObsidianFortressWindow(ctx, wx, yTop + 9, winW, Math.max(16, wallH - 24), variant);
+  } else if (archCount > 1) {
+    const margin = Math.min(16, Math.max(10, Math.floor(wTot * 0.25)));
+    const usable = Math.max(8, wTot - margin * 2);
+    for (let i = 0; i < archCount; i++) {
+      const frac = i / (archCount - 1);
+      const wx = Math.round(xL + margin + frac * usable);
+      drawObsidianFortressWindow(ctx, wx, yTop + 9, 10, Math.max(16, wallH - 24), variant);
     }
   }
 }
 
 /**
  * Floor-layer obsidian volcanic base of Obsidian Dragon Citadel (`worldY 448..592`):
- * basalt ember-undercroft plinth (`312x92px`), twin inlaid molten forging basins,
- * `88px` Grand Obsidian Staircase with blazing flame-caps, Twin Sculpted Bronze Dragon-Guardian
- * Statues, and lower Gatehouse spliced 1:1 at `512px`.
+ * jet-obsidian & bronze undercroft plinth (`312x92px`), twin molten forging basins fed by flank
+ * lava channels, `88px` Dark Glossy Staircase illuminated by crimson thorn-roses & 4 Fire-Braziers,
+ * and directional SE foundation drop shadows.
  */
 export function drawColossalInfernoCitadelBase(ctx: CanvasRenderingContext2D): void {
   const cx = (DIGI_INFERNO_CITADEL.x + DIGI_INFERNO_CITADEL.w / 2) * TILE_SIZE; // 352px
   const baseY = (DIGI_INFERNO_CITADEL.y + DIGI_INFERNO_CITADEL.h) * TILE_SIZE; // 544px
 
-  // 1. Tight Charred-Ash Shadow Ellipse + Warm Magma Glow Halo
-  ctx.fillStyle = 'rgba(18, 8, 6, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse(cx, baseY, 176, 38, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
-  ctx.beginPath();
-  ctx.ellipse(cx, baseY, 156, 30, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 2. Stepped Charcoal-Obsidian & Bronze-Armor Undercroft Plinth (`312 x 92px`)
+  // 1. Deep Grounded Directional SE Volcanic Drop Shadow + Blazing Firelight Reflection Halo
   const pxL = cx - 156;
-  pxRect(ctx, pxL - 4, baseY - 76, 320, 92, '#090606');
-  pxRect(ctx, pxL, baseY - 74, 312, 86, '#241716');
-  pxRect(ctx, pxL + 4, baseY - 72, 304, 74, '#422925');
-  pxRect(ctx, pxL + 8, baseY - 69, 296, 62, '#57362e');
-  pxRect(ctx, pxL + 12, baseY - 66, 288, 48, '#78350f');
-  for (let bx = pxL + 6; bx < pxL + 302; bx += 16) {
-    pxRect(ctx, bx, baseY - 8, 13, 14, '#090606');
-    pxRect(ctx, bx + 2, baseY - 6, 9, 10, '#1c100d');
-    pxRect(ctx, bx + 3, baseY - 3, 7, 4, '#ea580c');
-    pxRect(ctx, bx + 5, baseY - 2, 3, 2, '#fde047');
-  }
-  // Crenellated bronze balustrades along plinth south edge
-  pxRect(ctx, pxL + 4, baseY - 12, 104, 4, '#78350f');
-  pxRect(ctx, pxL + 5, baseY - 13, 102, 2, '#f59e0b');
-  pxRect(ctx, cx + 48, baseY - 12, 104, 4, '#78350f');
-  pxRect(ctx, cx + 49, baseY - 13, 102, 2, '#f59e0b');
+  ctx.fillStyle = 'rgba(6, 4, 6, 0.36)';
+  ctx.fillRect(pxL + 8, baseY + 10, 322, 16);
+  ctx.fillRect(pxL + 312, baseY - 68, 12, 86);
+  ctx.fillRect(cx - 42, baseY + 46, 98, 10);
+  ctx.fillRect(cx + 46, baseY - 4, 8, 54);
+  ctx.fillStyle = 'rgba(10, 5, 6, 0.34)';
+  ctx.beginPath();
+  ctx.ellipse(cx + 4, baseY + 8, 182, 42, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(249, 115, 22, 0.16)';
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY, 152, 30, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // 3. Twin Inlaid Molten Magma Forging Basins (`cx ± 106`) with bronze spout drains
+  // 2. Jet-Obsidian & Bronze-Trim Undercroft Plinth (`312 x 92px`)
+  pxRect(ctx, pxL - 4, baseY - 76, 320, 92, '#050304');
+  pxRect(ctx, pxL, baseY - 74, 312, 86, '#120b0d');
+  pxRect(ctx, pxL + 4, baseY - 72, 304, 74, '#211518');
+  pxRect(ctx, pxL + 8, baseY - 69, 296, 62, '#2d1c20');
+  pxRect(ctx, pxL + 12, baseY - 66, 288, 48, '#3d2219');
+  for (let bx = pxL + 6; bx < pxL + 302; bx += 16) {
+    pxRect(ctx, bx, baseY - 8, 13, 14, '#050304');
+    pxRect(ctx, bx + 2, baseY - 6, 9, 10, '#120b0d');
+    pxRect(ctx, bx + 3, baseY - 3, 7, 4, '#ea580c');
+    pxRect(ctx, bx + 5, baseY - 2, 3, 2, '#fef08a');
+  }
+  // Crenellated dark-bronze balustrades along plinth south edge
+  pxRect(ctx, pxL + 4, baseY - 12, 104, 4, '#451a03');
+  pxRect(ctx, pxL + 5, baseY - 13, 102, 2, '#d97706');
+  pxRect(ctx, cx + 48, baseY - 12, 104, 4, '#451a03');
+  pxRect(ctx, cx + 49, baseY - 13, 102, 2, '#d97706');
+
+  // 3. Twin Inlaid Molten Magma Forging Basins (`cx ± 106, baseY - 9`) fed by Outer Flank Lava Chutes (`cx ± 162`)
   for (const dir of [-1, 1] as const) {
     const kx = cx + dir * 106;
-    const ky = baseY - 12;
-    pxRect(ctx, kx - 24, ky - 8, 48, 18, '#090606');
-    pxRect(ctx, kx - 22, ky - 6, 44, 14, '#92400e');
+    const ky = baseY - 9;
+    // Narrow lava feeder trough along outer plinth rim from cliffside chute into forging basin
+    const runStart = dir < 0 ? cx - 162 : kx + 20;
+    const runW = dir < 0 ? kx - 20 - (cx - 162) : cx + 162 - (kx + 20);
+    pxRect(ctx, runStart, baseY - 18, runW + 4, 7, '#050304');
+    pxRect(ctx, runStart + 1, baseY - 16, runW + 2, 3, '#ea580c');
+    pxRect(ctx, runStart + 2, baseY - 15, runW, 2, '#fde047');
+
+    pxRect(ctx, kx - 24, ky - 8, 48, 18, '#050304');
+    pxRect(ctx, kx - 22, ky - 6, 44, 14, '#78350f');
     pxRect(ctx, kx - 19, ky - 4, 38, 10, '#ea580c');
     pxRect(ctx, kx - 16, ky - 3, 32, 7, '#f97316');
     pxRect(ctx, kx - 7, ky - 1, 12, 3, '#fef08a');
-    pxRect(ctx, kx - 3, ky + 7, 6, 5, '#d97706');
   }
 
-  // 4. Sweeping 88px-Wide Grand Obsidian Staircase descending south (`baseY - 6 .. baseY + 46`)
-  pxRect(ctx, cx - 46, baseY - 8, 92, 56, '#090606');
+  // 4. Sweeping 88px-Wide Glossy Dark Obsidian Staircase + Golden Reflected Firelight (`baseY - 6 .. baseY + 46`)
+  pxRect(ctx, cx - 46, baseY - 8, 92, 56, '#050304');
   for (let s = 0; s < 6; s++) {
     const sy = baseY - 4 + s * 8;
     const sw = 84 + s * 2;
-    pxRect(ctx, cx - sw / 2, sy, sw, 6, s % 2 === 0 ? '#38231e' : '#4a2e26');
-    pxRect(ctx, cx - sw / 2, sy, sw, 2, '#92400e');
-    pxRect(ctx, cx - sw / 2, sy + 6, sw, 2, '#120806');
+    pxRect(ctx, cx - sw / 2, sy, sw, 6, s % 2 === 0 ? '#140d0f' : '#211518');
+    pxRect(ctx, cx - sw / 2, sy, sw, 2, '#422925');
+    pxRect(ctx, cx - sw / 2, sy + 6, sw, 2, '#050304');
+    // Reflected portal golden-amber light streaming down stair center
+    const glowW = 26 + s * 2;
+    pxRect(ctx, cx - glowW / 2, sy + 1, glowW, 4, '#7c2d12');
+    pxRect(ctx, cx - Math.round(glowW * 0.34), sy + 2, Math.round(glowW * 0.68), 3, '#ea580c');
+    pxRect(ctx, cx - 5, sy + 2, 10, 2, '#facc15');
   }
-  // Spiked wrought-iron stair rails capped with glowing magma orbs
+  // Glossy reflected torchlight puddle below bottom stair
+  ctx.fillStyle = 'rgba(249, 115, 22, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + 54, 42, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  pxRect(ctx, cx - 10, baseY + 51, 20, 2, '#fde047');
+
+  // Dark obsidian stair balustrades + crimson thorn-rose clusters along inner rails
   for (const dir of [-1, 1] as const) {
     const rx = dir < 0 ? cx - 45 : cx + 41;
-    pxRect(ctx, rx, baseY - 8, 4, 52, '#090606');
-    pxRect(ctx, rx + 1, baseY - 8, 2, 51, '#b45309');
-    pxRect(ctx, rx - 1, baseY + 39, 6, 6, '#090606');
-    pxRect(ctx, rx, baseY + 40, 4, 4, '#f97316');
-    pxRect(ctx, rx + 1, baseY + 41, 2, 2, '#fef08a');
-  }
-  // Imperial Crimson & Gold Carpet Runner down Grand Staircase
-  pxRect(ctx, cx - 14, baseY - 6, 28, 52, '#450a0a');
-  pxRect(ctx, cx - 11, baseY - 6, 22, 51, '#dc2626');
-  pxRect(ctx, cx - 4, baseY - 6, 8, 50, '#fde047');
-
-  // Twin Sculpted Bronze Dragon-Guardian Statues flanking stair mouth (`cx ± 54`)
-  for (const dir of [-1, 1] as const) {
-    const gx = cx + dir * 54;
-    const gy = baseY + 38;
-    pxRect(ctx, gx - 8, gy, 16, 8, '#090606');
-    pxRect(ctx, gx - 7, gy + 1, 14, 5, '#78350f');
-    pxRect(ctx, gx - 6, gy + 1, 12, 2, '#d97706');
-    // Dragon guardian wings, torso & horned head
-    pxRect(ctx, gx - 7, gy - 12, 14, 8, '#451a03');
-    pxRect(ctx, gx - 5, gy - 11, 10, 11, '#b45309');
-    pxRect(ctx, gx - 4, gy - 15, 8, 5, '#d97706');
-    pxRect(ctx, gx - 4, gy - 18, 2, 3, '#fde047');
-    pxRect(ctx, gx + 2, gy - 18, 2, 3, '#fde047');
-    pxRect(ctx, gx + (dir < 0 ? 1 : -3), gy - 13, 2, 2, '#fef08a');
+    pxRect(ctx, rx, baseY - 8, 4, 52, '#050304');
+    pxRect(ctx, rx + 1, baseY - 8, 2, 51, '#78350f');
+    const roseX = dir < 0 ? cx - 39 : cx + 33;
+    for (let ry = baseY - 2; ry <= baseY + 38; ry += 8) {
+      pxRect(ctx, roseX, ry, 6, 6, '#14532d');
+      pxRect(ctx, roseX + 1, ry + 1, 4, 4, '#991b1b');
+      pxRect(ctx, roseX + 2, ry + 2, 2, 2, '#dc2626');
+    }
   }
 
-  // 5. Lower Keep Gatehouse & Twin Flank Bastion Walls across splice `512px..542px`
-  drawObsidianWallPanel(ctx, cx, baseY - 42, 82, 40, 4, false, true);
-  pxRect(ctx, cx - 28, baseY - 40, 56, 38, '#090606');
-  pxRect(ctx, cx - 24, baseY - 36, 48, 34, '#1c100d');
-  pxRect(ctx, cx - 14, baseY - 12, 28, 12, '#c2410c');
-  pxRect(ctx, cx - 10, baseY - 14, 20, 4, '#fef08a');
-  drawObsidianWallPanel(ctx, cx - 114, baseY - 40, 38, 38, 2, false);
-  drawObsidianWallPanel(ctx, cx + 114, baseY - 40, 38, 38, 2, false);
+  // 4 Roaring Forged-Iron Fire-Braziers flanking Upper & Lower Staircase
+  drawObsidianBrazier(ctx, cx - 44, baseY - 2, 0.9);
+  drawObsidianBrazier(ctx, cx + 44, baseY - 2, 0.9);
+  drawObsidianBrazier(ctx, cx - 54, baseY + 42, 1.15);
+  drawObsidianBrazier(ctx, cx + 54, baseY + 42, 1.15);
+
+  // 5. Clean Obsidian Foundation Plinth Skirt seamlessly splicing overhead `baseY - 32` down to stairs (`baseY - 6`)
+  pxRect(ctx, pxL, baseY - 36, 312, 17, '#050304');
+  pxRect(ctx, pxL + 3, baseY - 35, 306, 14, '#120b0d');
+  pxRect(ctx, pxL + 6, baseY - 34, 300, 11, '#211518');
+  pxRect(ctx, pxL + 6, baseY - 23, 300, 3, '#050304');
+  pxRect(ctx, pxL + 6, baseY - 20, 300, 2, '#92400e');
+  // Grounded buttress pier bases aligning vertically with overhead piers (`cx ± 152, ± 124, ± 92, ± 58, ± 28`)
+  for (const offset of [-152, -124, -92, -58, -28, 24, 54, 88, 120, 148]) {
+    pxRect(ctx, cx + offset, baseY - 36, 4, 18, '#050304');
+    pxRect(ctx, cx + offset + 1, baseY - 35, 2, 16, '#b45309');
+  }
+  // Incandescent portal threshold descending smoothly onto top obsidian stair landing (`baseY - 6`)
+  pxRect(ctx, cx - 24, baseY - 36, 48, 31, '#050304');
+  pxRect(ctx, cx - 22, baseY - 35, 44, 29, '#991b1b');
+  pxRect(ctx, cx - 18, baseY - 35, 36, 28, '#ea580c');
+  pxRect(ctx, cx - 10, baseY - 35, 20, 27, '#facc15');
+  pxRect(ctx, cx - 3, baseY - 35, 6, 26, '#fffbeb');
+  pxRect(ctx, cx - 24, baseY - 7, 48, 3, '#fde047');
 
   // Forged-iron catenary chains linking flanking fire-chain pillars (`x = 19, 24; y = 38..40`)
   for (const chainX of [19 * TILE_SIZE + 8, 24 * TILE_SIZE + 8]) {
@@ -3960,8 +4483,9 @@ export function drawColossalInfernoCitadelBase(ctx: CanvasRenderingContext2D): v
 
 /**
  * Cached 520x448px Colossal Obsidian Dragon Citadel overhead canvas:
- * Sweeping Bronze Dragon Crown Horns, Balanced Caldera Lava Spire, Molten Dragon Crest Wheel,
- * Horned Dragon-Maw Archway, Iron-Chain Battlement Bridges, and Twin Dragon Bastions.
+ * Massive Flat-Topped Crenellated Volcanic Fortress Keep with square armored watch-bastions,
+ * twin cliffside molten lava cascades, iron-barred furnace bays, a raised forged-iron portcullis,
+ * and a Horned Dragon-Crucible War-Crown framing the Blazing Inferno Moon!
  */
 export function getColossalInfernoCitadelCanvas(): HTMLCanvasElement {
   if (cachedInfernoCitadelCanvas) return cachedInfernoCitadelCanvas;
@@ -3974,103 +4498,80 @@ export function getColossalInfernoCitadelCanvas(): HTMLCanvasElement {
 
   const cx = INFERNO_W / 2; // 260px
 
-  // Layer 1: Volcanic Heat Aura & Floating Embers
+  // Layer 1: Dark Volcanic Storm Clouds, Firelight Backlight & Blazing Inferno Moon (`cx, 72`)
   drawVolcanicSkyGlow(ctx, cx);
 
-  // Layer 2: Outer Obsidian Basalt Crag Buttresses inside plinth width (`cx ± 142`)
+  // Layer 2: Outer Square Watch-Bastions (`cx ± 148`, `y = 322..448`) + Outer Flank Lava Spillways (`cx ± 162`)
   for (const dir of [-1, 1] as const) {
-    const fx = cx + dir * 142;
-    pxRect(ctx, fx - 16, 428, 32, 22, '#090606');
-    pxRect(ctx, fx - 14, 430, 28, 16, '#78350f');
-    drawObsidianSpire(ctx, fx, 430, 15, 108, true);
+    const bastX = cx + dir * 148;
+    drawObsidianWallPanel(ctx, bastX, 322, 24, 126, 1, 'slit', true);
+    drawObsidianBrazier(ctx, bastX - dir * 6, 315, 0.85);
+    // Molten lava cascade channel pouring down outer cliffside shoulder into plinth basins
+    drawObsidianLavaChannel(ctx, cx + dir * 162, 374, 74);
   }
 
-  // Layer 3: Iron-Chain Battlement Bridges linking Twin Dragon Bastion Towers (`cx ± 114`)
+  // Layer 3: Sturdy Mid-Tier Square War-Towers (`cx ± 100`, `y = 250..448`)
   for (const dir of [-1, 1] as const) {
-    const bx0 = dir < 0 ? 148 : 312;
-    pxRect(ctx, bx0, 382, 60, 26, '#090606');
-    pxRect(ctx, bx0 + 2, 386, 56, 18, '#38231e');
-    pxRect(ctx, bx0 + 5, 390, 50, 8, '#d97706');
-    for (let px = bx0 + 9; px < bx0 + 56; px += 10) {
-      pxRect(ctx, px, 388, 3, 12, '#1c100d');
-    }
-    pxRect(ctx, bx0, 378, 60, 5, '#57362e');
+    const midX = cx + dir * 100;
+    drawObsidianWallPanel(ctx, midX, 250, 26, 198, 1, 'furnace', true);
+    drawObsidianBrazier(ctx, midX, 243, 0.9);
   }
 
-  // Twin Volcanic Dragon Bastion Towers (`cx ± 114` -> `146` & `374`)
+  // Layer 4: Heavy Connecting Curtain Rampart Wall (`y = 278..360`) closing all interior fortress spans
+  drawObsidianWallPanel(ctx, cx, 278, 84, 82, 0, 'slit', true);
+  drawObsidianFortressWindow(ctx, cx - 58, 290, 12, 42, 'slit');
+  drawObsidianFortressWindow(ctx, cx + 58, 290, 12, 42, 'slit');
+
+  // Layer 5: Massive Central Square Obsidian Donjon Keep (`cx`, `y = 148..286`, `halfW = 48`) + Dragon-Crucible Crown
+  drawObsidianWallPanel(ctx, cx, 148, 48, 138, 0, 'furnace', true);
+  drawObsidianFortressWindow(ctx, cx - 28, 162, 12, 56, 'slit');
+  drawObsidianFortressWindow(ctx, cx, 158, 24, 68, 'furnace');
+  drawObsidianFortressWindow(ctx, cx + 28, 162, 12, 56, 'slit');
+  drawObsidianBrazier(ctx, cx - 40, 141, 0.85);
+  drawObsidianBrazier(ctx, cx + 40, 141, 0.85);
+
+  // Crown Bastion Penthouse (`y = 114..148`, `halfW = 28`) topped with outward Dragon-Horn War Finials (flat fortress crown!)
+  drawObsidianWallPanel(ctx, cx, 114, 28, 34, 1, 'furnace', true);
   for (const dir of [-1, 1] as const) {
-    const towerCx = cx + dir * 114;
-    drawObsidianWallPanel(ctx, towerCx, 356, 38, 104, 2, true, true);
-    drawObsidianWallPanel(ctx, towerCx, 298, 30, 58, 2, false);
-    drawObsidianSpire(ctx, towerCx, 298, 34, 100, true);
-    drawObsidianSpire(ctx, towerCx - 26, 356, 9, 42, false);
-    drawObsidianSpire(ctx, towerCx + 26, 356, 9, 42, false);
-    pxRect(ctx, towerCx - 4, 194, 8, 8, '#ea580c');
-    pxRect(ctx, towerCx - 2, 192, 4, 6, '#fef08a');
+    const hx = cx + dir * 24;
+    pxRect(ctx, hx - 3, 98, 6, 12, '#050304');
+    pxRect(ctx, hx - 2, 99, 4, 10, '#451a03');
+    pxRect(ctx, hx + dir * 2 - 1, 93, 4, 7, '#050304');
+    pxRect(ctx, hx + dir * 2, 94, 2, 5, '#f59e0b');
+    pxRect(ctx, hx + dir * 4, 90, 2, 4, '#fde047');
   }
+  // Central Blazing Magma Crucible Beacon on top parapet
+  pxRect(ctx, cx - 7, 102, 14, 7, '#050304');
+  pxRect(ctx, cx - 6, 103, 12, 5, '#ea580c');
+  pxRect(ctx, cx - 3, 99, 6, 6, '#facc15');
+  pxRect(ctx, cx - 1, 98, 2, 4, '#fffbeb');
 
-  // Layer 4: Colossal Central Mount Infinity Obsidian Keep (`cx = 260`)
-  drawObsidianWallPanel(ctx, cx, 334, 82, 128, 4, true, true);
+  // Layer 6: Foreground Square Barbican Gatehouse (`y = 326..448`), Heavy Bronze Gate Lintel & Portcullis Portal
+  drawObsidianWallPanel(ctx, cx, 326, 64, 122, 0, 'slit', true);
+  drawObsidianFortressWindow(ctx, cx - 48, 344, 12, 82, 'slit');
+  drawObsidianFortressWindow(ctx, cx + 48, 344, 12, 82, 'slit');
 
-  // Carved Horned Dragon-Maw Archway, Amber Dragon-Brow Eyes, Fluted Iron Pillars & Chain Braziers
-  pxRect(ctx, cx - 34, 352, 68, 106, '#090606');
-  pxRect(ctx, cx - 30, 356, 60, 102, '#160d0b');
-  // Sculpted dark obsidian dragon-brow lintel with glowing amber eyes
-  pxRect(ctx, cx - 26, 340, 52, 18, '#090606');
-  pxRect(ctx, cx - 20, 342, 40, 12, '#422925');
-  pxRect(ctx, cx - 12, 346, 5, 3, '#f97316');
-  pxRect(ctx, cx - 10, 347, 2, 2, '#fef08a');
-  pxRect(ctx, cx + 7, 346, 5, 3, '#f97316');
-  pxRect(ctx, cx + 9, 347, 2, 2, '#fef08a');
-  pxRect(ctx, cx - 26, 355, 52, 3, '#d97706');
-  // Jagged obsidian & ivory fangs lining dragon maw arch
-  for (const fx of [cx - 19, cx - 7, cx + 4, cx + 16]) {
-    pxRect(ctx, fx, 358, 3, 7, '#d6d3d1');
-    pxRect(ctx, fx + 1, 360, 1, 6, '#ffffff');
+  // Heavy Chamfered-Trapezoid Bronze-Iron Gatehouse Pediment & Ember Crest (`y = 316..344`)
+  for (let row = 0; row <= 26; row++) {
+    const hw = Math.round(16 + row * 1.15);
+    const gy = 316 + row;
+    pxRect(ctx, cx - hw - 3, gy, hw * 2 + 6, 1, '#050304');
+    pxRect(ctx, cx - hw - 1, gy, hw * 2 + 2, 1, row < 4 || row > 22 ? '#b45309' : '#362124');
   }
-  // Fluted forged-iron entrance pillars & hanging molten portal braziers
-  for (const dir of [-1, 1] as const) {
-    const colX = cx + dir * 28;
-    pxRect(ctx, colX - 3, 358, 6, 96, '#334155');
-    pxRect(ctx, colX - 1, 358, 2, 96, '#94a3b8');
-    pxRect(ctx, colX - 4, 356, 8, 4, '#d97706');
-    const bx = cx + dir * 18;
-    pxRect(ctx, bx - 3, 434, 6, 12, '#090606');
-    pxRect(ctx, bx - 2, 429, 4, 6, '#ea580c');
-    pxRect(ctx, bx - 1, 428, 2, 4, '#fef08a');
-  }
-  // Anvil Altar Pedestal & Glowing Molten Dragon Digi-Core (`y = 392..424`)
-  pxRect(ctx, cx - 14, 434, 28, 18, '#45241b');
-  pxRect(ctx, cx - 10, 430, 20, 6, '#d97706');
-  pxRect(ctx, cx - 10, 392, 20, 28, '#c2410c');
-  pxRect(ctx, cx - 7, 395, 14, 22, '#f97316');
-  pxRect(ctx, cx - 4, 398, 8, 14, '#fde047');
-  pxRect(ctx, cx - 2, 400, 4, 9, '#ffffff');
+  stampPixelDisk(ctx, cx, 328, 6, '#050304');
+  stampPixelDisk(ctx, cx, 328, 5, '#d97706');
+  pxRect(ctx, cx - 2, 326, 4, 4, '#fef08a');
 
-  // Second Tier Crucible Hall (`y = 240..334`) + Turrets + Dragon Crest Wheel + Twin Lava Streams
-  drawObsidianWallPanel(ctx, cx, 240, 66, 94, 2, true);
-  drawObsidianSpire(ctx, cx - 66, 242, 11, 62, false);
-  drawObsidianSpire(ctx, cx + 66, 242, 11, 62, false);
-  drawDragonCrestWheel(ctx, cx, 286, 21);
-  for (const dir of [-1, 1] as const) {
-    pxRect(ctx, cx + dir * 42 - 2, 250, 4, 84, '#ea580c');
-    pxRect(ctx, cx + dir * 42 - 1, 252, 2, 80, '#fde047');
-  }
+  // Massive Portcullis Fortress Portal (`y = 342..448`)
+  drawObsidianFortressWindow(ctx, cx, 342, 52, 106, 'portcullis');
 
-  // Third Tier Upper Belfry (`y = 180..240`) + Sweeping Imperial Dragon Crown Horns
-  drawObsidianWallPanel(ctx, cx, 180, 44, 60, 3, false);
-  drawDragonCrownHorns(ctx, cx, 198);
-  drawObsidianSpire(ctx, cx - 46, 182, 10, 48, false);
-  drawObsidianSpire(ctx, cx + 46, 182, 10, 48, false);
+  // Twin Portal Fire-Braziers seated cleanly on pier bases (`cx ± 34`)
+  drawObsidianBrazier(ctx, cx - 34, 446, 0.78);
+  drawObsidianBrazier(ctx, cx + 34, 446, 0.78);
 
-  // Balanced Volcanic Caldera Spire (`yBase = 180, height = 82` -> crater at `98`, clearing north coast!)
-  drawObsidianSpire(ctx, cx, 180, 44, 82, true);
-  // Open glowing lava crater rim & floating Solar Ember Crown orb
-  pxRect(ctx, cx - 10, 96, 20, 6, '#090606');
-  pxRect(ctx, cx - 8, 94, 16, 6, '#ea580c');
-  pxRect(ctx, cx - 5, 95, 10, 4, '#f97316');
-  pxRect(ctx, cx - 3, 93, 6, 4, '#fef08a');
-  pxRect(ctx, cx - 1, 87, 2, 10, '#ffffff');
+  // Sweeping Crimson Velvet War-Drapery cascading across outer bastions (`cx ± 168 .. cx ± 122`)
+  drawCrimsonSwagDrapery(ctx, cx - 168, 368, cx - 122, 412, 12);
+  drawCrimsonSwagDrapery(ctx, cx + 122, 412, cx + 168, 368, 12);
 
   cachedInfernoCitadelCanvas = c;
   return c;
@@ -4085,8 +4586,8 @@ export const DIGI_INFERNO_CITADEL_WORLD_POS = {
 
 /**
  * Pure analytical hit-test (zero `getImageData`) checking whether an entity walking north of
- * Obsidian Dragon Citadel's ground splice (`worldY <= pos.y + pos.h`) is occluded by its spires,
- * dragon horns, twin bastion towers, or basalt buttresses so it smoothly turns translucent (`alpha = 0.38`).
+ * Obsidian Dragon Citadel's ground splice (`worldY <= pos.y + pos.h`) is occluded by its square
+ * donjon keep, fortress ramparts, or outer watch-bastions so it turns translucent (`alpha = 0.38`).
  */
 export function isPointOccludedByInfernoCitadel(
   worldX: number,
@@ -4114,27 +4615,12 @@ export function isPointOccludedByInfernoCitadel(
     for (const sx of sampleXs) {
       const lx = sx - pos.x;
 
-      // 1. Central Obsidian Keep & Balanced Caldera Spire (`ly = 88..448`)
-      if (ly >= 88 && ly <= 448) {
-        const taper = ly <= 140 ? 26 : ly <= 182 ? 52 : ly <= 242 ? 70 : 88;
-        if (Math.abs(lx - cx) <= taper) {
+      if (ly >= 100 && ly <= 448) {
+        const halfSpan =
+          ly <= 146 ? 32 : ly <= 246 ? 52 : ly <= 320 ? 128 : 172;
+        if (Math.abs(lx - cx) <= halfSpan) {
           return true;
         }
-      }
-
-      // 2. Curved Forged-Bronze Dragon Crown Horns (`ly = 138..212`)
-      if (ly >= 138 && ly <= 212 && Math.abs(lx - cx) <= 92) {
-        return true;
-      }
-
-      // 3. Twin Volcanic Dragon Bastion Towers (`ly = 194..448`)
-      if (ly >= 194 && ly <= 448 && (Math.abs(lx - (cx - 114)) <= 40 || Math.abs(lx - (cx + 114)) <= 40)) {
-        return true;
-      }
-
-      // 4. Outer Obsidian Basalt Crag Buttresses (`ly = 320..448`)
-      if (ly >= 320 && ly <= 448 && Math.abs(lx - cx) >= 126 && Math.abs(lx - cx) <= 160) {
-        return true;
       }
     }
   }
@@ -4279,30 +4765,34 @@ const ZEPHYR_H = 448;
 let cachedZephyrCitadelCanvas: HTMLCanvasElement | null = null;
 
 function drawZephyrSkyHalo(ctx: CanvasRenderingContext2D, cx: number): void {
-  // Airy translucent seafoam-teal & white breeze halo strictly within cx ± 110 (worldX >= 1140px)
-  ctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
-  ctx.beginPath();
-  ctx.ellipse(cx, 130, 108, 54, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(240, 253, 250, 0.16)';
-  ctx.beginPath();
-  ctx.ellipse(cx, 120, 74, 38, 0, 0, Math.PI * 2);
-  ctx.fill();
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    const dist = 46 + (i % 3) * 18;
-    const sx = Math.round(cx + Math.cos(a) * dist * 1.15);
-    const sy = Math.round(122 + Math.sin(a) * dist * 0.58);
-    pxRect(ctx, sx - 2, sy, 5, 1, i % 2 === 0 ? '#5eead4' : '#ffffff');
-    pxRect(ctx, sx, sy - 1, 1, 3, '#fde047');
+  // Focused sunlit mint-aqua & burnished gold aura behind the Observatory Dome
+  for (const [gx, gy, rx, ry, col] of [
+    [cx, 168, 84, 42, 'rgba(45, 212, 191, 0.14)'],
+    [cx, 126, 60, 32, 'rgba(153, 246, 228, 0.16)'],
+    [cx, 84, 36, 22, 'rgba(254, 240, 138, 0.18)'],
+  ] as const) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(gx, gy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    const dist = 42 + (i % 4) * 18;
+    const sx = Math.round(cx + Math.cos(a) * dist * 1.18);
+    const sy = Math.round(112 + Math.sin(a) * dist * 0.52);
+    pxRect(ctx, sx, sy, 1, 1, i % 2 === 0 ? '#ccfbf1' : '#fde047');
+    if (i % 5 === 0) {
+      pxRect(ctx, sx - 1, sy, 3, 1, '#99f6e4');
+      pxRect(ctx, sx, sy - 1, 1, 3, '#fde047');
+    }
   }
 }
 
 /**
- * Curved ribbed turquoise-jade bell/onion wind-temple dome with shingled courses,
- * pearl highlight sheen, gilded meridian ribs, and golden weathervane collar.
+ * Hemispherical ribbed jade-mint & burnished-gold Sky Observatory Dome (rounded dome silhouette, NO pointy spikes!).
  */
-function drawZephyrDome(
+function drawZephyrRoyalDome(
   ctx: CanvasRenderingContext2D,
   cx: number,
   yBase: number,
@@ -4310,41 +4800,175 @@ function drawZephyrDome(
   height: number
 ): void {
   for (let dy = 0; dy <= height; dy++) {
-    const t = dy / Math.max(1, height);
+    const t = Math.min(1, dy / Math.max(1, height));
     const sy = Math.round(yBase - dy);
-    const swell = Math.sin(t * Math.PI * 0.85) * 0.14;
-    const curHalf = Math.max(1, Math.round(halfW * (Math.pow(1 - t, 0.78) + swell * (1 - t * 0.6))));
+    const curHalf = Math.max(2, Math.round(halfW * Math.sqrt(Math.max(0, 1 - t * t * 0.94))));
     const xL = Math.round(cx - curHalf);
     const xR = Math.round(cx + curHalf);
 
-    pxRect(ctx, xL - 1, sy, 1, 1, '#134e4a');
-    pxRect(ctx, xR + 1, sy, 1, 1, '#134e4a');
+    pxRect(ctx, xL - 1, sy, 1, 1, '#0b3332');
+    pxRect(ctx, xR + 1, sy, 1, 1, '#0b3332');
 
-    const isRib = dy > 2 && dy % 7 === 0;
-    const centerSplit = Math.round(cx - curHalf * 0.08);
-    if (centerSplit > xL) {
-      ctx.fillStyle = isRib ? '#115e59' : t > 0.7 ? '#14b8a6' : t > 0.3 ? '#0f766e' : '#134e4a';
-      ctx.fillRect(xL, sy, centerSplit - xL, 1);
+    const wTot = Math.max(1, xR - xL + 1);
+    const leftStop = Math.round(cx - curHalf * 0.14);
+    if (leftStop > xL) {
+      ctx.fillStyle = t > 0.65 ? '#0f766e' : '#0f5c57';
+      ctx.fillRect(xL, sy, leftStop - xL, 1);
     }
-    const midW = Math.max(1, Math.round(curHalf * 0.42));
-    ctx.fillStyle = isRib ? '#0f766e' : t > 0.65 ? '#99f6e4' : '#2dd4bf';
-    ctx.fillRect(centerSplit, sy, midW, 1);
+    const midEnd = Math.round(cx + curHalf * 0.44);
+    ctx.fillStyle = t > 0.62 ? '#2dd4bf' : '#14b8a6';
+    ctx.fillRect(leftStop, sy, Math.max(1, midEnd - leftStop), 1);
 
-    const rightStart = centerSplit + midW;
-    if (xR >= rightStart) {
-      ctx.fillStyle = isRib ? '#2dd4bf' : t > 0.55 ? '#fefce8' : '#5eead4';
-      ctx.fillRect(rightStart, sy, xR - rightStart + 1, 1);
+    if (xR >= midEnd) {
+      ctx.fillStyle = t > 0.55 ? '#ccfbf1' : '#99f6e4';
+      ctx.fillRect(midEnd, sy, xR - midEnd + 1, 1);
     }
 
-    // Horizontal gold-and-ivory wind-ring molding bands
-    if (dy > 4 && dy < height - 6 && dy % 14 < 2 && curHalf > 6) {
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(xL + 1, sy, Math.max(2, xR - xL - 1), 1);
+    // Converging burnished-gold observatory meridian ribs
+    if (curHalf >= 6) {
+      for (const frac of [-0.56, 0, 0.54]) {
+        const rx = Math.round(cx + curHalf * frac);
+        pxRect(ctx, rx, sy, 1, 1, frac === 0 || dy % 2 === 0 ? '#fde047' : '#d97706');
+      }
+    }
+    if (wTot >= 10 && dy > 3 && dy < height - 5 && dy % 14 === 0) {
+      pxRect(ctx, xL + 1, sy, wTot - 2, 1, '#fbbf24');
     }
   }
-  pxRect(ctx, Math.round(cx - halfW - 3), yBase - 2, Math.round(halfW * 2 + 6), 4, '#134e4a');
-  pxRect(ctx, Math.round(cx - halfW - 1), yBase - 1, Math.round(halfW * 2 + 2), 2, '#fbbf24');
-  pxRect(ctx, Math.round(cx - halfW), yBase - 3, Math.round(halfW * 2), 1, '#f0fdfa');
+  // Projecting ivory-and-gold equatorial drum cornice around dome rim
+  pxRect(ctx, Math.round(cx - halfW - 3), yBase - 2, Math.round(halfW * 2 + 6), 4, '#0b3332');
+  pxRect(ctx, Math.round(cx - halfW - 2), yBase - 1, Math.round(halfW * 2 + 4), 2, '#fbbf24');
+  pxRect(ctx, Math.round(cx - halfW - 1), yBase - 3, Math.round(halfW * 2 + 2), 1, '#fdfcf7');
+}
+
+/**
+ * Circular gilded astrolabe / armillary wind-vane finial crowning rounded observatory domes.
+ */
+function drawZephyrAstrolabeFinial(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  yBase: number,
+  radius: number
+): void {
+  const cy = Math.round(yBase - radius - 4);
+  pxRect(ctx, cx - 1, cy + radius - 1, 2, 6, '#0b3332');
+  pxRect(ctx, cx, cy + radius - 1, 1, 5, '#fbbf24');
+  stampPixelDisk(ctx, cx, cy, radius + 1, '#0b3332');
+  stampPixelDisk(ctx, cx, cy, radius, '#fbbf24');
+  stampPixelDisk(ctx, cx, cy, Math.max(2, radius - 2), '#0f766e');
+  stampPixelDisk(ctx, cx, cy, Math.max(1, radius - 4), '#99f6e4');
+  // Crosshair armillary equator & glowing gold orb
+  pxRect(ctx, cx - radius - 2, cy, radius * 2 + 4, 1, '#fde047');
+  pxRect(ctx, cx, cy - radius - 2, 1, radius * 2 + 4, '#fde047');
+  pxRect(ctx, cx - 1, cy - 1, 2, 2, '#ffffff');
+}
+
+/**
+ * Semi-circular classical colonnade archway framed by alabaster pillars & jade-mint sunlight.
+ */
+function drawCelestialMarbleArch(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  yTop: number,
+  w: number,
+  h: number,
+  variant: 'portal' | 'sanctuary' | 'lancet'
+): void {
+  const half = Math.max(3, Math.floor(w / 2));
+  const archH = Math.min(Math.round(h * 0.42), half);
+  const bodyTop = yTop + archH;
+
+  for (let dy = 0; dy <= archH; dy++) {
+    const t = dy / Math.max(1, archH);
+    const ry = yTop + dy;
+    const rowW = Math.max(2, Math.round(half * Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t)))));
+
+    pxRect(ctx, cx - rowW - 2, ry, rowW * 2 + 4, 1, '#0b3332');
+    pxRect(ctx, cx - rowW - 1, ry, rowW * 2 + 2, 1, variant === 'portal' ? '#fbbf24' : '#f59e0b');
+
+    if (rowW > 2) {
+      const innerCol = variant === 'portal' ? '#0f766e' : variant === 'sanctuary' ? '#0d9488' : '#14b8a6';
+      pxRect(ctx, cx - rowW + 1, ry, Math.max(1, rowW * 2 - 2), 1, innerCol);
+    }
+    if (variant === 'portal' && rowW > 6) {
+      const glowW = Math.max(1, rowW - 5);
+      pxRect(ctx, cx - glowW, ry, glowW * 2, 1, t > 0.6 ? '#ccfbf1' : '#2dd4bf');
+    } else if (rowW > 3) {
+      pxRect(ctx, cx, ry, 1, 1, '#ffffff');
+    }
+  }
+
+  const bodyH = Math.max(4, h - archH);
+  pxRect(ctx, cx - half - 2, bodyTop, half * 2 + 4, bodyH + 1, '#0b3332');
+  pxRect(ctx, cx - half - 1, bodyTop, half * 2 + 2, bodyH, '#fbbf24');
+
+  if (variant === 'portal') {
+    // Nested ivory-and-gold classical colonnade arch opening into radiant mint-aqua wind portal
+    pxRect(ctx, cx - half + 1, bodyTop, half * 2 - 2, bodyH - 1, '#e6f4f1');
+    pxRect(ctx, cx - half + 4, bodyTop + 1, Math.max(4, half * 2 - 8), bodyH - 2, '#0f5c57');
+    pxRect(ctx, cx - half + 7, bodyTop + 2, Math.max(4, half * 2 - 14), bodyH - 3, '#14b8a6');
+    const glowW = Math.max(5, Math.floor(half * 0.48));
+    pxRect(ctx, cx - glowW, bodyTop + 5, glowW * 2, bodyH - 6, '#5eead4');
+    pxRect(ctx, cx - Math.max(2, Math.floor(glowW * 0.6)), bodyTop + 8, Math.max(4, Math.floor(glowW * 1.2)), bodyH - 9, '#ccfbf1');
+    pxRect(ctx, cx - 2, bodyTop + 10, 4, Math.max(6, bodyH - 12), '#ffffff');
+    pxRect(ctx, cx, yTop + 6, 1, h - 8, '#fbbf24');
+    pxRect(ctx, cx - half + 5, bodyTop + 1, half * 2 - 10, 2, '#fdfcf7');
+  } else if (variant === 'sanctuary') {
+    pxRect(ctx, cx - half + 1, bodyTop, half * 2 - 2, bodyH - 1, '#0f766e');
+    pxRect(ctx, cx - half + 2, bodyTop + 1, Math.max(2, half * 2 - 4), bodyH - 3, '#2dd4bf');
+    pxRect(ctx, cx - half + 3, bodyTop + 2, Math.max(2, half * 2 - 6), Math.max(3, bodyH - 5), '#ccfbf1');
+    pxRect(ctx, cx - 1, bodyTop + 3, 2, Math.max(3, bodyH - 6), '#ffffff');
+    pxRect(ctx, cx, yTop + 4, 1, h - 5, '#d97706');
+  } else {
+    pxRect(ctx, cx - half + 1, bodyTop, half * 2 - 2, bodyH - 1, '#0d9488');
+    pxRect(ctx, cx - half + 2, bodyTop + 1, Math.max(2, half * 2 - 4), Math.max(3, bodyH - 4), '#5eead4');
+    pxRect(ctx, cx - 1, bodyTop + 2, 2, Math.max(3, bodyH - 6), '#f0fdfa');
+    pxRect(ctx, cx, yTop + 4, 1, h - 5, '#d97706');
+  }
+
+  if (h >= 28 && variant !== 'portal') {
+    pxRect(ctx, cx - half + 1, yTop + Math.floor(h * 0.54), half * 2 - 2, 1, '#f59e0b');
+  }
+  pxRect(ctx, cx - half - 2, yTop + h - 1, half * 2 + 4, 2, '#0b3332');
+  pxRect(ctx, cx - half - 1, yTop + h - 2, half * 2 + 2, 1, '#fdfcf7');
+}
+
+function drawCelestialStarBanner(ctx: CanvasRenderingContext2D, cx: number, yTop: number, w: number, h: number): void {
+  const half = Math.max(3, Math.floor(w / 2));
+  const rectH = Math.max(8, h - 8);
+  // Gilded crossbar finial
+  pxRect(ctx, cx - half - 2, yTop - 1, half * 2 + 4, 3, '#0b3332');
+  pxRect(ctx, cx - half - 1, yTop, half * 2 + 2, 2, '#fde047');
+  // Jade-mint & gold silk wind banner
+  pxRect(ctx, cx - half - 1, yTop + 2, half * 2 + 2, rectH, '#0b3332');
+  pxRect(ctx, cx - half, yTop + 2, half * 2, rectH - 1, '#fbbf24');
+  pxRect(ctx, cx - half + 1, yTop + 3, half * 2 - 2, rectH - 3, '#0f766e');
+  pxRect(ctx, cx - half + 2, yTop + 4, Math.max(2, half * 2 - 4), Math.max(4, rectH - 6), '#14b8a6');
+  for (let dy = 0; dy < 7; dy++) {
+    const bw = Math.max(1, Math.round(half * (1 - dy / 7)));
+    pxRect(ctx, cx - bw - 1, yTop + 2 + rectH + dy, bw * 2 + 2, 1, '#0b3332');
+    pxRect(ctx, cx - bw, yTop + 2 + rectH + dy, bw * 2, 1, bw <= 2 ? '#fde047' : '#0f766e');
+  }
+  // Golden 8-point wind-rose emblem in banner center
+  const sy = yTop + Math.round(rectH * 0.44);
+  pxRect(ctx, cx, sy - 4, 1, 9, '#fde047');
+  pxRect(ctx, cx - 3, sy, 7, 1, '#fde047');
+  pxRect(ctx, cx - 1, sy - 1, 3, 3, '#ccfbf1');
+}
+
+function drawCelestialRoseUrn(ctx: CanvasRenderingContext2D, cx: number, baseY: number, scale = 1): void {
+  const half = Math.max(3, Math.round(5 * scale));
+  pxRect(ctx, cx - half, baseY - 6, half * 2, 7, '#0b3332');
+  pxRect(ctx, cx - half + 1, baseY - 5, half * 2 - 2, 5, '#dbece8');
+  pxRect(ctx, cx - half - 1, baseY - 10, half * 2 + 2, 5, '#0b3332');
+  pxRect(ctx, cx - half, baseY - 9, half * 2, 3, '#fdfcf7');
+  pxRect(ctx, cx - half, baseY - 10, half * 2, 1, '#f59e0b');
+  // Bouquet of seafoam-mint, gold & ivory wind-blossoms
+  pxRect(ctx, cx - half - 1, baseY - 15, half * 2 + 2, 6, '#15803d');
+  pxRect(ctx, cx - half, baseY - 16, 4, 4, '#0f766e');
+  pxRect(ctx, cx + half - 4, baseY - 16, 4, 4, '#5eead4');
+  pxRect(ctx, cx - 2, baseY - 18, 5, 5, '#ffffff');
+  pxRect(ctx, cx - 1, baseY - 14, 3, 3, '#fde047');
 }
 
 function drawZephyrWallPanel(
@@ -4354,233 +4978,173 @@ function drawZephyrWallPanel(
   halfW: number,
   wallH: number,
   archCount: number,
-  banners: boolean,
-  withWallLanterns = false
+  variant: 'sanctuary' | 'lancet' = 'lancet'
 ): void {
   const xL = Math.round(cx - halfW);
   const wTot = Math.round(halfW * 2);
 
-  // Warm cream-alabaster classical marble masonry + staggered ashlar courses
-  pxRect(ctx, xL - 1, yTop, wTot + 2, wallH, '#134e4a');
-  pxRect(ctx, xL + 2, yTop + 2, wTot - 4, wallH - 4, '#cbd5e1');
+  // Sunlit ivory-alabaster masonry trimmed in jade-teal & burnished gold
+  pxRect(ctx, xL - 1, yTop, wTot + 2, wallH, '#0b3332');
+  pxRect(ctx, xL + 2, yTop + 2, wTot - 4, wallH - 4, '#dbece8');
   pxRect(ctx, xL + 4, yTop + 5, wTot - 8, wallH - 9, '#f0fdfa');
-  pxRect(ctx, xL + 6, yTop + 8, wTot - 12, Math.max(8, wallH - 20), '#fefce8');
+  pxRect(ctx, xL + 6, yTop + 8, wTot - 12, Math.max(8, wallH - 20), '#fdfcf7');
   for (let gy = yTop + 14; gy < yTop + wallH - 16; gy += 12) {
-    pxRect(ctx, xL + 5, gy, wTot - 10, 1, '#ccfbf1');
+    pxRect(ctx, xL + 5, gy, wTot - 10, 1, '#dbece8');
   }
-  for (let gx = xL + 16; gx < xL + wTot - 14; gx += 16) {
-    pxRect(ctx, gx, yTop + 6, 2, wallH - 18, '#e2e8f0');
+  for (let gx = xL + 14; gx < xL + wTot - 12; gx += 14) {
+    pxRect(ctx, gx, yTop + 6, 2, wallH - 18, '#dbece8');
   }
-  if (wallH >= 56) {
-    pxRect(ctx, xL + 3, yTop + Math.floor(wallH * 0.45), wTot - 6, 4, '#0f766e');
-    pxRect(ctx, xL + 4, yTop + Math.floor(wallH * 0.45) + 1, wTot - 8, 2, '#2dd4bf');
-    pxRect(ctx, xL + 4, yTop + Math.floor(wallH * 0.45), wTot - 8, 1, '#fde047');
-  }
-  // Turquoise marble lower wainscoting
-  pxRect(ctx, xL + 2, yTop + wallH - 14, wTot - 4, 12, '#0f766e');
-  pxRect(ctx, xL + 4, yTop + wallH - 12, wTot - 8, 8, '#2dd4bf');
-  pxRect(ctx, xL + 4, yTop + wallH - 14, wTot - 8, 2, '#fbbf24');
+  // Bottom jade-teal marble plinth wainscot trimmed in gold
+  pxRect(ctx, xL + 2, yTop + wallH - 13, wTot - 4, 11, '#0b3332');
+  pxRect(ctx, xL + 4, yTop + wallH - 11, wTot - 8, 7, '#0f766e');
+  pxRect(ctx, xL + 4, yTop + wallH - 13, wTot - 8, 2, '#fbbf24');
 
-  // Fluted ivory-teal marble pilasters
+  // Fluted ivory-and-gold classical temple columns
   for (const dir of [-1, 1] as const) {
-    const px = dir < 0 ? xL : xL + wTot - 6;
-    pxRect(ctx, px, yTop, 6, wallH, '#134e4a');
-    pxRect(ctx, px + 1, yTop + 1, 4, wallH - 2, '#14b8a6');
-    pxRect(ctx, px + 2, yTop + 2, 2, wallH - 4, '#f8fafc');
+    const px = dir < 0 ? xL : xL + wTot - 5;
+    pxRect(ctx, px, yTop, 5, wallH, '#0b3332');
+    pxRect(ctx, px + 1, yTop + 1, 3, wallH - 2, '#dbece8');
+    pxRect(ctx, px + 2, yTop + 2, 1, wallH - 4, '#fbbf24');
   }
 
-  // Deep eave shadow + classical dentil cornice with seafoam scalloped trim
-  pxRect(ctx, xL - 3, yTop - 3, wTot + 6, 6, '#134e4a');
-  pxRect(ctx, xL - 2, yTop - 2, wTot + 4, 3, '#fde047');
-  pxRect(ctx, xL + 2, yTop + 3, wTot - 4, 3, '#115e59');
-  for (let ix = xL + 2; ix < xL + wTot - 2; ix += 7) {
-    pxRect(ctx, ix, yTop + 4, 2, 3, '#5eead4');
+  // Smooth Classical Dentil Cornice & Balustrade Parapet (zero Gothic spikes!)
+  pxRect(ctx, xL - 3, yTop - 3, wTot + 6, 5, '#0b3332');
+  pxRect(ctx, xL - 2, yTop - 2, wTot + 4, 2, '#fde047');
+  pxRect(ctx, xL + 2, yTop + 2, wTot - 4, 3, '#0f766e');
+  for (let bx = xL + 2; bx < xL + wTot - 4; bx += 8) {
+    pxRect(ctx, bx, yTop - 5, 5, 2, '#0b3332');
+    pxRect(ctx, bx + 1, yTop - 4, 3, 2, '#fdfcf7');
   }
 
-  // Refined sky-glass arched lancet windows with gilded transoms & marble sills
-  if (archCount > 0) {
-    const usable = Math.max(16, wTot - 34);
+  if (archCount === 1) {
+    const wx = Math.round(cx);
+    const winW = Math.min(14, Math.max(8, wTot - 12));
+    drawCelestialMarbleArch(ctx, wx, yTop + 8, winW, Math.max(16, wallH - 23), variant);
+  } else if (archCount > 1) {
+    const margin = Math.min(16, Math.max(9, Math.floor(wTot * 0.24)));
+    const usable = Math.max(8, wTot - margin * 2);
     for (let i = 0; i < archCount; i++) {
-      const frac = archCount === 1 ? 0.5 : i / (archCount - 1);
-      const wx = Math.round(xL + 17 + frac * usable);
-      const half = 6;
-      const wh = Math.max(14, wallH - 25);
-      pxRect(ctx, wx - half - 2, yTop + 10, half * 2 + 4, wh, '#134e4a');
-      pxRect(ctx, wx - half, yTop + 8, half * 2, 5, '#0f766e');
-      pxRect(ctx, wx - half, yTop + 11, half * 2, wh - 4, '#0284c7');
-      pxRect(ctx, wx - half + 2, yTop + 9, half * 2 - 4, wh - 4, '#7dd3fc');
-      pxRect(ctx, wx - 1, yTop + 9, 2, wh - 5, '#fefce8');
-      pxRect(ctx, wx - half, yTop + 9 + Math.floor(wh * 0.42), half * 2, 1, '#fbbf24');
-      pxRect(ctx, wx, yTop + 9, 1, wh - 4, '#0f766e');
-      pxRect(ctx, wx - half - 2, yTop + 9 + wh - 2, half * 2 + 4, 2, '#f8fafc');
-    }
-  }
-
-  // Flowing turquoise-and-gold wind pennants
-  if (banners && wTot >= 64) {
-    for (const bx of [xL + 10, xL + wTot - 18]) {
-      pxRect(ctx, bx, yTop + 5, 8, Math.min(28, wallH - 16), '#0f766e');
-      pxRect(ctx, bx + 1, yTop + 6, 6, Math.min(24, wallH - 20), '#2dd4bf');
-      pxRect(ctx, bx + 3, yTop + 8, 2, Math.min(18, wallH - 24), '#fef08a');
-    }
-  }
-
-  // Optional warm golden breeze lanterns along colonnade pilasters
-  if (withWallLanterns) {
-    for (const dir of [-1, 1] as const) {
-      const lx = dir < 0 ? xL + 8 : xL + wTot - 11;
-      const ly = yTop + Math.floor(wallH * 0.58);
-      pxRect(ctx, lx, ly, 3, 5, '#134e4a');
-      pxRect(ctx, lx, ly + 1, 3, 3, '#fbbf24');
-      pxRect(ctx, lx + 1, ly + 1, 1, 2, '#ffffff');
-    }
-  }
-}
-
-function drawZephyrTempleWings(ctx: CanvasRenderingContext2D, cx: number): void {
-  // Sweeping multi-tiered alabaster-marble & gold feathered sky-wings (`cx ± 152` -> strictly >= 1096px, clear of Yggdrasil!)
-  for (const dir of [-1, 1] as const) {
-    const plumes = [
-      { dyTop: 254, reach: 152, thick: 20 },
-      { dyTop: 292, reach: 148, thick: 19 },
-      { dyTop: 332, reach: 142, thick: 17 },
-      { dyTop: 372, reach: 136, thick: 14 },
-    ];
-    for (const p of plumes) {
-      const steps = 18;
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const wx = Math.round(cx + dir * (92 + t * (p.reach - 92)));
-        const wy = Math.round(p.dyTop + (1 - Math.pow(t, 1.15)) * 22);
-        const h = Math.max(4, Math.round(p.thick * (1 - t * 0.55)));
-        pxRect(ctx, wx - 3, wy - 1, 6, h + 2, '#134e4a');
-        pxRect(ctx, wx - 2, wy, 4, h, t > 0.72 ? '#5eead4' : '#e2e8f0');
-        pxRect(ctx, wx - 1, wy + 1, 2, Math.max(2, h - 4), t > 0.76 ? '#fde047' : '#fefce8');
-      }
-    }
-  }
-}
-
-function drawZephyrWindRose(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
-  stampPixelDisk(ctx, cx, cy, r + 3, '#134e4a');
-  stampPixelDisk(ctx, cx, cy, r + 1, '#fbbf24');
-  stampPixelDisk(ctx, cx, cy, r, '#0f766e');
-  stampPixelDisk(ctx, cx, cy, r - 3, '#2dd4bf');
-  stampPixelDisk(ctx, cx, cy, r - 7, '#fefce8');
-  stampPixelDisk(ctx, cx, cy, r - 11, '#fbbf24');
-  stampPixelDisk(ctx, cx, cy, 4, '#ffffff');
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4;
-    for (let s = 4; s <= r; s += 2) {
-      pxRect(ctx, Math.round(cx + Math.cos(a) * s), Math.round(cy + Math.sin(a) * s), 1, 1, '#134e4a');
+      const frac = i / (archCount - 1);
+      const wx = Math.round(xL + margin + frac * usable);
+      drawCelestialMarbleArch(ctx, wx, yTop + 8, 12, Math.max(16, wallH - 23), variant);
     }
   }
 }
 
 /**
- * Floor-layer alabaster sky-marble base of Skywind Aether Citadel (`worldY 432..576`):
- * colonnade arch plinth (`296x92px`, worldX >= 1098px), blossom garlands, twin wind-rose reflection
- * courtyards, `88px` Ivory Staircase with aquamarine finials, and Twin Sculpted Gryphon Guardians.
+ * Floor-layer alabaster & jade-mint base of Skywind Aether Citadel (`worldY 432..576`):
+ * directional SE grounding shadow over pale terrain, sunlit ivory colonnade plinth (`292px`),
+ * Twin Mint-Jade Wind Pools, `88px` Fountain Staircase & 4 White-Marble Rose Urns.
  */
 export function drawColossalZephyrCitadelBase(ctx: CanvasRenderingContext2D): void {
   const cx = (DIGI_ZEPHYR_CITADEL.x + DIGI_ZEPHYR_CITADEL.w / 2) * TILE_SIZE; // 1248px
   const baseY = (DIGI_ZEPHYR_CITADEL.y + DIGI_ZEPHYR_CITADEL.h) * TILE_SIZE; // 528px
 
-  // 1. Airy Teal Shadow Ellipse + Breeze Halo (worldX >= 1100px)
-  ctx.fillStyle = 'rgba(19, 78, 74, 0.22)';
+  // 1. Directional SE Grounding Shadow (critical to anchor white-walled Skywind against light terrain!)
+  const pxL = cx - 146;
+  ctx.fillStyle = 'rgba(11, 51, 50, 0.30)';
+  ctx.fillRect(pxL + 8, baseY + 10, 302, 16);
+  ctx.fillRect(pxL + 292, baseY - 68, 12, 86);
+  ctx.fillRect(cx - 42, baseY + 46, 98, 10);
+  ctx.fillRect(cx + 46, baseY - 4, 8, 54);
+  ctx.fillStyle = 'rgba(11, 51, 50, 0.26)';
   ctx.beginPath();
-  ctx.ellipse(cx, baseY, 148, 36, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + 4, baseY + 8, 156, 40, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(94, 234, 212, 0.14)';
+  ctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
   ctx.beginPath();
   ctx.ellipse(cx, baseY, 134, 28, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. Stepped Alabaster-Marble & Mint-Garland Colonnade Plinth (`296 x 92px`)
-  const pxL = cx - 146;
-  pxRect(ctx, pxL - 2, baseY - 76, 296, 92, '#134e4a');
-  pxRect(ctx, pxL, baseY - 74, 292, 86, '#0f766e');
-  pxRect(ctx, pxL + 4, baseY - 72, 284, 74, '#99f6e4');
-  pxRect(ctx, pxL + 8, baseY - 69, 276, 62, '#e2e8f0');
-  pxRect(ctx, pxL + 12, baseY - 66, 268, 48, '#fefce8');
+  // 2. Stepped Alabaster-Marble & Jade-Gold Colonnade Plinth (`292px`)
+  pxRect(ctx, pxL - 2, baseY - 76, 296, 92, '#0b3332');
+  pxRect(ctx, pxL, baseY - 74, 292, 86, '#dbece8');
+  pxRect(ctx, pxL + 4, baseY - 72, 284, 74, '#f0fdfa');
+  pxRect(ctx, pxL + 8, baseY - 69, 276, 62, '#fdfcf7');
+  pxRect(ctx, pxL + 12, baseY - 66, 268, 48, '#ccfbf1');
   for (let bx = pxL + 6; bx < pxL + 282; bx += 16) {
-    pxRect(ctx, bx, baseY - 8, 13, 14, '#134e4a');
-    pxRect(ctx, bx + 2, baseY - 6, 9, 10, '#14b8a6');
-    pxRect(ctx, bx + 3, baseY - 6, 5, 4, '#ffffff');
-    if (bx % 32 === 0) {
-      pxRect(ctx, bx + 2, baseY + 1, 9, 3, '#34d399');
-      pxRect(ctx, bx + 5, baseY + 1, 3, 2, '#fef08a');
-    }
+    pxRect(ctx, bx, baseY - 8, 13, 14, '#0b3332');
+    pxRect(ctx, bx + 2, baseY - 6, 9, 10, '#0f766e');
+    pxRect(ctx, bx + 4, baseY - 5, 5, 6, '#2dd4bf');
+    pxRect(ctx, bx + 5, baseY - 4, 3, 3, '#ccfbf1');
   }
-  // Ivory & gold sanctuary balustrades
   pxRect(ctx, pxL + 4, baseY - 12, 96, 4, '#0f766e');
-  pxRect(ctx, pxL + 5, baseY - 13, 94, 2, '#f8fafc');
+  pxRect(ctx, pxL + 5, baseY - 13, 94, 2, '#fdfcf7');
   pxRect(ctx, cx + 46, baseY - 12, 96, 4, '#0f766e');
-  pxRect(ctx, cx + 47, baseY - 13, 94, 2, '#f8fafc');
+  pxRect(ctx, cx + 47, baseY - 13, 94, 2, '#fdfcf7');
 
-  // 3. Twin Inlaid Wind-Rose Reflection Courtyards (`cx ± 100`)
+  // 3. Twin Inlaid Jade-Mint Wind Reflecting Pools (`cx ± 100, baseY - 9`)
   for (const dir of [-1, 1] as const) {
     const kx = cx + dir * 100;
-    const ky = baseY - 12;
-    pxRect(ctx, kx - 22, ky - 8, 44, 18, '#134e4a');
-    pxRect(ctx, kx - 20, ky - 6, 40, 14, '#fefce8');
+    const ky = baseY - 9;
+    pxRect(ctx, kx - 22, ky - 8, 44, 18, '#0b3332');
+    pxRect(ctx, kx - 20, ky - 6, 40, 14, '#fdfcf7');
     pxRect(ctx, kx - 17, ky - 4, 34, 10, '#0d9488');
-    pxRect(ctx, kx - 14, ky - 3, 28, 7, '#5eead4');
-    pxRect(ctx, kx - 6, ky - 1, 12, 2, '#ffffff');
+    pxRect(ctx, kx - 14, ky - 3, 28, 7, '#2dd4bf');
+    pxRect(ctx, kx - 8, ky - 1, 14, 2, '#99f6e4');
+    pxRect(ctx, kx - 2, ky - 2, 4, 1, '#ffffff');
   }
 
-  // 4. Sweeping 88px-Wide Grand Ivory-Marble Staircase descending south (`baseY - 6 .. baseY + 46`)
-  pxRect(ctx, cx - 46, baseY - 8, 92, 56, '#134e4a');
+  // 4. Sweeping 88px-Wide Luminous Marble Fountain Staircase (`baseY - 6 .. baseY + 46`)
+  pxRect(ctx, cx - 46, baseY - 8, 92, 56, '#0b3332');
   for (let s = 0; s < 6; s++) {
     const sy = baseY - 4 + s * 8;
     const sw = 84 + s * 2;
-    pxRect(ctx, cx - sw / 2, sy, sw, 6, s % 2 === 0 ? '#cbd5e1' : '#e2e8f0');
+    pxRect(ctx, cx - sw / 2, sy, sw, 6, s % 2 === 0 ? '#dbece8' : '#f8fafc');
     pxRect(ctx, cx - sw / 2, sy, sw, 2, '#ffffff');
-    pxRect(ctx, cx - sw / 2, sy + 6, sw, 2, '#14b8a6');
+    pxRect(ctx, cx - sw / 2, sy + 6, sw, 2, '#94a3b8');
+    const cascadeW = 20 + s * 2;
+    pxRect(ctx, cx - cascadeW / 2, sy + 1, cascadeW, 4, '#0d9488');
+    pxRect(ctx, cx - Math.round(cascadeW * 0.34), sy + 2, Math.round(cascadeW * 0.68), 3, '#2dd4bf');
+    pxRect(ctx, cx - 4, sy + 2, 8, 2, '#ccfbf1');
   }
-  // Alabaster stair balustrades capped with glowing aquamarine wind-orbs
+  ctx.fillStyle = 'rgba(20, 184, 166, 0.32)';
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + 52, 44, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + 52, 44, 9, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  pxRect(ctx, cx - 12, baseY + 49, 24, 3, '#99f6e4');
+  pxRect(ctx, cx - 4, baseY + 47, 8, 5, '#ffffff');
+
   for (const dir of [-1, 1] as const) {
     const rx = dir < 0 ? cx - 45 : cx + 41;
-    pxRect(ctx, rx, baseY - 8, 4, 52, '#134e4a');
-    pxRect(ctx, rx + 1, baseY - 8, 2, 51, '#e2e8f0');
-    pxRect(ctx, rx - 1, baseY + 39, 6, 6, '#134e4a');
-    pxRect(ctx, rx, baseY + 40, 4, 4, '#2dd4bf');
-    pxRect(ctx, rx + 1, baseY + 41, 2, 2, '#fef08a');
-  }
-  // Seafoam-Teal & Gold Wind Carpet Runner
-  pxRect(ctx, cx - 14, baseY - 6, 28, 52, '#134e4a');
-  pxRect(ctx, cx - 11, baseY - 6, 22, 51, '#14b8a6');
-  pxRect(ctx, cx - 4, baseY - 6, 8, 50, '#fde047');
-
-  // Twin Sculpted Winged-Gryphon Guardian Statues flanking stair mouth (`cx ± 54`)
-  for (const dir of [-1, 1] as const) {
-    const gx = cx + dir * 54;
-    const gy = baseY + 38;
-    pxRect(ctx, gx - 8, gy, 16, 8, '#134e4a');
-    pxRect(ctx, gx - 7, gy + 1, 14, 5, '#cbd5e1');
-    pxRect(ctx, gx - 6, gy + 1, 12, 2, '#ffffff');
-    // Winged marble Gryphon guardian statue with gilded crest
-    pxRect(ctx, gx - 7, gy - 11, 14, 7, '#5eead4');
-    pxRect(ctx, gx - 5, gy - 11, 10, 11, '#e2e8f0');
-    pxRect(ctx, gx - 4, gy - 15, 8, 5, '#f8fafc');
-    pxRect(ctx, gx - 2, gy - 17, 4, 2, '#fbbf24');
-    pxRect(ctx, gx + (dir < 0 ? 1 : -3), gy - 13, 2, 2, '#0284c7');
+    pxRect(ctx, rx, baseY - 8, 4, 52, '#0b3332');
+    pxRect(ctx, rx + 1, baseY - 8, 2, 51, '#fbbf24');
   }
 
-  // 5. Lower Sanctuary Colonnade & Flank Rotunda walls extending smoothly across splice `496px..526px`
-  drawZephyrWallPanel(ctx, cx, baseY - 42, 78, 40, 4, false, true);
-  pxRect(ctx, cx - 28, baseY - 40, 56, 38, '#134e4a');
-  pxRect(ctx, cx - 24, baseY - 36, 48, 34, '#0f766e');
-  pxRect(ctx, cx - 14, baseY - 12, 28, 12, '#2dd4bf');
-  pxRect(ctx, cx - 10, baseY - 14, 20, 4, '#fde047');
-  drawZephyrWallPanel(ctx, cx - 110, baseY - 40, 36, 38, 2, false);
-  drawZephyrWallPanel(ctx, cx + 110, baseY - 40, 36, 38, 2, false);
+  drawCelestialRoseUrn(ctx, cx - 44, baseY - 2, 0.9);
+  drawCelestialRoseUrn(ctx, cx + 44, baseY - 2, 0.9);
+  drawCelestialRoseUrn(ctx, cx - 54, baseY + 42, 1.12);
+  drawCelestialRoseUrn(ctx, cx + 54, baseY + 42, 1.12);
+
+  // 5. Clean Carved Marble Foundation Plinth Skirt splicing `baseY - 32` down to stairs (`baseY - 6`)
+  pxRect(ctx, pxL, baseY - 36, 292, 17, '#0b3332');
+  pxRect(ctx, pxL + 3, baseY - 35, 286, 14, '#0f766e');
+  pxRect(ctx, pxL + 6, baseY - 34, 280, 11, '#dbece8');
+  pxRect(ctx, pxL + 6, baseY - 23, 280, 3, '#0b3332');
+  pxRect(ctx, pxL + 6, baseY - 20, 280, 2, '#fbbf24');
+  for (const offset of [-142, -116, -84, -64, -26, 22, 60, 80, 112, 138]) {
+    pxRect(ctx, cx + offset, baseY - 36, 4, 18, '#0b3332');
+    pxRect(ctx, cx + offset + 1, baseY - 35, 2, 16, '#fdfcf7');
+  }
+  // Radiant mint-aqua & ivory portal threshold leading onto top stair landing (`baseY - 6`)
+  pxRect(ctx, cx - 22, baseY - 36, 44, 31, '#0b3332');
+  pxRect(ctx, cx - 20, baseY - 35, 40, 29, '#0d9488');
+  pxRect(ctx, cx - 16, baseY - 35, 32, 28, '#2dd4bf');
+  pxRect(ctx, cx - 9, baseY - 35, 18, 27, '#99f6e4');
+  pxRect(ctx, cx - 3, baseY - 35, 6, 26, '#ffffff');
+  pxRect(ctx, cx - 22, baseY - 7, 44, 3, '#fde047');
 }
 
 /**
  * Cached 520x448px Colossal Skywind Aether Citadel overhead canvas:
- * Sweeping Feathered Alabaster Sky-Wings, Twin Turquoise Gale-Dome Rotundas, Winged Classical
- * Aether Archway with Gryphon Guardians, Grand Celestial Windmill Nave (`cx, 282`), and balanced Dome.
+ * Grand Classical Sky-Observatory Temple in Jade-Mint, Ivory Alabaster & Burnished Gold,
+ * featuring Hemispherical Ribbed Observatory Domes, Semi-Circular Colonnade Arches,
+ * Golden Armillary Sphere Crown, Wide Classical Temple Pediment, and Terrace Waterfalls!
  */
 export function getColossalZephyrCitadelCanvas(): HTMLCanvasElement {
   if (cachedZephyrCitadelCanvas) return cachedZephyrCitadelCanvas;
@@ -4593,93 +5157,95 @@ export function getColossalZephyrCitadelCanvas(): HTMLCanvasElement {
 
   const cx = ZEPHYR_W / 2; // 260px
 
-  // Layer 1: Seafoam Wind Aura & Sparkles
+  // Layer 1: Sunlit Seafoam-Mint & Golden Celestial Halo
   drawZephyrSkyHalo(ctx, cx);
 
-  // Layer 2: Multi-Tiered Ivory-Marble & Gold Feathered Sky-Wings (`cx ± 152`)
-  drawZephyrTempleWings(ctx, cx);
-
-  // Layer 3: Open Arched Sky-Marble Bridges linking Twin Gale-Dome Rotundas (`cx ± 110`)
+  // Layer 2: Far Open Colonnade Wing Pavilions (`cx ± 148`, `y = 342..448`) + Small Mint Cupolas & Waterfalls
   for (const dir of [-1, 1] as const) {
-    const bx0 = dir < 0 ? 152 : 310;
-    pxRect(ctx, bx0, 382, 58, 26, '#134e4a');
-    pxRect(ctx, bx0 + 2, 386, 54, 18, '#2dd4bf');
-    pxRect(ctx, bx0 + 5, 390, 48, 9, '#fefce8');
-    for (let px = bx0 + 9; px < bx0 + 54; px += 10) {
-      pxRect(ctx, px, 389, 3, 12, '#0f766e');
+    const farX = cx + dir * 148;
+    drawZephyrWallPanel(ctx, farX, 342, 17, 106, 1, 'lancet');
+    drawZephyrRoyalDome(ctx, farX, 342, 16, 20);
+    drawZephyrAstrolabeFinial(ctx, farX, 322, 4);
+    const wfX = cx + dir * 156;
+    pxRect(ctx, wfX - 3, 412, 6, 36, '#0d9488');
+    pxRect(ctx, wfX - 2, 413, 4, 34, '#2dd4bf');
+    pxRect(ctx, wfX - 1, 413, 2, 34, '#ccfbf1');
+    pxRect(ctx, wfX - 4, 444, 8, 4, '#ffffff');
+  }
+
+  // Layer 3: Outer Observatory Rotundas (`cx ± 112`, `y = 296..448`) crowned with Broad Mint-Gold Domes
+  for (const dir of [-1, 1] as const) {
+    const rotX = cx + dir * 112;
+    drawZephyrWallPanel(ctx, rotX, 336, 24, 112, 1, 'sanctuary');
+    drawZephyrWallPanel(ctx, rotX, 296, 21, 40, 1, 'lancet');
+    drawZephyrRoyalDome(ctx, rotX, 296, 24, 30);
+    drawZephyrAstrolabeFinial(ctx, rotX, 266, 5);
+  }
+
+  // Layer 4: Connecting Mid-Center Open Sky Colonnade Gallery (`y = 250..342`) + Mint-Gold Banners
+  drawZephyrWallPanel(ctx, cx, 250, 86, 92, 0);
+  drawCelestialMarbleArch(ctx, cx - 48, 264, 16, 58, 'sanctuary');
+  drawCelestialMarbleArch(ctx, cx + 48, 264, 16, 58, 'sanctuary');
+  drawCelestialStarBanner(ctx, cx - 64, 256, 10, 46);
+  drawCelestialStarBanner(ctx, cx + 64, 256, 10, 46);
+
+  // Layer 5: Rounded Inner Colonnaded Drum Towers (`cx ± 76`, `y = 244..448`) + Matching Mint Mini-Domes
+  for (const dir of [-1, 1] as const) {
+    const inX = cx + dir * 76;
+    drawZephyrWallPanel(ctx, inX, 326, 18, 122, 1, 'sanctuary');
+    drawZephyrWallPanel(ctx, inX, 244, 16, 82, 1, 'lancet');
+    drawZephyrRoyalDome(ctx, inX, 244, 18, 22);
+    drawZephyrAstrolabeFinial(ctx, inX, 222, 4);
+    drawCelestialStarBanner(ctx, cx + dir * 94, 344, 10, 50);
+  }
+
+  // Layer 6: Upper Observatory Rotunda Drum (`y = 178..254`, `halfW = 50`) & Colossal Jade-Mint Observatory Dome (`y = 122..178`)
+  drawZephyrWallPanel(ctx, cx, 178, 50, 76, 0);
+  drawCelestialMarbleArch(ctx, cx - 30, 188, 12, 48, 'lancet');
+  drawCelestialMarbleArch(ctx, cx, 184, 22, 54, 'sanctuary');
+  drawCelestialMarbleArch(ctx, cx + 30, 188, 12, 48, 'lancet');
+  drawZephyrAstrolabeFinial(ctx, cx - 44, 176, 4);
+  drawZephyrAstrolabeFinial(ctx, cx + 44, 176, 4);
+
+  // Colossal Ribbed Jade-Mint Observatory Dome + Open Gilded Lantern Cupola + Golden Armillary Sphere Crown!
+  drawZephyrRoyalDome(ctx, cx, 178, 48, 56);
+  pxRect(ctx, cx - 9, 104, 18, 18, '#0b3332');
+  pxRect(ctx, cx - 7, 105, 14, 16, '#fdfcf7');
+  pxRect(ctx, cx - 4, 107, 8, 11, '#2dd4bf');
+  pxRect(ctx, cx - 2, 108, 4, 9, '#ccfbf1');
+  drawZephyrAstrolabeFinial(ctx, cx, 104, 9);
+
+  // Layer 7: Foreground Classical Temple Portico (`y = 324..448`), Wide Pediment Cornice & Wind-Rose Medallion
+  // Mid-gallery rounded observatory clerestory arch (`y = 256..298`)
+  drawCelestialMarbleArch(ctx, cx, 256, 28, 40, 'sanctuary');
+
+  // Foreground Grand Marble Nave (`y = 324..448`) + Semi-Circular Flanking Arches + Mint-Gold Banners
+  drawZephyrWallPanel(ctx, cx, 324, 68, 124, 0);
+  drawCelestialMarbleArch(ctx, cx - 54, 342, 14, 88, 'lancet');
+  drawCelestialMarbleArch(ctx, cx + 54, 342, 14, 88, 'lancet');
+  drawCelestialStarBanner(ctx, cx - 39, 336, 10, 66);
+  drawCelestialStarBanner(ctx, cx + 39, 336, 10, 66);
+
+  // Wide Low-Slope Classical Temple Pediment (`y = 298..326`, ±66px) replacing pointy Gothic gables!
+  for (let row = 0; row <= 26; row++) {
+    const hw = Math.max(4, Math.round(6 + row * 2.35));
+    const gy = 298 + row;
+    pxRect(ctx, cx - hw - 3, gy, hw * 2 + 6, 1, '#0b3332');
+    pxRect(ctx, cx - hw - 1, gy, hw * 2 + 2, 1, row <= 2 || row >= 23 ? '#fbbf24' : '#fdfcf7');
+    if (hw > 8) {
+      pxRect(ctx, cx - hw + 4, gy, (hw - 4) * 2, 1, '#e6f4f1');
     }
-    pxRect(ctx, bx0, 378, 58, 5, '#fde047');
   }
+  // Central Jade-Mint & Gold Wind-Rose Wheel Medallion (`cx, 315`)
+  stampPixelDisk(ctx, cx, 315, 9, '#0b3332');
+  stampPixelDisk(ctx, cx, 315, 8, '#fbbf24');
+  stampPixelDisk(ctx, cx, 315, 6, '#0f766e');
+  pxRect(ctx, cx, 310, 1, 11, '#fde047');
+  pxRect(ctx, cx - 5, 315, 11, 1, '#fde047');
+  pxRect(ctx, cx - 1, 314, 3, 3, '#ccfbf1');
 
-  // Twin Gale-Dome Rotundas (`cx ± 110` -> `150` & `370`)
-  for (const dir of [-1, 1] as const) {
-    const towerCx = cx + dir * 110;
-    drawZephyrWallPanel(ctx, towerCx, 356, 36, 104, 2, true, true);
-    drawZephyrWallPanel(ctx, towerCx, 300, 28, 56, 2, false);
-    for (const chX of [towerCx - 12, towerCx, towerCx + 12]) {
-      pxRect(ctx, chX - 1, 312, 2, 10, '#f59e0b');
-    }
-    drawZephyrDome(ctx, towerCx, 300, 32, 60);
-    pxRect(ctx, towerCx - 1, 224, 2, 16, '#fbbf24');
-    pxRect(ctx, towerCx + 1, 226, 9, 4, '#2dd4bf');
-    pxRect(ctx, towerCx + 2, 227, 6, 2, '#fef08a');
-  }
-
-  // Layer 4: Colossal Central Skywind Sanctuary (`cx = 260`)
-  drawZephyrWallPanel(ctx, cx, 334, 78, 128, 4, true, true);
-
-  // Classical Winged Aether Archway: Ivory Pediment, Winged Zephyr Medallion, Fluted Columns & Silk Drapes
-  pxRect(ctx, cx - 32, 352, 64, 106, '#134e4a');
-  pxRect(ctx, cx - 28, 356, 56, 102, '#0f766e');
-  // Carved alabaster-and-gold arched pediment over threshold (`y = 338..356`)
-  for (let row = 0; row < 16; row++) {
-    const hw = Math.round(32 - row * 1.8);
-    pxRect(ctx, cx - hw, 354 - row, hw * 2, 1, row < 3 ? '#fbbf24' : '#fefce8');
-  }
-  // Gilded Winged Zephyr Crest Medallion inside pediment
-  stampPixelDisk(ctx, cx, 349, 6, '#134e4a');
-  pxRect(ctx, cx - 8, 347, 16, 2, '#fde047');
-  pxRect(ctx, cx - 3, 346, 6, 6, '#5eead4');
-  pxRect(ctx, cx - 1, 348, 2, 2, '#ffffff');
-  // Fluted alabaster marble entrance columns + flowing turquoise silk drapes + portal braziers
-  for (const dir of [-1, 1] as const) {
-    const colX = cx + dir * 26;
-    pxRect(ctx, colX - 3, 358, 6, 96, '#e2e8f0');
-    pxRect(ctx, colX - 1, 358, 2, 96, '#ffffff');
-    pxRect(ctx, colX - 4, 356, 8, 4, '#fbbf24');
-    // Silk drapes framing portal upper arch
-    pxRect(ctx, cx + (dir < 0 ? -22 : 16), 360, 6, 20, '#14b8a6');
-    pxRect(ctx, cx + (dir < 0 ? -21 : 17), 362, 3, 16, '#fde047');
-    const bx = cx + dir * 16;
-    pxRect(ctx, bx - 3, 434, 6, 12, '#134e4a');
-    pxRect(ctx, bx - 2, 429, 4, 6, '#2dd4bf');
-    pxRect(ctx, bx - 1, 428, 2, 4, '#fef08a');
-  }
-  // Marble Altar Pedestal & Levitating Emerald-Cyan Tempest Core (`y = 392..424`)
-  pxRect(ctx, cx - 14, 434, 28, 18, '#cbd5e1');
-  pxRect(ctx, cx - 10, 430, 20, 6, '#fbbf24');
-  pxRect(ctx, cx - 10, 392, 20, 28, '#14b8a6');
-  pxRect(ctx, cx - 7, 395, 14, 22, '#5eead4');
-  pxRect(ctx, cx - 4, 398, 8, 14, '#7dd3fc');
-  pxRect(ctx, cx - 2, 400, 4, 9, '#ffffff');
-
-  // Second Tier Grand Windmill Nave (`y = 236..334`) + Side Pinnacles + Central Compass Hub
-  drawZephyrWallPanel(ctx, cx, 236, 64, 98, 2, true);
-  drawZephyrDome(ctx, cx - 64, 238, 10, 42);
-  drawZephyrDome(ctx, cx + 64, 238, 10, 42);
-  drawZephyrWindRose(ctx, cx, 282, 22);
-
-  // Third Tier Sky-Lantern Pavilion (`y = 178..236`) + Twin Golden Vane Pinnacles
-  drawZephyrWallPanel(ctx, cx, 178, 42, 58, 3, false);
-  drawZephyrDome(ctx, cx - 44, 180, 9, 34);
-  drawZephyrDome(ctx, cx + 44, 180, 9, 34);
-
-  // Balanced Turquoise-Jade Celestial Bell Dome (`yBase = 178, height = 58` -> `120`) + Anemometer Finial (`104`)
-  drawZephyrDome(ctx, cx, 178, 44, 58);
-  pxRect(ctx, cx - 1, 98, 2, 24, '#fbbf24');
-  pxRect(ctx, cx - 8, 104, 16, 2, '#f8fafc');
-  pxRect(ctx, cx - 5, 101, 10, 6, '#5eead4');
-  pxRect(ctx, cx - 2, 102, 4, 4, '#fef08a');
+  // Broad Semi-Circular Mint-Aqua Aether Portal (`y = 344..448`)
+  drawCelestialMarbleArch(ctx, cx, 344, 48, 104, 'portal');
 
   cachedZephyrCitadelCanvas = c;
   return c;
@@ -4694,8 +5260,8 @@ export const DIGI_ZEPHYR_CITADEL_WORLD_POS = {
 
 /**
  * Pure analytical hit-test (zero `getImageData`) checking whether an entity walking north of
- * Skywind Aether Citadel's ground splice (`worldY <= pos.y + pos.h`) is occluded by its spires,
- * sky-wings, or twin gale-dome rotundas so it smoothly turns translucent (`alpha = 0.38`).
+ * Skywind Aether Citadel's ground splice (`worldY <= pos.y + pos.h`) is occluded by its hemispherical
+ * observatory domes or classical wing colonnades so it turns translucent (`alpha = 0.38`).
  */
 export function isPointOccludedByZephyrCitadel(
   worldX: number,
@@ -4723,22 +5289,12 @@ export function isPointOccludedByZephyrCitadel(
     for (const sx of sampleXs) {
       const lx = sx - pos.x;
 
-      // 1. Central Sanctuary, Windmill Nave & Balanced Apex Dome (`ly = 96..448`)
-      if (ly >= 96 && ly <= 448) {
-        const taper = ly <= 144 ? 28 : ly <= 182 ? 48 : ly <= 238 ? 68 : 84;
+      if (ly >= 82 && ly <= 448) {
+        const taper =
+          ly <= 122 ? 18 : ly <= 178 ? 50 : ly <= 264 ? 92 : ly <= 340 ? 142 : 166;
         if (Math.abs(lx - cx) <= taper) {
           return true;
         }
-      }
-
-      // 2. Twin Gale-Dome Rotundas (`ly = 224..448`)
-      if (ly >= 224 && ly <= 448 && (Math.abs(lx - (cx - 110)) <= 38 || Math.abs(lx - (cx + 110)) <= 38)) {
-        return true;
-      }
-
-      // 3. Sculpted Alabaster Sky-Wings (`ly = 250..424`)
-      if (ly >= 250 && ly <= 424 && Math.abs(lx - cx) >= 92 && Math.abs(lx - cx) <= 154) {
-        return true;
       }
     }
   }
@@ -4800,42 +5356,110 @@ function drawWarmFrostLantern(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec
   pxRect(ctx, x + 3, y - 6, 10, 2, '#f8fafc');
 }
 
+/** Unified Celestia Sanctuary pixel-art cherry blossom tree matching Citadel sakura foliage. */
+function drawCelestiaSakuraTree(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  seed: number
+): void {
+  const cx = x + 16;
+  const by = y + 27;
+
+  fillFinePixelEllipse(ctx, cx, by + 2, 12, 4.5, 'rgba(15, 23, 42, 0.24)');
+  // Scattered fallen petals hugging tree roots
+  pxRect(ctx, cx - 10, by + 1, 2, 1, '#fbcfe8');
+  pxRect(ctx, cx + 6, by + 2, 2, 1, '#f472b6');
+  pxRect(ctx, cx + 2, by + 3, 2, 1, '#fbcfe8');
+
+  // Gnarled cherry-wood trunk & twin upper boughs
+  pxRect(ctx, cx - 4, by - 2, 8, 3, '#431407');
+  pxRect(ctx, cx - 3, by - 14, 6, 13, '#431407');
+  pxRect(ctx, cx - 2, by - 13, 4, 12, '#78350f');
+  pxRect(ctx, cx - 2, by - 12, 2, 9, '#92400e');
+  pxRect(ctx, cx - 7, by - 16, 6, 2, '#431407');
+  pxRect(ctx, cx + 2, by - 16, 6, 2, '#431407');
+
+  // 5-lobe scalloped pixel blossom crown matching Celestia Citadel sakura clouds
+  fillFineScallopedLeafLobe(ctx, cx - 8, by - 17, 7.5, 5.2, seed + 11, '#831843');
+  fillFineScallopedLeafLobe(ctx, cx + 8, by - 17, 7.5, 5.2, seed + 23, '#831843');
+  fillFineScallopedLeafLobe(ctx, cx, by - 21, 11.5, 7.2, seed + 37, '#9d174d');
+  fillFineScallopedLeafLobe(ctx, cx - 5, by - 23, 8, 5.5, seed + 53, '#db2777');
+  fillFineScallopedLeafLobe(ctx, cx + 5, by - 22, 7.5, 5.2, seed + 71, '#be185d');
+  fillFineScallopedLeafLobe(ctx, cx - 1, by - 26, 8.5, 5.5, seed + 89, '#ec4899');
+  fillFineScallopedLeafLobe(ctx, cx - 2, by - 24, 6.2, 4.2, seed + 107, '#f472b6');
+  fillFineScallopedLeafLobe(ctx, cx - 3, by - 26, 4.2, 3.0, seed + 131, '#fbcfe8');
+
+  for (const [pxOff, pyOff, col] of [
+    [-6, -28, '#fff1f2'],
+    [-2, -29, '#fff1f2'],
+    [2, -27, '#fbcfe8'],
+    [-9, -21, '#fbcfe8'],
+    [6, -23, '#f9a8d4'],
+    [-5, -18, '#f9a8d4'],
+    [8, -18, '#f472b6'],
+  ] as const) {
+    pxRect(ctx, cx + pxOff, by + pyOff, 2, 1, col);
+  }
+}
+
 function drawKoiPond(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): void {
   const x = m.x * TILE_SIZE;
   const y = m.y * TILE_SIZE;
   const w = m.w * TILE_SIZE; // 48
   const h = m.h * TILE_SIZE; // 32
   const cx = x + w / 2;
-  const cy = y + h / 2;
+  const cy = y + h / 2 + 1;
 
-  // Natural mossy stone-rimmed garden pond
-  ctx.fillStyle = '#3f6212';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, 22, 13, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#a8a29e';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, 20, 11, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#0369a1';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 1, 17, 9, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#0ea5e9';
-  ctx.beginPath();
-  ctx.ellipse(cx - 1, cy, 14, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // Lily pads & blooming pink lotus
+  // 3/4-Perspective Kyoto Mossy-Boulder Sanctuary Koi Pond
+  fillFinePixelEllipse(ctx, cx, cy + 3, 23, 12.2, 'rgba(15, 23, 42, 0.24)');
+  for (let dy = 3; dy >= 0; dy--) {
+    fillFinePixelEllipse(ctx, cx, cy + dy, 22, 11.4, '#292524');
+  }
+  for (let dy = 2; dy >= 1; dy--) {
+    fillFinePixelEllipse(ctx, cx, cy + dy, 21, 10.6, '#57534e');
+  }
+  fillFinePixelEllipse(ctx, cx, cy, 21, 10.6, '#78716c');
+  fillFinePixelEllipse(ctx, cx - 1, cy - 0.5, 20, 9.8, '#a8a29e');
+
+  // Layered crystal-blue pond water with northern rim shadow
+  fillFinePixelEllipse(ctx, cx, cy, 17.5, 8.2, '#0c4a6e');
+  fillFinePixelEllipse(ctx, cx, cy + 0.5, 16.8, 7.6, '#0369a1');
+  fillFinePixelEllipse(ctx, cx - 0.5, cy + 0.6, 13.8, 6.0, '#0284c7');
+  fillFinePixelEllipse(ctx, cx - 1, cy + 0.7, 9.5, 3.8, '#38bdf8');
+  pxRect(ctx, cx - 9, cy + 4, 8, 1, '#bae6fd');
+
+  // Natural mossy rim boulders + NW bamboo shishi-odoshi spring spout
+  for (const [bx, by, rw, rh] of [
+    [cx - 19, cy - 4, 7, 5],
+    [cx + 13, cy - 5, 6, 5],
+    [cx + 14, cy + 4, 7, 5],
+    [cx - 17, cy + 4, 6, 5],
+  ] as const) {
+    pxRect(ctx, bx, by, rw, rh, '#44403c');
+    pxRect(ctx, bx + 1, by + 1, rw - 2, rh - 2, '#78716c');
+    pxRect(ctx, bx + 1, by, rw - 3, 2, '#22c55e');
+    pxRect(ctx, bx + 2, by, 2, 1, '#4ade80');
+  }
+  pxRect(ctx, cx - 16, cy - 6, 3, 5, '#65a30d');
+  pxRect(ctx, cx - 14, cy - 3, 6, 2, '#ca8a04');
+  pxRect(ctx, cx - 9, cy - 2, 2, 3, '#7dd3fc');
+
+  // Visible swimming Koi silhouettes + emerald lily pads & sakura lotuses
+  pxRect(ctx, cx - 4, cy + 2, 5, 2, '#ea580c');
+  pxRect(ctx, cx - 2, cy + 2, 2, 1, '#fef08a');
+  pxRect(ctx, cx + 3, cy - 3, 4, 2, '#f8fafc');
+  pxRect(ctx, cx + 5, cy - 3, 1, 1, '#ef4444');
   for (const [lx, ly, flower] of [
     [cx - 9, cy - 2, true],
     [cx + 8, cy + 2, false],
-    [cx - 3, cy + 4, true],
+    [cx + 1, cy + 4, true],
   ] as const) {
-    pxRect(ctx, lx - 2, ly - 1, 5, 4, '#15803d');
-    pxRect(ctx, lx - 1, ly, 3, 2, '#4ade80');
+    fillFinePixelEllipse(ctx, lx, ly, 2.8, 1.5, '#15803d');
+    pxRect(ctx, lx - 1, ly - 1, 2, 1, '#4ade80');
     if (flower) {
-      pxRect(ctx, lx, ly - 1, 2, 2, '#fbcfe8');
-      pxRect(ctx, lx, ly, 1, 1, '#f43f5e');
+      pxRect(ctx, lx - 1, ly - 2, 3, 2, '#fbcfe8');
+      pxRect(ctx, lx, ly - 1, 1, 1, '#f43f5e');
     }
   }
 }
@@ -4850,10 +5474,11 @@ function drawSakuraOnsen(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): vo
   const cy = y + h / 2 + 2;
 
   drawGroundShadow(ctx, cx, y + h - 3, 28, 8);
-  // Warm cedar plank deck & bamboo sudare privacy fence along north terrace
-  pxRect(ctx, x + 2, y + 8, w - 4, h - 10, '#451a03');
-  pxRect(ctx, x + 4, y + 10, w - 8, h - 14, '#92400e');
-  pxRect(ctx, x + 6, y + 12, w - 12, h - 18, '#b45309');
+  // Warm cedar plank deck with 3px shaded front plank riser & bamboo privacy fence
+  pxRect(ctx, x + 2, y + 8, w - 4, h - 10, '#3b1a06');
+  pxRect(ctx, x + 4, y + 10, w - 8, h - 15, '#78350f');
+  pxRect(ctx, x + 5, y + 11, w - 10, h - 17, '#b45309');
+  pxRect(ctx, x + 4, y + h - 7, w - 8, 4, '#5c280a');
   // Bamboo privacy screen & crimson-gold noren banner on north rim
   pxRect(ctx, x + 4, y + 2, w - 8, 12, '#365314');
   pxRect(ctx, x + 6, y + 3, w - 12, 9, '#a3e635');
@@ -4862,38 +5487,26 @@ function drawSakuraOnsen(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): vo
   }
   pxRect(ctx, cx - 10, y + 4, 20, 6, '#991b1b');
   pxRect(ctx, cx - 8, y + 5, 16, 4, '#fde047');
+  // Blossoming sakura branch peeking over NW screen
+  pxRect(ctx, x + 4, y + 3, 11, 5, '#db2777');
+  pxRect(ctx, x + 6, y + 2, 7, 4, '#f9a8d4');
+  pxRect(ctx, x + 8, y + 2, 3, 2, '#fff1f2');
 
-  // Natural mossy stone-rimmed geothermal turquoise bath (uniform mineral outline)
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 2, 24, 15, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#57534e';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 2, 22, 13, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#a8a29e';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 2, 20, 11.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#0f766e';
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 3, 18, 10, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#2dd4bf';
-  ctx.beginPath();
-  ctx.ellipse(cx - 1, cy + 2, 15, 8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#99f6e4';
-  ctx.beginPath();
-  ctx.ellipse(cx - 4, cy, 8, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // 3/4 Natural mossy stone-rimmed geothermal turquoise bath
+  fillFinePixelEllipse(ctx, cx, cy + 3, 24, 14, '#1e293b');
+  fillFinePixelEllipse(ctx, cx, cy + 2.5, 22.5, 12.5, '#57534e');
+  fillFinePixelEllipse(ctx, cx, cy + 2, 20.5, 11.2, '#a8a29e');
+  fillFinePixelEllipse(ctx, cx, cy + 2.8, 18, 9.4, '#0f766e');
+  fillFinePixelEllipse(ctx, cx - 0.5, cy + 2.4, 14.8, 7.6, '#2dd4bf');
+  fillFinePixelEllipse(ctx, cx - 3.5, cy + 0.5, 8.2, 3.8, '#99f6e4');
 
   // Bamboo shishi-odoshi water spout on NW rock lip + mossy accent boulders
-  pxRect(ctx, x + 9, y + 11, 8, 7, '#57534e');
+  pxRect(ctx, x + 9, y + 12, 8, 6, '#57534e');
   pxRect(ctx, x + 10, y + 12, 6, 3, '#4ade80');
-  pxRect(ctx, x + 14, y + 10, 3, 6, '#ca8a04');
+  pxRect(ctx, x + 14, y + 11, 3, 5, '#ca8a04');
   pxRect(ctx, x + 15, y + 14, 6, 2, '#facc15');
+  pxRect(ctx, x + w - 16, cy + 5, 7, 5, '#57534e');
+  pxRect(ctx, x + w - 15, cy + 5, 5, 2, '#4ade80');
   // Floating wooden bath tub & pink sakura blossom petals
   pxRect(ctx, cx + 10, cy + 4, 5, 4, '#d97706');
   pxRect(ctx, cx + 11, cy + 5, 3, 2, '#fef08a');
@@ -4901,7 +5514,7 @@ function drawSakuraOnsen(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): vo
   pxRect(ctx, cx + 2, cy - 3, 2, 2, '#f9a8d4');
   pxRect(ctx, cx - 3, cy + 6, 2, 2, '#fbcfe8');
   // Warm wooden entrance step on south deck
-  pxRect(ctx, cx - 10, y + h - 5, 20, 4, '#78350f');
+  pxRect(ctx, cx - 10, y + h - 5, 20, 4, '#451a03');
   pxRect(ctx, cx - 8, y + h - 4, 16, 2, '#d97706');
 }
 
@@ -4963,31 +5576,48 @@ function drawZenRockGarden(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): 
   const w = m.w * TILE_SIZE; // 48
   const h = m.h * TILE_SIZE; // 32
 
-  // Weathered cedar garden border + pale cream karesansui gravel bed
-  pxRect(ctx, x + 1, y + 2, w - 2, h - 4, '#5c3a21');
-  pxRect(ctx, x + 3, y + 4, w - 6, h - 8, '#f5f0e1');
-  pxRect(ctx, x + 4, y + 5, w - 8, h - 10, '#ebe3cf');
-  // Crisp parallel & concentric raked zen sand grooves
-  for (let ry = y + 7; ry < y + h - 6; ry += 4) {
-    pxRect(ctx, x + 5, ry, w - 10, 1, '#d6ccb4');
+  drawGroundShadow(ctx, x + w / 2, y + h - 1, w * 0.48, 5);
+  // 3/4-Perspective Sculpted Dark-Cedar Border Frame + 3px Front Timber Riser & Corner Brackets
+  pxRect(ctx, x + 1, y + 2, w - 2, h - 3, '#3b1f0d');
+  pxRect(ctx, x + 2, y + 3, w - 4, h - 5, '#5c3a21');
+  pxRect(ctx, x + 2, y + 2, w - 4, 2, '#854d27');
+  pxRect(ctx, x + 2, y + h - 4, w - 4, 3, '#451a03');
+  pxRect(ctx, x + 2, y + 2, 3, 3, '#d97706');
+  pxRect(ctx, x + w - 5, y + 2, 3, 3, '#d97706');
+
+  // Pale ivory karesansui sand bed with sinusoidal wave grooves & stone ripple ellipses
+  pxRect(ctx, x + 4, y + 5, w - 8, h - 10, '#f8f5eb');
+  pxRect(ctx, x + 5, y + 6, w - 10, h - 12, '#ebe4d2');
+  for (let gx = x + 6; gx < x + w - 6; gx++) {
+    const waveOff = Math.round(Math.sin((gx - x) * 0.36));
+    pxRect(ctx, gx, y + 9 + waveOff, 1, 1, '#d4cab2');
+    pxRect(ctx, gx, y + 15 - waveOff, 1, 1, '#d4cab2');
+    pxRect(ctx, gx, y + 21 + waveOff, 1, 1, '#d4cab2');
   }
-  // 3 Sculpted Mossy Granite Meditation Boulders rising from gravel ripples
+
+  // 3 Layered Mossy Granite Meditation Boulders + concentric pixel sand rings
   const stones = [
-    [x + 12, y + 13, 8, 7],
-    [x + 25, y + 10, 10, 8],
-    [x + 34, y + 18, 7, 6],
+    [x + 14, y + 17, 5, 3.2],
+    [x + 28, y + 14, 6, 3.8],
+    [x + 36, y + 21, 4.5, 2.8],
   ] as const;
-  for (const [sx, sy, sw, sh] of stones) {
-    ctx.strokeStyle = '#cbbba0';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(sx + sw / 2, sy + sh / 2 + 1, sw / 2 + 3, sh / 2 + 2, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    pxRect(ctx, sx, sy, sw, sh, '#44403c');
-    pxRect(ctx, sx + 1, sy + 1, sw - 2, sh - 2, '#78716c');
-    pxRect(ctx, sx + 2, sy + 1, sw - 4, 2, '#a8a29e');
-    pxRect(ctx, sx + 1, sy + sh - 3, 4, 2, '#4ade80');
+  for (const [scx, scy, rx, ry] of stones) {
+    fillFinePixelEllipse(ctx, scx, scy + 1, rx + 2.4, ry + 1.8, '#cbbba0');
+    fillFinePixelEllipse(ctx, scx, scy + 1, rx + 1.4, ry + 1.0, '#f8f5eb');
+    fillFinePixelEllipse(ctx, scx, scy, rx + 0.6, ry + 0.6, '#292524');
+    fillFinePixelEllipse(ctx, scx, scy - 0.5, rx, ry, '#57534e');
+    fillFinePixelEllipse(ctx, scx - 1, scy - 1.2, rx * 0.65, ry * 0.65, '#a8a29e');
+    pxRect(ctx, Math.round(scx - rx * 0.5), Math.round(scy + 0.5), 4, 2, '#15803d');
+    pxRect(ctx, Math.round(scx - rx * 0.3), Math.round(scy + 0.5), 2, 1, '#4ade80');
   }
+
+  // NW Corner Miniature Yukimi-Doro Stone Lantern & NE Crimson-Maple Bonsai Accent
+  pxRect(ctx, x + 5, y + 1, 5, 6, '#475569');
+  pxRect(ctx, x + 4, y, 7, 2, '#cbd5e1');
+  pxRect(ctx, x + 6, y + 3, 3, 2, '#fef08a');
+  pxRect(ctx, x + w - 9, y + 3, 2, 4, '#431407');
+  fillFinePixelEllipse(ctx, x + w - 8, y + 2, 3.5, 2.5, '#db2777');
+  pxRect(ctx, x + w - 9, y, 3, 2, '#fbcfe8');
 }
 
 /** Draws the 4x3 Arctic Geothermal Glacier Hot Spring in NW Freezeland. */
@@ -5381,13 +6011,23 @@ function drawWindPicnicTerrace(ctx: CanvasRenderingContext2D, m: DigiMonumentSpe
  * Carved ancient ground teleportation seal circles tucked quietly north behind each
  * Elemental Citadel (`worldY` strictly clear behind the north steps), linking to each corner islet.
  */
+/**
+ * Carved octagonal Elemental Runic Waystone Pads placed at visible coastal headlands
+ * behind/beside each Biome, with a directional chevron pointing toward its offshore Corner Islet.
+ */
 export function drawDigiSecretWarpCircles(ctx: CanvasRenderingContext2D): void {
   for (const seal of DIGI_SECRET_WARP_CIRCLES) {
     const cx = seal.x * TILE_SIZE + 8;
     const cy = seal.y * TILE_SIZE + 8;
-    stampPixelDisk(ctx, cx, cy, 15, 'rgba(15, 23, 42, 0.36)');
-    stampPixelDisk(ctx, cx, cy, 13, '#334155');
-    stampPixelDisk(ctx, cx, cy, 11, '#475569');
+    const dx = seal.isletX * TILE_SIZE + 8 - cx;
+    const dy = seal.isletY * TILE_SIZE + 8 - cy;
+    const ang = Math.atan2(dy, dx);
+
+    // Directional SE ground contact shadow + octagonal stone plinth
+    stampPixelDisk(ctx, cx + 2, cy + 3, 15, 'rgba(8, 18, 32, 0.36)');
+    stampPixelDisk(ctx, cx, cy, 14, '#1e293b');
+    stampPixelDisk(ctx, cx, cy, 12, '#475569');
+    stampPixelDisk(ctx, cx, cy, 10, '#0f172a');
     stampPixelDisk(ctx, cx, cy, 8, seal.color);
     stampPixelDisk(ctx, cx, cy, 5, '#0f172a');
     stampPixelDisk(ctx, cx, cy, 2, seal.glow);
@@ -5395,6 +6035,14 @@ export function drawDigiSecretWarpCircles(ctx: CanvasRenderingContext2D): void {
       const a = (i * Math.PI) / 2;
       pxRect(ctx, Math.round(cx + Math.cos(a) * 10 - 1), Math.round(cy + Math.sin(a) * 10 - 1), 2, 2, seal.glow);
     }
+    // Small glowing pointer chevron oriented strictly toward its offshore Corner Islet
+    const p1x = Math.round(cx + Math.cos(ang) * 14);
+    const p1y = Math.round(cy + Math.sin(ang) * 14);
+    const p2x = Math.round(cx + Math.cos(ang) * 17);
+    const p2y = Math.round(cy + Math.sin(ang) * 17);
+    pxRect(ctx, p1x - 2, p1y - 2, 4, 4, '#0f172a');
+    pxRect(ctx, p1x - 1, p1y - 1, 3, 3, seal.color);
+    pxRect(ctx, p2x - 1, p2y - 1, 2, 2, seal.glow);
   }
 }
 
@@ -5467,40 +6115,51 @@ function drawDataPierBeacon(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec):
  * Renders an organic scalloped dappled canopy shadow over grass & Mirror Lake beneath Yggdrasil,
  * replacing geometric oval ellipses with foliage-matched shadow lobes & golden dappled sunspots.
  */
+/**
+ * Renders an organic scalloped dappled canopy shadow over grass, North Causeway, bridges & Mirror Lake
+ * beneath all of Yggdrasil's foliage clusters—including its outermost overhanging branch tips.
+ */
 export function drawYggdrasilGroundShadow(ctx: CanvasRenderingContext2D): void {
-  const cx = 808;
-  const cy = 678;
+  const pos = DIGI_YGGDRASIL_CANOPY_WORLD_POS;
   ctx.save();
-  // Soft asymmetric scalloped lobes matching Yggdrasil's west/center/east crown silhouette
-  for (const [ox, oy, rx, ry, sd] of [
-    [-128, -4, 98, 48, 17],
-    [122, -8, 96, 46, 37],
-    [0, -14, 152, 74, 59],
-    [-46, 18, 96, 42, 79],
-    [52, 16, 94, 42, 97],
-  ] as const) {
-    fillScallopedEllipseRows(ctx, cx + ox, cy + oy, rx, ry, sd, 'rgba(8, 28, 18, 0.13)', 1.18);
+  // 1. Feather-soft drop shadow projected SE beneath every outer canopy cluster over water, roads & grass
+  for (let i = 0; i < YGGDRASIL_CANOPY_CLUSTERS.length; i++) {
+    const cl = YGGDRASIL_CANOPY_CLUSTERS[i];
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const l of cl.lobes) {
+      minX = Math.min(minX, l.dx - l.rx);
+      maxX = Math.max(maxX, l.dx + l.rx);
+      minY = Math.min(minY, l.dy - l.ry);
+      maxY = Math.max(maxY, l.dy + l.ry);
+    }
+    const sx = pos.x + cl.cx + (minX + maxX) * 0.5 + 10;
+    const sy = pos.y + cl.cy + (minY + maxY) * 0.5 + 34;
+    const rx = Math.round((maxX - minX) * 0.48);
+    const ry = Math.round((maxY - minY) * 0.44);
+    fillScallopedEllipseRows(ctx, sx, sy, rx, ry, 23 + i * 19, 'rgba(6, 22, 16, 0.11)', 1.15);
   }
-  // Slightly deeper inner canopy shadow pockets
+  // 2. Subtle core crown umbra + dappled golden sunlight glints across central plaza & water
+  const cx = 822;
+  const cy = 626;
   for (const [ox, oy, rx, ry, sd] of [
-    [-78, -6, 76, 36, 131],
-    [76, -6, 76, 36, 157],
-    [0, 4, 108, 48, 181],
+    [-108, -18, 92, 46, 131],
+    [106, -16, 90, 46, 157],
+    [0, 12, 132, 62, 181],
+    [0, -54, 118, 52, 211],
   ] as const) {
-    fillScallopedEllipseRows(ctx, cx + ox, cy + oy, rx, ry, sd, 'rgba(8, 28, 18, 0.09)', 1.2);
+    fillScallopedEllipseRows(ctx, cx + ox, cy + oy, rx, ry, sd, 'rgba(5, 18, 14, 0.10)', 1.18);
   }
-  // Soft dappled golden sunlight glints filtering onto the grass & water
-  ctx.fillStyle = 'rgba(254, 249, 195, 0.09)';
+  ctx.fillStyle = 'rgba(254, 249, 195, 0.07)';
   for (const [dx, dy, r] of [
-    [-136, -16, 14],
-    [-72, 22, 12],
-    [-22, -32, 15],
-    [28, -26, 14],
-    [94, -18, 13],
-    [138, 12, 12],
-    [-108, 14, 10],
-    [48, 24, 11],
-    [0, 32, 12],
+    [-166, -34, 15],
+    [-84, 34, 13],
+    [-26, -68, 15],
+    [34, -52, 14],
+    [114, -28, 13],
+    [162, 18, 12],
+    [-124, 18, 11],
+    [56, 42, 12],
+    [0, 56, 13],
   ] as const) {
     ctx.beginPath();
     ctx.ellipse(cx + dx, cy + dy, r, Math.round(r * 0.56), 0, 0, Math.PI * 2);
@@ -5509,52 +6168,68 @@ export function drawYggdrasilGroundShadow(ctx: CanvasRenderingContext2D): void {
   ctx.restore();
 }
 
-/** Draws a 2x2 Carved Golden-Alabaster Healing Spring Fountain in File City Hub. */
+/** Draws a 2x2 Yggdrasil Living-Sap Wellspring Fountain in File City Hub. */
 function drawSanctuaryFountain(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): void {
   const x = m.x * TILE_SIZE;
   const y = m.y * TILE_SIZE;
   const cx = x + 16;
-  const cy = y + 17;
+  const cy = y + 18;
 
-  drawGroundShadow(ctx, cx, y + 29, 15, 5);
-  stampPixelDisk(ctx, cx, cy, 14, '#1e293b');
-  stampPixelDisk(ctx, cx, cy, 13, '#e2e8f0');
-  stampPixelDisk(ctx, cx, cy, 11, '#f8fafc');
-  stampPixelDisk(ctx, cx, cy, 9, '#0284c7');
-  stampPixelDisk(ctx, cx, cy, 6, '#38bdf8');
-  stampPixelDisk(ctx, cx - 1, cy - 1, 3, '#99f6e4');
-  // Central golden-marble spout spire
-  pxRect(ctx, cx - 3, cy - 8, 6, 9, '#78350f');
-  pxRect(ctx, cx - 2, cy - 9, 4, 9, '#fbbf24');
-  pxRect(ctx, cx - 1, cy - 12, 2, 4, '#67e8f9');
-  pxRect(ctx, cx - 1, cy - 13, 2, 2, '#ffffff');
+  // 3/4-Perspective Carved Sandstone-and-Gold Wellspring Basin
+  drawSanctuarySandstoneBasin(ctx, cx, cy, 14, 7.6, 4);
+
+  // Layered healing teal-cyan spring waters
+  fillFinePixelEllipse(ctx, cx, cy - 0.2, 10.6, 5.2, '#075985');
+  fillFinePixelEllipse(ctx, cx, cy + 0.3, 10.1, 4.6, '#0d9488');
+  fillFinePixelEllipse(ctx, cx - 0.5, cy + 0.4, 7.2, 3.2, '#2dd4bf');
+  fillFinePixelEllipse(ctx, cx - 1, cy + 0.6, 4.2, 1.8, '#99f6e4');
+
+  // Sculpted golden-bronze tiered chalice pedestal + sparkling sap fountain spout
+  fillFinePixelEllipse(ctx, cx, cy, 4.2, 2.0, '#78350f');
+  fillFinePixelEllipse(ctx, cx, cy - 0.5, 3.5, 1.5, '#d97706');
+  pxRect(ctx, cx - 2, cy - 11, 4, 11, '#78350f');
+  pxRect(ctx, cx - 1, cy - 11, 3, 10, '#d97706');
+  pxRect(ctx, cx - 1, cy - 10, 1, 8, '#fef08a');
+  fillFinePixelEllipse(ctx, cx, cy - 7, 4.5, 1.8, '#b45309');
+  fillFinePixelEllipse(ctx, cx, cy - 7.5, 3.6, 1.2, '#fbbf24');
+
+  // Cascading translucent cyan water arcs & crystal apex droplet
+  pxRect(ctx, cx - 4, cy - 6, 1, 5, '#67e8f9');
+  pxRect(ctx, cx + 3, cy - 6, 1, 5, '#67e8f9');
+  pxRect(ctx, cx - 5, cy - 2, 2, 1, '#e0f2fe');
+  pxRect(ctx, cx + 3, cy - 2, 2, 1, '#e0f2fe');
+  pxRect(ctx, cx - 1, cy - 14, 2, 4, '#67e8f9');
+  pxRect(ctx, cx - 1, cy - 15, 2, 2, '#ffffff');
 }
 
-/** Draws a 2x2 File City Quest & Fast-Travel Notice Board in File City Hub. */
+/** Draws a 2x2 Yggdrasil 4-Citadel Waystone Shrine in File City Hub. */
 function drawQuestWaystoneBoard(ctx: CanvasRenderingContext2D, m: DigiMonumentSpec): void {
   const x = m.x * TILE_SIZE;
   const y = m.y * TILE_SIZE;
   const cx = x + 16;
 
-  drawGroundShadow(ctx, cx, y + 29, 13, 4);
-  // Timber posts & gabled notice canopy
-  pxRect(ctx, x + 5, y + 8, 4, 21, '#451a03');
-  pxRect(ctx, x + 6, y + 9, 2, 19, '#92400e');
-  pxRect(ctx, x + 23, y + 8, 4, 21, '#451a03');
-  pxRect(ctx, x + 24, y + 9, 2, 19, '#92400e');
-  // Corkboard slate backing & pinned colored biome crest scrolls
-  pxRect(ctx, x + 6, y + 9, 20, 14, '#3f1d0b');
-  pxRect(ctx, x + 8, y + 11, 16, 10, '#d97706');
-  pxRect(ctx, x + 9, y + 12, 6, 4, '#fef3c7');
-  pxRect(ctx, x + 17, y + 12, 6, 4, '#ccfbf1');
-  pxRect(ctx, x + 9, y + 17, 6, 3, '#e0f2fe');
-  pxRect(ctx, x + 17, y + 17, 6, 3, '#fce7f3');
-  // Carved timber roof & cyan fast-travel waystone crystal orb atop gable
+  drawGroundShadow(ctx, cx, y + 29, 14, 4);
+  // Gilded Sandstone Stepped Shrine Base & Carved Pillars
+  pxRect(ctx, x + 3, y + 24, 26, 6, '#1e293b');
+  pxRect(ctx, x + 4, y + 25, 24, 4, '#f5efe2');
+  pxRect(ctx, x + 5, y + 8, 4, 18, '#78350f');
+  pxRect(ctx, x + 6, y + 9, 2, 16, '#d97706');
+  pxRect(ctx, x + 23, y + 8, 4, 18, '#78350f');
+  pxRect(ctx, x + 24, y + 9, 2, 16, '#d97706');
+  // Deep Midnight-Navy Holographic Tablet & 4 Recessed Elemental Seal Sockets
+  pxRect(ctx, x + 6, y + 8, 20, 16, '#0f172a');
+  pxRect(ctx, x + 8, y + 10, 16, 12, '#082f49');
+  pxRect(ctx, x + 10, y + 12, 5, 4, '#334155');
+  pxRect(ctx, x + 17, y + 12, 5, 4, '#334155');
+  pxRect(ctx, x + 10, y + 17, 5, 4, '#334155');
+  pxRect(ctx, x + 17, y + 17, 5, 4, '#334155');
+  // Ornate Gilded Sanctuary Canopy & Cyan-Gold Waystone Crystal Orb
   pxRect(ctx, x + 3, y + 5, 26, 4, '#451a03');
-  pxRect(ctx, x + 5, y + 3, 22, 4, '#b45309');
-  pxRect(ctx, cx - 3, y - 1, 6, 5, '#0369a1');
-  pxRect(ctx, cx - 2, y, 4, 3, '#38bdf8');
-  pxRect(ctx, cx - 1, y, 2, 2, '#fef08a');
+  pxRect(ctx, x + 5, y + 3, 22, 4, '#d97706');
+  pxRect(ctx, x + 7, y + 4, 18, 1, '#fde047');
+  pxRect(ctx, cx - 3, y - 2, 6, 5, '#0369a1');
+  pxRect(ctx, cx - 2, y - 1, 4, 3, '#67e8f9');
+  pxRect(ctx, cx - 1, y - 1, 2, 2, '#fef08a');
 }
 
 /** Draws a 1x1 Sculpted Alabaster-and-Gold Winged Royal Guardian Statue for the South Causeway & Gate. */
@@ -5583,175 +6258,4 @@ function drawRoyalGuardianStatue(ctx: CanvasRenderingContext2D, m: DigiMonumentS
   // Upright golden lance beside statue shoulder
   pxRect(ctx, cx + 4, y - 9, 1, 18, '#fbbf24');
   pxRect(ctx, cx + 4, y - 10, 2, 2, '#fef08a');
-}
-
-const portalArchAlphas = [1.0, 1.0, 1.0, 1.0];
-
-function stepArchAlpha(idx: number, occluded: boolean): number {
-  const target = occluded ? 0.56 : 1.0;
-  if (Math.abs(portalArchAlphas[idx] - target) <= 0.01) {
-    portalArchAlphas[idx] = target;
-  } else {
-    portalArchAlphas[idx] += (target - portalArchAlphas[idx]) * 0.22;
-  }
-  return portalArchAlphas[idx];
-}
-
-function isNearBox(
-  focus: { px: number; py: number; fx?: number; fy?: number } | undefined,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number
-): boolean {
-  if (!focus) return false;
-  const hitP = focus.px >= x0 && focus.px <= x1 && focus.py >= y0 && focus.py <= y1;
-  const hitF =
-    focus.fx !== undefined &&
-    focus.fy !== undefined &&
-    focus.fx >= x0 &&
-    focus.fx <= x1 &&
-    focus.fy >= y0 &&
-    focus.fy <= y1;
-  return hitP || hitF;
-}
-
-/**
- * Renders 4 Sculpted 2.5D Walk-Under Triumphal Archways spanning all 4 straight cardinal portal avenues
- * inside the overhead layer (`renderDigiWorldOverheads`), anchored atop each corridor's existing pier pair.
- */
-export function drawPortalAvenueArchOverheads(
-  ctx: CanvasRenderingContext2D,
-  tick: number,
-  view: { x0: number; y0: number; x1: number; y1: number },
-  focus?: { px: number; py: number; fx?: number; fy?: number }
-): void {
-  const pulseOn = Math.floor(tick / 14) % 2 === 0;
-
-  // 1. North Digital Sanctum Arch bridging (47, 11) <-> (53, 11) [x = 755..861, y = 146..176]
-  if (861 >= view.x0 && 755 <= view.x1 && 176 >= view.y0 && 146 <= view.y1) {
-    const alpha = stepArchAlpha(0, isNearBox(focus, 768, 152, 848, 188));
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    // Stepped center crown crest
-    pxRect(ctx, 794, 145, 28, 11, '#0f172a');
-    pxRect(ctx, 796, 146, 24, 9, '#f1f5f9');
-    pxRect(ctx, 798, 147, 20, 3, '#fbbf24');
-    // Main silver-cobalt bridge lintel spanning pier-to-pier
-    pxRect(ctx, 755, 153, 106, 15, '#0f172a');
-    pxRect(ctx, 757, 154, 102, 13, '#e2e8f0');
-    pxRect(ctx, 759, 155, 98, 5, '#f8fafc');
-    pxRect(ctx, 758, 161, 100, 4, '#0284c7');
-    pxRect(ctx, 760, 162, 96, 2, pulseOn ? '#7dd3fc' : '#38bdf8');
-    // Inner-shoulder hanging cyan banners (keeps x=784..832 clear)
-    for (const bx of [769, 841] as const) {
-      pxRect(ctx, bx, 166, 6, 10, '#0f172a');
-      pxRect(ctx, bx + 1, 167, 4, 8, '#0284c7');
-      pxRect(ctx, bx + 2, 168, 2, 5, '#bae6fd');
-    }
-    // Pulsing sapphire File Island keystone medallion
-    pxRect(ctx, 802, 150, 12, 12, '#0369a1');
-    pxRect(ctx, 804, 152, 8, 8, '#fbbf24');
-    pxRect(ctx, 805, 153, 6, 6, pulseOn ? '#e0f2fe' : '#38bdf8');
-    ctx.restore();
-  }
-
-  // 2. South Royal Triumphal Arch bridging (47, 85) <-> (53, 85) [x = 755..861, y = 1324..1358]
-  if (861 >= view.x0 && 755 <= view.x1 && 1358 >= view.y0 && 1324 <= view.y1) {
-    const alpha = stepArchAlpha(1, isNearBox(focus, 768, 1330, 848, 1368));
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    // Battlement merlons along crown
-    for (let mx = 759; mx <= 849; mx += 18) {
-      pxRect(ctx, mx, 1325, 10, 6, '#44403c');
-      pxRect(ctx, mx + 1, 1326, 8, 4, '#f5f5f4');
-    }
-    // Center stepped shield crown
-    pxRect(ctx, 793, 1322, 30, 12, '#44403c');
-    pxRect(ctx, 795, 1323, 26, 10, '#d6d3d1');
-    pxRect(ctx, 797, 1325, 22, 3, '#fbbf24');
-    // Main carved sandstone & gold entablature
-    pxRect(ctx, 755, 1330, 106, 16, '#44403c');
-    pxRect(ctx, 757, 1331, 102, 14, '#e7e5e4');
-    pxRect(ctx, 759, 1332, 98, 4, '#fafaf9');
-    pxRect(ctx, 758, 1337, 100, 4, '#b45309');
-    pxRect(ctx, 759, 1338, 98, 2, '#fbbf24');
-    pxRect(ctx, 759, 1341, 98, 3, '#991b1b');
-    // Twin hanging crimson-gold banners + warm arch lanterns
-    for (const bx of [768, 842] as const) {
-      pxRect(ctx, bx, 1344, 6, 11, '#44403c');
-      pxRect(ctx, bx + 1, 1345, 4, 9, '#dc2626');
-      pxRect(ctx, bx + 2, 1346, 2, 6, '#fde047');
-    }
-    // Royal Crimson-and-Gold Crown Shield Keystone
-    pxRect(ctx, 801, 1327, 14, 15, '#78350f');
-    pxRect(ctx, 802, 1328, 12, 13, '#fbbf24');
-    pxRect(ctx, 804, 1330, 8, 9, '#b91c1c');
-    pxRect(ctx, 806, 1332, 4, 4, pulseOn ? '#fef08a' : '#f59e0b');
-    ctx.restore();
-  }
-
-  // 3. West Abyssal Obsidian Arch bridging (14, 47) <-> (14, 53) [x = 216..248, y = 748..860]
-  if (248 >= view.x0 && 216 <= view.x1 && 860 >= view.y0 && 748 <= view.y1) {
-    const alpha = stepArchAlpha(2, isNearBox(focus, 214, 770, 250, 842));
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    // Oblique 2.5D dark obsidian-and-iron vertical span locking into North & South chain pillars
-    pxRect(ctx, 223, 752, 18, 106, '#09060d');
-    pxRect(ctx, 225, 754, 14, 102, '#271a29');
-    pxRect(ctx, 228, 754, 8, 102, '#475569');
-    pxRect(ctx, 230, 754, 4, 102, '#9333ea');
-    // Sculpted iron-and-amethyst anchor pier capitals + clasp ribs
-    for (const ry of [753, 768, 782, 816, 830, 850] as const) {
-      pxRect(ctx, 222, ry, 20, 4, '#09060d');
-      pxRect(ctx, 224, ry + 1, 16, 2, ry === 753 || ry === 850 ? '#c084fc' : '#94a3b8');
-    }
-    // Crimson-violet abyssal spandrel banners near north & south shoulders
-    pxRect(ctx, 219, 761, 6, 13, '#09060d');
-    pxRect(ctx, 220, 762, 4, 11, '#7e22ce');
-    pxRect(ctx, 221, 763, 2, 7, '#f43f5e');
-    pxRect(ctx, 219, 824, 6, 13, '#09060d');
-    pxRect(ctx, 220, 825, 4, 11, '#7e22ce');
-    pxRect(ctx, 221, 826, 2, 7, '#f43f5e');
-    // Central serrated demon-horn keystone crest
-    pxRect(ctx, 218, 790, 28, 18, '#09060d');
-    pxRect(ctx, 220, 792, 24, 14, '#2e1065');
-    pxRect(ctx, 222, 786, 4, 6, '#d8b4fe');
-    pxRect(ctx, 238, 786, 4, 6, '#d8b4fe');
-    pxRect(ctx, 226, 795, 12, 8, '#7e22ce');
-    pxRect(ctx, 229, 797, 6, 4, pulseOn ? '#fef08a' : '#f43f5e');
-    ctx.restore();
-  }
-
-  // 4. East Aether Winged Arch bridging (83, 47) <-> (83, 53) [x = 1314..1358, y = 748..860]
-  if (1358 >= view.x0 && 1314 <= view.x1 && 860 >= view.y0 && 748 <= view.y1) {
-    const alpha = stepArchAlpha(3, isNearBox(focus, 1316, 770, 1356, 842));
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    // Oblique 2.5D ivory-marble & gold vertical span locking into North & South wind banner poles
-    pxRect(ctx, 1327, 752, 18, 106, '#134e4a');
-    pxRect(ctx, 1329, 754, 14, 102, '#f8fafc');
-    pxRect(ctx, 1332, 754, 8, 102, '#ccfbf1');
-    pxRect(ctx, 1335, 754, 2, 102, '#fbbf24');
-    // Sculpted gold-and-marble anchor pier capitals + clasp ribs
-    for (const ry of [753, 768, 782, 816, 830, 850] as const) {
-      pxRect(ctx, 1326, ry, 20, 4, '#78350f');
-      pxRect(ctx, 1328, ry + 1, 16, 2, '#fbbf24');
-    }
-    // Turquoise wind spandrel pennants
-    for (const py of [761, 824] as const) {
-      pxRect(ctx, 1344, py, 6, 13, '#134e4a');
-      pxRect(ctx, 1345, py + 1, 4, 11, '#14b8a6');
-      pxRect(ctx, 1346, py + 2, 2, 7, '#fde047');
-    }
-    // Sculpted outward-flaring Alabaster-and-Gold Winged Crest Keystone
-    pxRect(ctx, 1315, 793, 42, 10, '#134e4a');
-    pxRect(ctx, 1317, 794, 38, 8, '#f8fafc');
-    pxRect(ctx, 1319, 796, 34, 4, '#5eead4');
-    pxRect(ctx, 1328, 788, 16, 20, '#0f766e');
-    pxRect(ctx, 1330, 790, 12, 16, '#fbbf24');
-    pxRect(ctx, 1332, 793, 8, 10, '#f8fafc');
-    pxRect(ctx, 1334, 796, 4, 4, pulseOn ? '#ffffff' : '#38bdf8');
-    ctx.restore();
-  }
 }

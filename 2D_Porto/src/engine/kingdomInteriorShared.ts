@@ -191,3 +191,32 @@ export function awakenExcalibur(): boolean {
     return false;
   }
 }
+
+// --- Overworld Time-of-Day Atmosphere Mode (Sunlit Day / Golden Hour / Torchlit Night) ---
+
+export type KingdomTimeMode = 'day' | 'golden' | 'night';
+
+const TIME_MODE_STORAGE_KEY = 'avalon:kingdom:timeMode:v1';
+
+export function getKingdomTimeMode(): KingdomTimeMode {
+  if (typeof window === 'undefined') return 'day';
+  try {
+    const raw = window.localStorage.getItem(TIME_MODE_STORAGE_KEY);
+    if (raw === 'golden' || raw === 'night' || raw === 'day') return raw;
+    return 'day';
+  } catch {
+    return 'day';
+  }
+}
+
+export function setKingdomTimeMode(mode: KingdomTimeMode): KingdomTimeMode {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(TIME_MODE_STORAGE_KEY, mode);
+    } catch {
+      // ignore storage failure
+    }
+    window.dispatchEvent(new CustomEvent('kingdom:time-mode', { detail: { mode } }));
+  }
+  return mode;
+}

@@ -1142,7 +1142,7 @@ export function renderTownLivingWaterAndWildlife(
   // 6i. Shining Glitter Lighthouse 60fps Sweeping Golden Fresnel Searchlight Beam (Day / Sunset; Night uses cutout pass in nightLighting.ts)
   if (engine.townAtmosphere !== 'night') {
     const lx = 27.5 * TILE_SIZE;
-    const ly = 28.25 * TILE_SIZE;
+    const ly = 27.5 * TILE_SIZE;
     if (lx >= minPx - 120 && lx <= maxPx + 120 && ly >= minPy - 120 && ly <= maxPy + 120) {
       const sweepAngle = tick * 0.018;
       const isSunset = engine.townAtmosphere === 'sunset';

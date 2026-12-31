@@ -1,291 +1,1318 @@
 ---
 import TownLayout from '../layouts/TownLayout.astro';
 import WhereTo from '../components/WhereTo.astro';
-import { SKY_CASTLE_LANDMARKS } from '../engine/skyCastleMap';
-import { SKY_PLUMES_META } from '../engine/skyInteriorShared';
+import SkyPixelIcon, { type SkyPixelIconName } from '../components/SkyPixelIcon.astro';
+import {
+  SKY_CASTLE_BUILDING_DOORS,
+  SKY_CASTLE_COLS,
+  SKY_CASTLE_LANDMARKS,
+  SKY_CASTLE_RETURN_GATE,
+  SKY_CASTLE_ROWS,
+  SKY_CASTLE_STRUCTURES,
+} from '../engine/skyCastleMap';
+import { SKY_PLUMES_META, type SkyPlumeKey } from '../engine/skyInteriorShared';
 
 const allPlumes = Object.values(SKY_PLUMES_META);
+const fmtRect = (r: { x: number; y: number; w: number; h: number }) =>
+  `X: ${r.x}..${r.x + r.w - 1}, Y: ${r.y}..${r.y + r.h - 1}`;
 
-const landmarkCards = [
+interface BuildingAtlasEntry {
+  id: string;
+  icon: SkyPixelIconName;
+  district: string;
+  title: string;
+  desc: string;
+  guardians: string;
+  accentHex: string;
+  enterHref: string;
+  plumeKey: SkyPlumeKey;
+  portrait: {
+    src: string;
+    sheetW: number;
+    sheetH: number;
+    fw: number;
+    fh: number;
+    cx: number;
+    cy: number;
+    scale: number;
+  };
+}
+
+const skyBuildings: ReadonlyArray<BuildingAtlasEntry> = [
   {
     id: 'sky_citadel',
-    icon: '👑',
-    badge: 'NORTH ISLAND · KEEP',
-    title: 'White Marble Sky Citadel',
-    coords: 'X: 13..30, Y: 2..14 · Door (22, 14)',
-    accent: 'border-[#38bdf8] bg-[#0a1e33] text-[#e0f2fe]',
-    badgeClass: 'border-[#0284c7] bg-[#0c4a6e] text-[#bae6fd]',
-    desc: 'White marble and sapphire-spired sovereign cloud fortress guarded by Rayquaza, Imperialdramon PM & Valkyrimon.',
+    icon: 'citadel',
+    district: 'NORTH ISLAND · KEEP',
+    title: 'Sky Citadel',
+    desc: 'White marble & sapphire throne fortress overlooking the cumulus sea.',
+    guardians: 'Rayquaza · Imperialdramon PM · Valkyrimon',
+    accentHex: '#2563EB',
     enterHref: '/sky-castle/citadel',
     plumeKey: 'sovereignty',
-  },
-  {
-    id: 'sky_crystal_plaza',
-    icon: '💎',
-    badge: 'CENTER · SKY PLAZA',
-    title: 'Celestial Crystal Fountain',
-    coords: 'X: 14..30, Y: 24..35',
-    accent: 'border-[#f472b6] bg-[#231024] text-[#fce7f3]',
-    badgeClass: 'border-[#ec4899] bg-[#500724] text-[#fbcfe8]',
-    desc: 'White marble terrace ringed by cherry-blossom sakura trees around a floating sky-crystal awakened by all 6 Celestial Plumes.',
-    enterHref: null,
-    plumeKey: null,
+    portrait: {
+      src: '/assets/pokemon/rayquaza/Idle-Anim.png',
+      sheetW: 320,
+      sheetH: 960,
+      fw: 80,
+      fh: 120,
+      cx: 42.5,
+      cy: 36,
+      scale: 0.66,
+    },
   },
   {
     id: 'sky_windmills',
-    icon: '🌬️',
-    badge: 'WEST ISLAND · UPPER MILL',
-    title: 'Upper Cloud Windmill',
-    coords: 'X: 6..10, Y: 19..24 · Door (8, 24)',
-    accent: 'border-[#22c55e] bg-[#0d2115] text-[#dcfce7]',
-    badgeClass: 'border-[#16a34a] bg-[#052e16] text-[#bbf7d0]',
-    desc: 'Edge Computer Vision & TensorRT FP16 forge guarded by Latios, Vortexdramon & Varodurumon.',
+    icon: 'windmill',
+    district: 'WEST ISLAND · UPPER MILL',
+    title: 'Upper Windmill',
+    desc: 'Stratospheric rotor mill harnessing western jetstreams to power Avalon.',
+    guardians: 'Latios · Vortexdramon · Varodurumon',
+    accentHex: '#0284C7',
     enterHref: '/sky-castle/windmill',
     plumeKey: 'gale',
+    portrait: {
+      src: '/assets/pokemon/latios/Idle-Anim.png',
+      sheetW: 384,
+      sheetH: 640,
+      fw: 64,
+      fh: 80,
+      cx: 32,
+      cy: 29,
+      scale: 0.78,
+    },
   },
   {
     id: 'sky_workshop',
-    icon: '⚙️',
-    badge: 'WEST SKY-PIER · HANGAR',
-    title: 'Lower Sky-Dock Workshop',
-    coords: 'X: 3..7, Y: 34..39 · Door (6, 39)',
-    accent: 'border-[#f97316] bg-[#23120b] text-[#ffedd5]',
-    badgeClass: 'border-[#ea580c] bg-[#431407] text-[#fed7aa]',
-    desc: 'IoT, ESP32 & Robotics Airship Hangar powered by Reshiram, Plusiamon & Crossmon.',
+    icon: 'workshop',
+    district: 'WEST SKY-PIER · HANGAR',
+    title: 'Sky Workshop',
+    desc: 'Imperial Aether-Ship drydock forging brass hulls and sky-pier propellers.',
+    guardians: 'Reshiram · Plusiamon · Crossmon',
+    accentHex: '#0D9488',
     enterHref: '/sky-castle/workshop',
     plumeKey: 'thrust',
+    portrait: {
+      src: '/assets/pokemon/reshiram/Idle-Anim.png',
+      sheetW: 432,
+      sheetH: 832,
+      fw: 72,
+      fh: 104,
+      cx: 36,
+      cy: 33.5,
+      scale: 0.76,
+    },
   },
   {
     id: 'sky_tavern',
-    icon: '🏠',
-    badge: 'SOUTHWEST ISLAND · INN',
-    title: 'Cloudhaven Timber Inn',
-    coords: 'X: 12..18, Y: 39..45 · Door (15, 45)',
-    accent: 'border-[#f59e0b] bg-[#21180b] text-[#fef3c7]',
-    badgeClass: 'border-[#d97706] bg-[#451a03] text-[#fde68a]',
-    desc: 'Half-timbered sky tavern for mentoring, internships & community projects, guarded by Latias, Phoenixmon & Zhuqiaomon.',
+    icon: 'inn',
+    district: 'SOUTHWEST ISLAND · INN',
+    title: 'Cloudhaven Inn',
+    desc: 'Alpine timber tavern warming sky-berry tea beside the southwestern cataract.',
+    guardians: 'Latias · Phoenixmon · Zhuqiaomon',
+    accentHex: '#B45309',
     enterHref: '/sky-castle/inn',
     plumeKey: 'hearth',
+    portrait: {
+      src: '/assets/pokemon/latias/Idle-Anim.png',
+      sheetW: 288,
+      sheetH: 512,
+      fw: 48,
+      fh: 64,
+      cx: 23.5,
+      cy: 26.5,
+      scale: 0.92,
+    },
   },
   {
     id: 'sky_observatory',
-    icon: '🔭',
-    badge: 'NORTHEAST ISLAND · ASTRAL',
-    title: 'Golden Astral Observatory',
-    coords: 'X: 35..40, Y: 19..26 · Door (38, 26)',
-    accent: 'border-[#a855f7] bg-[#1a0f2b] text-[#f3e8ff]',
-    badgeClass: 'border-[#9333ea] bg-[#3b0764] text-[#e9d5ff]',
-    desc: 'Brushed-gold starlight dome for applied AI & thesis research, guarded by Deoxys, GraceNovamon & Amaterasumon.',
+    icon: 'observatory',
+    district: 'NORTHEAST ISLAND · ASTRAL',
+    title: 'Observatory',
+    desc: 'Brass star-chart dome charting meteor showers and amethyst crystal orbits.',
+    guardians: 'Deoxys · GraceNovamon · Amaterasumon',
+    accentHex: '#6D28D9',
     enterHref: '/sky-castle/observatory',
     plumeKey: 'starlight',
+    portrait: {
+      src: '/assets/pokemon/deoxys/Idle-Anim.png',
+      sheetW: 256,
+      sheetH: 512,
+      fw: 32,
+      fh: 64,
+      cx: 16,
+      cy: 19.5,
+      scale: 1.22,
+    },
   },
   {
     id: 'sky_chapel',
-    icon: '⛪',
-    badge: 'SOUTHEAST ISLAND · SANCTUARY',
-    title: 'Radiant Sky Chapel',
-    coords: 'X: 34..40, Y: 38..46 · Door (37, 46)',
-    accent: 'border-[#60a5fa] bg-[#0e192d] text-[#dbeafe]',
-    badgeClass: 'border-[#2563eb] bg-[#172554] text-[#bfdbfe]',
-    desc: 'White sanctuary chapel holding honors, vows & collaboration portals, guarded by Arceus, Seraphimon & Sakuyamon.',
+    icon: 'chapel',
+    district: 'SOUTHEAST ISLAND · SANCTUARY',
+    title: 'Sky Chapel',
+    desc: 'Radiant sapphire basilica ringing sacred bell hymns above southern cataracts.',
+    guardians: 'Arceus · Seraphimon · Sakuyamon',
+    accentHex: '#1D4ED8',
     enterHref: '/sky-castle/chapel',
     plumeKey: 'radiance',
+    portrait: {
+      src: '/assets/pokemon/arceus/Idle-Anim.png',
+      sheetW: 288,
+      sheetH: 704,
+      fw: 48,
+      fh: 88,
+      cx: 23.5,
+      cy: 26.5,
+      scale: 0.88,
+    },
+  },
+];
+
+const devTelemetryRows = [
+  {
+    name: 'Crystal Plaza',
+    rect: `${fmtRect(SKY_CASTLE_STRUCTURES.fountain)} · Plaza (27..52, 31..48)`,
+    door: 'Central Fountain',
+  },
+  {
+    name: 'Sky Citadel',
+    rect: fmtRect(SKY_CASTLE_STRUCTURES.citadel),
+    door: `Door (${SKY_CASTLE_BUILDING_DOORS.citadel.xs[0]}..${SKY_CASTLE_BUILDING_DOORS.citadel.xs[1]}, ${SKY_CASTLE_BUILDING_DOORS.citadel.y})`,
+  },
+  {
+    name: 'Upper Windmill',
+    rect: fmtRect(SKY_CASTLE_STRUCTURES.windmill),
+    door: `Door (${SKY_CASTLE_BUILDING_DOORS.windmill.xs[0]}..${SKY_CASTLE_BUILDING_DOORS.windmill.xs[1]}, ${SKY_CASTLE_BUILDING_DOORS.windmill.y})`,
+  },
+  {
+    name: 'Sky Workshop',
+    rect: fmtRect(SKY_CASTLE_STRUCTURES.workshop),
+    door: `Door (${SKY_CASTLE_BUILDING_DOORS.workshop.xs[0]}..${SKY_CASTLE_BUILDING_DOORS.workshop.xs[1]}, ${SKY_CASTLE_BUILDING_DOORS.workshop.y})`,
+  },
+  {
+    name: 'Cloudhaven Inn',
+    rect: fmtRect(SKY_CASTLE_STRUCTURES.inn),
+    door: `Door (${SKY_CASTLE_BUILDING_DOORS.inn.xs[0]}..${SKY_CASTLE_BUILDING_DOORS.inn.xs[1]}, ${SKY_CASTLE_BUILDING_DOORS.inn.y})`,
+  },
+  {
+    name: 'Observatory',
+    rect: fmtRect(SKY_CASTLE_STRUCTURES.observatory),
+    door: `Door (${SKY_CASTLE_BUILDING_DOORS.observatory.xs[0]}..${SKY_CASTLE_BUILDING_DOORS.observatory.xs[1]}, ${SKY_CASTLE_BUILDING_DOORS.observatory.y})`,
+  },
+  {
+    name: 'Sky Chapel',
+    rect: fmtRect(SKY_CASTLE_STRUCTURES.chapel),
+    door: `Door (${SKY_CASTLE_BUILDING_DOORS.chapel.xs[0]}..${SKY_CASTLE_BUILDING_DOORS.chapel.xs[1]}, ${SKY_CASTLE_BUILDING_DOORS.chapel.y})`,
   },
 ];
 ---
 
 <TownLayout
-  title="Sky Castle — Floating Cloud Citadel | Muhammad Zulfan"
-  description="Explore Sky Castle (45×60 tiles), entered via Digi-Sanctuary East Portal (94, 50): White Marble Sky Citadel, Crystal Plaza, Twin Windmills, Golden Astral Observatory, and Radiant Sky Chapel."
+  title="Sky Castle — Floating Cloud Archipelago | Avalon RPG"
+  description="Explore Sky Castle floating cloud archipelago: White Marble Sky Citadel, Crystal Plaza, Upper Windmill, Sky Workshop, Cloudhaven Inn, Golden Observatory, and Radiant Sky Chapel."
   place="sky-castle"
 >
-  <div class="space-y-6 pb-10">
-    <!-- Hero Banner -->
-    <section
-      class="relative overflow-hidden rounded-2xl border-[3px] border-[#38bdf8] bg-gradient-to-br from-[#08203a] via-[#0c355c] to-[#172554] p-5 text-[#f0f9ff] shadow-[0_8px_0_#0c4a6e,0_16px_32px_rgba(56,189,248,0.28)]"
-    >
-      <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#f472b6] via-[#fef08a] to-[#38bdf8]"></div>
-
-      <div class="relative z-10 space-y-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#7dd3fc] bg-[#082f49]/90 px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#bae6fd]">
-            <span>☁️</span> SKY CASTLE · MAP 45×60
-          </span>
-          <span class="inline-flex items-center gap-1 rounded-full border-2 border-[#fbbf24] bg-[#451a03]/85 px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#fde68a]">
-            PORTAL LINK: DIGI-SANCTUARY (94, 50)
-          </span>
+  <div class="sky-guide pb-8">
+    <!-- ═══════════════ SECTION A: AREA ENTRY PLAQUE & SKY CONTROLS ═══════════════ -->
+    <section class="sky-rpg-box" aria-labelledby="sky-hero-title">
+      <div class="sky-rpg-header">
+        <div class="sky-rpg-header__left">
+          <SkyPixelIcon name="cloud" size={18} />
+          <span class="sky-area-tag">AREA 05</span>
+          <h1 id="sky-hero-title" class="sky-rpg-header__title">SKY CASTLE ARCHIPELAGO</h1>
         </div>
+        <button
+          type="button"
+          id="sky-dev-open"
+          class="sky-dev-trigger"
+          title="Dev &amp; Editor Tools"
+          aria-haspopup="dialog"
+          aria-controls="sky-dev-modal"
+        >
+          <SkyPixelIcon name="wrench" size={13} />
+          <span>DEV</span>
+        </button>
+      </div>
 
-        <h1 class="font-['Press_Start_2P',monospace] text-base leading-snug text-[#f8fafc] drop-shadow-[0_2px_0_#0369a1] sm:text-lg">
-          ☁️ SKY CASTLE ARCHIPELAGO
-        </h1>
-
-        <p class="max-w-xl text-xs leading-relaxed text-[#e0f2fe] sm:text-sm">
-          Reached through the winged cloud portal at <code class="rounded bg-[#082f49] px-1.5 py-0.5 text-[#fde047]">(94, 50)</code> on Digi-Sanctuary Island!
-          Traverse suspended bridges across <strong class="text-[#fde047]">{SKY_CASTLE_LANDMARKS.length} Celestial Landmarks</strong>,
-          customizable with <strong class="text-[#f9a8d4]">Town Editor 6.0</strong>.
+      <div class="sky-rpg-body">
+        <p class="sky-lore-text">
+          High above the sunlit cumulus sea, Avalon&rsquo;s seven celestial monuments rise across floating marble isles and drifting blossom winds.
         </p>
 
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button
-            type="button"
-            data-sky-action="editor"
-            class="btn btn-sm border-2 border-[#fbbf24] bg-[#451a03] font-pixel text-[10px] text-[#fef3c7] hover:bg-[#78350f]"
-          >
-            🛠️ Open Town Editor 6.0 (E)
-          </button>
+        <div class="sky-action-row">
           <button
             type="button"
             data-sky-walk="sky_crystal_plaza"
-            class="btn btn-sm border-2 border-[#f472b6] bg-[#500724] font-pixel text-[10px] text-[#fce7f3] hover:bg-[#831843]"
+            class="sky-btn sky-btn--primary"
           >
-            💎 Walk to Crystal Plaza
+            <SkyPixelIcon name="crystal" size={14} />
+            <span>Walk to Crystal Plaza</span>
           </button>
           <a
             href="/digimon?from=sky-castle"
             onclick="sessionStorage.setItem('digimon:respawn', '90,50,left')"
-            class="btn btn-sm border-2 border-[#38bdf8] bg-[#082f49] font-pixel text-[10px] text-[#e0f2fe] hover:bg-[#0284c7]"
+            class="sky-btn sky-btn--secondary"
           >
-            🌀 Return to Digi-Sanctuary (94, 50)
+            <SkyPixelIcon name="portal" size={14} />
+            <span>Return to Digi-Sanctuary</span>
           </a>
         </div>
-      </div>
-    </section>
 
-    <!-- Sky Chart Telemetry -->
-    <section class="card border-2 border-[#1e3a8a] bg-[#0a192f] p-4 text-[#e0f2fe]">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-pixel text-xs uppercase tracking-wide text-[#7dd3fc]">
-          🧭 Celestial Chart &amp; Bridge Status
-        </h2>
-        <span class="rounded border border-[#38bdf8]/40 bg-[#082f49] px-2 py-0.5 font-mono text-[10px] text-[#bae6fd]">
-          Save Target: src/data/skyCastleLayout.json
-        </span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-lg border border-[#1e3a8a] bg-[#0f2442] p-2.5">
-          <div class="font-mono text-[10px] text-[#93c5fd]">DIMENSIONS</div>
-          <div class="font-pixel text-xs text-[#f0f9ff]">45 × 60 Tiles</div>
-        </div>
-        <div class="rounded-lg border border-[#1e3a8a] bg-[#0f2442] p-2.5">
-          <div class="font-mono text-[10px] text-[#93c5fd]">SOUTH BRIDGE</div>
-          <div class="font-pixel text-xs text-[#fde047]">(21..23, 58..59)</div>
-        </div>
-        <div class="rounded-lg border border-[#1e3a8a] bg-[#0f2442] p-2.5">
-          <div class="font-mono text-[10px] text-[#93c5fd]">ENTRY LINK</div>
-          <div class="font-pixel text-xs text-[#7dd3fc]">Digimon (94, 50)</div>
-        </div>
-        <div class="rounded-lg border border-[#1e3a8a] bg-[#0f2442] p-2.5">
-          <div class="font-mono text-[10px] text-[#93c5fd]">SKY ISLANDS</div>
-          <div class="font-pixel text-xs text-[#fbcfe8]">{SKY_CASTLE_LANDMARKS.length} Monuments</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6 Celestial Plumes & Crystal Awakening Tracker -->
-    <section
-      id="sky-plumes-panel"
-      class="rounded-2xl border-2 border-[#38bdf8]/60 bg-[#0b1f3a] p-4 shadow-md space-y-3"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7dd3fc]">
-            💎 GRAND SKY PLAZA RESONANCE
-          </span>
-          <h2 class="mt-0.5 font-pixel text-xs text-[#f0f9ff]">
-            Celestial Plumes &amp; Azure Crystal Awakening
-          </h2>
-        </div>
-        <span
-          id="sky-plumes-progress"
-          class="rounded border border-[#eab308] bg-[#422006] px-2.5 py-1 font-mono text-[10px] font-bold text-[#fde047]"
-        >
-          0 / 6 Plumes Collected
-        </span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        {allPlumes.map((plume) => (
-          <div
-            data-hub-plume={plume.key}
-            class="rounded-lg border border-[#1e3a8a] bg-[#071527] px-2.5 py-2 text-center transition"
-          >
-            <div class="text-base">{plume.icon}</div>
-            <div class="mt-0.5 font-pixel text-[9px] text-[#e0f2fe] leading-tight">{plume.name}</div>
-            <div
-              data-hub-plume-state={plume.key}
-              class="mt-1 font-mono text-[9px] text-[#94a3b8]"
-            >
-              LOCKED
+        <!-- Recessed RPG Switch Console: Sky Time & Sky Events -->
+        <div class="sky-console">
+          <div class="sky-console__row">
+            <span class="sky-console__label">SKY TIME</span>
+            <div class="sky-switch-group" role="group" aria-label="Sky time mode">
+              <button type="button" data-sky-atmo="day" class="sky-switch">
+                <SkyPixelIcon name="sun" size={14} />
+                <span>Day</span>
+              </button>
+              <button type="button" data-sky-atmo="sunset" class="sky-switch">
+                <SkyPixelIcon name="sunset" size={14} />
+                <span>Golden</span>
+              </button>
+              <button type="button" data-sky-atmo="night" class="sky-switch">
+                <SkyPixelIcon name="moon" size={14} />
+                <span>Starlight</span>
+              </button>
+            </div>
+            <div class="sky-switch-util">
+              <button type="button" id="sky-panorama-btn" class="sky-switch">
+                <SkyPixelIcon name="camera" size={14} />
+                <span>Panorama</span>
+              </button>
+              <button type="button" id="sky-ambience-btn" class="sky-switch" data-amb-on="1">
+                <span data-amb-icon="on"><SkyPixelIcon name="audio-on" size={14} /></span>
+                <span data-amb-icon="off" hidden><SkyPixelIcon name="audio-off" size={14} /></span>
+                <span id="sky-ambience-label">Audio: ON</span>
+              </button>
             </div>
           </div>
-        ))}
-      </div>
 
-      <p id="sky-crystal-status" class="font-mono text-[10px] text-[#bae6fd]">
-        Step inside each Sky Castle interior and pass its Guardian Trial. When 6 / 6 Plumes shine, click the Celestial Crystal Fountain in Grand Sky Plaza to awaken Avalon!
-      </p>
+          <div class="sky-console__row sky-console__row--divided">
+            <span class="sky-console__label">SKY EVENTS</span>
+            <div class="sky-switch-group" role="group" aria-label="Dynamic sky events">
+              <button type="button" data-sky-event="starfall" class="sky-switch">
+                <SkyPixelIcon name="meteor" size={14} />
+                <span>Starfall</span>
+              </button>
+              <button type="button" data-sky-event="merchant" class="sky-switch">
+                <SkyPixelIcon name="airship" size={14} />
+                <span>Merchant</span>
+              </button>
+              <button type="button" data-sky-event="gust" class="sky-switch">
+                <SkyPixelIcon name="wind" size={14} />
+                <span>Golden Gust</span>
+              </button>
+            </div>
+            <div class="sky-console__meta">
+              <span id="sky-event-status" class="sky-status-tag">CALM SKIES</span>
+              <button type="button" id="sky-aura-btn" hidden class="sky-switch sky-switch--aura">
+                <SkyPixelIcon name="aura" size={14} />
+                <span id="sky-aura-label">Aura: ON</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exploration Progress Chips -->
+        <div class="sky-stats-strip" aria-label="Exploration Progress">
+          <div class="sky-stat-chip">
+            <SkyPixelIcon name="isle" size={14} />
+            <span class="sky-stat-chip__name">Isles</span>
+            <strong id="sky-stat-isles">0/5</strong>
+          </div>
+          <div class="sky-stat-chip">
+            <SkyPixelIcon name="chest" size={14} />
+            <span class="sky-stat-chip__name">Chests</span>
+            <strong id="sky-stat-chests">0/3</strong>
+          </div>
+          <div class="sky-stat-chip">
+            <SkyPixelIcon name="bell" size={14} />
+            <span class="sky-stat-chip__name">Resonance</span>
+            <strong id="sky-stat-resonance">0/3</strong>
+          </div>
+          <div class="sky-stat-chip">
+            <SkyPixelIcon name="fish" size={14} />
+            <span class="sky-stat-chip__name">Cloud Fish</span>
+            <strong id="sky-stat-fish">0/6</strong>
+          </div>
+          <div class="sky-stat-chip">
+            <SkyPixelIcon name="shard" size={14} />
+            <span class="sky-stat-chip__name">Shards</span>
+            <strong id="sky-stat-shards">0</strong>
+          </div>
+          <div class="sky-stat-chip">
+            <SkyPixelIcon name="berry" size={14} />
+            <span class="sky-stat-chip__name">Berries</span>
+            <strong id="sky-stat-berries">0/5</strong>
+          </div>
+          <div id="sky-stat-rally-chip" class="sky-stat-chip sky-stat-chip--rally">
+            <SkyPixelIcon name="stamp" size={14} />
+            <span class="sky-stat-chip__name">Rally</span>
+            <strong id="sky-stat-rally">0/7</strong>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Clickable Sky Landmarks -->
-    <section class="space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-pixel text-xs uppercase tracking-wider text-[#fde047]">
-          🗺️ Celestial Islands — Walk There or Enter Interior
-        </h2>
-        <span class="font-mono text-[10px] text-[#93c5fd]">
-          Walk south across the Grand Sky-Bridge to return to Digi-Sanctuary (94, 50)
-        </span>
+    <!-- ═══════════════ SECTION B: KEY ITEM CASE · AWAKENING OF AVALON ═══════════════ -->
+    <section id="sky-plumes-panel" class="sky-rpg-box" aria-labelledby="sky-case-title">
+      <div class="sky-rpg-header">
+        <div class="sky-rpg-header__left">
+          <SkyPixelIcon name="crystal" size={16} />
+          <h2 id="sky-case-title" class="sky-rpg-header__title">
+            KEY ITEM CASE &middot; AWAKENING OF AVALON
+          </h2>
+        </div>
+        <span id="sky-plumes-progress" class="sky-counter-pill">0 / 6 PLUMES</span>
       </div>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {landmarkCards.map((card) => (
-          <div
-            class={`group rounded-xl border-2 p-3.5 transition-all hover:brightness-110 flex flex-col justify-between gap-3 ${card.accent}`}
-          >
-            <div>
-              <div class="mb-1.5 flex items-center justify-between gap-2">
-                <span class={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${card.badgeClass}`}>
-                  {card.badge}
+      <div class="sky-rpg-body">
+        <div class="sky-meter" role="progressbar" aria-valuemin={0} aria-valuemax={6} aria-valuenow={0} id="sky-plume-meter">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <span class="sky-meter__seg" data-plume-seg={idx}></span>
+          ))}
+        </div>
+
+        <div class="sky-plume-grid">
+          {allPlumes.map((plume) => (
+            <div
+              data-hub-plume={plume.key}
+              data-unlocked="0"
+              class="sky-plume-socket"
+            >
+              <div class="sky-plume-socket__crest">
+                <SkyPixelIcon name="plume" size={24} class="sky-plume-svg" />
+              </div>
+              <div class="sky-plume-socket__name">{plume.name.replace(/^Plume of /, '')}</div>
+              <div data-hub-plume-state={plume.key} class="sky-plume-socket__state">
+                LOCKED
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p id="sky-crystal-status" class="sky-case-note">
+          Pass each Sky Castle Guardian trial inside the six towers. Once 6 / 6 Plumes shine, inspect Crystal Plaza Fountain to awaken Avalon.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═══════════════ SECTION C: SKY ATLAS (CRYSTAL PLAZA BANNER + 2×3 GRID) ═══════════════ -->
+    <section class="sky-atlas-section" aria-labelledby="sky-atlas-title">
+      <div class="sky-section-bar">
+        <div class="sky-section-bar__left">
+          <SkyPixelIcon name="atlas" size={16} />
+          <h2 id="sky-atlas-title" class="sky-section-bar__title">
+            SKY ATLAS &middot; ARCHIPELAGO LANDMARKS
+          </h2>
+        </div>
+        <span class="sky-section-bar__sub">7 CELESTIAL MONUMENTS</span>
+      </div>
+
+      <!-- Full-Width Crystal Plaza Banner -->
+      <article class="sky-plaza-banner">
+        <div class="sky-plaza-banner__strip"></div>
+        <div class="sky-plaza-banner__content">
+          <div class="sky-plaza-emblem">
+            <SkyPixelIcon name="crystal" size={30} />
+          </div>
+          <div class="sky-plaza-banner__info">
+            <div class="sky-plaza-banner__meta">
+              <span class="sky-district-tag">CENTER &middot; SKY PLAZA</span>
+              <span id="sky-atlas-crystal-status" class="sky-badge sky-badge--muted">DORMANT (0/6)</span>
+            </div>
+            <h3 class="sky-card-title">Crystal Plaza</h3>
+            <p class="sky-card-desc">
+              Cherry-blossom marble courtyard encircling Avalon&rsquo;s central sky-crystal fountain and explorer booths.
+            </p>
+          </div>
+          <div class="sky-plaza-banner__actions">
+            <button
+              type="button"
+              data-sky-walk="sky_crystal_plaza"
+              class="sky-btn sky-btn--primary"
+            >
+              <SkyPixelIcon name="walk" size={14} />
+              <span>Walk</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Symmetrical 2x3 Grid of 6 Buildings -->
+      <div class="sky-atlas-grid">
+        {skyBuildings.map((card) => (
+          <article class="sky-building-card" style={`--district-accent: ${card.accentHex}`}>
+            <div class="sky-building-card__strip"></div>
+            <div class="sky-building-card__inner">
+              <div class="sky-building-card__meta">
+                <span class="sky-district-tag">{card.district}</span>
+                <span class="sky-badge sky-badge--muted" data-atlas-plume={card.plumeKey}>
+                  <span data-atlas-lock><SkyPixelIcon name="lock" size={11} /></span>
+                  <span data-atlas-check hidden><SkyPixelIcon name="check" size={11} /></span>
+                  <span data-atlas-text>LOCKED</span>
                 </span>
-                <code class="font-mono text-[9px] opacity-80">{card.coords}</code>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-lg" aria-hidden="true">{card.icon}</span>
-                <h3 class="font-pixel text-[11px] leading-snug">{card.title}</h3>
+
+              <div class="sky-building-card__main">
+                <div class="sky-guardian-box" aria-hidden="true">
+                  <img
+                    src={card.portrait.src}
+                    alt=""
+                    width={card.portrait.sheetW}
+                    height={card.portrait.sheetH}
+                    loading="lazy"
+                    class="sky-portrait-img"
+                    style={`width:${card.portrait.sheetW}px;height:${card.portrait.sheetH}px;clip-path:inset(0px ${card.portrait.sheetW - card.portrait.fw}px ${card.portrait.sheetH - card.portrait.fh}px 0px);transform:translate(${Math.round(24 - card.portrait.cx * card.portrait.scale)}px,${Math.round(24 - card.portrait.cy * card.portrait.scale)}px) scale(${card.portrait.scale});`}
+                  />
+                </div>
+                <div class="sky-building-card__copy">
+                  <div class="sky-building-card__heading">
+                    <SkyPixelIcon name={card.icon} size={16} />
+                    <h3 class="sky-card-title">{card.title}</h3>
+                  </div>
+                  <p class="sky-card-desc">{card.desc}</p>
+                  <p class="sky-card-guardians">
+                    <strong>GUARDIANS:</strong> {card.guardians}
+                  </p>
+                </div>
               </div>
-              <p class="mt-1.5 text-[11px] leading-relaxed opacity-90">{card.desc}</p>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2">
+            <div class="sky-building-card__footer">
               <button
                 type="button"
                 data-sky-walk={card.id}
-                class="rounded border border-white/25 bg-black/25 px-2.5 py-1 font-mono text-[10px] font-bold hover:bg-black/45 cursor-pointer"
+                class="sky-btn sky-btn--secondary sky-btn--compact"
               >
-                🧭 Walk to Landmark
+                <SkyPixelIcon name="walk" size={13} />
+                <span>Walk</span>
               </button>
-              {card.enterHref ? (
-                <a
-                  href={card.enterHref}
-                  class="rounded border border-[#fde047]/60 bg-[#422006]/80 px-2.5 py-1 font-pixel text-[9px] text-[#fef08a] hover:bg-[#713f12]"
-                >
-                  Enter Interior →
-                </a>
-              ) : (
-                <span class="font-mono text-[9px] opacity-70">
-                  {card.plumeKey ? 'Interior coming in Tahap 2' : 'Plaza Centerpiece'}
-                </span>
-              )}
+              <a
+                href={card.enterHref}
+                class="sky-btn sky-btn--primary sky-btn--compact"
+              >
+                <SkyPixelIcon name="door" size={13} />
+                <span>Enter Interior</span>
+              </a>
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </section>
 
     <WhereTo currentPath="/sky-castle" />
+
+    <!-- ═══════════════ HIDDEN DEV / EDITOR TOOLS MODAL ═══════════════ -->
+    <dialog id="sky-dev-modal" class="sky-dev-dialog" aria-labelledby="sky-dev-title">
+      <div class="sky-rpg-header">
+        <div class="sky-rpg-header__left">
+          <SkyPixelIcon name="wrench" size={15} />
+          <h2 id="sky-dev-title" class="sky-rpg-header__title">DEV / EDITOR TOOLS</h2>
+        </div>
+        <button type="button" id="sky-dev-close" class="sky-dev-close" aria-label="Close Dev Tools">
+          X
+        </button>
+      </div>
+      <div class="sky-dev-dialog__body">
+        <div class="sky-dev-toolbar">
+          <button
+            type="button"
+            data-sky-action="editor"
+            class="sky-btn sky-btn--primary"
+          >
+            <SkyPixelIcon name="wrench" size={14} />
+            <span>Open Town Editor 6.0 (E)</span>
+          </button>
+          <span class="sky-dev-file">Save Target: <code>src/data/skyCastleLayout.json</code></span>
+        </div>
+
+        <div class="sky-dev-grid">
+          <div class="sky-dev-stat">
+            <span>DIMENSIONS</span>
+            <strong>{SKY_CASTLE_COLS} &times; {SKY_CASTLE_ROWS} Tiles</strong>
+          </div>
+          <div class="sky-dev-stat">
+            <span>SOUTH BRIDGE</span>
+            <strong>({SKY_CASTLE_RETURN_GATE.xMin}..{SKY_CASTLE_RETURN_GATE.xMax}, {SKY_CASTLE_RETURN_GATE.yMin}..{SKY_CASTLE_RETURN_GATE.yMax})</strong>
+          </div>
+          <div class="sky-dev-stat">
+            <span>ENTRY LINK</span>
+            <strong>Digi-Sanctuary (94, 50)</strong>
+          </div>
+          <div class="sky-dev-stat">
+            <span>MONUMENTS</span>
+            <strong>{SKY_CASTLE_LANDMARKS.length} Landmarks</strong>
+          </div>
+        </div>
+
+        <div class="sky-dev-table">
+          <div class="sky-dev-table__head">FOOTPRINT &amp; DOOR COORDINATES</div>
+          {devTelemetryRows.map((row) => (
+            <div class="sky-dev-table__row">
+              <strong>{row.name}</strong>
+              <span>{row.rect} &middot; {row.door}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </dialog>
   </div>
+
+  <style>
+    .sky-guide {
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      color: #1A1F36;
+    }
+
+    /* Unified Handheld RPG Frame */
+    .sky-rpg-box {
+      background: #FFFDF5;
+      border: 3px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 4px 4px 0 #1A1F36;
+    }
+
+    .sky-rpg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #162A4D;
+      color: #FFFDF5;
+      border-bottom: 3px solid #1A1F36;
+      box-shadow: inset 0 3px 0 #D4A037;
+    }
+
+    .sky-rpg-header__left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sky-rpg-header__title {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      color: #FFFDF5;
+    }
+
+    .sky-area-tag {
+      padding: 2px 6px;
+      background: #D4A037;
+      color: #1A1F36;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .sky-dev-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      background: #F5EFE0;
+      color: #1A1F36;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 2px 2px 0 #0B1324;
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sky-dev-trigger:hover {
+      background: #FEF3C7;
+    }
+    .sky-dev-trigger:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 #0B1324;
+    }
+
+    .sky-rpg-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sky-lore-text {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #27304A;
+    }
+
+    .sky-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Tactile Handheld RPG Buttons */
+    .sky-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 2px 2px 0 #1A1F36;
+      font-family: var(--font-pixel, monospace);
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.06s steps(2), background-color 0.1s;
+    }
+    .sky-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+    .sky-btn--primary {
+      background: #162A4D;
+      color: #F7D774;
+    }
+    .sky-btn--primary:hover {
+      background: #1E3A6D;
+      color: #FFFDF5;
+    }
+    .sky-btn--secondary {
+      background: #F5EFE0;
+      color: #1A1F36;
+    }
+    .sky-btn--secondary:hover {
+      background: #EAE0C8;
+    }
+    .sky-btn--compact {
+      flex: 1 1 auto;
+      padding: 6px 8px;
+      font-size: 9px;
+    }
+
+    /* Recessed Switch Console */
+    .sky-console {
+      background: #F5EFE0;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: inset 2px 2px 0 #DDD3BA;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sky-console__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sky-console__row--divided {
+      padding-top: 8px;
+      border-top: 2px dashed #CBBFA3;
+    }
+
+    .sky-console__label {
+      min-width: 74px;
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #162A4D;
+    }
+
+    .sky-switch-group,
+    .sky-switch-util,
+    .sky-console__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .sky-switch-util,
+    .sky-console__meta {
+      margin-left: auto;
+    }
+
+    .sky-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      background: #FFFDF5;
+      color: #1A1F36;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 2px 2px 0 #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      cursor: pointer;
+    }
+    .sky-switch:hover {
+      background: #FEF3C7;
+    }
+    .sky-switch:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 #1A1F36;
+    }
+    .sky-switch.is-active {
+      background: #162A4D;
+      color: #F7D774;
+      transform: translate(1px, 1px);
+      box-shadow: inset 2px 2px 0 #0B1528;
+    }
+    .sky-switch--aura.is-active {
+      background: #D4A037;
+      color: #1A1F36;
+      box-shadow: inset 2px 2px 0 #9A6510;
+    }
+
+    .sky-status-tag {
+      padding: 4px 7px;
+      background: #FFFDF5;
+      color: #162A4D;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .sky-status-tag.is-live {
+      background: #FEF3C7;
+      color: #9A3412;
+      border-color: #9A3412;
+    }
+
+    /* Exploration Chips Strip */
+    .sky-stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sky-stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      background: #F5EFE0;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      color: #1A1F36;
+    }
+    .sky-stat-chip__name {
+      color: #475569;
+      font-weight: 600;
+    }
+    .sky-stat-chip strong {
+      color: #162A4D;
+      font-weight: 800;
+    }
+    .sky-stat-chip--rally {
+      margin-left: auto;
+      background: #FFFBEB;
+      border-color: #1A1F36;
+    }
+    .sky-stat-chip--rally.is-complete {
+      background: #162A4D;
+      color: #F7D774;
+    }
+    .sky-stat-chip--rally.is-complete .sky-stat-chip__name,
+    .sky-stat-chip--rally.is-complete strong {
+      color: #F7D774;
+    }
+
+    /* Section B: Key Item Case (0/6 Plumes) */
+    .sky-counter-pill {
+      padding: 3px 8px;
+      background: #D4A037;
+      color: #1A1F36;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .sky-meter {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: #F5EFE0;
+      border: 2px solid #1A1F36;
+    }
+    .sky-meter__seg {
+      height: 8px;
+      background: #DED5BE;
+      border: 1px solid #94A3B8;
+    }
+    .sky-meter__seg[data-filled="1"] {
+      background: #162A4D;
+      border-color: #1A1F36;
+      box-shadow: inset 0 2px 0 #D4A037;
+    }
+
+    .sky-plume-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sky-plume-socket {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 8px 6px 7px;
+      background: #EAE2CE;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: inset 2px 2px 0 #CBBFA3;
+      color: #64748B;
+    }
+
+    .sky-plume-socket__crest {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      margin-bottom: 4px;
+      background: #DFD5BC;
+      border: 2px solid #64748B;
+      color: #94A3B8;
+    }
+
+    .sky-plume-socket__name {
+      font-family: var(--font-pixel, monospace);
+      font-size: 9px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.2;
+    }
+
+    .sky-plume-socket__state {
+      margin-top: 3px;
+      padding: 1px 5px;
+      background: #D6CCB2;
+      color: #475569;
+      font-family: var(--font-mono, monospace);
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    /* Unlocked Plume Crest Tints */
+    .sky-plume-socket[data-unlocked="1"] {
+      background: #FFFDF5;
+      box-shadow: 2px 2px 0 #1A1F36, inset 0 0 0 2px #F7D774;
+    }
+    .sky-plume-socket[data-unlocked="1"] .sky-plume-socket__crest {
+      background: #162A4D;
+      border-color: #D4A037;
+    }
+    .sky-plume-socket[data-unlocked="1"] .sky-plume-socket__name {
+      color: #1A1F36;
+    }
+    .sky-plume-socket[data-unlocked="1"] .sky-plume-socket__state {
+      background: #162A4D;
+      color: #F7D774;
+    }
+    .sky-plume-socket[data-unlocked="1"][data-hub-plume="sovereignty"] .sky-plume-socket__crest { color: #38BDF8; }
+    .sky-plume-socket[data-unlocked="1"][data-hub-plume="gale"] .sky-plume-socket__crest { color: #FACC15; }
+    .sky-plume-socket[data-unlocked="1"][data-hub-plume="thrust"] .sky-plume-socket__crest { color: #2DD4BF; }
+    .sky-plume-socket[data-unlocked="1"][data-hub-plume="hearth"] .sky-plume-socket__crest { color: #FB923C; }
+    .sky-plume-socket[data-unlocked="1"][data-hub-plume="starlight"] .sky-plume-socket__crest { color: #C084FC; }
+    .sky-plume-socket[data-unlocked="1"][data-hub-plume="radiance"] .sky-plume-socket__crest { color: #60A5FA; }
+
+    .sky-case-note {
+      margin: 0;
+      padding: 6px 8px;
+      background: #F5EFE0;
+      border-left: 4px solid #162A4D;
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: #1A1F36;
+    }
+    .sky-case-note.is-ready {
+      background: #ECFDF5;
+      border-left-color: #15803D;
+      color: #14532D;
+      font-weight: 700;
+    }
+    .sky-case-note.is-awakened {
+      background: #FEF3C7;
+      border-left-color: #B45309;
+      color: #78350F;
+      font-weight: 700;
+    }
+
+    /* Section C: Sky Atlas */
+    .sky-atlas-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sky-section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #162A4D;
+      color: #FFFDF5;
+      border: 3px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 4px 4px 0 #1A1F36, inset 0 -3px 0 #D4A037;
+    }
+    .sky-section-bar__left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sky-section-bar__title {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #FFFDF5;
+    }
+    .sky-section-bar__sub {
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #F7D774;
+    }
+
+    /* Full-Width Crystal Plaza Banner */
+    .sky-plaza-banner {
+      background: #FFFDF5;
+      border: 3px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 4px 4px 0 #1A1F36;
+    }
+    .sky-plaza-banner__strip {
+      height: 4px;
+      background: linear-gradient(90deg, #162A4D 0%, #38BDF8 50%, #D4A037 100%);
+      border-bottom: 2px solid #1A1F36;
+    }
+    .sky-plaza-banner__content {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+    }
+    .sky-plaza-emblem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      background: #162A4D;
+      border: 2px solid #1A1F36;
+      box-shadow: inset 0 0 0 2px #D4A037, 2px 2px 0 #1A1F36;
+    }
+    .sky-plaza-banner__info {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .sky-plaza-banner__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .sky-plaza-banner__actions {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Symmetrical 2x3 Grid */
+    .sky-atlas-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .sky-building-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #FFFDF5;
+      border: 2px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 3px 3px 0 #1A1F36;
+    }
+
+    .sky-building-card__strip {
+      height: 4px;
+      background: var(--district-accent, #162A4D);
+      border-bottom: 2px solid #1A1F36;
+    }
+
+    .sky-building-card__inner {
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .sky-building-card__meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sky-district-tag {
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+
+    .sky-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-mono, monospace);
+      font-size: 8.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .sky-badge--muted {
+      background: #EAE2CE;
+      color: #475569;
+    }
+    .sky-badge--cleared {
+      background: #162A4D;
+      color: #F7D774;
+    }
+
+    .sky-building-card__main {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .sky-guardian-box {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #EFE7D3;
+      border: 2px solid #1A1F36;
+      box-shadow: inset 2px 2px 0 #D6C9AD;
+    }
+
+    .sky-portrait-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      max-width: none !important;
+      transform-origin: 0 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+    }
+
+    .sky-building-card__copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sky-building-card__heading {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .sky-card-title {
+      margin: 0;
+      font-family: var(--font-pixel, monospace);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #1A1F36;
+    }
+
+    .sky-card-desc {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #334155;
+    }
+
+    .sky-card-guardians {
+      margin: 4px 0 0;
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      line-height: 1.35;
+      color: #162A4D;
+    }
+
+    .sky-building-card__footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      background: #F5EFE0;
+      border-top: 2px solid #1A1F36;
+    }
+
+    /* Hidden Dev / Editor Modal */
+    .sky-dev-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(560px, calc(100vw - 24px));
+      background: #FFFDF5;
+      color: #1A1F36;
+      border: 3px solid #1A1F36;
+      border-radius: 2px;
+      box-shadow: 6px 6px 0 #1A1F36;
+    }
+    .sky-dev-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .sky-dev-close {
+      width: 26px;
+      height: 26px;
+      background: #FFFDF5;
+      color: #1A1F36;
+      border: 2px solid #1A1F36;
+      font-family: var(--font-pixel, monospace);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sky-dev-close:hover {
+      background: #FECACA;
+    }
+    .sky-dev-dialog__body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sky-dev-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sky-dev-file {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      color: #475569;
+    }
+    .sky-dev-file code {
+      background: #F5EFE0;
+      border: 1px solid #CBBFA3;
+      padding: 2px 5px;
+      color: #162A4D;
+    }
+    .sky-dev-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .sky-dev-stat {
+      padding: 6px 8px;
+      background: #F5EFE0;
+      border: 2px solid #1A1F36;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sky-dev-stat span {
+      font-family: var(--font-mono, monospace);
+      font-size: 9px;
+      color: #475569;
+      font-weight: 700;
+    }
+    .sky-dev-stat strong {
+      font-family: var(--font-pixel, monospace);
+      font-size: 10px;
+      color: #162A4D;
+    }
+    .sky-dev-table {
+      border: 2px solid #1A1F36;
+      background: #FFFDF5;
+    }
+    .sky-dev-table__head {
+      padding: 5px 8px;
+      background: #162A4D;
+      color: #F7D774;
+      font-family: var(--font-mono, monospace);
+      font-size: 9.5px;
+      font-weight: 800;
+      border-bottom: 2px solid #1A1F36;
+    }
+    .sky-dev-table__row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-top: 1px solid #E2D9C2;
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+    }
+
+    /* Container Queries for Responsive 50:50 vs READ Modes */
+    @container (min-width: 500px) {
+      .sky-atlas-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @container (min-width: 520px) {
+      .sky-plume-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+    @container (max-width: 540px) {
+      .sky-switch-util,
+      .sky-console__meta {
+        margin-left: 0;
+      }
+    }
+  </style>
 
   <script>
     import {
@@ -295,29 +1322,124 @@ const landmarkCards = [
       hasCrystalAwakened,
       type SkyPlumeKey,
     } from '../engine/skyInteriorShared';
+    import {
+      SKY_RALLY_STAMPS,
+      syncRallyStampsFromPlumes,
+      toggleSkyWalkerAura,
+    } from '../engine/skyCastle/skyCastleWorldState';
+    import { skyEvents } from '../engine/skyCastle/skyCastleEvents';
+
+    function setText(id: string, text: string) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function syncSkyOutdoorHud() {
+      const synced = syncRallyStampsFromPlumes(getSkyPlumes());
+      const st = synced.state;
+      const ev = skyEvents.getSnapshot();
+
+      setText('sky-stat-isles', `${st.discoveredIslets.length}/5`);
+      setText('sky-stat-chests', `${st.openedChests.length}/3`);
+      setText('sky-stat-resonance', `${st.resonanceStage}/3`);
+      setText('sky-stat-fish', `${st.cloudFishCaught.length}/6`);
+      setText('sky-stat-shards', `${st.starlightShards}`);
+      setText('sky-stat-berries', `${st.berries}/5`);
+      setText('sky-stat-rally', `${st.rallyStamps.length}/${SKY_RALLY_STAMPS.length}`);
+
+      const rallyChip = document.getElementById('sky-stat-rally-chip');
+      if (rallyChip) {
+        rallyChip.classList.toggle('is-complete', st.rallyStamps.length >= SKY_RALLY_STAMPS.length);
+      }
+
+      const evStatusEl = document.getElementById('sky-event-status');
+      if (evStatusEl) {
+        const activeParts: string[] = [];
+        if (ev.starfallActive) activeParts.push(`STARFALL (${ev.shards.length})`);
+        if (ev.merchantActive) activeParts.push('MERCHANT DOCKED');
+        if (ev.goldenGustActive) activeParts.push('GOLDEN GUST');
+        evStatusEl.textContent = activeParts.length > 0 ? activeParts.join(' / ') : 'CALM SKIES';
+        evStatusEl.classList.toggle('is-live', activeParts.length > 0);
+      }
+
+      const starfallBtn = document.querySelector<HTMLButtonElement>('[data-sky-event="starfall"]');
+      const merchantBtn = document.querySelector<HTMLButtonElement>('[data-sky-event="merchant"]');
+      const gustBtn = document.querySelector<HTMLButtonElement>('[data-sky-event="gust"]');
+      starfallBtn?.classList.toggle('is-active', ev.starfallActive);
+      merchantBtn?.classList.toggle('is-active', ev.merchantActive);
+      gustBtn?.classList.toggle('is-active', ev.goldenGustActive);
+
+      const auraBtn = document.getElementById('sky-aura-btn') as HTMLButtonElement | null;
+      if (auraBtn) {
+        auraBtn.hidden = !st.skyWalkerAuraOwned;
+        auraBtn.classList.toggle('is-active', st.skyWalkerAuraOwned && st.skyWalkerAuraActive);
+        setText('sky-aura-label', st.skyWalkerAuraActive ? 'Aura: ON' : 'Aura: OFF');
+      }
+
+      const curAtmo = typeof localStorage !== 'undefined' ? localStorage.getItem('town:atmosphere') || 'day' : 'day';
+      document.querySelectorAll<HTMLButtonElement>('[data-sky-atmo]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-sky-atmo') === curAtmo);
+      });
+
+      const ambEnabled = typeof localStorage !== 'undefined' ? localStorage.getItem('sky_castle:ambience') !== '0' : true;
+      const ambBtn = document.getElementById('sky-ambience-btn');
+      if (ambBtn) {
+        ambBtn.classList.toggle('is-active', ambEnabled);
+        ambBtn.setAttribute('data-amb-on', ambEnabled ? '1' : '0');
+        const onIcon = ambBtn.querySelector<HTMLElement>('[data-amb-icon="on"]');
+        const offIcon = ambBtn.querySelector<HTMLElement>('[data-amb-icon="off"]');
+        if (onIcon) onIcon.hidden = !ambEnabled;
+        if (offIcon) offIcon.hidden = ambEnabled;
+        setText('sky-ambience-label', ambEnabled ? 'Audio: ON' : 'Audio: OFF');
+      }
+    }
 
     function syncSkyHubPlumes() {
       const plumes = getSkyPlumes();
       const total = countSkyPlumes();
       const awakened = hasCrystalAwakened();
 
-      const progressEl = document.getElementById('sky-plumes-progress');
-      if (progressEl) {
-        progressEl.textContent = awakened
-          ? '✨ 6 / 6 · AZURE CRYSTAL AWAKENED'
-          : `${total} / 6 Plumes Collected`;
-      }
+      setText(
+        'sky-plumes-progress',
+        awakened ? '6 / 6 · AWAKENED' : `${total} / 6 PLUMES`
+      );
+
+      const meter = document.getElementById('sky-plume-meter');
+      if (meter) meter.setAttribute('aria-valuenow', String(total));
+      document.querySelectorAll<HTMLElement>('[data-plume-seg]').forEach((seg) => {
+        const idx = Number(seg.getAttribute('data-plume-seg') ?? '-1');
+        seg.setAttribute('data-filled', idx < total ? '1' : '0');
+      });
 
       const statusEl = document.getElementById('sky-crystal-status');
       if (statusEl) {
+        statusEl.classList.remove('is-ready', 'is-awakened');
         if (awakened) {
           statusEl.textContent =
-            '✨ Avalon’s Azure Crystal has awakened in radiant golden resonance across the Celestial Crystal Plaza!';
-          statusEl.className = 'font-mono text-[10px] font-bold text-[#fde047]';
+            'Avalon’s Azure Crystal has awakened in sovereign golden resonance across Crystal Plaza.';
+          statusEl.classList.add('is-awakened');
         } else if (total >= 6) {
           statusEl.textContent =
-            '💎 All 6 Celestial Plumes gleam! Click or interact with the Celestial Crystal Fountain in Grand Sky Plaza to awaken it!';
-          statusEl.className = 'font-mono text-[10px] font-bold text-[#86efac]';
+            'All 6 Celestial Plumes shine! Inspect the Crystal Fountain in Crystal Plaza to awaken Avalon.';
+          statusEl.classList.add('is-ready');
+        } else {
+          statusEl.textContent =
+            'Pass each Sky Castle Guardian trial inside the six towers. Once 6 / 6 Plumes shine, inspect Crystal Plaza Fountain to awaken Avalon.';
+        }
+      }
+
+      const atlasPlaza = document.getElementById('sky-atlas-crystal-status');
+      if (atlasPlaza) {
+        atlasPlaza.classList.remove('sky-badge--muted', 'sky-badge--cleared');
+        if (awakened) {
+          atlasPlaza.textContent = 'AWAKENED';
+          atlasPlaza.classList.add('sky-badge--cleared');
+        } else if (total >= 6) {
+          atlasPlaza.textContent = 'READY TO AWAKEN (6/6)';
+          atlasPlaza.classList.add('sky-badge--cleared');
+        } else {
+          atlasPlaza.textContent = `DORMANT (${total}/6)`;
+          atlasPlaza.classList.add('sky-badge--muted');
         }
       }
 
@@ -325,20 +1447,85 @@ const landmarkCards = [
         const card = document.querySelector<HTMLElement>(`[data-hub-plume="${key}"]`);
         const stateEl = document.querySelector<HTMLElement>(`[data-hub-plume-state="${key}"]`);
         const unlocked = Boolean(plumes[key]);
-        if (stateEl) {
-          stateEl.textContent = unlocked ? 'EARNED ✓' : 'LOCKED';
-          stateEl.className = unlocked
-            ? 'mt-1 font-mono text-[9px] font-bold text-[#4ade80]'
-            : 'mt-1 font-mono text-[9px] text-[#94a3b8]';
-        }
         if (card) {
-          card.style.borderColor = unlocked ? '#38bdf8' : '#1e3a8a';
+          card.setAttribute('data-unlocked', unlocked ? '1' : '0');
+        }
+        if (stateEl) {
+          stateEl.textContent = unlocked ? 'CLEARED' : 'LOCKED';
+        }
+
+        const atlasBadge = document.querySelector<HTMLElement>(`[data-atlas-plume="${key}"]`);
+        if (atlasBadge) {
+          atlasBadge.classList.toggle('sky-badge--cleared', unlocked);
+          atlasBadge.classList.toggle('sky-badge--muted', !unlocked);
+          const lockIcon = atlasBadge.querySelector<HTMLElement>('[data-atlas-lock]');
+          const checkIcon = atlasBadge.querySelector<HTMLElement>('[data-atlas-check]');
+          const textEl = atlasBadge.querySelector<HTMLElement>('[data-atlas-text]');
+          if (lockIcon) lockIcon.hidden = unlocked;
+          if (checkIcon) checkIcon.hidden = !unlocked;
+          if (textEl) textEl.textContent = unlocked ? 'CLEARED' : 'LOCKED';
         }
       });
     }
 
     function wireSkyCastlePage() {
       syncSkyHubPlumes();
+      syncSkyOutdoorHud();
+
+      try {
+        const pendingEv = sessionStorage.getItem('sky-castle:pending-event');
+        if (pendingEv) {
+          sessionStorage.removeItem('sky-castle:pending-event');
+          window.setTimeout(() => {
+            window.dispatchEvent(new CustomEvent('sky:trigger-event', { detail: { type: pendingEv } }));
+          }, 450);
+        }
+      } catch {}
+
+      document.querySelectorAll<HTMLButtonElement>('[data-sky-atmo]').forEach((btn) => {
+        if (btn.dataset.wired === '1') return;
+        btn.dataset.wired = '1';
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-sky-atmo');
+          if (!mode) return;
+          window.dispatchEvent(new CustomEvent('town:set-atmosphere', { detail: { atmosphere: mode } }));
+        });
+      });
+
+      const ambBtn = document.getElementById('sky-ambience-btn');
+      if (ambBtn && ambBtn.dataset.wired !== '1') {
+        ambBtn.dataset.wired = '1';
+        ambBtn.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('sky:toggle-ambience'));
+        });
+      }
+
+      const panoBtn = document.getElementById('sky-panorama-btn');
+      if (panoBtn && panoBtn.dataset.wired !== '1') {
+        panoBtn.dataset.wired = '1';
+        panoBtn.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('sky:start-panorama'));
+        });
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-sky-event]').forEach((btn) => {
+        if (btn.dataset.wired === '1') return;
+        btn.dataset.wired = '1';
+        btn.addEventListener('click', () => {
+          const evType = btn.getAttribute('data-sky-event');
+          if (!evType) return;
+          window.dispatchEvent(new CustomEvent('sky:trigger-event', { detail: { type: evType } }));
+        });
+      });
+
+      const auraBtn = document.getElementById('sky-aura-btn');
+      if (auraBtn && auraBtn.dataset.wired !== '1') {
+        auraBtn.dataset.wired = '1';
+        auraBtn.addEventListener('click', () => {
+          toggleSkyWalkerAura();
+          syncSkyOutdoorHud();
+        });
+      }
 
       document.querySelectorAll<HTMLButtonElement>('[data-sky-walk]').forEach((btn) => {
         if (btn.dataset.wired === '1') return;
@@ -350,17 +1537,45 @@ const landmarkCards = [
         });
       });
 
+      const devDialog = document.getElementById('sky-dev-modal') as HTMLDialogElement | null;
+      const devOpen = document.getElementById('sky-dev-open');
+      const devClose = document.getElementById('sky-dev-close');
+      if (devOpen && devOpen.dataset.wired !== '1') {
+        devOpen.dataset.wired = '1';
+        devOpen.addEventListener('click', () => {
+          devDialog?.showModal();
+        });
+      }
+      if (devClose && devClose.dataset.wired !== '1') {
+        devClose.dataset.wired = '1';
+        devClose.addEventListener('click', () => {
+          devDialog?.close();
+        });
+      }
+      if (devDialog && devDialog.dataset.wiredBackdrop !== '1') {
+        devDialog.dataset.wiredBackdrop = '1';
+        devDialog.addEventListener('click', (e) => {
+          if (e.target === devDialog) devDialog.close();
+        });
+      }
+
       document.querySelectorAll<HTMLButtonElement>('[data-sky-action="editor"]').forEach((btn) => {
         if (btn.dataset.wired === '1') return;
         btn.dataset.wired = '1';
         btn.addEventListener('click', () => {
+          devDialog?.close();
           window.dispatchEvent(new CustomEvent('town:toggle-editor'));
         });
       });
     }
 
     window.addEventListener('sky:plume-updated', syncSkyHubPlumes);
+    window.addEventListener('sky:plume-updated', syncSkyOutdoorHud);
     window.addEventListener('sky:crystal-awakened', syncSkyHubPlumes);
+    window.addEventListener('sky:world-updated', syncSkyOutdoorHud);
+    window.addEventListener('sky:events-updated', syncSkyOutdoorHud);
+    window.addEventListener('sky:ambience-changed', syncSkyOutdoorHud);
+    window.addEventListener('town:atmosphere-changed', syncSkyOutdoorHud);
 
     wireSkyCastlePage();
     document.addEventListener('astro:page-load', wireSkyCastlePage);

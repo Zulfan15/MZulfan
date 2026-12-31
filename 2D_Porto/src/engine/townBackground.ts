@@ -1884,33 +1884,44 @@ function renderHolyMarbleTile(ctx: CanvasRenderingContext2D, px: number, py: num
   }
 }
 
+function drawUnifiedBuildingDropShadow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+  ctx.fillRect(x + 4, y + 5, w + 2, h + 2);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+  ctx.fillRect(x + 2, y + h - 1, w + 3, 6);
+  ctx.fillRect(x + w, y + 3, 5, h - 2);
+  ctx.fillStyle = 'rgba(30, 41, 59, 0.34)';
+  ctx.fillRect(x + 1, y + h, w, 2);
+  ctx.restore();
+}
+
 function renderAllBuildings(ctx: CanvasRenderingContext2D) {
-  const dev = townConfig.getBuilding('dev');
-  if (dev && !dev.hidden) renderPokemonDevManor(ctx, dev.x * TILE_SIZE, dev.y * TILE_SIZE);
-
-  const lab = townConfig.getBuilding('lab');
-  if (lab && !lab.hidden) renderPokemonResearchLab(ctx, lab.x * TILE_SIZE, lab.y * TILE_SIZE);
-
-  const annex = townConfig.getBuilding('annex');
-  if (annex && !annex.hidden) renderPokemonObservatoryAnnex(ctx, annex.x * TILE_SIZE, annex.y * TILE_SIZE);
-
-  const home = townConfig.getBuilding('home');
-  if (home && !home.hidden) renderPokemonPlayerHomeManor(ctx, home.x * TILE_SIZE, home.y * TILE_SIZE);
-
-  const reception = townConfig.getBuilding('reception');
-  if (reception && !reception.hidden) renderPokemonCenterHQ(ctx, reception.x * TILE_SIZE, reception.y * TILE_SIZE);
-
-  const shop = townConfig.getBuilding('shop');
-  if (shop && !shop.hidden) renderPokemonMartShop(ctx, shop.x * TILE_SIZE, shop.y * TILE_SIZE);
-
-  const villa = townConfig.getBuilding('villa');
-  if (villa && !villa.hidden) renderPokemonNeighbourCottage(ctx, villa.x * TILE_SIZE, villa.y * TILE_SIZE);
-
-  const arcade = townConfig.getBuilding('arcade');
-  if (arcade && !arcade.hidden) renderPokemonGameCornerArcade(ctx, arcade.x * TILE_SIZE, arcade.y * TILE_SIZE);
-
-  const office = townConfig.getBuilding('office');
-  if (office && !office.hidden) renderPokemonTechTower(ctx, office.x * TILE_SIZE, office.y * TILE_SIZE);
+  const buildingRenderers: ReadonlyArray<[string, (c: CanvasRenderingContext2D, bx: number, by: number) => void]> = [
+    ['dev', renderPokemonDevManor],
+    ['lab', renderPokemonResearchLab],
+    ['annex', renderPokemonObservatoryAnnex],
+    ['home', renderPokemonPlayerHomeManor],
+    ['reception', renderPokemonCenterHQ],
+    ['shop', renderPokemonMartShop],
+    ['villa', renderPokemonNeighbourCottage],
+    ['arcade', renderPokemonGameCornerArcade],
+    ['office', renderPokemonTechTower],
+  ];
+  for (const [id, renderFn] of buildingRenderers) {
+    const b = townConfig.getBuilding(id);
+    if (!b || b.hidden) continue;
+    const bx = b.x * TILE_SIZE;
+    const by = b.y * TILE_SIZE;
+    drawUnifiedBuildingDropShadow(ctx, bx, by, b.w * TILE_SIZE, b.h * TILE_SIZE);
+    renderFn(ctx, bx, by);
+  }
 
   renderPokemonCafeKiosk(ctx, drawFlowerBed);
   renderPokemonSeasideGazebo(ctx);
@@ -2021,97 +2032,127 @@ export function drawDigitalWarpPad(
   ctx.save();
 
   if (variant === 'pokemon') {
-    // Sunlit Sinnoh Alabaster-Marble & Royal-Gold Dimensional Gate Archway
-    ctx.fillStyle = 'rgba(51, 65, 85, 0.24)';
-    ctx.fillRect(px - 2, py + 2, w + 4, h);
+    // Monumental 5-Tile Sunlit Sinnoh Alabaster-Marble & Sapphire-Gold Digi-Sanctuary Gateway (px-16..px+64)
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+    ctx.fillRect(px - 16, py + 4, w + 34, h + 1);
+    ctx.fillStyle = 'rgba(51, 65, 85, 0.28)';
+    ctx.fillRect(px - 12, py + 2, w + 26, h + 1);
 
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(px, py, w, h);
+    // Wide Stepped Marble Courtyard Plinth
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(px - 10, py, w + 20, h);
     ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(px + 1, py + 1, w - 2, h - 2);
+    ctx.fillRect(px - 9, py + 1, w + 18, h - 2);
     ctx.fillStyle = '#f8f5ec';
-    ctx.fillRect(px + 2, py + 2, w - 4, h - 4);
+    ctx.fillRect(px - 7, py + 2, w + 14, h - 4);
     ctx.fillStyle = '#e0f2fe';
-    ctx.fillRect(px + 4, py + 4, w - 8, h - 8);
+    ctx.fillRect(px + 2, py + 4, w - 4, h - 8);
+
+    // Outer Stepped Marble Buttresses anchoring gateway to left/right
+    for (const bx of [px - 17, px + w + 9]) {
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(bx, py - 4, 8, 30);
+      ctx.fillStyle = '#f8f5ec';
+      ctx.fillRect(bx + 1, py - 3, 6, 28);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(bx, py - 4, 8, 3);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(bx + 3, py + 1, 2, 18);
+    }
 
     // Luminous Sky-Cerulean & Gold Dimensional Vortex Pool
-    ctx.fillStyle = 'rgba(14, 165, 233, 0.26)';
+    ctx.fillStyle = 'rgba(14, 165, 233, 0.28)';
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 16.5, 9.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 20, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = '#0284c7';
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 14, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 16.5, 8.8, 0, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.fillStyle = '#bae6fd';
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 11.5, 6.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 13.5, 7, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 9, 5.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 10.5, 5.6, 0, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.fillStyle = '#38bdf8';
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 6, 3.3, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx - 2, cy - 1, 4, 2);
+    ctx.fillRect(cx - 2.5, cy - 1, 5, 2);
 
-    // Twin Carved White-Marble & Gold Stargate Columns
-    for (const pillarX of [px - 4, px + w - 4]) {
-      ctx.fillStyle = '#475569';
-      ctx.fillRect(pillarX, py - 8, 8, 36);
+    // Tall Monumental Alabaster-Marble & Sapphire-Gold Stargate Pylons + Crystal Obelisk Finials
+    for (const pillarX of [px - 10, px + w - 2]) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+      ctx.fillRect(pillarX + 3, py - 22, 12, 49);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(pillarX, py - 24, 12, 50);
       ctx.fillStyle = '#f8f5ec';
-      ctx.fillRect(pillarX + 1, py - 7, 6, 33);
+      ctx.fillRect(pillarX + 1, py - 23, 10, 47);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(pillarX + 1, py - 7, 2, 33);
+      ctx.fillRect(pillarX + 1, py - 23, 3, 47);
       ctx.fillStyle = '#d6cebc';
-      ctx.fillRect(pillarX + 6, py - 7, 1, 33);
+      ctx.fillRect(pillarX + 9, py - 23, 2, 47);
       ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(pillarX, py - 8, 8, 3);
-      ctx.fillRect(pillarX, py + 23, 8, 3);
+      ctx.fillRect(pillarX, py - 24, 12, 4);
+      ctx.fillRect(pillarX, py + 22, 12, 4);
       ctx.fillStyle = '#fde047';
-      ctx.fillRect(pillarX + 1, py - 7, 6, 1);
+      ctx.fillRect(pillarX + 1, py - 23, 10, 1.5);
+      // Glowing cerulean Digi-Rune conduit
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(pillarX + 4, py - 17, 4, 35);
+      ctx.fillStyle = '#67e8f9';
+      ctx.fillRect(pillarX + 5, py - 15, 2, 31);
+      // Crystal Obelisk Finial atop each pylon
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(pillarX + 3, py - 32, 6, 8);
       ctx.fillStyle = '#0ea5e9';
-      ctx.fillRect(pillarX + 3, py - 2, 2, 22);
-      ctx.fillStyle = '#bae6fd';
-      ctx.fillRect(pillarX + 3, py, 1, 18);
+      ctx.fillRect(pillarX + 4, py - 31, 4, 6);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(pillarX + 5, py - 30, 2, 3);
     }
 
-    // Grand Alabaster-Marble & Gold Arch Lintel + Sun-Sapphire Crest Emblem
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(px - 5, py - 14, w + 10, 8);
+    // Grand Double-Stepped Triumphal Marble Arch Lintel & Cerulean Conduit
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(px - 12, py - 29, w + 24, 12);
     ctx.fillStyle = '#f8f5ec';
-    ctx.fillRect(px - 4, py - 13, w + 8, 6);
+    ctx.fillRect(px - 11, py - 28, w + 22, 10);
     ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(px - 4, py - 13, w + 8, 1.5);
-    ctx.fillStyle = '#0ea5e9';
-    ctx.fillRect(px + 2, py - 10, w - 4, 2);
-    ctx.fillStyle = '#bae6fd';
-    ctx.fillRect(px + 3, py - 10, w - 6, 1);
+    ctx.fillRect(px - 11, py - 28, w + 22, 2);
+    ctx.fillRect(px - 11, py - 20, w + 22, 1.5);
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(px - 2, py - 25, w + 4, 4);
+    ctx.fillStyle = '#67e8f9';
+    ctx.fillRect(px, py - 24, w, 2);
 
-    // Center Golden Crest Medallion & Sky-Sapphire Gem on Arch Crown
-    ctx.fillStyle = '#475569';
+    // Radiant Crown Digivice Crest Medallion (bold skyline silhouette!)
+    ctx.fillStyle = '#334155';
     ctx.beginPath();
-    ctx.arc(cx, py - 10, 6.5, 0, Math.PI * 2);
+    ctx.arc(cx, py - 23, 9.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#fbbf24';
     ctx.beginPath();
-    ctx.arc(cx, py - 10, 5.2, 0, Math.PI * 2);
+    ctx.arc(cx, py - 23, 7.6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#0ea5e9';
+    ctx.fillStyle = '#0284c7';
     ctx.beginPath();
-    ctx.arc(cx, py - 10, 3, 0, Math.PI * 2);
+    ctx.arc(cx, py - 23, 4.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e0f2fe';
+    ctx.beginPath();
+    ctx.arc(cx, py - 23, 2.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx - 1, py - 11.5, 2, 2);
+    ctx.fillRect(cx - 1, py - 24.5, 2, 2);
 
     ctx.restore();
     return;

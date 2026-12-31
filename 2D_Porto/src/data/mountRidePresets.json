@@ -1,0 +1,262 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-22T16:44:26.728Z",
+  "playerScale": 1,
+  "globalRidePosition": {
+    "preset": "auto",
+    "offsetX": 0,
+    "offsetY": 0,
+    "layer": "auto",
+    "mirrorSides": true
+  },
+  "mounts": {
+    "aphelionmon": {
+      "version": 2,
+      "preset": "right",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.75,
+      "postureOverride": "aura-platform",
+      "mountScale": 1.2,
+      "updatedAt": 1797563458755,
+      "dirOverrides": {
+        "down": {
+          "offsetX": 0,
+          "offsetY": 12,
+          "layer": "auto"
+        }
+      }
+    },
+    "aresmon": {
+      "version": 2,
+      "preset": "back",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.6,
+      "dirOverrides": {
+        "down": {
+          "offsetX": 0,
+          "offsetY": 1,
+          "layer": "auto"
+        },
+        "up": {
+          "offsetX": -1,
+          "offsetY": 0,
+          "layer": "auto"
+        },
+        "left": {
+          "offsetX": -6,
+          "offsetY": -4,
+          "layer": "auto"
+        },
+        "right": {
+          "offsetX": 6,
+          "offsetY": -4,
+          "layer": "auto"
+        }
+      }
+    },
+    "athenamon": {
+      "version": 2,
+      "preset": "auto",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.75,
+      "postureOverride": "shoulder",
+      "mountScale": 1.4,
+      "updatedAt": 1797490790882,
+      "dirOverrides": {
+        "left": {
+          "offsetX": -4,
+          "offsetY": 0,
+          "layer": "auto"
+        },
+        "right": {
+          "offsetX": 4,
+          "offsetY": 0,
+          "layer": "auto"
+        }
+      }
+    },
+    "aurelianmon": {
+      "version": 2,
+      "preset": "auto",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.75,
+      "postureOverride": "pillion",
+      "mountScale": 1.3,
+      "updatedAt": 1797491005867,
+      "dirOverrides": {
+        "left": {
+          "offsetX": -6,
+          "offsetY": 0,
+          "layer": "auto"
+        },
+        "right": {
+          "offsetX": 6,
+          "offsetY": 0,
+          "layer": "auto"
+        }
+      }
+    },
+    "auroramon": {
+      "version": 2,
+      "preset": "auto",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.75,
+      "postureOverride": "saddle",
+      "mountScale": 1.4,
+      "updatedAt": 1797491181823
+    },
+    "brahmon": {
+      "version": 2,
+      "preset": "back",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.85,
+      "postureOverride": "saddle",
+      "mountScale": 1.2,
+      "updatedAt": 1797487958591,
+      "dirOverrides": {
+        "down": {
+          "offsetX": 2,
+          "offsetY": 0,
+          "layer": "auto"
+        },
+        "up": {
+          "offsetX": -2,
+          "offsetY": 4,
+          "layer": "auto"
+        }
+      }
+    },
+    "eternatus": {
+      "version": 2,
+      "preset": "auto",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.75,
+      "updatedAt": 1797487547842
+    },
+    "ganeshamon": {
+      "version": 2,
+      "preset": "auto",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 1,
+      "updatedAt": 1797499036419
+    },
+    "hypernovamon": {
+      "version": 2,
+      "preset": "back",
+      "offsetX": 2,
+      "offsetY": 4,
+      "layer": "auto",
+      "mirrorSides": false,
+      "riderScale": 0.6,
+      "dirOverrides": {
+        "down": {
+          "offsetX": 0,
+          "offsetY": -6,
+          "layer": "auto"
+        },
+        "left": {
+          "offsetX": 6,
+          "offsetY": 2,
+          "layer": "auto"
+        },
+        "right": {
+          "offsetX": -7,
+          "offsetY": 2,
+          "layer": "auto"
+        }
+      }
+    },
+    "jesmon_x_3d": {
+      "version": 2,
+      "preset": "back",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.75,
+      "postureOverride": "aura-platform",
+      "mountScale": 1.2,
+      "updatedAt": 1797582674448,
+      "dirOverrides": {
+        "down": {
+          "offsetX": -2,
+          "offsetY": -8,
+          "layer": "auto"
+        },
+        "left": {
+          "offsetX": 0,
+          "offsetY": -14,
+          "layer": "auto"
+        },
+        "right": {
+          "offsetX": 0,
+          "offsetY": -14,
+          "layer": "auto"
+        }
+      }
+    },
+    "shinegreymon_3d": {
+      "version": 2,
+      "preset": "back",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.75,
+      "mountScale": 1.3,
+      "updatedAt": 1797957866720
+    },
+    "titamon_skull_3d": {
+      "version": 2,
+      "preset": "auto",
+      "offsetX": 0,
+      "offsetY": 0,
+      "layer": "auto",
+      "mirrorSides": true,
+      "riderScale": 0.75,
+      "mountScale": 1.2,
+      "updatedAt": 1797582639028,
+      "dirOverrides": {
+        "up": {
+          "offsetX": 6,
+          "offsetY": -2,
+          "layer": "auto"
+        },
+        "left": {
+          "offsetX": -6,
+          "offsetY": -2,
+          "layer": "auto"
+        },
+        "right": {
+          "offsetX": 6,
+          "offsetY": -2,
+          "layer": "auto"
+        }
+      }
+    }
+  }
+}

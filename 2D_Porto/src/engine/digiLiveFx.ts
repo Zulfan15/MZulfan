@@ -132,7 +132,7 @@ function precomputeOceanAndSurfPoints(): {
         }
       } else {
         seaCount++;
-        if (seaCount % 17 === 0) {
+        if (((x * 19 + y * 31) % 25) === 0) {
           oceanGlints.push({
             wx: x * TILE_SIZE + 4,
             wy: y * TILE_SIZE + 6,
@@ -178,6 +178,14 @@ const FOREST_WATERFALL_POINTS: ReadonlyArray<HydrologyFxPoint> = precomputeHydro
   1
 );
 const { surf: COAST_SURF_POINTS, oceanGlints: OCEAN_GLINT_POINTS } = precomputeOceanAndSurfPoints();
+
+let yggdrasilPulseTicks = 0;
+let yggdrasilPulseColor = '#fde047';
+
+export function triggerYggdrasilRootPulse(color = '#fde047'): void {
+  yggdrasilPulseTicks = 70;
+  yggdrasilPulseColor = color;
+}
 
 function inView(px: number, py: number, pad: number, v: DigiLiveViewBounds): boolean {
   return px >= v.x0 - pad && px <= v.x1 + pad && py >= v.y0 - pad && py <= v.y1 + pad;
@@ -325,13 +333,22 @@ function renderOceanAndHydrologyFx(
   tick: number,
   view: DigiLiveViewBounds
 ): void {
-  // Open-sea sunlit sparkles
+  // Balanced, biome-tinted open-sea sparkles across all 4 quadrants
   for (const pt of OCEAN_GLINT_POINTS) {
     if (!inView(pt.wx, pt.wy, 16, view)) continue;
-    const alpha = 0.14 + 0.24 * Math.max(0, Math.sin(tick * 0.045 + pt.idx));
-    if (alpha < 0.2) continue;
-    ctx.fillStyle = `rgba(224, 247, 255, ${alpha.toFixed(2)})`;
-    ctx.fillRect(pt.wx, pt.wy, 5, 1);
+    const alpha = Math.min(0.24, 0.08 + 0.16 * Math.max(0, Math.sin(tick * 0.045 + pt.idx)));
+    if (alpha < 0.12) continue;
+    const isEast = pt.wx >= 800;
+    const isSouth = pt.wy >= 800;
+    const rgb = isEast
+      ? isSouth
+        ? '224, 252, 255'
+        : '204, 251, 241'
+      : isSouth
+        ? '186, 230, 253'
+        : '203, 213, 225';
+    ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(2)})`;
+    ctx.fillRect(pt.wx, pt.wy, 4, 1);
   }
 
   // Animated coastal lapping surf foam
@@ -404,6 +421,19 @@ function renderOceanAndHydrologyFx(
   renderWaterfallCascade(ctx, FROST_WATERFALL_POINTS, tick, view, '#ffffff', '#e0f2fe', 0.52);
   renderWaterfallCascade(ctx, FOREST_WATERFALL_POINTS, tick, view, '#f0f9ff', '#ffffff', 0.55);
 
+  // Obsidian Dragon Citadel Twin Outer Bastion Lava Cascades (x = 190px, 514px; y = 442..512)
+  for (const lx of [190, 514] as const) {
+    if (!inView(lx, 476, 36, view)) continue;
+    for (let d = 0; d < 4; d++) {
+      const ly = 442 + Math.floor((tick * 0.45 + d * 17) % 64);
+      ctx.fillStyle = d % 2 === 0 ? '#fef08a' : '#facc15';
+      ctx.fillRect(lx - 1 + (d % 2), ly, 2, 4);
+    }
+    const gA = (0.14 + 0.08 * Math.sin(tick * 0.08)).toFixed(2);
+    ctx.fillStyle = `rgba(249, 115, 22, ${gA})`;
+    ctx.fillRect(lx - 6, 504, 12, 8);
+  }
+
   // Two Coastal Cliff Sea-Waterfalls (NE Skywind 92.5,21.5 & SE Celestia 93.8,74.5) cascade streaks & spray mist
   for (const [fx, fy] of [
     [92.5, 21.5],
@@ -455,91 +485,383 @@ function renderMaritimeVesselsAndSealsFx(
   // 2. NE Ocean Cloud Shadows drifting lazily over coastal waters & Sky Dock Tethered Sky-Airship
   const neDockX = 94.4 * TILE_SIZE;
   const neDockY = 27.5 * TILE_SIZE;
-  if (inView(neDockX, neDockY, 320, view)) {
-    for (let i = 0; i < 4; i++) {
-      const cw = 36 + (i % 2) * 14;
-      const cx = 62 * TILE_SIZE + ((tick * 0.3 + i * 165) % 520);
-      const cy = 8 * TILE_SIZE + i * 96;
-      if (inView(cx, cy, 48, view)) {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+  if (inView(neDockX, neDockY, 380, view)) {
+    for (let i = 0; i < 6; i++) {
+      const cw = 42 + (i % 3) * 14;
+      const cx = 56 * TILE_SIZE + ((tick * 0.28 + i * 118) % 620);
+      const cy = 6 * TILE_SIZE + (i % 4) * 96 + (i >= 4 ? 44 : 0);
+      if (inView(cx, cy, 56, view)) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.13)';
         ctx.beginPath();
-        ctx.ellipse(Math.round(cx), Math.round(cy), cw / 2, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(Math.round(cx), Math.round(cy), cw / 2, 11, 0, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Tethered Turquoise & Ivory Mini Sky-Airship / Hot-Air Balloon floating off NE Sky Dock
-    const bob = Math.round(Math.sin(tick * 0.055) * 3);
-    const shipX = Math.round(96.3 * TILE_SIZE);
+    // Subtle animated glow halos on the 4 corner lantern-bollards of NE Sky Dock
+    const lanternPulse = 0.22 + Math.sin(tick * 0.08) * 0.08;
+    for (const [bx, by] of [
+      [91, 26],
+      [94, 26],
+      [91, 28],
+      [94, 28],
+    ] as const) {
+      const lx = bx * TILE_SIZE + 8;
+      const ly = by === 26 ? by * TILE_SIZE + 2 : by * TILE_SIZE + 12;
+      ctx.fillStyle = `rgba(153, 246, 228, ${lanternPulse.toFixed(2)})`;
+      ctx.fillRect(lx - 3, ly - 2, 6, 4);
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.42)';
+      ctx.fillRect(lx - 2, ly - 2, 4, 3);
+    }
+
+    // Tethered Pixel-Art Skywind Aether Dirigible (Bow West toward Dock Cleat, Stern East)
+    const bob = Math.round(Math.sin(tick * 0.055) * 2.2);
+    const shipX = Math.round(96.9 * TILE_SIZE);
     const shipY = Math.round(27.0 * TILE_SIZE + bob);
-    // Mooring rope from dock post to gondola
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(neDockX - 2, neDockY);
-    ctx.lineTo(shipX - 8, shipY + 4);
-    ctx.stroke();
-    // Drop shadow over ocean water
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
-    ctx.beginPath();
-    ctx.ellipse(shipX + 1, shipY + 18 - bob, 14, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Gondola hull & rudder
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(shipX - 9, shipY + 3, 18, 6);
-    ctx.fillStyle = '#d97706';
-    ctx.fillRect(shipX - 7, shipY + 4, 14, 3);
-    // Ivory & turquoise gas envelope
-    ctx.fillStyle = '#134e4a';
-    ctx.beginPath();
-    ctx.ellipse(shipX, shipY - 9, 14, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.ellipse(shipX, shipY - 9, 12, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const dockCleatX = 95 * TILE_SIZE + 3;
+    const dockCleatY = 27 * TILE_SIZE + 8;
+    const bowAttachX = shipX - 15;
+    const bowAttachY = shipY + 6;
+
+    // 1. Stepped integer-pixel ocean drop shadow & gentle water glints beneath airship
+    const shY = shipY + 18 - bob;
+    ctx.fillStyle = 'rgba(8, 28, 48, 0.24)';
+    ctx.fillRect(shipX - 15, shY + 1, 30, 3);
+    ctx.fillRect(shipX - 11, shY, 22, 5);
+    ctx.fillRect(shipX - 7, shY - 1, 14, 7);
+    if (Math.floor(tick / 12) % 2 === 0) {
+      ctx.fillStyle = 'rgba(204, 251, 241, 0.45)';
+      ctx.fillRect(shipX - 9, shY + 5, 5, 1);
+      ctx.fillRect(shipX + 3, shY + 4, 4, 1);
+    }
+
+    // 2. Sagging pixel catenary mooring rope from dock brass cleat -> bow prow
+    const ropeSpan = Math.max(1, bowAttachX - dockCleatX);
+    for (let rx = 0; rx <= ropeSpan; rx++) {
+      const t = rx / ropeSpan;
+      const sag = Math.round(Math.sin(t * Math.PI) * 2.5);
+      const px0 = dockCleatX + rx;
+      const py0 = Math.round(dockCleatY + (bowAttachY - dockCleatY) * t + sag);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(px0, py0 + 1, 1, 1);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(px0, py0, 1, 1);
+    }
+
+    // 3. Tail stabilizer fins & fluttering pennant (East / Stern)
+    // Dorsal stabilizer fin
+    ctx.fillStyle = '#0b3332';
+    ctx.fillRect(shipX + 7, shipY - 22, 8, 6);
+    ctx.fillRect(shipX + 10, shipY - 23, 6, 6);
+    ctx.fillRect(shipX + 15, shipY - 21, 2, 4);
+    ctx.fillStyle = '#0f766e';
+    ctx.fillRect(shipX + 8, shipY - 21, 8, 4);
     ctx.fillStyle = '#2dd4bf';
-    ctx.fillRect(shipX - 10, shipY - 11, 20, 4);
-    ctx.fillStyle = '#fde047';
-    ctx.fillRect(shipX - 4, shipY - 18, 8, 2);
-    // Spinning tail propeller
-    const propH = Math.floor(tick / 4) % 2 === 0 ? 7 : 3;
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(shipX - 12, shipY + 5 - Math.floor(propH / 2), 2, propH);
+    ctx.fillRect(shipX + 10, shipY - 20, 5, 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(shipX + 8, shipY - 21, 3, 1);
+    // Ventral rudder fin
+    ctx.fillStyle = '#0b3332';
+    ctx.fillRect(shipX + 9, shipY - 3, 7, 5);
+    ctx.fillStyle = '#0f766e';
+    ctx.fillRect(shipX + 10, shipY - 2, 5, 3);
+    ctx.fillStyle = '#2dd4bf';
+    ctx.fillRect(shipX + 11, shipY - 2, 3, 2);
+    // Fluttering stern pennant
+    const flagWave = Math.round(Math.sin(tick * 0.14));
+    ctx.fillStyle = '#0f766e';
+    ctx.fillRect(shipX + 19, shipY - 12, 3, 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(shipX + 22, shipY - 12 + flagWave, 3, 2);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(shipX + 25, shipY - 12 + flagWave, 2, 1);
+
+    // 4. Sculpted pixel-art dirigible balloon envelope (38x20px, bow West / stern East)
+    const envTop = shipY - 20;
+    const hullRows: ReadonlyArray<readonly [number, number]> = [
+      [-9, 18],
+      [-13, 26],
+      [-15, 31],
+      [-17, 34],
+      [-18, 36],
+      [-19, 38],
+      [-19, 38],
+      [-19, 39],
+      [-20, 40],
+      [-20, 40],
+      [-20, 40],
+      [-19, 39],
+      [-19, 38],
+      [-18, 36],
+      [-17, 34],
+      [-16, 32],
+      [-14, 28],
+      [-11, 22],
+      [-7, 14],
+    ];
+    // Crisp dark teal outline silhouette
+    ctx.fillStyle = '#0b3332';
+    for (let r = 0; r < hullRows.length; r++) {
+      const [ox, w] = hullRows[r];
+      ctx.fillRect(shipX + ox, envTop + r, w, 1);
+    }
+    // Interior shaded ivory-alabaster balloon body
+    for (let r = 1; r < hullRows.length - 1; r++) {
+      const [ox, w] = hullRows[r];
+      const shade =
+        r <= 2
+          ? '#ffffff'
+          : r <= 6
+            ? '#f8fafc'
+            : r <= 11
+              ? '#dceae7'
+              : r <= 14
+                ? '#a7c4be'
+                : '#648580';
+      ctx.fillStyle = shade;
+      ctx.fillRect(shipX + ox + 1, envTop + r, w - 2, 1);
+    }
+    // Top specular ridge
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(shipX - 11, envTop + 2, 20, 1);
+    // Golden dorsal crest trim & bow nose-cone cap (West)
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(shipX - 4, envTop + 1, 8, 1);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(shipX - 20, envTop + 8, 3, 4);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(shipX - 20, envTop + 9, 2, 2);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(shipX - 21, envTop + 9, 1, 2);
+
+    // Equatorial jade-teal band & golden pinstripes
+    ctx.fillStyle = '#0f766e';
+    ctx.fillRect(shipX - 18, envTop + 7, 36, 6);
+    ctx.fillStyle = '#2dd4bf';
+    ctx.fillRect(shipX - 17, envTop + 8, 34, 4);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(shipX - 17, envTop + 7, 34, 1);
+    ctx.fillRect(shipX - 17, envTop + 12, 34, 1);
+
+    // Longitudinal curved meridian ribs & brass clasps
+    for (const rx of [-11, -4, 4, 11]) {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(shipX + rx, envTop + 2, 1, 5);
+      ctx.fillStyle = '#0d9488';
+      ctx.fillRect(shipX + rx, envTop + 8, 1, 4);
+      ctx.fillStyle = '#759691';
+      ctx.fillRect(shipX + rx, envTop + 13, 1, 4);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(shipX + rx, envTop + 7, 1, 1);
+      ctx.fillRect(shipX + rx, envTop + 12, 1, 1);
+    }
+
+    // Central golden Skywind diamond wing-crest
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(shipX - 3, envTop + 7, 6, 6);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(shipX - 2, envTop + 8, 4, 4);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(shipX - 1, envTop + 9, 2, 2);
+
+    // 5. Crisp pixel rigging suspension cables linking envelope belly -> gondola gunwales
+    for (const [cxTop, cxBot] of [
+      [-12, -10],
+      [-5, -4],
+      [4, 3],
+      [11, 9],
+    ] as const) {
+      for (let ry = 0; ry < 5; ry++) {
+        const px0 = Math.round(shipX + cxTop + ((cxBot - cxTop) * ry) / 4);
+        ctx.fillStyle = ry % 2 === 0 ? '#64748b' : '#cbd5e1';
+        ctx.fillRect(px0, shipY - 1 + ry, 1, 1);
+      }
+    }
+
+    // 6. Carved cedar-and-brass Sky-Boat Gondola (Bow West / Raised Cabin Stern East)
+    ctx.fillStyle = '#291205';
+    ctx.fillRect(shipX - 15, shipY + 4, 2, 2);
+    ctx.fillRect(shipX - 13, shipY + 3, 25, 8);
+    ctx.fillRect(shipX - 10, shipY + 11, 19, 1);
+    ctx.fillRect(shipX + 5, shipY + 1, 6, 3);
+    // Warm cedar timber hull planks
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(shipX - 12, shipY + 4, 23, 6);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(shipX - 11, shipY + 5, 21, 3);
+    ctx.fillRect(shipX + 6, shipY + 2, 4, 3);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(shipX - 10, shipY + 9, 19, 2);
+    // Brass gunwale trim rail
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(shipX - 13, shipY + 4, 24, 1);
+    ctx.fillRect(shipX + 5, shipY + 2, 6, 1);
+    // 3 glowing cabin portholes
+    for (const pxOff of [-8, -3, 2]) {
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(shipX + pxOff, shipY + 6, 3, 3);
+      ctx.fillStyle = pxOff === 2 ? '#67e8f9' : '#fef08a';
+      ctx.fillRect(shipX + pxOff + 1, shipY + 7, 1, 1);
+    }
+    // Pulsing bow navigation lantern (West prow, cleanly above mooring cleat)
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.24)';
+    ctx.fillRect(shipX - 17, shipY + 2, 3, 3);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(shipX - 16, shipY + 3, 2, 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(shipX - 16, shipY + 3, 1, 1);
+
+    // Animated 4-phase spinning brass stern propeller & subtle wind-wake trail (East)
+    const propSizes = [9, 5, 3, 7];
+    const propH = propSizes[Math.floor(tick / 3) % 4];
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(shipX + 12, shipY + 5, 2, 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(shipX + 13, shipY + 5, 1, 2);
+    ctx.fillStyle = 'rgba(224, 247, 255, 0.36)';
+    ctx.fillRect(shipX + 14, shipY + 2, 2, 8);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(shipX + 14, shipY + 6 - Math.floor(propH / 2), 1, propH);
+    const wakeDrift = Math.floor(tick * 0.45) % 8;
+    ctx.fillStyle = 'rgba(240, 253, 250, 0.55)';
+    ctx.fillRect(shipX + 17 + wakeDrift, shipY + 5, 2, 1);
+    ctx.fillRect(shipX + 20 + ((wakeDrift + 4) % 7), shipY + 7, 2, 1);
   }
 
-  // 3. SE Beach Jetty Moored Wooden Rowboat & Drifting Bay Sakura Petals
-  const sePierX = 90.8 * TILE_SIZE;
-  const sePierY = 84.0 * TILE_SIZE;
-  if (inView(sePierX, sePierY, 220, view)) {
-    const boatBob = Math.round(Math.sin(tick * 0.06) * 1.5);
-    const bx = Math.round(92.0 * TILE_SIZE);
-    const by = Math.round(84.2 * TILE_SIZE + boatBob);
-    ctx.fillStyle = 'rgba(240, 253, 255, 0.45)';
-    ctx.fillRect(bx - 12, by + 6, 24, 2);
-    // Hull
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(bx - 10, by - 3, 20, 9);
-    ctx.fillStyle = '#92400e';
-    ctx.fillRect(bx - 8, by - 2, 16, 7);
-    ctx.fillStyle = '#d97706';
-    ctx.fillRect(bx - 3, by - 2, 2, 7);
-    ctx.fillRect(bx + 2, by - 2, 2, 7);
-    // Mooring rope
-    ctx.strokeStyle = '#fef3c7';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(sePierX, sePierY);
-    ctx.lineTo(bx - 9, by + 1);
-    ctx.stroke();
+  // 3. SE Beach Jetty Moored Wooden Wasen Ferry Boat, Floating Lantern Channel & Drifting Petals
+  const sePierX = 91 * TILE_SIZE + 2;
+  const sePierY = 84 * TILE_SIZE + 8;
+  if (inView(sePierX, sePierY, 240, view)) {
+    // Soft pulsing chochin lantern halos at the two Coral Bay Pier head posts (90, 83) & (90, 84)
+    const pierGlow = 0.24 + 0.08 * Math.sin(tick * 0.08);
+    for (const lyOff of [83 * TILE_SIZE + 2, 84 * TILE_SIZE + 12]) {
+      ctx.fillStyle = `rgba(254, 240, 138, ${pierGlow.toFixed(2)})`;
+      ctx.fillRect(90 * TILE_SIZE + 5, lyOff - 2, 6, 4);
+    }
 
-    // 10 Drifting Pink Sakura Petals on shallow tropical bay water
-    for (let i = 0; i < 10; i++) {
-      const sx = 86 * TILE_SIZE + ((i * 37 + tick * 0.2) % 160);
-      const sy = 80 * TILE_SIZE + ((i * 29 + Math.sin(tick * 0.03 + i) * 10) % 150);
+    const boatBob = Math.round(Math.sin(tick * 0.055) * 1.5);
+    const bx = Math.round(92.7 * TILE_SIZE);
+    const by = Math.round(84.25 * TILE_SIZE + boatBob);
+    const sternAttachX = bx - 15;
+    const sternAttachY = by + 1;
+
+    // 1. Stepped ocean drop shadow, surf ripples & warm pulsing lantern water reflection
+    const shY = by + 6 - boatBob;
+    ctx.fillStyle = 'rgba(8, 30, 52, 0.26)';
+    ctx.fillRect(bx - 14, shY, 29, 2);
+    ctx.fillRect(bx - 10, shY + 2, 22, 1);
+    ctx.fillStyle = 'rgba(240, 253, 255, 0.56)';
+    ctx.fillRect(bx - 16, shY, 32, 1);
+    ctx.fillStyle = 'rgba(103, 232, 249, 0.34)';
+    ctx.fillRect(bx - 12, shY + 2, 25, 1);
+    const reflectAlpha = (0.36 + 0.16 * Math.sin(tick * 0.09)).toFixed(2);
+    ctx.fillStyle = `rgba(251, 191, 36, ${reflectAlpha})`;
+    ctx.fillRect(bx + 13, shY + 1, 5, 1);
+    ctx.fillStyle = `rgba(254, 240, 138, ${reflectAlpha})`;
+    ctx.fillRect(bx + 14, shY + 3, 3, 1);
+
+    // 2. Sagging pixel catenary mooring rope from pier landing cleat -> West stern ring
+    const ropeSpan = Math.max(1, sternAttachX - sePierX);
+    for (let rx = 0; rx <= ropeSpan; rx++) {
+      const t = rx / ropeSpan;
+      const sag = Math.round(Math.sin(t * Math.PI) * 2.0);
+      const px0 = sePierX + rx;
+      const py0 = Math.round(sePierY + (sternAttachY - sePierY) * t + sag);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(px0, py0 + 1, 1, 1);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(px0, py0, 1, 1);
+    }
+
+    // 3. Swept curved Celestia cedar Wasen hull (upturned East miyoshi bow & subtly raised West stern)
+    // Dark outline silhouette
+    ctx.fillStyle = '#291003';
+    ctx.fillRect(bx - 17, by - 4, 4, 4);
+    ctx.fillRect(bx + 14, by - 7, 4, 5);
+    ctx.fillRect(bx - 16, by - 3, 33, 6);
+    ctx.fillRect(bx - 14, by + 3, 29, 2);
+    ctx.fillRect(bx - 12, by + 5, 25, 1);
+    // Layered cedar hull strakes
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(bx - 13, by + 2, 27, 2);
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(bx - 15, by, 31, 3);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(bx - 15, by - 2, 30, 3);
+    ctx.fillRect(bx - 16, by - 3, 3, 2);
+    ctx.fillRect(bx + 15, by - 5, 2, 4);
+    // Gilded brass prow stempost fitting (East bow)
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(bx + 15, by - 7, 2, 2);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(bx + 16, by - 7, 1, 1);
+
+    // Imperium vermilion-and-gold gunwale band + woven straw-gold tatami deck & benches
+    ctx.fillStyle = '#991b1b';
+    ctx.fillRect(bx - 15, by - 3, 30, 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(bx - 14, by - 2, 28, 1);
+    ctx.fillStyle = '#d9c58c';
+    ctx.fillRect(bx - 9, by, 18, 2);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(bx - 7, by, 2, 3);
+    ctx.fillRect(bx + 5, by, 2, 3);
+    // Resting cedar sculling oar (ro) angled at aft starboard
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(bx - 11, by + 1, 12, 1);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(bx - 12, by + 1, 3, 2);
+
+    // 4. Traditional lacquered half-canopy festival awning (Yane) with sakura-noren valance
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(bx - 8, by - 7, 1, 5);
+    ctx.fillRect(bx + 2, by - 7, 1, 5);
+    ctx.fillStyle = '#291003';
+    ctx.fillRect(bx - 10, by - 10, 14, 4);
+    ctx.fillRect(bx - 8, by - 11, 10, 1);
+    ctx.fillStyle = '#991b1b';
+    ctx.fillRect(bx - 9, by - 9, 12, 2);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(bx - 7, by - 10, 8, 1);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(bx - 8, by - 11, 10, 1);
+    for (let sx = -9; sx <= 2; sx += 2) {
+      ctx.fillStyle = ((sx + 9) / 2) % 2 === 0 ? '#fef2f2' : '#f472b6';
+      ctx.fillRect(bx + sx, by - 7, 2, 1);
+    }
+
+    // 5. Curved cedar bow lantern bracket & glowing paper chochin lantern (East prow)
+    const lGlow = 0.62 + 0.30 * Math.sin(tick * 0.08);
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(bx + 15, by - 13, 1, 7);
+    ctx.fillRect(bx + 15, by - 13, 3, 1);
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.24)';
+    ctx.fillRect(bx + 15, by - 12, 5, 6);
+    ctx.fillStyle = '#991b1b';
+    ctx.fillRect(bx + 16, by - 12, 3, 1);
+    ctx.fillRect(bx + 16, by - 8, 3, 1);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(bx + 16, by - 11, 4, 3);
+    ctx.fillStyle = `rgba(254, 240, 138, ${lGlow.toFixed(2)})`;
+    ctx.fillRect(bx + 17, by - 11, 2, 3);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(bx + 17, by - 10, 1, 1);
+
+    // Animated warm golden lantern glints on channel floats toward Sakura Islet
+    for (let b = 0; b < 3; b++) {
+      const fx = Math.round((91.2 + b * 0.8) * TILE_SIZE);
+      const fy = Math.round((86.2 + b * 1.4) * TILE_SIZE + Math.sin(tick * 0.05 + b));
+      ctx.fillStyle = (Math.floor(tick / 16) + b) % 2 === 0 ? '#fef08a' : '#f59e0b';
+      ctx.fillRect(fx, fy - 3, 2, 2);
+    }
+
+    // Gentle drifting pink sakura petals across cove surf
+    for (let i = 0; i < 6; i++) {
+      const sx = 86 * TILE_SIZE + ((i * 41 + tick * 0.18) % 140);
+      const sy = 80 * TILE_SIZE + ((i * 33 + Math.sin(tick * 0.03 + i) * 9) % 130);
       if (!inView(sx, sy, 12, view)) continue;
       ctx.fillStyle = i % 2 === 0 ? '#fbcfe8' : '#f472b6';
-      ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2);
+      ctx.fillRect(Math.round(sx), Math.round(sy), 2, 1);
     }
   }
 
@@ -562,25 +884,30 @@ function renderMaritimeVesselsAndSealsFx(
           ctx.fillRect(Math.round(scx + Math.cos(a) * 10 - 1), Math.round(scy + Math.sin(a) * 10 - 1), 3, 3);
         }
       } else {
-        const dim = 0.25 + 0.2 * Math.sin(tick * 0.04);
-        ctx.fillStyle = seal.glow;
+        const dim = 0.28 + 0.22 * Math.sin(tick * 0.04);
+        ctx.strokeStyle = seal.color;
+        ctx.lineWidth = 1.4;
         ctx.globalAlpha = dim;
+        ctx.beginPath();
+        ctx.arc(scx, scy, 13, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = seal.glow;
         ctx.fillRect(scx - 2, scy - 2, 4, 4);
         ctx.globalAlpha = 1;
       }
     }
 
-    if (unlocked) {
-      const capX = seal.isletX < 50 ? 11 : 88;
-      const capY = seal.isletY < 50 ? 14 : 86;
-      const stepIdx = (Math.floor(tick / 14) % 4) + 1;
-      const t = stepIdx / 5;
-      const bx = Math.round((capX + (seal.isletX - capX) * t) * TILE_SIZE + 8);
-      const by = Math.round((capY + (seal.isletY - capY) * t) * TILE_SIZE + 8);
-      if (inView(bx, by, 24, view)) {
-        ctx.fillStyle = seal.glow;
-        ctx.fillRect(bx - 2, by - 3, 4, 4);
-      }
+    const capX = seal.isletX < 50 ? 11 : 88;
+    const capY = seal.isletY < 50 ? 14 : 86;
+    const stepIdx = (Math.floor(tick / 14) % 4) + 1;
+    const t = stepIdx / 5;
+    const bx = Math.round((capX + (seal.isletX - capX) * t) * TILE_SIZE + 8);
+    const by = Math.round((capY + (seal.isletY - capY) * t) * TILE_SIZE + 8);
+    if (inView(bx, by, 24, view)) {
+      ctx.globalAlpha = unlocked ? 1 : 0.32;
+      ctx.fillStyle = seal.glow;
+      ctx.fillRect(bx - 2, by - 3, 4, 4);
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -837,9 +1164,116 @@ function renderMonumentFx(
       ctx.fillStyle = blink ? '#67e8f9' : '#ffffff';
       ctx.fillRect(Math.round(cx - 1), py - 7, 2, 3);
     } else if (m.kind === 'plaza_pylon') {
-      const shimmer = Math.floor(tick / 12 + m.x + m.y) % 2 === 0;
-      ctx.fillStyle = shimmer ? '#fef08a' : '#7dd3fc';
-      ctx.fillRect(m.x * TILE_SIZE + 7, m.y * TILE_SIZE + 1, 2, 2);
+      const sealMap: Record<string, { sealId: 'inferno-citadel' | 'zephyr-citadel' | 'frost-citadel' | 'celestia-citadel'; col: string }> = {
+        city_pylon_nw: { sealId: 'inferno-citadel', col: '#f97316' },
+        city_pylon_ne: { sealId: 'zephyr-citadel', col: '#14b8a6' },
+        city_pylon_sw: { sealId: 'frost-citadel', col: '#38bdf8' },
+        city_pylon_se: { sealId: 'celestia-citadel', col: '#f472b6' },
+      };
+      const meta = sealMap[m.id];
+      const lit = meta ? isCitadelSealUnlocked(meta.sealId) : false;
+      const col = meta?.col || m.accent || '#fde047';
+      const px0 = m.x * TILE_SIZE + 8;
+      const py0 = m.y * TILE_SIZE + 1;
+      const shimmer = Math.floor(tick / 10 + m.x + m.y) % 2 === 0;
+      ctx.fillStyle = lit ? (shimmer ? '#ffffff' : col) : 'rgba(148, 163, 184, 0.45)';
+      ctx.fillRect(px0 - 1, py0 - 4, 2, 2);
+      if (lit) {
+        const pulse = 0.35 + 0.25 * Math.sin(tick * 0.08 + m.x);
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = pulse;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(px0, py0, 7 + Math.sin(tick * 0.06) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        // Elemental resonance orb streaming toward Yggdrasil root collar (50.5, 49.5)
+        const hubX = 50.5 * TILE_SIZE;
+        const hubY = 49.5 * TILE_SIZE;
+        const t = (tick * 0.025 + (m.x + m.y) * 0.13) % 1;
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.round(px0 + (hubX - px0) * t) - 1, Math.round(py0 + (hubY - py0) * t) - 1, 3, 3);
+      }
+    } else if (m.kind === 'training_ring') {
+      const rx = m.x * TILE_SIZE + (m.w * TILE_SIZE) / 2;
+      const ry = m.y * TILE_SIZE + (m.h * TILE_SIZE) / 2 - 1;
+      const p = (tick * 0.03) % 1;
+      ctx.strokeStyle = `rgba(103, 232, 249, ${(0.5 * (1 - p)).toFixed(2)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(rx, ry, 6 + p * 12, 0, Math.PI * 2);
+      ctx.stroke();
+      const ang = tick * 0.05;
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(Math.round(rx + Math.cos(ang) * 11) - 1, Math.round(ry + Math.sin(ang) * 11) - 1, 2, 2);
+    } else if (m.kind === 'digi_farm_plot') {
+      const fx0 = m.x * TILE_SIZE;
+      const fy0 = m.y * TILE_SIZE;
+      const shimmer = Math.floor(tick / 12) % 2 === 0;
+      ctx.fillStyle = shimmer ? '#e0f2fe' : '#7dd3fc';
+      ctx.fillRect(fx0 + 23, fy0 + 10 + ((Math.floor(tick / 4) * 3) % 26), 2, 3);
+      for (let i = 0; i < 3; i++) {
+        const sp = (tick * 0.02 + i * 0.33) % 1;
+        ctx.fillStyle = `rgba(253, 224, 71, ${(1 - sp).toFixed(2)})`;
+        ctx.fillRect(Math.round(fx0 + 11 + i * 11), Math.round(fy0 + 28 - sp * 12), 2, 2);
+      }
+    } else if (m.kind === 'yggdrasil_sapling') {
+      const crownCy = m.y * TILE_SIZE + 5;
+      const all4Seals =
+        isCitadelSealUnlocked('inferno-citadel') &&
+        isCitadelSealUnlocked('zephyr-citadel') &&
+        isCitadelSealUnlocked('frost-citadel') &&
+        isCitadelSealUnlocked('celestia-citadel');
+      const auraPulse = 0.08 + 0.06 * Math.sin(tick * 0.05 + m.x);
+
+      // Soft breathing emerald-gold crown halo
+      ctx.fillStyle = `rgba(134, 239, 172, ${auraPulse.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, crownCy, 15, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Faint pulsing resonance ring around the sandstone base once all 4 Seals awaken
+      if (all4Seals) {
+        const ringAlpha = 0.22 + 0.16 * Math.sin(tick * 0.06 + m.x);
+        ctx.strokeStyle = `rgba(103, 232, 249, ${ringAlpha.toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(cx, m.y * TILE_SIZE + 25, 16, 7.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 4 ascending golden-cyan spirit pollen motes with smooth sine drift & fade
+      for (let i = 0; i < 4; i++) {
+        const phase = (tick * 0.015 + i * 0.25 + m.x * 0.13) % 1;
+        const my = Math.round(m.y * TILE_SIZE + 14 - phase * 22);
+        const mx = Math.round(cx - 10 + i * 6.5 + Math.sin(tick * 0.045 + i * 1.7 + m.x) * 2.5);
+        const alpha = Math.sin(phase * Math.PI) * 0.88;
+        ctx.fillStyle =
+          i % 3 === 0
+            ? `rgba(254, 240, 138, ${alpha.toFixed(2)})`
+            : i % 3 === 1
+              ? `rgba(134, 239, 172, ${alpha.toFixed(2)})`
+              : `rgba(103, 232, 249, ${alpha.toFixed(2)})`;
+        ctx.fillRect(mx, my, i % 2 === 0 ? 2 : 1, 1);
+      }
+
+      // Gentle alternating 1x1 sparkle on the hanging spirit-dew tendril tips
+      const dewPhase = Math.floor(tick / 14 + m.x) % 3;
+      const dewX = dewPhase === 0 ? cx - 12 : dewPhase === 1 ? cx + 4 : cx + 12;
+      const dewY = dewPhase === 1 ? m.y * TILE_SIZE + 13 : m.y * TILE_SIZE + 15;
+      ctx.fillStyle = dewPhase === 1 ? '#e0f2fe' : '#fef9c3';
+      ctx.fillRect(Math.round(dewX), Math.round(dewY), 1, 1);
+    } else if (m.kind === 'sanctuary_lotus_pool') {
+      const py = m.y * TILE_SIZE + 16;
+      const p = (tick * 0.028 + m.x * 0.1) % 1;
+      ctx.strokeStyle = `rgba(186, 230, 253, ${(0.48 * (1 - p)).toFixed(2)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, py, 3 + p * 7, 0, Math.PI * 2);
+      ctx.stroke();
+      const ang = tick * 0.045;
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(Math.round(cx + Math.cos(ang) * 5) - 1, Math.round(py + Math.sin(ang) * 5) - 1, 2, 2);
     } else if (m.kind === 'lava_vent' || m.kind === 'campfire_nook') {
       const flick = Math.floor(tick / 6 + m.x) % 2 === 0;
       ctx.fillStyle = flick ? '#fef08a' : '#f97316';
@@ -917,6 +1351,28 @@ function renderMonumentFx(
         ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#fbcfe8';
         ctx.fillRect(Math.round(mx), Math.round(my), 2, 2);
       }
+    } else if (m.kind === 'koi_pond') {
+      // Swimming golden & crimson koi silhouettes + expanding crystal ripple & bamboo trickle
+      const t1 = tick * 0.032 + m.x;
+      const t2 = tick * 0.026 + m.x + 2.4;
+      const k1x = Math.round(cx + Math.cos(t1) * 10);
+      const k1y = Math.round(cy + Math.sin(t1) * 4);
+      const k2x = Math.round(cx + Math.cos(-t2) * 8);
+      const k2y = Math.round(cy + Math.sin(-t2) * 3.5);
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(k1x - 1, k1y, 3, 2);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(k1x, k1y, 1, 1);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(k2x - 1, k2y, 3, 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(k2x, k2y, 1, 1);
+      const rPhase = (tick * 0.028) % 1;
+      ctx.strokeStyle = `rgba(186, 230, 253, ${(0.45 * (1 - rPhase)).toFixed(2)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(cx - 8, cy + 1, 2 + rPhase * 5, 1 + rPhase * 2.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (m.kind === 'celestial_pagoda') {
       const spireY = m.y * TILE_SIZE - 20;
       const halo = 0.2 + 0.14 * Math.sin(tick * 0.06);
@@ -1094,15 +1550,6 @@ function renderMonumentFx(
         ctx.fillStyle = '#e0f2fe';
         ctx.fillRect(Math.round(jx), Math.round(jy), 2, 2);
       }
-    } else if (m.kind === 'koi_pond') {
-      const py = m.y * TILE_SIZE + (m.h * TILE_SIZE) / 2;
-      for (let k = 0; k < 2; k++) {
-        const ang = tick * 0.04 * (k === 0 ? 1 : -0.85) + k * 2.4;
-        const kx = Math.round(cx + Math.cos(ang) * (8 + k * 2));
-        const ky = Math.round(py + Math.sin(ang) * 4);
-        ctx.fillStyle = k === 0 ? '#f97316' : '#fef2f2';
-        ctx.fillRect(kx - 1, ky - 1, 3, 2);
-      }
     } else if (m.kind === 'sakura_onsen') {
       const py = m.y * TILE_SIZE + (m.h * TILE_SIZE) / 2 + 4;
       const p = (tick * 0.03) % 1;
@@ -1278,11 +1725,26 @@ function renderMonumentFx(
         ctx.fillRect(Math.round(cx - 4 + i * 4), Math.round(cyF - 11 - sp * 10), 2, 2);
       }
     } else if (m.kind === 'quest_waystone_board') {
+      const bx = m.x * TILE_SIZE;
+      const by = m.y * TILE_SIZE;
       const pulse = 0.22 + 0.18 * Math.sin(tick * 0.08);
       ctx.fillStyle = `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
       ctx.beginPath();
-      ctx.arc(cx, m.y * TILE_SIZE + 1, 7, 0, Math.PI * 2);
+      ctx.arc(cx, by - 1, 7, 0, Math.PI * 2);
       ctx.fill();
+      // Live 4-Citadel Seal gems on Waystone Shrine tablet
+      const sealGems: ReadonlyArray<[number, number, 'inferno-citadel' | 'zephyr-citadel' | 'frost-citadel' | 'celestia-citadel', string]> = [
+        [bx + 11, by + 13, 'inferno-citadel', '#f97316'],
+        [bx + 18, by + 13, 'zephyr-citadel', '#14b8a6'],
+        [bx + 11, by + 18, 'frost-citadel', '#38bdf8'],
+        [bx + 18, by + 18, 'celestia-citadel', '#f472b6'],
+      ];
+      for (const [gx, gy, id, col] of sealGems) {
+        if (isCitadelSealUnlocked(id)) {
+          ctx.fillStyle = col;
+          ctx.fillRect(gx, gy, 3, 2);
+        }
+      }
     }
   }
 }
@@ -1316,6 +1778,23 @@ function renderBiomeAmbienceFx(
       biomeAmbienceWeights[key] = tgt;
     } else {
       biomeAmbienceWeights[key] += (tgt - biomeAmbienceWeights[key]) * 0.08;
+    }
+  }
+
+  // Gentle Yggdrasil Golden-Cyan Sanctuary Spores when exploring File City Hub
+  if (inHub || !playerTile) {
+    const hubCx = 50.5 * TILE_SIZE;
+    const hubCy = 50.5 * TILE_SIZE;
+    if (inView(hubCx, hubCy, 190, view)) {
+      for (let i = 0; i < 16; i++) {
+        const angle = tick * 0.012 + i * 0.42;
+        const dist = 36 + ((i * 29) % 92);
+        const sx = hubCx + Math.cos(angle) * dist + Math.sin(tick * 0.03 + i) * 6;
+        const sy = hubCy + Math.sin(angle) * (dist * 0.78) - ((tick * 0.18 + i * 9) % 16);
+        if (!inView(sx, sy, 8, view)) continue;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(103, 232, 249, 0.72)' : 'rgba(253, 224, 71, 0.74)';
+        ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2);
+      }
     }
   }
 
@@ -1483,6 +1962,44 @@ export function renderDigiWorldLiveFx(
       const helixOffset = Math.sin(sapPhase * Math.PI * 3.1 + s * 1.57) * 16;
       ctx.fillStyle = s % 2 === 0 ? '#fef08a' : '#f59e0b';
       ctx.fillRect(Math.round(spineX + helixOffset), sapY, 2, 4);
+    }
+
+    // 4-Citadel Convergence Sacred Circle around Yggdrasil Plaza when all 4 Citadel Seals are awake
+    const all4Seals =
+      isCitadelSealUnlocked('inferno-citadel') &&
+      isCitadelSealUnlocked('zephyr-citadel') &&
+      isCitadelSealUnlocked('frost-citadel') &&
+      isCitadelSealUnlocked('celestia-citadel');
+    if (all4Seals) {
+      const convCols = ['#f97316', '#14b8a6', '#38bdf8', '#f472b6'] as const;
+      for (let i = 0; i < 4; i++) {
+        const a = tick * 0.035 + (i * Math.PI) / 2;
+        const ox = Math.round(treeCx + Math.cos(a) * 68);
+        const oy = Math.round(baseY - 8 + Math.sin(a) * 32);
+        ctx.fillStyle = convCols[i];
+        ctx.fillRect(ox - 2, oy - 2, 4, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(ox - 1, oy - 1, 2, 2);
+      }
+    }
+
+    // Expanding Root Pulse Shockwave triggered from Yggdrasil Commune / Right Panel
+    if (yggdrasilPulseTicks > 0) {
+      yggdrasilPulseTicks -= 1;
+      const p = 1 - yggdrasilPulseTicks / 70;
+      const alpha = Math.max(0, 1 - p);
+      ctx.strokeStyle = yggdrasilPulseColor;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(treeCx, baseY - 6, 28 + p * 145, 18 + p * 95, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(treeCx, baseY - 6, 16 + p * 110, 10 + p * 72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -1744,53 +2261,72 @@ export function renderDigiWorldOverheads(
     ctx.drawImage(frostPalace, Math.round(fPos.x), Math.round(fPos.y));
 
     const fcx = fPos.x + fPos.w / 2;
-    // Polar North Star Beacon Halo pulsing softly around balanced central crystal spire peak
-    const starPulse = 0.24 + 0.16 * Math.sin(tick * 0.06);
-    ctx.strokeStyle = `rgba(103, 232, 249, ${starPulse.toFixed(2)})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(fcx, fPos.y + 76, 18 + Math.sin(tick * 0.045) * 2.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = `rgba(253, 224, 71, ${(starPulse * 0.85).toFixed(2)})`;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(fcx, fPos.y + 76, 11, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Warm frosted amber sconce glow halos flanking nave & bell tower facades
-    const sconcePulse = 0.22 + 0.12 * Math.sin(tick * 0.075);
-    ctx.fillStyle = `rgba(251, 191, 36, ${sconcePulse.toFixed(2)})`;
-    for (const [sx, sy] of [
-      [fcx - 82, fPos.y + 410],
-      [fcx + 82, fPos.y + 410],
-      [fcx - 168, fPos.y + 418],
-      [fcx + 168, fPos.y + 418],
+    // Smooth undulating Emerald-Teal & Violet Aurora Borealis Shimmer behind upper crystal spires (zero stripes!)
+    const aurAlpha = 0.08 + 0.05 * Math.sin(tick * 0.04);
+    const aurPhase = Math.sin(tick * 0.025) * 14;
+    for (const [ox, oy, rx, ry, rot, col] of [
+      [fcx - 36 + aurPhase, fPos.y + 88, 118, 18, -0.14, `rgba(45, 212, 191, ${aurAlpha.toFixed(2)})`],
+      [fcx + 42 - aurPhase * 0.8, fPos.y + 78, 108, 16, 0.16, `rgba(167, 139, 250, ${aurAlpha.toFixed(2)})`],
+      [fcx + 8 + aurPhase * 0.5, fPos.y + 106, 94, 14, 0.04, `rgba(56, 189, 248, ${(aurAlpha * 0.85).toFixed(2)})`],
     ] as const) {
+      ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+      ctx.ellipse(ox, oy, rx, ry, rot, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Aurora Rose Window shimmer & Levitating Aurora Prism Core inside Gothic Ice Portal
-    const rosePulse = 0.22 + 0.18 * Math.sin(tick * 0.05);
-    ctx.fillStyle = Math.floor(tick / 40) % 2 === 0 ? `rgba(168, 85, 247, ${rosePulse.toFixed(2)})` : `rgba(52, 211, 153, ${rosePulse.toFixed(2)})`;
+    // Diamond-Cyan & Emerald Aurora Snowflake Crown Beacon pulsing at Spire Peak (`fPos.y + 62`)
+    const starPulse = 0.28 + 0.18 * Math.sin(tick * 0.06);
+    ctx.strokeStyle = `rgba(103, 232, 249, ${starPulse.toFixed(2)})`;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(fcx, fPos.y + 290, 15, 0, Math.PI * 2);
+    ctx.arc(fcx, fPos.y + 62, 19 + Math.sin(tick * 0.045) * 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(52, 211, 153, ${(starPulse * 0.85).toFixed(2)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(fcx, fPos.y + 62, 11, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Glowing Cyan & Ice-Violet Crystal Lantern Halos aligned to real portal & staircase lanterns
+    const lanternPulse = 0.24 + 0.14 * Math.sin(tick * 0.075);
+    for (const [sx, sy] of [
+      [fcx - 29, fPos.y + 428],
+      [fcx + 29, fPos.y + 428],
+      [fcx - 47, fPos.y + 480],
+      [fcx + 47, fPos.y + 480],
+      [fcx - 47, fPos.y + 512],
+      [fcx + 47, fPos.y + 512],
+    ] as const) {
+      ctx.fillStyle = `rgba(103, 232, 249, ${lanternPulse.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glowing Pointed Crystal Arch & Lower Portal Diamond Prism Shimmer
+    const archPulse = 0.2 + 0.14 * Math.sin(tick * 0.055);
+    ctx.fillStyle =
+      Math.floor(tick / 45) % 2 === 0
+        ? `rgba(56, 189, 248, ${archPulse.toFixed(2)})`
+        : `rgba(167, 139, 250, ${archPulse.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(fcx, fPos.y + 328, 14, 0, Math.PI * 2);
     ctx.fill();
 
     const prismBob = Math.round(Math.sin(tick * 0.065) * 2.5);
-    ctx.fillStyle = '#e879f9';
-    ctx.fillRect(Math.round(fcx - 4), Math.round(fPos.y + 402 + prismBob), 8, 10);
+    ctx.fillStyle = '#67e8f9';
+    ctx.fillRect(Math.round(fcx - 4), Math.round(fPos.y + 406 + prismBob), 8, 10);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(Math.round(fcx - 2), Math.round(fPos.y + 404 + prismBob), 4, 5);
+    ctx.fillRect(Math.round(fcx - 2), Math.round(fPos.y + 408 + prismBob), 4, 5);
 
-    // 24 Diamond Frost Crystals & Aurora Sparkles drifting across the crystal spires
-    for (let i = 0; i < 24; i++) {
-      const phase = (tick * 0.012 + i * 0.042) % 1;
+    // 28 Diamond Frost Crystals & Aurora Sparkles drifting across the crystal spires
+    for (let i = 0; i < 28; i++) {
+      const phase = (tick * 0.012 + i * 0.036) % 1;
       const sx = fcx - 210 + ((i * 49) % 420) + Math.sin(tick * 0.036 + i) * 9;
-      const sy = fPos.y + 72 + phase * 336;
-      ctx.fillStyle = i % 3 === 0 ? '#67e8f9' : i % 3 === 1 ? '#e879f9' : '#ffffff';
+      const sy = fPos.y + 48 + phase * 365;
+      ctx.fillStyle = i % 3 === 0 ? '#67e8f9' : i % 3 === 1 ? '#c084fc' : '#ffffff';
       ctx.fillRect(Math.round(sx), Math.round(sy), i % 4 === 0 ? 3 : 2, 2);
     }
     ctx.restore();
@@ -1824,61 +2360,73 @@ export function renderDigiWorldOverheads(
     ctx.drawImage(infernoCitadel, Math.round(iPos.x), Math.round(iPos.y));
 
     const icx = iPos.x + iPos.w / 2;
-    // Active Caldera Crown pulsing volcanic heat halo rings (`iPos.y + 96`)
-    const heatPulse = 0.24 + 0.16 * Math.sin(tick * 0.065);
-    ctx.strokeStyle = `rgba(249, 115, 22, ${heatPulse.toFixed(2)})`;
-    ctx.lineWidth = 2;
+    // Soft undulating volcanic firelight aura behind spires + Blazing Inferno Moon corona (`iPos.y + 72`)
+    const moonPulse = 0.24 + 0.16 * Math.sin(tick * 0.055);
+    const aurShift = Math.sin(tick * 0.03) * 10;
+    ctx.fillStyle = `rgba(249, 115, 22, ${(moonPulse * 0.45).toFixed(2)})`;
     ctx.beginPath();
-    ctx.arc(icx, iPos.y + 96, 18 + Math.sin(tick * 0.05) * 2.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = `rgba(254, 240, 138, ${(heatPulse * 0.85).toFixed(2)})`;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(icx, iPos.y + 96, 11, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Warm flickering wall-torch halos flanking Keep & Dragon Bastion facades
-    const torchPulse = 0.2 + 0.12 * Math.sin(tick * 0.08);
-    ctx.fillStyle = `rgba(249, 115, 22, ${torchPulse.toFixed(2)})`;
-    for (const [tx, ty] of [
-      [icx - 73, iPos.y + 408],
-      [icx + 73, iPos.y + 408],
-      [icx - 142, iPos.y + 414],
-      [icx + 142, iPos.y + 414],
-    ] as const) {
-      ctx.beginPath();
-      ctx.arc(tx, ty, 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Dragon Crest Wheel molten shimmer
-    const wheelPulse = 0.22 + 0.18 * Math.sin(tick * 0.055);
-    ctx.fillStyle = Math.floor(tick / 36) % 2 === 0 ? `rgba(249, 115, 22, ${wheelPulse.toFixed(2)})` : `rgba(253, 224, 71, ${wheelPulse.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(icx, iPos.y + 286, 15, 0, Math.PI * 2);
+    ctx.ellipse(icx + aurShift, iPos.y + 150, 88, 34, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Levitating Molten Dragon Digi-Core inside Dragon-Mouth Gate
-    const coreBob = Math.round(Math.sin(tick * 0.07) * 2.5);
-    ctx.fillStyle = '#f97316';
-    ctx.fillRect(Math.round(icx - 4), Math.round(iPos.y + 402 + coreBob), 8, 10);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(Math.round(icx - 2), Math.round(iPos.y + 404 + coreBob), 4, 5);
+    ctx.strokeStyle = `rgba(250, 204, 21, ${moonPulse.toFixed(2)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(icx, iPos.y + 72, 21 + Math.sin(tick * 0.045) * 2.5, 0, Math.PI * 2);
+    ctx.stroke();
 
-    // Flickering Bastion Beacon flames on Twin Dragon Towers
-    const flameFlick = Math.floor(tick / 6) % 2;
-    for (const dir of [-1, 1] as const) {
-      ctx.fillStyle = flameFlick === 0 ? '#f97316' : '#fef08a';
-      ctx.fillRect(Math.round(icx + dir * 114 - 3), Math.round(iPos.y + 192 - flameFlick), 6, 5);
+    ctx.strokeStyle = `rgba(254, 240, 138, ${(moonPulse * 0.85).toFixed(2)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(icx, iPos.y + 72, 13, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 6 Roaring Fire-Brazier Halos & Dancing Flame Sparks (portal + upper/lower stair braziers)
+    const torchPulse = 0.16 + 0.1 * Math.sin(tick * 0.085);
+    const flameFlick = Math.floor(tick / 5) % 2;
+    for (const [tx, ty] of [
+      [icx - 31, iPos.y + 432],
+      [icx + 31, iPos.y + 432],
+      [icx - 44, iPos.y + 464],
+      [icx + 44, iPos.y + 464],
+      [icx - 54, iPos.y + 506],
+      [icx + 54, iPos.y + 506],
+    ] as const) {
+      ctx.fillStyle = `rgba(249, 115, 22, ${torchPulse.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = flameFlick === 0 ? '#fde047' : '#f97316';
+      ctx.fillRect(Math.round(tx - 1), Math.round(ty - 3 - flameFlick), 2, 4);
     }
 
-    // 24 Rising Volcanic Embers & Golden Magma Sparks
-    for (let i = 0; i < 24; i++) {
-      const phase = (tick * 0.014 + i * 0.042) % 1;
-      const sx = icx - 165 + ((i * 43) % 330) + Math.sin(tick * 0.038 + i) * 9;
-      const sy = iPos.y + 410 - phase * 320;
-      ctx.fillStyle = i % 3 === 0 ? '#f97316' : i % 3 === 1 ? '#fde047' : '#fb7185';
+    // Tiered Gothic Sanctuary & Incandescent Portal Heart Glow
+    const wheelPulse = 0.2 + 0.14 * Math.sin(tick * 0.055);
+    ctx.fillStyle =
+      Math.floor(tick / 36) % 2 === 0
+        ? `rgba(249, 115, 22, ${wheelPulse.toFixed(2)})`
+        : `rgba(250, 204, 21, ${wheelPulse.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(icx, iPos.y + 214, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(icx, iPos.y + 282, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(icx, iPos.y + 402, 15, 0, Math.PI * 2);
+    ctx.fill();
+
+    const coreBob = Math.round(Math.sin(tick * 0.07) * 2);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(Math.round(icx - 3), Math.round(iPos.y + 398 + coreBob), 6, 8);
+    ctx.fillStyle = '#fffbeb';
+    ctx.fillRect(Math.round(icx - 1), Math.round(iPos.y + 399 + coreBob), 2, 5);
+
+    // 32 Swirling Volcanic Embers & Golden Ash Sparks rising across the Cathedral
+    for (let i = 0; i < 32; i++) {
+      const phase = (tick * 0.013 + i * 0.031) % 1;
+      const sx = icx - 162 + ((i * 41) % 324) + Math.sin(tick * 0.038 + i) * 9;
+      const sy = iPos.y + 420 - phase * 360;
+      ctx.fillStyle = i % 3 === 0 ? '#f97316' : i % 3 === 1 ? '#fde047' : '#ef4444';
       ctx.fillRect(Math.round(sx), Math.round(sy), i % 4 === 0 ? 3 : 2, 2);
     }
     ctx.restore();
@@ -1912,54 +2460,75 @@ export function renderDigiWorldOverheads(
     ctx.drawImage(zephyrCitadel, Math.round(zPos.x), Math.round(zPos.y));
 
     const zcx = zPos.x + zPos.w / 2;
-    // Giant Turning Celestial Windmill Sails centered on Wind-Rose Hub (`zcx, zPos.y + 282`)
-    renderRotatingWindmillSails(ctx, zcx, zPos.y + 282, 56, tick * 0.014);
+    // Soft undulating sunlit cerulean & gold radiance behind Royal Sapphire Dome (`zPos.y + 140`)
+    const haloPulse = 0.24 + 0.16 * Math.sin(tick * 0.055);
+    const aurShift = Math.sin(tick * 0.03) * 10;
+    ctx.fillStyle = `rgba(56, 189, 248, ${(haloPulse * 0.45).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.ellipse(zcx + aurShift, zPos.y + 140, 82, 30, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Pulsing Sky-Teal & Gold Wind Crown Halo around Balanced Anemometer Finial (`zcx, zPos.y + 104`)
-    const haloPulse = 0.24 + 0.16 * Math.sin(tick * 0.06);
-    ctx.strokeStyle = `rgba(94, 234, 212, ${haloPulse.toFixed(2)})`;
+    // Pulsing Celestial Crown Wind-Star Halo (`zcx, zPos.y + 74`)
+    ctx.strokeStyle = `rgba(56, 189, 248, ${haloPulse.toFixed(2)})`;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(zcx, zPos.y + 104, 18 + Math.sin(tick * 0.045) * 2.5, 0, Math.PI * 2);
+    ctx.arc(zcx, zPos.y + 74, 18 + Math.sin(tick * 0.045) * 2.5, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.strokeStyle = `rgba(253, 224, 71, ${(haloPulse * 0.85).toFixed(2)})`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(zcx, zPos.y + 104, 11, 0, Math.PI * 2);
+    ctx.arc(zcx, zPos.y + 74, 11, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Warm golden breeze-lantern halos flanking Sanctuary & Gale-Dome Rotunda pilasters
-    const lanPulse = 0.2 + 0.12 * Math.sin(tick * 0.075);
-    ctx.fillStyle = `rgba(253, 224, 71, ${lanPulse.toFixed(2)})`;
-    for (const [lx, ly] of [
-      [zcx - 69, zPos.y + 408],
-      [zcx + 69, zPos.y + 408],
-      [zcx - 137, zPos.y + 416],
-      [zcx + 137, zPos.y + 416],
-    ] as const) {
-      ctx.beginPath();
-      ctx.arc(lx, ly, 6, 0, Math.PI * 2);
-      ctx.fill();
+    // Sapphire Star-Rose Medallion & Upper Sanctuary Diamond Shimmer
+    const gemPulse = 0.2 + 0.14 * Math.sin(tick * 0.06);
+    ctx.fillStyle =
+      Math.floor(tick / 36) % 2 === 0
+        ? `rgba(56, 189, 248, ${gemPulse.toFixed(2)})`
+        : `rgba(253, 224, 71, ${gemPulse.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(zcx, zPos.y + 276, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(zcx, zPos.y + 324, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(zcx, zPos.y + 402, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Luminous Aether Fountain Pulse inside Portal & Sparkling Basin Spray (`zcx, zPos.y + 516`)
+    const sprayBob = Math.round(Math.sin(tick * 0.07) * 2.5);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillRect(Math.round(zcx - 3), Math.round(zPos.y + 400 + sprayBob), 6, 9);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(zcx - 1), Math.round(zPos.y + 402 + sprayBob), 2, 5);
+
+    for (let s = 0; s < 5; s++) {
+      const fPhase = (tick * 0.03 + s * 0.2) % 1;
+      const fx = Math.round(zcx + (s - 2) * 5 + Math.sin(tick * 0.08 + s) * 2);
+      const fy = Math.round(zPos.y + 528 - Math.sin(fPhase * Math.PI) * 14);
+      ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#7dd3fc';
+      ctx.fillRect(fx, fy, 2, 2);
     }
 
-    // Levitating Tempest Wind Core inside Winged Sanctuary Portal
-    const coreBob = Math.round(Math.sin(tick * 0.065) * 2.5);
-    ctx.fillStyle = '#5eead4';
-    ctx.fillRect(Math.round(zcx - 4), Math.round(zPos.y + 402 + coreBob), 8, 10);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(Math.round(zcx - 2), Math.round(zPos.y + 404 + coreBob), 4, 5);
+    // Sparkling Sunlit Ripples on Twin Celestial Mirror Pools (`zcx ± 100, zPos.y + 470`)
+    for (const dir of [-1, 1] as const) {
+      const rx = zcx + dir * 100 + Math.round(Math.sin(tick * 0.04 + dir) * 6);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.fillRect(rx - 2, Math.round(zPos.y + 470), 4, 1);
+    }
 
-    // 22 Drifting Breeze Streaks, Mint Leaves & White Dandelion Motes
-    for (let i = 0; i < 22; i++) {
-      const phase = (tick * 0.015 + i * 0.046) % 1;
-      const sx = zcx - 140 + phase * 280;
-      const sy = zPos.y + 100 + ((i * 39) % 290) + Math.sin(tick * 0.036 + i) * 7;
+    // 28 Sunlit Skywind Breeze Streaks, Azure Mist & Golden Star Sparkles
+    for (let i = 0; i < 28; i++) {
+      const phase = (tick * 0.015 + i * 0.036) % 1;
+      const sx = zcx - 156 + phase * 312;
+      const sy = zPos.y + 70 + ((i * 39) % 345) + Math.sin(tick * 0.036 + i) * 7;
       if (i % 4 === 0) {
-        ctx.fillStyle = 'rgba(240, 253, 250, 0.78)';
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.8)';
         ctx.fillRect(Math.round(sx), Math.round(sy), 7, 1);
       } else {
-        ctx.fillStyle = i % 3 === 0 ? '#5eead4' : i % 3 === 1 ? '#ffffff' : '#fde047';
+        ctx.fillStyle = i % 3 === 0 ? '#7dd3fc' : i % 3 === 1 ? '#ffffff' : '#fde047';
         ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2);
       }
     }

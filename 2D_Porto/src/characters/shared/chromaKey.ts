@@ -322,40 +322,150 @@ function samplePerimeterGreen(
   return { bgR, bgG, bgB };
 }
 
-function floodInteriorPockets(
+interface EdgeFringeOptions {
+  iterations: number;
+  bgR: number;
+  bgG: number;
+  bgB: number;
+  protectGreenBody: boolean;
+  isBackdropColor: (r: number, g: number, b: number) => boolean;
+}
+
+function isDistinctGreenBody(
+  r: number,
+  g: number,
+  b: number,
+  isBackdropColor: (r: number, g: number, b: number) => boolean
+): boolean {
+  return (
+    g > r + 15 &&
+    g > b + 11 &&
+    (g >= 42 || r + g + b >= 88) &&
+    !isBackdropColor(r, g, b)
+  );
+}
+
+/**
+ * Removes enclosed interior chroma-green pockets while protecting green body accents
+ * (gems, eyes, emerald armor, lime wings, ogre skin).
+ *
+ * For each candidate pocket, inspects the 2nd ring (the actual sprite wall 1px behind
+ * the 1px anti-aliased fringe ring) so true background gaps framed by dark outlines,
+ * gold halos, or metallic weapons are always cleared, while specular green highlights
+ * surrounded by green body pixels stay intact.
+ */
+function floodSafeInteriorPockets(
   data: Uint8ClampedArray,
   width: number,
   height: number,
   queue: Int32Array,
+  bgR: number,
+  bgG: number,
+  bgB: number,
   isSeed: (r: number, g: number, b: number) => boolean,
-  canGrow: (r: number, g: number, b: number) => boolean
+  canGrow: (r: number, g: number, b: number) => boolean,
+  isBackdropColor: (r: number, g: number, b: number) => boolean,
+  guardGreenBodies: boolean
 ): void {
+  const total = width * height;
+  const visited = new Uint8Array(total);
+  const compMark = new Int32Array(total);
+  const ring1List = new Int32Array(total);
+  const ring2Seen = new Int32Array(total);
+  let epoch = 0;
+
+  const isPureBackdrop = (r: number, g: number, b: number): boolean =>
+    colorDist(r, g, b, bgR, bgG, bgB) <= 18 && g > r + 60 && g > b + 46;
+
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
       const start = y * width + x;
       const so = start * 4;
-      if (data[so + 3] < ALPHA_MIN) continue;
+      if (visited[start] || data[so + 3] < ALPHA_MIN) continue;
       if (!isSeed(data[so], data[so + 1], data[so + 2])) continue;
+
+      epoch++;
       let pHead = 0;
       let pTail = 0;
+      visited[start] = 1;
+      compMark[start] = epoch;
       queue[pTail++] = start;
-      data[so + 3] = 0;
+      let pureCoreCount = 0;
+      let r1Count = 0;
+
       while (pHead < pTail) {
         const i = queue[pHead++];
+        const o = i * 4;
+        if (isPureBackdrop(data[o], data[o + 1], data[o + 2])) pureCoreCount++;
         const cx = i % width;
         const cy = (i - cx) / width;
+
         const visit = (n: number) => {
           const no = n * 4;
-          if (data[no + 3] < ALPHA_MIN) return;
-          if (canGrow(data[no], data[no + 1], data[no + 2])) {
-            data[no + 3] = 0;
+          if (data[no + 3] < ALPHA_MIN || compMark[n] === epoch) return;
+          if (!visited[n] && canGrow(data[no], data[no + 1], data[no + 2])) {
+            visited[n] = 1;
+            compMark[n] = epoch;
             queue[pTail++] = n;
+          } else if (guardGreenBodies && ring2Seen[n] !== -epoch) {
+            ring2Seen[n] = -epoch;
+            ring1List[r1Count++] = n;
           }
         };
         if (cx > 0) visit(i - 1);
         if (cx < width - 1) visit(i + 1);
         if (cy > 0) visit(i - width);
         if (cy < height - 1) visit(i + width);
+      }
+
+      const compSize = pTail;
+      if (!guardGreenBodies) {
+        for (let k = 0; k < compSize; k++) {
+          data[queue[k] * 4 + 3] = 0;
+        }
+        continue;
+      }
+
+      let wallTotal = 0;
+      let wallGreenBody = 0;
+      let ring1NonGreen = 0;
+      for (let k = 0; k < r1Count; k++) {
+        const r1i = ring1List[k];
+        const r1o = r1i * 4;
+        if (!isDistinctGreenBody(data[r1o], data[r1o + 1], data[r1o + 2], isBackdropColor)) {
+          ring1NonGreen++;
+        }
+        const rx = r1i % width;
+        const ry = (r1i - rx) / width;
+        const inspectWall = (n: number) => {
+          if (compMark[n] === epoch || ring2Seen[n] === -epoch || ring2Seen[n] === epoch) return;
+          const no = n * 4;
+          if (data[no + 3] < ALPHA_MIN) return;
+          ring2Seen[n] = epoch;
+          wallTotal++;
+          if (isDistinctGreenBody(data[no], data[no + 1], data[no + 2], isBackdropColor)) {
+            wallGreenBody++;
+          }
+        };
+        if (rx > 0) inspectWall(r1i - 1);
+        if (rx < width - 1) inspectWall(r1i + 1);
+        if (ry > 0) inspectWall(r1i - width);
+        if (ry < height - 1) inspectWall(r1i + width);
+      }
+
+      const pureRatio = pureCoreCount / Math.max(1, compSize);
+      const wallGreenRatio = wallGreenBody / Math.max(1, wallTotal);
+      const ring1GreenRatio = 1 - ring1NonGreen / Math.max(1, r1Count);
+
+      const isGreenBodyHighlight =
+        (wallGreenRatio >= 0.32 && (pureCoreCount < 14 || pureRatio < 0.45)) ||
+        (wallGreenRatio >= 0.22 && ring1GreenRatio >= 0.55 && pureCoreCount < 8) ||
+        (pureCoreCount === 0 && wallGreenRatio >= 0.16);
+
+      if (!isGreenBodyHighlight) {
+        for (let k = 0; k < compSize; k++) {
+          data[queue[k] * 4 + 3] = 0;
+        }
       }
     }
   }
@@ -365,8 +475,9 @@ function stripGreenEdgeFringe(
   data: Uint8ClampedArray,
   width: number,
   height: number,
-  iterations = 3
+  opts: EdgeFringeOptions
 ): void {
+  const { iterations, bgR, bgG, bgB, protectGreenBody, isBackdropColor } = opts;
   for (let iter = 0; iter < iterations; iter++) {
     const kill: number[] = [];
     for (let y = 0; y < height; y++) {
@@ -383,14 +494,61 @@ function stripGreenEdgeFringe(
         const r = data[o];
         const g = data[o + 1];
         const b = data[o + 2];
-        if (
+
+        const isDarkBackdropBlend =
+          g >= 34 &&
+          g <= bgG + 40 &&
+          g > r + 12 &&
+          g > b + 10 &&
+          r <= Math.max(85, bgR + 80) &&
+          b <= Math.max(115, bgB + 55) &&
+          r <= g * 0.65 &&
+          b <= g * 0.78;
+
+        const isLightBackdropBlend =
+          g >= bgG - 40 &&
+          g <= 232 &&
+          g > r + 16 &&
+          g > b + 14 &&
+          r <= 165 &&
+          b <= 165 &&
+          r <= b + 28;
+
+        const isDespillWarmFringe =
+          !protectGreenBody &&
           g > r + 12 &&
           g > b + 10 &&
           g <= 220 &&
-          ((r <= 130 && b <= 135) || (r <= 165 && b <= 165 && r <= b + 28))
-        ) {
-          kill.push(i);
+          ((r <= 135 && b <= 135) || (r <= 165 && b <= 165 && r <= b + 28));
+
+        if (!isDarkBackdropBlend && !isLightBackdropBlend && !isDespillWarmFringe) continue;
+
+        if (protectGreenBody) {
+          let greenBodyNeighbors = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= height) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = x + dx;
+              if (nx < 0 || nx >= width) continue;
+              const no = (ny * width + nx) * 4;
+              if (data[no + 3] === 0) continue;
+              const nr = data[no];
+              const ng = data[no + 1];
+              const nb = data[no + 2];
+              if (
+                isDistinctGreenBody(nr, ng, nb, isBackdropColor) &&
+                colorDist(nr, ng, nb, bgR, bgG, bgB) > 56
+              ) {
+                greenBodyNeighbors++;
+              }
+            }
+          }
+          if (greenBodyNeighbors >= 3) continue;
         }
+
+        kill.push(i);
       }
     }
     if (kill.length === 0) break;
@@ -404,7 +562,11 @@ function despillOuterRings(
   data: Uint8ClampedArray,
   width: number,
   height: number,
-  rings = 3
+  rings = 3,
+  protectGreenBodyEdges = false,
+  bgR = 0,
+  bgG = 177,
+  bgB = 60
 ): void {
   const total = width * height;
   const ring = new Uint8Array(total);
@@ -446,14 +608,49 @@ function despillOuterRings(
     frontier = next;
   }
 
+  const snap = protectGreenBodyEdges ? new Uint8ClampedArray(data) : data;
   for (let i = 0; i < total; i++) {
     if (ring[i] === 0) continue;
     const o = i * 4;
-    const r = data[o];
-    const g = data[o + 1];
-    const b = data[o + 2];
+    const r = snap[o];
+    const g = snap[o + 1];
+    const b = snap[o + 2];
     const isBrightYellowVfx = r >= 175 && g >= 215 && r > b + 35;
     if (isBrightYellowVfx) continue;
+
+    // Protect vivid green body pixels (green flames, lime wings, emerald armor) ONLY when backed
+    // by deep interior (ring === 0) green body pixels — never fooled by 2-3px green-screen halos!
+    if (
+      protectGreenBodyEdges &&
+      g > r + 14 &&
+      g > b + 10 &&
+      colorDist(r, g, b, bgR, bgG, bgB) > 58
+    ) {
+      const x = i % width;
+      const y = (i - x) / width;
+      const rad = ring[i] === 1 ? 2 : 1;
+      let deepGreenBodyNeighbors = 0;
+      for (let dy = -rad; dy <= rad; dy++) {
+        const ny = y + dy;
+        if (ny < 0 || ny >= height) continue;
+        for (let dx = -rad; dx <= rad; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx;
+          if (nx < 0 || nx >= width) continue;
+          const ni = ny * width + nx;
+          if (ring[ni] !== 0 || snap[ni * 4 + 3] === 0) continue;
+          const no = ni * 4;
+          const nr = snap[no];
+          const ng = snap[no + 1];
+          const nb = snap[no + 2];
+          if (ng > nr + 16 && ng > nb + 12 && colorDist(nr, ng, nb, bgR, bgG, bgB) > 54) {
+            deepGreenBodyNeighbors++;
+          }
+        }
+      }
+      if (deepGreenBodyNeighbors >= 2) continue;
+    }
+
     if (ring[i] === 1) {
       const cap = Math.max(r, b);
       if (g > cap) data[o + 1] = cap;
@@ -474,58 +671,94 @@ function zeroTransparentRgb(data: Uint8ClampedArray): void {
   }
 }
 
-function applyBorderGreenKey(data: Uint8ClampedArray, width: number, height: number): void {
+function applyBorderGreenCore(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  aggressiveDespill: boolean
+): void {
   const { bgR, bgG, bgB } = samplePerimeterGreen(data, width, height);
   const queue = new Int32Array(width * height);
-  const isBorderFlood = (r: number, g: number, b: number) =>
-    g > r + 20 &&
-    g > b + 16 &&
-    r <= Math.max(120, bgR + 115) &&
-    b <= Math.max(135, bgB + 75);
 
-  seedAndFloodBorder(data, width, height, (r, g, b) => isBorderFlood(r, g, b));
+  const minBgG = Math.max(112, bgG - 52);
+  const maxBgG = Math.min(255, bgG + 44);
+  const maxBgR = Math.min(112, bgR + 44);
+  const minBgB = Math.max(0, bgB - 36);
+  const maxBgB = Math.min(142, bgB + 44);
 
-  floodInteriorPockets(
+  const isBackdropColor = (r: number, g: number, b: number): boolean =>
+    g >= minBgG &&
+    g <= maxBgG &&
+    r <= maxBgR &&
+    b >= minBgB &&
+    b <= maxBgB &&
+    g > r + 45 &&
+    g > b + 34 &&
+    colorDist(r, g, b, bgR, bgG, bgB) <= 52;
+
+  const isDespillBackdropFlood = (r: number, g: number, b: number): boolean =>
+    isBackdropColor(r, g, b) ||
+    (g >= Math.max(108, bgG - 64) &&
+      g > r + 20 &&
+      g > b + 16 &&
+      r <= Math.max(130, bgR + 120) &&
+      b <= Math.max(130, bgB + 68));
+
+  const floodTest = aggressiveDespill ? isDespillBackdropFlood : isBackdropColor;
+
+  const isPocketSeed = (r: number, g: number, b: number): boolean =>
+    colorDist(r, g, b, bgR, bgG, bgB) <= 26 &&
+    r <= bgR + 24 &&
+    Math.abs(g - bgG) <= 26 &&
+    Math.abs(b - bgB) <= 24 &&
+    g > r + 56 &&
+    g > b + 42;
+
+  seedAndFloodBorder(data, width, height, (r, g, b) => floodTest(r, g, b));
+
+  floodSafeInteriorPockets(
     data,
     width,
     height,
     queue,
-    (r, g, b) => colorDist(r, g, b, bgR, bgG, bgB) <= 34 && g > r + 55 && g > b + 45,
-    (r, g, b) => isBorderFlood(r, g, b)
+    bgR,
+    bgG,
+    bgB,
+    isPocketSeed,
+    floodTest,
+    isBackdropColor,
+    !aggressiveDespill
   );
 
   const fringeIters = height <= 180 ? 1 : height <= 320 ? 2 : 3;
   const despillRings = height <= 180 ? 2 : 3;
-  stripGreenEdgeFringe(data, width, height, fringeIters);
-  despillOuterRings(data, width, height, despillRings);
+  stripGreenEdgeFringe(data, width, height, {
+    iterations: fringeIters,
+    bgR,
+    bgG,
+    bgB,
+    protectGreenBody: !aggressiveDespill,
+    isBackdropColor,
+  });
+  despillOuterRings(data, width, height, despillRings, !aggressiveDespill, bgR, bgG, bgB);
   zeroTransparentRgb(data);
 }
 
 /**
- * Removes border-connected green halos around glowing VFX plus enclosed green pockets
- * without touching dark-outlined lime-green body accents, followed by multi-ring edge despill.
+ * Keys green-screen backdrops strictly anchored to the sampled perimeter green so
+ * green armor, emerald gems, lime wings, ogre skin, and green flames never become
+ * transparent holes, while exterior edges and enclosed background gaps stay clean.
+ */
+function applyBorderGreenKey(data: Uint8ClampedArray, width: number, height: number): void {
+  applyBorderGreenCore(data, width, height, false);
+}
+
+/**
+ * Removes border-connected green halos around glowing non-green VFX plus enclosed green pockets
+ * (anchored away from dark interior armor tones), followed by multi-ring edge despill.
  */
 function applyBorderGreenDespillKey(data: Uint8ClampedArray, width: number, height: number): void {
-  const { bgR, bgG, bgB } = samplePerimeterGreen(data, width, height);
-  const isGreenFlood = (r: number, g: number, b: number) => g > r + 18 && g > b + 16;
-
-  seedAndFloodBorder(data, width, height, (r, g, b) => isGreenFlood(r, g, b));
-
-  const queue = new Int32Array(width * height);
-  floodInteriorPockets(
-    data,
-    width,
-    height,
-    queue,
-    (r, g, b) => colorDist(r, g, b, bgR, bgG, bgB) <= 34 && g > r + 52 && g > b + 42,
-    (r, g, b) => isGreenFlood(r, g, b)
-  );
-
-  const fringeIters = height <= 180 ? 1 : height <= 320 ? 2 : 3;
-  const despillRings = height <= 180 ? 2 : 3;
-  stripGreenEdgeFringe(data, width, height, fringeIters);
-  despillOuterRings(data, width, height, despillRings);
-  zeroTransparentRgb(data);
+  applyBorderGreenCore(data, width, height, true);
 }
 
 /**
@@ -627,6 +860,9 @@ export function applyChromaKey(
   height: number,
   mode: ChromaMode
 ): void {
+  if (mode === 'none') {
+    return;
+  }
   if (mode === 'border-green') {
     applyBorderGreenKey(data, width, height);
     return;

@@ -10,6 +10,8 @@ import harbourCanonicalLayout from '../data/harbourLayout.json';
 import skyCastleCanonicalLayout from '../data/skyCastleLayout.json';
 import { DIGIMON_CATALOG } from './digimonCatalog';
 import { DIGI_COLS, DIGI_ROWS } from './digiMap';
+import { DARK_CASTLE_COLS, DARK_CASTLE_ROWS } from './darkCastleMap';
+import { SKY_CASTLE_COLS, SKY_CASTLE_ROWS } from './skyCastleMap';
 import { CHARACTER_NPC_CATALOG, isCharacterNpcId } from './npcCharacterSprites';
 import {
   HistoryManager,
@@ -2043,9 +2045,9 @@ export const TILE_BRUSH_TYPES: { id: TileTypeKey; name: string; icon: string; de
 export const DEFAULT_BUILDINGS: BuildingLayout[] = canonicalLayout.buildings as BuildingLayout[];
 
 const STORAGE_KEY_TOWN = 'zulfan_town_custom_layout_100x100_v6';
-const STORAGE_KEY_DIGIMON = 'zulfan_digimon_custom_layout_100x100_v7';
+const STORAGE_KEY_DIGIMON = 'zulfan_digimon_custom_layout_100x100_v8';
 const STORAGE_KEY_KINGDOM = 'zulfan_kingdom_custom_layout_v2';
-const STORAGE_KEY_DARK_CASTLE = 'zulfan_dark_castle_custom_layout_v1';
+const STORAGE_KEY_DARK_CASTLE = 'zulfan_dark_castle_custom_layout_50x50_v3';
 const STORAGE_KEY_HARBOUR = 'zulfan_harbour_custom_layout_v1';
 const STORAGE_KEY_SKY_CASTLE = 'zulfan_sky_castle_custom_layout_v1';
 
@@ -2170,8 +2172,8 @@ class TownConfigManager {
     if (this.activeWorld === 'digimon') return { w: DIGI_COLS, h: DIGI_ROWS };
     if (this.activeWorld === 'kingdom') return { w: 45, h: 60 };
     if (this.activeWorld === 'harbour') return { w: 45, h: 60 };
-    if (this.activeWorld === 'sky-castle') return { w: 45, h: 60 };
-    if (this.activeWorld === 'dark-castle') return { w: 45, h: 64 };
+    if (this.activeWorld === 'sky-castle') return { w: SKY_CASTLE_COLS, h: SKY_CASTLE_ROWS };
+    if (this.activeWorld === 'dark-castle') return { w: DARK_CASTLE_COLS, h: DARK_CASTLE_ROWS };
     return { w: 100, h: 100 };
   }
 
@@ -4191,10 +4193,10 @@ class TownConfigManager {
     if (clean === 'harbour') return '22,57,up';
     if (clean === 'sky-castle') return '90,50,left';
     if (clean === 'dark-castle') return '9,50,right';
-    if (clean === 'dark-cathedral' || clean === 'dark-castle/cathedral' || clean === 'cathedral') return '9,21,down';
-    if (clean === 'dark-forge' || clean === 'dark-castle/forge') return '33,25,down';
-    if (clean === 'dark-manor' || clean === 'dark-castle/manor' || clean === 'manor') return '11,52,down';
-    if (clean === 'dark-vault' || clean === 'dark-castle/vault' || clean === 'vault') return '34,50,down';
+    if (clean === 'dark-cathedral' || clean === 'dark-castle/cathedral' || clean === 'cathedral') return '8,17,down';
+    if (clean === 'dark-forge' || clean === 'dark-castle/forge') return '37,18,down';
+    if (clean === 'dark-manor' || clean === 'dark-castle/manor' || clean === 'manor') return '10,42,down';
+    if (clean === 'dark-vault' || clean === 'dark-castle/vault' || clean === 'vault') return '39,42,down';
 
     if (clean === 'kingdom-castle' || clean === 'kingdom/castle') return '22,20,down';
     if (clean === 'kingdom-blacksmith' || clean === 'kingdom/blacksmith') return '8,20,down';

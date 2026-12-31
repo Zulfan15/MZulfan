@@ -9,7 +9,7 @@
     "og": "tsx scripts/generate-og-cards.ts",
     "dev": "npm run prompt && astro dev",
     "build": "npm run prompt && npm run og && astro build",
-    "verify": "tsx scripts/verify-town.ts && tsx scripts/verify-editor-history.ts && tsx scripts/verify-battle-system.ts && tsx scripts/verify-citizens.ts && tsx scripts/verify-asset-pipeline.ts",
+    "verify": "tsx scripts/verify-town.ts && tsx scripts/verify-editor-history.ts && tsx scripts/verify-battle-system.ts && tsx scripts/verify-citizens.ts && tsx scripts/verify-asset-pipeline.ts && tsx scripts/audit-digimon-scale.ts && tsx scripts/verify-ride-studio.ts && tsx scripts/verify-digidex.ts",
     "assets:audit": "tsx scripts/assets/cleanAssets.ts",
     "assets:convert": "tsx scripts/assets/convertAssets.ts",
     "assets:clean": "tsx scripts/assets/cleanAssets.ts --clean",

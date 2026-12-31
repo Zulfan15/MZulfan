@@ -688,6 +688,9 @@ export function applyLivingWorldGeography(
   fillRect(24, 54, 5, 2, Tile.CLIFF, true);
 
   fillRect(23, 36, 3, 2, Tile.CLIFF_STAIRS, false);
+  fillRect(24, 46, 2, 2, Tile.CLIFF_STAIRS, false); // Grand East-West Artery West Bluff Stairs
+  fillRect(20, 46, 4, 2, Tile.DIRT_PATH, false);    // Smooth sand/beach connector from Beach House Wharf (20,45) -> Bluff Stairs
+  fillRect(26, 46, 9, 2, Tile.PATH, false, true);    // Stone terrace linking Stairs (25,46) -> Central Plaza Parthenon (34,46)
   fillRect(23, 49, 3, 2, Tile.CLIFF_STAIRS, false);
   fillRect(26, 36, 3, 2, Tile.PATH, false);
   fillRect(26, 49, 3, 2, Tile.PATH, false);
@@ -765,11 +768,17 @@ export function applyLivingWorldGeography(
     const eastFaceX = y < 11 ? 94 : y < 20 ? 95 : y < 28 ? 94 : y < 35 ? 95 : 94;
     setTile(eastFaceX, y, Tile.CLIFF, true);
     setTile(eastFaceX + 1, y, Tile.CLIFF, true);
+    if (y === 12 || y === 22 || y === 33) {
+      setTile(eastFaceX - 1, y, Tile.CLIFF, true);
+    }
   }
-  // Monumental 2-to-3 tile South Cliff Face with stepped crag buttresses
+  // Monumental 2-to-3 tile South Cliff Face with stepped crag buttresses breaking straight lines
   for (let x = 73; x <= 95; x++) {
-    if ((x >= 73 && x <= 75) || (x >= 80 && x <= 86) || (x >= 91 && x <= 95)) {
+    if ((x >= 73 && x <= 75) || (x >= 80 && x <= 81) || (x >= 86 && x <= 88) || (x >= 91 && x <= 95)) {
       setTile(x, 40, Tile.CLIFF, true);
+    }
+    if (x === 80 || x === 88 || x === 92) {
+      setTile(x, 39, Tile.CLIFF, true);
     }
     setTile(x, 41, Tile.CLIFF, true);
     setTile(x, 42, Tile.CLIFF, true);
@@ -842,11 +851,13 @@ export function applyLivingWorldGeography(
     setTile(fx, fy, Tile.FLOWER, false);
   }
 
-  // Tier 1 Stairs, Bridge & Winding Mountain Trails
+  // Tier 1 Stairs, Bridge, Winding Mountain Trails & East Avenue linking E-W Boulevard (69,46) -> Spear Torii Waterfall Foot
   fillRect(69, 25, 2, 2, Tile.DIRT_PATH, false);
   fillRect(71, 25, 2, 2, Tile.CLIFF_STAIRS, false);
   fillRect(76, 41, 3, 2, Tile.CLIFF_STAIRS, false);
   fillRect(79, 25, 5, 2, Tile.BRIDGE, false);
+
+  carveWindingTrail([[68.5, 46], [73, 45.6], [76.5, 44.5], [77.5, 42.8]], 1.2, Tile.DIRT_PATH);
 
   carveWindingTrail([[73, 25.5], [76.5, 25.5], [78.5, 25.5]], 1.1, Tile.DIRT_PATH);
   carveWindingTrail([[76.5, 25.2], [76.5, 21.5], [75.5, 18.5]], 1.1, Tile.DIRT_PATH); // Quarry trail past Tyranitar up to Crystal Mine (75, 17)!
@@ -1053,6 +1064,23 @@ export function applyLivingWorldGeography(
 
   // East Lakeside & Botanical Winding Trails + Mirror Lake Sakura Tea Belvedere (69..75, 49..55)!
   carveWindingTrail([[65, 45], [70.5, 45.2], [77, 44]], 1.2, Tile.DIRT_PATH);
+  // Tapered limestone stepping-stone transition bridging E-W boulevard (x = 68) into Spear Torii sandy bend
+  for (const [dx, dy] of [
+    [69, 45],
+    [70, 46],
+    [72, 45],
+    [74, 45],
+  ]) {
+    setTile(dx, dy, Tile.DIRT_PATH, false);
+  }
+  for (const [sx, sy] of [
+    [69, 46],
+    [70, 45],
+    [71, 46],
+    [73, 45],
+  ]) {
+    setTile(sx, sy, Tile.PATH, false);
+  }
   carveWindingTrail([[61, 55.5], [66, 56.5], [69.5, 58.5]], 1.2, Tile.DIRT_PATH);
   carveWindingTrail([[66, 56.5], [63.5, 62.5], [64, eastBrY - 4]], 1.25, Tile.DIRT_PATH);
   carveWindingTrail(
@@ -1219,9 +1247,9 @@ export function applyLivingWorldGeography(
   setTile(17, 80, Tile.CLIFF, true);          // Stepped NE crag corner
   fillRect(5, 90, 14, 2, Tile.CLIFF, true);   // Monumental 2-Tile South Rock Face (Y: 90..91)
 
-  // Tier 1 Framed Entrance Staircase on East Flank (X: 18..19, Y: 82..83)
-  fillRect(18, 82, 2, 2, Tile.CLIFF_STAIRS, false);
-  fillRect(20, 82, 2, 2, Tile.DIRT_PATH, false);
+  // Tier 1 Widened 3-Tile Entrance Staircase on East Flank (X: 18..19, Y: 82..84)
+  fillRect(18, 82, 2, 3, Tile.CLIFF_STAIRS, false);
+  fillRect(20, 82, 2, 3, Tile.DIRT_PATH, false);
 
   // B. Tier 2 Inner Summit Sanctuary (encloses X: 8..14, Y: 80..83 at elev = 3)
   fillRect(7, 80, 1, 6, Tile.CLIFF, true);    // Inner West Rim (X: 7)
@@ -1250,20 +1278,18 @@ export function applyLivingWorldGeography(
   // 5b-bis. STARLIGHT EMBER-CRYSTAL GLADE, GEOTHERMAL CASCADE & FORGE SANCTUARY AT (10, 95)
   //         Nestled directly south of Ember Ridge Cliff & linked seamlessly to Arcade Neon Plaza!
   // =========================================================================
-  fillRect(5, 92, 16, 6, Tile.GRASS, false);
+  fillRect(3, 92, 18, 6, Tile.GRASS, false);
 
-  // Sculpted Geothermal Cascade Plunge Lagoon on West Edge (X: 5..7, Y: 92..94) fed by Cliff Cascade (6..7, 90..91)!
+  // Sculpted Geothermal Cascade Plunge Lagoon on West Edge (X: 5..7, Y: 92..93) fed by Cliff Cascade (6..7, 90..91)!
   setTile(5, 92, Tile.WATER, true);
   setTile(6, 92, Tile.WATER, true);
   setTile(7, 92, Tile.SHALLOW_WATER, true);
   setTile(5, 93, Tile.WATER, true);
   setTile(6, 93, Tile.SHALLOW_WATER, true);
   setTile(7, 93, Tile.SHALLOW_WATER, true);
-  setTile(5, 94, Tile.SHALLOW_WATER, true);
-  setTile(6, 94, Tile.SHALLOW_WATER, true);
 
-  // Cobblestone & Warm Earth Promenade connecting Arcade Neon Plaza (21, 94..95) + North Foothill Path -> Glade!
-  fillRect(17, 94, 4, 2, Tile.PATH, false);
+  // Widened 3-Tile Cobblestone & Warm Earth Promenade connecting Arcade Neon Plaza (21, 93..95) + North Foothill Path -> Ember Forge Glade!
+  fillRect(16, 93, 6, 3, Tile.PATH, false);
   carveWindingTrail(
     [
       [19.5, 94.2],
@@ -1836,10 +1862,17 @@ export function applyLivingWorldGeography(
     [50, 67], [24, 65], [12, 80], [13, 74], [44, 91], [50, 91], [41, 85],
   ];
   for (const [px, py] of outerPokemonSpots) markProtected(px, py, 2);
-  // Protect Ember Ridge massif, Newmoon Crescent Lagoon (Y: 65..92, X: 5..21)
-  // & Starlight Ember-Crystal Glade + Twin-Lantern Promenade (Y: 92..97, X: 5..21)!
-  for (let y = 65; y <= 97; y++) {
+  // Protect Ember Ridge massif, Newmoon Crescent Lagoon (Y: 65..91, X: 5..21)
+  // & Starlight Ember-Crystal Glade + Twin-Lantern Promenade (Y: 92..97, X: 3..21)!
+  for (let y = 65; y <= 91; y++) {
     for (let x = 5; x <= 21; x++) protectedMask[idx(x, y)] = 1;
+  }
+  for (let y = 92; y <= 97; y++) {
+    for (let x = 3; x <= 21; x++) protectedMask[idx(x, y)] = 1;
+  }
+  // Protect East Artery -> Spear Torii stepping-stone transition bend (X: 68..77, Y: 44..47)
+  for (let y = 44; y <= 47; y++) {
+    for (let x = 68; x <= 77; x++) protectedMask[idx(x, y)] = 1;
   }
   for (let y = 86; y <= 99; y++) {
     for (let x = 40; x <= 55; x++) protectedMask[idx(x, y)] = 1;
@@ -1891,6 +1924,13 @@ export function applyLivingWorldGeography(
   for (let y = 14; y <= 23; y++) {
     for (let x = 72; x <= 78; x++) protectedMask[idx(x, y)] = 1;
   }
+  // Protect Western River Estuary (0..10, 69..76) & West River Bridge banks (17..26, 67..77) + East-West Spear Torii Approach (68..79, 43..47)
+  for (let y = 69; y <= 76; y++) {
+    for (let x = 0; x <= 26; x++) protectedMask[idx(x, y)] = 1;
+  }
+  for (let y = 43; y <= 47; y++) {
+    for (let x = 68; x <= 79; x++) protectedMask[idx(x, y)] = 1;
+  }
   // Protect Alto Mare Soul-Dew Sakura Island (X: 80..88, Y: 56..65)!
   for (let y = 56; y <= 65; y++) {
     for (let x = 80; x <= 88; x++) protectedMask[idx(x, y)] = 1;
@@ -1918,10 +1958,10 @@ export function applyLivingWorldGeography(
     { cx: 78, cy: 90, rx: 2.4, ry: 2.0 },
     { cx: 77, cy: 96, rx: 3.0, ry: 2.2 },
     { cx: 76, cy: 75, rx: 4.2, ry: 2.8 },
-    // South & SW Viridian Forest Corridors (framing Ember Ridge & SW Arcade Plaza!)
-    { cx: 4, cy: 69, rx: 5.5, ry: 7.5 },
+    // South & SW Viridian Forest Corridors (north of River Estuary, framing Ember Ridge & SW Arcade Plaza!)
+    { cx: 3.5, cy: 63.5, rx: 3.2, ry: 2.8 },
     { cx: 3, cy: 85, rx: 2.5, ry: 8.5 },
-    { cx: 3.2, cy: 94.5, rx: 2.2, ry: 4.0 },
+    { cx: 1.4, cy: 94.5, rx: 1.2, ry: 3.0 },
     { cx: 36, cy: 91, rx: 3.6, ry: 2.6 },
     { cx: 27, cy: 59, rx: 3.5, ry: 2.5 },
     { cx: 36.5, cy: 58.2, rx: 2.3, ry: 1.8 },
@@ -1956,9 +1996,30 @@ export function applyLivingWorldGeography(
     }
   }
   for (let y = 62; y < h; y++) {
-    const depth = 2 + Math.round((Math.cos(y * 0.21) + 1) * 1.4);
+    if (y >= 69 && y <= 76) continue; // Keep Western River Estuary mouth open to sea!
+    const depth = y >= 91 && y <= 97 ? 2 : 2 + Math.round((Math.cos(y * 0.21) + 1) * 1.4);
     for (let x = 0; x < depth; x++) {
       if (x < 2 || !protectedMask[idx(x, y)]) setTile(x, y, Tile.TREE, true);
+    }
+  }
+  // Open natural 4-to-6 tile Western River Estuary Mouth connecting Newmoon Lagoon cleanly into the West Ocean!
+  for (let x = 0; x <= 7; x++) {
+    setTile(x, 69, x >= 2 && x <= 6 ? Tile.SAND : Tile.SHALLOW_WATER, x < 2 || x > 6);
+    setTile(x, 70, Tile.SHALLOW_WATER, true);
+    for (let y = 71; y <= 74; y++) {
+      setTile(x, y, Tile.WATER, true);
+    }
+    setTile(x, 75, Tile.SHALLOW_WATER, true);
+    setTile(x, 76, x >= 2 && x <= 6 ? Tile.SAND : Tile.SHALLOW_WATER, x < 2 || x > 6);
+  }
+  // Widen West River Channel slightly under & beside West Bridge (17..25) for natural ocean outflow
+  for (let x = 18; x <= 25; x++) {
+    const cy = getSouthRiverCenterY(x);
+    if (ground[idx(x, cy - 3)] === Tile.GRASS || ground[idx(x, cy - 3)] === Tile.TREE) {
+      setTile(x, cy - 3, Tile.SHALLOW_WATER, true);
+    }
+    if (ground[idx(x, cy + 3)] === Tile.GRASS || ground[idx(x, cy + 3)] === Tile.TREE) {
+      setTile(x, cy + 3, Tile.SHALLOW_WATER, true);
     }
   }
   for (let y = 0; y < h; y++) {
@@ -1970,6 +2031,7 @@ export function applyLivingWorldGeography(
   }
   for (let x = 0; x < w; x++) {
     const nearSouthLandmark =
+      (x >= 3 && x <= 19) ||
       (x >= 21 && x <= 34) ||
       (x >= 43 && x <= 53) ||
       (x >= 60 && x <= 76) ||
@@ -2048,9 +2110,6 @@ export function applyLivingWorldGeography(
     { kind: 'bench', x: 9, y: 88 },
     { kind: 'boulder', x: 13, y: 89 },
     { kind: 'boulder', x: 17, y: 87 },
-    { kind: 'wood_post', x: 14, y: 89 },
-    { kind: 'wood_post', x: 15, y: 89 },
-    { kind: 'wood_post', x: 16, y: 89 },
 
     // Natural Ground Dirt Patches
     { kind: 'dirt_patch', x: 23, y: 18 },
@@ -2126,6 +2185,10 @@ export function applyLivingWorldGeography(
     { kind: 'tree_pine', x: 73, y: 31 },
     { kind: 'tree_pine', x: 79, y: 32 },
     { kind: 'boulder', x: 78, y: 37 },
+    { kind: 'boulder', x: 77, y: 18 },
+    { kind: 'boulder', x: 79, y: 40 },
+    { kind: 'boulder_large', x: 94, y: 20 },
+    { kind: 'tree_pine', x: 94, y: 28 },
 
     // Clustered Multi-Tree Tropical Beach Coconut Palms, Surf Oasis, Marina & Boathouse Wharf!
     { kind: 'sea_stack', x: 4, y: 8 },
@@ -2158,7 +2221,7 @@ export function applyLivingWorldGeography(
     { kind: 'fisherman_net_rack', x: 15, y: 44 },
     { kind: 'surfboard_rack', x: 18, y: 44 },
     { kind: 'tree_palm', x: 15, y: 46 },
-    { kind: 'tree_palm', x: 17, y: 47 },
+    { kind: 'tree_palm', x: 17, y: 48 },
     { kind: 'tree_palm', x: 15, y: 49 },
     { kind: 'tree_palm', x: 13, y: 56 },
     { kind: 'tree_palm', x: 18, y: 58 },
@@ -2177,7 +2240,7 @@ export function applyLivingWorldGeography(
     { kind: 'tree_sakura', x: 45, y: 41 },
     { kind: 'tree_oak', x: 49, y: 20 },
     { kind: 'tree_sakura', x: 49, y: 35 },
-    { kind: 'tree_oak', x: 49, y: 47 },
+    { kind: 'tree_oak', x: 49, y: 48 },
     { kind: 'tree_golden', x: 37, y: 49 },
     { kind: 'tree_sakura', x: 44, y: 49 },
     { kind: 'bench', x: 17, y: 38 },
@@ -2324,7 +2387,7 @@ export function applyLivingWorldGeography(
     { kind: 'lily_pad', x: 26, y: 41 },
     { kind: 'lily_pad', x: 30, y: 41 },
     { kind: 'lily_pad', x: 22, y: 41 },
-    { kind: 'bench', x: 29, y: 46 },
+    { kind: 'bench', x: 31, y: 45 },
 
     // 1. Royal Crystal Botanical Orangerie & Sunken Lotus Parterre at (53, 80)!
     { kind: 'orangerie_parterre_deck', x: 50, y: 79 },
@@ -2420,25 +2483,20 @@ export function applyLivingWorldGeography(
     { kind: 'ember_cliff_cascade', x: 6, y: 90 },
     { kind: 'ember_forge_shrine', x: 9, y: 92 },
     { kind: 'ember_hearth_anvil', x: 13, y: 93 },
-    { kind: 'alpine_onsen_bench', x: 6, y: 96 },
-    { kind: 'sakura_stone_lantern', x: 18, y: 93 },
+    { kind: 'sakura_stone_lantern', x: 18, y: 92 },
     { kind: 'sakura_stone_lantern', x: 18, y: 96 },
-    { kind: 'sakura_stone_lantern', x: 8, y: 96 },
     { kind: 'bench', x: 13, y: 96 },
     { kind: 'lily_pad', x: 6, y: 93 },
     { kind: 'reeds', x: 7, y: 92 },
-    { kind: 'glow_shroom', x: 5, y: 95 },
     { kind: 'glow_shroom', x: 15, y: 92 },
-    { kind: 'glow_shroom', x: 16, y: 97 },
     { kind: 'tree_golden', x: 19, y: 91 },
-    { kind: 'tree_sakura', x: 17, y: 96 },
 
     // Mirror Lake Sakura Tea Belvedere around Outpost Pavilion (69..75, 49..55)!
     { kind: 'mirror_tea_belvedere', x: 69, y: 49 },
     { kind: 'sakura_stone_lantern', x: 69, y: 48 },
     { kind: 'sakura_stone_lantern', x: 69, y: 55 },
     { kind: 'bench', x: 74, y: 51 },
-    { kind: 'tree_sakura', x: 71, y: 47 },
+    { kind: 'tree_sakura', x: 71, y: 48 },
     { kind: 'lily_pad', x: 76, y: 51 },
     { kind: 'lily_pad', x: 75, y: 54 },
 
@@ -2519,9 +2577,8 @@ export function applyLivingWorldGeography(
   const candidateTreeSpots: Array<{ x: number; y: number; kind: WorldDecoration['kind'] }> = [
     { x: 29, y: 59, kind: 'tree_oak' },
     { x: 34, y: 61, kind: 'tree_oak' },
-    { x: 43, y: 61, kind: 'tree_sakura' },
-    { x: 66, y: 46, kind: 'tree_oak' },
-    { x: 37, y: 79, kind: 'tree_oak' },
+    { kind: 'tree_sakura', x: 43, y: 61 },
+    { kind: 'tree_oak', x: 37, y: 79 },
     { x: 24, y: 83, kind: 'tree_pine' },
   ];
 

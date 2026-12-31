@@ -30,6 +30,154 @@ import {
 } from '../src/engine/digiMap';
 import { Tile } from '../src/engine/types';
 import {
+  createDarkCastleMap,
+  DARK_CASTLE_BUILDING_DOORS,
+  DARK_CASTLE_COLS,
+  DARK_CASTLE_MICRO_SPOTS,
+  DARK_CASTLE_RETURN_GATE,
+  DARK_CASTLE_ROWS,
+  DARK_CASTLE_SPAWN,
+} from '../src/engine/darkCastleMap';
+import {
+  createSkyCastleMap,
+  SKY_CASTLE_BUILDING_DOORS,
+  SKY_CASTLE_COLS,
+  SKY_CASTLE_JUMP_PADS,
+  SKY_CASTLE_MICRO_SPOTS,
+  SKY_CASTLE_RETURN_GATE,
+  SKY_CASTLE_ROWS,
+  SKY_CASTLE_SATELLITE_CHESTS,
+  SKY_CASTLE_SATELLITE_SPOTS,
+  SKY_CASTLE_SPAWN,
+  SKY_CASTLE_STRUCTURES,
+} from '../src/engine/skyCastleMap';
+import {
+  createKingdomMap,
+  KINGDOM_BUILDING_DOORS,
+  KINGDOM_COLS,
+  KINGDOM_HARBOUR_GATE,
+  KINGDOM_LANDMARKS,
+  KINGDOM_MICRO_SPOTS,
+  KINGDOM_RETURN_GATE,
+  KINGDOM_ROWS,
+  KINGDOM_SPAWN,
+  KINGDOM_STRUCTURES,
+} from '../src/engine/kingdomMap';
+import {
+  CHAPEL_COLLISION,
+  CHAPEL_COLS,
+  CHAPEL_EXIT_TILE,
+  CHAPEL_LABELS,
+  CHAPEL_PROPS,
+  CHAPEL_ROWS,
+  CHAPEL_SPAWN,
+} from '../src/engine/sky/chapelScene';
+import {
+  BLACKSMITH_COLLISION,
+  BLACKSMITH_COLS,
+  BLACKSMITH_EXIT_TILE,
+  BLACKSMITH_LABELS,
+  BLACKSMITH_PROPS,
+  BLACKSMITH_ROWS,
+  BLACKSMITH_SPAWN,
+} from '../src/engine/kingdom/blacksmithScene';
+import {
+  MAGE_COLLISION,
+  MAGE_COLS,
+  MAGE_EXIT_TILE,
+  MAGE_LABELS,
+  MAGE_PROPS,
+  MAGE_ROWS,
+  MAGE_SPAWN,
+} from '../src/engine/kingdom/mageTowerScene';
+import {
+  OBSERVATORY_COLLISION,
+  OBSERVATORY_COLS,
+  OBSERVATORY_EXIT_TILE,
+  OBSERVATORY_LABELS,
+  OBSERVATORY_PROPS,
+  OBSERVATORY_ROWS,
+  OBSERVATORY_SPAWN,
+} from '../src/engine/sky/observatoryScene';
+import {
+  CITADEL_COLLISION,
+  CITADEL_COLS,
+  CITADEL_EXIT_TILE,
+  CITADEL_LABELS,
+  CITADEL_PROPS,
+  CITADEL_ROWS,
+  CITADEL_SPAWN,
+} from '../src/engine/sky/citadelScene';
+import {
+  INN_COLLISION,
+  INN_COLS,
+  INN_EXIT_TILE,
+  INN_LABELS,
+  INN_PROPS,
+  INN_ROWS,
+  INN_SPAWN,
+} from '../src/engine/sky/innScene';
+import {
+  WORKSHOP_COLLISION,
+  WORKSHOP_COLS,
+  WORKSHOP_EXIT_TILE,
+  WORKSHOP_LABELS,
+  WORKSHOP_PROPS,
+  WORKSHOP_ROWS,
+  WORKSHOP_SPAWN,
+} from '../src/engine/sky/workshopScene';
+import {
+  WINDMILL_COLLISION,
+  WINDMILL_COLS,
+  WINDMILL_EXIT_TILE,
+  WINDMILL_LABELS,
+  WINDMILL_PROPS,
+  WINDMILL_ROWS,
+  WINDMILL_SPAWN,
+} from '../src/engine/sky/windmillScene';
+import {
+  CATHEDRAL_COLLISION,
+  CATHEDRAL_COLS,
+  CATHEDRAL_EXIT_TILE,
+  CATHEDRAL_LABELS,
+  CATHEDRAL_PROPS,
+  CATHEDRAL_ROWS,
+  CATHEDRAL_SPAWN,
+} from '../src/engine/cathedralScene';
+import {
+  FORGE_COLLISION,
+  FORGE_COLS,
+  FORGE_EXIT_TILE,
+  FORGE_LABELS,
+  FORGE_PROPS,
+  FORGE_ROWS,
+  FORGE_SPAWN,
+} from '../src/engine/forgeScene';
+import {
+  MANOR_COLLISION,
+  MANOR_COLS,
+  MANOR_EXIT_TILE,
+  MANOR_LABELS,
+  MANOR_PROPS,
+  MANOR_ROWS,
+  MANOR_SPAWN,
+} from '../src/engine/manorScene';
+import {
+  VAULT_COLLISION,
+  VAULT_COLS,
+  VAULT_EXIT_TILE,
+  VAULT_LABELS,
+  VAULT_PROPS,
+  VAULT_ROWS,
+  VAULT_SPAWN,
+} from '../src/engine/vaultScene';
+import {
+  findWorldPortalAtTile,
+  getWorldPortalById,
+  resolveWorldPortalByRoute,
+  WORLD_PORTAL_SPECS,
+} from '../src/engine/core/worldPortalConfirmation';
+import {
   CELESTIA_COLLISION,
   CELESTIA_COLS,
   CELESTIA_PROPS,
@@ -43,6 +191,20 @@ import {
   FROSTSPIRE_ROWS,
   FROSTSPIRE_SPAWN,
 } from '../src/engine/digi/frostspireScene';
+import {
+  OBSIDIAN_COLLISION,
+  OBSIDIAN_COLS,
+  OBSIDIAN_PROPS,
+  OBSIDIAN_ROWS,
+  OBSIDIAN_SPAWN,
+} from '../src/engine/digi/obsidianScene';
+import {
+  SKYWIND_COLLISION,
+  SKYWIND_COLS,
+  SKYWIND_PROPS,
+  SKYWIND_ROWS,
+  SKYWIND_SPAWN,
+} from '../src/engine/digi/skywindScene';
 import { getDigiInteriorConfig, isDigiInteriorScene } from '../src/engine/digi/digiInteriorsRegistry';
 import {
   CELESTIA_PILGRIMAGE_CITADELS,
@@ -52,15 +214,46 @@ import {
   loadCelestiaState,
 } from '../src/engine/digi/digiInteriorShared';
 import {
+  FROSTSPIRE_AURORA_PHASES,
+  FROSTSPIRE_EXPEDITIONS,
   FROSTSPIRE_PILGRIMAGE_CITADELS,
   FROSTSPIRE_RELIC_CHARMS,
   FROSTSPIRE_SHOP_ITEMS,
   getFrostspireSentinelRank,
   loadFrostspireState,
 } from '../src/engine/digi/frostspireState';
+import { HYMN_CHARTS } from '../src/game/frostspire/frostspireChimeCanvas';
+import {
+  OBSIDIAN_CRUCIBLE_HEATS,
+  OBSIDIAN_MINING_VEINS,
+  OBSIDIAN_PILGRIMAGE_CITADELS,
+  OBSIDIAN_RELIC_CHARMS,
+  OBSIDIAN_SHOP_ITEMS,
+  getObsidianWardenRank,
+  loadObsidianState,
+} from '../src/engine/digi/obsidianState';
+import { FORGE_CONTRACTS } from '../src/game/obsidian/obsidianForgeCanvas';
+import {
+  SKYWIND_EXPEDITIONS,
+  SKYWIND_PILGRIMAGE_CITADELS,
+  SKYWIND_RELIC_CHARMS,
+  SKYWIND_SHOP_ITEMS,
+  SKYWIND_WIND_CURRENTS,
+  getSkywindArchonRank,
+  loadSkywindState,
+} from '../src/engine/digi/skywindState';
+import { HARP_SONGS } from '../src/game/skywind/skywindHarpCanvas';
+import {
+  YGGDRASIL_CITADEL_LINKS,
+  YGGDRASIL_ORCHARD_CROPS,
+  getYggdrasilConvergenceSummary,
+  loadYggdrasilState,
+} from '../src/engine/digi/yggdrasilState';
 import { COMPANIONS } from '../src/engine/pokemonCompanions';
 import { DIGIMON_CATALOG } from '../src/engine/digimonCatalog';
 import { GENERATED_DIGIMON_SPECS } from '../src/engine/generatedDigimonBridge';
+import { LIVE3D_DIGIMON_SPECS } from '../src/engine/live3dDigimonBridge';
+import { getLive3dRowRects } from '../src/characters/shared/live3dCharacterRuntime';
 import {
   GASPIRITAMON_ASSET_FILES,
   GASPIRITAMON_DEFAULT_ASSET_BASE,
@@ -95,6 +288,26 @@ import {
   JESMON_X_ASSET_FILES,
   JESMON_X_DEFAULT_ASSET_BASE,
 } from '../src/characters/roster/jesmon_x/jesmon_x.assets';
+import {
+  JESMON_X_3D_ASSET_FILES,
+  JESMON_X_3D_DEFAULT_ASSET_BASE,
+} from '../src/characters/roster/jesmon_x_3d/jesmon_x_3d.assets';
+import {
+  JESMON_X_3D_ICON_RECT,
+  JESMON_X_3D_ROW_RECTS,
+  JESMON_X_3D_SHEET_HEIGHT,
+  JESMON_X_3D_SHEET_WIDTH,
+} from '../src/characters/roster/jesmon_x_3d/jesmon_x_3d.frames';
+import {
+  TITAMON_SKULL_3D_ASSET_FILES,
+  TITAMON_SKULL_3D_DEFAULT_ASSET_BASE,
+} from '../src/characters/roster/titamon_skull_3d/titamon_skull_3d.assets';
+import {
+  TITAMON_SKULL_3D_ICON_RECT,
+  TITAMON_SKULL_3D_ROW_RECTS,
+  TITAMON_SKULL_3D_SHEET_HEIGHT,
+  TITAMON_SKULL_3D_SHEET_WIDTH,
+} from '../src/characters/roster/titamon_skull_3d/titamon_skull_3d.frames';
 import {
   JESMON_X_BATTLE_RECTS,
   JESMON_X_ICON_RECT,
@@ -604,8 +817,8 @@ const layoutSpecs = [
   { file: 'digimonLayout.json', checkBounds: true, maxW: 100, maxH: 100 },
   { file: 'kingdomLayout.json', checkBounds: false, maxW: 0, maxH: 0 },
   { file: 'harbourLayout.json', checkBounds: false, maxW: 0, maxH: 0 },
-  { file: 'skyCastleLayout.json', checkBounds: false, maxW: 0, maxH: 0 },
-  { file: 'darkCastleLayout.json', checkBounds: false, maxW: 0, maxH: 0 },
+  { file: 'skyCastleLayout.json', checkBounds: true, maxW: 80, maxH: 80 },
+  { file: 'darkCastleLayout.json', checkBounds: true, maxW: 50, maxH: 50 },
 ];
 
 for (const spec of layoutSpecs) {
@@ -786,6 +999,66 @@ for (let r = 0; r < 4; r++) {
 JESMON_X_BATTLE_RECTS.forEach((rect, idx) => assertJesmonRect(`battle[${idx}]`, rect));
 console.log(
   `✅ Jesmon (X Antibody) 3-sheet assets verified (${Object.values(JESMON_X_ASSET_FILES).join(', ')})`
+);
+
+// Verify Jesmon X (3D Live) 2880x832 4x12 alpha sprite sheet and frame bounds
+const jesmon3dRelBase = JESMON_X_3D_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(JESMON_X_3D_ASSET_FILES)) {
+  const full = resolve(root, 'public', jesmon3dRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Jesmon X (3D Live) ${kind} sheet: ${full}`);
+  }
+}
+const assertJesmon3dRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (
+    r.x < 0 ||
+    r.y < 0 ||
+    r.w <= 0 ||
+    r.h <= 0 ||
+    r.x + r.w > JESMON_X_3D_SHEET_WIDTH ||
+    r.y + r.h > JESMON_X_3D_SHEET_HEIGHT
+  ) {
+    fail(
+      `Jesmon X (3D Live) rect ${label} out of ${JESMON_X_3D_SHEET_WIDTH}x${JESMON_X_3D_SHEET_HEIGHT} bounds: ${JSON.stringify(r)}`
+    );
+  }
+};
+for (const [dir, rects] of Object.entries(JESMON_X_3D_ROW_RECTS)) {
+  rects.forEach((rect, idx) => assertJesmon3dRect(`${dir}[${idx}]`, rect));
+}
+assertJesmon3dRect('icon', JESMON_X_3D_ICON_RECT);
+console.log(
+  `✅ Jesmon X (3D Live) 4x8 HD alpha sheet verified (${Object.values(JESMON_X_3D_ASSET_FILES).join(', ')})`
+);
+
+// Verify Titamon + SkullBaluchimon (3D Live) dual 3680x1264 4x8 HD Idle & Move alpha sheets and frame bounds
+const titamon3dRelBase = TITAMON_SKULL_3D_DEFAULT_ASSET_BASE.replace(/^\//, '');
+for (const [kind, file] of Object.entries(TITAMON_SKULL_3D_ASSET_FILES)) {
+  const full = resolve(root, 'public', titamon3dRelBase, file);
+  if (!existsSync(full)) {
+    fail(`Missing Titamon + SkullBaluchimon (3D Live) ${kind} sheet: ${full}`);
+  }
+}
+const assertTitamon3dRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+  if (
+    r.x < 0 ||
+    r.y < 0 ||
+    r.w <= 0 ||
+    r.h <= 0 ||
+    r.x + r.w > TITAMON_SKULL_3D_SHEET_WIDTH ||
+    r.y + r.h > TITAMON_SKULL_3D_SHEET_HEIGHT
+  ) {
+    fail(
+      `Titamon + SkullBaluchimon (3D Live) rect ${label} out of ${TITAMON_SKULL_3D_SHEET_WIDTH}x${TITAMON_SKULL_3D_SHEET_HEIGHT} bounds: ${JSON.stringify(r)}`
+    );
+  }
+};
+for (const [dir, rects] of Object.entries(TITAMON_SKULL_3D_ROW_RECTS)) {
+  rects.forEach((rect, idx) => assertTitamon3dRect(`${dir}[${idx}]`, rect));
+}
+assertTitamon3dRect('icon', TITAMON_SKULL_3D_ICON_RECT);
+console.log(
+  `✅ Titamon + SkullBaluchimon (3D Live) dual 4x8 HD Idle+Move alpha sheets verified (${Object.values(TITAMON_SKULL_3D_ASSET_FILES).join(', ')})`
 );
 
 // Verify all 3 Mastenamon 2720x1530 source sheets and frame bounds
@@ -1435,6 +1708,41 @@ for (const spec of GENERATED_DIGIMON_SPECS) {
 if (GENERATED_DIGIMON_SPECS.length > 0) {
   console.log(
     `✅ Generated manifest 3-sheet assets verified (${GENERATED_DIGIMON_SPECS.length} characters)`
+  );
+}
+
+// Verify all manifest-driven dual-sheet Live 3D Digimon specs and frame bounds
+for (const spec of LIVE3D_DIGIMON_SPECS) {
+  const relBase = spec.assetBase.replace(/^\//, '');
+  for (const [kind, file] of Object.entries(spec.files)) {
+    const full = resolve(root, 'public', relBase, file);
+    if (!existsSync(full)) {
+      fail(`Missing Live 3D Digimon ${spec.meta.id} ${kind} sheet: ${full}`);
+    }
+  }
+  const assertLive3dRect = (label: string, r: { x: number; y: number; w: number; h: number }) => {
+    if (
+      r.x < 0 ||
+      r.y < 0 ||
+      r.w <= 0 ||
+      r.h <= 0 ||
+      r.x + r.w > spec.sheetWidth ||
+      r.y + r.h > spec.sheetHeight
+    ) {
+      fail(
+        `Live 3D Digimon ${spec.meta.id} rect ${label} out of ${spec.sheetWidth}x${spec.sheetHeight} bounds: ${JSON.stringify(r)}`
+      );
+    }
+  };
+  const rowRects = getLive3dRowRects(spec);
+  for (const [dir, rects] of Object.entries(rowRects)) {
+    rects.forEach((rect, idx) => assertLive3dRect(`${dir}[${idx}]`, rect));
+  }
+  assertLive3dRect('icon', spec.iconRect);
+}
+if (LIVE3D_DIGIMON_SPECS.length > 0) {
+  console.log(
+    `✅ Live 3D manifest dual-sheet assets verified (${LIVE3D_DIGIMON_SPECS.length} characters)`
   );
 }
 
@@ -2886,14 +3194,14 @@ if (fgFly.x !== 10 || fgFly.y !== 95) {
   fail(`getRouteFlyCoords('/forge') mismatch: ${JSON.stringify(fgFly)}`);
 }
 
-// Regression guard: Town /forge exits to (10,95,down) while Dark Castle /dark-castle/forge stays at (33,25,down)
+// Regression guard: Town /forge exits to (10,95,down) while Dark Castle /dark-castle/forge stays at (37,18,down)
 const forgeRespawn = townConfig.getExitRespawnForPlace('forge');
 const darkForgeRespawn = townConfig.getExitRespawnForPlace('dark-forge');
 const darkCastleForgeRespawn = townConfig.getExitRespawnForPlace('dark-castle/forge');
 if (
   forgeRespawn !== '10,95,down' ||
-  darkForgeRespawn !== '33,25,down' ||
-  darkCastleForgeRespawn !== '33,25,down'
+  darkForgeRespawn !== '37,18,down' ||
+  darkCastleForgeRespawn !== '37,18,down'
 ) {
   fail(
     `getExitRespawnForPlace regression: forge="${forgeRespawn}", dark-forge="${darkForgeRespawn}", dark-castle/forge="${darkCastleForgeRespawn}"`
@@ -3810,6 +4118,9 @@ console.log(
   const digiBuildings = Array.isArray(digiLayoutJson.buildings) ? digiLayoutJson.buildings : [];
   for (const b of digiBuildings) {
     if (b.hidden) continue;
+    if (b.kind === 'digimon' && !DIGIMON_CATALOG.some((d) => d.id === b.subType)) {
+      fail(`digimonLayout "${b.id}" references unknown subType "${b.subType}" missing from DIGIMON_CATALOG`);
+    }
     const bw = b.w || 2;
     const bh = b.h || 2;
     for (let oy = 0; oy < bh; oy++) {
@@ -3906,6 +4217,34 @@ console.log(
   );
   if (interactionsSrc.includes('(40×45)')) {
     fail('townOverworldInteractions.ts must not contain stale (40×45) DigiDex Console copy');
+  }
+
+  // Validate Yggdrasil Hub Links, Orchard Crops & strict 0-waterClip invariant for File City Hub (`city_*`)
+  if (YGGDRASIL_CITADEL_LINKS.length !== 4) {
+    fail(`YGGDRASIL_CITADEL_LINKS expected 4 entries, got ${YGGDRASIL_CITADEL_LINKS.length}`);
+  }
+  for (const link of YGGDRASIL_CITADEL_LINKS) {
+    if (!DIGI_MONUMENTS.some((m) => m.id === link.pylonId)) {
+      fail(`Yggdrasil citadel link pylon "${link.pylonId}" missing from DIGI_MONUMENTS`);
+    }
+  }
+  if (YGGDRASIL_ORCHARD_CROPS.length !== 4) {
+    fail(`YGGDRASIL_ORCHARD_CROPS expected 4 entries, got ${YGGDRASIL_ORCHARD_CROPS.length}`);
+  }
+  for (const m of DIGI_MONUMENTS) {
+    if (!m.id.startsWith('city_')) continue;
+    for (let my = m.y; my < m.y + m.h; my++) {
+      for (let mx = m.x; mx < m.x + m.w; mx++) {
+        if (DIGI_HYDROLOGY.mirrorLakeTiles.has(`${mx},${my}`)) {
+          fail(`File City monument "${m.id}" tile (${mx},${my}) clips into Mirror Lake water`);
+        }
+      }
+    }
+  }
+  const initialYggSummary = getYggdrasilConvergenceSummary();
+  const initialYggState = loadYggdrasilState();
+  if (initialYggSummary.sealsUnlocked !== 0 || initialYggState.blessingsClaimedTotal !== 0) {
+    fail('Expected clean initial Yggdrasil hub state');
   }
 
   console.log(
@@ -4076,6 +4415,20 @@ console.log(
       if (FROSTSPIRE_PILGRIMAGE_CITADELS.length !== 4) {
         fail(`FROSTSPIRE_PILGRIMAGE_CITADELS expected 4 citadels, got ${FROSTSPIRE_PILGRIMAGE_CITADELS.length}`);
       }
+      if (FROSTSPIRE_EXPEDITIONS.length !== 3) {
+        fail(`FROSTSPIRE_EXPEDITIONS expected 3 expeditions, got ${FROSTSPIRE_EXPEDITIONS.length}`);
+      }
+      for (const exp of FROSTSPIRE_EXPEDITIONS) {
+        if (!hasPokemonItemIcon(exp.iconKey)) {
+          fail(`Frostspire expedition "${exp.id}" references unknown Pokemon item icon "${exp.iconKey}"`);
+        }
+      }
+      if (FROSTSPIRE_AURORA_PHASES.length !== 4) {
+        fail(`FROSTSPIRE_AURORA_PHASES expected 4 phases, got ${FROSTSPIRE_AURORA_PHASES.length}`);
+      }
+      if (Object.keys(HYMN_CHARTS).length !== 4) {
+        fail(`Frostspire Organ HYMN_CHARTS expected 4 hymns, got ${Object.keys(HYMN_CHARTS).length}`);
+      }
       const initialRank = getFrostspireSentinelRank(loadFrostspireState());
       if (initialRank.tier !== 1 || initialRank.discountPct !== 0) {
         fail(`Expected initial Frostspire Sentinel rank tier 1 (0% discount), got tier ${initialRank.tier} (${initialRank.discountPct}%)`);
@@ -4083,6 +4436,1200 @@ console.log(
       console.log('✅ Frostspire Aurora Citadel Interior (/digimon/frostspire, 31x28 scrolling Cathedral, 9 stations + exit, 3 Guardians) verified');
     }
   }
+
+  // Validate Obsidian Dragon Citadel Interior (/digimon/obsidian)
+  const obsCfg = getDigiInteriorConfig('digi-obsidian');
+  if (
+    !isDigiInteriorScene('digi-obsidian') ||
+    !obsCfg ||
+    OBSIDIAN_COLS !== 31 ||
+    OBSIDIAN_ROWS !== 28 ||
+    OBSIDIAN_PROPS.length !== 10 ||
+    obsCfg.exitRoute !== '/digimon?from=obsidian'
+  ) {
+    fail('Obsidian Dragon Citadel interior config (31x28, 10 props, /digimon?from=obsidian) invalid');
+  } else {
+    const obsVisited = new Uint8Array(OBSIDIAN_COLS * OBSIDIAN_ROWS);
+    const obsQueue: number[] = [];
+    const oStart = OBSIDIAN_SPAWN.y * OBSIDIAN_COLS + OBSIDIAN_SPAWN.x;
+    if (OBSIDIAN_COLLISION[oStart] !== 0) {
+      fail('Obsidian interior spawn tile (15,25) must be walkable');
+    } else {
+      obsVisited[oStart] = 1;
+      obsQueue.push(oStart);
+      for (let h = 0; h < obsQueue.length; h++) {
+        const cur = obsQueue[h];
+        const cx = cur % OBSIDIAN_COLS;
+        const cy = (cur - cx) / OBSIDIAN_COLS;
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= OBSIDIAN_COLS || ny >= OBSIDIAN_ROWS) continue;
+          const nIdx = ny * OBSIDIAN_COLS + nx;
+          if (obsVisited[nIdx] || OBSIDIAN_COLLISION[nIdx] !== 0) continue;
+          obsVisited[nIdx] = 1;
+          obsQueue.push(nIdx);
+        }
+      }
+      for (const prop of OBSIDIAN_PROPS) {
+        if (prop.kind === 'exit') {
+          if (!obsVisited[prop.y * OBSIDIAN_COLS + prop.x]) {
+            fail(`Obsidian interior EXIT (${prop.x},${prop.y}) unreachable from spawn`);
+          }
+          continue;
+        }
+        let adjWalkable = false;
+        for (let dx = 0; dx < prop.w && !adjWalkable; dx++) {
+          if (prop.y + prop.h < OBSIDIAN_ROWS && obsVisited[(prop.y + prop.h) * OBSIDIAN_COLS + (prop.x + dx)]) adjWalkable = true;
+          if (prop.y - 1 >= 0 && obsVisited[(prop.y - 1) * OBSIDIAN_COLS + (prop.x + dx)]) adjWalkable = true;
+        }
+        for (let dy = 0; dy < prop.h && !adjWalkable; dy++) {
+          if (prop.x - 1 >= 0 && obsVisited[(prop.y + dy) * OBSIDIAN_COLS + (prop.x - 1)]) adjWalkable = true;
+          if (prop.x + prop.w < OBSIDIAN_COLS && obsVisited[(prop.y + dy) * OBSIDIAN_COLS + (prop.x + prop.w)]) adjWalkable = true;
+        }
+        if (!adjWalkable) {
+          fail(`Obsidian interior station "${prop.id}" has no BFS-reachable adjacent tile`);
+        }
+      }
+      for (const gid of ['ragnaloardmon', 'bryweludramon', 'fanglongmon_rm']) {
+        if (!DIGIMON_CATALOG.some((d) => d.id === gid)) {
+          fail(`Obsidian interior guardian "${gid}" missing from DIGIMON_CATALOG`);
+        }
+      }
+      if (OBSIDIAN_SHOP_ITEMS.length !== 6) {
+        fail(`OBSIDIAN_SHOP_ITEMS expected 6 items, got ${OBSIDIAN_SHOP_ITEMS.length}`);
+      }
+      for (const item of OBSIDIAN_SHOP_ITEMS) {
+        if (!hasPokemonItemIcon(item.iconKey)) {
+          fail(`Obsidian shop item "${item.id}" references unknown Pokemon item icon "${item.iconKey}"`);
+        }
+      }
+      if (OBSIDIAN_RELIC_CHARMS.length !== 3) {
+        fail(`OBSIDIAN_RELIC_CHARMS expected 3 charms, got ${OBSIDIAN_RELIC_CHARMS.length}`);
+      }
+      for (const ch of OBSIDIAN_RELIC_CHARMS) {
+        if (!hasPokemonItemIcon(ch.iconKey)) {
+          fail(`Obsidian charm "${ch.id}" references unknown Pokemon item icon "${ch.iconKey}"`);
+        }
+      }
+      if (OBSIDIAN_PILGRIMAGE_CITADELS.length !== 4) {
+        fail(`OBSIDIAN_PILGRIMAGE_CITADELS expected 4 citadels, got ${OBSIDIAN_PILGRIMAGE_CITADELS.length}`);
+      }
+      if (OBSIDIAN_MINING_VEINS.length !== 3) {
+        fail(`OBSIDIAN_MINING_VEINS expected 3 veins, got ${OBSIDIAN_MINING_VEINS.length}`);
+      }
+      for (const vein of OBSIDIAN_MINING_VEINS) {
+        if (!hasPokemonItemIcon(vein.iconKey)) {
+          fail(`Obsidian mining vein "${vein.id}" references unknown Pokemon item icon "${vein.iconKey}"`);
+        }
+      }
+      if (Object.keys(FORGE_CONTRACTS).length !== 4) {
+        fail(`FORGE_CONTRACTS expected 4 contracts, got ${Object.keys(FORGE_CONTRACTS).length}`);
+      }
+      for (const heatKey of ['stoked', 'molten', 'inferno', 'quenched'] as const) {
+        if (!OBSIDIAN_CRUCIBLE_HEATS[heatKey]) {
+          fail(`OBSIDIAN_CRUCIBLE_HEATS missing "${heatKey}"`);
+        }
+      }
+      const initialRank = getObsidianWardenRank(loadObsidianState());
+      if (initialRank.tier !== 1 || initialRank.discountPct !== 0) {
+        fail(`Expected initial Obsidian Warden rank tier 1 (0% discount), got tier ${initialRank.tier} (${initialRank.discountPct}%)`);
+      }
+      console.log('✅ Obsidian Dragon Citadel Interior (/digimon/obsidian, 31x28 scrolling Keep, 9 stations + exit, 3 Guardians) verified');
+    }
+  }
+
+  // Validate Skywind Aether Citadel Interior (/digimon/skywind)
+  const skyCfg = getDigiInteriorConfig('digi-skywind');
+  if (
+    !isDigiInteriorScene('digi-skywind') ||
+    !skyCfg ||
+    SKYWIND_COLS !== 31 ||
+    SKYWIND_ROWS !== 28 ||
+    SKYWIND_PROPS.length !== 10 ||
+    skyCfg.exitRoute !== '/digimon?from=skywind'
+  ) {
+    fail('Skywind Aether Citadel interior config (31x28, 10 props, /digimon?from=skywind) invalid');
+  } else {
+    const skyVisited = new Uint8Array(SKYWIND_COLS * SKYWIND_ROWS);
+    const skyQueue: number[] = [];
+    const sStart = SKYWIND_SPAWN.y * SKYWIND_COLS + SKYWIND_SPAWN.x;
+    if (SKYWIND_COLLISION[sStart] !== 0) {
+      fail('Skywind interior spawn tile (15,25) must be walkable');
+    } else {
+      skyVisited[sStart] = 1;
+      skyQueue.push(sStart);
+      for (let h = 0; h < skyQueue.length; h++) {
+        const cur = skyQueue[h];
+        const cx = cur % SKYWIND_COLS;
+        const cy = (cur - cx) / SKYWIND_COLS;
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= SKYWIND_COLS || ny >= SKYWIND_ROWS) continue;
+          const nIdx = ny * SKYWIND_COLS + nx;
+          if (skyVisited[nIdx] || SKYWIND_COLLISION[nIdx] !== 0) continue;
+          skyVisited[nIdx] = 1;
+          skyQueue.push(nIdx);
+        }
+      }
+      for (const prop of SKYWIND_PROPS) {
+        if (prop.kind === 'exit') {
+          if (!skyVisited[prop.y * SKYWIND_COLS + prop.x]) {
+            fail(`Skywind interior EXIT (${prop.x},${prop.y}) unreachable from spawn`);
+          }
+          continue;
+        }
+        let adjWalkable = false;
+        for (let dx = 0; dx < prop.w && !adjWalkable; dx++) {
+          if (prop.y + prop.h < SKYWIND_ROWS && skyVisited[(prop.y + prop.h) * SKYWIND_COLS + (prop.x + dx)]) adjWalkable = true;
+          if (prop.y - 1 >= 0 && skyVisited[(prop.y - 1) * SKYWIND_COLS + (prop.x + dx)]) adjWalkable = true;
+        }
+        for (let dy = 0; dy < prop.h && !adjWalkable; dy++) {
+          if (prop.x - 1 >= 0 && skyVisited[(prop.y + dy) * SKYWIND_COLS + (prop.x - 1)]) adjWalkable = true;
+          if (prop.x + prop.w < SKYWIND_COLS && skyVisited[(prop.y + dy) * SKYWIND_COLS + (prop.x + prop.w)]) adjWalkable = true;
+        }
+        if (!adjWalkable) {
+          fail(`Skywind interior station "${prop.id}" has no BFS-reachable adjacent tile`);
+        }
+      }
+      for (const gid of ['vortexdramon_x', 'jesmon_x', 'jupitermon_wm']) {
+        if (!DIGIMON_CATALOG.some((d) => d.id === gid)) {
+          fail(`Skywind interior guardian "${gid}" missing from DIGIMON_CATALOG`);
+        }
+      }
+      if (SKYWIND_SHOP_ITEMS.length !== 6) {
+        fail(`SKYWIND_SHOP_ITEMS expected 6 items, got ${SKYWIND_SHOP_ITEMS.length}`);
+      }
+      for (const item of SKYWIND_SHOP_ITEMS) {
+        if (!hasPokemonItemIcon(item.iconKey)) {
+          fail(`Skywind shop item "${item.id}" references unknown Pokemon item icon "${item.iconKey}"`);
+        }
+      }
+      if (SKYWIND_RELIC_CHARMS.length !== 3) {
+        fail(`SKYWIND_RELIC_CHARMS expected 3 charms, got ${SKYWIND_RELIC_CHARMS.length}`);
+      }
+      for (const ch of SKYWIND_RELIC_CHARMS) {
+        if (!hasPokemonItemIcon(ch.iconKey)) {
+          fail(`Skywind charm "${ch.id}" references unknown Pokemon item icon "${ch.iconKey}"`);
+        }
+      }
+      if (SKYWIND_PILGRIMAGE_CITADELS.length !== 4) {
+        fail(`SKYWIND_PILGRIMAGE_CITADELS expected 4 citadels, got ${SKYWIND_PILGRIMAGE_CITADELS.length}`);
+      }
+      if (SKYWIND_EXPEDITIONS.length !== 3) {
+        fail(`SKYWIND_EXPEDITIONS expected 3 expeditions, got ${SKYWIND_EXPEDITIONS.length}`);
+      }
+      for (const exp of SKYWIND_EXPEDITIONS) {
+        if (!hasPokemonItemIcon(exp.iconKey)) {
+          fail(`Skywind expedition "${exp.id}" references unknown Pokemon item icon "${exp.iconKey}"`);
+        }
+      }
+      if (Object.keys(HARP_SONGS).length !== 4) {
+        fail(`HARP_SONGS expected 4 songs, got ${Object.keys(HARP_SONGS).length}`);
+      }
+      for (const song of Object.values(HARP_SONGS)) {
+        if (song.pattern.length !== song.notes) {
+          fail(`HARP_SONGS[${song.tier}] pattern length (${song.pattern.length}) != notes (${song.notes})`);
+        }
+      }
+      for (const windKey of ['tailwind', 'updraft', 'tempest', 'calm'] as const) {
+        if (!SKYWIND_WIND_CURRENTS[windKey]) {
+          fail(`SKYWIND_WIND_CURRENTS missing "${windKey}"`);
+        }
+      }
+      const initialRank = getSkywindArchonRank(loadSkywindState());
+      if (initialRank.tier !== 1 || initialRank.discountPct !== 0) {
+        fail(`Expected initial Skywind Archon rank tier 1 (0% discount), got tier ${initialRank.tier} (${initialRank.discountPct}%)`);
+      }
+      console.log('✅ Skywind Aether Citadel Interior (/digimon/skywind, 31x28 scrolling Palace, 9 stations + exit, 3 Guardians) verified');
+    }
+  }
+}
+
+// Dark Castle 50x50 procedural citadel reachability, micro-spots & guardian guard
+{
+  const darkMap = createDarkCastleMap({} as Parameters<typeof createDarkCastleMap>[0]);
+  if (darkMap.w !== 50 || darkMap.h !== 50 || DARK_CASTLE_COLS !== 50 || DARK_CASTLE_ROWS !== 50) {
+    fail(`Dark Castle expected 50x50 dimensions, got ${darkMap.w}x${darkMap.h}`);
+  }
+  const darkLayoutRaw = JSON.parse(readFileSync(resolve(root, 'src/data/darkCastleLayout.json'), 'utf8'));
+  const darkGuardians: Array<{ id: string; subType?: string; x: number; y: number; w?: number; h?: number; hidden?: boolean }> =
+    Array.isArray(darkLayoutRaw.buildings) ? darkLayoutRaw.buildings : [];
+  if (darkGuardians.length !== 5) {
+    fail(`Expected 5 thematic Dark Castle guardians in darkCastleLayout.json, got ${darkGuardians.length}`);
+  }
+  for (const g of darkGuardians) {
+    if (g.subType && !DIGIMON_CATALOG.some((d) => d.id === g.subType)) {
+      fail(`Dark Castle guardian "${g.id}" references unknown Digimon "${g.subType}"`);
+    }
+  }
+  const checkDarkBfs = (label: string, col: Uint8Array) => {
+    const seen = new Uint8Array(darkMap.w * darkMap.h);
+    const startIdx = DARK_CASTLE_SPAWN.y * darkMap.w + DARK_CASTLE_SPAWN.x;
+    if (col[startIdx] !== 0) {
+      fail(`Dark Castle (${label}) spawn (${DARK_CASTLE_SPAWN.x},${DARK_CASTLE_SPAWN.y}) is blocked`);
+      return;
+    }
+    seen[startIdx] = 1;
+    const q = [startIdx];
+    for (let h = 0; h < q.length; h++) {
+      const cur = q[h];
+      const cx = cur % darkMap.w;
+      const cy = (cur - cx) / darkMap.w;
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= darkMap.w || ny >= darkMap.h) continue;
+        const ni = ny * darkMap.w + nx;
+        if (seen[ni] || col[ni] !== 0) continue;
+        seen[ni] = 1;
+        q.push(ni);
+      }
+    }
+    const targets: Array<[string, number, number]> = [
+      ['Return Gate', DARK_CASTLE_SPAWN.x, DARK_CASTLE_RETURN_GATE.yMax],
+      ['Cathedral Door', DARK_CASTLE_BUILDING_DOORS.cathedral.x, DARK_CASTLE_BUILDING_DOORS.cathedral.y],
+      ['Cathedral Spawn', DARK_CASTLE_BUILDING_DOORS.cathedral.spawn.x, DARK_CASTLE_BUILDING_DOORS.cathedral.spawn.y],
+      ['Forge Door', DARK_CASTLE_BUILDING_DOORS.forge.x, DARK_CASTLE_BUILDING_DOORS.forge.y],
+      ['Forge Spawn', DARK_CASTLE_BUILDING_DOORS.forge.spawn.x, DARK_CASTLE_BUILDING_DOORS.forge.spawn.y],
+      ['Obelisk Interact', 24, 24],
+      ['Manor Door', DARK_CASTLE_BUILDING_DOORS.manor.x, DARK_CASTLE_BUILDING_DOORS.manor.y],
+      ['Manor Spawn', DARK_CASTLE_BUILDING_DOORS.manor.spawn.x, DARK_CASTLE_BUILDING_DOORS.manor.spawn.y],
+      ['Vault Door', DARK_CASTLE_BUILDING_DOORS.vault.x, DARK_CASTLE_BUILDING_DOORS.vault.y],
+      ['Vault Spawn', DARK_CASTLE_BUILDING_DOORS.vault.spawn.x, DARK_CASTLE_BUILDING_DOORS.vault.spawn.y],
+      ['Abyssal Overlook Balcony', 24, 47],
+      ['Graveyard Open Gate', 10, 46],
+      ...DARK_CASTLE_MICRO_SPOTS.map((sp): [string, number, number] => [sp.name, sp.interactX, sp.interactY]),
+    ];
+    for (const [name, tx, ty] of targets) {
+      if (!seen[ty * darkMap.w + tx]) {
+        fail(`Dark Castle (${label}) BFS cannot reach ${name} at (${tx},${ty})`);
+      }
+    }
+    for (const [rx, ry] of [[39, 30], [39, 31], [34, 30], [44, 31]]) {
+      if (col[ry * darkMap.w + rx] !== 1) {
+        fail(`Dark Castle (${label}) Chrono Vault north roof tile (${rx},${ry}) must stay solid`);
+      }
+    }
+  };
+  checkDarkBfs('bare', darkMap.collision);
+  const darkWithGuardians = new Uint8Array(darkMap.collision);
+  for (const g of darkGuardians) {
+    if (g.hidden) continue;
+    for (let dy = 0; dy < (g.h || 1); dy++) {
+      for (let dx = 0; dx < (g.w || 1); dx++) {
+        const bx = g.x + dx;
+        const by = g.y + dy;
+        if (bx >= 0 && by >= 0 && bx < darkMap.w && by < darkMap.h) {
+          darkWithGuardians[by * darkMap.w + bx] = 1;
+        }
+      }
+    }
+  }
+  checkDarkBfs('with guardians', darkWithGuardians);
+  console.log(`✅ Dark Castle 50x50 procedural citadel (BFS bare & with ${darkGuardians.length} dark guardians, 3 micro-spots, open graveyard gate, Vault roof guard) verified`);
+}
+
+// Sky Castle 80x80 procedural floating archipelago BFS, East Loop Bridge, guardians & roof solidity
+{
+  const skyMap = createSkyCastleMap({} as Parameters<typeof createSkyCastleMap>[0]);
+  if (skyMap.w !== 80 || skyMap.h !== 80 || SKY_CASTLE_COLS !== 80 || SKY_CASTLE_ROWS !== 80) {
+    fail(`Sky Castle expected 80x80 dimensions, got ${skyMap.w}x${skyMap.h}`);
+  }
+  const skyLayoutRaw = JSON.parse(readFileSync(resolve(root, 'src/data/skyCastleLayout.json'), 'utf8'));
+  const skyGuardians: Array<{ id: string; kind?: string; subType?: string; x: number; y: number; w?: number; h?: number; hidden?: boolean }> =
+    Array.isArray(skyLayoutRaw.buildings) ? skyLayoutRaw.buildings : [];
+  if (skyGuardians.length !== 10) {
+    fail(`Expected 10 sky inhabitants/guardians in skyCastleLayout.json, got ${skyGuardians.length}`);
+  }
+  for (const g of skyGuardians) {
+    if (g.kind === 'npc') {
+      if (!g.subType || !CHARACTER_NPC_CATALOG.some((c) => c.id === g.subType)) {
+        fail(`Sky Castle NPC "${g.id}" references unknown Character NPC "${g.subType}"`);
+      }
+    } else if (g.subType && !DIGIMON_CATALOG.some((d) => d.id === g.subType)) {
+      fail(`Sky Castle guardian "${g.id}" references unknown Digimon "${g.subType}"`);
+    }
+  }
+  const checkSkyBfs = (label: string, col: Uint8Array) => {
+    const seen = new Uint8Array(skyMap.w * skyMap.h);
+    const startIdx = SKY_CASTLE_SPAWN.y * skyMap.w + SKY_CASTLE_SPAWN.x;
+    if (col[startIdx] !== 0) {
+      fail(`Sky Castle (${label}) spawn (${SKY_CASTLE_SPAWN.x},${SKY_CASTLE_SPAWN.y}) is blocked`);
+      return;
+    }
+    seen[startIdx] = 1;
+    const q = [startIdx];
+    for (let h = 0; h < q.length; h++) {
+      const cur = q[h];
+      const cx = cur % skyMap.w;
+      const cy = (cur - cx) / skyMap.w;
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= skyMap.w || ny >= skyMap.h) continue;
+        const ni = ny * skyMap.w + nx;
+        if (seen[ni] || col[ni] !== 0) continue;
+        seen[ni] = 1;
+        q.push(ni);
+      }
+    }
+    const targets: Array<[string, number, number]> = [
+      ['South Return Gate', 40, SKY_CASTLE_RETURN_GATE.yMax],
+      ['Citadel Door', SKY_CASTLE_BUILDING_DOORS.citadel.xs[0], SKY_CASTLE_BUILDING_DOORS.citadel.y],
+      ['Citadel Spawn', SKY_CASTLE_BUILDING_DOORS.citadel.spawn.x, SKY_CASTLE_BUILDING_DOORS.citadel.spawn.y],
+      ['Crystal Fountain Interact', 40, 42],
+      ['Windmill Door', SKY_CASTLE_BUILDING_DOORS.windmill.xs[0], SKY_CASTLE_BUILDING_DOORS.windmill.y],
+      ['Windmill Spawn', SKY_CASTLE_BUILDING_DOORS.windmill.spawn.x, SKY_CASTLE_BUILDING_DOORS.windmill.spawn.y],
+      ['Upper Sky-Pier Tip', 2, 36],
+      ['Workshop Door', SKY_CASTLE_BUILDING_DOORS.workshop.xs[0], SKY_CASTLE_BUILDING_DOORS.workshop.y],
+      ['Workshop Spawn', SKY_CASTLE_BUILDING_DOORS.workshop.spawn.x, SKY_CASTLE_BUILDING_DOORS.workshop.spawn.y],
+      ['Lower Sky-Pier Tip', 2, 57],
+      ['Cloudhaven Inn Door', SKY_CASTLE_BUILDING_DOORS.inn.xs[0], SKY_CASTLE_BUILDING_DOORS.inn.y],
+      ['Cloudhaven Inn Spawn', SKY_CASTLE_BUILDING_DOORS.inn.spawn.x, SKY_CASTLE_BUILDING_DOORS.inn.spawn.y],
+      ['Observatory Door', SKY_CASTLE_BUILDING_DOORS.observatory.xs[0], SKY_CASTLE_BUILDING_DOORS.observatory.y],
+      ['Observatory Spawn', SKY_CASTLE_BUILDING_DOORS.observatory.spawn.x, SKY_CASTLE_BUILDING_DOORS.observatory.spawn.y],
+      ['East Loop Bridge Mid', 65, 47],
+      ['Sky Chapel Door', SKY_CASTLE_BUILDING_DOORS.chapel.xs[0], SKY_CASTLE_BUILDING_DOORS.chapel.y],
+      ['Sky Chapel Spawn', SKY_CASTLE_BUILDING_DOORS.chapel.spawn.x, SKY_CASTLE_BUILDING_DOORS.chapel.spawn.y],
+      ...SKY_CASTLE_MICRO_SPOTS.map((sp): [string, number, number] => [sp.name, sp.interactX, sp.interactY]),
+    ];
+    for (const [name, tx, ty] of targets) {
+      if (!seen[ty * skyMap.w + tx]) {
+        fail(`Sky Castle (${label}) BFS cannot reach ${name} at (${tx},${ty})`);
+      }
+    }
+    // Verify building roof/core footprints stay solid
+    for (const [bName, st] of Object.entries(SKY_CASTLE_STRUCTURES)) {
+      if (bName === 'returnGate') continue;
+      const mx = st.x + Math.floor(st.w / 2);
+      const my = st.y + Math.floor(st.h / 2);
+      if (col[my * skyMap.w + mx] !== 1) {
+        fail(`Sky Castle (${label}) ${bName} interior tile (${mx},${my}) must remain solid`);
+      }
+    }
+  };
+  checkSkyBfs('bare', skyMap.collision);
+  const skyWithGuardians = new Uint8Array(skyMap.collision);
+  for (const g of skyGuardians) {
+    if (g.hidden) continue;
+    for (let dy = 0; dy < (g.h || 1); dy++) {
+      for (let dx = 0; dx < (g.w || 1); dx++) {
+        const bx = g.x + dx;
+        const by = g.y + dy;
+        if (bx >= 0 && by >= 0 && bx < skyMap.w && by < skyMap.h) {
+          skyWithGuardians[by * skyMap.w + bx] = 1;
+        }
+      }
+    }
+  }
+  checkSkyBfs('with guardians & roamers', skyWithGuardians);
+  // Verify all 13 5-Islet Sky-Circuit Jump Pads, 3 Satellite Chests, & 15 Satellite Spots
+  if (SKY_CASTLE_JUMP_PADS.length < 13) {
+    fail(`Sky Castle expected >= 13 circuit jump pads, got ${SKY_CASTLE_JUMP_PADS.length}`);
+  }
+  for (const jp of SKY_CASTLE_JUMP_PADS) {
+    if (skyMap.collision[jp.y * skyMap.w + jp.x] !== 0) {
+      fail(`Sky Castle jump pad "${jp.id}" tile (${jp.x},${jp.y}) must be walkable`);
+    }
+    if (skyMap.collision[jp.destY * skyMap.w + jp.destX] !== 0) {
+      fail(`Sky Castle jump pad "${jp.id}" dest tile (${jp.destX},${jp.destY}) must be walkable`);
+    }
+  }
+  if (SKY_CASTLE_SATELLITE_CHESTS.length !== 3) {
+    fail(`Sky Castle expected 3 satellite chests, got ${SKY_CASTLE_SATELLITE_CHESTS.length}`);
+  }
+  for (const ch of SKY_CASTLE_SATELLITE_CHESTS) {
+    if (skyMap.collision[ch.y * skyMap.w + ch.x] !== 1) {
+      fail(`Sky Castle satellite chest "${ch.id}" pedestal (${ch.x},${ch.y}) must be solid`);
+    }
+    if (skyMap.collision[ch.interactY * skyMap.w + ch.interactX] !== 0) {
+      fail(`Sky Castle satellite chest "${ch.id}" interact tile (${ch.interactX},${ch.interactY}) must be walkable`);
+    }
+  }
+  for (const ssp of SKY_CASTLE_SATELLITE_SPOTS) {
+    if (skyMap.collision[ssp.interactY * skyMap.w + ssp.interactX] !== 0) {
+      fail(`Sky Castle satellite spot "${ssp.id}" interact tile (${ssp.interactX},${ssp.interactY}) must be walkable`);
+    }
+  }
+  console.log(`✅ Sky Castle 80x80 procedural archipelago (BFS bare & with ${skyGuardians.length} guardians/roamers, East Loop Bridge, 2 sky-piers, ${SKY_CASTLE_MICRO_SPOTS.length} micro-spots, ${SKY_CASTLE_JUMP_PADS.length} jump pads, ${SKY_CASTLE_SATELLITE_CHESTS.length} satellite chests & ${SKY_CASTLE_SATELLITE_SPOTS.length} satellite spots) verified`);
+}
+
+// Royal Kingdom 100x100 3-Tier Procedural Medieval Capital BFS, Hydrology & Solidity
+{
+  const kMap = createKingdomMap({} as Parameters<typeof createKingdomMap>[0]);
+  if (kMap.w !== 100 || kMap.h !== 100 || KINGDOM_COLS !== 100 || KINGDOM_ROWS !== 100) {
+    fail(`Royal Kingdom expected 100x100 dimensions, got ${kMap.w}x${kMap.h}`);
+  }
+  const kStart = KINGDOM_SPAWN.y * kMap.w + KINGDOM_SPAWN.x;
+  if (kMap.collision[kStart] !== 0) {
+    fail(`Royal Kingdom spawn (${KINGDOM_SPAWN.x},${KINGDOM_SPAWN.y}) is blocked`);
+  }
+  const kSeen = new Uint8Array(kMap.w * kMap.h);
+  const kQueue: number[] = [kStart];
+  kSeen[kStart] = 1;
+  while (kQueue.length > 0) {
+    const cur = kQueue.shift()!;
+    const cx = cur % kMap.w;
+    const cy = (cur - cx) / kMap.w;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= kMap.w || ny >= kMap.h) continue;
+      const ni = ny * kMap.w + nx;
+      if (kSeen[ni] || kMap.collision[ni] !== 0) continue;
+      kSeen[ni] = 1;
+      kQueue.push(ni);
+    }
+  }
+  const kTargets: Array<[string, number, number]> = [
+    ['North Digi-World Portal', KINGDOM_RETURN_GATE.centerX, KINGDOM_RETURN_GATE.centerY],
+    ['North Drawbridge', 50, 9],
+    ['Castle Rear Ring West Stairs', 30, 20],
+    ['Castle Rear Ring East Stairs', 69, 20],
+    ['Tier 3 Castle Forecourt', 50, 34],
+    ['Grand Castle Central Stairs', 50, 39],
+    ['Tier 2 Excalibur Plaza', 50, 54],
+    ['Mage Tower Hill Landing', 20, 56],
+    ['Barracks Sand Yard', 80, 55],
+    ['Tier 2->1 West Stairs', 23, 64],
+    ['Tier 2->1 King Avenue Stairs', 50, 64],
+    ['Tier 2->1 East Stairs', 75, 64],
+    ['King Avenue Central', 50, 78],
+    ['Jousting Arena Sand Pit', 25, 80],
+    ['Royal Abbey Courtyard', 75, 85],
+    ['Fortified South Gatehouse', 50, 92],
+    ['Harbour Town Gate', KINGDOM_HARBOUR_GATE.centerX, KINGDOM_HARBOUR_GATE.centerY],
+    ['West Canal Fishing Pier', 8, 26],
+    ['East Canal Fishing Pier', 91, 31],
+    ['West Secret Postern Bridge', 6, 48],
+    ['West Secret Whispering Glade', 2, 45],
+    ['East Secret Postern Bridge', 93, 48],
+    ['East Secret Sunlit Oak Glade', 97, 45],
+    ...Object.entries(KINGDOM_BUILDING_DOORS).flatMap(([name, door]): Array<[string, number, number]> => [
+      [`door ${name}`, door.xs[0], door.y],
+      [`spawn ${name}`, door.spawn.x, door.spawn.y],
+    ]),
+    ...KINGDOM_LANDMARKS.map((lm): [string, number, number] => [
+      `landmark ${lm.id}`,
+      lm.interactX,
+      lm.interactY,
+    ]),
+    ...KINGDOM_MICRO_SPOTS.map((sp): [string, number, number] => [
+      `micro-spot ${sp.id}`,
+      sp.interactX,
+      sp.interactY,
+    ]),
+  ];
+  for (const [label, tx, ty] of kTargets) {
+    if (!kSeen[ty * kMap.w + tx]) {
+      fail(`Royal Kingdom BFS cannot reach ${label} at (${tx},${ty})`);
+    }
+  }
+  const kSolids: Array<[string, number, number]> = [
+    ['North Moat West', 20, 9],
+    ['North Moat East', 80, 9],
+    ['West Canal Tier 2', 7, 30],
+    ['West Canal Tier 1', 7, 75],
+    ['East Canal Tier 2', 92, 30],
+    ['East Canal Tier 1', 92, 75],
+    ['Tier 3 Cliff South', 40, 38],
+    ['Tier 2->1 Cliff West', 40, 64],
+    ['Tier 2->1 Cliff East', 60, 64],
+    ['South Gatehouse West Tower', 44, 92],
+    ['South Gatehouse East Tower', 55, 92],
+    ['Royal Castle Interior', KINGDOM_STRUCTURES.royal_castle.x + 4, KINGDOM_STRUCTURES.royal_castle.y + 4],
+    ['Blacksmith Interior', KINGDOM_STRUCTURES.blacksmith_forge.x + 3, KINGDOM_STRUCTURES.blacksmith_forge.y + 3],
+    ['Tavern Interior', KINGDOM_STRUCTURES.medieval_tavern.x + 3, KINGDOM_STRUCTURES.medieval_tavern.y + 3],
+    ['Mage Tower Interior', KINGDOM_STRUCTURES.mage_tower.x + 3, KINGDOM_STRUCTURES.mage_tower.y + 4],
+    ['Barracks Interior', KINGDOM_STRUCTURES.knights_barracks.x + 4, KINGDOM_STRUCTURES.knights_barracks.y + 3],
+    ['Excalibur Shrine Base', KINGDOM_STRUCTURES.excalibur_shrine.x + 2, KINGDOM_STRUCTURES.excalibur_shrine.y + 2],
+    ['Royal Chapel Interior', KINGDOM_STRUCTURES.royal_chapel.x + 5, KINGDOM_STRUCTURES.royal_chapel.y + 5],
+  ];
+  for (const [label, sx, sy] of kSolids) {
+    if (kMap.collision[sy * kMap.w + sx] !== 1) {
+      fail(`Royal Kingdom ${label} tile (${sx},${sy}) must remain solid`);
+    }
+  }
+  console.log(`✅ Royal Kingdom 100x100 3-tier procedural capital (BFS to both portals, 7 doors, 8 landmarks, ${KINGDOM_MICRO_SPOTS.length} exploration spots, fishing piers, postern glades, continuous canals & walls) verified`);
+}
+
+// Radiant Sky Chapel 31x27 Cruciform Sapphire Basilica BFS & label integrity
+{
+  if (CHAPEL_COLS !== 31 || CHAPEL_ROWS !== 27 || CHAPEL_PROPS.length !== 10) {
+    fail(`Radiant Sky Chapel config mismatch: got ${CHAPEL_COLS}x${CHAPEL_ROWS}, ${CHAPEL_PROPS.length} props`);
+  }
+  const sStart = CHAPEL_SPAWN.y * CHAPEL_COLS + CHAPEL_SPAWN.x;
+  if (CHAPEL_COLLISION[sStart] !== 0) {
+    fail(`Radiant Sky Chapel spawn (${CHAPEL_SPAWN.x},${CHAPEL_SPAWN.y}) must be walkable`);
+  }
+  const sSeen = new Uint8Array(CHAPEL_COLS * CHAPEL_ROWS);
+  const sQueue: number[] = [sStart];
+  sSeen[sStart] = 1;
+  while (sQueue.length > 0) {
+    const cur = sQueue.shift()!;
+    const cx = cur % CHAPEL_COLS;
+    const cy = (cur - cx) / CHAPEL_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= CHAPEL_COLS || ny >= CHAPEL_ROWS) continue;
+      const ni = ny * CHAPEL_COLS + nx;
+      if (sSeen[ni] || CHAPEL_COLLISION[ni] !== 0) continue;
+      sSeen[ni] = 1;
+      sQueue.push(ni);
+    }
+  }
+  if (!sSeen[CHAPEL_EXIT_TILE.y * CHAPEL_COLS + CHAPEL_EXIT_TILE.x]) {
+    fail(`Radiant Sky Chapel EXIT (${CHAPEL_EXIT_TILE.x},${CHAPEL_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of CHAPEL_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!CHAPEL_LABELS[prop.id]) {
+      fail(`Radiant Sky Chapel prop "${prop.id}" missing from CHAPEL_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < CHAPEL_ROWS && sSeen[(prop.y + prop.h) * CHAPEL_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && sSeen[(prop.y - 1) * CHAPEL_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && sSeen[(prop.y + dy) * CHAPEL_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < CHAPEL_COLS && sSeen[(prop.y + dy) * CHAPEL_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Radiant Sky Chapel prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ Radiant Sky Chapel 31x27 Cruciform Sapphire Basilica (10 props, BFS reachability & CHAPEL_LABELS) verified`);
+}
+
+// Grand Royal Foundry (Blacksmith) 23x20 2.5D Hall BFS, Structural Solids & Label Integrity
+{
+  if (BLACKSMITH_COLS !== 23 || BLACKSMITH_ROWS !== 20 || BLACKSMITH_PROPS.length !== 10) {
+    fail(`Grand Royal Foundry config mismatch: got ${BLACKSMITH_COLS}x${BLACKSMITH_ROWS}, ${BLACKSMITH_PROPS.length} props`);
+  }
+  const bStart = BLACKSMITH_SPAWN.y * BLACKSMITH_COLS + BLACKSMITH_SPAWN.x;
+  if (BLACKSMITH_COLLISION[bStart] !== 0) {
+    fail(`Grand Royal Foundry spawn (${BLACKSMITH_SPAWN.x},${BLACKSMITH_SPAWN.y}) must be walkable`);
+  }
+  const bSeen = new Uint8Array(BLACKSMITH_COLS * BLACKSMITH_ROWS);
+  const bQueue: number[] = [bStart];
+  bSeen[bStart] = 1;
+  while (bQueue.length > 0) {
+    const cur = bQueue.shift()!;
+    const cx = cur % BLACKSMITH_COLS;
+    const cy = (cur - cx) / BLACKSMITH_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= BLACKSMITH_COLS || ny >= BLACKSMITH_ROWS) continue;
+      const ni = ny * BLACKSMITH_COLS + nx;
+      if (bSeen[ni] || BLACKSMITH_COLLISION[ni] !== 0) continue;
+      bSeen[ni] = 1;
+      bQueue.push(ni);
+    }
+  }
+  if (!bSeen[BLACKSMITH_EXIT_TILE.y * BLACKSMITH_COLS + BLACKSMITH_EXIT_TILE.x]) {
+    fail(`Grand Royal Foundry EXIT (${BLACKSMITH_EXIT_TILE.x},${BLACKSMITH_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of BLACKSMITH_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!BLACKSMITH_LABELS[prop.id]) {
+      fail(`Grand Royal Foundry prop "${prop.id}" missing from BLACKSMITH_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < BLACKSMITH_ROWS && bSeen[(prop.y + prop.h) * BLACKSMITH_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && bSeen[(prop.y - 1) * BLACKSMITH_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && bSeen[(prop.y + dy) * BLACKSMITH_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < BLACKSMITH_COLS && bSeen[(prop.y + dy) * BLACKSMITH_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Grand Royal Foundry prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  const foundrySolids: Array<[string, number, number]> = [
+    ['Blast Hearth Core', 11, 3],
+    ['Royal Anvil', 11, 11],
+    ['Brazier NW', 9, 9],
+    ['Brazier NE', 13, 9],
+    ['Brazier SW', 9, 13],
+    ['Brazier SE', 13, 13],
+    ['Pillar NW', 7, 8],
+    ['Pillar SW', 7, 14],
+    ['Pillar NE', 15, 8],
+    ['Pillar SE', 15, 14],
+    ['Pillar Foyer W', 8, 16],
+    ['Pillar Foyer E', 14, 16],
+    ['Dais Balustrade W', 8, 6],
+    ['Dais Balustrade E', 14, 6],
+    ['West Wall Gear Shaft N', 2, 13],
+    ['West Wall Gear Shaft S', 2, 14],
+    ['Archaludon', 14, 7],
+    ['Tyranitar', 5, 11],
+    ['Cannondramon', 17, 11],
+  ];
+  for (const [label, sx, sy] of foundrySolids) {
+    if (BLACKSMITH_COLLISION[sy * BLACKSMITH_COLS + sx] !== 1) {
+      fail(`Grand Royal Foundry ${label} tile (${sx},${sy}) must remain solid`);
+    }
+  }
+  console.log(`✅ Grand Royal Foundry (Blacksmith) 23x20 2.5D Hall (10 props, BFS reachability, 6 pillars, 4 braziers & BLACKSMITH_LABELS) verified`);
+}
+
+// Grand Arcane Sanctum (Mage Tower) 23x20 Octagonal Hall BFS, Structural Solids & Label Integrity
+{
+  if (MAGE_COLS !== 23 || MAGE_ROWS !== 20 || MAGE_PROPS.length !== 10) {
+    fail(`Grand Arcane Sanctum config mismatch: got ${MAGE_COLS}x${MAGE_ROWS}, ${MAGE_PROPS.length} props`);
+  }
+  const mStart = MAGE_SPAWN.y * MAGE_COLS + MAGE_SPAWN.x;
+  if (MAGE_COLLISION[mStart] !== 0) {
+    fail(`Grand Arcane Sanctum spawn (${MAGE_SPAWN.x},${MAGE_SPAWN.y}) must be walkable`);
+  }
+  const mSeen = new Uint8Array(MAGE_COLS * MAGE_ROWS);
+  const mQueue: number[] = [mStart];
+  mSeen[mStart] = 1;
+  while (mQueue.length > 0) {
+    const cur = mQueue.shift()!;
+    const cx = cur % MAGE_COLS;
+    const cy = (cur - cx) / MAGE_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= MAGE_COLS || ny >= MAGE_ROWS) continue;
+      const ni = ny * MAGE_COLS + nx;
+      if (mSeen[ni] || MAGE_COLLISION[ni] !== 0) continue;
+      mSeen[ni] = 1;
+      mQueue.push(ni);
+    }
+  }
+  if (!mSeen[MAGE_EXIT_TILE.y * MAGE_COLS + MAGE_EXIT_TILE.x]) {
+    fail(`Grand Arcane Sanctum EXIT (${MAGE_EXIT_TILE.x},${MAGE_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of MAGE_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!MAGE_LABELS[prop.id]) {
+      fail(`Grand Arcane Sanctum prop "${prop.id}" missing from MAGE_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < MAGE_ROWS && mSeen[(prop.y + prop.h) * MAGE_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && mSeen[(prop.y - 1) * MAGE_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && mSeen[(prop.y + dy) * MAGE_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < MAGE_COLS && mSeen[(prop.y + dy) * MAGE_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Grand Arcane Sanctum prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  const sanctumSolids: Array<[string, number, number]> = [
+    ['Grand Observatory Core', 11, 3],
+    ['Grand Rune Nexus', 11, 11],
+    ['Brazier NW', 9, 9],
+    ['Brazier NE', 13, 9],
+    ['Brazier SW', 9, 13],
+    ['Brazier SE', 13, 13],
+    ['Pillar NW', 7, 8],
+    ['Pillar SW', 7, 14],
+    ['Pillar NE', 15, 8],
+    ['Pillar SE', 15, 14],
+    ['Pillar Foyer W', 8, 16],
+    ['Pillar Foyer E', 14, 16],
+    ['Dais Balustrade W', 8, 6],
+    ['Dais Balustrade E', 14, 6],
+    ['NW Spiral Staircase Alcove', 7, 3],
+    ['Chamfer NW Outer', 2, 7],
+    ['Chamfer NE Outer', 20, 7],
+    ['Chamfer SW Outer', 2, 15],
+    ['Chamfer SE Outer', 20, 15],
+    ['Mewtwo', 14, 7],
+    ['Latias', 6, 11],
+    ['Latios', 16, 11],
+  ];
+  for (const [label, sx, sy] of sanctumSolids) {
+    if (MAGE_COLLISION[sy * MAGE_COLS + sx] !== 1) {
+      fail(`Grand Arcane Sanctum ${label} tile (${sx},${sy}) must remain solid`);
+    }
+  }
+  console.log(`✅ Grand Arcane Sanctum (Mage Tower) 23x20 Octagonal Hall (10 props, BFS reachability, 6 pillars, 4 crystal braziers & MAGE_LABELS) verified`);
+}
+
+// Golden Astral Observatory 31x25 Star-Chart Planetarium Rotunda BFS & label integrity
+{
+  if (OBSERVATORY_COLS !== 31 || OBSERVATORY_ROWS !== 25 || OBSERVATORY_PROPS.length !== 10) {
+    fail(`Golden Astral Observatory config mismatch: got ${OBSERVATORY_COLS}x${OBSERVATORY_ROWS}, ${OBSERVATORY_PROPS.length} props`);
+  }
+  const oStart = OBSERVATORY_SPAWN.y * OBSERVATORY_COLS + OBSERVATORY_SPAWN.x;
+  if (OBSERVATORY_COLLISION[oStart] !== 0) {
+    fail(`Golden Astral Observatory spawn (${OBSERVATORY_SPAWN.x},${OBSERVATORY_SPAWN.y}) must be walkable`);
+  }
+  const oSeen = new Uint8Array(OBSERVATORY_COLS * OBSERVATORY_ROWS);
+  const oQueue: number[] = [oStart];
+  oSeen[oStart] = 1;
+  while (oQueue.length > 0) {
+    const cur = oQueue.shift()!;
+    const cx = cur % OBSERVATORY_COLS;
+    const cy = (cur - cx) / OBSERVATORY_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= OBSERVATORY_COLS || ny >= OBSERVATORY_ROWS) continue;
+      const ni = ny * OBSERVATORY_COLS + nx;
+      if (oSeen[ni] || OBSERVATORY_COLLISION[ni] !== 0) continue;
+      oSeen[ni] = 1;
+      oQueue.push(ni);
+    }
+  }
+  if (!oSeen[OBSERVATORY_EXIT_TILE.y * OBSERVATORY_COLS + OBSERVATORY_EXIT_TILE.x]) {
+    fail(`Golden Astral Observatory EXIT (${OBSERVATORY_EXIT_TILE.x},${OBSERVATORY_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of OBSERVATORY_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!OBSERVATORY_LABELS[prop.id]) {
+      fail(`Golden Astral Observatory prop "${prop.id}" missing from OBSERVATORY_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < OBSERVATORY_ROWS && oSeen[(prop.y + prop.h) * OBSERVATORY_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && oSeen[(prop.y - 1) * OBSERVATORY_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && oSeen[(prop.y + dy) * OBSERVATORY_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < OBSERVATORY_COLS && oSeen[(prop.y + dy) * OBSERVATORY_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Golden Astral Observatory prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ Golden Astral Observatory 31x25 Star-Chart Planetarium Rotunda (10 props, BFS reachability & OBSERVATORY_LABELS) verified`);
+}
+
+// White Marble Sky Citadel 31x27 Sunlit Celestial Basilica BFS & label integrity
+{
+  if (CITADEL_COLS !== 31 || CITADEL_ROWS !== 27 || CITADEL_PROPS.length !== 10) {
+    fail(`White Marble Sky Citadel config mismatch: got ${CITADEL_COLS}x${CITADEL_ROWS}, ${CITADEL_PROPS.length} props`);
+  }
+  const cStart = CITADEL_SPAWN.y * CITADEL_COLS + CITADEL_SPAWN.x;
+  if (CITADEL_COLLISION[cStart] !== 0) {
+    fail(`White Marble Sky Citadel spawn (${CITADEL_SPAWN.x},${CITADEL_SPAWN.y}) must be walkable`);
+  }
+  const cSeen = new Uint8Array(CITADEL_COLS * CITADEL_ROWS);
+  const cQueue: number[] = [cStart];
+  cSeen[cStart] = 1;
+  while (cQueue.length > 0) {
+    const cur = cQueue.shift()!;
+    const cx = cur % CITADEL_COLS;
+    const cy = (cur - cx) / CITADEL_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= CITADEL_COLS || ny >= CITADEL_ROWS) continue;
+      const ni = ny * CITADEL_COLS + nx;
+      if (cSeen[ni] || CITADEL_COLLISION[ni] !== 0) continue;
+      cSeen[ni] = 1;
+      cQueue.push(ni);
+    }
+  }
+  if (!cSeen[CITADEL_EXIT_TILE.y * CITADEL_COLS + CITADEL_EXIT_TILE.x]) {
+    fail(`White Marble Sky Citadel EXIT (${CITADEL_EXIT_TILE.x},${CITADEL_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of CITADEL_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!CITADEL_LABELS[prop.id]) {
+      fail(`White Marble Sky Citadel prop "${prop.id}" missing from CITADEL_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < CITADEL_ROWS && cSeen[(prop.y + prop.h) * CITADEL_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && cSeen[(prop.y - 1) * CITADEL_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && cSeen[(prop.y + dy) * CITADEL_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < CITADEL_COLS && cSeen[(prop.y + dy) * CITADEL_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`White Marble Sky Citadel prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ White Marble Sky Citadel 31x27 Sunlit Celestial Basilica (10 props, BFS reachability & CITADEL_LABELS) verified`);
+}
+
+// Cloudhaven Timber Inn 31x25 Warm Tudor Lodge interior BFS & label integrity
+{
+  if (INN_COLS !== 31 || INN_ROWS !== 25 || INN_PROPS.length !== 10) {
+    fail(`Cloudhaven Timber Inn config mismatch: got ${INN_COLS}x${INN_ROWS}, ${INN_PROPS.length} props`);
+  }
+  const iStart = INN_SPAWN.y * INN_COLS + INN_SPAWN.x;
+  if (INN_COLLISION[iStart] !== 0) {
+    fail(`Cloudhaven Timber Inn spawn (${INN_SPAWN.x},${INN_SPAWN.y}) must be walkable`);
+  }
+  const iSeen = new Uint8Array(INN_COLS * INN_ROWS);
+  const iQueue: number[] = [iStart];
+  iSeen[iStart] = 1;
+  while (iQueue.length > 0) {
+    const cur = iQueue.shift()!;
+    const cx = cur % INN_COLS;
+    const cy = (cur - cx) / INN_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= INN_COLS || ny >= INN_ROWS) continue;
+      const ni = ny * INN_COLS + nx;
+      if (iSeen[ni] || INN_COLLISION[ni] !== 0) continue;
+      iSeen[ni] = 1;
+      iQueue.push(ni);
+    }
+  }
+  if (!iSeen[INN_EXIT_TILE.y * INN_COLS + INN_EXIT_TILE.x]) {
+    fail(`Cloudhaven Timber Inn EXIT (${INN_EXIT_TILE.x},${INN_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of INN_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!INN_LABELS[prop.id]) {
+      fail(`Cloudhaven Timber Inn prop "${prop.id}" missing from INN_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < INN_ROWS && iSeen[(prop.y + prop.h) * INN_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && iSeen[(prop.y - 1) * INN_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && iSeen[(prop.y + dy) * INN_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < INN_COLS && iSeen[(prop.y + dy) * INN_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Cloudhaven Timber Inn prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ Cloudhaven Timber Inn 31x25 Warm Tudor Lodge (10 props, BFS reachability & INN_LABELS) verified`);
+}
+
+// Lower Sky-Dock Workshop 31x25 Airship Engineering Hangar BFS & label integrity
+{
+  if (WORKSHOP_COLS !== 31 || WORKSHOP_ROWS !== 25 || WORKSHOP_PROPS.length !== 10) {
+    fail(`Lower Sky-Dock Workshop config mismatch: got ${WORKSHOP_COLS}x${WORKSHOP_ROWS}, ${WORKSHOP_PROPS.length} props`);
+  }
+  const wStart = WORKSHOP_SPAWN.y * WORKSHOP_COLS + WORKSHOP_SPAWN.x;
+  if (WORKSHOP_COLLISION[wStart] !== 0) {
+    fail(`Lower Sky-Dock Workshop spawn (${WORKSHOP_SPAWN.x},${WORKSHOP_SPAWN.y}) must be walkable`);
+  }
+  const wSeen = new Uint8Array(WORKSHOP_COLS * WORKSHOP_ROWS);
+  const wQueue: number[] = [wStart];
+  wSeen[wStart] = 1;
+  while (wQueue.length > 0) {
+    const cur = wQueue.shift()!;
+    const cx = cur % WORKSHOP_COLS;
+    const cy = (cur - cx) / WORKSHOP_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= WORKSHOP_COLS || ny >= WORKSHOP_ROWS) continue;
+      const ni = ny * WORKSHOP_COLS + nx;
+      if (wSeen[ni] || WORKSHOP_COLLISION[ni] !== 0) continue;
+      wSeen[ni] = 1;
+      wQueue.push(ni);
+    }
+  }
+  if (!wSeen[WORKSHOP_EXIT_TILE.y * WORKSHOP_COLS + WORKSHOP_EXIT_TILE.x]) {
+    fail(`Lower Sky-Dock Workshop EXIT (${WORKSHOP_EXIT_TILE.x},${WORKSHOP_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of WORKSHOP_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!WORKSHOP_LABELS[prop.id]) {
+      fail(`Lower Sky-Dock Workshop prop "${prop.id}" missing from WORKSHOP_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < WORKSHOP_ROWS && wSeen[(prop.y + prop.h) * WORKSHOP_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && wSeen[(prop.y - 1) * WORKSHOP_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && wSeen[(prop.y + dy) * WORKSHOP_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < WORKSHOP_COLS && wSeen[(prop.y + dy) * WORKSHOP_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Lower Sky-Dock Workshop prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ Lower Sky-Dock Workshop 31x25 Airship Engineering Hangar (10 props, BFS reachability & WORKSHOP_LABELS) verified`);
+}
+
+// Upper Cloud Windmill 31x25 Sky-Slate Millhouse Loft BFS & label integrity
+{
+  if (WINDMILL_COLS !== 31 || WINDMILL_ROWS !== 25 || WINDMILL_PROPS.length !== 10) {
+    fail(`Upper Cloud Windmill config mismatch: got ${WINDMILL_COLS}x${WINDMILL_ROWS}, ${WINDMILL_PROPS.length} props`);
+  }
+  const wmStart = WINDMILL_SPAWN.y * WINDMILL_COLS + WINDMILL_SPAWN.x;
+  if (WINDMILL_COLLISION[wmStart] !== 0) {
+    fail(`Upper Cloud Windmill spawn (${WINDMILL_SPAWN.x},${WINDMILL_SPAWN.y}) must be walkable`);
+  }
+  const wmSeen = new Uint8Array(WINDMILL_COLS * WINDMILL_ROWS);
+  const wmQueue: number[] = [wmStart];
+  wmSeen[wmStart] = 1;
+  while (wmQueue.length > 0) {
+    const cur = wmQueue.shift()!;
+    const cx = cur % WINDMILL_COLS;
+    const cy = (cur - cx) / WINDMILL_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= WINDMILL_COLS || ny >= WINDMILL_ROWS) continue;
+      const ni = ny * WINDMILL_COLS + nx;
+      if (wmSeen[ni] || WINDMILL_COLLISION[ni] !== 0) continue;
+      wmSeen[ni] = 1;
+      wmQueue.push(ni);
+    }
+  }
+  if (!wmSeen[WINDMILL_EXIT_TILE.y * WINDMILL_COLS + WINDMILL_EXIT_TILE.x]) {
+    fail(`Upper Cloud Windmill EXIT (${WINDMILL_EXIT_TILE.x},${WINDMILL_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of WINDMILL_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!WINDMILL_LABELS[prop.id]) {
+      fail(`Upper Cloud Windmill prop "${prop.id}" missing from WINDMILL_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < WINDMILL_ROWS && wmSeen[(prop.y + prop.h) * WINDMILL_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && wmSeen[(prop.y - 1) * WINDMILL_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && wmSeen[(prop.y + dy) * WINDMILL_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < WINDMILL_COLS && wmSeen[(prop.y + dy) * WINDMILL_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Upper Cloud Windmill prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ Upper Cloud Windmill 31x25 Sky-Slate Millhouse Loft (10 props, BFS reachability & WINDMILL_LABELS) verified`);
+}
+
+// Blood Manor 29x24 Grand Ballroom & Mezzanine interior BFS & label integrity
+{
+  if (MANOR_COLS !== 29 || MANOR_ROWS !== 24 || MANOR_PROPS.length !== 10) {
+    fail(`Blood Manor config mismatch: got ${MANOR_COLS}x${MANOR_ROWS}, ${MANOR_PROPS.length} props`);
+  }
+  const mStart = MANOR_SPAWN.y * MANOR_COLS + MANOR_SPAWN.x;
+  if (MANOR_COLLISION[mStart] !== 0) {
+    fail(`Blood Manor spawn (${MANOR_SPAWN.x},${MANOR_SPAWN.y}) must be walkable`);
+  }
+  const mSeen = new Uint8Array(MANOR_COLS * MANOR_ROWS);
+  const mQueue: number[] = [mStart];
+  mSeen[mStart] = 1;
+  while (mQueue.length > 0) {
+    const cur = mQueue.shift()!;
+    const cx = cur % MANOR_COLS;
+    const cy = (cur - cx) / MANOR_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= MANOR_COLS || ny >= MANOR_ROWS) continue;
+      const ni = ny * MANOR_COLS + nx;
+      if (mSeen[ni] || MANOR_COLLISION[ni] !== 0) continue;
+      mSeen[ni] = 1;
+      mQueue.push(ni);
+    }
+  }
+  if (!mSeen[MANOR_EXIT_TILE.y * MANOR_COLS + MANOR_EXIT_TILE.x]) {
+    fail(`Blood Manor EXIT (${MANOR_EXIT_TILE.x},${MANOR_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of MANOR_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!MANOR_LABELS[prop.id]) {
+      fail(`Blood Manor prop "${prop.id}" missing from MANOR_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < MANOR_ROWS && mSeen[(prop.y + prop.h) * MANOR_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && mSeen[(prop.y - 1) * MANOR_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && mSeen[(prop.y + dy) * MANOR_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < MANOR_COLS && mSeen[(prop.y + dy) * MANOR_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Blood Manor prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ Blood Manor 29x24 Grand Ballroom & Mezzanine (10 props, BFS reachability & MANOR_LABELS) verified`);
+}
+
+// Shadow Cathedral 27x25 Grand Gothic Nave & Choir Apse BFS & label integrity
+{
+  if (CATHEDRAL_COLS !== 27 || CATHEDRAL_ROWS !== 25 || CATHEDRAL_PROPS.length !== 10) {
+    fail(`Shadow Cathedral config mismatch: got ${CATHEDRAL_COLS}x${CATHEDRAL_ROWS}, ${CATHEDRAL_PROPS.length} props`);
+  }
+  const cStart = CATHEDRAL_SPAWN.y * CATHEDRAL_COLS + CATHEDRAL_SPAWN.x;
+  if (CATHEDRAL_COLLISION[cStart] !== 0) {
+    fail(`Shadow Cathedral spawn (${CATHEDRAL_SPAWN.x},${CATHEDRAL_SPAWN.y}) must be walkable`);
+  }
+  const cSeen = new Uint8Array(CATHEDRAL_COLS * CATHEDRAL_ROWS);
+  const cQueue: number[] = [cStart];
+  cSeen[cStart] = 1;
+  while (cQueue.length > 0) {
+    const cur = cQueue.shift()!;
+    const cx = cur % CATHEDRAL_COLS;
+    const cy = (cur - cx) / CATHEDRAL_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= CATHEDRAL_COLS || ny >= CATHEDRAL_ROWS) continue;
+      const ni = ny * CATHEDRAL_COLS + nx;
+      if (cSeen[ni] || CATHEDRAL_COLLISION[ni] !== 0) continue;
+      cSeen[ni] = 1;
+      cQueue.push(ni);
+    }
+  }
+  if (!cSeen[CATHEDRAL_EXIT_TILE.y * CATHEDRAL_COLS + CATHEDRAL_EXIT_TILE.x]) {
+    fail(`Shadow Cathedral EXIT (${CATHEDRAL_EXIT_TILE.x},${CATHEDRAL_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of CATHEDRAL_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!CATHEDRAL_LABELS[prop.id]) {
+      fail(`Shadow Cathedral prop "${prop.id}" missing from CATHEDRAL_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < CATHEDRAL_ROWS && cSeen[(prop.y + prop.h) * CATHEDRAL_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && cSeen[(prop.y - 1) * CATHEDRAL_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && cSeen[(prop.y + dy) * CATHEDRAL_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < CATHEDRAL_COLS && cSeen[(prop.y + dy) * CATHEDRAL_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Shadow Cathedral prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ Shadow Cathedral 27x25 Grand Gothic Nave & Choir Apse (10 props, BFS reachability & CATHEDRAL_LABELS) verified`);
+}
+
+// Chained Chrono Vault 27x23 Grand Horologium Rotunda BFS & label integrity
+{
+  if (VAULT_COLS !== 27 || VAULT_ROWS !== 23 || VAULT_PROPS.length !== 10) {
+    fail(`Chrono Vault config mismatch: got ${VAULT_COLS}x${VAULT_ROWS}, ${VAULT_PROPS.length} props`);
+  }
+  const vStart = VAULT_SPAWN.y * VAULT_COLS + VAULT_SPAWN.x;
+  if (VAULT_COLLISION[vStart] !== 0) {
+    fail(`Chrono Vault spawn (${VAULT_SPAWN.x},${VAULT_SPAWN.y}) must be walkable`);
+  }
+  const vSeen = new Uint8Array(VAULT_COLS * VAULT_ROWS);
+  const vQueue: number[] = [vStart];
+  vSeen[vStart] = 1;
+  while (vQueue.length > 0) {
+    const cur = vQueue.shift()!;
+    const cx = cur % VAULT_COLS;
+    const cy = (cur - cx) / VAULT_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= VAULT_COLS || ny >= VAULT_ROWS) continue;
+      const ni = ny * VAULT_COLS + nx;
+      if (vSeen[ni] || VAULT_COLLISION[ni] !== 0) continue;
+      vSeen[ni] = 1;
+      vQueue.push(ni);
+    }
+  }
+  if (!vSeen[VAULT_EXIT_TILE.y * VAULT_COLS + VAULT_EXIT_TILE.x]) {
+    fail(`Chrono Vault EXIT (${VAULT_EXIT_TILE.x},${VAULT_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of VAULT_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!VAULT_LABELS[prop.id]) {
+      fail(`Chrono Vault prop "${prop.id}" missing from VAULT_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < VAULT_ROWS && vSeen[(prop.y + prop.h) * VAULT_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && vSeen[(prop.y - 1) * VAULT_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && vSeen[(prop.y + dy) * VAULT_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < VAULT_COLS && vSeen[(prop.y + dy) * VAULT_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Chrono Vault prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ Chained Chrono Vault 27x23 Grand Horologium Rotunda (10 props, BFS reachability & VAULT_LABELS) verified`);
+}
+
+// Crimson Reactor Forge 27x24 Suspended Catwalk Foundry BFS & label integrity
+{
+  if (FORGE_COLS !== 27 || FORGE_ROWS !== 24 || FORGE_PROPS.length !== 10) {
+    fail(`Crimson Forge config mismatch: got ${FORGE_COLS}x${FORGE_ROWS}, ${FORGE_PROPS.length} props`);
+  }
+  const fStart = FORGE_SPAWN.y * FORGE_COLS + FORGE_SPAWN.x;
+  if (FORGE_COLLISION[fStart] !== 0) {
+    fail(`Crimson Forge spawn (${FORGE_SPAWN.x},${FORGE_SPAWN.y}) must be walkable`);
+  }
+  const fSeen = new Uint8Array(FORGE_COLS * FORGE_ROWS);
+  const fQueue: number[] = [fStart];
+  fSeen[fStart] = 1;
+  while (fQueue.length > 0) {
+    const cur = fQueue.shift()!;
+    const cx = cur % FORGE_COLS;
+    const cy = (cur - cx) / FORGE_COLS;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= FORGE_COLS || ny >= FORGE_ROWS) continue;
+      const ni = ny * FORGE_COLS + nx;
+      if (fSeen[ni] || FORGE_COLLISION[ni] !== 0) continue;
+      fSeen[ni] = 1;
+      fQueue.push(ni);
+    }
+  }
+  if (!fSeen[FORGE_EXIT_TILE.y * FORGE_COLS + FORGE_EXIT_TILE.x]) {
+    fail(`Crimson Forge EXIT (${FORGE_EXIT_TILE.x},${FORGE_EXIT_TILE.y}) unreachable from spawn`);
+  }
+  for (const prop of FORGE_PROPS) {
+    if (prop.kind === 'exit') continue;
+    if (!FORGE_LABELS[prop.id]) {
+      fail(`Crimson Forge prop "${prop.id}" missing from FORGE_LABELS`);
+    }
+    let adjWalkable = false;
+    for (let dx = 0; dx < prop.w; dx++) {
+      if (prop.y + prop.h < FORGE_ROWS && fSeen[(prop.y + prop.h) * FORGE_COLS + (prop.x + dx)]) adjWalkable = true;
+      if (prop.y - 1 >= 0 && fSeen[(prop.y - 1) * FORGE_COLS + (prop.x + dx)]) adjWalkable = true;
+    }
+    for (let dy = 0; dy < prop.h; dy++) {
+      if (prop.x - 1 >= 0 && fSeen[(prop.y + dy) * FORGE_COLS + (prop.x - 1)]) adjWalkable = true;
+      if (prop.x + prop.w < FORGE_COLS && fSeen[(prop.y + dy) * FORGE_COLS + (prop.x + prop.w)]) adjWalkable = true;
+    }
+    if (!adjWalkable) {
+      fail(`Crimson Forge prop "${prop.id}" (${prop.x},${prop.y},${prop.w}x${prop.h}) has no BFS-reachable adjacent tile`);
+    }
+  }
+  console.log(`✅ Crimson Reactor Forge 27x24 Suspended Catwalk Foundry (10 props, BFS reachability & FORGE_LABELS) verified`);
+}
+
+// World map portal confirmation registry integrity (10 inter-world portals across 6 maps)
+{
+  if (WORLD_PORTAL_SPECS.length !== 10) {
+    fail(`Expected 10 WORLD_PORTAL_SPECS entries, found ${WORLD_PORTAL_SPECS.length}`);
+  }
+  for (const spec of WORLD_PORTAL_SPECS) {
+    if (getWorldPortalById(spec.id) !== spec) {
+      fail(`World portal lookup by id failed for "${spec.id}"`);
+    }
+    if (resolveWorldPortalByRoute(spec.scene, spec.route) !== spec) {
+      fail(`World portal lookup by (scene="${spec.scene}", route="${spec.route}") failed`);
+    }
+    if (findWorldPortalAtTile(spec.scene, spec.portalTile.x, spec.portalTile.y) !== spec) {
+      fail(`World portal tile (${spec.portalTile.x},${spec.portalTile.y}) outside hitBounds for "${spec.id}"`);
+    }
+    if (!spec.confirmLabel || !spec.stayLabel || !spec.title || !spec.description) {
+      fail(`World portal "${spec.id}" missing required confirmation copy`);
+    }
+  }
+  console.log(`✅ World Portal Confirmation Registry (${WORLD_PORTAL_SPECS.length} portals across 6 maps) verified`);
 }
 
 if (errors > 0) {

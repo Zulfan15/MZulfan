@@ -25,6 +25,7 @@ import {
   type CitizenContextSnapshot,
   type CitizenHostActions,
 } from '../../game/citizenSystems';
+import { kingdomEvents } from '../kingdom/kingdomEvents';
 import {
   findBubblingFishingSpotNear,
   getPlayerRodTier,
@@ -114,6 +115,38 @@ export class RpgOverworldController {
   }
 
   public checkZoneTransition(engine: TownEngine, silent = false) {
+    if (engine.currentScene === 'dark-castle') {
+      const px = engine.playerPos.x;
+      const py = engine.playerPos.y;
+      const darkZone =
+        py <= 11 && px >= 19 && px <= 29
+          ? { id: 'dark:gate', name: 'Abyssal Rift Gate', subtitle: 'Return Portal to File Island', icon: '🌀', accent: '#e879f9' }
+          : px <= 15 && py <= 25
+            ? { id: 'dark:cathedral', name: 'Shadow Cathedral Ward', subtitle: 'Northwest Obsidian Basilica', icon: '⛪', accent: '#a855f7' }
+            : px >= 34 && py <= 25
+              ? { id: 'dark:forge', name: 'Crimson Reactor Forge', subtitle: 'Northeast Magitech Foundry', icon: '🔥', accent: '#f97316' }
+              : px >= 16 && px <= 32 && py >= 15 && py <= 29
+                ? { id: 'dark:obelisk', name: 'Obsidian Obelisk Caldera', subtitle: 'Heart of the Molten Rift', icon: '🔮', accent: '#c084fc' }
+                : px >= 21 && px <= 27 && py >= 46
+                  ? { id: 'dark:overlook', name: 'Abyssal Overlook Balcony', subtitle: 'Southern Void Parapet', icon: '🌑', accent: '#f43f5e' }
+                  : px <= 21 && py >= 31
+                    ? { id: 'dark:manor', name: 'Blood Manor & Graveyard', subtitle: 'Southwest Keep & Whispering Tombs', icon: '🏰', accent: '#ef4444' }
+                    : px >= 28 && py >= 31
+                      ? { id: 'dark:vault', name: 'Chained Chrono Vault', subtitle: 'Southeast Clockwork Sanctum', icon: '⏳', accent: '#fbbf24' }
+                      : { id: 'dark:boulevard', name: 'South Abyssal Boulevard', subtitle: 'Grand Causeway of Dark Castle', icon: '🕯️', accent: '#a855f7' };
+
+      if (darkZone.id === this.lastZoneId) return;
+      const prev = this.lastZoneId;
+      this.lastZoneId = darkZone.id;
+      if (typeof window !== 'undefined') {
+        if (!silent && prev !== '') {
+          window.dispatchEvent(new CustomEvent('town:zone-changed', { detail: darkZone }));
+        } else if (prev === '') {
+          window.dispatchEvent(new CustomEvent('town:zone-init', { detail: darkZone }));
+        }
+      }
+      return;
+    }
     if (engine.currentScene === 'digimon') {
       const px = engine.playerPos.x;
       const py = engine.playerPos.y;
@@ -414,10 +447,10 @@ export class RpgOverworldController {
   }
 
   public castOrReelFishingRod(engine: TownEngine): boolean {
-    if (engine.currentScene !== 'town') {
+    if (engine.currentScene !== 'town' && engine.currentScene !== 'kingdom') {
       window.dispatchEvent(
         new CustomEvent('town:editor-toast', {
-          detail: '🎣 Fishing Rod can only be used by outdoor waters!',
+          detail: '🎣 Fishing Rod can only be used by outdoor waters or Avalon canals!',
         })
       );
       return false;
@@ -435,6 +468,22 @@ export class RpgOverworldController {
         this.fishing = null;
         sfx.catchSuccess();
         engine.spawnFlyBurst(tileX, Math.floor(by / TILE_SIZE));
+
+        if (engine.currentScene === 'kingdom') {
+          const pier = tileX < 50 ? 'west-canal' : 'east-canal';
+          const { fish, firstDiscovery, totalCaught } = kingdomEvents.rollCanalFish(pier);
+          gameStore.addMoney(fish.value);
+          window.dispatchEvent(
+            new CustomEvent('town:editor-toast', {
+              detail: `${fish.icon} Caught ${fish.name}! (+₽${fish.value})`,
+            })
+          );
+          engine.callbacks.onBubble?.(
+            `${fish.icon} Caught ${fish.name}! (${fish.rarity})`,
+            `${fish.lore} Rewarded +₽${fish.value} by the Royal Treasury.${firstDiscovery ? ' ✨ NEW ROYAL SPECIES LOGGED!' : ''} (Total canal fish: ${totalCaught})`
+          );
+          return true;
+        }
 
         const chainRes = incrementFishingChain(isBubbling);
         const chainToast = `🎣 Chain ×${chainRes.chain}! (${rodTier.replace('_', ' ').toUpperCase()})${chainRes.shinyBuffActivated ? ' ✨ Shiny Odds Boosted!' : ''}`;
@@ -621,21 +670,23 @@ export class RpgOverworldController {
   }
 
   public tick(engine: TownEngine) {
-    if (engine.currentScene !== 'town') return;
+    if (engine.currentScene !== 'town' && engine.currentScene !== 'kingdom') return;
 
-    // 1. Roaming Legendary rotation (~45s = 2700 ticks)
-    this.roamingTimer += 1;
-    if (this.roamingTimer >= 2700) {
-      this.advanceRoamingSpot();
-    }
+    if (engine.currentScene === 'town') {
+      // 1. Roaming Legendary rotation (~45s = 2700 ticks)
+      this.roamingTimer += 1;
+      if (this.roamingTimer >= 2700) {
+        this.advanceRoamingSpot();
+      }
 
-    // 2. Trainer Exclamation Alert countdown -> triggers battle dialogue
-    if (this.trainerAlert) {
-      this.trainerAlert.timer -= 1;
-      if (this.trainerAlert.timer <= 0) {
-        const tr = this.trainerAlert.trainer;
-        this.trainerAlert = null;
-        this.interactRouteTrainer(engine, tr);
+      // 2. Trainer Exclamation Alert countdown -> triggers battle dialogue
+      if (this.trainerAlert) {
+        this.trainerAlert.timer -= 1;
+        if (this.trainerAlert.timer <= 0) {
+          const tr = this.trainerAlert.trainer;
+          this.trainerAlert = null;
+          this.interactRouteTrainer(engine, tr);
+        }
       }
     }
 

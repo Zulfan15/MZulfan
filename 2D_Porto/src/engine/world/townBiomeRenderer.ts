@@ -524,6 +524,82 @@ export function renderWaterbankRims(ctx: CanvasRenderingContext2D, map: TownMap)
       const landS = landAt(x, y + 1);
       const landW = landAt(x - 1, y);
       const landE = landAt(x + 1, y);
+      const isCivicStonePool =
+        (x >= 35 && x <= 46 && y >= 27 && y <= 44) ||
+        (x >= 31 && x <= 50 && y >= 3 && y <= 17) ||
+        (x >= 37 && x <= 45 && y >= 50 && y <= 57);
+
+      if (isCivicStonePool) {
+        // Dressed alabaster-limestone urban coping rims for Civic Plaza reflecting canals & moats
+        if (landN) {
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(px, py, TILE_SIZE, 1);
+          ctx.fillStyle = '#f4efe4';
+          ctx.fillRect(px, py + 1, TILE_SIZE, 2);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillRect(px + 4, py + 1, 1, 2);
+          ctx.fillRect(px + 12, py + 1, 1, 2);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(px, py + 3, TILE_SIZE, 2);
+          ctx.fillStyle = 'rgba(224, 247, 255, 0.85)';
+          ctx.fillRect(px + 1, py + 5, TILE_SIZE - 2, 1);
+        }
+        if (landS) {
+          ctx.fillStyle = 'rgba(224, 247, 255, 0.72)';
+          ctx.fillRect(px + 1, py + 12, TILE_SIZE - 2, 1);
+          ctx.fillStyle = '#e2dcd0';
+          ctx.fillRect(px, py + 13, TILE_SIZE, 2);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(px, py + 15, TILE_SIZE, 1);
+        }
+        if (landW) {
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(px, py, 1, TILE_SIZE);
+          ctx.fillStyle = '#ebe5d8';
+          ctx.fillRect(px + 1, py, 2, TILE_SIZE);
+          ctx.fillStyle = 'rgba(224, 247, 255, 0.75)';
+          ctx.fillRect(px + 3, py + 1, 1, TILE_SIZE - 2);
+        }
+        if (landE) {
+          ctx.fillStyle = 'rgba(224, 247, 255, 0.72)';
+          ctx.fillRect(px + 12, py + 1, 1, TILE_SIZE - 2);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillRect(px + 13, py, 2, TILE_SIZE);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(px + 15, py, 1, TILE_SIZE);
+        }
+
+        const roundStoneCorner = (flipX: boolean, flipY: boolean) => {
+          const rows = [7, 5, 4, 3, 2, 1, 1];
+          ctx.fillStyle = 'rgba(224, 247, 255, 0.8)';
+          for (let r = 0; r < rows.length; r++) {
+            const len = rows[r] + 2;
+            const rx = flipX ? px + TILE_SIZE - len : px;
+            const ry = flipY ? py + TILE_SIZE - 1 - r : py + r;
+            ctx.fillRect(rx, ry, len, 1);
+          }
+          ctx.fillStyle = '#94a3b8';
+          for (let r = 0; r < rows.length; r++) {
+            const len = rows[r] + 1;
+            const rx = flipX ? px + TILE_SIZE - len : px;
+            const ry = flipY ? py + TILE_SIZE - 1 - r : py + r;
+            ctx.fillRect(rx, ry, len, 1);
+          }
+          ctx.fillStyle = '#f4efe4';
+          for (let r = 0; r < rows.length - 1; r++) {
+            const len = Math.max(1, rows[r] - 1);
+            const rx = flipX ? px + TILE_SIZE - len : px;
+            const ry = flipY ? py + TILE_SIZE - 1 - r : py + r;
+            ctx.fillRect(rx, ry, len, 1);
+          }
+        };
+
+        if (landN && landW) roundStoneCorner(false, false);
+        if (landN && landE) roundStoneCorner(true, false);
+        if (landS && landW) roundStoneCorner(false, true);
+        if (landS && landE) roundStoneCorner(true, true);
+        continue;
+      }
 
       // North Bank (sunlit 5px rocky-earth ledge dropping into turquoise water!)
       if (landN) {
@@ -2489,11 +2565,10 @@ function drawNewmoonSanctuary(ctx: CanvasRenderingContext2D, px: number, py: num
 }
 
 function drawCoastalLighthouse(ctx: CanvasRenderingContext2D, px: number, py: number) {
-  // Authentic Pokémon HGSS Olivine / Sunyshore Striped Coastal Lighthouse & Nautical Compass Rose!
-  // Base occupies 3x2 tiles (48x32px at x=26..28, y=30..31); rises 44px upward, with compass medallion drawn on (27, 32)!
+  // Towering Pokémon HGSS Olivine / Sunyshore Striped Coastal Beacon Tower + Keeper's Annex (x=26..28, y=30..31)
   ctx.save();
 
-  // 0. Inlaid Brass & Sapphire Nautical Compass Rose Medallion on the Front Terrace (py + 32 .. py + 48 = tile 27, 32)!
+  // 0. Inlaid Brass & Sapphire Nautical Compass Rose Medallion on Front Terrace (27, 32)
   const mcx = px + 24;
   const mcy = py + 40;
   ctx.fillStyle = '#1e293b';
@@ -2510,11 +2585,28 @@ function drawCoastalLighthouse(ctx: CanvasRenderingContext2D, px: number, py: nu
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(mcx - 1, mcy - 1, 2, 2);
 
-  // 1. Soft Cliff-Top Ground Shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+  // 1. Directional Bottom-Right Coastal Shadow Grounding Tower + Keeper Annex
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+  ctx.fillRect(px + 9, py + 28, 43, 6);
   ctx.beginPath();
-  ctx.ellipse(px + 24, py + 28, 22, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(px + 25, py + 29, 23, 7, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // 1b. Whitewashed Keeper's Cottage Annex tucked on east bastion shoulder (anchors tall beacon visually!)
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(px + 33, py + 11, 16, 18);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(px + 34, py + 17, 14, 11);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(px + 44, py + 17, 4, 11);
+  ctx.fillStyle = '#1e3a8a';
+  ctx.fillRect(px + 32, py + 11, 18, 6);
+  ctx.fillStyle = '#3b82f6';
+  ctx.fillRect(px + 33, py + 12, 14, 3);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillRect(px + 37, py + 20, 4, 4);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(px + 38, py + 21, 2, 2);
 
   // 2. Heavy Dressed Granite Octagonal Sea-Bastion Base (py + 15 .. py + 29)
   ctx.fillStyle = '#0f172a';
@@ -2526,26 +2618,27 @@ function drawCoastalLighthouse(ctx: CanvasRenderingContext2D, px: number, py: nu
   ctx.fillStyle = '#e2e8f0';
   ctx.fillRect(px + 8, py + 16, 32, 1);
 
-  // 3. Tapering Candy-Striped Vermilion-Red & Pearl-White Cylindrical Tower (py - 20 .. py + 17)
+  // 3. Towering 5-Band Crimson-Red & Pearl-White Striped Cylindrical Tower (py - 33 .. py + 17)
   ctx.fillStyle = '#0f172a';
   ctx.beginPath();
   ctx.moveTo(px + 10, py + 17);
-  ctx.lineTo(px + 14, py - 20);
-  ctx.lineTo(px + 34, py - 20);
+  ctx.lineTo(px + 14.5, py - 33);
+  ctx.lineTo(px + 33.5, py - 33);
   ctx.lineTo(px + 38, py + 17);
   ctx.closePath();
   ctx.fill();
 
   const bands: Array<{ y0: number; y1: number; main: string; hi: string; sh: string }> = [
-    { y0: py + 7, y1: py + 16, main: '#f8fafc', hi: '#ffffff', sh: '#cbd5e1' },
-    { y0: py - 2, y1: py + 7, main: '#dc2626', hi: '#f87171', sh: '#991b1b' },
-    { y0: py - 11, y1: py - 2, main: '#f8fafc', hi: '#ffffff', sh: '#cbd5e1' },
-    { y0: py - 20, y1: py - 11, main: '#dc2626', hi: '#f87171', sh: '#991b1b' },
+    { y0: py + 6, y1: py + 16, main: '#f8fafc', hi: '#ffffff', sh: '#cbd5e1' },
+    { y0: py - 4, y1: py + 6, main: '#dc2626', hi: '#f87171', sh: '#991b1b' },
+    { y0: py - 14, y1: py - 4, main: '#f8fafc', hi: '#ffffff', sh: '#cbd5e1' },
+    { y0: py - 24, y1: py - 14, main: '#dc2626', hi: '#f87171', sh: '#991b1b' },
+    { y0: py - 33, y1: py - 24, main: '#f8fafc', hi: '#ffffff', sh: '#cbd5e1' },
   ];
 
   for (const b of bands) {
-    const t0 = (py + 17 - b.y0) / 37;
-    const t1 = (py + 17 - b.y1) / 37;
+    const t0 = (py + 17 - b.y0) / 50;
+    const t1 = (py + 17 - b.y1) / 50;
     const lx0 = px + 11.2 + t0 * 3.8;
     const rx0 = px + 36.8 - t0 * 3.8;
     const lx1 = px + 11.2 + t1 * 3.8;
@@ -2560,77 +2653,78 @@ function drawCoastalLighthouse(ctx: CanvasRenderingContext2D, px: number, py: nu
     ctx.closePath();
     ctx.fill();
 
-    // Left sunlit cylindrical highlight
     ctx.fillStyle = b.hi;
     ctx.fillRect(Math.round(lx0) + 2, b.y0, 4, b.y1 - b.y0);
 
-    // Right cylindrical core shadow
     ctx.fillStyle = b.sh;
     ctx.fillRect(Math.round(rx0) - 5, b.y0, 5, b.y1 - b.y0);
   }
 
-  // Round brass porthole windows on tower shaft
-  for (const wy of [py + 2, py - 7]) {
+  // Three brass porthole windows rising along tower shaft
+  for (const wy of [py + 1, py - 9, py - 19]) {
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.arc(px + 24, wy, 3.2, 0, Math.PI * 2);
+    ctx.arc(px + 24, wy, 3.0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#bae6fd';
     ctx.beginPath();
-    ctx.arc(px + 24, wy, 2, 0, Math.PI * 2);
+    ctx.arc(px + 24, wy, 1.9, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // 4. Wrought-Iron Observation Gallery & Crystal Fresnel Lantern Room (py - 33 .. py - 19)
-  // Gallery deck & iron railing
+  // 4. Wrought-Iron Observation Gallery & Crystal Fresnel Lantern Room (py - 46 .. py - 32)
   ctx.fillStyle = '#0f172a';
-  ctx.fillRect(px + 10, py - 22, 28, 4);
+  ctx.fillRect(px + 10, py - 35, 28, 4);
   ctx.fillStyle = '#475569';
-  ctx.fillRect(px + 11, py - 21, 26, 2);
+  ctx.fillRect(px + 11, py - 34, 26, 2);
   ctx.fillStyle = '#1e293b';
-  ctx.fillRect(px + 11, py - 25, 26, 1);
+  ctx.fillRect(px + 11, py - 38, 26, 1);
   for (let rx = px + 12; rx <= px + 36; rx += 4) {
-    ctx.fillRect(rx, py - 25, 1, 4);
+    ctx.fillRect(rx, py - 38, 1, 4);
   }
 
-  // Glass Fresnel Lantern Chamber & Blazing Ampharos-Gold Beacon Core (center at px + 24, py - 28)!
+  // Glass Fresnel Lantern Chamber & Radiant Ampharos-Gold Beacon Core (center at px + 24, py - 40 = y: 27.5!)
+  ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
+  ctx.beginPath();
+  ctx.arc(px + 24, py - 40, 13.5, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.fillStyle = '#0f172a';
-  ctx.fillRect(px + 14, py - 33, 20, 11);
+  ctx.fillRect(px + 14, py - 46, 20, 12);
   ctx.fillStyle = '#7dd3fc';
-  ctx.fillRect(px + 15, py - 32, 18, 9);
+  ctx.fillRect(px + 15, py - 45, 18, 10);
   ctx.fillStyle = '#f59e0b';
   ctx.beginPath();
-  ctx.arc(px + 24, py - 27.5, 4.2, 0, Math.PI * 2);
+  ctx.arc(px + 24, py - 40, 4.4, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#fef08a';
   ctx.beginPath();
-  ctx.arc(px + 24, py - 27.5, 2.8, 0, Math.PI * 2);
+  ctx.arc(px + 24, py - 40, 3.0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(px + 23, py - 29, 2, 2);
-  // Lantern Mullion Bars
+  ctx.fillRect(px + 23, py - 41, 2, 2);
   ctx.fillStyle = '#1e293b';
-  ctx.fillRect(px + 19, py - 32, 1, 9);
-  ctx.fillRect(px + 28, py - 32, 1, 9);
+  ctx.fillRect(px + 19, py - 45, 1, 10);
+  ctx.fillRect(px + 28, py - 45, 1, 10);
 
-  // 5. Domed Crimson-Copper Cupola Roof & Golden Weathervane Spire (py - 44 .. py - 32)
+  // 5. Domed Crimson-Copper Cupola Roof & Golden Weathervane Spire (py - 58 .. py - 45)
   ctx.fillStyle = '#0f172a';
   ctx.beginPath();
-  ctx.arc(px + 24, py - 32, 11.5, Math.PI, 0);
+  ctx.arc(px + 24, py - 45, 11.5, Math.PI, 0);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#b91c1c';
   ctx.beginPath();
-  ctx.arc(px + 24, py - 32, 10, Math.PI, 0);
+  ctx.arc(px + 24, py - 45, 10, Math.PI, 0);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#ef4444';
   ctx.beginPath();
-  ctx.arc(px + 22.5, py - 32.5, 6.5, Math.PI * 1.1, Math.PI * 1.8);
+  ctx.arc(px + 22.5, py - 45.5, 6.5, Math.PI * 1.1, Math.PI * 1.8);
   ctx.fill();
   ctx.fillStyle = '#facc15';
-  ctx.fillRect(px + 23, py - 45, 2, 6);
-  ctx.fillRect(px + 21, py - 43, 6, 1.5);
+  ctx.fillRect(px + 23, py - 58, 2, 6);
+  ctx.fillRect(px + 21, py - 56, 6, 1.5);
 
   // 6. Arched Maritime Doorway (facing 27, 32!), Red-White Life Ring & Brass Anchor
   ctx.fillStyle = '#0f172a';
@@ -6737,6 +6831,20 @@ function drawDigiSanctumDeck(ctx: CanvasRenderingContext2D, px: number, py: numb
   ctx.fillStyle = '#fde047';
   ctx.fillRect(px + 2 * TILE_SIZE + 14, py + 2 * TILE_SIZE + 0.5, 18, 1);
   ctx.fillRect(runX + runW, py + 2 * TILE_SIZE + 0.5, 18, 1);
+
+  // Paired marble & sapphire threshold guide pilasters framing North Runner Entrance (46.5,90 & 50.5,90)
+  for (const pilX of [runX - 7, runX + runW + 1]) {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+    ctx.fillRect(pilX + 2, py + 3, 6, 8);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(pilX, py, 6, 9);
+    ctx.fillStyle = '#f8f5ec';
+    ctx.fillRect(pilX + 1, py + 1, 4, 7);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(pilX, py, 6, 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(pilX + 2, py + 3, 2, 4);
+  }
   ctx.restore();
 }
 

@@ -124,6 +124,25 @@
   }
 
   /* Specific Badge Types */
+  .town-labels .town-label--landmark {
+    background: #fffdf5;
+    color: #142033;
+    border: 2px solid #1b3664;
+    box-shadow: inset 0 2px 0 #f59e0b, 0 2px 0 #142033, 0 4px 10px rgba(15, 23, 42, 0.24);
+    font-weight: 800;
+  }
+  .town-labels .town-label--landmark::after {
+    border-top-color: #1b3664;
+  }
+  .town-labels .town-label--landmark:hover {
+    background: #fffbeb;
+    border-color: #b45309;
+  }
+  .town-labels .town-label--poi {
+    background: rgba(255, 255, 255, 0.95);
+    color: #1e293b;
+    border-color: #334155;
+  }
   .town-labels .town-label--building {
     background: rgba(255, 255, 255, 0.96);
     border-color: #1c1726;
@@ -384,6 +403,95 @@
     color: #ffffff;
     border-color: #d97706;
     box-shadow: inset 0 1px 0 #fef9c3, 0 3px 0 #b45309, 0 6px 16px rgba(14, 165, 233, 0.45);
+  }
+  /* 3-Tier Visual Label Hierarchy for /digimon (File Island) */
+  .town-labels .town-label--digi-primary {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(17, 24, 39, 0.96) 100%);
+    color: #f8fafc;
+    border-width: 1.8px;
+    padding: 4px 10px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .town-labels .town-label--digi-primary:hover {
+    color: #ffffff;
+  }
+  .town-labels[data-zoom-tier="overview"] .town-label--digi-primary {
+    padding: 2.5px 8px;
+    font-size: 0.72rem;
+    border-width: 1.5px;
+  }
+  .town-labels .town-label--digi-yggdrasil {
+    border-color: #34d399;
+    color: #fef08a;
+    box-shadow: inset 0 1px 0 rgba(52, 211, 153, 0.35), 0 2px 0 #065f46, 0 0 14px rgba(52, 211, 153, 0.34);
+  }
+  .town-labels .town-label--digi-yggdrasil::after {
+    border-top-color: #34d399;
+  }
+  .town-labels .town-label--digi-obsidian {
+    border-color: #f97316;
+    color: #fed7aa;
+    box-shadow: inset 0 1px 0 rgba(251, 146, 60, 0.35), 0 2px 0 #9a3412, 0 0 12px rgba(249, 115, 22, 0.35);
+  }
+  .town-labels .town-label--digi-obsidian::after {
+    border-top-color: #f97316;
+  }
+  .town-labels .town-label--digi-skywind {
+    border-color: #2dd4bf;
+    color: #ccfbf1;
+    box-shadow: inset 0 1px 0 rgba(94, 234, 212, 0.35), 0 2px 0 #0f766e, 0 0 12px rgba(45, 212, 191, 0.34);
+  }
+  .town-labels .town-label--digi-skywind::after {
+    border-top-color: #2dd4bf;
+  }
+  .town-labels .town-label--digi-frostspire {
+    border-color: #38bdf8;
+    color: #e0f2fe;
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.38), 0 2px 0 #0369a1, 0 0 12px rgba(56, 189, 248, 0.36);
+  }
+  .town-labels .town-label--digi-frostspire::after {
+    border-top-color: #38bdf8;
+  }
+  .town-labels .town-label--digi-celestia {
+    border-color: #f472b6;
+    color: #fce7f3;
+    box-shadow: inset 0 1px 0 rgba(244, 114, 182, 0.38), 0 2px 0 #9d174d, 0 0 12px rgba(244, 114, 182, 0.34);
+  }
+  .town-labels .town-label--digi-celestia::after {
+    border-top-color: #f472b6;
+  }
+  .town-labels .town-label--digi-gate {
+    min-height: 18px;
+    padding: 2px 7px;
+    font-size: 0.64rem;
+    font-weight: 600;
+    background: rgba(15, 23, 42, 0.80);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.62);
+    box-shadow: 0 1.5px 0 rgba(15, 23, 42, 0.85), 0 3px 8px rgba(0, 0, 0, 0.24);
+  }
+  .town-labels .town-label--digi-gate::after {
+    border-top-color: rgba(148, 163, 184, 0.72);
+  }
+  .town-labels .town-label--digi-gate:hover {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #ffffff;
+    border-color: #38bdf8;
+  }
+  .town-labels .town-label--digi-interactive {
+    min-height: 20px;
+    padding: 2.5px 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    background: rgba(8, 47, 73, 0.92);
+    color: #fef08a;
+    border-color: #fbbf24;
+    box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.3), 0 2px 0 #92400e, 0 0 12px rgba(251, 191, 36, 0.36);
+  }
+  .town-labels .town-label--digi-interactive::after {
+    border-top-color: #fbbf24;
   }
   .town-labels .town-label--board,
   .town-labels .town-label--signpost,
@@ -935,6 +1043,57 @@
   }
   .xmenu__seg--moon[hidden] {
     display: none !important;
+  }
+  .xmenu__studio-bar {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 7px;
+  }
+  .xmenu__studio-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+    background: #fffdf7;
+    border: 2px solid #8a816e;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .xmenu__studio-btn:hover {
+    border-color: #1f2432;
+    background: #fef9c3;
+  }
+  .xmenu__studio-btn--main {
+    flex: 1;
+    min-width: 0;
+  }
+  .xmenu__studio-btn--saved {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    min-width: 62px;
+    background: #ebe6d5;
+    text-align: center;
+  }
+  .xmenu__studio-btn--saved.is-dirty {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  .xmenu__studio-count {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #1e3a8a;
+    line-height: 1.1;
+  }
+  .xmenu__studio-cap {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    font-weight: 900;
+    color: #475569;
+    letter-spacing: 0.06em;
   }
   .xmenu__divider {
     margin: 7px 0 5px;
@@ -1538,6 +1697,7 @@
     max-width: 280px;
     color: var(--guide-ink);
     position: relative;
+    overflow: hidden;
   }
   .town-guide__card strong {
     text-transform: uppercase;
@@ -1564,6 +1724,25 @@
     position: absolute;
     top: 6px;
     right: 10px;
+  }
+  .town-guide__timer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--guide-accent, #f8d030);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .town-guide__card.is-auto-closing .town-guide__timer {
+    animation: townGuideDrain 4s linear forwards;
+  }
+  @keyframes townGuideDrain {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
   }
 
   .town-noscript {
@@ -2361,15 +2540,50 @@
   }
 }
 
-/* PokéSnap Studio Clean Canvas Framing */
+/* PokéSnap Studio & Sky Castle Panorama Clean Canvas Framing */
 .town[data-pokesnap="true"] .town-hud-bar,
 .town[data-pokesnap="true"] .town-desktop-legend,
 .town[data-pokesnap="true"] .town-mobile-controls,
 .town[data-pokesnap="true"] .town-zoom-indicator,
 .town[data-pokesnap="true"] #town-pokeride-hud,
-.town[data-pokesnap="true"] .town-area-banner {
+.town[data-pokesnap="true"] .town-area-banner,
+.town[data-sky-panorama="1"] .town-labels,
+.town[data-sky-panorama="1"] .town-hud-bar,
+.town[data-sky-panorama="1"] .town-desktop-legend,
+.town[data-sky-panorama="1"] .town-mobile-controls,
+.town[data-sky-panorama="1"] .town-zoom-indicator,
+.town[data-sky-panorama="1"] #town-pokeride-hud,
+.town[data-sky-panorama="1"] .town-area-banner,
+.town[data-sky-panorama="1"] .town-bubble,
+.town[data-sky-panorama="1"] .town-guide {
   opacity: 0 !important;
   pointer-events: none !important;
+}
+.town-panorama-exit {
+  min-height: 36px;
+  font: 10px/1 var(--font-pixel, monospace);
+  color: #fde047;
+  cursor: pointer;
+  background: rgba(15, 23, 56, 0.92);
+  border: 2px solid #eab308;
+  padding: 6px 12px;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  box-shadow: 0 3px 0 #070b1a;
+  border-radius: 6px;
+  z-index: 35;
+}
+.town[data-sky-panorama="1"] .town-panorama-exit {
+  display: flex;
+}
+.town-panorama-exit:hover,
+.town-panorama-exit:focus-visible {
+  background: #1e3a8a;
+  color: #ffffff;
 }
 
 /* ───────────────────────── Pokémon Gen 4/5 Sliding Area Banner ───────────────────────── */
@@ -2499,28 +2713,56 @@
   100% { transform: scaleX(1); }
 }
 
-/* ───────────────────────── Authentic Gen 4/5 Pokémon DS Dialogue & Perched Choice Window ───────────────────────── */
+/* ───────────────────────── Authentic Gen 4/5 Pokémon DS Dialogue & Separate Side Choice Window ───────────────────────── */
 .town-bubble {
+  position: absolute;
   bottom: 28px;
+  left: 50%;
+  transform: translate(-50%);
   width: min(660px, calc(100% - 24px));
+  max-width: calc(100% - 20px);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 8px;
+  overflow: visible;
+  cursor: default;
+}
+.town-bubble[hidden] {
+  display: none !important;
+}
+.town-bubble[data-has-actions="true"]:not([hidden]) {
+  width: min(860px, calc(100% - 20px));
+}
+
+.town-bubble__box {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
   background: #f8f8f0;
   border: 3px solid #222633;
   border-radius: 4px;
-  outline: none;
   box-shadow:
     inset 0 0 0 3px #4b73a8,
     inset 0 0 0 5px #c8daf0,
     inset 0 0 0 7px #ffffff,
     0 4px 0 #222633;
   padding: 0.82rem 1.45rem 0.78rem 1.45rem;
+  display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0;
   overflow: visible;
   cursor: pointer;
 }
-.town-bubble::before,
-.town-bubble::after {
+.town-bubble__box::before,
+.town-bubble__box::after {
   content: "";
   position: absolute;
   top: 8px;
@@ -2530,10 +2772,10 @@
   border: 1.5px solid #222633;
   pointer-events: none;
 }
-.town-bubble::before {
+.town-bubble__box::before {
   left: 4px;
 }
-.town-bubble::after {
+.town-bubble__box::after {
   right: 4px;
 }
 
@@ -2580,8 +2822,15 @@
   justify-content: space-between;
   gap: 10px;
   min-height: 2.6rem;
+  min-width: 0;
+}
+.town-bubble__text-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
 }
 .town-bubble .town-bubble__text {
+  display: block;
   font-family: var(--font-pixel, 'Pixelify Sans', monospace);
   font-size: 0.9rem;
   font-weight: 600;
@@ -2590,6 +2839,17 @@
   white-space: pre-line;
   color: #222633 !important;
   text-shadow: 1px 1px 0 #dedad0;
+}
+.town-bubble .town-bubble__text--sizer {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.town-bubble .town-bubble__text:not(.town-bubble__text--sizer) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
 }
 .town-bubble .town-bubble__next {
   color: #dc3a3e !important;
@@ -2607,16 +2867,16 @@
   50% { transform: translateY(3px); }
 }
 
-/* Classic Perched Top-Right Pokémon Choice Window */
+/* Standalone Right-Side Pokémon DS Choice Window (stationary beside the text box!) */
 .town-bubble__actions {
-  position: absolute;
-  right: -3px;
-  bottom: calc(100% + 7px);
-  min-width: 248px;
-  max-width: min(375px, calc(100vw - 24px));
+  position: static;
+  flex: 0 0 auto;
+  min-width: 210px;
+  max-width: min(300px, 42%);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  justify-content: center;
+  gap: 3px;
   padding: 10px 10px 9px;
   background: #f8f8f0;
   border: 3px solid #222633;
@@ -2626,14 +2886,20 @@
     inset 0 0 0 5px #c8daf0,
     inset 0 0 0 7px #ffffff,
     0 4px 0 #222633;
+  align-self: flex-end;
   z-index: 2;
 }
 @media (max-width: 560px) {
+  .town-bubble,
+  .town-bubble[data-has-actions="true"]:not([hidden]) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
   .town-bubble__actions {
-    left: -3px;
-    right: -3px;
     min-width: 0;
     max-width: none;
+    align-self: stretch;
   }
 }
 

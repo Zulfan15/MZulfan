@@ -264,6 +264,137 @@ async function main() {
     }
   }
 
+  // 4b. Green-body preservation regression check (Aphelionmon + other green-bodied Digimon must never get punched with transparent holes)
+  {
+    const greenBodyChecks: Array<{
+      id: string;
+      relFile: string;
+      rect: { x: number; y: number; w: number; h: number };
+      chroma: 'border-green';
+      minSurvival: number;
+    }> = [
+      {
+        id: 'aphelionmon',
+        relFile: 'public/assets/characters/aphelionmon/idle.webp',
+        rect: { x: 0, y: 778, w: 697, h: 752 },
+        chroma: 'border-green',
+        minSurvival: 0.98,
+      },
+      {
+        id: 'titamon_skull',
+        relFile: 'public/assets/characters/titamon_skull/idle.webp',
+        rect: { x: 0, y: 772, w: 680, h: 752 },
+        chroma: 'border-green',
+        minSurvival: 0.98,
+      },
+      {
+        id: 'equinoxmon',
+        relFile: 'public/assets/characters/equinoxmon/idle.webp',
+        rect: { x: 0, y: 778, w: 680, h: 752 },
+        chroma: 'border-green',
+        minSurvival: 0.98,
+      },
+      {
+        id: 'examon_x',
+        relFile: 'public/assets/characters/examon_x/idle.webp',
+        rect: { x: 0, y: 772, w: 680, h: 752 },
+        chroma: 'border-green',
+        minSurvival: 0.98,
+      },
+      {
+        id: 'fivedramon',
+        relFile: 'public/assets/characters/fivedramon/idle.webp',
+        rect: { x: 0, y: 772, w: 680, h: 752 },
+        chroma: 'border-green',
+        minSurvival: 0.98,
+      },
+      {
+        id: 'karatiamon',
+        relFile: 'public/assets/characters/karatiamon/idle.webp',
+        rect: { x: 0, y: 772, w: 680, h: 752 },
+        chroma: 'border-green',
+        minSurvival: 0.98,
+      },
+    ];
+
+    for (const check of greenBodyChecks) {
+      const fullPath = resolve(ROOT, check.relFile);
+      if (!existsSync(fullPath)) continue;
+      const meta = await sharp(fullPath).metadata();
+      const iw = meta.width ?? 1;
+      const ih = meta.height ?? 1;
+      const left = Math.max(0, Math.min(iw - 1, check.rect.x));
+      const top = Math.max(0, Math.min(ih - 1, check.rect.y));
+      const rw = Math.max(1, Math.min(iw - left, check.rect.w));
+      const rh = Math.max(1, Math.min(ih - top, check.rect.h));
+      const w = Math.max(1, Math.round((rw * 160) / rh));
+      const h = 160;
+      const rawBuf = await sharp(fullPath)
+        .extract({ left, top, width: rw, height: rh })
+        .ensureAlpha()
+        .resize(w, h, { kernel: 'nearest' })
+        .raw()
+        .toBuffer();
+
+      const before = new Uint8ClampedArray(rawBuf);
+      const after = new Uint8ClampedArray(rawBuf);
+      const bgR = before[0];
+      const bgG = before[1];
+      const bgB = before[2];
+      applyChromaKey(after, w, h, check.chroma);
+
+      // Mark pure backdrop dilated by 2px so only genuine interior green body pixels are measured
+      const total = w * h;
+      const pureBg = new Uint8Array(total);
+      for (let i = 0; i < total; i++) {
+        const o = i * 4;
+        if (Math.hypot(before[o] - bgR, before[o + 1] - bgG, before[o + 2] - bgB) <= 24) {
+          pureBg[i] = 1;
+        }
+      }
+      let greenTotal = 0;
+      let greenKept = 0;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          let nearBg = false;
+          for (let dy = -2; dy <= 2 && !nearBg; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= h) continue;
+            for (let dx = -2; dx <= 2; dx++) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= w) continue;
+              if (pureBg[ny * w + nx]) {
+                nearBg = true;
+                break;
+              }
+            }
+          }
+          if (nearBg) continue;
+          const o = (y * w + x) * 4;
+          if (before[o + 1] > before[o] + 15 && before[o + 1] > before[o + 2] + 12) {
+            greenTotal++;
+            if (after[o + 3] > 16) greenKept++;
+          }
+        }
+      }
+      const survival = greenKept / Math.max(1, greenTotal);
+      if (greenTotal >= 100 && survival < check.minSurvival) {
+        fail(
+          `${check.id} green body pixels punched out (${greenKept}/${greenTotal} = ${(survival * 100).toFixed(1)}%, expected >= ${(check.minSurvival * 100).toFixed(0)}%)`
+        );
+      }
+
+      // Also assert Aphelionmon's true enclosed waist-arm background gap IS cleanly transparent
+      if (check.id === 'aphelionmon') {
+        const gapX = Math.round(w * 0.34);
+        const gapY = Math.round(h * 0.54);
+        if (after[(gapY * w + gapX) * 4 + 3] !== 0) {
+          fail(`aphelionmon enclosed waist-arm background gap at (${gapX},${gapY}) was not keyed transparent`);
+        }
+      }
+    }
+  }
+
   // 5. Verify all manifest entries on disk (when populated)
   const manifestList: readonly SheetCharacterSpec[] = GENERATED_DIGIMON_SPECS;
   for (const spec of manifestList) {

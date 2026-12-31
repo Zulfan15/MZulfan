@@ -1,5 +1,9 @@
 import type { PokemonPMDAnimator } from '../pokemonPMDAnimator';
 import type { KingdomInteriorProp } from '../kingdomInteriorShared';
+import { KINGDOM_BUILDING_DOORS } from '../kingdomMap';
+import type { Dir } from '../types';
+
+const fmtSpawn = (sp: { x: number; y: number; dir: Dir }) => `${sp.x},${sp.y},${sp.dir}`;
 import {
   THRONE_COLS,
   THRONE_ROWS,
@@ -13,7 +17,11 @@ import {
   BLACKSMITH_ROWS,
   BLACKSMITH_SPAWN,
   BLACKSMITH_COLLISION,
+  BLACKSMITH_EXIT_TILE,
+  BLACKSMITH_FRAME_BG,
+  BLACKSMITH_LABELS,
   BLACKSMITH_PROPS,
+  renderBlacksmithOverhead,
   renderBlacksmithScene,
 } from './blacksmithScene';
 import {
@@ -29,7 +37,11 @@ import {
   MAGE_ROWS,
   MAGE_SPAWN,
   MAGE_COLLISION,
+  MAGE_EXIT_TILE,
+  MAGE_FRAME_BG,
+  MAGE_LABELS,
   MAGE_PROPS,
+  renderMageTowerOverhead,
   renderMageTowerScene,
 } from './mageTowerScene';
 import {
@@ -70,10 +82,20 @@ export interface KingdomInteriorConfig {
   id: KingdomInteriorSceneId;
   cols: number;
   rows: number;
+  scrolling?: boolean;
+  singleProximityLabels?: boolean;
+  frameBg?: string;
+  exitTile?: { x: number; y: number };
   spawn: typeof THRONE_SPAWN;
   collision: Uint8Array;
   props: KingdomInteriorProp[];
-  render: (ctx: CanvasRenderingContext2D, tick: number, pmdAnimator?: PokemonPMDAnimator) => void;
+  render: (
+    ctx: CanvasRenderingContext2D,
+    tick: number,
+    pmdAnimator?: PokemonPMDAnimator,
+    playerTileY?: number,
+  ) => void;
+  renderOverhead?: (ctx: CanvasRenderingContext2D, tick: number, playerTileY?: number) => void;
   exitRespawn: string;
   exitRoute: string;
   waveColor: string;
@@ -82,7 +104,19 @@ export interface KingdomInteriorConfig {
   title: string;
   icon: string;
   guideText: string;
-  labels: Record<string, { x: number; y: number; w: number; h: number; lift?: number }>;
+  labels: Record<
+    string,
+    {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      lift?: number;
+      anchorBelow?: boolean;
+      belowOffset?: number;
+      proximity?: boolean;
+    }
+  >;
 }
 
 const REGISTRY: Record<KingdomInteriorSceneId, KingdomInteriorConfig> = {
@@ -94,7 +128,7 @@ const REGISTRY: Record<KingdomInteriorSceneId, KingdomInteriorConfig> = {
     collision: THRONE_COLLISION,
     props: THRONE_PROPS,
     render: renderThroneHallScene,
-    exitRespawn: '22,20,down',
+    exitRespawn: fmtSpawn(KINGDOM_BUILDING_DOORS.castle.spawn),
     exitRoute: '/kingdom?from=castle',
     waveColor: '#fbbf24',
     pmPreloads: ['solgaleo'],
@@ -118,29 +152,24 @@ const REGISTRY: Record<KingdomInteriorSceneId, KingdomInteriorConfig> = {
     id: 'kingdom-blacksmith',
     cols: BLACKSMITH_COLS,
     rows: BLACKSMITH_ROWS,
+    scrolling: true,
+    singleProximityLabels: false,
+    frameBg: BLACKSMITH_FRAME_BG,
+    exitTile: BLACKSMITH_EXIT_TILE,
     spawn: BLACKSMITH_SPAWN,
     collision: BLACKSMITH_COLLISION,
     props: BLACKSMITH_PROPS,
     render: renderBlacksmithScene,
-    exitRespawn: '8,20,down',
+    renderOverhead: renderBlacksmithOverhead,
+    exitRespawn: fmtSpawn(KINGDOM_BUILDING_DOORS.blacksmith.spawn),
     exitRoute: '/kingdom?from=blacksmith',
     waveColor: '#fb923c',
     pmPreloads: ['archaludon', 'tyranitar'],
     digimonPreloads: ['cannondramon'],
     title: 'Dragonflame Blacksmith',
     icon: '⚒️',
-    guideText: 'Welcome to Dragonflame Blacksmith (15×12)! Meet Master Smith Archaludon, Tyranitar & Cannondramon beside the glowing forge.',
-    labels: {
-      archaludon: { x: 7, y: 2, w: 1, h: 1, lift: 1.3 },
-      'dragon-hearth': { x: 6, y: 1, w: 3, h: 1, lift: 0.95 },
-      'armory-rack': { x: 1, y: 3, w: 2, h: 2, lift: 0.55 },
-      'quench-trough': { x: 12, y: 3, w: 2, h: 2, lift: 0.55 },
-      tyranitar: { x: 2, y: 6, w: 1, h: 1, lift: 1.05 },
-      cannondramon: { x: 12, y: 6, w: 1, h: 1, lift: 1.05 },
-      'master-anvil': { x: 7, y: 6, w: 1, h: 1, lift: 1.0 },
-      'smelting-bellows': { x: 1, y: 8, w: 2, h: 2, lift: 0.5 },
-      'grindstone-bench': { x: 12, y: 8, w: 2, h: 2, lift: 0.5 },
-    },
+    guideText: 'Welcome to the Grand Royal Foundry (23×20)! Ascend past molten gold conduits to the Elevated Blast Hearth beside Archaludon, inspect the West Stack Armory & Waterwheel Bellows with Tyranitar, or quench steel with Cannondramon.',
+    labels: BLACKSMITH_LABELS,
   },
   'kingdom-tavern': {
     id: 'kingdom-tavern',
@@ -150,7 +179,7 @@ const REGISTRY: Record<KingdomInteriorSceneId, KingdomInteriorConfig> = {
     collision: TAVERN_COLLISION,
     props: TAVERN_PROPS,
     render: renderTavernScene,
-    exitRespawn: '36,20,down',
+    exitRespawn: fmtSpawn(KINGDOM_BUILDING_DOORS.tavern.spawn),
     exitRoute: '/kingdom?from=tavern',
     waveColor: '#f59e0b',
     pmPreloads: ['empoleon', 'snorlax', 'samurott'],
@@ -174,29 +203,24 @@ const REGISTRY: Record<KingdomInteriorSceneId, KingdomInteriorConfig> = {
     id: 'kingdom-mage-tower',
     cols: MAGE_COLS,
     rows: MAGE_ROWS,
+    scrolling: true,
+    singleProximityLabels: false,
+    frameBg: MAGE_FRAME_BG,
+    exitTile: MAGE_EXIT_TILE,
     spawn: MAGE_SPAWN,
     collision: MAGE_COLLISION,
     props: MAGE_PROPS,
     render: renderMageTowerScene,
-    exitRespawn: '8,36,down',
+    renderOverhead: renderMageTowerOverhead,
+    exitRespawn: fmtSpawn(KINGDOM_BUILDING_DOORS['mage-tower'].spawn),
     exitRoute: '/kingdom?from=mage-tower',
     waveColor: '#c084fc',
     pmPreloads: ['mewtwo', 'latias', 'latios'],
     digimonPreloads: [],
     title: 'Astral Mage Sanctum',
     icon: '🔮',
-    guideText: 'Welcome to Astral Mage Sanctum (15×12)! Align ML Research constellations with Archmage Mewtwo and twin spirits Latias & Latios.',
-    labels: {
-      mewtwo: { x: 7, y: 2, w: 1, h: 1, lift: 1.3 },
-      'astral-telescope': { x: 6, y: 1, w: 3, h: 1, lift: 0.95 },
-      'arcana-grimoire': { x: 1, y: 3, w: 2, h: 2, lift: 0.55 },
-      'ley-crystal': { x: 12, y: 3, w: 2, h: 2, lift: 0.55 },
-      latias: { x: 2, y: 6, w: 1, h: 1, lift: 1.05 },
-      latios: { x: 12, y: 6, w: 1, h: 1, lift: 1.05 },
-      'rune-circle': { x: 7, y: 6, w: 1, h: 1, lift: 1.0 },
-      'alchemy-alembic': { x: 1, y: 8, w: 2, h: 2, lift: 0.5 },
-      'star-orrery': { x: 12, y: 8, w: 2, h: 2, lift: 0.5 },
-    },
+    guideText: 'Welcome to the Grand Arcane Sanctum (23×20)! Ascend the stepped octagonal tower past glowing ley-lines to consult Archmage Mewtwo beneath the Brass Observatory, or inspect the Codex, Alembic, Mana Prism & Orrery with Latias & Latios.',
+    labels: MAGE_LABELS,
   },
   'kingdom-barracks': {
     id: 'kingdom-barracks',
@@ -206,7 +230,7 @@ const REGISTRY: Record<KingdomInteriorSceneId, KingdomInteriorConfig> = {
     collision: BARRACKS_COLLISION,
     props: BARRACKS_PROPS,
     render: renderBarracksScene,
-    exitRespawn: '37,31,down',
+    exitRespawn: fmtSpawn(KINGDOM_BUILDING_DOORS.barracks.spawn),
     exitRoute: '/kingdom?from=barracks',
     waveColor: '#38bdf8',
     pmPreloads: ['lucario', 'salamence'],
@@ -234,7 +258,7 @@ const REGISTRY: Record<KingdomInteriorSceneId, KingdomInteriorConfig> = {
     collision: ABBEY_COLLISION,
     props: ABBEY_PROPS,
     render: renderAbbeyScene,
-    exitRespawn: '34,50,down',
+    exitRespawn: fmtSpawn(KINGDOM_BUILDING_DOORS.chapel.spawn),
     exitRoute: '/kingdom?from=chapel',
     waveColor: '#60a5fa',
     pmPreloads: ['lugia'],
@@ -262,7 +286,7 @@ const REGISTRY: Record<KingdomInteriorSceneId, KingdomInteriorConfig> = {
     collision: JOUSTING_COLLISION,
     props: JOUSTING_PROPS,
     render: renderJoustingScene,
-    exitRespawn: '12,45,down',
+    exitRespawn: fmtSpawn(KINGDOM_BUILDING_DOORS.jousting.spawn),
     exitRoute: '/kingdom?from=jousting',
     waveColor: '#ef4444',
     pmPreloads: ['koraidon'],
